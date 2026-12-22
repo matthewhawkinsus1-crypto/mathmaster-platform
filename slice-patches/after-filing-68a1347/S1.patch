@@ -1,0 +1,1844 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index aa6908b2..e0017788 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -177,6 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
++| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build, S1) | off | let `setMyGoal` write a goal: off, it refuses every caller after the district checks and writes nothing, so no goal record exists until a student's goals are carried through an account merge and a test-data reset (S1b handles the three collections in `combineStudentAccounts` and `resetPreproductionTestData`, then turns this on). It is a second lock behind `DISTRICT_FEATURES.studentGoals`, which is off for every district | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal is refused while merges and resets do not handle goal records …", nothing written) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
+new file mode 100644
+index 00000000..77edac81
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/admin.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
+new file mode 100644
+index 00000000..78e2a0e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c6447dfab9bac3a6","at":"+1,194 (added)","box":"b","what":"the goals' store: loaded only by the three goal callables, past the studentGoals switch and the known-district check"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+new file mode 100644
+index 00000000..966e39d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5ef3e92a302c56d6","at":"+1473,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
++{"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+new file mode 100644
+index 00000000..d9d4ef8b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+new file mode 100644
+index 00000000..9771c049
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7adb5ee1815aa46a","at":"+1,300 (added)","box":"b","what":"the goals' rule: imported only by the goals' store and the goal callables"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 12244725..970e1e67 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -24,3 +24,44 @@ look back", built switched off, one audited slice at a time).
+   (`districtLaterScreens.test.mjs` holds the copy equal); `student.goals` and
+   `teacher.goals` are off for every district and nothing imports or asks them
+   yet. This file is in no first load.
++
++## S1 (records and the student's three functions)
++
++New functions, each named to the owner when its pull request is put to him:
++`suggestMyGoals`, `setMyGoal`, `getMyGoal` (all in `functions/mathPathFunctions.js`).
++
++- **The three callables** (b): behind `studentGoals`, off for every district,
++  so each is refused before any read (`studentGoalsCallables.test.mjs`, "as
++  shipped…"; `districtFeatureGate.test.mjs` for every gated callable). With
++  the switch on they are still refused unless the district is known: stamping
++  on, a district on the sign-in, and the class naming the same district. As
++  shipped stamping is off, so even a district that turned the switch on gets
++  nothing written.
++- **`studentGoalStore.js` and `studentGoals.mjs`** (b): loaded only by those
++  callables.
++- **`DISTRICT_FEATURE_FUNCTIONS.studentGoals`** (b): the integrator's file; the
++  list S1 fills.
++- **`STUDENT_QUERY_COLLECTIONS` in `functions/lib/admin.js`** (c): a student's
++  deletion also deletes their goals, look-backs and words. With none present,
++  as today, three more queries find nothing; `recursiveDeleteQuery` adds no
++  key for an empty query, so `permanentlyDeleteStudent`'s answer and writes
++  are unchanged. Deletion suite: 46 of 46 with the three seeded; removing one
++  from the list turns 24 red.
++- **`Timestamp` in the import** (c): for the words' time-to-live date only.
++
++Not changed, on purpose, so two existing functions answer byte for byte as
++today: `COLLECTIONS_THAT_STAY` (`combineStudentAccounts` returns it) and
++`PREPRODUCTION_RESET_COLLECTIONS` (`resetPreproductionTestData`'s preview
++lists every one, at zero too). A merge already leaves goals with the retired
++account, since it never touches them. Naming them in both lists is for the
++slice that turns the switch on.
++
++### S1 recut (the integrator's audit: TAKE WITH CHANGES)
++
++The three hunks were re-boxed after the fixes (new keys; the same boxes). What
++changed, and why "off" still changes nothing: the callables' gates only grew
++(a deactivated roster row refused; setMyGoal refused while
++`GOAL_WRITES_UNLOCKED` is false, which `studentGoalsMergeReset.test.mjs` holds
++equal to whether merges and resets handle the goal collections); the store
++now stamps with the caller's own sign-in, reads running goals by status and
++past goals by the new index, and reads only what a call needs.
+diff --git a/functions/lib/admin.js b/functions/lib/admin.js
+index 84df4be0..963fa567 100644
+--- a/functions/lib/admin.js
++++ b/functions/lib/admin.js
+@@ -17,6 +17,10 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
+   "studentSessionSummaries",
+   // A student's private assignment controls (shared/studentAssignmentOverrides.mjs).
+   "studentAssignmentOverrides",
++  // A student's goals, their weekly look-backs and their own words (the goal-setting build; each carries studentId).
++  "studentGoals",
++  "studentGoalCheckIns",
++  "studentGoalWords",
+   "studentPathInterventionAudit",
+   "liveSpotlightRequests",
+   "liveSpotlightFrames",
+diff --git a/functions/lib/studentGoalStore.js b/functions/lib/studentGoalStore.js
+new file mode 100644
+index 00000000..8773e804
+--- /dev/null
++++ b/functions/lib/studentGoalStore.js
+@@ -0,0 +1,196 @@
++"use strict";
++
++/*
++ * STUDENT GOALS: THE RECORDS (the goal-setting design, 5.1 and 5.4; the rule is functions/shared/studentGoals.mjs).
++ *
++ * The only reader and writer of studentGoals and studentGoalWords; the rules refuse every browser
++ * (firestore.rules: three deny-all blocks). Called by the studentGoals callables in mathPathFunctions.js,
++ * which check the switch, the student and that the district is KNOWN before anything here runs.
++ *
++ * Bounded reads (the design, 5.4): one mastery profile; at most GOAL_RULES.recentEventLimit of the student's
++ * evidence events from the last GOAL_RULES.recentWeeks weeks (a range on `occurredAt` of one student's
++ * subcollection: Firestore's automatic single-field index); the mastery history; and the student's own goals
++ * (one equality, limited). Every write is stamped with its district by the caller's stamp, at its first write.
++ *
++ * A student's own words live in studentGoalWords/{goalId}, with `expireAt` (the goal's end) for the
++ * time-to-live policy. Every write that ends or settles a goal deletes them in the same transaction, so a
++ * goal that is read never shows words past its end; the policy deletes them even if it is never read.
++ */
++
++const mathPath = require("./mathPath");
++const { districtStampFor } = require("./districtStamp");
++
++let modules = null;
++const load = async () => {
++  if (!modules) {
++    const [goals, scoring, history] = await Promise.all([
++      import("../shared/studentGoals.mjs"),
++      import("../shared/masteryScoring.mjs"),
++      import("../shared/masteryHistory.mjs"),
++    ]);
++    modules = { goals, scoring, history };
++  }
++  return modules;
++};
++
++const WEEK = 7 * 24 * 60 * 60 * 1000;
++// A student has at most one running goal per class; this bounds the read of their running goals.
++const RUNNING_GOALS_LIMIT = 10;
++
++/** A student's evidence events since `since`, newest first, at most `limit`, as the goals read them. */
++async function readGoalEvents(db, studentId, { since, limit }) {
++  const { goals, scoring } = await load();
++  const snapshot = await db.collection("grades").doc(studentId).collection("evidenceEvents")
++    .where("occurredAt", ">=", since).orderBy("occurredAt", "desc").limit(limit).get();
++  return snapshot.docs.map((entry) => {
++    const event = entry.data() || {};
++    const { codes } = scoring.masteryEventFacts(event, mathPath, { eventId: entry.id });
++    return goals.goalEventFacts({ codes, event });
++  });
++}
++
++const readProfiles = async (db, studentId) => {
++  const snapshot = await db.collection("studentMasteryProfiles").doc(studentId).get();
++  return (snapshot.exists && snapshot.data()?.profiles) || {};
++};
++const readHistory = async (db, studentId) => {
++  const { history: masteryHistory } = await load();
++  const snapshot = await db.collection(masteryHistory.MASTERY_HISTORY_COLLECTION).doc(studentId).get();
++  return snapshot.exists ? snapshot.data() : null;
++};
++
++/** One student's mastery profile, mastery history and recent evidence, as the suggestions and a new goal read them. */
++async function readGoalFacts(db, studentId, { now }) {
++  const { goals } = await load();
++  const [profiles, history, facts] = await Promise.all([
++    readProfiles(db, studentId),
++    readHistory(db, studentId),
++    readGoalEvents(db, studentId, { since: now - goals.GOAL_RULES.recentWeeks * WEEK, limit: goals.GOAL_RULES.recentEventLimit }),
++  ]);
++  return { profiles, history, facts };
++}
++
++/**
++ * The student's RUNNING goals (status active), by equalities only: never lost behind other goals however many there
++ * are (the audit's defect C). [{ id, ref, goal }]
++ */
++async function runningGoals(db, studentId, transaction = null) {
++  const { goals } = await load();
++  const query = db.collection(goals.STUDENT_GOALS_COLLECTION)
++    .where("studentId", "==", studentId).where("status", "==", goals.GOAL_STATUS.ACTIVE).limit(RUNNING_GOALS_LIMIT);
++  const snapshot = transaction ? await transaction.get(query) : await query.get();
++  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
++}
++
++/** The student's newest goals, newest first, at most `limit` (firestore.indexes.json: studentId, startsAt desc). */
++async function newestGoals(db, studentId, limit) {
++  const { goals } = await load();
++  const snapshot = await db.collection(goals.STUDENT_GOALS_COLLECTION)
++    .where("studentId", "==", studentId).orderBy("startsAt", "desc").limit(limit).get();
++  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
++}
++
++/**
++ * Settle every goal of the list whose end has passed and which still says active: its verdict from the
++ * history, and its words deleted, in the transaction given. Returns the list with the settled goals.
++ */
++function settleEnded(transaction, list, { history, now, goals, db }) {
++  return list.map((entry) => {
++    if (entry.goal.status !== goals.GOAL_STATUS.ACTIVE || now < Number(entry.goal.endsAt)) return entry;
++    const verdict = goals.goalVerdict({ goal: entry.goal, history });
++    const settled = { status: verdict.status, verdictWeek: verdict.verdictWeek, updatedAt: now };
++    transaction.update(entry.ref, settled);
++    if (entry.goal.hasOwnWords) transaction.delete(db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION).doc(entry.id));
++    return { ...entry, goal: { ...entry.goal, ...settled } };
++  });
++}
++
++/** The suggestions for a student, and whether they already have a goal running in this class. */
++async function suggestGoals(db, { studentId, classId, now }) {
++  const { goals } = await load();
++  const { profiles, facts } = await readGoalFacts(db, studentId, { now });
++  const list = await runningGoals(db, studentId);
++  const running = list.some(({ goal }) => goal.classId === (classId || null) && !goals.goalHasEnded(goal, now));
++  return { ...goals.suggestGoals({ profiles, facts }), hasActiveGoal: running };
++}
++
++/**
++ * Set a goal. One running goal per class: a goal still running refuses; one whose end has passed is
++ * settled in the same transaction. The goal and its words are stamped at their first write with the district of
++ * the CALLER's sign-in (`auth`: the audit's defect A; without it the stamp would fall back to the platform's current
++ * district). Throws { code, message } (code 'invalid-argument' or 'failed-precondition') for the caller to refuse with.
++ */
++async function setGoal(db, { auth, studentId, classId, teacherEmails, data, ownWordsAllowed, now, Timestamp }) {
++  const { goals } = await load();
++  if (!auth?.token) throw Object.assign(new Error("A goal is stamped with its student's own district: the sign-in is needed."), { code: "failed-precondition" });
++  const stamp = await districtStampFor(auth);
++  const validated = goals.validateGoalInput(data, { ownWordsAllowed });
++  if (!validated.ok) throw Object.assign(new Error(validated.message), { code: "invalid-argument" });
++  const { choice } = validated;
++  const { profiles, facts, history } = await readGoalFacts(db, studentId, { now });
++  const problem = goals.goalChoiceProblem({ choice, profiles, facts });
++  if (problem) throw Object.assign(new Error(problem), { code: "invalid-argument" });
++
++  const goalRef = db.collection(goals.STUDENT_GOALS_COLLECTION).doc();
++  const wordsRef = db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION).doc(goalRef.id);
++  const record = goals.buildGoalRecord({ studentId, classId, choice, profiles, now, teacherEmails });
++  await db.runTransaction(async (transaction) => {
++    const list = settleEnded(transaction, await runningGoals(db, studentId, transaction), { history, now, goals, db });
++    const running = list.find(({ goal }) => goal.classId === record.classId && !goals.goalHasEnded(goal, now));
++    if (running) {
++      throw Object.assign(new Error(`You already have a goal in this class until ${new Date(Number(running.goal.endsAt)).toISOString().slice(0, 10)}.`), { code: "failed-precondition" });
++    }
++    transaction.create(goalRef, stamp(goalRef, record));
++    if (choice.ownWords) {
++      const words = goals.buildGoalWordsRecord({ goalId: goalRef.id, goal: record, text: choice.ownWords });
++      transaction.create(wordsRef, stamp(wordsRef, { ...words, expireAt: Timestamp.fromMillis(words.expireAt) }));
++    }
++  });
++  return goals.publicGoal({ id: goalRef.id, goal: record, ownWords: choice.ownWords || null });
++}
++
++/**
++ * The student's goals: the running one in this class with its progress read now (the skill's level by the one rule,
++ * and this week's tries on it), and the ended ones with their verdicts. Reads only what is needed (the audit's item
++ * 4): the running goals; the profile and this week's evidence only when a goal is running in this class; the history
++ * and a transaction only when a running goal's end has passed (it is settled: its verdict written and its words
++ * deleted); and the newest past goals.
++ */
++async function goalsFor(db, { studentId, classId, now }) {
++  const { goals } = await load();
++  const running = await runningGoals(db, studentId);
++  if (running.some(({ goal }) => goals.goalHasEnded(goal, now))) {
++    const history = await readHistory(db, studentId);
++    await db.runTransaction(async (transaction) => settleEnded(transaction, await runningGoals(db, studentId, transaction), { history, now, goals, db }));
++  }
++  const runningEntry = running.find(({ goal }) => goal.classId === (classId || null) && !goals.goalHasEnded(goal, now)) || null;
++  let active = null;
++  if (runningEntry) {
++    const weekStart = goals.weekStartInstant(goals.currentWeekKey(now));
++    const [profiles, facts] = await Promise.all([
++      readProfiles(db, studentId),
++      readGoalEvents(db, studentId, { since: weekStart, limit: goals.GOAL_RULES.weekEventLimit }),
++    ]);
++    let ownWords = null;
++    if (runningEntry.goal.hasOwnWords) {
++      const words = await db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION).doc(runningEntry.id).get();
++      if (words.exists && !words.data()?.hidden) ownWords = String(words.data()?.text || "");
++    }
++    active = goals.publicGoal({
++      id: runningEntry.id,
++      goal: runningEntry.goal,
++      current: { status: goals.skillStatus(profiles[runningEntry.goal.standard]) },
++      week: goals.goalWeekFacts({ facts, standard: runningEntry.goal.standard, since: weekStart }),
++      ownWords,
++    });
++  }
++  // Read after any settling, so a goal settled just now is listed with its verdict.
++  const past = (await newestGoals(db, studentId, goals.GOAL_RULES.pastGoalsLimit + RUNNING_GOALS_LIMIT))
++    .filter((entry) => entry.goal.status !== goals.GOAL_STATUS.ACTIVE)
++    .slice(0, goals.GOAL_RULES.pastGoalsLimit)
++    .map(({ id, goal }) => goals.publicGoal({ id, goal }));
++  return { active, past };
++}
++
++
++module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c92e1df9..83592cb5 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -8,7 +8,7 @@ const fs = require("fs");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { districtStampFor } = require("./lib/districtStamp");
+ const path = require("path");
+-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
++const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+@@ -1481,6 +1481,87 @@ exports.setMyCcmrPlan = onCall(withCallerDistrict("setMyCcmrPlan", (request) =>
+   return { success: true, plan: ccmrPlan.publicCcmrPlan(saved) };
+ })));
+ 
++/*
++ * STUDENT GOALS ("Pick, plan, look back": docs/plans/2026-12-20-student-goal-setting-design.md on
++ * claude/lane-goal-setting-design; the owner's Q48). Three callables for the signed-in student: the
++ * suggestions, setting a goal, and the goals with their progress. All behind the studentGoals switch, off for
++ * every district: refused before any read. And only where the district is KNOWN, not assumed (the design, 5.2):
++ * stamping on, the sign-in carrying its district, and the student's class naming the same one; otherwise
++ * refused before anything is written, so a goal always carries its district from its first write. The records
++ * are functions/lib/studentGoalStore.js's; the rule is functions/shared/studentGoals.mjs.
++ */
++const STUDENT_GOALS_UNAVAILABLE = "Goals are not available for your class yet.";
++let studentGoalStore = null;
++const goalStore = () => {
++  if (!studentGoalStore) studentGoalStore = require("./lib/studentGoalStore");
++  return studentGoalStore;
++};
++
++/** The student, their class and their district, once the switch and the known district are checked. */
++async function goalContext(request) {
++  const { studentId } = requireStudent(request);
++  await requireDistrictFeature("studentGoals", request.auth);
++  const db = getFirestore();
++  const studentSnapshot = await db.collection("grades").doc(studentId).get();
++  if (!studentSnapshot.exists) throw new HttpsError("not-found", "Your MathMaster student record is unavailable.");
++  const student = studentSnapshot.data() || {};
++  // A deactivated account: its sessions are revoked, but a token issued before stays valid up to an hour and a callable
++  // does not ask the sign-in service again, so the roster row decides (as Class Rewards does).
++  if (student.status === "disabled") throw new HttpsError("permission-denied", "Your account is turned off. Ask your teacher.");
++  const classRecord = await loadStudentClass(db, student);
++  const tenancy = await import("./shared/districtTenancy.mjs");
++  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
++  const known = tenancy.districtTenancy().stampNewWrites === true
++    && typeof claimed === "string" && claimed !== ""
++    && classRecord?.[tenancy.DISTRICT_FIELD] === claimed;
++  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
++  const ownWordsAllowed = tenancy.districtProfileOf(claimed).settings?.studentGoalOwnWords === true;
++  return { db, studentId, student, classRecord, ownWordsAllowed };
++}
++
++const goalStoreError = (error) => {
++  if (error?.code === "invalid-argument" || error?.code === "failed-precondition") return new HttpsError(error.code, error.message);
++  return error;
++};
++
++/** The skills the student is close on, "a skill I keep missing", and whether a goal is already running. Reads only. */
++exports.suggestMyGoals = onCall(withCallerDistrict("suggestMyGoals", async (request) => {
++  const { db, studentId, classRecord, ownWordsAllowed } = await goalContext(request);
++  const suggestions = await goalStore().suggestGoals(db, { studentId, classId: classRecord?.classId || null, now: Date.now() });
++  return { success: true, ...suggestions, ownWordsAllowed };
++}));
++
++/** Set the student's goal in their class: one running at a time; stamped with its district at its first write. */
++exports.setMyGoal = onCall(withCallerDistrict("setMyGoal", async (request) => {
++  const { db, studentId, student, classRecord, ownWordsAllowed } = await goalContext(request);
++  // Not until merges and resets handle goal records (S1b): see GOAL_WRITES_UNLOCKED.
++  const { GOAL_WRITES_UNLOCKED } = await import("./shared/studentGoals.mjs");
++  if (!GOAL_WRITES_UNLOCKED) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
++  try {
++    const goal = await goalStore().setGoal(db, {
++      // The district of the caller's own sign-in stamps the goal (the audit's defect A).
++      auth: request.auth,
++      studentId,
++      classId: classRecord?.classId || null,
++      teacherEmails: [classRecord?.teacherOfRecord, student.assignedTeacherEmail],
++      data: request.data || {},
++      ownWordsAllowed,
++      now: Date.now(),
++      Timestamp,
++    });
++    return { success: true, goal };
++  } catch (error) {
++    throw goalStoreError(error);
++  }
++}));
++
++/** The student's running goal with its progress read now, and their ended goals; settles any whose end has passed. */
++exports.getMyGoal = onCall(withCallerDistrict("getMyGoal", async (request) => {
++  const { db, studentId, classRecord, ownWordsAllowed } = await goalContext(request);
++  const goals = await goalStore().goalsFor(db, { studentId, classId: classRecord?.classId || null, now: Date.now() });
++  return { success: true, ...goals, ownWordsAllowed };
++}));
++
+ /**
+  * Teacher-only weekly Path progress for one real class.
+  *
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 4bff751c..83c96a21 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -81,9 +81,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an
+   // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+-  // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
+-  // then the switch guards no function, and nothing reads or writes a goal.
+-  studentGoals: Object.freeze([]),
++  // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
++  studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals']),
+ });
+ 
+ /**
+diff --git a/functions/shared/studentGoals.mjs b/functions/shared/studentGoals.mjs
+new file mode 100644
+index 00000000..e74e270e
+--- /dev/null
++++ b/functions/shared/studentGoals.mjs
+@@ -0,0 +1,300 @@
++/*
++ * STUDENT GOALS: "PICK, PLAN, LOOK BACK" (docs/plans/2026-12-20-student-goal-setting-design.md on
++ * claude/lane-goal-setting-design; the owner's Q48: built switched off, one audited slice at a time).
++ *
++ * A student picks ONE skill they are close on, how far to take it (one level up, or Mastered where it
++ * can be reached) and a plan from two short lists; MathMaster reads progress from the mastery record it
++ * already keeps. This module is the rule, pure: no Firestore, no clock of its own. The records are written
++ * only by the studentGoals functions (functions/lib/studentGoalStore.js), behind the studentGoals switch.
++ *
++ * What a goal never is: a grade, a score target, a rank, anything another student sees, or anything sent
++ * to a gradebook. Progress is never stored: it is read from the mastery profile when shown, and the end
++ * verdict from the weekly mastery history at the goal's end, so the day someone looks changes nothing.
++ *
++ * The words are the mastery rule's own (masteryRule.mjs MASTERY_STATUS), the ones My Path's wheel shows.
++ */
++
++import { MASTERY_RULE, MASTERY_STATUS, classifyMasteryStatus, masteryFactsFromProfile, masteryStatusRank } from './masteryRule.mjs';
++import { masteryStatusFromCode } from './masteryHistory.mjs';
++import { shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
++
++export const STUDENT_GOALS_COLLECTION = 'studentGoals';
++export const STUDENT_GOAL_CHECK_INS_COLLECTION = 'studentGoalCheckIns';
++export const STUDENT_GOAL_WORDS_COLLECTION = 'studentGoalWords';
++export const STUDENT_GOAL_SCHEMA_VERSION = 1;
++
++/**
++ * Whether a goal may be SET. False until combineStudentAccounts and resetPreproductionTestData handle the three goal
++ * collections (slice S1b): a merge would otherwise leave goals and words under the retired id, which no later deletion
++ * reaches, and a pre-production reset would not clear them. tests/platform/studentGoalsMergeReset.test.mjs holds this
++ * equal to whether both do, so it can be true only once they do, and must be true once they do.
++ */
++export const GOAL_WRITES_UNLOCKED = false;
++
++const DAY = 24 * 60 * 60 * 1000;
++
++/** The bounds every read keeps to (the design, 5.4) and the cycle. */
++export const GOAL_RULES = Object.freeze({
++  // A cycle with no unit set (G3: the teacher's unit when set, otherwise 21 days), rounded UP to the start of a week
++  // (goalEndsAt): the mastery history keeps one entry per week, so a goal ends where a week does.
++  cycleDays: 21,
++  // How many close skills are offered, besides "a skill I keep missing".
++  suggestionCount: 3,
++  // The suggestions read the student's evidence events from this many weeks back, at most this many.
++  recentWeeks: 6,
++  recentEventLimit: 200,
++  // A skill is offered only with at least this many recent tries on it.
++  minimumRecentTries: 2,
++  // "A skill I keep missing" needs at least this many recent misses on assignments.
++  minimumRecentMisses: 2,
++  // A student's own words (only where the district turns them on).
++  ownWordsMaxLength: 140,
++  // How many ended goals a student is shown.
++  pastGoalsLimit: 20,
++  // This week's evidence on a running goal: at most this many events.
++  weekEventLimit: 100,
++});
++
++export const GOAL_KIND = Object.freeze({ SKILL: 'skill', KEEP_MISSING: 'keepMissing' });
++export const GOAL_TARGET = Object.freeze({ ONE_LEVEL: 'oneLevel', MASTERED: 'mastered' });
++export const GOAL_STATUS = Object.freeze({
++  ACTIVE: 'active',
++  REACHED: 'reached',
++  MOVED_UP: 'movedUp',
++  NOT_YET: 'notYet',
++  // Replaced by a new goal before its end.
++  SWITCHED: 'switched',
++});
++
++/**
++ * The plan: "When I …, I will …". Each "I will" is something MathMaster records the student doing (the
++ * design, 3.1, "The plan's choices, checked"); "check my work" was left out because nothing records it.
++ * The worked example is counted on assignments only: on My Path it is the item's review, released when
++ * the item closes, so it is not a choice there.
++ */
++export const PLAN_WHEN = Object.freeze(['getOneWrong', 'feelStuck', 'startPathSession']);
++export const PLAN_WILL = Object.freeze(['workedExampleBeforeNext', 'doCorrections', 'askMyTeacher', 'extraPathSession']);
++
++/** The skills a goal can be about: Developing or Secure, never one already Mastered or never seen. */
++const CLOSE_STATUSES = new Set([MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE]);
++
++/** A skill's status by the one rule, as the history records it (masteryHistory.mjs masteryHistorySnapshot). */
++export const skillStatus = (entry) => (entry ? classifyMasteryStatus(masteryFactsFromProfile(entry)) : MASTERY_STATUS.NOT_ENOUGH_EVIDENCE);
++
++/** Whether Mastered can be reached on a skill: the rule needs a DOK-3 success, so the student must have met one. */
++export const masteredReachable = (entry) => (entry?.dimensions?.dokRepresented || [])
++  .map(Number).some((dok) => dok >= MASTERY_RULE.masteredDok);
++
++/**
++ * One evidence event as the goals read it. `codes` is the mastery profile's own keys for it, worked out by
++ * the caller with masteryScoring.mjs masteryEventFacts (so a goal counts exactly what the profile counts).
++ */
++export const goalEventFacts = ({ codes = [], event = {} }) => ({
++  codes: [...new Set(codes)],
++  correct: event.performance?.isCorrect === true,
++  onOwn: event.performance?.isCorrect === true && event.performance?.isMathematicallyIndependent !== false,
++  source: String(event.source?.kind || ''),
++  occurredAt: Number(event.occurredAt) || 0,
++});
++
++const tally = (facts, keep) => {
++  const counts = new Map();
++  facts.forEach((fact) => fact.codes.forEach((code) => {
++    if (!keep(fact)) return;
++    counts.set(code, (counts.get(code) || 0) + 1);
++  }));
++  return counts;
++};
++
++/**
++ * The suggestions: up to three skills the student is close on (Developing or Secure, with recent tries),
++ * the most-tried first, and "a skill I keep missing": the skill of the most recent misses on assignments,
++ * when it is not Mastered and not already one of the three. Each says only facts from the student's work.
++ */
++export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
++  const tries = tally(facts, () => true);
++  const right = tally(facts, (fact) => fact.correct);
++  const offered = (code) => ({
++    standard: code,
++    status: skillStatus(profiles[code]),
++    tries: tries.get(code) || 0,
++    right: right.get(code) || 0,
++    masteredReachable: masteredReachable(profiles[code]),
++  });
++  const skills = Object.keys(profiles)
++    .filter((code) => CLOSE_STATUSES.has(skillStatus(profiles[code])) && (tries.get(code) || 0) >= GOAL_RULES.minimumRecentTries)
++    .sort((a, b) => (tries.get(b) - tries.get(a)) || a.localeCompare(b))
++    .slice(0, GOAL_RULES.suggestionCount)
++    .map(offered);
++  const chosen = new Set(skills.map((entry) => entry.standard));
++  const misses = tally(facts, (fact) => fact.source === 'assignment' && !fact.correct);
++  const [missed] = [...misses.entries()]
++    .filter(([code, count]) => count >= GOAL_RULES.minimumRecentMisses && !chosen.has(code) && skillStatus(profiles[code]) !== MASTERY_STATUS.MASTERED)
++    .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
++  return { skills, keepMissing: missed ? { ...offered(missed[0]), misses: missed[1] } : null };
++};
++
++// eslint-disable-next-line no-control-regex
++const CONTROL = /[\u0000-\u001f\u007f]/g;
++// Unicode format characters: the bidirectional overrides and isolates (U+202A–202E, U+2066–2069), zero-width spaces
++// and joiners, the byte-order mark. Invisible, and able to make words read differently from what they hold.
++const FORMAT = /\p{Cf}/gu;
++const STANDARD = /^[A-Za-z0-9.()_-]{1,24}$/;
++
++/**
++ * A student's choices, checked. `ownWordsAllowed` is the district's setting (studentGoalOwnWords): off,
++ * any words are refused, so nothing typed is ever stored. Returns { ok, message } or { ok, choice }.
++ */
++export const validateGoalInput = (data = {}, { ownWordsAllowed = false } = {}) => {
++  const refuse = (message) => ({ ok: false, message });
++  const standard = typeof data.standard === 'string' ? data.standard.trim() : '';
++  if (!STANDARD.test(standard)) return refuse('Choose a skill.');
++  if (!Object.values(GOAL_KIND).includes(data.kind)) return refuse('Choose a skill.');
++  if (!Object.values(GOAL_TARGET).includes(data.target)) return refuse('Choose how far to go.');
++  if (!PLAN_WHEN.includes(data.plan?.when) || !PLAN_WILL.includes(data.plan?.will)) return refuse('Choose your plan.');
++  const rawWords = data.ownWords == null ? '' : data.ownWords;
++  if (typeof rawWords !== 'string') return refuse('Your own words must be text.');
++  const ownWords = rawWords.replace(FORMAT, '').replace(CONTROL, ' ').trim();
++  if (ownWords && !ownWordsAllowed) return refuse('Your school has not turned on writing your own words.');
++  if (ownWords.length > GOAL_RULES.ownWordsMaxLength) return refuse(`Keep your own words to ${GOAL_RULES.ownWordsMaxLength} letters.`);
++  return { ok: true, choice: { standard, kind: data.kind, target: data.target, plan: { when: data.plan.when, will: data.plan.will }, ownWords } };
++};
++
++/**
++ * Whether a choice may become a goal for this student, from their own record: the skill must have recent
++ * tries and not be Mastered (any such skill, not only the exact ones suggested, so an answer that lands
++ * between the suggestion and the choice never refuses a fair pick), and "Mastered" only where reachable.
++ * null when it may.
++ */
++export const goalChoiceProblem = ({ choice, profiles = {}, facts = [] }) => {
++  const tried = facts.some((fact) => fact.codes.includes(choice.standard));
++  const status = skillStatus(profiles[choice.standard]);
++  if (!tried || !profiles[choice.standard]) return 'Choose a skill you have worked on recently.';
++  if (status === MASTERY_STATUS.MASTERED) return 'You have already mastered that skill: choose another.';
++  if (choice.target === GOAL_TARGET.MASTERED && !masteredReachable(profiles[choice.standard])) {
++    return 'Mastered needs a harder question you have not met yet on this skill: aim for one level up.';
++  }
++  return null;
++};
++
++/**
++ * The first instant of a week (its Monday's midnight in the weeks' time zone, as weekKeyFor counts weeks): found from
++ * weekKeyFor itself, so it can never disagree with how the mastery history keys its weeks.
++ */
++export const weekStartInstant = (weekKey) => {
++  const utcMidnight = Date.parse(`${weekKey}T00:00:00Z`);
++  for (let hour = -14; hour <= 14; hour += 1) {
++    const at = utcMidnight + hour * 60 * 60 * 1000;
++    if (weekKeyFor(at) === weekKey) {
++      // The first minute of the hour that is in the week.
++      let first = at;
++      while (weekKeyFor(first - 60 * 1000) === weekKey) first -= 60 * 1000;
++      return first;
++    }
++  }
++  throw new Error(`No instant falls in the week ${weekKey}.`);
++};
++
++/**
++ * A goal's end: the first start of a week at or after `cycleDays` from its start (21 to 27 days). The mastery history
++ * keeps one entry per week, holding that week's last update, so a goal that ended mid-week would be judged by a week
++ * still changing; ending where a week starts, its verdict is read from the last whole week, which no later work moves.
++ * The student is told the day before (the Sunday) as the goal's last day.
++ */
++export const goalEndsAt = (startsAt) => {
++  const target = startsAt + GOAL_RULES.cycleDays * DAY;
++  const week = weekKeyFor(target);
++  const start = weekStartInstant(week);
++  return start >= target ? start : weekStartInstant(shiftWeekKey(week, 1));
++};
++
++/** The record of a new goal. Its own words, if any, are never on it (they are a record of their own). */
++export const buildGoalRecord = ({ studentId, classId, choice, profiles, now, teacherEmails = [] }) => {
++  const entry = profiles[choice.standard];
++  return {
++    schemaVersion: STUDENT_GOAL_SCHEMA_VERSION,
++    studentId,
++    classId: classId || null,
++    authorizedTeacherEmails: [...new Set(teacherEmails.filter(Boolean).map((email) => String(email).toLowerCase()))].sort(),
++    standard: choice.standard,
++    kind: choice.kind,
++    start: { status: skillStatus(entry), estimate: Math.round(Number(entry?.mastery?.estimate) || 0) },
++    target: choice.target,
++    plan: { ...choice.plan },
++    hasOwnWords: Boolean(choice.ownWords),
++    suggestedBy: 'student',
++    startsAt: now,
++    endsAt: goalEndsAt(now),
++    status: GOAL_STATUS.ACTIVE,
++    verdictWeek: null,
++    createdAt: now,
++    updatedAt: now,
++  };
++};
++
++/** The record of a student's own words on a goal: deleted when the goal ends (expireAt, a time-to-live field). */
++export const buildGoalWordsRecord = ({ goalId, goal, text }) => ({
++  schemaVersion: STUDENT_GOAL_SCHEMA_VERSION,
++  goalId,
++  studentId: goal.studentId,
++  classId: goal.classId,
++  authorizedTeacherEmails: [...goal.authorizedTeacherEmails],
++  text,
++  hidden: null,
++  // The caller turns this into a Firestore Timestamp: a time-to-live field must be a date.
++  expireAt: goal.endsAt,
++});
++
++export const goalHasEnded = (goal, now) => goal.status !== GOAL_STATUS.ACTIVE || now >= Number(goal.endsAt);
++
++/** The week an instant is in, as the mastery history keys it. */
++export const currentWeekKey = (now) => weekKeyFor(now);
++
++/** The last whole week of a goal: the week before the one its end starts. */
++export const goalLastWeek = (goal) => shiftWeekKey(weekKeyFor(Number(goal.endsAt)), -1);
++
++/** The weekly history's latest week on or before a week (a week with no work has no entry): its key, or null. */
++export const historyWeekThrough = (history, weekKey) => {
++  const keys = Object.keys(history?.weeks || {}).filter((key) => key <= weekKey).sort();
++  return keys.length ? keys[keys.length - 1] : null;
++};
++
++/**
++ * The verdict of an ended goal, from the mastery history's latest week on or before the goal's LAST WHOLE WEEK (the
++ * week before its end starts; the audit's defect B): work after the end, in the week the end starts or later, never
++ * moves it, whatever day it is read. REACHED at or past the target (one level above where it started, or Mastered),
++ * MOVED_UP above where it started, NOT_YET otherwise, including with no week of work at all.
++ */
++export const goalVerdict = ({ goal, history }) => {
++  const week = historyWeekThrough(history, goalLastWeek(goal));
++  const code = week ? history.weeks[week]?.skills?.[goal.standard]?.[1] : undefined;
++  const endStatus = code === undefined ? MASTERY_STATUS.NOT_ENOUGH_EVIDENCE : masteryStatusFromCode(code);
++  const start = Math.max(0, masteryStatusRank(goal.start?.status));
++  const end = Math.max(0, masteryStatusRank(endStatus));
++  const target = goal.target === GOAL_TARGET.MASTERED ? masteryStatusRank(MASTERY_STATUS.MASTERED) : start + 1;
++  const status = end >= target ? GOAL_STATUS.REACHED : end > start ? GOAL_STATUS.MOVED_UP : GOAL_STATUS.NOT_YET;
++  return { status, endStatus, verdictWeek: week };
++};
++
++/** This week's facts on the goal's skill: tries and right answers, on their own and with help. */
++export const goalWeekFacts = ({ facts = [], standard, since }) => {
++  const on = facts.filter((fact) => fact.codes.includes(standard) && fact.occurredAt >= since);
++  const right = on.filter((fact) => fact.correct);
++  return { tries: on.length, right: right.length, onOwn: right.filter((fact) => fact.onOwn).length, withHelp: right.filter((fact) => !fact.onOwn).length };
++};
++
++/** What the student is shown of one goal: never the access list. */
++export const publicGoal = ({ id, goal, current = null, week = null, ownWords = null }) => ({
++  id,
++  standard: goal.standard,
++  kind: goal.kind,
++  start: { ...goal.start },
++  target: goal.target,
++  plan: { ...goal.plan },
++  startsAt: goal.startsAt,
++  endsAt: goal.endsAt,
++  status: goal.status,
++  ...(current ? { now: current } : {}),
++  ...(week ? { week } : {}),
++  ...(ownWords !== null ? { ownWords } : {}),
++});
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 890be2db..f72aa24e 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -62,6 +62,11 @@
+  *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
+  *                                  with them off, saying the policy's state. The emulator has no such policies:
+  *                                  there the state is not known, and so not ACTIVE
++ *  15. student goals: stamping     whether the district's record turns student goals on (features.studentGoals)
++ *                                  while stamping is off (DISTRICT_TENANCY.stampNewWrites, this checkout's, or
++ *                                  --expect stampNewWrites=…): a goal must carry its district from its first
++ *                                  write, so its functions refuse to write anything until stamping is on. NOT
++ *                                  READY with goals on and stamping off; READY with both on; NOTED with goals off
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -190,6 +195,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+       // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
+       // setting reads it as off).
+       goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
++      // Line 15: whether the record turns student goals on.
++      goalsOn: found.record?.features?.studentGoals === true,
+     };
+   };
+   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+@@ -233,6 +240,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     unwalked,
+     gradesInNoClass,
+     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
++    goalsOn: record.goalsOn === true,
+   };
+ };
+ 
+@@ -458,6 +466,17 @@ export const readinessLines = (facts) => {
+   } else {
+     lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
+   }
++
++  // 15. Student goals only once stamping is on: a goal must carry its district from its first write, so while stamping
++  // is off its functions refuse to write anything, and the district would have the switch on and nothing working.
++  const stamping = expect.stampNewWrites ?? facts.switches?.tenancy?.stampNewWrites === true;
++  if (!facts.goalsOn) {
++    lines.push(line(15, 'student goals: stamping', READINESS.NOTED, 'student goals are off for this district'));
++  } else if (stamping === true) {
++    lines.push(line(15, 'student goals: stamping', READINESS.READY, 'student goals are on and stamping is on: each goal carries its district from its first write'));
++  } else {
++    lines.push(line(15, 'student goals: stamping', READINESS.NOT_READY, 'student goals are on for this district but stamping is off: a goal must carry its district from its first write, so the goal functions refuse to write until stampNewWrites is on. Turn goals off, or turn stamping on first'));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 16b59037..e2efa40c 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9079,6 +9079,7 @@
+     "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
+     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
+     "getGoogleClassroomDiagnostics": "The caller's own Google connection and the platform's configuration; takes nothing.",
++    "getMyGoal": "The caller's own goals; takes no record id (behind studentGoals, off).",
+     "getMyMathPathSkillProgress": "The caller's own sessions; takes nothing.",
+     "getMyTeamsGrades": "The caller's own TEAMS grades (the student is the caller; another class named in a what-if is ignored).",
+     "getMyWeeklyPathCompletions": "The caller's own sessions of a week they name; takes no record id.",
+@@ -9128,9 +9129,11 @@
+     "setAssignmentReadScope": "A platform switch for how students read assignments (the root administrator); takes no record id.",
+     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
+     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
++    "setMyGoal": "Sets the caller's own goal, a skill they name; takes no record id (behind studentGoals, off).",
+     "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
+     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
+     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
++    "suggestMyGoals": "Suggests skills from the caller's own record; takes no record id (behind studentGoals, off).",
+     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",
+     "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; the root administrator's since the owner approved it (2026-12-11; it was open to any teacher)."
+   },
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 4e57b262..9ee25793 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -392,6 +392,11 @@ export const CALLABLES = Object.freeze({
+   getMyWeeklyPathHistory: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goals and sessions; takes nothing.') },
+   getMyWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions of a week they name; takes no record id.') },
+   setMyCcmrPlan: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own college-and-career test plan; takes no record id.') },
++  // Student goals (S1 of the goal-setting build): behind studentGoals, off for every district, and only where the
++  // caller's district is known; the student is the caller (the id comes from the sign-in) and none takes a record id.
++  getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals, off).') },
++  setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals, off).') },
++  suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals, off).') },
+   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 1b769ca6..b8c52633 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -297,6 +297,9 @@ test('14. a district record that turns a student\'s own words on a goal on is NO
+     const line = readinessLines(facts).find((entry) => entry.number === 14);
+     assert.equal(line.status, 'not ready');
+     assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
++    // Line 15 from the same record: goals on, and this checkout's stamping off (as shipped), so not ready.
++    const goalsLine = readinessLines(facts).find((entry) => entry.number === 15);
++    assert.deepEqual([goalsLine.topic, goalsLine.status], ['student goals: stamping', 'not ready']);
+     // The same record with the words off: noted, not judged.
+     await db.doc(settingsPath).set(settings.data());
+     const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 9cb5ef8f..39dc3914 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -1746,6 +1746,74 @@
+    "uid": "g-zzprobe7731"
+   }
+  },
++ "studentGoalCheckIns/zzp-goal-1__2026-12-08": {
++  "collection": "studentGoalCheckIns",
++  "data": {
++   "schemaVersion": 1,
++   "goalId": "zzp-goal-1",
++   "studentId": "zz-probe-7731",
++   "classId": "zzp-class-1",
++   "weekKey": "2026-12-08",
++   "authorizedTeacherEmails": [
++    "zzp.teacher@district.example.test"
++   ],
++   "helped": "workedExample",
++   "obstacle": "wantsHelp",
++   "next": "keep",
++   "snapshot": {
++    "tries": 3,
++    "right": 2,
++    "onOwn": 1,
++    "withHelp": 1
++   },
++   "createdAt": 1765400000000
++  }
++ },
++ "studentGoalWords/zzp-goal-1": {
++  "collection": "studentGoalWords",
++  "data": {
++   "schemaVersion": 1,
++   "goalId": "zzp-goal-1",
++   "studentId": "zz-probe-7731",
++   "classId": "zzp-class-1",
++   "authorizedTeacherEmails": [
++    "zzp.teacher@district.example.test"
++   ],
++   "text": "I want to stop guessing b.",
++   "hidden": null,
++   "expireAt": 1767214400000
++  }
++ },
++ "studentGoals/zzp-goal-1": {
++  "collection": "studentGoals",
++  "data": {
++   "schemaVersion": 1,
++   "studentId": "zz-probe-7731",
++   "classId": "zzp-class-1",
++   "authorizedTeacherEmails": [
++    "zzp.teacher@district.example.test"
++   ],
++   "standard": "8.5I",
++   "kind": "skill",
++   "start": {
++    "status": "Developing",
++    "estimate": 62
++   },
++   "target": "oneLevel",
++   "plan": {
++    "when": "getOneWrong",
++    "will": "workedExampleBeforeNext"
++   },
++   "hasOwnWords": true,
++   "suggestedBy": "student",
++   "startsAt": 1765400000000,
++   "endsAt": 1767214400000,
++   "status": "active",
++   "verdictWeek": null,
++   "createdAt": 1765400000000,
++   "updatedAt": 1765400000000
++  }
++ },
+  "studentMasteryHistory/zz-probe-7731": {
+   "collection": "studentMasteryHistory",
+   "data": {
+diff --git a/tests/integration/studentGoals.test.mjs b/tests/integration/studentGoals.test.mjs
+new file mode 100644
+index 00000000..a0720db5
+--- /dev/null
++++ b/tests/integration/studentGoals.test.mjs
+@@ -0,0 +1,194 @@
++// Student goals against a real Firestore (functions/lib/studentGoalStore.js; the goal-setting design, 5.1 to 5.4).
++// Run through `npm run test:challenge-finish` (every tests/integration/*.test.mjs, in the Firestore emulator).
++//
++// The rule is unit tested in tests/platform/studentGoals.test.mjs and the callables' gates in
++// tests/platform/studentGoalsCallables.test.mjs. This suite holds what the records do:
++//   * a goal is written with the district of the CALLER's sign-in from its first write (the real stamp, stamping on,
++//     request-district off, in a world of two districts: the audit's defect A), and its words, where allowed, in a
++//     record of their own whose expireAt is a date equal to the goal's end;
++//   * one running goal per class: a second is refused and nothing is written, however many goals the student has had
++//     (70 ended and 1 running: the audit's defect C);
++//   * a goal whose end has passed is settled by the next read (its verdict from the history at its end) and its
++//     words deleted in the same transaction, and it is settled the same whatever day it is read;
++//   * setting a new goal settles an ended one in the same transaction;
++//   * the reads are bounded: at most 200 evidence events, from the last six weeks.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++if (!admin.apps.length) admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'mathmaster-finish-harness' });
++const db = admin.firestore();
++const { Timestamp } = admin.firestore;
++const store = require(path.join(repo, 'functions/lib/studentGoalStore.js'));
++const tenancy = await import(path.join(repo, 'functions/shared/districtTenancy.mjs'));
++const { resolveDistrictProfile } = await import(path.join(repo, 'functions/shared/districtProfile.mjs'));
++const { MASTERY_STATUS_CODE } = await import(path.join(repo, 'functions/shared/masteryHistory.mjs'));
++
++const fs = await import('node:fs');
++const CURRENT = resolveDistrictProfile().id;
++// A second district (the made-up profile the district tests use), stood in for every call: a goal of one of its
++// students must carry ITS district, never the current one the platform falls back to.
++const OTHER_PROFILE = JSON.parse(fs.readFileSync(path.join(repo, 'tests/platform/fixtures/madeUpDistrictProfile.json'), 'utf8'));
++const DISTRICT = OTHER_PROFILE.id;
++const { id: _ignored, ...OTHER_OVERRIDES } = OTHER_PROFILE;
++const twoDistricts = async (run) => {
++  const restoreProfiles = tenancy.standInDistrictProfilesForTest({ [DISTRICT]: OTHER_OVERRIDES });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true, requestDistrictFromAccount: false });
++  try { return await run(); } finally { restoreTenancy(); restoreProfiles(); }
++};
++const studentAuth = (district = DISTRICT) => ({ uid: 'sg-student', token: { role: 'student', studentId: 'sg', [tenancy.DISTRICT_FIELD]: district } });
++const DAY = 86_400_000;
++const NOW = Date.parse('2027-01-12T15:00:00.000Z');
++let counter = 0;
++
++
++/** A student with a Developing 8.5I (and a Secure 8.8C a DOK-3 success makes Mastered reachable on) and recent work. */
++const seedStudent = async ({ events = 4, oldEvents = 0 } = {}) => {
++  counter += 1;
++  const studentId = `sg-student-${counter}`;
++  await db.collection('studentMasteryProfiles').doc(studentId).set({ profiles: {
++    '8.5I': { mastery: { estimate: 60 }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: 1, dokRepresented: [1, 2] }, accumulator: { effectiveWeight: 4 } },
++    '8.8C': { mastery: { estimate: 75 }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: 2, dokRepresented: [2, 3] }, accumulator: { effectiveWeight: 4 } },
++  } });
++  const batch = db.batch();
++  for (let n = 0; n < events + oldEvents; n += 1) {
++    const old = n >= events;
++    batch.set(db.collection('grades').doc(studentId).collection('evidenceEvents').doc(`e${n}`), {
++      eventKey: `e${n}`, occurredAt: NOW - (old ? 50 : 1) * DAY - n, alignmentKeys: [n % 2 ? 'texas:8.8C' : 'texas:8.5I'],
++      performance: { score: 1, isCorrect: true, attemptNumber: 1 }, source: { kind: 'assignment', activityRole: 'practice' }, supportUsage: {},
++    });
++  }
++  await batch.commit();
++  return studentId;
++};
++const setHistory = (studentId, weeks) => db.collection('studentMasteryHistory').doc(studentId).set({
++  weeks: Object.fromEntries(Object.entries(weeks).map(([key, status]) => [key, { skills: { '8.5I': [70, MASTERY_STATUS_CODE[status]] }, updatedAt: NOW }])),
++});
++
++const GOAL = { standard: '8.5I', kind: 'skill', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' } };
++const set = (studentId, data, { now = NOW, ownWordsAllowed = false, auth = studentAuth() } = {}) => twoDistricts(() => store.setGoal(db, {
++  auth, studentId, classId: 'sg-class', teacherEmails: ['sg.teacher@example.test'], data, ownWordsAllowed, now, Timestamp,
++}));
++const goalsAt = (studentId, now) => store.goalsFor(db, { studentId, classId: 'sg-class', now });
++const goalsOf = async (studentId) => (await db.collection('studentGoals').where('studentId', '==', studentId).get()).docs.map((doc) => ({ id: doc.id, ...doc.data() }));
++const wordsOf = async (goalId) => db.collection('studentGoalWords').doc(goalId).get();
++
++test('a goal is written with the caller\'s district from its first write (a second district, request-district off); its words too, expiring at its end', async () => {
++  assert.notEqual(DISTRICT, CURRENT, 'two districts');
++  const studentId = await seedStudent();
++  const goal = await set(studentId, { ...GOAL, ownWords: 'I want to stop guessing b.' }, { ownWordsAllowed: true });
++  const [stored] = await goalsOf(studentId);
++  assert.equal(stored.id, goal.id);
++  assert.equal(stored[tenancy.DISTRICT_FIELD], DISTRICT, 'stamped at the first write');
++  assert.deepEqual([stored.standard, stored.status, stored.hasOwnWords, stored.start.status], ['8.5I', 'active', true, 'Developing']);
++  assert.equal(stored.endsAt, goal.endsAt);
++  assert.ok(stored.endsAt - NOW >= 21 * DAY && stored.endsAt - NOW < 28 * DAY, 'it ends where a week starts, 21 to 27 days on');
++  assert.equal(JSON.stringify(stored).includes('guessing'), false, 'the words are never on the goal');
++  const words = await wordsOf(goal.id);
++  assert.equal(words.data().text, 'I want to stop guessing b.');
++  assert.equal(words.data()[tenancy.DISTRICT_FIELD], DISTRICT, 'the words are stamped with the caller\'s district too');
++  // With no sign-in the store refuses: it never falls back to a district it was not given.
++  await assert.rejects(set(studentId, GOAL, { auth: null }), (error) => error.code === 'failed-precondition');
++  assert.ok(words.data().expireAt instanceof Timestamp, 'the time-to-live field is a date');
++  assert.equal(words.data().expireAt.toMillis(), stored.endsAt, 'and it is the goal\'s end');
++  assert.equal(goal.ownWords, 'I want to stop guessing b.');
++});
++
++test('typed words refused where the district has not turned them on: nothing is written', async () => {
++  const studentId = await seedStudent();
++  await assert.rejects(set(studentId, { ...GOAL, ownWords: 'mine' }, { ownWordsAllowed: false }), (error) => error.code === 'invalid-argument');
++  assert.deepEqual(await goalsOf(studentId), []);
++});
++
++test('one running goal per class: a second is refused and nothing is written', async () => {
++  const studentId = await seedStudent();
++  await set(studentId, GOAL);
++  await assert.rejects(set(studentId, { ...GOAL, standard: '8.8C' }, { now: NOW + DAY }), (error) => error.code === 'failed-precondition' && /already have a goal/.test(error.message));
++  assert.equal((await goalsOf(studentId)).length, 1);
++});
++
++test('an ended goal is settled by the next read, its words deleted in the same transaction, the same whatever day it is read', async () => {
++  const verdicts = [];
++  for (const readAfter of [1, 30]) {
++    // eslint-disable-next-line no-await-in-loop
++    const studentId = await seedStudent();
++    // eslint-disable-next-line no-await-in-loop
++    const goal = await set(studentId, { ...GOAL, ownWords: 'mine' }, { ownWordsAllowed: true });
++    // The goal's last whole week reads Secure; the week its end starts (after the end) reads Needs Attention and must
++    // not count.
++    // eslint-disable-next-line no-await-in-loop
++    await setHistory(studentId, { '2027-02-01': 'Secure', '2027-02-08': 'Needs Attention' });
++    // eslint-disable-next-line no-await-in-loop
++    const before = await goalsAt(studentId, NOW + DAY);
++    assert.equal(before.active?.id, goal.id, 'running before its end');
++    assert.equal(before.active.ownWords, 'mine');
++    assert.deepEqual(before.active.week, { tries: 2, right: 2, onOwn: 2, withHelp: 0 }, 'this week\'s tries on its skill');
++    // eslint-disable-next-line no-await-in-loop
++    const after = await goalsAt(studentId, goal.endsAt + readAfter * DAY);
++    assert.equal(after.active, null);
++    verdicts.push(after.past.map((entry) => [entry.id === goal.id, entry.status]));
++    // eslint-disable-next-line no-await-in-loop
++    const [stored] = await goalsOf(studentId);
++    assert.deepEqual([stored.status, stored.verdictWeek], ['reached', '2027-02-01']);
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await wordsOf(goal.id)).exists, false, 'the words went with the settling');
++  }
++  assert.deepEqual(verdicts, [[[true, 'reached']], [[true, 'reached']]], 'a day after the end or a month after: the same verdict');
++});
++
++test('setting a new goal after one has ended settles the old one in the same transaction', async () => {
++  const studentId = await seedStudent();
++  const first = await set(studentId, { ...GOAL, ownWords: 'old words' }, { ownWordsAllowed: true });
++  const second = await set(studentId, { ...GOAL, standard: '8.8C' }, { now: first.endsAt + DAY });
++  const stored = Object.fromEntries((await goalsOf(studentId)).map((goal) => [goal.id, goal.status]));
++  assert.deepEqual(stored, { [first.id]: 'notYet', [second.id]: 'active' }, 'no history week: not yet');
++  assert.equal((await wordsOf(first.id)).exists, false);
++});
++
++test('Mastered is a target only where the student has met the harder question it needs', async () => {
++  const studentId = await seedStudent();
++  await assert.rejects(set(studentId, { ...GOAL, target: 'mastered' }), (error) => error.code === 'invalid-argument' && /one level up/.test(error.message));
++  const goal = await set(studentId, { ...GOAL, standard: '8.8C', target: 'mastered' });
++  assert.equal(goal.target, 'mastered');
++});
++
++test('the reads are bounded: at most 200 evidence events, from the last six weeks', async () => {
++  const studentId = await seedStudent({ events: 230, oldEvents: 5 });
++  const facts = await store.readGoalFacts(db, studentId, { now: NOW });
++  assert.equal(facts.facts.length, 200);
++  assert.ok(facts.facts.every((fact) => fact.occurredAt >= NOW - 42 * DAY));
++  const suggestions = await store.suggestGoals(db, { studentId, classId: 'sg-class', now: NOW });
++  assert.deepEqual(suggestions.skills.map((skill) => skill.standard).sort(), ['8.5I', '8.8C']);
++});
++
++test('70 ended goals and one running: the running goal is found, a second is refused, and it is settled when it ends', async () => {
++  const studentId = await seedStudent();
++  const batch = db.batch();
++  // Ids that sort BEFORE any generated id ('-' sorts before every letter and digit), as many as a limit by id reads first.
++  for (let n = 0; n < 70; n += 1) {
++    batch.set(db.collection('studentGoals').doc(`00-ended-${String(n).padStart(3, '0')}`), {
++      studentId, classId: 'sg-class', standard: '8.5I', status: n % 2 ? 'reached' : 'notYet', startsAt: NOW - (200 - n) * DAY,
++      endsAt: NOW - (180 - n) * DAY, start: { status: 'Developing' }, target: 'oneLevel', hasOwnWords: false, [tenancy.DISTRICT_FIELD]: DISTRICT,
++    });
++  }
++  await batch.commit();
++  const running = await set(studentId, { ...GOAL, ownWords: 'running words' }, { ownWordsAllowed: true });
++  await assert.rejects(set(studentId, { ...GOAL, standard: '8.8C' }, { now: NOW + DAY }), (error) => error.code === 'failed-precondition');
++  assert.equal((await goalsOf(studentId)).filter((goal) => goal.status === 'active').length, 1, 'never two running goals');
++  const during = await goalsAt(studentId, NOW + DAY);
++  assert.equal(during.active?.id, running.id);
++  assert.equal(during.past.length, 20, 'the newest 20 ended goals');
++  assert.ok(during.past.every((goal, i, all) => i === 0 || all[i - 1].startsAt >= goal.startsAt), 'newest first');
++  const after = await goalsAt(studentId, running.endsAt + DAY);
++  assert.equal(after.active, null);
++  assert.equal(after.past[0].id, running.id, 'settled, and listed first');
++  assert.equal((await wordsOf(running.id)).exists, false, 'its words went with the settling');
++});
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 756ad715..55c1bd15 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -74,7 +74,8 @@ Module._load = loadModule;
+ const TEACHER = 'teacher@example.org';
+ const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+ const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
+-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
++// The goal callables (studentGoals) are a student's own too.
++const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']);
+ const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
+ const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
+ const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 1ca7d36f..99baf4eb 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -23,6 +23,8 @@
+ //  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
+ //      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
+ //      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
++//  15. student goals: stamping: NOTED with goals off; READY with goals on and stamping on (this checkout's, or
++//      --expect stampNewWrites=true); NOT READY with goals on and stamping off;
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+@@ -66,6 +68,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+     // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
+     [14, 'typed goal words: deletion', 'noted'],
++    // Line 15 (the goal-setting build, S1): student goals are off for every district, so it is noted.
++    [15, 'student goals: stamping', 'noted'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -549,3 +553,15 @@ test('14. the reader: not known in the emulator or when the read fails, else the
+   assert.equal(failed.state, null);
+   assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
+ });
++
++test('15. student goals only once stamping is on: goals on with stamping off is NOT READY; an --expect decides as the checkout would', () => {
++  const line15 = (facts) => topic(readinessLines({ ...READY_FACTS(), ...facts }), 'student goals: stamping');
++  assert.equal(line15({}).status, 'noted', 'goals off (facts gathered before line 15 read as off)');
++  const off = line15({ goalsOn: true });
++  assert.deepEqual([off.number, off.status], [15, 'not ready']);
++  assert.match(off.why, /refuse to write until stampNewWrites is on/);
++  assert.equal(line15({ goalsOn: true, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'ready');
++  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: true } }).status, 'ready', 'the runbook says stamping goes on in the same step');
++  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: false }, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'not ready');
++  assert.equal(readinessReport({ ...READY_FACTS(), goalsOn: true }).ready, false);
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 65ac1f41..38be7cf7 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -62,13 +62,13 @@ export const WRAPPED = Object.freeze([
+   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+-  // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs and the evidence trigger.
+-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
++  // functions/mathPathFunctions.js: thirty callables, two scheduled jobs and the evidence trigger.
++  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+-  'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
+-  'startMyMathPathSession', 'submitModelingLab', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
++  'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setMyGoal', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
++  'startMyMathPathSession', 'submitModelingLab', 'suggestMyGoals', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
+   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
+   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+   'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
+@@ -188,7 +188,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 249, wrapped: 249 },
++    callable: { functions: 252, wrapped: 252 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 16, wrapped: 16 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 5eb5ded0..a9642f96 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -188,6 +188,8 @@ const WIRED = Object.freeze({
+   'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
+   'functions/lib/schoolStore.js': ['schools', 'adminAuditLog'],
+   'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
++  // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
++  'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
+   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
+diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
+index 3f9b74a5..b6b63f63 100644
+--- a/tests/platform/studentDeletionCoverage.test.mjs
++++ b/tests/platform/studentDeletionCoverage.test.mjs
+@@ -62,12 +62,6 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
+   "schools": "a district's school records: name, campus number, grades (no student)",
+   "secureTestManifests": "a test blueprint",
+   "settings": "shared settings",
+-  // NOT YET WRITTEN (the goal-setting build, GOALS-0): no code writes a goal, a look-back or a student's words until
+-  // slice S1, which seeds each in tests/integration/studentDeletion, adds it to the deletion lists and removes these
+-  // three lines in the same slice. True today only because nothing writes them; never a reason to keep them.
+-  "studentGoalCheckIns": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+-  "studentGoalWords": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+-  "studentGoals": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+   "teacherDirectory": "a teacher's directory entry",
+   "teacherIntegrations": "a teacher's integrations",
+   "teacherPreferences": "a teacher's preferences",
+diff --git a/tests/platform/studentGoals.test.mjs b/tests/platform/studentGoals.test.mjs
+new file mode 100644
+index 00000000..4de20007
+--- /dev/null
++++ b/tests/platform/studentGoals.test.mjs
+@@ -0,0 +1,188 @@
++// STUDENT GOALS: THE RULE (functions/shared/studentGoals.mjs; the goal-setting design, 3.1 to 3.3 and 5.1).
++//
++// Pure, no database. Proves: what is suggested (close skills, most-tried first, at most three, and "a skill I
++// keep missing"); what a student may choose (a recent, not-Mastered skill; Mastered only where reachable; the
++// plan only from its lists; typed words refused unless the district allows them, and capped); the records a
++// goal writes (no words on the goal; the words record expires at the goal's end); and the verdict, read from
++// the history's latest week on or before the end, whatever day it is read.
++
++import assert from 'node:assert/strict';
++import test from 'node:test';
++
++import {
++  GOAL_RULES, GOAL_STATUS, GOAL_TARGET, PLAN_WILL, buildGoalRecord, buildGoalWordsRecord, goalChoiceProblem, goalEndsAt,
++  goalEventFacts, goalHasEnded, goalLastWeek, goalVerdict, goalWeekFacts, historyWeekThrough, publicGoal, suggestGoals, validateGoalInput,
++  weekStartInstant,
++} from '../../functions/shared/studentGoals.mjs';
++import { MASTERY_STATUS } from '../../functions/shared/masteryRule.mjs';
++import { MASTERY_STATUS_CODE, buildMasteryHistoryDocument } from '../../functions/shared/masteryHistory.mjs';
++import { weekKeyFor } from '../../functions/shared/weeklyPathGrade.mjs';
++
++const DAY = 24 * 60 * 60 * 1000;
++const NOW = Date.parse('2027-01-12T15:00:00Z');
++
++// Profile entries as the mastery trigger writes them (masteryScoring.mjs), with the facts the rule reads.
++const entry = ({ estimate, events = 4, independent = 2, dok = [1, 2] }) => ({
++  mastery: { estimate, status: 'x' },
++  dimensions: { eligibleGradeLevelEvents: events, independentSuccesses: independent, dokRepresented: dok },
++  accumulator: { effectiveWeight: events },
++});
++const PROFILES = {
++  '8.5I': entry({ estimate: 60 }), // Developing
++  '8.8C': entry({ estimate: 75, dok: [1, 2, 3] }), // Secure, Mastered reachable
++  '8.7C': entry({ estimate: 55 }), // Developing
++  '8.4C': entry({ estimate: 40 }), // Needs Attention
++  '8.2D': entry({ estimate: 92, events: 6, independent: 3, dok: [2, 3] }), // Mastered
++  '8.3C': entry({ estimate: 65 }), // Developing, but no recent tries
++};
++const fact = (code, { correct = true, onOwn = correct, source = 'assignment', at = NOW - DAY } = {}) => ({ codes: [code], correct, onOwn, source, occurredAt: at });
++const FACTS = [
++  ...Array.from({ length: 5 }, (_, i) => fact('8.5I', { correct: i < 3 })),
++  ...Array.from({ length: 3 }, () => fact('8.8C')),
++  ...Array.from({ length: 2 }, () => fact('8.7C', { correct: false })),
++  ...Array.from({ length: 4 }, () => fact('8.4C', { correct: false })),
++  fact('8.2D'),
++  fact('8.2D', { correct: false }),
++];
++
++test('the profile statuses used here are the one rule\'s', async () => {
++  const { skillStatus } = await import('../../functions/shared/studentGoals.mjs');
++  assert.deepEqual(Object.fromEntries(Object.entries(PROFILES).map(([code, value]) => [code, skillStatus(value)])), {
++    '8.5I': MASTERY_STATUS.DEVELOPING, '8.8C': MASTERY_STATUS.SECURE, '8.7C': MASTERY_STATUS.DEVELOPING,
++    '8.4C': MASTERY_STATUS.NEEDS_ATTENTION, '8.2D': MASTERY_STATUS.MASTERED, '8.3C': MASTERY_STATUS.DEVELOPING,
++  });
++});
++
++test('suggestions: close skills with recent tries, most-tried first, at most three; and the skill most missed on assignments', () => {
++  const { skills, keepMissing } = suggestGoals({ profiles: PROFILES, facts: FACTS });
++  assert.deepEqual(skills.map((s) => [s.standard, s.status, s.tries, s.right, s.masteredReachable]), [
++    ['8.5I', 'Developing', 5, 3, false],
++    ['8.8C', 'Secure', 3, 3, true],
++    ['8.7C', 'Developing', 2, 0, false],
++  ]);
++  assert.ok(!skills.some((s) => s.standard === '8.3C'), 'a close skill with no recent tries is not offered');
++  assert.ok(!skills.some((s) => s.standard === '8.2D'), 'a Mastered skill is never offered');
++  assert.deepEqual([keepMissing.standard, keepMissing.misses, keepMissing.status], ['8.4C', 4, 'Needs Attention']);
++  const many = Array.from({ length: 6 }, (_, i) => `7.${i}A`);
++  const capped = suggestGoals({ profiles: Object.fromEntries(many.map((c) => [c, entry({ estimate: 60 })])), facts: many.flatMap((c) => [fact(c), fact(c)]) });
++  assert.equal(capped.skills.length, GOAL_RULES.suggestionCount);
++  assert.equal(suggestGoals({ profiles: {}, facts: [] }).keepMissing, null);
++  // Misses on My Path do not make "a skill I keep missing": it is the assignments' most-missed skill.
++  assert.equal(suggestGoals({ profiles: PROFILES, facts: [fact('8.4C', { correct: false, source: 'myMathPath' }), fact('8.4C', { correct: false, source: 'myMathPath' })] }).keepMissing, null);
++});
++
++test('an evidence event is read as the profile reads it: its codes, right or not, and on their own only when right without help', () => {
++  const event = { performance: { isCorrect: true, isMathematicallyIndependent: false }, source: { kind: 'assignment' }, occurredAt: 5 };
++  assert.deepEqual(goalEventFacts({ codes: ['8.5I', '8.5I'], event }), { codes: ['8.5I'], correct: true, onOwn: false, source: 'assignment', occurredAt: 5 });
++  assert.equal(goalEventFacts({ codes: [], event: { performance: { isCorrect: false } } }).onOwn, false);
++});
++
++const INPUT = { standard: '8.5I', kind: 'skill', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' } };
++
++test('a student\'s choices: only from the lists; typed words refused unless the district allows them, then cleaned and capped', () => {
++  assert.deepEqual(validateGoalInput(INPUT), { ok: true, choice: { ...INPUT, ownWords: '' } });
++  assert.equal(validateGoalInput({ ...INPUT, standard: '' }).ok, false);
++  assert.equal(validateGoalInput({ ...INPUT, standard: '8.5I; drop' }).ok, false);
++  assert.equal(validateGoalInput({ ...INPUT, kind: 'score' }).ok, false, 'no score goals');
++  assert.equal(validateGoalInput({ ...INPUT, target: 'ninety' }).ok, false);
++  assert.equal(validateGoalInput({ ...INPUT, plan: { when: 'getOneWrong', will: 'checkMyWork' } }).ok, false, 'nothing records "check my work"');
++  assert.ok(!PLAN_WILL.includes('checkMyWork'));
++  assert.deepEqual(validateGoalInput({ ...INPUT, ownWords: 'I want to stop guessing b.' }), { ok: false, message: 'Your school has not turned on writing your own words.' });
++  assert.equal(validateGoalInput({ ...INPUT, ownWords: '   ' }).ok, true, 'blank words are no words');
++  const allowed = validateGoalInput({ ...INPUT, ownWords: '  stop\u0007 guessing\n b  ' }, { ownWordsAllowed: true });
++  assert.equal(allowed.choice.ownWords, 'stop  guessing  b');
++  assert.equal(validateGoalInput({ ...INPUT, ownWords: 'x'.repeat(GOAL_RULES.ownWordsMaxLength + 1) }, { ownWordsAllowed: true }).ok, false);
++  assert.equal(validateGoalInput({ ...INPUT, ownWords: 'x'.repeat(GOAL_RULES.ownWordsMaxLength) }, { ownWordsAllowed: true }).ok, true);
++  assert.equal(validateGoalInput({ ...INPUT, ownWords: 7 }, { ownWordsAllowed: true }).ok, false);
++  // Unicode format characters go: bidirectional overrides and isolates, zero-width spaces and joiners, the BOM.
++  const hidden = validateGoalInput({ ...INPUT, ownWords: 'a\u202Eb\u2066c\u2069d\u200Be\u200Df\uFEFFg\u202Ah\u2067' }, { ownWordsAllowed: true });
++  assert.equal(hidden.choice.ownWords, 'abcdefgh');
++  assert.equal(validateGoalInput({ ...INPUT, ownWords: '\u202E\u200B' }, { ownWordsAllowed: true }).choice.ownWords, '', 'only format characters: no words');
++});
++
++test('a choice may become a goal only for a recent, not-Mastered skill of the student\'s own; Mastered only where reachable', () => {
++  const choice = validateGoalInput(INPUT).choice;
++  assert.equal(goalChoiceProblem({ choice, profiles: PROFILES, facts: FACTS }), null);
++  assert.equal(goalChoiceProblem({ choice: { ...choice, standard: '8.3C' }, profiles: PROFILES, facts: FACTS }), 'Choose a skill you have worked on recently.');
++  assert.equal(goalChoiceProblem({ choice: { ...choice, standard: '8.2D' }, profiles: PROFILES, facts: FACTS }), 'You have already mastered that skill: choose another.');
++  assert.match(goalChoiceProblem({ choice: { ...choice, target: GOAL_TARGET.MASTERED }, profiles: PROFILES, facts: FACTS }), /aim for one level up/);
++  assert.equal(goalChoiceProblem({ choice: { ...choice, standard: '8.8C', target: GOAL_TARGET.MASTERED }, profiles: PROFILES, facts: FACTS }), null);
++  // A fair pick that is not one of the three suggested is taken (an answer between the two calls never refuses it).
++  assert.equal(goalChoiceProblem({ choice: { ...choice, standard: '8.4C' }, profiles: PROFILES, facts: FACTS }), null);
++});
++
++test('the records: the goal carries no words and no access to anyone but its class\'s teachers; the words expire at the goal\'s end', () => {
++  const choice = validateGoalInput({ ...INPUT, ownWords: 'mine' }, { ownWordsAllowed: true }).choice;
++  const goal = buildGoalRecord({ studentId: 'S1', classId: 'c1', choice, profiles: PROFILES, now: NOW, teacherEmails: ['T@School.test', null, 't@school.test'] });
++  assert.deepEqual(goal, {
++    schemaVersion: 1, studentId: 'S1', classId: 'c1', authorizedTeacherEmails: ['t@school.test'], standard: '8.5I', kind: 'skill',
++    start: { status: 'Developing', estimate: 60 }, target: 'oneLevel', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' },
++    hasOwnWords: true, suggestedBy: 'student', startsAt: NOW, endsAt: goalEndsAt(NOW), status: 'active', verdictWeek: null, createdAt: NOW, updatedAt: NOW,
++  });
++  assert.ok(!JSON.stringify(goal).includes('mine'), 'the words are never on the goal');
++  const words = buildGoalWordsRecord({ goalId: 'g1', goal, text: 'mine' });
++  assert.deepEqual(words, { schemaVersion: 1, goalId: 'g1', studentId: 'S1', classId: 'c1', authorizedTeacherEmails: ['t@school.test'], text: 'mine', hidden: null, expireAt: goal.endsAt });
++  assert.equal(goalHasEnded(goal, goal.endsAt - 1), false);
++  assert.equal(goalHasEnded(goal, goal.endsAt), true);
++  assert.equal(goalHasEnded({ ...goal, status: GOAL_STATUS.REACHED }, NOW), true);
++  assert.ok(!('authorizedTeacherEmails' in publicGoal({ id: 'g1', goal })), 'the student is never shown the access list');
++});
++
++test('a goal ends where a week starts: the first Monday midnight (the weeks\' time zone) at least 21 days on, never sooner', () => {
++  for (const day of ['2027-01-11', '2027-01-13', '2027-01-17', '2027-03-10', '2027-11-01']) {
++    for (const hour of ['06:00', '15:00', '23:30']) {
++      const start = Date.parse(`${day}T${hour}:00Z`);
++      const end = goalEndsAt(start);
++      assert.ok(end - start >= 21 * DAY && end - start < 28 * DAY, `${day} ${hour}: ${(end - start) / DAY} days`);
++      assert.equal(end, weekStartInstant(weekKeyFor(end)), 'it is the first instant of its week');
++      assert.notEqual(weekKeyFor(end - 1), weekKeyFor(end), 'the instant before is the week before');
++    }
++  }
++  // A Wednesday start (the audit's case) ends on the Monday 26 days later, Chicago midnight (UTC-6 in winter).
++  assert.equal(new Date(goalEndsAt(Date.parse('2027-01-13T15:00:00Z'))).toISOString(), '2027-02-08T06:00:00.000Z');
++});
++
++// The history as the mastery trigger writes it: one entry per week, keyed by its Monday, holding that week's LAST update.
++const historyFrom = (updates) => updates.reduce((existing, { at, estimate }) => buildMasteryHistoryDocument({
++  existing,
++  profiles: { '8.5I': entry({ estimate }) },
++  studentId: 'S1',
++  occurredAt: at,
++  now: at,
++}), null);
++
++test('the verdict, built with the real history builder: from the last whole week before the end; work after the end never moves it, whatever day it is read', () => {
++  // The audit's case: set Wednesday 13 January, Developing; Developing still in the goal's last whole week.
++  const startsAt = Date.parse('2027-01-13T15:00:00Z');
++  const goal = { standard: '8.5I', start: { status: 'Developing' }, target: 'oneLevel', startsAt, endsAt: goalEndsAt(startsAt) };
++  assert.equal(goalLastWeek(goal), '2027-02-01');
++  const during = [
++    { at: Date.parse('2027-01-14T15:00:00Z'), estimate: 60 },
++    { at: Date.parse('2027-02-03T15:00:00Z'), estimate: 62 }, // the last whole week: still Developing
++  ];
++  const afterEnd = [
++    { at: Date.parse('2027-02-10T15:00:00Z'), estimate: 75 }, // the week the end starts: Secure, but after the end
++    { at: Date.parse('2027-02-12T15:00:00Z'), estimate: 80 },
++  ];
++  const settledOnTheDay = goalVerdict({ goal, history: historyFrom(during) });
++  const settledAWeekLater = goalVerdict({ goal, history: historyFrom([...during, ...afterEnd]) });
++  assert.deepEqual(settledOnTheDay, { status: 'notYet', endStatus: 'Developing', verdictWeek: '2027-02-01' });
++  assert.deepEqual(settledAWeekLater, settledOnTheDay, 'the same verdict whichever day it is read');
++  // Work in the last whole week counts, however late in it.
++  const lateInTheLastWeek = historyFrom([...during, { at: Date.parse('2027-02-07T20:00:00Z'), estimate: 74 }]);
++  assert.equal(goalVerdict({ goal, history: lateInTheLastWeek }).status, 'reached');
++  assert.equal(goalVerdict({ goal, history: historyFrom([...during, { at: Date.parse('2027-02-07T20:00:00Z'), estimate: 74 }, ...afterEnd]) }).status, 'reached');
++  // A week with no work has no entry: the latest week before counts; none at all: not yet.
++  assert.equal(historyWeekThrough(historyFrom([during[0]]), '2027-02-01'), '2027-01-11');
++  assert.deepEqual(goalVerdict({ goal, history: null }), { status: 'notYet', endStatus: 'Not Enough Evidence', verdictWeek: null });
++  assert.equal(goalVerdict({ goal: { ...goal, target: 'mastered' }, history: lateInTheLastWeek }).status, 'movedUp', 'up, but short of Mastered');
++  // Hand-set codes read the same way (Mastered at the end of the last week).
++  const coded = { weeks: { '2027-02-01': { skills: { '8.5I': [92, MASTERY_STATUS_CODE.Mastered] } } } };
++  assert.equal(goalVerdict({ goal: { ...goal, target: 'mastered' }, history: coded }).status, 'reached');
++});
++
++test('the week\'s facts: tries and right answers on the goal\'s skill since the week began, on their own and with help', () => {
++  const since = NOW - 3 * DAY;
++  const facts = [fact('8.5I'), fact('8.5I', { onOwn: false }), fact('8.5I', { correct: false }), fact('8.5I', { at: since - 1 }), fact('8.8C')];
++  assert.deepEqual(goalWeekFacts({ facts, standard: '8.5I', since }), { tries: 3, right: 2, onOwn: 1, withHelp: 1 });
++});
+diff --git a/tests/platform/studentGoalsCallables.test.mjs b/tests/platform/studentGoalsCallables.test.mjs
+new file mode 100644
+index 00000000..871610fd
+--- /dev/null
++++ b/tests/platform/studentGoalsCallables.test.mjs
+@@ -0,0 +1,193 @@
++// STUDENT GOALS: THE CALLABLES' GATES (suggestMyGoals, setMyGoal, getMyGoal in functions/mathPathFunctions.js;
++// the goal-setting design, 5.2 and 5.3; the owner's Q48: built switched off).
++//
++// The deployed backend, on a small database that answers reads and refuses (and counts) any write. Proves:
++//   - as shipped (studentGoals off), every caller is refused before the database is read, and nothing is written;
++//   - a teacher is refused as the wrong role, switch on or off;
++//   - with the switch on, the district must be KNOWN, not assumed: with stamping off (as shipped), with no
++//     district on the sign-in, or with a class of another district, each call is refused and nothing is written;
++//   - with the switch on and the district known, the suggestions are read from the student's own records only,
++//     with the bounded read of their evidence (the last six weeks, at most 200), and nothing is written.
++// What the records hold and how a goal is set, settled and deleted is the emulator suite,
++// tests/integration/studentGoals.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++
++// ---- a database of plain documents at any depth: reads answered and logged, writes refused and counted ----
++const store = new Map();
++const log = { reads: [], writes: 0 };
++const refuseWrite = () => { log.writes += 1; throw new Error('a write was attempted'); };
++const snapshotOf = (fullPath) => {
++  const data = store.get(fullPath);
++  const id = fullPath.split('/').pop();
++  return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)), ref: { id, path: fullPath } };
++};
++const collectionAt = (collectionPath, filters = [], order = null, cap = Infinity) => ({
++  where: (field, op, value) => collectionAt(collectionPath, [...filters, { field, op, value }], order, cap),
++  orderBy: (field, direction = 'asc') => collectionAt(collectionPath, filters, { field, direction }, cap),
++  limit: (count) => collectionAt(collectionPath, filters, order, count),
++  doc: (id) => docAt(`${collectionPath}/${id}`),
++  add: refuseWrite,
++  get: async () => {
++    log.reads.push(`${collectionPath}?${filters.map(({ field, op, value }) => `${field} ${op} ${value}`).join(' & ')}${order ? ` by ${order.field} ${order.direction}` : ''}${cap === Infinity ? '' : ` limit ${cap}`}`);
++    const depth = collectionPath.split('/').length + 1;
++    let docs = [...store.keys()].filter((key) => key.startsWith(`${collectionPath}/`) && key.split('/').length === depth).sort().map(snapshotOf)
++      .filter((snapshot) => filters.every(({ field, op, value }) => {
++        const found = snapshot.data()?.[field];
++        if (op === '==') return found === value;
++        if (op === '>=') return found >= value;
++        throw new Error(`the fake has no ${op}`);
++      }));
++    if (order) docs = docs.sort((a, b) => (order.direction === 'desc' ? -1 : 1) * (a.data()[order.field] - b.data()[order.field]));
++    docs = docs.slice(0, cap);
++    return { docs, empty: docs.length === 0, size: docs.length };
++  },
++});
++const docAt = (fullPath) => ({
++  id: fullPath.split('/').pop(),
++  path: fullPath,
++  collection: (name) => collectionAt(`${fullPath}/${name}`),
++  get: async () => { log.reads.push(fullPath); return snapshotOf(fullPath); },
++  set: refuseWrite, update: refuseWrite, delete: refuseWrite, create: refuseWrite,
++});
++const db = {
++  collection: (name) => collectionAt(name),
++  doc: (fullPath) => docAt(fullPath),
++  getAll: async (...refs) => refs.map((ref) => snapshotOf(ref.path)),
++  runTransaction: refuseWrite, batch: refuseWrite, bulkWriter: refuseWrite, recursiveDelete: refuseWrite, collectionGroup: refuseWrite,
++};
++
++const Module = require('node:module');
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const adminFirestore = functionsRequire('firebase-admin/firestore');
++const loadModule = Module._load;
++Module._load = function load(request, ...rest) {
++  if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => db };
++  return loadModule.call(this, request, ...rest);
++};
++const backend = functionsRequire('./platformEntry.js');
++Module._load = loadModule;
++
++// ---- the world: one student in one class of the current district, with a little recent work ----
++const CURRENT = resolveDistrictProfile().id;
++const STUDENT = 'S-GOAL-1';
++const NOW = Date.now();
++const DAY = 24 * 60 * 60 * 1000;
++const student = (district = CURRENT) => ({ uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT, ...(district ? { [DISTRICT_FIELD]: district } : {}) } });
++const teacher = { uid: 'uid-t', token: { role: 'teacher', email: 't@example.org', email_verified: true, [DISTRICT_FIELD]: CURRENT } };
++const event = (n, code, { daysAgo = 1, correct = true } = {}) => [`grades/${STUDENT}/evidenceEvents/e${String(n).padStart(4, '0')}`, {
++  eventKey: `e${n}`, occurredAt: NOW - daysAgo * DAY, alignmentKeys: [`texas:${code}`],
++  performance: { score: correct ? 1 : 0, isCorrect: correct, attemptNumber: 1 }, source: { kind: 'assignment', activityRole: 'practice' }, supportUsage: {},
++}];
++const seed = ({ classDistrict = CURRENT } = {}) => {
++  store.clear();
++  store.set(`grades/${STUDENT}`, { classId: 'class-1', assignedTeacherEmail: 't@example.org', status: 'active', [DISTRICT_FIELD]: CURRENT });
++  store.set('classes/class-1', { teacherOfRecord: 't@example.org', status: 'active', ...(classDistrict ? { [DISTRICT_FIELD]: classDistrict } : {}) });
++  store.set(`studentMasteryProfiles/${STUDENT}`, { profiles: {
++    '8.5I': { mastery: { estimate: 60 }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: 1, dokRepresented: [1, 2] }, accumulator: { effectiveWeight: 4 } },
++  } });
++  [event(1, '8.5I'), event(2, '8.5I', { correct: false }), event(3, '8.5I'), event(4, '8.5I', { daysAgo: 60 })].forEach(([key, value]) => store.set(key, value));
++};
++
++const GOALS_ON = { ...currentDistrictFeatures(), studentGoals: true };
++const KNOWN = { ...DISTRICT_TENANCY, stampNewWrites: true };
++const call = async (name, auth, data = {}, { switches = null, tenancy = null } = {}) => {
++  const restoreSwitches = standInDistrictFeaturesForTest(switches);
++  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
++  log.reads = [];
++  log.writes = 0;
++  try {
++    return { result: await backend[name].run({ auth, data }), error: null, reads: [...log.reads], writes: log.writes };
++  } catch (error) {
++    return { result: null, error, reads: [...log.reads], writes: log.writes };
++  } finally {
++    restoreTenancy();
++    restoreSwitches();
++  }
++};
++const NAMES = ['suggestMyGoals', 'setMyGoal', 'getMyGoal'];
++const GOAL = { standard: '8.5I', kind: 'skill', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'askMyTeacher' } };
++
++test.beforeEach(() => seed());
++
++test('as shipped (studentGoals off), every caller is refused before the database is read, and nothing is written', async () => {
++  assert.notEqual(currentDistrictFeatures().studentGoals, true, 'off for the current district');
++  for (const name of NAMES) {
++    for (const tenancy of [null, KNOWN]) {
++      const off = await call(name, student(), GOAL, { switches: null, tenancy });
++      assert.equal(off.error?.code, 'failed-precondition', name);
++      assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
++      assert.deepEqual([off.reads, off.writes], [[], 0], `${name} read or wrote with its switch off`);
++    }
++  }
++});
++
++test('a teacher is refused as the wrong role, with the switch on or off', async () => {
++  for (const name of NAMES) {
++    for (const switches of [null, GOALS_ON]) {
++      const refused = await call(name, teacher, GOAL, { switches, tenancy: KNOWN });
++      assert.equal(refused.error?.code, 'permission-denied', name);
++      assert.equal(refused.writes, 0);
++    }
++  }
++});
++
++test('switch on, district not known: stamping off (as shipped), no district on the sign-in, or a class of another district, each refused with nothing written', async () => {
++  const unavailable = 'Goals are not available for your class yet.';
++  for (const name of NAMES) {
++    const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: null });
++    assert.deepEqual([stampingOff.error?.code, stampingOff.error?.message, stampingOff.writes], ['failed-precondition', unavailable, 0], `${name}: stamping off`);
++    const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
++    assert.deepEqual([noClaim.error?.code, noClaim.error?.message, noClaim.writes], ['failed-precondition', unavailable, 0], `${name}: no district on the sign-in`);
++    seed({ classDistrict: null });
++    const classUnstamped = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
++    assert.deepEqual([classUnstamped.error?.code, classUnstamped.writes], ['failed-precondition', 0], `${name}: a class that names no district`);
++    seed({ classDistrict: 'some-other-district' });
++    const otherClass = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
++    assert.deepEqual([otherClass.error?.code, otherClass.writes], ['failed-precondition', 0], `${name}: a class of another district`);
++    seed();
++  }
++});
++
++test('switch on, district known: the suggestions come from the student\'s own records, by the bounded read, and nothing is written', async () => {
++  const { result, error, reads, writes } = await call('suggestMyGoals', student(), {}, { switches: GOALS_ON, tenancy: KNOWN });
++  assert.equal(error, null, error?.message);
++  assert.equal(writes, 0);
++  assert.deepEqual(result.skills.map((skill) => [skill.standard, skill.tries, skill.right]), [['8.5I', 3, 2]], 'the 60-day-old try is outside the six weeks');
++  assert.equal(result.hasActiveGoal, false);
++  assert.equal(result.ownWordsAllowed, false, 'typed words are off for the current district');
++  const evidence = reads.filter((read) => read.includes('evidenceEvents'));
++  assert.equal(evidence.length, 1);
++  assert.match(evidence[0], new RegExp(`^grades/${STUDENT}/evidenceEvents\\?occurredAt >= \\d+ by occurredAt desc limit 200$`));
++  const sixWeeks = Number(evidence[0].match(/>= (\d+)/)[1]);
++  assert.ok(Math.abs(NOW - sixWeeks - 42 * DAY) < 60 * 1000, 'the window is six weeks');
++  assert.ok(reads.every((read) => read.includes(STUDENT) || read === 'classes/class-1'), `only the student's own records and their class: ${reads.join(', ')}`);
++});
++
++test('a deactivated student is refused by every goal callable, with nothing written, even with a token still valid', async () => {
++  // A deactivated account's sessions are revoked, but a token issued before stays valid up to an hour and a callable
++  // does not ask the sign-in service again: requireStudent reads only the token, so the roster row decides.
++  for (const name of NAMES) {
++    seed();
++    store.set(`grades/${STUDENT}`, { ...store.get(`grades/${STUDENT}`), status: 'disabled' });
++    const refused = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
++    assert.deepEqual([refused.error?.code, refused.error?.message, refused.writes], ['permission-denied', 'Your account is turned off. Ask your teacher.', 0], name);
++  }
++});
++
++test('setMyGoal is refused while merges and resets do not handle goal records (GOAL_WRITES_UNLOCKED), switch on and district known, with nothing written', async () => {
++  const { GOAL_WRITES_UNLOCKED } = await import('../../functions/shared/studentGoals.mjs');
++  assert.equal(GOAL_WRITES_UNLOCKED, false, 'locked until slice S1b');
++  const refused = await call('setMyGoal', student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
++  assert.deepEqual([refused.error?.code, refused.error?.message, refused.writes], ['failed-precondition', 'Goals are not available for your class yet.', 0]);
++});
+diff --git a/tests/platform/studentGoalsMergeReset.test.mjs b/tests/platform/studentGoalsMergeReset.test.mjs
+new file mode 100644
+index 00000000..5b39cdc2
+--- /dev/null
++++ b/tests/platform/studentGoalsMergeReset.test.mjs
+@@ -0,0 +1,38 @@
++// STUDENT GOALS ARE NOT SET UNTIL MERGES AND RESETS HANDLE THEM (the integrator's audit of S1, item 6).
++//
++// combineStudentAccounts leaves the retired account's records where they are, and no later deletion of the kept
++// student reaches them; resetPreproductionTestData clears only the collections it lists. So while either does not
++// handle studentGoals, studentGoalCheckIns and studentGoalWords, no goal may be written at all: setMyGoal refuses
++// (GOAL_WRITES_UNLOCKED, functions/shared/studentGoals.mjs), whatever the switch. This holds that constant EQUAL to
++// whether both functions handle the three collections: it cannot be turned on before they do, and must be once they
++// do. The real handling is slice S1b; the refusal itself is in studentGoalsCallables.test.mjs.
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import test from 'node:test';
++
++import { GOAL_WRITES_UNLOCKED } from '../../functions/shared/studentGoals.mjs';
++import { COLLECTIONS_THAT_STAY } from '../../functions/shared/studentAccountMerge.mjs';
++
++const require = createRequire(import.meta.url);
++const admin = require('../../functions/lib/admin.js');
++const GOAL_COLLECTIONS = ['studentGoals', 'studentGoalCheckIns', 'studentGoalWords'];
++
++/** Whether the pre-production reset clears, and a merge names (as staying or as handled), each goal collection. */
++export const mergeAndResetHandleGoals = ({ resetCollections, mergeStays }) => {
++  const named = mergeStays.flatMap((entry) => String(entry.collection).split(/[\s,]+/));
++  return GOAL_COLLECTIONS.every((name) => resetCollections.includes(name) && named.includes(name));
++};
++
++test('goals may be set only once merges and resets handle the three goal collections, and must be then', () => {
++  const handled = mergeAndResetHandleGoals({ resetCollections: admin.PREPRODUCTION_RESET_COLLECTIONS, mergeStays: COLLECTIONS_THAT_STAY });
++  assert.equal(GOAL_WRITES_UNLOCKED, handled, handled
++    ? 'merges and resets handle goals now: set GOAL_WRITES_UNLOCKED to true'
++    : 'GOAL_WRITES_UNLOCKED is true but combineStudentAccounts or resetPreproductionTestData does not handle the goal collections');
++});
++
++test('the check can fail either way', () => {
++  const all = { resetCollections: [...GOAL_COLLECTIONS], mergeStays: [{ collection: GOAL_COLLECTIONS.join(', '), why: 'x' }] };
++  assert.equal(mergeAndResetHandleGoals(all), true);
++  assert.equal(mergeAndResetHandleGoals({ ...all, resetCollections: ['studentGoals', 'studentGoalCheckIns'] }), false, 'the words not reset');
++  assert.equal(mergeAndResetHandleGoals({ ...all, mergeStays: [{ collection: 'studentGoals, studentGoalWords', why: 'x' }] }), false, 'the look-backs not named in a merge');
++});
+diff --git a/tests/platform/studentGoalsReads.test.mjs b/tests/platform/studentGoalsReads.test.mjs
+new file mode 100644
+index 00000000..d75e6687
+--- /dev/null
++++ b/tests/platform/studentGoalsReads.test.mjs
+@@ -0,0 +1,104 @@
++// STUDENT GOALS: WHAT getMyGoal READS, AND WHEN IT OPENS A TRANSACTION (functions/lib/studentGoalStore.js goalsFor;
++// the audit's item 4: it read up to about 265 documents and opened a transaction on every call).
++//
++// On a small database that counts every document a query or a get returns, every query, and every transaction:
++//   - no goal: two small queries (the running goals, the newest goals), no profile, no evidence, no history, no transaction;
++//   - a goal running: also the profile and this week's evidence (at most 100 events), still no history and no transaction;
++//   - a running goal whose end has passed: the history and ONE transaction (it is settled), and no evidence or profile.
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import test from 'node:test';
++
++const require = createRequire(import.meta.url);
++const store = require('../../functions/lib/studentGoalStore.js');
++const { goalEndsAt } = await import('../../functions/shared/studentGoals.mjs');
++
++const DAY = 24 * 60 * 60 * 1000;
++const NOW = Date.parse('2027-01-13T15:00:00Z');
++const STUDENT = 'S-READS';
++
++/** A database of plain documents at any depth that answers, applies writes, and counts. */
++const makeDb = (documents) => {
++  const data = new Map(Object.entries(structuredClone(documents)));
++  const count = { queries: [], documents: 0, transactions: 0, writes: 0 };
++  const snapshotOf = (fullPath) => {
++    const value = data.get(fullPath);
++    return { id: fullPath.split('/').pop(), exists: value !== undefined, data: () => structuredClone(value), ref: docAt(fullPath) };
++  };
++  const collectionAt = (collectionPath, filters = [], order = null, cap = Infinity) => ({
++    where: (field, op, value) => collectionAt(collectionPath, [...filters, { field, op, value }], order, cap),
++    orderBy: (field, direction = 'asc') => collectionAt(collectionPath, filters, { field, direction }, cap),
++    limit: (n) => collectionAt(collectionPath, filters, order, n),
++    doc: (id) => docAt(`${collectionPath}/${id}`),
++    get: async () => {
++      count.queries.push(collectionPath.split('/').pop());
++      const depth = collectionPath.split('/').length + 1;
++      let docs = [...data.keys()].filter((key) => key.startsWith(`${collectionPath}/`) && key.split('/').length === depth).sort().map(snapshotOf)
++        .filter((snapshot) => filters.every(({ field, op, value }) => (op === '==' ? snapshot.data()[field] === value : snapshot.data()[field] >= value)));
++      if (order) docs = docs.sort((a, b) => (order.direction === 'desc' ? -1 : 1) * (a.data()[order.field] - b.data()[order.field]));
++      docs = docs.slice(0, cap);
++      count.documents += Math.max(1, docs.length);
++      return { docs, empty: !docs.length, size: docs.length };
++    },
++  });
++  const docAt = (fullPath) => ({
++    id: fullPath.split('/').pop(),
++    path: fullPath,
++    collection: (name) => collectionAt(`${fullPath}/${name}`),
++    get: async () => { count.documents += 1; count.queries.push(fullPath.split('/')[0]); return snapshotOf(fullPath); },
++  });
++  const write = (ref, value) => { count.writes += 1; if (value === undefined) data.delete(ref.path); else data.set(ref.path, { ...(data.get(ref.path) || {}), ...value }); };
++  return {
++    count,
++    data,
++    collection: (name) => collectionAt(name),
++    runTransaction: async (run) => {
++      count.transactions += 1;
++      return run({ get: (target) => target.get(), update: (ref, value) => write(ref, value), delete: (ref) => write(ref), create: (ref, value) => write(ref, value), set: (ref, value) => write(ref, value) });
++    },
++  };
++};
++
++const goal = (id, { endsAt, status = 'active', classId = 'c1' }) => [`studentGoals/${id}`, {
++  studentId: STUDENT, classId, standard: '8.5I', status, start: { status: 'Developing' }, target: 'oneLevel', hasOwnWords: false, startsAt: NOW - 3 * DAY, endsAt,
++}];
++const evidence = Object.fromEntries(Array.from({ length: 150 }, (_, n) => [`grades/${STUDENT}/evidenceEvents/e${n}`, {
++  eventKey: `e${n}`, occurredAt: NOW - n * 60 * 1000, alignmentKeys: ['texas:8.5I'], performance: { score: 1, isCorrect: true }, source: { kind: 'assignment' }, supportUsage: {},
++}]));
++const WORLD = {
++  [`studentMasteryProfiles/${STUDENT}`]: { profiles: { '8.5I': { mastery: { estimate: 60 }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: 1, dokRepresented: [1] } } } },
++  [`studentMasteryHistory/${STUDENT}`]: { weeks: {} },
++  ...evidence,
++};
++const read = async (documents) => {
++  const db = makeDb({ ...WORLD, ...documents });
++  const answer = await store.goalsFor(db, { studentId: STUDENT, classId: 'c1', now: NOW });
++  return { answer, count: db.count };
++};
++
++test('no goal: two small queries, nothing else read, no transaction', async () => {
++  const { answer, count } = await read({});
++  assert.deepEqual([answer.active, answer.past], [null, []]);
++  assert.deepEqual(count.queries, ['studentGoals', 'studentGoals']);
++  assert.equal(count.transactions, 0);
++  assert.equal(count.writes, 0);
++  assert.ok(count.documents <= 2, `${count.documents} documents`);
++});
++
++test('a goal running: also the profile and this week\'s evidence (at most 100), no history, no transaction', async () => {
++  const { answer, count } = await read(Object.fromEntries([goal('g1', { endsAt: goalEndsAt(NOW) })]));
++  assert.equal(answer.active?.id, 'g1');
++  assert.equal(count.transactions, 0);
++  assert.ok(!count.queries.includes('studentMasteryHistory'), 'no history');
++  assert.deepEqual(count.queries.filter((name) => name === 'evidenceEvents').length, 1);
++  assert.ok(count.documents <= 1 + 1 + 100 + 2, `${count.documents} documents: the running goal, the profile, at most 100 events, the newest goals`);
++});
++
++test('a running goal whose end has passed: the history and one transaction to settle it, and no profile or evidence', async () => {
++  const { answer, count } = await read(Object.fromEntries([goal('g1', { endsAt: NOW - DAY })]));
++  assert.equal(answer.active, null);
++  assert.equal(answer.past[0]?.status, 'notYet');
++  assert.equal(count.transactions, 1);
++  assert.ok(count.queries.includes('studentMasteryHistory'));
++  assert.ok(!count.queries.includes('evidenceEvents') && !count.queries.includes('studentMasteryProfiles'), count.queries.join(', '));
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 13dbdfc8..24fd6c7c 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -318,7 +318,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
+-    getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
++    getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
+     getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
+@@ -354,7 +354,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
+     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
+     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
+-    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setStudentAccountStatus
++    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setMyGoal setStudentAccountStatus
+     setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention
+     setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory
+     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
+@@ -364,7 +364,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
+     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
+     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
+-    submitTestCycleCorrectionResponse swapChallengeDryRunRound sweepStudentResponseCheckpoints
++    submitTestCycleCorrectionResponse suggestMyGoals swapChallengeDryRunRound sweepStudentResponseCheckpoints
+     syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
+     teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
+     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
+diff --git a/tests/rules/studentGoalsRules.test.mjs b/tests/rules/studentGoalsRules.test.mjs
+index 2bcbb697..6e6e6ef8 100644
+--- a/tests/rules/studentGoalsRules.test.mjs
++++ b/tests/rules/studentGoalsRules.test.mjs
+@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
+ import { readFile } from 'node:fs/promises';
+ import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import {
+-  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
++  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
+ } from 'firebase/firestore';
+ 
+ // studentGoals, studentGoalCheckIns and studentGoalWords — a student's goal, its weekly look-backs and
+@@ -90,6 +90,8 @@ for (const { file, enforced: switchStates } of FILES) {
+           await assertFails(getDoc(at)).catch((error) => { throw new Error(`${why} could get: ${error.message}`); });
+           await assertFails(getDocs(query(collection(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could list their own: ${error.message}`); });
+           await assertFails(getDocs(query(collection(db, name), where('district', '==', HERE)))).catch((error) => { throw new Error(`${why} could list the district's: ${error.message}`); });
++          // A query across every collection of that name, at any depth (S1, the integrator's audit).
++          await assertFails(getDocs(query(collectionGroup(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could query the collection group: ${error.message}`); });
+           await assertFails(setDoc(doc(db, `${name}/new-${id}`), { ...data })).catch((error) => { throw new Error(`${why} could create: ${error.message}`); });
+           await assertFails(setDoc(at, { ...data })).catch((error) => { throw new Error(`${why} could overwrite: ${error.message}`); });
+           await assertFails(updateDoc(at, { status: 'ended' })).catch((error) => { throw new Error(`${why} could update: ${error.message}`); });

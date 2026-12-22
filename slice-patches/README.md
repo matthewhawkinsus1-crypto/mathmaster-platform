@@ -3,6 +3,9 @@
 Each row: the patch, its base, the commit it was cut from, the tree `main` + patch gives, its sha256, what ran.
 Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/handoffs/lanes' ':(exclude)slice-patches'`.
 
+**Newest cut: `after-filing-68a1347/`** (its own README): S1, S1b and S1c on `main` 68a1347a plus the ledger filing. The rows
+below are the cuts before it.
+
 | Slice | Patch | Base (`main`) | Commit | Tree of base + patch | sha256 | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | **S1** on `main` d65260fb | `S1.patch` | `d65260fb4b86cd62c34f55a128e2282b074ec09a` | `c19e34c6bc8ccd49ce2c8961e794517cb35f1f82` | `2889b999b2142819940425b920f2aa07f1103124` | `5018a2927edee6c7f252a0311b952c8cf78cd4f4dba80ed529494cc4846dc64f` | ready (audit TAKE, same bytes) |
