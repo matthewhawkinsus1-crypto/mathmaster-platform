@@ -1,0 +1,774 @@
+diff --git a/.github/workflows/ci-queue.yml b/.github/workflows/ci-queue.yml
+index 9cda97e..700a46c 100644
+--- a/.github/workflows/ci-queue.yml
++++ b/.github/workflows/ci-queue.yml
+@@ -20,8 +20,22 @@ name: CI queue
+ # head branch is in this repository (scripts/lib/ciQueue.mjs), so it can never
+ # cancel another open pull request's runs. It reports no check on the pull
+ # request.
++#
++# `push` to main as well, since 2026-12-22. GitHub blocks `pull_request_target`
++# in a public repository unless an Actions event policy allows it (enforced
++# from 2026-12-02): every run of this workflow from 2026-12-07 to 2026-12-22,
++# 135 of 135, ended in "startup failure" with no job. A merge is also a push
++# to main, which nothing blocks, so the push cancels the unfinished runs of the
++# pull request(s) its commit merged (GitHub's "pull requests of this commit";
++# only closed, merged ones). A pull request closed WITHOUT merging sends no
++# push: that case still needs `pull_request_target`, and works once the owner
++# allows this file in the event policy (docs/ci.md, "Clear the queue").
++# It runs no test, and its job on main's commit is not the check a deploy or
++# branch protection reads (those read ci.yml's).
+ 
+ on:
++  push:
++    branches: [main]
+   pull_request_target:
+     # Only pull requests into main: those are the only ones ci.yml runs for,
+     # so a closed pull request into any other branch has nothing to cancel.
+@@ -57,12 +71,21 @@ jobs:
+       contents: read
+       # Cancelling a workflow run.
+       actions: write
++      # Whether the pull request is closed, and its branch and head commit: a
++      # closed pull request's runs no longer list it (scripts/lib/ciQueue.mjs).
++      pull-requests: read
+     steps:
+       # The base branch (the default for pull_request_target), scripts only.
+       - uses: actions/checkout@v6
+         with:
+           sparse-checkout: scripts
+           persist-credentials: false
++      - name: Cancel the unfinished runs of the pull request this push merged
++        if: github.event_name == 'push'
++        env:
++          GITHUB_TOKEN: ${{ github.token }}
++          MERGE_COMMIT: ${{ github.sha }}
++        run: node scripts/ci-cancel-pr-runs.mjs --merged-in "$MERGE_COMMIT"
+       - name: Cancel the closed pull request's unfinished runs
+         if: github.event_name == 'pull_request_target'
+         env:
+diff --git a/AGENTS.md b/AGENTS.md
+index 9c50641..3d35e86 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -84,7 +84,10 @@ written anywhere else never runs — check your new file is inside one of them.
+ - **One entry point, one required check.** `.github/workflows/ci.yml` runs on
+   every pull request and every push to main. It calls the other workflows and
+   ends in **CI gate**, the only check branch protection requires: red anywhere
+-  is red there. Nothing else triggers on `pull_request` or `push`.
++  is red there. Nothing else triggers on `pull_request` or `push`, except
++  `ci-queue.yml` on a push to main: it runs no test, and only cancels the
++  leftover runs of the pull request that push merged (`docs/ci.md`, "Clear
++  the queue").
+ - **Areas.** `full-platform-suite.yml` runs on every pull request. Each other
+   workflow runs only when the pull request changes a file in its area,
+   `scripts/lib/ciAreas.mjs` (GitHub's `paths` rules: in order, the last match
+diff --git a/docs/ci.md b/docs/ci.md
+index e28ddb5..10bba07 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -11,6 +11,13 @@ of runner time, so one full run fills every runner for about 40 minutes
+ added that day: "The longest jobs are split" below). That
+ is why a pull request does not run everything on every push.
+ 
++**Measured 2026-12-22:** the account ran **40** jobs at a time, not 20 (40 at
++once for about nine of that day's hours; never 41), and used 31,200 runner
++minutes by 20:00 UTC: 15,900 for main's 18 full runs (about 840 each) and
++15,300 for pull requests. The times on this page that are "of the 20-runner
++pool" were written for 20: with 40, halve them. The runner minutes are
++unchanged.
++
+ ## What runs when
+ 
+ | | What runs | Jobs | Runner minutes |
+@@ -196,12 +203,26 @@ main matters more than pull requests.
+ 
+ ## Clear the queue
+ 
+-**It happens by itself when a pull request into main is closed or merged.**
+-The **CI queue** workflow cancels that pull request's unfinished runs: only
+-runs GitHub lists under that pull request's number whose branch is in this
++**It happens by itself when a pull request is merged into main.** The merge is
++a push to main, and on that push the **CI queue** workflow asks GitHub which
++pull request the commit merged and cancels that pull request's unfinished runs.
++
++Which runs are a pull request's: while it is open, the runs GitHub lists under
++its number. Once it is closed GitHub lists **no** pull request on its runs, so
++they are the runs that list none and are on the closed pull request's own
++branch and head commit (both read from GitHub, not from the event), in this
+ repository. Another open pull request's runs are never touched, even on the
+-same commit. A pull request from a fork is not listed on its runs, so its runs
+-are not cancelled this way; the "older than" sweep below catches them.
++same commit: they list their own number. A fork's runs are not cancelled this
++way; the "older than" sweep below catches them.
++
++**A pull request closed without merging** sends no push. The workflow also
++listens for `pull_request_target` (closed), which would cover it, but GitHub
++blocks that event in a public repository unless the owner allows it: every run
++of **CI queue** from 2026-12-07 to 2026-12-22 (135 of 135) ended in "startup
++failure" for that reason, and cancelled nothing. Until the owner allows it
++(Settings → Actions → the event policy, for `.github/workflows/ci-queue.yml`
++only), a closed pull request's runs finish by themselves or are cleared by
++hand, below, and each closed pull request shows one failed **CI queue** run.
+ 
+ **To clear it by hand:** Actions → **CI queue** → **Run workflow**.
+ 
+@@ -224,6 +245,28 @@ can only select runs that a pull request started.
+ A cancelled pull request shows a failed CI gate. It runs again on its next
+ push, or with **Re-run all jobs**.
+ 
++## Is it stuck, or only full?
++
++Read CI **by job**, not by run. A run whose jobs wait in a lane is "pending" or
++"queued" as a whole even while other jobs of it run, so "no run is in progress"
++says nothing (2026-12-22: it was read as a 45-minute stall while jobs were
++starting five a minute).
++
++```
++GITHUB_REPOSITORY=owner/name node scripts/ci-queue-health.mjs
++```
++
++It reads the jobs of every unfinished run, changes nothing, and prints one of:
++
++| | What it saw | Whose it is |
++| --- | --- | --- |
++| **CI is moving** | A job started in the last 20 minutes (`--stall N` changes the limit). | Nobody's: full is not stuck. |
++| **STALLED (no runner)** | Nothing started, nothing runs, and jobs are `queued` for a runner. | GitHub's runner pool. |
++| **STALLED (lanes)** | Nothing started, nothing runs, nothing is queued, and jobs are `pending`: every lane is held by a run that is itself waiting. | Ours: `ci.yml`'s lanes. |
++| **STALLED (long jobs)** | Nothing started, but jobs still run. | The jobs holding the pool. |
++
++It exits 2 on a stall, so anything that runs it on a timer can report one.
++
+ ## What the CI gate checks
+ 
+ - On a **draft** (the fast tier): always fails, with "Draft: checks run when
+@@ -247,7 +290,8 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
+ | The Changed areas job | `scripts/ci-changed-areas.mjs` |
+ | The CI gate | `scripts/lib/ciGate.mjs`, `scripts/ci-gate.mjs` |
+ | Clearing the queue | `.github/workflows/ci-queue.yml`, `scripts/ci-cancel-pr-runs.mjs`, `scripts/lib/ciQueue.mjs` |
+-| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
++| Stuck or full | `scripts/ci-queue-health.mjs`, `scripts/lib/ciQueueHealth.mjs` |
++| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs`, `tests/platform/ciQueueHealth.test.mjs` |
+ 
+ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+ the two jobs this change added by splitting the two longest, plus the twelve
+diff --git a/scripts/ci-cancel-pr-runs.mjs b/scripts/ci-cancel-pr-runs.mjs
+index 64597aa..85b92ae 100644
+--- a/scripts/ci-cancel-pr-runs.mjs
++++ b/scripts/ci-cancel-pr-runs.mjs
+@@ -4,16 +4,17 @@
+ // is checked again before it is cancelled.
+ //
+ //   node scripts/ci-cancel-pr-runs.mjs --pr 741                      that pull request's runs (from this repository's branches)
++//   node scripts/ci-cancel-pr-runs.mjs --merged-in <commit>          the runs of the pull request(s) that commit merged into main
+ //   node scripts/ci-cancel-pr-runs.mjs --older-than 60               every pull-request run older than 60 minutes
+ //   ... --dry-run                                                    list them, cancel nothing
+ //
+-// Needs GITHUB_TOKEN (actions: write) and GITHUB_REPOSITORY (owner/name).
++// Needs GITHUB_TOKEN (actions: write, pull-requests: read) and GITHUB_REPOSITORY (owner/name).
+ // Run by .github/workflows/ci-queue.yml. A cancelled run fails its pull
+ // request's CI gate; a new push, or "Re-run all jobs", runs it again.
+ import './lib/operatorLoadGuard.mjs';
+ import { appendFileSync } from 'node:fs';
+ import { CI_WORKFLOW } from './lib/ciGateStatus.mjs';
+-import { UNFINISHED, cancellable, runsToCancel } from './lib/ciQueue.mjs';
++import { UNFINISHED, cancellable, mergedPullRequests, runsToCancel } from './lib/ciQueue.mjs';
+ 
+ const option = (name) => {
+   const index = process.argv.indexOf(name);
+@@ -27,13 +28,19 @@ const api = process.env.GITHUB_API_URL || 'https://api.github.com';
+ const dryRun = process.argv.includes('--dry-run');
+ const pr = wholeNumber(option('--pr'));
+ const olderThan = wholeNumber(option('--older-than'));
++const mergedInGiven = process.argv.includes('--merged-in');
++const mergedIn = /^[0-9a-f]{40}$/.test(String(option('--merged-in') ?? '')) ? option('--merged-in') : null;
+ 
+ if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
+   console.error('GITHUB_REPOSITORY (owner/name) and GITHUB_TOKEN are required.');
+   process.exit(1);
+ }
+-if (pr === null && olderThan === null) {
+-  console.error('Say which runs: --pr <number>, or --older-than <minutes>.');
++if (mergedInGiven && mergedIn === null) {
++  console.error('--merged-in takes a full commit id (40 hex characters).');
++  process.exit(1);
++}
++if (pr === null && olderThan === null && mergedIn === null) {
++  console.error('Say which runs: --pr <number>, --merged-in <commit>, or --older-than <minutes>.');
+   process.exit(1);
+ }
+ 
+@@ -62,9 +69,39 @@ for (const status of UNFINISHED) {
+   }
+ }
+ 
+-const ask = pr !== null ? { pullRequest: { number: pr, repo } } : { olderThanMinutes: olderThan, now: Date.now() };
+-const chosen = runsToCancel([...runs.values()], ask);
+-const what = pr !== null ? `pull request #${pr}` : `pull requests, older than ${olderThan} minute(s)`;
++// Which pull request(s), read from GitHub and never from the event: whether
++// each is closed, and its branch and head commit. A closed pull request's runs
++// list no pull request any more (scripts/lib/ciQueue.mjs), so they are found
++// by that branch and commit. If GitHub cannot be read, a pull request is
++// matched by its number alone, as before, and nothing more.
++const asks = [];
++let what = '';
++if (mergedIn !== null) {
++  const listed = await call('GET', `/repos/${repo}/commits/${mergedIn}/pulls?per_page=100`);
++  if (!listed.ok) {
++    console.error(`Could not list the pull requests of ${mergedIn} (HTTP ${listed.status}). Nothing is cancelled.`);
++    process.exit(1);
++  }
++  const merged = mergedPullRequests(listed.body, { repo, base: process.env.CI_QUEUE_BASE || 'main' });
++  merged.forEach((pullRequest) => asks.push({ pullRequest }));
++  what = merged.length ? `merged pull request(s) ${merged.map((entry) => `#${entry.number}`).join(', ')}` : `commit ${mergedIn.slice(0, 9)}, which merged no pull request`;
++} else if (pr !== null) {
++  const pullRequest = { number: pr, repo };
++  const read = await call('GET', `/repos/${repo}/pulls/${pr}`);
++  if (read.ok && read.body?.state === 'closed' && read.body?.head?.repo?.full_name === repo) {
++    Object.assign(pullRequest, { closed: true, headRef: read.body.head.ref, headSha: read.body.head.sha });
++  } else if (!read.ok) {
++    console.log(`Could not read pull request #${pr} (HTTP ${read.status}): only runs that list its number are matched.`);
++  }
++  asks.push({ pullRequest });
++  what = `pull request #${pr}${pullRequest.closed ? ' (closed)' : ''}`;
++} else {
++  asks.push({ olderThanMinutes: olderThan, now: Date.now() });
++  what = `pull requests, older than ${olderThan} minute(s)`;
++}
++const picked = new Map();
++for (const ask of asks) runsToCancel([...runs.values()], ask).forEach((run) => picked.set(run.id, run));
++const chosen = [...picked.values()].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+ console.log(`${runs.size} unfinished pull-request run(s) of ci.yml; ${chosen.length} to cancel for ${what}${dryRun ? ' (dry run: nothing is cancelled)' : ''}.`);
+ 
+ const rows = [];
+diff --git a/scripts/ci-queue-health.mjs b/scripts/ci-queue-health.mjs
+new file mode 100644
+index 0000000..9864a2f
+--- /dev/null
++++ b/scripts/ci-queue-health.mjs
+@@ -0,0 +1,63 @@
++#!/usr/bin/env node
++// Is CI stuck, or only full? Reads the jobs of every unfinished run of ci.yml
++// and says which (scripts/lib/ciQueueHealth.mjs). It reads only: it cancels,
++// re-runs and starts nothing.
++//
++//   node scripts/ci-queue-health.mjs                  the verdict, in one paragraph
++//   node scripts/ci-queue-health.mjs --stall 30       "stalled" after 30 minutes without a job starting (default 20)
++//   node scripts/ci-queue-health.mjs --json           the numbers
++//
++// Needs GITHUB_REPOSITORY (owner/name); GITHUB_TOKEN if the repository is
++// private or the anonymous rate limit is spent (actions: read is enough).
++// Exit 0 moving or idle, 2 stalled, 1 if GitHub could not be read.
++import './lib/operatorLoadGuard.mjs';
++import { CI_WORKFLOW } from './lib/ciGateStatus.mjs';
++import { UNFINISHED } from './lib/ciQueue.mjs';
++import { describeQueueHealth, queueHealth } from './lib/ciQueueHealth.mjs';
++
++const option = (name) => {
++  const index = process.argv.indexOf(name);
++  return index > -1 ? process.argv[index + 1] : null;
++};
++const repo = process.env.GITHUB_REPOSITORY || '';
++const token = process.env.GITHUB_TOKEN || '';
++const api = process.env.GITHUB_API_URL || 'https://api.github.com';
++const stallText = option('--stall');
++const stallMinutes = stallText === null ? 20 : (/^\d{1,4}$/.test(stallText) && Number(stallText) > 0 ? Number(stallText) : null);
++if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || stallMinutes === null) {
++  console.error('GITHUB_REPOSITORY (owner/name) is required, and --stall takes minutes (1 or more).');
++  process.exit(1);
++}
++
++const get = async (path) => {
++  const response = await fetch(`${api}${path}`, {
++    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
++    signal: AbortSignal.timeout(30_000),
++  });
++  if (!response.ok) {
++    console.error(`Could not read ${path} (HTTP ${response.status}). No verdict.`);
++    process.exit(1);
++  }
++  return response.json();
++};
++
++const workflow = CI_WORKFLOW.split('/').pop();
++const runs = new Map();
++for (const status of UNFINISHED) {
++  for (let page = 1; page <= 10; page += 1) {
++    const batch = (await get(`/repos/${repo}/actions/workflows/${workflow}/runs?status=${status}&per_page=100&page=${page}`)).workflow_runs || [];
++    batch.forEach((run) => runs.set(run.id, run));
++    if (batch.length < 100) break;
++  }
++}
++const jobs = [];
++for (const id of runs.keys()) {
++  for (let page = 1; page <= 10; page += 1) {
++    const batch = (await get(`/repos/${repo}/actions/runs/${id}/jobs?per_page=100&page=${page}`)).jobs || [];
++    jobs.push(...batch);
++    if (batch.length < 100) break;
++  }
++}
++const health = queueHealth(jobs, { now: Date.now(), stallMinutes });
++console.log(process.argv.includes('--json') ? JSON.stringify({ ...health, unfinishedRuns: runs.size, stallMinutes }, null, 2) : describeQueueHealth(health, { stallMinutes }));
++process.exit(health.verdict === 'stalled' ? 2 : 0);
+diff --git a/scripts/lib/ciQueue.mjs b/scripts/lib/ciQueue.mjs
+index 2bbf3a7..dd6687c 100644
+--- a/scripts/lib/ciQueue.mjs
++++ b/scripts/lib/ciQueue.mjs
+@@ -19,17 +19,32 @@ export const cancellable = (run) => Boolean(run)
+   && UNFINISHED.includes(run.status);
+ 
+ /**
+- * A run is that pull request's only when GitHub lists the pull request's
+- * number on it AND its head branch is in this repository. Nothing else counts:
+- * not a head commit (another open pull request can have the same one, and
+- * would lose its runs), and not a fork's run, which GitHub lists with no pull
+- * request. A fork's runs are left to the "older than" sweep or their own push.
++ * A run is that pull request's when its head branch is in this repository AND
++ * one of:
++ *
++ * - GitHub lists the pull request's number on it. GitHub lists a number only
++ *   while that pull request is OPEN.
++ * - The pull request is CLOSED (`closed: true`, read from GitHub by the
++ *   caller) and the run lists no pull request at all, and is on the closed
++ *   pull request's own branch and head commit. Once a pull request closes,
++ *   GitHub empties the list on every one of its runs (2026-12-22: all 27 runs
++ *   of merged pull requests listed none, all 51 of open ones listed theirs),
++ *   so the number alone can never select the runs this exists to cancel.
++ *
++ * A head commit alone still selects nothing: another open pull request can
++ * have the same one (#740's review), and its runs list ITS number, on its own
++ * branch. A fork's run is never matched; the "older than" sweep or its own
++ * push clears those.
+  */
+-const ofPullRequest = (run, { number, repo }) => {
++const ofPullRequest = (run, { number, repo, closed, headRef, headSha }) => {
+   const home = repo || run.repository?.full_name;
+   const head = run.head_repository?.full_name;
+-  return Boolean(home) && head === home
+-    && Array.isArray(run.pull_requests) && run.pull_requests.some((entry) => entry?.number === number);
++  if (!home || head !== home || !Array.isArray(run.pull_requests)) return false;
++  if (run.pull_requests.some((entry) => entry?.number === number)) return true;
++  return closed === true
++    && run.pull_requests.length === 0
++    && typeof headRef === 'string' && headRef !== '' && run.head_branch === headRef
++    && /^[0-9a-f]{40}$/.test(String(headSha || '')) && run.head_sha === headSha;
+ };
+ 
+ /**
+@@ -39,6 +54,9 @@ const ofPullRequest = (run, { number, repo }) => {
+  * @param {object} ask     one of:
+  *   { pullRequest: { number, repo } }      every unfinished run of that pull request whose
+  *                                          head is in `repo` (owner/name; default the run's own)
++ *   { pullRequest: { ..., closed: true, headRef, headSha } }
++ *                                          the same for a pull request GitHub says is closed:
++ *                                          also its runs that no longer list any pull request
+  *   { olderThanMinutes, now }              every unfinished pull-request run created at least that long ago
+  */
+ export const runsToCancel = (runs, ask = {}) => {
+@@ -52,3 +70,16 @@ export const runsToCancel = (runs, ask = {}) => {
+   }
+   return chosen.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+ };
++
++/**
++ * The pull requests a push to the base branch merged: GitHub's "pull requests
++ * of this commit", kept only when closed, merged, into `base`, and from a
++ * branch of this repository. Each becomes an `ask.pullRequest` for
++ * runsToCancel. An open pull request is never returned: its runs are wanted.
++ */
++export const mergedPullRequests = (pulls, { repo, base = 'main' } = {}) => (Array.isArray(pulls) ? pulls : [])
++  .filter((pull) => pull && Number.isInteger(pull.number)
++    && pull.state === 'closed' && Boolean(pull.merged_at)
++    && pull.base?.ref === base
++    && Boolean(repo) && pull.head?.repo?.full_name === repo)
++  .map((pull) => ({ number: pull.number, repo, closed: true, headRef: pull.head.ref, headSha: pull.head.sha }));
+diff --git a/scripts/lib/ciQueueHealth.mjs b/scripts/lib/ciQueueHealth.mjs
+new file mode 100644
+index 0000000..4fbc662
+--- /dev/null
++++ b/scripts/lib/ciQueueHealth.mjs
+@@ -0,0 +1,75 @@
++// Is CI stuck, or only full? (scripts/ci-queue-health.mjs, docs/ci.md.)
++//
++// Read by JOB, never by run. On 2026-12-22 a count of runs "in progress" said
++// nothing had started for 45 minutes while jobs were starting five a minute:
++// a run whose jobs wait in a lane is "pending" or "queued" as a whole even
++// while its other jobs run. What tells the cases apart is in the jobs:
++//
++//   queued       the job wants a runner and has none        (GitHub's pool)
++//   pending      the job is held: a lane (concurrency), or  (our lanes)
++//   / waiting    the jobs it needs have not finished
++//   in_progress  a runner has it
++//
++// - moving:   a job started within `stallMinutes`. Full is not stuck.
++// - stalled, no runner: nothing started, nothing runs, and jobs are queued.
++//   GitHub is not handing out runners (an outage, or the account's limit held
++//   by another repository). Nothing in this repository can fix it.
++// - stalled, lanes: nothing started, nothing runs, nothing is queued, and jobs
++//   are held. Every lane is held by a run that is itself waiting: ours.
++// - stalled, long jobs: nothing started, but jobs still run. The pool is held
++//   by jobs older than `stallMinutes` (or the plan's limit is lower than
++//   thought); it clears when they end or time out.
++// - idle: nothing unfinished.
++
++const time = (text) => { const at = Date.parse(text || ''); return Number.isFinite(at) ? at : null; };
++
++/**
++ * @param {object[]} jobs  the jobs of every UNFINISHED run of ci.yml (GitHub's
++ *                         job objects: status, started_at, runner_name, run_id)
++ * @param {object} options { now (ms), stallMinutes = 20 }
++ */
++export const queueHealth = (jobs, { now, stallMinutes = 20 } = {}) => {
++  const list = (Array.isArray(jobs) ? jobs : []).filter(Boolean);
++  // A job has started only once a runner has it: a queued job's `started_at`
++  // is when it was queued.
++  const startedAt = list.filter((job) => job.runner_name && job.status !== 'queued').map((job) => time(job.started_at)).filter((at) => at !== null);
++  const lastStart = startedAt.length ? Math.max(...startedAt) : null;
++  const count = (...statuses) => list.filter((job) => statuses.includes(job.status)).length;
++  const running = count('in_progress');
++  const noRunner = count('queued');
++  const held = count('pending', 'waiting', 'requested');
++  const unfinished = running + noRunner + held;
++  const quietMinutes = lastStart === null || !Number.isFinite(now) ? null : Math.max(0, Math.round((now - lastStart) / 60_000));
++  const runsWaiting = new Set(list.filter((job) => job.status !== 'completed').map((job) => job.run_id)).size;
++  const oldestQueued = list.filter((job) => job.status === 'queued').map((job) => time(job.created_at) ?? time(job.started_at)).filter((at) => at !== null).sort((a, b) => a - b)[0] ?? null;
++
++  let verdict = 'moving';
++  let cause = null;
++  if (unfinished === 0) verdict = 'idle';
++  else if (!Number.isFinite(now) || !(stallMinutes > 0)) { verdict = 'unknown'; cause = 'no time to compare with'; }
++  else if (quietMinutes === null || quietMinutes >= stallMinutes) {
++    // No job has ever started (quietMinutes null) counts only once something has waited that long.
++    const waitedLongEnough = quietMinutes !== null || (oldestQueued !== null && now - oldestQueued >= stallMinutes * 60_000) || (oldestQueued === null && noRunner === 0);
++    if (waitedLongEnough) {
++      verdict = 'stalled';
++      cause = running > 0 ? 'long jobs' : noRunner > 0 ? 'no runner' : 'lanes';
++    }
++  }
++  return { verdict, cause, running, noRunner, held, runsWaiting, quietMinutes, lastStart: lastStart === null ? null : new Date(lastStart).toISOString() };
++};
++
++const EXPLAIN = {
++  'no runner': 'Jobs are queued for a runner and none has been given one. This is GitHub\'s runner pool, not this repository\'s lanes: check githubstatus.com and the account\'s other repositories.',
++  lanes: 'No job wants a runner, none runs, and jobs are held: every lane is held by a run that is itself waiting. This is our own lanes (ci.yml): cancel the holder with CI queue, and report it.',
++  'long jobs': 'Jobs are running but none has started for this long: the pool is held by long jobs. It clears when they end or time out.',
++};
++
++/** One paragraph a person can act on. */
++export const describeQueueHealth = (health, { stallMinutes = 20 } = {}) => {
++  const counts = `${health.running} job(s) running, ${health.noRunner} queued for a runner, ${health.held} held in a lane or behind other jobs, in ${health.runsWaiting} unfinished run(s)`;
++  const last = health.lastStart ? `the last job started ${health.quietMinutes} minute(s) ago (${health.lastStart})` : 'no job of these runs has started';
++  if (health.verdict === 'idle') return 'CI is idle: no unfinished run.';
++  if (health.verdict === 'stalled') return `CI IS STALLED (${health.cause}): ${last}, limit ${stallMinutes}. ${counts}. ${EXPLAIN[health.cause]}`;
++  if (health.verdict === 'unknown') return `CI: ${counts}; ${last}.`;
++  return `CI is moving: ${last}. ${counts}. Full is not stuck: runs wait their turn.`;
++};
+diff --git a/tests/platform/ciPlan.test.mjs b/tests/platform/ciPlan.test.mjs
+index 4239bf2..359095a 100644
+--- a/tests/platform/ciPlan.test.mjs
++++ b/tests/platform/ciPlan.test.mjs
+@@ -27,7 +27,7 @@ import {
+   AREA_PARTS, CI_AREAS, DRIVER_LESSONS, FAST_TIER_AREAS, FULL_CI_LABEL, LIGHT_CHANGE, PARTIAL_WORKFLOWS,
+   LANE_SLOTS, SUITE, SUITE_LIGHT_JOBS, chooseLane, ciPlan, laneTag, parseLaneTag, reachedBy,
+ } from '../../scripts/lib/ciAreas.mjs';
+-import { UNFINISHED, cancellable, runsToCancel } from '../../scripts/lib/ciQueue.mjs';
++import { UNFINISHED, cancellable, mergedPullRequests, runsToCancel } from '../../scripts/lib/ciQueue.mjs';
+ import { calledWorkflows, jobsOf, readWorkflow, stepsOf, triggersOf, workflowFiles } from './helpers/ciWorkflows.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -465,6 +465,10 @@ test('the script reads the lanes other pull requests\' runs are in and joins the
+       json({ jobs: [{ name: 'Changed areas', steps: steps[jobs[1]].map((name) => ({ name })) }, { name: 'CI gate', steps: [{ name: 'Lanes: heavy=0 suite=0' }] }] });
+       return;
+     }
++    const one = url.pathname.match(/^\/repos\/o\/r\/pulls\/(\d+)$/);
++    if (request.method === 'GET' && one && pulls[one[1]]) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(pulls[one[1]])); return; }
++    const ofCommit = url.pathname.match(/^\/repos\/o\/r\/commits\/([0-9a-f]{40})\/pulls$/);
++    if (request.method === 'GET' && ofCommit && commits[ofCommit[1]]) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(commits[ofCommit[1]])); return; }
+     response.writeHead(404).end('{}');
+   });
+   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+@@ -544,6 +548,59 @@ const sampleRuns = (now) => [
+   { id: 10, path: CI, event: 'pull_request', status: 'queued', head_branch: 'main', head_sha: 'e'.repeat(40), created_at: at(4, now), pull_requests: [{ number: 741 }], ...FORK },
+ ];
+ 
++// What GitHub really returns once a pull request is CLOSED: its runs list no
++// pull request at all (2026-12-22: 27 of 27 runs of merged pull requests).
++// 750 (claude/d, commit d) was merged while two of its runs were unfinished.
++const D = 'd'.repeat(40);
++const closedRuns = (now) => [
++  { id: 20, path: CI, event: 'pull_request', status: 'in_progress', head_branch: 'claude/d', head_sha: D, created_at: at(30, now), pull_requests: [], ...HOME },
++  { id: 21, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(20, now), pull_requests: [], ...HOME },
++  // Its finished run, and main's run of the merge.
++  { id: 22, path: CI, event: 'pull_request', status: 'completed', head_branch: 'claude/d', head_sha: D, created_at: at(90, now), pull_requests: [], ...HOME },
++  { id: 23, path: CI, event: 'push', status: 'in_progress', head_branch: 'main', head_sha: 'm'.repeat(40), created_at: at(1, now), pull_requests: [], ...HOME },
++  // Another OPEN pull request, 751, from another branch on the same commit: it lists its number.
++  { id: 24, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d-copy', head_sha: D, created_at: at(3, now), pull_requests: [{ number: 751 }], ...HOME },
++  // A pull request REOPENED from the same branch and commit (752): the run lists it, so it is 752's.
++  { id: 25, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(2, now), pull_requests: [{ number: 752 }], ...HOME },
++  // The same branch name and commit in a fork; and the branch at an older commit (a run a later push replaced).
++  { id: 26, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(2, now), pull_requests: [], ...FORK },
++  { id: 27, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: '9'.repeat(40), created_at: at(60, now), pull_requests: [], ...HOME },
++];
++const CLOSED_750 = { number: 750, repo: 'o/r', closed: true, headRef: 'claude/d', headSha: D };
++const pull = (number, over = {}) => ({ number, state: 'closed', merged_at: '2026-12-22T18:50:44Z', base: { ref: 'main' }, head: { ref: 'claude/d', sha: D, repo: { full_name: 'o/r' } }, ...over });
++
++test('a CLOSED pull request\'s runs list no pull request: they are found by its own branch and commit, and nobody else\'s are', () => {
++  const now = Date.parse('2026-12-22T19:00:00Z');
++  const runs = [...sampleRuns(now), ...closedRuns(now)];
++  const ids = (pullRequest) => runsToCancel(runs, { pullRequest }).map((run) => run.id);
++  // The defect: by number alone, a closed pull request has nothing to cancel.
++  assert.deepEqual(ids({ number: 750, repo: 'o/r' }), []);
++  assert.deepEqual(ids(CLOSED_750), [20, 21], 'its two unfinished runs: not its finished one, main\'s, 751\'s, the reopened 752\'s, a fork\'s, or an older commit\'s');
++  // Only when GitHub said it is closed, with both the branch and a whole commit id.
++  for (const less of [{ closed: false }, { closed: 'true' }, { headRef: '' }, { headRef: undefined }, { headSha: undefined }, { headSha: 'd'.repeat(7) }, { headSha: '' }]) {
++    assert.deepEqual(ids({ ...CLOSED_750, ...less }), [], JSON.stringify(less));
++  }
++  // An open pull request is still matched by its number, and a closed one never takes an open one's run.
++  assert.deepEqual(ids({ number: 751, repo: 'o/r' }), [24]);
++  assert.deepEqual(ids({ ...CLOSED_750, headRef: 'claude/d-copy' }), [], '751\'s run lists 751');
++  assert.deepEqual(ids({ ...CLOSED_750, headRef: 'main', headSha: 'm'.repeat(40) }), [], 'never main\'s run, whatever is asked');
++});
++
++test('a push to main names only the pull requests it merged: closed, merged, into main, from this repository', () => {
++  const asks = mergedPullRequests([
++    pull(750),
++    pull(753, { state: 'open', merged_at: null }),
++    pull(754, { merged_at: null }),
++    pull(755, { base: { ref: 'release' } }),
++    pull(756, { head: { ref: 'claude/d', sha: D, repo: { full_name: 'someone/r' } } }),
++    pull(757, { head: { ref: 'gone', sha: D, repo: null } }),
++    pull('758'), null,
++  ], { repo: 'o/r' });
++  assert.deepEqual(asks, [CLOSED_750]);
++  assert.deepEqual(mergedPullRequests([pull(750)], {}), [], 'no repository, no pull request');
++  assert.deepEqual(mergedPullRequests(undefined, { repo: 'o/r' }), []);
++});
++
+ test('only a pull request\'s unfinished run of ci.yml can be cancelled: never main\'s, a nightly, or a run by hand', () => {
+   const now = Date.parse('2026-12-07T12:00:00Z');
+   const runs = sampleRuns(now);
+@@ -568,7 +625,7 @@ test('only a pull request\'s unfinished run of ci.yml can be cancelled: never ma
+ });
+ 
+ /** A stand-in for GitHub: lists `runs` by event and status, records every cancel. */
+-const fakeGitHub = async (runs) => {
++const fakeGitHub = async (runs, { pulls = {}, commits = {} } = {}) => {
+   const cancelled = [];
+   const asked = [];
+   const server = http.createServer((request, response) => {
+@@ -582,6 +639,10 @@ const fakeGitHub = async (runs) => {
+       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ workflow_runs: listed }));
+       return;
+     }
++    const one = url.pathname.match(/^\/repos\/o\/r\/pulls\/(\d+)$/);
++    if (request.method === 'GET' && one && pulls[one[1]]) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(pulls[one[1]])); return; }
++    const ofCommit = url.pathname.match(/^\/repos\/o\/r\/commits\/([0-9a-f]{40})\/pulls$/);
++    if (request.method === 'GET' && ofCommit && commits[ofCommit[1]]) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(commits[ofCommit[1]])); return; }
+     response.writeHead(404).end('{}');
+   });
+   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+@@ -615,7 +676,9 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
+     const all = await github.run('--older-than', '0');
+     assert.deepEqual(github.cancelled.splice(0).sort((a, b) => a - b), [1, 2, 8, 9, 10]);
+     assert.equal(all.status, 0);
+-    assert.ok(github.asked.filter((line) => line.startsWith('GET')).every((line) => line.includes('event=pull_request')), 'it asks GitHub for pull-request runs only');
++    // (It also reads the one pull request it was asked about: /pulls/741.)
++    assert.ok(github.asked.filter((line) => line.startsWith('GET') && line.includes('/actions/')).every((line) => line.includes('event=pull_request')), 'it asks GitHub for pull-request runs only');
++    assert.ok(github.asked.filter((line) => line.startsWith('GET') && !line.includes('/actions/')).every((line) => /^GET \/repos\/o\/r\/pulls\/741$/.test(line)), 'and reads nothing else but that pull request');
+ 
+     // Nothing said, or something that is not a number: nothing cancelled.
+     for (const args of [[], ['--older-than', 'all'], ['--pr', '741; rm -rf /'], ['--older-than', '-5']]) {
+@@ -628,6 +691,50 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
+   }
+ });
+ 
++test('the cancel script reads a closed pull request from GitHub and cancels its unlisted runs; a merge\'s push cancels the merged pull request\'s', async () => {
++  const now = Date.now();
++  const merge = 'e'.repeat(40);
++  const github = await fakeGitHub([...sampleRuns(now), ...closedRuns(now)], {
++    pulls: { 750: pull(750), 751: pull(751, { state: 'open', merged_at: null, head: { ref: 'claude/d-copy', sha: D, repo: { full_name: 'o/r' } } }) },
++    commits: { [merge]: [pull(750), pull(753, { state: 'open', merged_at: null })], ['1'.repeat(40)]: [] },
++  });
++  try {
++    const closed = await github.run('--pr', '750');
++    assert.equal(closed.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [20, 21]);
++    assert.match(closed.stdout, /2 to cancel for pull request #750 \(closed\)/);
++
++    const open = await github.run('--pr', '751');
++    assert.deepEqual(github.cancelled.splice(0), [24], 'an open pull request: its listed run only');
++
++    // 741 cannot be read here (404): matched by its number alone, as before.
++    const unread = await github.run('--pr', '741');
++    assert.equal(unread.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [1]);
++    assert.match(unread.stdout, /Could not read pull request #741/);
++
++    const pushed = await github.run('--merged-in', merge);
++    assert.equal(pushed.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [20, 21], 'the merged 750, not the open 753, never main');
++    assert.match(pushed.stdout, /merged pull request\(s\) #750/);
++
++    const dry = await github.run('--merged-in', merge, '--dry-run');
++    assert.equal(dry.status, 0);
++    const direct = await github.run('--merged-in', '1'.repeat(40));
++    assert.equal(direct.status, 0, 'a push that merged no pull request cancels nothing and passes');
++    assert.match(direct.stdout, /0 to cancel .*merged no pull request/);
++    // A commit GitHub cannot list, or one that is not a commit id: nothing cancelled, and it says so.
++    for (const args of [['--merged-in', '2'.repeat(40)], ['--merged-in', 'main'], ['--merged-in', `${merge}; rm -rf /`], ['--merged-in']]) {
++      const refused = await github.run(...args);
++      assert.equal(refused.status, 1, args.join(' '));
++    }
++    assert.deepEqual(github.cancelled, []);
++    assert.ok(github.asked.filter((line) => line.startsWith('POST')).every((line) => /\/actions\/runs\/(1|20|21|24)\/cancel$/.test(line)));
++  } finally {
++    github.close();
++  }
++});
++
+ test('ci-queue.yml runs the base branch\'s script with the event as data, when a pull request closes or by hand', () => {
+   const text = readWorkflow('ci-queue.yml');
+   // Only pull requests into main: a closed one into another branch has no run of ci.yml to cancel.
+@@ -649,7 +756,15 @@ test('ci-queue.yml runs the base branch\'s script with the event as data, when a
+     assert.doesNotMatch(script, /\$\{\{/, 'values reach the script through env');
+   }
+   assert.match(jobs.cancel, /^ {4}permissions:\n {6}contents: read\n(?: {6}#.*\n)* {6}actions: write$/m);
+-  assert.equal((text.match(/node scripts\/ci-cancel-pr-runs\.mjs/g) || []).length, 3);
++  assert.match(jobs.cancel, /^ {6}pull-requests: read$/m, 'to read whether the pull request is closed, and its branch and commit');
++  assert.equal((text.match(/node scripts\/ci-cancel-pr-runs\.mjs/g) || []).length, 4);
++  // A push to main (the merge): the pushed commit reaches the script through
++  // env, and only the script decides which pull request it merged.
++  assert.match(triggersOf(text), /^ {2}push:\n {4}branches: \[main\]$/m);
++  const onPush = steps.find((step) => /if: github\.event_name == 'push'/.test(step));
++  assert.match(onPush, /MERGE_COMMIT: \$\{\{ github\.sha \}\}/);
++  assert.match(onPush, /run: node scripts\/ci-cancel-pr-runs\.mjs --merged-in "\$MERGE_COMMIT"$/m);
++  for (const step of steps.filter((entry) => /ci-cancel-pr-runs/.test(entry))) assert.match(step, /^ {8}if: github\.event_name == '(push|pull_request_target|workflow_dispatch)'$/m, 'each cancel step is for one event');
+   // It reports no check called "CI gate", and is not one of the gate's workflows.
+   assert.doesNotMatch(text, /CI gate|workflow_call/);
+ });
+diff --git a/tests/platform/ciQueueHealth.test.mjs b/tests/platform/ciQueueHealth.test.mjs
+new file mode 100644
+index 0000000..85be65f
+--- /dev/null
++++ b/tests/platform/ciQueueHealth.test.mjs
+@@ -0,0 +1,100 @@
++// IS CI STUCK, OR ONLY FULL?
++//
++// 2026-12-22: about 27 runs of CI were "queued" or "pending" and none "in
++// progress", and it was read as a 45-minute stall. Read by job, jobs had been
++// starting about five a minute the whole time: the pool was full. These pin
++// the reading by job, and the three stalls it must tell apart.
++import assert from 'node:assert/strict';
++import http from 'node:http';
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++import { describeQueueHealth, queueHealth } from '../../scripts/lib/ciQueueHealth.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const now = Date.parse('2026-12-22T19:55:00Z');
++const ago = (minutes) => new Date(now - minutes * 60_000).toISOString();
++const done = (run, minutes) => ({ run_id: run, status: 'completed', started_at: ago(minutes), runner_name: 'r' });
++const running = (run, minutes) => ({ run_id: run, status: 'in_progress', started_at: ago(minutes), runner_name: 'r' });
++// A queued job's started_at is when it was queued; it has no runner.
++const queued = (run, minutes) => ({ run_id: run, status: 'queued', created_at: ago(minutes), started_at: ago(minutes), runner_name: null });
++const held = (run) => ({ run_id: run, status: 'pending', started_at: null, runner_name: null });
++
++test('full is not stuck: runs that are pending as a whole, with a job started a minute ago, are moving', () => {
++  // The shape of 2026-12-22 19:55: pull request 901's run, 18 done and 83 held since 17:49, beside runs whose jobs start.
++  const jobs = [...Array.from({ length: 18 }, () => done(901, 120)), ...Array.from({ length: 83 }, () => held(901)), running(909, 1), running(909, 14), queued(924, 35), held(924)];
++  const health = queueHealth(jobs, { now });
++  assert.equal(health.verdict, 'moving');
++  assert.deepEqual([health.running, health.noRunner, health.held, health.runsWaiting, health.quietMinutes], [2, 1, 84, 3, 1]);
++  assert.match(describeQueueHealth(health), /^CI is moving: the last job started 1 minute\(s\) ago/);
++});
++
++test('a stall names its cause: no runner (GitHub), lanes (ours), or long jobs', () => {
++  const noRunner = queueHealth([done(1, 50), queued(2, 45), held(2)], { now });
++  assert.deepEqual([noRunner.verdict, noRunner.cause], ['stalled', 'no runner']);
++  assert.match(describeQueueHealth(noRunner), /^CI IS STALLED \(no runner\): the last job started 50 minute\(s\) ago.*GitHub's runner pool, not this repository's lanes/);
++
++  const lanes = queueHealth([done(1, 50), held(1), held(2), held(3)], { now });
++  assert.deepEqual([lanes.verdict, lanes.cause], ['stalled', 'lanes']);
++  assert.match(describeQueueHealth(lanes), /our own lanes/);
++
++  const long = queueHealth([running(1, 50), queued(2, 45)], { now });
++  assert.deepEqual([long.verdict, long.cause], ['stalled', 'long jobs']);
++
++  // A queued job is not a started one: its started_at must not hide a stall.
++  assert.equal(queueHealth([done(1, 50), queued(2, 1)], { now }).verdict, 'stalled');
++  // The limit is the caller's.
++  assert.equal(queueHealth([done(1, 50), queued(2, 45)], { now, stallMinutes: 60 }).verdict, 'moving');
++  assert.equal(queueHealth([done(1, 19), queued(2, 45)], { now }).verdict, 'moving');
++  assert.equal(queueHealth([done(1, 20), queued(2, 45)], { now }).verdict, 'stalled');
++});
++
++test('nothing has ever started: stalled only once a job has waited the limit; nothing unfinished is idle', () => {
++  assert.equal(queueHealth([queued(1, 3)], { now }).verdict, 'moving', 'a run that has just begun');
++  assert.deepEqual(queueHealth([queued(1, 30)], { now }).cause, 'no runner');
++  assert.equal(queueHealth([], { now }).verdict, 'idle');
++  assert.equal(queueHealth([done(1, 500)], { now }).verdict, 'idle');
++  assert.equal(describeQueueHealth(queueHealth(undefined, { now })), 'CI is idle: no unfinished run.');
++  assert.equal(queueHealth([queued(1, 30)], {}).verdict, 'unknown', 'no clock, no verdict');
++});
++
++test('the script reads jobs, changes nothing, and exits 2 on a stall', async () => {
++  const asked = [];
++  const jobsOf = { 7: [{ ...done(7, 50) }, { ...queued(7, 45) }] };
++  const server = http.createServer((request, response) => {
++    const url = new URL(request.url, 'http://x');
++    asked.push(`${request.method} ${url.pathname}`);
++    const send = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
++    if (request.method !== 'GET') { response.writeHead(500).end('{}'); return; }
++    if (url.pathname === '/repos/o/r/actions/workflows/ci.yml/runs') { send({ workflow_runs: url.searchParams.get('status') === 'queued' ? [{ id: 7 }] : [] }); return; }
++    const jobs = url.pathname.match(/^\/repos\/o\/r\/actions\/runs\/(\d+)\/jobs$/);
++    if (jobs) { send({ jobs: jobsOf[jobs[1]] || [] }); return; }
++    response.writeHead(404).end('{}');
++  });
++  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
++  const run = (...args) => new Promise((resolve) => {
++    let stdout = '';
++    const child = spawn(process.execPath, [path.join(repo, 'scripts/ci-queue-health.mjs'), ...args], {
++      env: { PATH: process.env.PATH, GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}` },
++    });
++    child.stdout.on('data', (chunk) => { stdout += chunk; });
++    child.on('close', (status) => resolve({ status, stdout }));
++  });
++  try {
++    // The fixture's times are from 2026-12-22, so against the real clock nothing has started for far longer than any limit.
++    const stalled = await run();
++    assert.equal(stalled.status, 2);
++    assert.match(stalled.stdout, /^CI IS STALLED \(no runner\)/);
++    const numbers = JSON.parse((await run('--json')).stdout);
++    assert.deepEqual([numbers.verdict, numbers.cause, numbers.noRunner, numbers.unfinishedRuns], ['stalled', 'no runner', 1, 1]);
++    jobsOf[7] = [];
++    assert.equal((await run()).status, 0, 'idle');
++    assert.equal((await run('--stall', '0')).status, 1);
++    assert.equal((await run('--stall', 'soon')).status, 1);
++    assert.ok(asked.length > 5 && asked.every((line) => line.startsWith('GET ')), 'it only reads');
++  } finally {
++    server.close();
++  }
++});
+diff --git a/tests/platform/ciWorkflow.test.mjs b/tests/platform/ciWorkflow.test.mjs
+index 0fbe929..50803b2 100644
+--- a/tests/platform/ciWorkflow.test.mjs
++++ b/tests/platform/ciWorkflow.test.mjs
+@@ -46,8 +46,14 @@ test('ci.yml runs on pull requests to main and on pushes to main, and is the onl
+     assert.doesNotMatch(triggersOf(readWorkflow(name)), /^ {2}(pull_request|pull_request_target|push):/m,
+       `${name} triggers itself: it would run outside the CI gate`);
+   }
++  // It never runs for a pull request's own event (it would report a check on
++  // it). It does run on a push to main since 2026-12-22: GitHub blocks
++  // pull_request_target in a public repository, so the merge's push is what
++  // cancels the merged pull request's leftover runs. It runs no test there.
+   const queue = triggersOf(readWorkflow('ci-queue.yml'));
+-  assert.doesNotMatch(queue, /^ {2}(pull_request|push):/m);
++  assert.doesNotMatch(queue, /^ {2}pull_request:/m);
++  assert.match(queue, /^ {2}push:\n {4}branches: \[main\]$/m, 'ci-queue.yml runs on a push to main only, never another branch');
++  assert.doesNotMatch(readWorkflow('ci-queue.yml'), /workflow_call|npm (ci|install|run|test)|\.github\/actions\/setup/, 'ci-queue.yml runs no check and installs nothing');
+   assert.match(queue, /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m, 'ci-queue.yml runs only when a pull request into main closes (or by hand)');
+ });
+ 
