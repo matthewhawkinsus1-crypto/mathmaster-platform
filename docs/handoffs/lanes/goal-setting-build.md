@@ -11,6 +11,28 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 14:23 UTC: S1-GOAL-NOTE-CORRECTION (`slice-patches/S1-GOAL-NOTE-CORRECTION.patch`), one page of notes
+
+The wrong Live Challenge example in the fix's own notes, replaced by the two cases that really give 86 and Mastered, and the sentence that a Live
+Challenge answer is stored with `dok: null`. One file: `docs/plans/switch-ledger/notes/goal-setting-build.md`. Stacked directly on
+S1-GOAL-NEEDS-EVIDENCE, which stays byte for byte. It can go in with the fix or right after it.
+
+| | |
+| --- | --- |
+| Parent | `main` `c874fbe1d87f` + S1-GOAL-NEEDS-EVIDENCE, tree `e78c529ecc00a4d7fe6d7e2be8e089de8d7bfe82` (commit here `90d98b40458b6f46e2d164fec798a5e617259713`) |
+| Head | `34398715c2339772556133acdd405d85b89a9155` |
+| Tree | `b6df811ef7f8536b2a0b2a201acbba1c872a531c` |
+| sha256 | `f8644b0a90287fb20178011a6f67134ab52ddf6bc0259adfe98af997cc006225` |
+
+**Ledger,** `--base 90d98b40…`: **EXIT 0**, no hunk of its own. lint 0; `switchLedger.test.mjs` 14 of 14. Both cases run through the real scorer.
+
+**E1, E2 and E3 apply on top as they are; none needs re-cutting.** Their trees then differ from the audited ones in this one notes file only:
+
+| Slice, same patch file | Tree without the correction | Tree with it |
+| --- | --- | --- |
+| E1 `da745444…` | `a9ec144552d0` | `c0cc0e21c0981cc43a0374e80c7cb38d76d11891` |
+| E2 `c5c827cf…` | `a3814ff31d93` | `b51e00e858cfcf6517faf0f3c27dc74fdbc85bfe` |
+
 ## 2026-12-22 14:21 UTC: the audit's verdicts, and a correction to my note on the mastery rule
 
 **Verdicts** (from the lanes lead, 14:24 UTC; its audit read each on `main` `c874fbe1d87f`, in order). These three files are not changed again:
