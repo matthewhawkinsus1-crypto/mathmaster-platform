@@ -619,6 +619,91 @@ so this rests on that reasoning and that file, not on a test.
   - A first shell QA run had a KaTeX font refused with 403 because node_modules was a symlink outside the
     worktree. With a real node_modules copy, it is clean.
 
+## The close keeps the transport fault, and names what is still open (test-only; the lead's ruling of 00:40)
+
+`slice-patches/LAUNCH-SCENARIO-CLOSE.patch`, on main `fadc4f06eff0` (P1 and P2 are in it as #877):
+
+- sha256 `835aff425ac7e8f9f5919a22e08e74dc46283b9b2e3ced7ea37c8cab048bad8e`;
+- tree `1b5a034af72f8e751cc19bdc2c130f9d820ded63` alone;
+- tree `ec9ff7e53590146971fb8ead008529fb12525d26` with the guard patch, in either order;
+- 6 files, +295/−26, all under `tests/`.
+
+The guard patch is unchanged. On this main by itself it gives tree `6e7556a35b728d00770ef94ec087929176e214a4`.
+
+**What it changes.**
+
+- **The close moved into one place.** `closeScenario` is now
+  `tests/integration/support/launchScenarioClose.mjs`, and the Graph the Line certification imports it in
+  place of its local copy.
+- **A failed scenario keeps its own failure.** Each of the three scenarios records its failure, rethrows it,
+  and hands it to the close. When the close also fails, its failure is attached to the scenario's: in the
+  message ("and while closing the scenario: …", count included) and as `failure.closeFailure`. It never
+  replaces it.
+  - This applies to any scenario failure, not only the transport fault. A failing assertion was hidden the
+    same way.
+- **The listener check is unchanged in force.** A scenario that passed and leaves a listener open still fails,
+  with `assert.equal(total, 0)`. The farm is still closed in every case. No wait or condition moved.
+- **The check names what is open.** The simulator now counts each listener with its device, its path, when it
+  was opened, and whether its device had already been shut down by then (`openedAfterShutdown`). The farm
+  lists them (`openListenerList`). The message reads, for example: `room liveChallengeRooms/<room> (device
+  ll-sprint-s29, opened 2026-12-22T00:48:12.372Z)`, with `, AFTER its device was shut down` when that was
+  the case.
+- **One thing learned.** Graph the Line devices never open the invite listener, so run 29's four were not
+  invites.
+
+**Tests.** `tests/platform/launchScenarioClose.test.mjs`, 8 tests, covering both orders:
+
+1. A transport fault, then listeners left open: the fault is reported, with the count and names attached.
+2. No fault, listeners left open: the listener check fails the run, naming each one.
+
+The other six cover: every listener closed; a close that throws on its own; listing that fails; the cut at 20
+lines; the certification's three scenarios wired to the shared close; and every simulated listener counted
+with its path.
+
+**Mutations,** each restored, each red:
+
+- the close's failure replacing the scenario's (the old behaviour);
+- a passing scenario's leak swallowed;
+- no listener check once a scenario failed;
+- up to 4 open listeners allowed;
+- the count not attached.
+
+**A planted leak in the real suite.** The room listeners were left open at shutdown. Sprint, Classic, Rush and
+the report all went red, and the message named each device's room listener with its path and time. Restored.
+
+**Gate on `fadc4f06` with this patch.** No retries.
+
+- `npm run test:platform`: 21,969 of 21,973 pass, 3 skipped, and 1 failure that is not this patch.
+  - The failure is the shallow-clone `testsAffected` sample, `a real sample was checked (91)`, as on every
+    base here.
+- `npm run test:line-graph-launch:emulator`: 4 of 4.
+- `npm run test:live-challenge-launch:emulator`: 10 of 10.
+- `npm run lint`: exit 0, nothing in these files.
+- `ledger:switches`: clean (no `src` hunk).
+- On the combined tree `ec9ff7e`:
+  - line-graph launch: 4 of 4;
+  - live-challenge launch: 11 of 11, including the guard's lost-final scenario;
+  - the close, guard and teardown platform tests: 22 of 22.
+
+**Can the guard leave anything open? No listener, from what I read.**
+
+- **The guard's state is one timer and one read.** `challengeFinalRepair.js` holds at most one timer at a time,
+  set through `setTimer` and cleared by `clearTimer`. Step 1 and step 2 cancel it. `dispose()`, run on the
+  screen's unmount and on the simulator's shutdown, clears it. A read that answers after `dispose()` or a room
+  change is dropped and applies nothing.
+- **The read opens no listener of the app's, or of the simulator's census.**
+  - The read is `getDocsFromServer` (`challengeFinalStandingsRead.js`). In `@firebase/firestore`, that is
+    `executeQueryViaSnapshotListener`: a one-shot `QueryListener` (`waitForSyncWhenOnline`) whose first
+    snapshot mutes it and calls `eventManagerUnlisten` before resolving.
+  - A first snapshot from cache (offline) is also unlistened, then rejected as UNAVAILABLE.
+  - A listen error rejects it, and the event manager drops the query.
+  - The only case where the SDK holds it is a stream that never delivers anything. Then it is held inside the
+    SDK until the stream recovers or the client is terminated, which `device.firebase.shutdown()` does in the
+    simulator.
+  - It never goes through `counted`, so it cannot be one of the open listeners this check counts.
+- **The simulator wrappers open nothing.** The guard's simulator wrappers (`withScreenListeners`) return the
+  service's own unsubscribe unchanged, so they cannot leave a counted listener open either.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local

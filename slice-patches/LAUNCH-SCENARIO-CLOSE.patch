@@ -1,0 +1,491 @@
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index 7a22a5c..3325fcc 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -64,6 +64,7 @@ const { LINE_GRAPH_FORMAT } = await import(path.join(repo, 'functions/shared/lin
+ const { normalizeStandingsDisplay } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
+ const { applyLinePreset, changeLineSetup, defaultLineSetup, lineCreateRequest, lineSetupProblem } = await import(path.join(repo, 'src/platform/liveChallenge/lineGraphSetupModel.js'));
+ const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
++const { closeScenario } = await import('../support/launchScenarioClose.mjs');
+ const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
+ const { LINE_PLAN } = await import('../support/liveChallengeSimLineRound.mjs');
+ const db = admin.firestore();
+@@ -89,21 +90,11 @@ const waitUntil = async (label, predicate, timeoutMs = 30_000, pollMs = 200) =>
+   }
+ };
+ const at = (whenMs, fn) => sleep(whenMs - Date.now()).then(fn);
+-// Close what a scenario opened: the host console, every device's listeners (and
+-// prove they all closed), then the worker farm, WHATEVER failed before it. Its
+-// workers are threads, and a thread left running keeps the process alive, so
+-// when anything ahead of `farm.close()` threw (a close that failed, a listener
+-// left open) the whole certification used to hang instead of reporting it: seen
+-// in the launch certification (CI08, A2-138), whose pattern this copies.
+-const closeScenario = async ({ host = null, farm, label }) => {
+-  try {
+-    await host?.close();
+-    await farm.shutdown();
+-    assert.equal((await farm.listeners()).total, 0, `${label}: every listener a device opened was closed`);
+-  } finally {
+-    await farm.close();
+-  }
+-};
++// Close what a scenario opened (../support/launchScenarioClose.mjs): the host
++// console, every device's listeners (proved closed, and named when not), then
++// the worker farm, WHATEVER failed before it. A scenario that already failed
++// keeps its own failure (the named transport fault above all); a close that
++// also fails is attached to it, never put in its place.
+ // A scenario runs while the test's own transport holds. When a device's Listen
+ // stream dies on a mis-framed gRPC message (isTransportFault in
+ // ../support/deviceFarm.mjs: seen in CI on 20 and 21 Dec 2026), that device
+@@ -379,6 +370,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+   const [offlineAtZero, reloads] = entry.students.filter((studentId, index) => plans[index] === LINE_PLAN.RIGHT && studentId !== late);
+   const farm = await createDeviceFarm({ workers: WORKERS });
+   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
++  let failure = null;
+   try {
+     await whileTransportHolds(farm, 'sprint', async () => {
+     await openLobby({ entry, roomId, farm, plans, late });
+@@ -424,8 +416,11 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
+     });
++  } catch (error) {
++    failure = error;
++    throw error;
+   } finally {
+-    await closeScenario({ host, farm, label: 'sprint' });
++    await closeScenario({ host, farm, label: 'sprint', failure });
+   }
+ });
+ 
+@@ -442,6 +437,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
+   const statesByRound = [];
+   const reveals = [];
++  let failure = null;
+   try {
+     await whileTransportHolds(farm, 'classic', async () => {
+     await openLobby({ entry, roomId, farm, plans });
+@@ -511,8 +507,11 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
+     });
++  } catch (error) {
++    failure = error;
++    throw error;
+   } finally {
+-    await closeScenario({ host, farm, label: 'classic' });
++    await closeScenario({ host, farm, label: 'classic', failure });
+   }
+ });
+ 
+@@ -525,6 +524,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+   const plans = dealPlans(RUSH_CLASS, { [LINE_PLAN.RIGHT]: 15, [LINE_PLAN.FIX]: 10, [LINE_PLAN.SKIP]: 5 });
+   const farm = await createDeviceFarm({ workers: WORKERS });
+   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
++  let failure = null;
+   try {
+     await whileTransportHolds(farm, 'rush', async () => {
+     await openLobby({ entry, roomId, farm, plans });
+@@ -563,8 +563,11 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
+     });
++  } catch (error) {
++    failure = error;
++    throw error;
+   } finally {
+-    await closeScenario({ host, farm, label: 'rush' });
++    await closeScenario({ host, farm, label: 'rush', failure });
+   }
+ });
+ 
+diff --git a/tests/integration/support/deviceFarm.mjs b/tests/integration/support/deviceFarm.mjs
+index b7fd41f..f962596 100644
+--- a/tests/integration/support/deviceFarm.mjs
++++ b/tests/integration/support/deviceFarm.mjs
+@@ -110,6 +110,13 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
+         return sum;
+       }, { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0, total: 0 });
+     },
++    /**
++     * Every listener still open, named: its kind, device, path, when it was
++     * opened and whether its device had already been shut down by then.
++     */
++    async openListenerList() {
++      return (await everyWorker('openListenerList', {})).flat();
++    },
+     /** Heap used across the farm's workers after a forced GC, in MB. */
+     async heapMb() {
+       const bytes = await everyWorker('heap', {});
+diff --git a/tests/integration/support/deviceFarmWorker.mjs b/tests/integration/support/deviceFarmWorker.mjs
+index c86adbb..6b04c99 100644
+--- a/tests/integration/support/deviceFarmWorker.mjs
++++ b/tests/integration/support/deviceFarmWorker.mjs
+@@ -30,7 +30,7 @@ const require = createRequire(import.meta.url);
+ const functionsIndex = require(path.join(repo, 'functions/index.js'));
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+-const { createSimStudent, listenerTotal, openListeners } = await import('./liveChallengeSimStudent.mjs');
++const { createSimStudent, listenerTotal, openListenerList, openListeners } = await import('./liveChallengeSimStudent.mjs');
+ // What the client SDK itself reported in this worker (its warnings and errors:
+ // a Listen stream's error, its backoff, an internal assertion), with when. One
+ // handler sees every device of this worker: they share one copy of the SDK.
+@@ -119,6 +119,7 @@ const operations = {
+   invoke: async ({ studentId, method, args = [] }) => { await devices.get(studentId)[method](...args); },
+   views: ({ studentIds = null }) => (studentIds || [...devices.keys()]).filter((id) => devices.has(id)).map((id) => devices.get(id).view()),
+   listeners: () => ({ ...openListeners, total: listenerTotal() }),
++  openListenerList: () => openListenerList(),
+   heap: () => heapAfterGc(),
+   invocations: () => submitInvocations,
+   load: () => loadSample(),
+diff --git a/tests/integration/support/launchScenarioClose.mjs b/tests/integration/support/launchScenarioClose.mjs
+new file mode 100644
+index 0000000..1339aa6
+--- /dev/null
++++ b/tests/integration/support/launchScenarioClose.mjs
+@@ -0,0 +1,69 @@
++/**
++ * CLOSING A LAUNCH SCENARIO: the host console, every device's listeners (and
++ * proof they all closed), then the worker farm, WHATEVER failed before it.
++ *
++ * The farm is closed in every case. Its workers are threads, and a thread left
++ * running keeps the process alive, so a failing assertion ahead of it used to
++ * leave the whole certification hanging instead of reporting (CI08, A2-138).
++ *
++ * Which failure is reported. A scenario that already failed (`failure`, for
++ * example the named transport fault from whileTransportHolds) keeps its own
++ * failure. A close that then also fails, such as listeners still open, is
++ * attached to it, not put in its place. In the Graph the Line launch
++ * certification on 22 Dec 2026 (00:10:53 UTC), a Listen stream died 3.2 s
++ * into Sprint. The named fault was raised, then the close's "4 !== 0"
++ * replaced it, so the run read as a listener leak. A scenario that passed and
++ * then leaves a listener open still fails, on the listener check, as before.
++ *
++ * The listener check names what is still open: each listener's kind, device,
++ * path, when it was opened, and whether its device had already been shut down
++ * by then (liveChallengeSimStudent.mjs, openListenerList).
++ */
++import assert from 'node:assert/strict';
++
++const SHOWN = 20;
++
++/** The open listeners, one line each, for a failure message. */
++export const describeOpenListeners = (list) => {
++  if (!Array.isArray(list) || !list.length) return 'none named';
++  const lines = list.slice(0, SHOWN).map((entry) => {
++    const opened = Number.isFinite(entry?.openedAtMs) ? new Date(entry.openedAtMs).toISOString() : 'at an unknown time';
++    return `${entry?.kind} ${entry?.path} (device ${entry?.studentId}, opened ${opened}${entry?.openedAfterShutdown ? ', AFTER its device was shut down' : ''})`;
++  });
++  if (list.length > SHOWN) lines.push(`and ${list.length - SHOWN} more`);
++  return lines.join('; ');
++};
++
++/** The listener check: throws, naming what is open, unless every listener a device opened was closed. */
++export const assertListenersClosed = async (farm, label) => {
++  const census = await farm.listeners();
++  if (census.total === 0) return;
++  let named;
++  try {
++    named = describeOpenListeners(await farm.openListenerList());
++  } catch (error) {
++    named = `(could not list them: ${error?.message || error})`;
++  }
++  assert.equal(census.total, 0, `${label}: every listener a device opened was closed. Still open: ${named}`);
++};
++
++/**
++ * Close a scenario. `failure` is the scenario's own error, if it failed. The
++ * close's failure is then attached to it (as `failure.closeFailure`, and in its
++ * message), and the scenario's own error is the one the test reports.
++ */
++export const closeScenario = async ({ host = null, farm, label, failure = null }) => {
++  try {
++    await host?.close();
++    await farm.shutdown();
++    await assertListenersClosed(farm, label);
++  } catch (closeFailure) {
++    if (!failure) throw closeFailure;
++    failure.closeFailure = closeFailure;
++    if (failure instanceof Error) {
++      failure.message = `${failure.message}\n  (and while closing the scenario: ${closeFailure?.message || closeFailure})`;
++    }
++  } finally {
++    await farm.close();
++  }
++};
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index 007b98e..b12cb84 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -80,13 +80,25 @@ const bytesOfVersion = (documentPath, signature, data) => {
+ export const openListeners = { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0 };
+ export const listenerTotal = () => Object.values(openListeners).reduce((sum, count) => sum + count, 0);
+ 
+-const counted = (kind, stop) => {
++// Which listeners are open, each by its device and what it listens to, so a
++// leak can be named: when it was opened, and whether its device had already
++// been shut down at that moment (an open that landed after the page closed).
++const openListenerEntries = new Map();
++let listenerSequence = 0;
++/** Every open listener: { kind, studentId, path, openedAtMs, openedAfterShutdown }. */
++export const openListenerList = () => [...openListenerEntries.values()].map((entry) => ({ ...entry }));
++
++const countListener = (kind, stop, where = {}) => {
+   openListeners[kind] += 1;
++  listenerSequence += 1;
++  const id = listenerSequence;
++  openListenerEntries.set(id, { kind, ...where, openedAtMs: Date.now() });
+   let stopped = false;
+   return () => {
+     if (stopped) return;
+     stopped = true;
+     openListeners[kind] -= 1;
++    openListenerEntries.delete(id);
+     stop?.();
+   };
+ };
+@@ -201,6 +213,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     pageId: 0,
+     lineRound: null,
+   };
++  // This device's listeners, counted and named: what each listens to, and
++  // whether it opened after this page was shut down.
++  const counted = (kind, path, stop) => countListener(kind, stop, { studentId, path, openedAfterShutdown: device.closed === true });
+ 
+   const later = (fn, ms) => {
+     const timer = setTimeout(() => {
+@@ -393,7 +408,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     // A listener that starts again is delivered every row again.
+     rowSignatures.clear();
+     if (!wanted) return;
+-    device.stops.players = counted('players', device.service.watchLiveChallengePlayers(wanted, (rows) => {
++    device.stops.players = counted('players', `liveChallengeRooms/${wanted}/players`, device.service.watchLiveChallengePlayers(wanted, (rows) => {
+       if (device.closed || wanted !== device.roomId) return;
+       const receivedAt = Date.now();
+       const started = performance.now();
+@@ -480,7 +495,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       standingsFor = wantedRoom;
+       if (wantedRoom) {
+         device.openedAt.standings = Date.now();
+-        device.stops.standings = counted('standings', device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
++        device.stops.standings = counted('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
+           if (device.closed || wantedRoom !== device.roomId) return;
+           device.projection = snapshot;
+           delivered('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, snapshot, snapshot ? [Number(snapshot.sourceReadMs) || 0, snapshot.kind, snapshot.phase, Number(snapshot.roundVersion) || 0] : null);
+@@ -494,7 +509,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       if (wantedSelf) {
+         const key = myKey();
+         device.openedAt.self = Date.now();
+-        device.stops.self = counted('self', device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
++        device.stops.self = counted('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
+           if (device.closed || wantedRoom !== device.roomId) return;
+           device.selfRow = row;
+           delivered('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, row, row ? [key, Number(row.answeredRound), millisOf(row.updatedAt), Number(row.score) || 0] : null);
+@@ -509,7 +524,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       if (wantedSummary) {
+         const summaryRoom = device.roomId;
+         device.openedAt.summary = Date.now();
+-        device.stops.summary = counted('summary', device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
++        device.stops.summary = counted('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
+           if (device.closed || summaryRoom !== device.roomId) return;
+           device.summary = summary;
+           delivered('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, summary);
+@@ -784,7 +799,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     if (!roomId) return;
+     collectLaunchEvent('listener_attached', null);
+     device.openedAt.room = Date.now();
+-    device.stops.room = counted('room', device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
++    device.stops.room = counted('room', `liveChallengeRooms/${roomId}`, device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
+       collectLaunchEvent('listener_error');
+       later(() => { sendLaunchDiagnostics().catch(() => {}); }, 1_000);
+       device.errors.push(`room: ${error?.message}`);
+@@ -806,7 +821,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       if (!device.service) await loadDevice();
+       device.stops.invite?.();
+       device.inviteHeard = { snapshots: 0, roomId: null, attachedAtMs: Date.now(), lastAtMs: null };
+-      device.stops.invite = counted('invite', device.service.watchLiveChallengeInvite(studentId, (invite) => {
++      device.stops.invite = counted('invite', `liveChallengeInvites/${studentId}`, device.service.watchLiveChallengeInvite(studentId, (invite) => {
+         device.inviteHeard = { ...device.inviteHeard, snapshots: device.inviteHeard.snapshots + 1, roomId: invite?.roomId || null, lastAtMs: Date.now() };
+         if (device.closed || !invite?.roomId || invite.roomId === device.roomId) return;
+         device.invite = invite;
+diff --git a/tests/platform/launchScenarioClose.test.mjs b/tests/platform/launchScenarioClose.test.mjs
+new file mode 100644
+index 0000000..e7f6aa0
+--- /dev/null
++++ b/tests/platform/launchScenarioClose.test.mjs
+@@ -0,0 +1,174 @@
++// CLOSING A LAUNCH SCENARIO (tests/integration/support/launchScenarioClose.mjs):
++// which failure a scenario reports when its close also fails, and what the
++// listener check says when a listener is left open.
++//
++// In the Graph the Line launch certification on 22 Dec 2026, a device's Listen
++// stream died 3.2 s into Sprint. The named transport fault was raised, then
++// the close's listener check ("4 !== 0") replaced it, so the run read as a
++// listener leak. Held here, both orders:
++//   1. a scenario that failed (the transport fault) keeps its own failure, and
++//      the close's listener failure is attached to it, count and names;
++//   2. a scenario that passed and leaves listeners open fails on the listener
++//      check, which names each one (kind, path, device, when, and whether it
++//      opened after its device was shut down).
++// And the farm is closed in every case.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { closeScenario, describeOpenListeners } from '../integration/support/launchScenarioClose.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (relative) => executableSource(readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8'));
++
++// The fault as whileTransportHolds names it, quoting the SDK line seen in CI (job 156997612934).
++const transportFault = () => new Error(
++  "sprint: test transport fault, not the product — a simulated device's Firestore Listen stream died in the test's own gRPC transport "
++  + "(worker 3, 2026-12-22T00:10:53.985Z): Firestore (12.17.0): GrpcConnection RPC 'Listen' stream 0x568327bc error. Code: 8 Message: 8 "
++  + 'RESOURCE_EXHAUSTED: Received message larger than max (3370884544 vs 17825792)',
++);
++
++const OPENED = Date.parse('2026-12-22T00:10:54.100Z');
++const STILL_OPEN = [
++  { kind: 'invite', studentId: 'll-sprint-s07', path: 'liveChallengeInvites/ll-sprint-s07', openedAtMs: OPENED, openedAfterShutdown: true },
++  { kind: 'room', studentId: 'll-sprint-s07', path: 'liveChallengeRooms/room-1', openedAtMs: OPENED + 40, openedAfterShutdown: true },
++  { kind: 'standings', studentId: 'll-sprint-s12', path: 'liveChallengeRooms/room-1/standings/current', openedAtMs: OPENED - 900, openedAfterShutdown: false },
++  { kind: 'self', studentId: 'll-sprint-s12', path: 'liveChallengeRooms/room-1/players/pk-12', openedAtMs: OPENED - 880, openedAfterShutdown: false },
++];
++
++const fakeFarm = ({ open = [], listFails = false } = {}) => {
++  const calls = [];
++  return {
++    calls,
++    async shutdown() { calls.push('shutdown'); },
++    async listeners() {
++      calls.push('listeners');
++      return { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0, total: open.length };
++    },
++    async openListenerList() {
++      calls.push('openListenerList');
++      if (listFails) throw new Error('worker gone');
++      return open.map((entry) => ({ ...entry }));
++    },
++    async close() { calls.push('close'); },
++  };
++};
++const fakeHost = () => ({ closed: 0, async close() { this.closed += 1; } });
++
++// The certification's own shape (lineGraphLaunchCertification.test.mjs): the
++// scenario's error is recorded, rethrown, and handed to the close.
++const runScenario = async ({ farm, host, label, body }) => {
++  let failure = null;
++  try {
++    await body();
++  } catch (error) {
++    failure = error;
++    throw error;
++  } finally {
++    await closeScenario({ host, farm, label, failure });
++  }
++};
++
++test('1. a transport fault, then listeners left open: the transport fault is reported, the listener count and names attached', async () => {
++  const farm = fakeFarm({ open: STILL_OPEN });
++  const host = fakeHost();
++  const fault = transportFault();
++  const reported = await runScenario({ farm, host, label: 'sprint', body: async () => { throw fault; } }).then(() => null, (error) => error);
++  assert.equal(reported, fault, 'the scenario\'s own failure is the one reported');
++  assert.match(reported.message, /^sprint: test transport fault, not the product/, 'and it still reads as the transport fault');
++  assert.match(reported.message, /RESOURCE_EXHAUSTED: Received message larger than max/);
++  assert.match(reported.message, /and while closing the scenario: sprint: every listener a device opened was closed\. Still open: /);
++  assert.match(reported.message, /4 !== 0/, 'with the count');
++  assert.ok(reported.closeFailure instanceof assert.AssertionError, 'the close\'s failure is attached');
++  assert.equal(reported.closeFailure.actual, 4);
++  assert.equal(reported.closeFailure.expected, 0);
++  for (const entry of STILL_OPEN) assert.ok(reported.message.includes(`${entry.kind} ${entry.path} (device ${entry.studentId}`), `names ${entry.path}`);
++  assert.match(reported.message, /invite liveChallengeInvites\/ll-sprint-s07 \(device ll-sprint-s07, opened 2026-12-22T00:10:54\.100Z, AFTER its device was shut down\)/);
++  assert.match(reported.message, /standings liveChallengeRooms\/room-1\/standings\/current \(device ll-sprint-s12, opened 2026-12-22T00:10:53\.200Z\)(;|$)/);
++  assert.equal(host.closed, 1);
++  assert.deepEqual(farm.calls, ['shutdown', 'listeners', 'openListenerList', 'close'], 'the farm is still shut down, counted and closed');
++});
++
++test('2. no transport fault, listeners left open: the listener check fails the run, naming each listener', async () => {
++  const farm = fakeFarm({ open: STILL_OPEN });
++  const reported = await runScenario({ farm, host: fakeHost(), label: 'classic', body: async () => {} }).then(() => null, (error) => error);
++  assert.ok(reported instanceof assert.AssertionError, 'a scenario that passed still fails on a listener left open');
++  assert.equal(reported.actual, 4);
++  assert.equal(reported.expected, 0);
++  assert.match(reported.message, /^classic: every listener a device opened was closed\. Still open: invite liveChallengeInvites\/ll-sprint-s07 /);
++  for (const entry of STILL_OPEN) assert.ok(reported.message.includes(`${entry.kind} ${entry.path} (device ${entry.studentId}`), `names ${entry.path}`);
++  assert.deepEqual(farm.calls, ['shutdown', 'listeners', 'openListenerList', 'close']);
++});
++
++test('3. every listener closed: a passing scenario passes, and a failing one keeps its failure unchanged', async () => {
++  const passing = fakeFarm();
++  await runScenario({ farm: passing, host: fakeHost(), label: 'rush', body: async () => {} });
++  assert.deepEqual(passing.calls, ['shutdown', 'listeners', 'close'], 'nothing to name, nothing listed');
++  const failing = fakeFarm();
++  const fault = transportFault();
++  const before = fault.message;
++  const reported = await runScenario({ farm: failing, host: fakeHost(), label: 'rush', body: async () => { throw fault; } }).then(() => null, (error) => error);
++  assert.equal(reported, fault);
++  assert.equal(reported.message, before, 'nothing attached when the close succeeded');
++  assert.equal(reported.closeFailure, undefined);
++});
++
++test('4. a close that throws on its own (host or farm shutdown) is attached to a failed scenario, reported for a passing one; the farm is closed either way', async () => {
++  const brokenShutdown = () => ({ ...fakeFarm(), calls: [], async shutdown() { throw new Error('a worker did not answer'); }, async close() { this.calls.push('close'); } });
++  const failedFarm = brokenShutdown();
++  const fault = transportFault();
++  const reported = await runScenario({ farm: failedFarm, host: fakeHost(), label: 'sprint', body: async () => { throw fault; } }).then(() => null, (error) => error);
++  assert.equal(reported, fault);
++  assert.match(reported.message, /and while closing the scenario: a worker did not answer/);
++  assert.deepEqual(failedFarm.calls, ['close']);
++  const passedFarm = brokenShutdown();
++  const own = await runScenario({ farm: passedFarm, host: fakeHost(), label: 'sprint', body: async () => {} }).then(() => null, (error) => error);
++  assert.equal(own?.message, 'a worker did not answer', 'a passing scenario reports the close\'s own failure');
++  assert.deepEqual(passedFarm.calls, ['close']);
++});
++
++test('5. when the open listeners cannot be listed, the check still fails, with the count', async () => {
++  const farm = fakeFarm({ open: STILL_OPEN.slice(0, 2), listFails: true });
++  const reported = await runScenario({ farm, host: fakeHost(), label: 'sprint', body: async () => {} }).then(() => null, (error) => error);
++  assert.ok(reported instanceof assert.AssertionError);
++  assert.equal(reported.actual, 2);
++  assert.match(reported.message, /Still open: \(could not list them: worker gone\)/);
++});
++
++test('6. a long list is cut at 20 lines, saying how many more', () => {
++  const many = Array.from({ length: 23 }, (_, index) => ({ kind: 'players', studentId: `s${index}`, path: `liveChallengeRooms/r/players`, openedAtMs: OPENED, openedAfterShutdown: false }));
++  const text = describeOpenListeners(many);
++  assert.equal(text.split('; ').length, 21);
++  assert.match(text, /; and 3 more$/);
++  assert.equal(describeOpenListeners([]), 'none named');
++});
++
++test('7. the Graph the Line certification hands each scenario\'s failure to the shared close, in all three scenarios', () => {
++  const certification = read('integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs');
++  assert.match(certification, /const \{ closeScenario \} = await import\('\.\.\/support\/launchScenarioClose\.mjs'\);/);
++  assert.doesNotMatch(certification, /const closeScenario = /, 'no local copy that could drift');
++  for (const label of ['sprint', 'classic', 'rush']) {
++    const pattern = new RegExp(`let failure = null;\\s*try \\{\\s*await whileTransportHolds\\(farm, '${label}', [\\s\\S]*?\\} catch \\(error\\) \\{\\s*failure = error;\\s*throw error;\\s*\\} finally \\{\\s*await closeScenario\\(\\{ host, farm, label: '${label}', failure \\}\\);\\s*\\}`);
++    assert.match(certification, pattern, `${label}: its failure is recorded, rethrown and handed to the close`);
++  }
++});
++
++test('8. every listener a simulated device opens is counted with its path, and the farm can list them', () => {
++  const sim = read('integration/support/liveChallengeSimStudent.mjs');
++  assert.match(sim, /const counted = \(kind, path, stop\) => countListener\(kind, stop, \{ studentId, path, openedAfterShutdown: device\.closed === true \}\);/);
++  const expected = {
++    players: '`liveChallengeRooms/${wanted}/players`, device.service.watchLiveChallengePlayers(wanted,',
++    standings: '`liveChallengeRooms/${wantedRoom}/standings/current`, device.service.watchLiveChallengeStandings(wantedRoom,',
++    self: '`liveChallengeRooms/${wantedRoom}/players/${key}`, device.service.watchLiveChallengePlayer(wantedRoom, key,',
++    summary: '`liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId,',
++    room: '`liveChallengeRooms/${roomId}`, device.service.watchLiveChallengeRoom(roomId,',
++    invite: '`liveChallengeInvites/${studentId}`, device.service.watchLiveChallengeInvite(studentId,',
++  };
++  for (const [kind, rest] of Object.entries(expected)) {
++    assert.ok(sim.includes(`device.stops.${kind} = counted('${kind}', ${rest}`), `${kind}: counted with its path`);
++  }
++  assert.equal((sim.match(/= counted\('/g) || []).length, 6, 'six listener kinds, each counted');
++  assert.equal((sim.match(/\bcountListener\b/g) || []).length, 2, 'the module counter is defined once and used only through counted');
++  assert.match(sim, /openListenerEntries\.delete\(id\);/, 'a closed listener leaves the list');
++  assert.match(read('integration/support/deviceFarmWorker.mjs'), /openListenerList: \(\) => openListenerList\(\),/);
++  assert.match(read('integration/support/deviceFarm.mjs'), /async openListenerList\(\) \{\s*return \(await everyWorker\('openListenerList', \{\}\)\)\.flat\(\);/);
++});
