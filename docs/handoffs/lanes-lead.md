@@ -4,6 +4,28 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:28 UTC on 2026-12-22: CONTENT-QUALITY BLOCKERS, rows 1 to 20, RE-RUN BY A SECOND LANE: 12 confirmed, 8 true but wider or narrower, NONE refuted
+
+**`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `e9f5dd7d2`** (its own scripts and outputs beside it, all exit 0). Every reported input reproduced on the screen's grader and the server's (they never disagreed), on `main` `dc3ce3280282` and again on `89f122214128`. So the review's rows 1 to 20 stand as findings. Rows 21 to 41 are being re-run now; **the secure-test finding (my 11:21 section) is not yet re-run** (my message putting it first reached the lane after it had started; it is next).
+
+**Where the second lane found it wider:**
+- **Row 5, unsolved inequality accepted: 37 boxes in 27 questions, not 15.** The one that matters most among the extra: `m3l3h-cw-13` ("Solve each one for m").
+- Row 7 ("choose a point of your own"): an eighth question in each lesson (`cw-5`) also scores 1 with no point placed.
+- Row 8 (radical or exponent form): six more questions, including the exit ticket `re-dol-2`. Row 9 (factored numerator): seven more. Row 11: one more, plus two point boxes. Row 17: also the Honors twin of `cw-2` and the Honors review's q02, q03, q16.
+- Narrower: row 6: `tgp-u3-7` refuses the unexpanded forms (the other eight confirmed); row 13: 5 of the 19 already say "y-intercept, b".
+
+**What kind of fix each needs, tried in memory, nothing changed:**
+
+| Fix | Rows |
+|---|---|
+| **Lesson data only** | 6 (`answerForm: simplifiedPolynomial`); 8 and 10 (list the other form as accepted); 15 (`gradingMode: equivalentExpression`); 16 (`numericTolerance`); 18 and 20 (an accepted answer); the five DOL5 questions of 17 |
+| **Grader code (yours)** | 5; 7 (or reword the prompts); 11; a general fix for 12; the rest of 17 (whole multiples of a standard form are accepted on purpose; inequalities have no form rule) |
+| **The label** | 13 and 14; 9 is label or code |
+
+The answer-form rules merged in #879 and #888 cover none of these fully; row 5 "would be a natural third rule".
+
+**NEW, not in the review: row 12 (units) has a second fault.** The math editor rewrites unit words as they are typed: "months" is sent as `mon\operatorname{\mathrm{th}}s`; the same for minutes, seconds, inches, miles, degrees. **So "1.57 seconds" is marked wrong today even in a box labelled "(seconds)"** (`a2r1-cw-14`). Teaching the grader more units will not fix that. The lane recommends the review's other option: hold a number-box entry that ends in letters with "Write only the number" where the unit is not already accepted: one place, `answerShapeGuard.js`, and no try is used. That is still the owner's ruling to make (units in number boxes), and your code.
+
 ## 11:27 UTC on 2026-12-22: THE TEACHER-TO-TEACHER FINDING, FULLY DRIVEN: students ARE affected; it does not need the second teacher to have no class; no student data was seen
 
 `docs/handoffs/lanes/review-teacher-first-hour.md` on `claude/lane-review-teacher-first-hour` at `f2d86400337f` (a dated section added to finding 1). One lane's finding, driven on emulators with the real rules; not audited. **For you now: this is `main` today.**
