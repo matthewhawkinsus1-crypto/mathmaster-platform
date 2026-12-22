@@ -1,0 +1,165 @@
+From 63e6134d2f5b7c19baea7a21ba64e034c3d2c0ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:34 +0000
+Subject: [PATCH 1/2] The Action Center's headings stand over their columns
+
+The table was centred with no space between columns.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/action-center-table.md              | 11 +++++
+ .../teacher/TeacherActionCenter.jsx           | 21 ++++-----
+ tests/platform/actionCenterTable.test.mjs     | 45 +++++++++++++++++++
+ 3 files changed, 67 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-table.md
+ create mode 100644 tests/platform/actionCenterTable.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-table.md b/docs/plans/switch-ledger/notes/action-center-table.md
+new file mode 100644
+index 000000000..51c05ebf3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-table.md
+@@ -0,0 +1,11 @@
++# The Action Center's headings stand over their columns (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the table was centred with no space between columns, and its three lists were bare browser boxes.
++
++**What changes:** headings and cells share one left edge and one padding, in a bordered table like the Students list. The lists are styled.
++
++**What does not:** every word, which rows are listed, and what each button does. Today's teacher view only: the new view has its own screen.
++
++Held by `tests/platform/actionCenterTable.test.mjs`.
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index c165d29e5..6a220cad2 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -22,6 +22,7 @@ const workflowLabel = (item) => {
+   if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
+   return 'Open Parent Contacts';
+ };
++const cell = { padding: '10px 11px', verticalAlign: 'top' };
+ const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ const displayActionDate = (value) => {
+   if (!value) return '—';
+@@ -61,7 +62,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+     </>;
+   };
+ 
+-  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22 }}>
++  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
+     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
+     {/* The other rows are here at once; grade exports follow when every
+@@ -69,18 +70,18 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+         grade exports from last time show until then (gradeExportsStale). */}
+     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
+     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+-      <label style={{ maxWidth: '100%' }}>Class <select style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Action type <select style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
++      <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Status <select className="tw-select" style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+-    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-      <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
++    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
++      <thead><tr style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
+       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
+-        <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
+-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+-        <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
+-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
++        <td style={cell}>{studentCell(item)}</td><td style={cell}>{item.classLabel || '—'}</td>
++        <td style={cell}><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
++        <td style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td style={cell}>{item.status}</td>
++        <td style={cell}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+     </table></div>}
+   </section>;
+diff --git a/tests/platform/actionCenterTable.test.mjs b/tests/platform/actionCenterTable.test.mjs
+new file mode 100644
+index 000000000..7c199db74
+--- /dev/null
++++ b/tests/platform/actionCenterTable.test.mjs
+@@ -0,0 +1,45 @@
++// THE ACTION CENTER'S TABLE READS AS A TABLE: ITS HEADINGS STAND OVER THEIR COLUMNS.
++//
++// Everything was centred with no space between columns. Headings and cells share one left edge and one padding.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('every heading and every cell has the same space round it, the headings start where the cells do, and the lists are styled', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    projectedItems: [{ id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', createdAt: '2026-12-18', availableActions: [] }],
++  });
++  assert.equal(output.props.style.textAlign, 'left', 'the app\'s root centres text');
++  const heads = all(output, (element) => element.type === 'th');
++  const cells = all(output, (element) => element.type === 'td');
++  assert.equal(heads.length, 6);
++  assert.equal(cells.length, 6);
++  for (const head of heads) assert.equal(head.props.style.textAlign, 'left', words(head));
++  const [padding] = new Set([...heads, ...cells].map((element) => element.props.style?.padding));
++  assert.match(padding, /^\d+px \d+px$/);
++  for (const element of [...heads, ...cells]) assert.equal(element.props.style?.padding, padding, words(element));
++  const lists = all(output, (element) => element.type === 'select');
++  assert.equal(lists.length, 3);
++  for (const list of lists) assert.equal(list.props.className, 'tw-select');
++});
+-- 
+2.43.0
+
+
+From 6d63f2edbd05783deaaa0b7aed94bd47810b1fa8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:35 +0000
+Subject: [PATCH 2/2] Ledger: The Action Center's headings stand over their
+ columns
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/TeacherActionCenter.jsx.json    | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+new file mode 100644
+index 000000000..ab2b20de1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"ea0f0563634369f7","at":"+78,2","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"f985dc8f1453c640","at":"+81,4","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
++]
+-- 
+2.43.0
+

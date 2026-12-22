@@ -1,0 +1,161 @@
+From d1ac0677b56fdafe585ecce85e03c7de6be45109 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:32 +0000
+Subject: [PATCH 1/2] The Students list says "Establishing baseline" once a row
+
+The headings Supports and Math Path no longer touch, and Math Path shows a
+dash until there is something to say.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/students-list-reads-clear.md        | 13 ++++
+ src/components/teacher/StudentsRoster.jsx     |  7 ++-
+ .../platform/studentsListReadsClear.test.mjs  | 62 +++++++++++++++++++
+ 3 files changed, 79 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/students-list-reads-clear.md
+ create mode 100644 tests/platform/studentsListReadsClear.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/students-list-reads-clear.md b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+new file mode 100644
+index 000000000..82f80897f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+@@ -0,0 +1,13 @@
++# The Students list says "Establishing baseline" once a row (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the headings Supports and Math Path touched. A student with too little work yet read "Establishing baseline" twice on one row, under Mastery and under Math Path.
++
++**What changes:** the middle headings have space round them. Math Path shows a dash until there is something to say; Mastery still says why.
++
++**What does not:** any level, the label itself, and the student's own page.
++
++Cut on main, with lines clear of the first-hour lane's form F (line 279).
++
++Held by `tests/platform/studentsListReadsClear.test.mjs`.
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b24..f45a2491c 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -230,10 +230,11 @@ export default function StudentsRoster({
+   // badge derived from another. When they disagreed, nothing on the screen said
+   // which one to believe. The posture now reads the same Student Learning
+   // Profile the badge does; only the class level is still a class fact.
+-  const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
++  const pathPosture = (student) => resolveAdaptiveRigorFromProfile({
+     courseLevel: courseContextFor(student).courseLevel,
+     profile: learningProfiles[student.id],
+-  }).label;
++  });
++  const pathLabel = (student) => pathPosture(student).label;
+ 
+   if (selected) {
+     const mastery = masterySummary(selected);
+@@ -349,7 +350,7 @@ export default function StudentsRoster({
+           </select>
+         </label>
+       </div></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
+     </div>
+   );
+diff --git a/tests/platform/studentsListReadsClear.test.mjs b/tests/platform/studentsListReadsClear.test.mjs
+new file mode 100644
+index 000000000..b9a0a2a23
+--- /dev/null
++++ b/tests/platform/studentsListReadsClear.test.mjs
+@@ -0,0 +1,62 @@
++// THE STUDENTS LIST: HEADINGS THAT DO NOT TOUCH, AND "ESTABLISHING BASELINE" SAID ONCE A ROW.
++//
++// "Supports" and "Math Path" ran together, and a student with too little work yet was told so in both the Mastery and
++// the Math Path columns. Math Path shows a dash until there is a posture to show.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const TEKS = ['A.5A', 'A.3B', 'A.2C', 'A.7A'];
++const lesson = (id, activityRole) => ({
++  id, title: id, assignmentType: activityRole === 'dol' ? 'dol' : 'practice', evidencePolicy: { masteryEligible: true },
++  questions: TEKS.flatMap((code) => [1, 2].map((dok) => ({
++    questionId: `${id}-${code}-${dok}`, type: 'stepAlgebra', activityRole, prompt: 'Solve.', dok, difficultyBand: 3,
++    alignments: [{ framework: 'teks', code, role: 'primary', evidenceLevel: 'assessed' }],
++  }))),
++});
++const assignments = [lesson('one', 'practice'), lesson('two', 'dol')];
++const right = { status: 'correct', attemptCount: 1, totalAttempts: 1, lastAttemptAt: '2026-12-01T15:00:00.000Z' };
++const worked = Object.fromEntries(assignments.map((entry) => [entry.id, Object.fromEntries(entry.questions.map((_, index) => [index, right]))]));
++
++const open = async () => {
++  const Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  const { output } = mount(Roster, {
++    classes: [{ classId: 'a', name: 'Class A', course: 'algebra1' }], assignments,
++    students: [{ id: 's1', firstName: 'New', lastName: 'Aa', classId: 'a' }, { id: 's2', firstName: 'Busy', lastName: 'Bb', classId: 'a', gradesByAssignment: worked }],
++  });
++  return findElement(output, (element) => element.props['aria-label'] === 'Students');
++};
++
++test('Mastery, Supports and Math Path each have space on both sides', async () => {
++  const heads = all(await open(), (element) => element.type === 'th');
++  for (const label of ['Mastery', 'Supports', 'Math Path']) {
++    assert.match(heads.find((head) => words(head) === label).props.style?.padding || '', /^0 [1-9]\d*px$/, label);
++  }
++});
++
++test('Math Path is a dash until there is enough work to say, and then it says it', async () => {
++  const [, fresh, busy] = all(await open(), (element) => element.type === 'tr');
++  const mathPath = (row) => words(all(row, (element) => element.type === 'td')[4]);
++  assert.equal(mathPath(fresh), '—');
++  assert.notEqual(mathPath(busy), '—');
++  assert.doesNotMatch(mathPath(busy), /baseline/i);
++});
+-- 
+2.43.0
+
+
+From 832f8db023e03f33fb2aac84c8894dafb422e0a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:33 +0000
+Subject: [PATCH 2/2] Ledger: The Students list says "Establishing baseline"
+ once a row
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/StudentsRoster.jsx.json           | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 000000000..2d3707eb1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"790692527e05ac4f","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"}
++]
+-- 
+2.43.0
+

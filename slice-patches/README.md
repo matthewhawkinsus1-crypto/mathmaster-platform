@@ -78,3 +78,25 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 - The new teacher view was not opened with these patches. It uses the same screen.
 - The browser accessibility scenes of this screen (`teacher-teks`).
+
+## Batch two: cut, pictures and bytes still owed
+
+Each stands alone on `3c11bfcef`, changes no word, has its own ledger record (exit 0), and passes its own tests, which fail without the change. **Not ready for audit:** no pictures, no first-load measure and no full suite yet.
+
+| Patch | What a teacher sees change | Row |
+| --- | --- | --- |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | Item Analysis shows a dash, not 0%, where nobody has answered. | 38 |
+| `STUDENTS-LIST-READS-CLEAR` | Headings on Students no longer touch, and "Establishing baseline" is said once a row. | 155 and 47 |
+| `ACTION-CENTER-TABLE` | The Action Center's headings stand over their columns. | 169 |
+| `SECURE-EXAMS-BUTTONS` | Boxes and buttons are styled, and Submit stands apart. | 150 |
+| `RESPONSE-HISTORY-TIMES` | A response's history shows a date and time a person can read. | teacher first hour P4 |
+
+| Patch | sha256 | Tree on `3c11bfcef` |
+| --- | --- | --- |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `686107ef163d93c1a454f077ef797b5a79f02875` |
+| `STUDENTS-LIST-READS-CLEAR` | `cf62b610ffe414ef93992b8d3834386f14ade4d4fd2b0aa10b2c7df8afa623c8` | `fbf3bc346e2ffeeb87b97e5470d8ffd9fa88b629` |
+| `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `864f08f66a134190a96e61d7601c6c2fc8fbebe5` |
+| `SECURE-EXAMS-BUTTONS` | `97761cb776cec239b2558736b2f21562b2922ac84150b3938c5b18e05bf8915b` | `01324ba4eef9668ab4a0f655cb8afb8d785fb6a2` |
+| `RESPONSE-HISTORY-TIMES` | `8f422df265fd62ba4ac7dad4d8fc09a796b71e604548e93091b2ef5fa9dc19a4` | `cb573e7319996057a3104cc728ffed929643e0be` |
+
+`STUDENTS-LIST-READS-CLEAR` is cut on main, on lines 233-236 and 352, clear of form F's line 279. It applies on top of form F's change to that file.

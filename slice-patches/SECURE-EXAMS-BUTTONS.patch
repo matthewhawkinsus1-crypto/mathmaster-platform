@@ -1,0 +1,171 @@
+From e4373826fba564601e435377d2a7d4529bb5b995 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:35 +0000
+Subject: [PATCH 1/2] Secure Exams wears the product's own boxes and buttons
+
+Submit, which ends a student's test, stands apart from Pause and +5 min.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/secure-exams-buttons.md             | 11 ++++
+ .../assessment/ProctorLiveMonitor.jsx         |  3 +-
+ .../assessment/TeacherSecureExamDashboard.jsx |  2 +-
+ tests/platform/secureExamsButtons.test.mjs    | 65 +++++++++++++++++++
+ 4 files changed, 79 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/secure-exams-buttons.md
+ create mode 100644 tests/platform/secureExamsButtons.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/secure-exams-buttons.md b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+new file mode 100644
+index 000000000..d8b2ef434
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+@@ -0,0 +1,11 @@
++# Secure Exams wears the product's own boxes and buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Question count" was a bare browser box. In the monitor, Pause, +5 min and Submit were small grey browser buttons side by side, and Submit ends a student's test.
++
++**What changes:** the practice test's three boxes look alike, the monitor's buttons are styled, and Submit is in the danger colour with a wider gap before it.
++
++**What does not:** every word, and what each button does. Submit still acts at once, without asking.
++
++Held by `tests/platform/secureExamsButtons.test.mjs`.
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 8aa9ebe17..a8d0dd4ed 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -45,7 +45,8 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     finally { setBusyId(''); }
+   };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'forceSubmit')}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  // Submit ends the student's test, so it stands apart from Pause and +5 min, in the danger colour.
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => act(session, 'forceSubmit')}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index e09a764e3..8a959262f 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -8,7 +8,7 @@ import { describePracticeTestTime } from '../../platform/assessment/secureExamRe
+ import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
+ 
+ const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
+-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
++const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
+ 
+ /*
+  * The teacher side of "Tests & Exams" holds the same two things the student
+diff --git a/tests/platform/secureExamsButtons.test.mjs b/tests/platform/secureExamsButtons.test.mjs
+new file mode 100644
+index 000000000..68b90ddae
+--- /dev/null
++++ b/tests/platform/secureExamsButtons.test.mjs
+@@ -0,0 +1,65 @@
++// SECURE EXAMS' BOXES AND BUTTONS ARE THE PRODUCT'S OWN, AND SUBMIT STANDS APART.
++//
++// "Question count" was a bare browser box, and the monitor's Pause, +5 min and Submit were small grey browser buttons
++// side by side. Submit ends the student's test: it is in the danger colour, with a wider gap before it.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const screens = async () => ({
++  Dashboard: (await loader.ssrLoadModule('/src/components/assessment/TeacherSecureExamDashboard.jsx')).default,
++  Monitor: (await loader.ssrLoadModule('/src/components/assessment/ProctorLiveMonitor.jsx')).default,
++  service: await loader.ssrLoadModule('/src/services/secureExamService.js'),
++});
++
++test('the practice test\'s three boxes look alike', async () => {
++  const { Dashboard } = await screens();
++  const form = findElement(mount(Dashboard, { students: [] }).output, (element) => element.type === 'form');
++  const boxes = all(form, (element) => ['select', 'input'].includes(element.type));
++  assert.equal(boxes.length, 3);
++  for (const box of boxes) {
++    assert.match(box.props.style.border || '', /^1px solid var\(--mm-/);
++    assert.deepEqual(box.props.style, boxes[0].props.style);
++  }
++});
++
++test('in the monitor every button is styled, and Submit is the dangerous one, apart from the rest', async (t) => {
++  const { Monitor, service } = await screens();
++  // The sandbox's own session (secureExamService.js, mockLocal), listed by the monitor as the server's would be.
++  const { session } = await service.createSecureExamSession({ studentId: 's1', examType: 'digitalSAT', questionCount: 2 });
++  assert.ok(session.examSessionId);
++  globalThis.window ??= globalThis;
++  const { output, unmount } = await (async () => {
++    const screen = mount(Monitor, { students: [] });
++    for (let turn = 0; turn < 50 && !findElement(screen.output, (element) => element.type === 'button' && words(element) === 'Submit'); turn += 1) await new Promise((done) => { setTimeout(done, 5); });
++    return { output: screen.output, unmount: screen.unmount };
++  })();
++  t.after(unmount);
++  const buttons = all(output, (element) => element.type === 'button');
++  assert.deepEqual(buttons.map(words), ['Refresh', 'Pause', '+5 min', 'Submit']);
++  for (const button of buttons) {
++    assert.match(button.props.className || '', /\btw-btn\b/, words(button));
++    assert.equal(button.props.type, 'button', words(button));
++  }
++  assert.deepEqual(buttons.filter((button) => /tw-btn--danger/.test(button.props.className)).map(words), ['Submit']);
++  assert.ok(buttons[3].props.style?.marginLeft >= 12, 'a gap wider than the row\'s own');
++});
+-- 
+2.43.0
+
+
+From 7143601bc58b25ed84975104a3dfc9818387f661 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:36 +0000
+Subject: [PATCH 2/2] Ledger: Secure Exams wears the product's own boxes and
+ buttons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/assessment/ProctorLiveMonitor.jsx.json      | 3 +++
+ .../components/assessment/TeacherSecureExamDashboard.jsx.json  | 3 +++
+ 2 files changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+new file mode 100644
+index 000000000..443a2cf46
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9c649da409d0372e","at":"+48,2","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+new file mode 100644
+index 000000000..a0604c66d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"}
++]
+-- 
+2.43.0
+

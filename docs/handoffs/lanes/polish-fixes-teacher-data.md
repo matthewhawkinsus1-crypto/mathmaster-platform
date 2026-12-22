@@ -5,9 +5,9 @@ Newest first.
 ## 2026-12-22, later: row 4 cut, not delivered yet
 
 - **Cut:** row 4's looks and behaviour, as `TEKS-OPENS-ON-CLASS-COURSE` and `TEKS-SCREEN-BUTTONS` (`slice-patches/README.md`). Their own tests pass and fail without the change. The full suite is still running.
-- **In progress, on no branch yet:** rows 38a, 155a with 47a, 169a and 150. Their tests pass; pictures, bytes and ledger records are owed.
+- **Batch two, saved but not ready:** rows 38a, 155a with 47a, 169a, 150 and teacher first hour P4. Tests and ledger records are done; pictures, bytes and the full suite are owed.
 - **On hold:** rows 9, 10 and 42 (`gradebookTabView.jsx`), until the lead has the integrator's order. Row 9c, row 154b's prop and row 147's words, until the integrator's go-ahead.
-- **Owed to the lead:** the table for rows 49, 152, 156, 157, 158 and 160, and the list of made-up data the demo school needs.
+- **Owed to the lead:** the table for rows 49, 152, 157, 158 and 160, and the list of made-up data the demo school needs.
 
 ## 2026-12-22: the claim (step 1). Nothing is cut yet
 
@@ -102,6 +102,10 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 22:02 UTC, the lanes lead:** the first-hour lane's form F changes `StudentsRoster.jsx` line 279. Leave that line and its neighbours alone in rows 47 and 155; cut on top of it, or on main clear of it, and say which. (Cut on main, clear of it.)
+- **2026-12-22, 21:50 UTC, the lanes lead:** row 156 belongs to the assignments and Library lane. Rows 49, 152, 157, 158 and 160 stay open to this lane if they fit.
+- **2026-12-22, 21:49 UTC, the lanes lead:** the four rows from the collecting page are this lane's, by the same rules. For the response history, say what it should show instead and check no other lane is in the file. (It shows the teacher's own date and time; no other lane's patch touches the file.) Leave `teamsMakeupRules.mjs` alone. Put the reading of P19 here as a note: the R's hover text is at `src/app/teacher/gradebookTabView.jsx` 213, "Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." The lead asks that lane to recheck it on screen.
 
 - **2026-12-22, 21:48 UTC, the lanes lead, on the claim:** the claim is approved as it stands, with rows 147, 150 and 151. Cut on plain main `3c11bfcef`, starting with row 4's looks and behaviour, off lines 342 and 358, naming the lines touched. `gradebookTabView.jsx` rows: do not cut yet, prepare in scratch. `TeacherWorkspace.jsx` and `testCyclePreflight.mjs`: skip until the integrator's go-ahead, and say so in each note. Every words part is its own patch, marked "waits for the owner's yes", old and new words side by side. Row 37: cut nothing; the question goes to the owner. Rows 49, 152, 156, 157, 158 and 160: claim those on teacher data screens in files nobody else holds, with the same table. For rows that did not reproduce, say what made-up data is needed.
 
