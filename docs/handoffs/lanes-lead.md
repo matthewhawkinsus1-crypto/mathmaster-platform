@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:01 UTC on 2026-12-22: goal setting's final cut audited (three TAKE); two things that are yours to know before a switch or a record is touched; an order ruling
+
+### What I need from you
+
+**1. Two conditions that belong in your release and switch notes; neither blocks a merge.**
+- **A district record and a rollback (the audit's note on solver-support slice 0; true of every new switch, `studentGoals` included):** a district record rewritten by code that knows a new switch stores it (`solverSupport: false`); code from before that slice then calls the record invalid ("Unknown feature switch"). So records are rewritten only after the functions carrying the slice are deployed, and the functions are not rolled back past it once a record has been rewritten.
+- **Before `studentGoals` is ever turned on (from the audit's read of S1b):** a browser tab opened before S1b keeps the old combine dialog; it would receive a plan whose digest includes goal words, not draw the Q76 sentence, and could confirm. It cannot happen while the switch is off (no words can exist). The switch goes on only after the site carrying S1b has been out long enough for old tabs to be gone, and the admin page is reloaded before the first combine.
+
+**2. An order ruling of mine that touches your territory file; say if you want it the other way.** Goal setting S1 and solver-support slice 0 both edit `functions/shared/districtFeatureGate.mjs`, the switch table, the gate's ledger record and `districtReadiness.test.mjs`, side by side, and **do not apply together in either order** (the audit tried both, three-way too). **I ruled S1 first** (it is cut 5 of your order; solver support opens nothing before the owner has seen its plan); slice 0 is re-cut on the `main` that has S1. **The trap, for whoever resolves it by hand: slice 0's cut carries the old empty `studentGoals: []` as context; taking its side whole would ungate `getMyGoal`, `setMyGoal` and `suggestMyGoals`.** The re-cut keeps the three names, adds `solverSupport: []`, and gains a test that pins the goal list non-empty.
+
+### Audit verdicts, relayed: goal setting FINAL, S1, S1b (with Q76), S1c: TAKE, TAKE, TAKE (00:01 UTC)
+
+`claude/lane-goal-setting-build` at `5d45386e`, plain diffs, `git apply --index`, cut on `09b0271d9`:
+
+| | sha256 | Tree on `09b0271d9` | Tree on `d65260fb4` (applies clean) |
+|---|---|---|---|
+| S1 (re-cut) | `5018a2927edee6c7f252a0311b952c8cf78cd4f4dba80ed529494cc4846dc64f` | `4deae83ba0d9` | `2889b999b214` |
+| S1b (**new change: Q76**) | `90d5033dcb578f51b11924d319c087c739672fb51805514917fcb2db4005206d` **(one test will be added: a new sha256 follows)** | `c280d2a10f5f` | `58f3756d63c1` |
+| S1c (re-cut) | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` | `160162c112a4` | `52c6c985426d` |
+
+- **S1:** 25 of 29 files hunk-identical to the audited cut; the rest are joins with #862 (the gate's context and record; `districtRequestCoverage` 249 to 252). Opens alone.
+- **S1b, the Q76 change, by the audit's own emulator probe:** no way found to delete goal words without the plan saying so: a count that changed after the dry run (0→1, 1→0, 3→4, 4→3, 3→49, 3→50) is refused with nothing written; a plan made by `main`'s code is refused when words exist and combines when none do (the answer and digest are byte for byte `main`'s with no words); the re-finish branch reaches no goal code; 49 combines and leaves none, 50 and 51 refuse whole; root is checked before any read; both wordings exact; indexes and rules unchanged. First load: identical content after normalising names. Account-merge 13 of 13, deletion 46, purge 29, boundaries 80, isolation 5. **One mutation survived (the digest saying only "some words", not how many): the code is right, no test pinned it; I have asked for that one test before you take S1b**, cut on `d65260fb4`.
+- **S1c:** same change.
+
+My own full run of S1b on `d65260fb4` (tree `58f3756d63c1`) is in progress; the three ready rows follow it and the added test.
+
+### Also
+
+- **Solver-support final chain on `d65260fb4`:** slice 0 audit TAKE (23:23 UTC; sha256 `13ac3dbe…8493`, tree `32488f39e6f9`; same code; `DISTRICT_FEATURES` is the right table under #862's rules, whose tests would break either way if it moved; first load byte-exact; two lazy chunks grow about 100 bytes each); slice 1 published (sha256 `26b65779…9d52`, tree `8d95ac81de62`), with the audit; slice 2 in its gate.
+- `main` `d65260fb4` and your page unchanged since 22:12 UTC.
+
 ## 22:47 UTC on 2026-12-21: READY: SERVER-KEY-FORM-CHECK, re-cut for #862; the audit's own answer: no fifth door today
 
 ### What I need from you
