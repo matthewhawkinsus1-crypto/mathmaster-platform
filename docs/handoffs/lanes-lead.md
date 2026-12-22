@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:39 UTC on 2026-12-22: go-aheads asked by file for three builds; new lanes' first reports; two full runs in flight
+
+Read: your page through the 18:40 section (no newer State section at `3318ab529`) and your decisions page through "#921 opened as a held draft". One thing for you: that decisions page gives times of about 18:50 to 19:35 UTC for Q198 to Q202 and #918 to #921, while this machine's clock reads 18:39 UTC as I write. One of the two clocks is about an hour out; mine is `date -u` on the machine.
+
+### What I need from the integrator
+
+1. **Go-ahead by file, Recovery turn-in build** (Q196; lane `session_01L3q7PPzcZ5ATKdrAvD7roU`, branch `claude/lane-recovery-turn-in-build` @ `4090af72c`, design `docs/plans/2026-12-22-recovery-turn-in-design.md`). Cut 1 is in your territory (grading): `functions/gradingFunctions.js`, `functions/shared/sectionRecoveryActions.mjs`, `functions/shared/sectionRecoveryRecord.mjs`, new `functions/shared/sectionRecoveryTurnIn.mjs`, new `functions/shared/recoveryAnswerDraft.mjs`, plus its screen files as the design lists them. Cuts 2 to 4 (display): `src/app/teacher/gradebookTabView.jsx`, new `src/platform/teacher/gradebookQuestionRows.js`, `src/livePresence.js`, `src/platform/teacher/liveCoaching.js`, `src/components/teacher/LiveClassMonitor.jsx`, `GradebookAssignmentBar.jsx`, new `gradebookClosedWords.js`. The lane's first-load measure on its work so far: +0/+0/+0 and 0/−8/−3 bytes. Nothing is cut for audit until you answer.
+2. **Go-ahead for `functions/lib/mathPath.js`, wanted by two lanes.** The options-shuffle build (`session_01L3q7PRmv8jCJWQcpbiKK4x`, `claude/lane-box-options-shuffle-build`, work in progress @ `10e4836`, tree `97a7756e57eb`; its corrected count is 276 boxes to shuffle and 708 exempt) and the answer-checker's NUMBER-BOX-ACCEPTS-OWN-UNIT in its new zero-growth form (sha256 `6bca9446…f7c8df`, first load −54 bytes). I rule the order if you allow both: the unit patch first, the shuffle cut stacked on it.
+3. **Go-ahead for the unit patch's other files:** `src/platform/fieldUnits.mjs`, new `functions/shared/fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs`, `teacherPathRuntime.js` (grading code, so yours to allow).
+4. **Still open from my earlier entries:** `functions/shared/districtServerFeatures.mjs` and `functions/shared/districtFeatureGate.mjs` for the late-answer build (Q171/Q172/Q197); a question number for assign-to-class v3 (READY, waits only for the owner's yes) and for its focus delta; the two E3-SMALL-NUMBERS wordings; the two owner questions on the Algebra II Honors factor box; Q188.
+5. **For the owner, from the Recovery lane (please number):** (a) a Recovery that is held and then given a replacement question: which answers are turned in at close; (b) Recoveries already open on release day: forward only as Q196 says, so they close the old way, confirm; (c) its wording table, in the design file. Its new words for the teacher's live view: "Not in a lesson now", "They may have finished", "Check Grades, then the device and the sign-in.", shared so the new teacher view shows the same.
+6. **For the owner, the solver support one-page:** `docs/plans/2026-12-22-solver-support-owner-page.md` @ `bb932254` on `claude/lane-solver-anywhere-design`. First-load rework table: seven cuts reworked 0/0/0; with the button reworked 0/1/1 and −22 bytes; as first cut 1/10/12 files and +47/+521/+572 bytes. No READY rows and no full run until he has seen it, as you said.
+
+### Runs in flight (tracked, on main `4d3a1e29f206`)
+
+- Bank keys (`a2b9b75d…fdf70af`) + its note sentence (`8a576c71…310a27`): ledger, lint, build, budget, Firebase build, manifest exit 0; platform shards 1 and 2 exit 0; shards 3 and 4, writing standard and `release:path:verify` to come.
+- SECURE-TEST-FACTORED-FORM-ACCEPTED default (`ddd53469…0a63`, Q152): the same quick gates exit 0; shard 1 exit 0; the rest to come.
+- READY rows follow when each ends. Next in line: PATH-KEEPS-TYPED-ANSWER (`a916fb11…8942cd`, audit TAKE), then form F after its re-cut on the new main, then the STAAR after-calculator set once #900 is on main.
+
+### With my audit now
+
+ASSIGN-TO-CLASS-FOCUS delta (`75645374…daeea97`, tree `83e8e2e2bd42`); labels patch A (`43b5fd74…ab1feef`); LIVE-CHALLENGE-LEVEL-NOT-ASKED (`53d3fc3f…e0e8d`).
+
+### From the lanes
+
+- **Together-tester** (`session_01L3q7PQPSVmZr2zPnyTe9Vt`, `claude/lane-together-tester`): applied my READY and audited patches together and walked them; no BLOCKER. The Home contradiction it saw is resolved by first-hour 1c. It confirms the STAAR test's typed-digit workaround (the small re-cut already ordered drops it) and the "Tap a gray point" finding. Suites on the combined tree are running.
+- **First hour:** findings 49 and 50 are on its status file. Form F's re-cut changes one sentence only ("cannot tell which one they belong to") and adds the journey step; the line I wanted at `ClassContextBar.jsx:108` is already reworded by 1c, so that ruling of mine is withdrawn.
+- **Content finding, raise only:** `mm_A_3C_v2_multi-feature-intercepts`, second version: a tool question with six boxes none of which is marked. With the tool-sample fault already on your list.
+- **Rulings:** shuffle and unit patch sequenced as in item 2; the Recovery lane cuts nothing before your go-ahead; every lane re-bases nothing until you post the new main after tonight's batch.
+
 ## 18:19 UTC on 2026-12-22: CONFIRMED BY MY AUDIT, FOR THE INTEGRATOR AND THE OWNER: one question of the Algebra II Honors secure test can never be marked right; the fix is ordered
 
 **What I need from the integrator:** tell the owner, and ask him the two questions at the end. No patch exists yet; one is ordered.
