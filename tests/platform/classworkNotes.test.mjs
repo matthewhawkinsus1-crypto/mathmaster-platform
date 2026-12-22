@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import {
   blanksLeft, classworkNotesFor, classworkNotesSetting, filledWords, noteCard, noteCards, noteLines, noteLinesFromTips, notesRecord, noteWarnings, placeWord,
 } from '../../src/platform/notes/classworkNotes.js';
@@ -98,6 +101,8 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
   assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \/>/);
+  // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
+  assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
   // Notes that cannot load never stand between a student and the question.
   assert.match(gate, /import\('\.\/platform\/notes\/ClassworkNotesOpening\.jsx'\)\s*\.catch\(\(\) => \(\{ default: \(\{ children \}\) => children \}\)\)/);
 });
@@ -105,6 +110,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
 test('the record is kept with the student\'s drafts, belongs to no question, and is never read as an answer', () => {
   const key = `${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'a1', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
   assert.equal(parseQuestionDraftKey(key).questionIndex, NOTES_DRAFT_INDEX);
+  assert.ok(NOTES_DRAFT_INDEX >= 1000, 'past the last question of any lesson: a real question\'s number would put the notes on its draft');
   const [card] = noteCards([LINE]);
   const saved = placeWord(notesRecord({ started: true }), card, 0, 'equation');
   assert.equal(sanitizeWorkspaceDraftValue(saved, { key }).ok, true, 'the student\'s own backup takes it');
@@ -134,4 +140,15 @@ test('the switch is off as shipped, and every place that offers, saves or draws 
   const actions = executableSource(read('src/app/teacher/workspaceAssignmentActions.js'));
   assert.equal(actions.match(/globalThis\.__CLASSWORK_NOTES__ && (?:teacherReview|draft)\.classworkNotes \? \{ classworkNotes: classworkNotesSetting\(/g).length, 2, 'a new assignment and an edited one');
   assert.equal(actions.split('classworkNotesSetting(').length, 3);
+});
+
+test('a locked section, or one with work in it, opens on the question and not on the notes', async () => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Opening } = await server.ssrLoadModule('/src/platform/notes/ClassworkNotesOpening.jsx');
+    const notes = { lines: [LINE], draftKey: 'notes-opening-test', generation: 1 };
+    const drawn = (skip) => renderToStaticMarkup(React.createElement(Opening, { notes, studentProfile: null, skip }, React.createElement('p', null, 'The question')));
+    assert.equal(drawn(true), '<p>The question</p>');
+    assert.doesNotMatch(drawn(false), /The question/, 'a student who has not started meets the notes first');
+  } finally { await server.close(); }
 });
