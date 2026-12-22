@@ -24,7 +24,6 @@ Last refreshed: 05:55 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q145 | **The by-hand run of the weekly Path grades job on Sunday 10 January (your Q132a and Q136): two more cases where it would send real grades early.** Found by the switches lane from the job's own code, nothing run. (A) A class whose week does not start on Monday: Sunday's run would be the FIRST publish of its week, sending every grade a day early and fixing it then, so late work finished before Monday 7 AM would no longer count for that week. (B) A class that turned weekly sync on after Monday 4 January: Sunday's run would send a Classroom assignment for the break week of 28 December to 3 January. Options: (a) two readings in the console first; do the by-hand run only if they find no such class, otherwise skip it and read Monday 11's scheduled run before school; (b) run regardless; (c) no by-hand run at all. | (a). If no class has changed its week start or joined late, the run goes ahead as you approved. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 06:10 UTC on 2026-12-22: Q145 answered (a); audits: R5 TAKE, demo four TAKE
+
+- **Q145: option (a)**, the owner's words on the decisions page. The switches lane writes R6's Sunday step as final with the two readings first.
+- **Audit four: R5 TAKE, nothing owed** (row `4a5ee194e`; tree `23cc8ecc7` on the old claims tip + PRE3 + PRE4); before release it must gate again on a `main` holding R1 to R4.
+- **Audit five: the demo four TAKE, nothing owed** (final tree `09298bf35c86` on `d9b7ad8b57e4`, its platform run 22,039 passed, 0 failed, 2 skipped). My own run on that tree is going. Advised: the certificates' "contract ended" wording.
+
 ### State, 06:00 UTC on 2026-12-22: #885 open as a draft, HOLD (the pasted list); Q145 open with the owner
 
 - **#885**, `claude/pr-pasted-list`, head `08ca4c00437d`, tree `39cd25a807a1` on `main` `d9b7ad8b57e4`: the owner's yes to OPEN (Q144, said to me). Merge held until R1 is on `main` and the first district record exists. Its "CI gate" is red by design on a draft.
