@@ -81,6 +81,37 @@ more time on a Test. A and B leave the rule that the server's clock decides exac
 - Tests: late answer stored and score unchanged; the reply lost and sent again stores one; the device's copy kept until the
   server confirms; a second student on the same Chromebook never sends the first one's answer.
 
+## The smallest safe step: keep the device's copy
+
+**Yes, it can be done alone.** Today the copy goes at two places in `SecureExamContainer.jsx`: `finish()` after the server
+accepts the finish (about line 1005), and the effect that sees a finished Test (line 985). Keeping it means: at time up, when
+the last save was refused or could not be sent, leave that one question's copy and remove the rest. The effect must leave
+it too, or it removes it a moment later.
+
+- **What it does for anyone:** nothing visible. No screen reads it, and no teacher can. It only stops the last copy being
+  destroyed while the owner decides on B.
+- **What B would need besides:** the copy's own age limit is 12 hours (`LOCAL_DRAFT_TTL_MS`, checked when it is read), so a
+  Test on Friday is out of reach on Monday unless that is changed for this copy.
+- **What it leaves behind:** one typed answer on a shared Chromebook, under the Test session's own id. Another student is
+  never shown it. Nothing would ever remove it, so it needs a clean-up rule, as the My Math Path copies did.
+- **Not in the Next fix.** That patch changes when an answer is saved; this one changes what is deleted, and is about shared
+  devices. Its own patch, stacked on the Next fix because it is the same file.
+
+## The words, exactly (option A)
+
+**Does the page have to act on the server's refusal? Yes, so this is a small behaviour change, not only words.** At time up
+the page already gets the result of the last save and ignores it (line 999). It must keep that one fact to choose the
+sentence. Nothing it sends changes.
+
+| Where the student reads it | Now | Proposed |
+| --- | --- | --- |
+| Red box over the question, time up and still offline (`TIME_UP_OFFLINE`), only when the last answer is unsaved | "Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept." | "Time is up. The answer on this screen had not reached MathMaster, so it will not count. Reconnect to the internet so the rest can be turned in, and tell your teacher." |
+| The finished screen, "Time is up", only when the last answer was refused | "Your saved answers were turned in when time ran out. You answered 1 of 3 questions. ..." | "Your saved answers were turned in when time ran out. Your last answer had not reached MathMaster, so it was not turned in. Tell your teacher. You answered 1 of 3 questions. ..." |
+| The last-two-minutes alert (`timeLeftAlerts.js:71`), every student | "When time ends, your test is turned in with the answers you have entered." | "When time ends, your test is turned in with the answers it has saved." |
+
+The first two show only on the page that saw it: after a refresh the finished screen says what it says today. The third
+needs its file checked against the first load before it is cut; it is no longer than today's.
+
 ## Questions for the owner
 
 1. May the teacher see an answer that arrived after a Test's time ran out, marked as late and not graded?

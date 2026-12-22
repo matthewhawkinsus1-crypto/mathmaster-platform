@@ -1,0 +1,310 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md b/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md
+new file mode 100644
+index 000000000..301034f08
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md
+@@ -0,0 +1,42 @@
++# Lane review of a student's Chromebook day (finding 22, SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN): why the box
++
++A fix, box d, in one file: `src/components/assessment/SecureExamContainer.jsx`. No server, rules or grading change.
++
++**The fault.** In a secure Test, 77 is typed over 1 and Next is pressed while the page is held up by its own work. A box
++reports a key from a timer, and Next ran first: it saved 1 (or 7) and took the question away, so the rest was never
++reported. The Test is graded on what was saved. Nothing tells the student.
++
++**The fix.** `move()` (Next, Previous, the question list, Review and submit, Continue to module 2) first waits for the
++reports on their way: a timer, then a render and its effects, until two turns in a row bring no new edit. **Bound: 20 turns.**
++A quiet page takes two. The wait is before the screen is marked busy, because a tool drops what it reports while busy.
++
++- **`finish()` does not wait.** Its only caller by hand is "Submit test" on the review screen, which a move opened, so no
++  box is on screen. Its other caller is time running out, which must not wait.
++- Presses during a wait are dropped, so two presses still move one question.
++- When the wait ends, a move stops if the Test was paused or ended meanwhile, or time running out is finishing it.
++
++**Beside the Submit fix** (`SUBMIT-GRADES-WHAT-IS-SHOWN`, finding 1): independent. Different files, either order. That fix's
++wait lives inside `QuestionEngine.jsx` and is not exposed; this one is written for this screen (it counts draft revisions
++and has a timer in every turn, because a tool reports through a second timer), so it is not a copy.
++
++**Proof.** `tests/browser/secureTestSavesWhatIsShown.mjs`, new: the real screen over the sandbox service, real key and mouse
++events in a 600 or 800 ms stall. Next, Previous, Review and submit, the question list, a tool item, the released record, and
++two presses. Red on main (nine failures), green here. `tests/browser/secureExamNavigationMain.jsx` gains one reader for it.
++
++Mutations: no wait, red; no timer in a turn, red. Three survive: no render in a turn; no look at the Test after the wait; no
++guard against a second wait. The first is kept because a tool reports after a render and an effect, the other two because
++they cost nothing and keep a move from running over a Test that has just ended.
++
++On the emulators (real server code): main 0 of 12 kept, with the fix 12 of 12. With 77 typed and not yet reported when
++something else happens, once each, main then fix:
++
++| | `main` holds | With the fix |
++| --- | --- | --- |
++| The teacher pauses, then resumes | 1, with 77 in the box | 77 |
++| Offline, then back online | 1 | 77 |
++| The teacher submits the Test | 1 | 1 |
++| Time runs out, Next pressed | 1 | 1 |
++| Time runs out, Next not pressed | 1 | 1 |
++
++The pause, offline, submitted and time-up screens came up within a second with the fix. The last three rows are not this
++patch's: the server takes nothing after the end (finding 19).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+new file mode 100644
+index 000000000..d3d9adc70
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
++]
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index 82b064a76..b29c70938 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -654,6 +654,40 @@ export const SecureExamContainer = ({
+     }
+   }, [runAutosave, nextDraftStamp]);
+ 
++  /*
++   * THE ANSWER ON SCREEN, BEFORE IT IS SAVED AND LEFT.
++   *
++   * A box reports a key from a timer, and a tool a render, an effect and a
++   * second timer later. On a stalled page Next overtook the report: it saved
++   * the answer before the last keys and took the question away, so the rest
++   * was never reported (chromebook-day review, finding 22). So a move first
++   * waits for the reports on their way: a timer, then a render and its
++   * effects, until two such turns bring no new edit. Twenty turns at most.
++   *
++   * Submit test is pressed on the review, which a move opened, so it has no
++   * box to wait for. Time running out, a pause and a teacher's submit never
++   * wait for this, and end the move: it returns false when the student may no
++   * longer move, or when a wait is already under way.
++   */
++  const settlingRef = useRef(false);
++  const settleTurnRef = useRef(null);
++  const [settleTurn, setSettleTurn] = useState(0);
++  useEffect(() => { settleTurnRef.current?.(); }, [settleTurn]);
++  const answerSettled = useCallback(async () => {
++    if (settlingRef.current) return false;
++    settlingRef.current = true;
++    let seen = draftRevisionRef.current;
++    for (let turn = 0, still = 0; still < 2 && turn < 20; turn += 1) {
++      await new Promise((resolve) => { window.setTimeout(resolve, 0); });
++      await new Promise((resolve) => { settleTurnRef.current = resolve; setSettleTurn((current) => current + 1); });
++      still = seen === draftRevisionRef.current ? still + 1 : 0;
++      seen = draftRevisionRef.current;
++    }
++    settlingRef.current = false;
++    const now = sessionRef.current;
++    return !busyRef.current && !finishingRef.current && now?.status === EXAM_RUNTIME_STATES.IN_PROGRESS && now.clockPaused !== true;
++  }, []);
++
+   /*
+    * MOVE: to a question, to the review before Submit, or to a module's end.
+    * Always saves what is pending first; an answer that could not be saved
+@@ -664,6 +698,7 @@ export const SecureExamContainer = ({
+     if (!active?.examSessionId || !target || busyRef.current) return;
+     setNavigatorOpen(false);
+     if (target.kind === 'blocked') { setNotice(target.message); return; }
++    if (!await answerSettled()) return;
+     setBusyState(true); setError(''); setNotice('');
+     try {
+       const saved = await saveDraftNow();
+@@ -684,7 +719,7 @@ export const SecureExamContainer = ({
+     } finally {
+       setBusyState(false);
+     }
+-  }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
++  }, [answerSettled, handleProblem, openPosition, saveDraftNow, setBusyState]);
+ 
+   const start = async () => {
+     let started = null;
+diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
+index f7bbcd8bb..86c1fa588 100644
+--- a/tests/browser/secureExamNavigationMain.jsx
++++ b/tests/browser/secureExamNavigationMain.jsx
+@@ -168,6 +168,8 @@ harness.saveDraft = async (position, responses) => {
+   await saveSecureExamDraft({ examSessionId: harness.sessionId, questionInstanceId: issued.questionInstance.questionInstanceId, responsePayload: { responses } });
+ };
+ harness.draft = async (position) => (await issueSecureExamQuestion({ examSessionId: harness.sessionId, position }))?.draftResponse?.responsePayload?.responses || null;
++// The same draft whole: a Rich Tool's work is its `raw`, not a response.
++harness.draftPayload = async (position) => (await issueSecureExamQuestion({ examSessionId: harness.sessionId, position }))?.draftResponse?.responsePayload || null;
+ harness.session = async () => (await listStudentSecureExamSessions()).sessions.find((entry) => entry.examSessionId === harness.sessionId) || null;
+ 
+ const shell = (children) => (
+diff --git a/tests/browser/secureTestSavesWhatIsShown.mjs b/tests/browser/secureTestSavesWhatIsShown.mjs
+new file mode 100644
+index 000000000..23e30446a
+--- /dev/null
++++ b/tests/browser/secureTestSavesWhatIsShown.mjs
+@@ -0,0 +1,170 @@
++// A secure Test saves the answer on screen, however the student leaves it, when
++// the page has stalled over the last keys (chromebook-day review, finding 22).
++//
++//   node tests/browser/secureTestSavesWhatIsShown.mjs        (starts its own Vite)
++//   SECURE_NAV_ORIGIN=http://localhost:5241 node …           (a running secure-navigation harness)
++//
++// THE FAULT. A box reports a key from a timer. On a page held up by its own
++// work, Next ran before the report: it saved the answer before the last keys
++// and took the question away, so the rest was never reported. The student saw
++// 77 in the box; the Test held 1, or 7, and was graded on it.
++//
++// WHAT IS REAL. The production secure container, question runtime and math
++// editor, over src/services/secureExamService.js in its MOCK_LOCAL sandbox (the
++// secureExamNavigation harness, ?scenario=course). The keys and the click are
++// real input events, sent while the page is busy; the stall is a script that
++// holds the page, begun before the keys. Nothing reaches a network.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = Number(process.env.SECURE_NAV_PORT || 5247);
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || `http://localhost:${PORT}`;
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++if (!process.env.SECURE_NAV_ORIGIN) {
++  const server = spawn('npx', ['vite', '--config', 'tests/browser/secureExamNavigation.vite.config.mjs', '--port', String(PORT), '--strictPort'], {
++    cwd: repo, env: { ...process.env, VITE_MATHMASTER_EXECUTION_MODE: 'mockLocal' }, stdio: 'ignore', detached: true,
++  });
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (let attempt = 0; attempt < 120; attempt += 1) {
++    try { if ((await fetch(ORIGIN)).status < 500) break; } catch { /* not up yet */ }
++    await wait(500);
++  }
++}
++
++let failed = 0;
++const check = (ok, label, detail = '') => { if (!ok) failed += 1; console.log(ok ? 'PASS' : 'FAIL', label, detail); };
++const browser = await chromium.launch();
++const TYPED = 3; // the course scenario's third question: one number box
++
++const openAt = async (position, height = 768) => {
++  const context = await browser.newContext({ viewport: { width: 1366, height } });
++  const page = await context.newPage();
++  page.on('dialog', (dialog) => dialog.accept());
++  await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=course`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForFunction(() => window.__secureHarness?.ready === true, null, { timeout: 60000 });
++  await page.getByRole('button', { name: 'Start Test' }).click();
++  await at(page, 1);
++  for (let now = 1; now < position; now += 1) { await page.locator('[data-secure-nav="next"]').click(); await at(page, now + 1); }
++  return { context, page, cdp: await context.newCDPSession(page) };
++};
++const at = (page, position) => page.locator('[data-secure-navigator-toggle]', { hasText: `Question ${position} of` }).waitFor({ timeout: 20000 });
++const draftAt = (page, position) => page.evaluate((index) => window.__secureHarness.draft(index), position - 1);
++const box = (page) => page.locator('main math-field').first();
++const settledBox = async (locator) => {
++  // Only when it cannot be pressed where it is: the next key scrolls the page back to the box.
++  await locator.evaluate((element) => {
++    const area = element.getBoundingClientRect();
++    if (!element.contains(document.elementFromPoint(area.x + area.width / 2, area.y + area.height / 2))) element.scrollIntoView({ block: 'center' });
++  });
++  await wait(400);
++  for (let last = null, tries = 0; tries < 40; tries += 1) {
++    const now = JSON.stringify(await locator.boundingBox());
++    if (now === last) return JSON.parse(now);
++    last = now; await wait(100);
++  }
++  throw new Error('the control never stood still');
++};
++const middle = (area) => ({ x: area.x + area.width / 2, y: area.y + area.height / 2 });
++
++/** Type 77 into the focused box and press `target` while the page is held for `stall` ms. */
++const typeAndLeaveInStall = async ({ page, cdp }, target, stall) => {
++  const point = middle(await settledBox(target));
++  const sent = [];
++  const input = (method, params) => sent.push(cdp.send(method, params));
++  sent.push(page.evaluate((ms) => { setTimeout(() => { const end = performance.now() + ms; while (performance.now() < end); }, 0); }, stall));
++  await wait(30);
++  for (let key = 0; key < 2; key += 1) {
++    input('Input.dispatchKeyEvent', { type: 'keyDown', key: '7', code: 'Digit7', windowsVirtualKeyCode: 55, text: '7' });
++    input('Input.dispatchKeyEvent', { type: 'keyUp', key: '7', code: 'Digit7', windowsVirtualKeyCode: 55 });
++    await wait(80);
++  }
++  await wait(200);
++  for (const type of ['mousePressed', 'mouseReleased']) input('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
++  await Promise.all(sent);
++};
++const answerOne = async (page) => {
++  await box(page).click(); await page.keyboard.type('1');
++  await page.locator('[data-secure-save-state="saved"]').waitFor(); await wait(700);
++  await box(page).click(); await page.keyboard.press('Control+a');
++};
++
++const WAYS = process.env.TOOL ? [] : [
++  ['Next', (page) => page.locator('[data-secure-nav="next"]'), (page) => at(page, TYPED + 1)],
++  ['Previous', (page) => page.locator('[data-secure-nav="previous"]'), (page) => at(page, TYPED - 1)],
++  ['Review and submit', (page) => page.locator('[data-secure-nav="review"]'), (page) => page.getByRole('button', { name: 'Submit test' }).waitFor({ timeout: 20000 })],
++];
++for (const stall of [600, 800]) {
++  for (const [name, target, arrived] of WAYS) {
++    const test = await openAt(TYPED);
++    await answerOne(test.page);
++    await typeAndLeaveInStall(test, target(test.page), stall);
++    await arrived(test.page);
++    const held = await draftAt(test.page, TYPED);
++    check(held?.answer === '77', `${name}, ${stall} ms: 77 typed over 1 is what the Test holds`, JSON.stringify(held));
++    if (name === 'Next') {
++      const following = await draftAt(test.page, TYPED + 1);
++      check(!following, `${name}, ${stall} ms: nothing is saved onto the next question`, JSON.stringify(following));
++    }
++    await test.context.close();
++  }
++}
++
++{ // The question list, open beside the box.
++  const test = await openAt(TYPED);
++  await answerOne(test.page);
++  await test.page.locator('[data-secure-navigator-toggle]').click();
++  const cell = test.page.getByRole('button', { name: /^Question 1\b/ }).first();
++  await cell.waitFor();
++  await box(test.page).focus(); await test.page.keyboard.press('Control+a');
++  await typeAndLeaveInStall(test, cell, 800);
++  await at(test.page, 1);
++  const held = await draftAt(test.page, TYPED);
++  check(held?.answer === '77', 'the question list, 800 ms: 77 typed over 1 is what the Test holds', JSON.stringify(held));
++  await test.context.close();
++}
++
++{ // To the end: what is graded.
++  const test = await openAt(TYPED);
++  await answerOne(test.page);
++  await typeAndLeaveInStall(test, test.page.locator('[data-secure-nav="review"]'), 800);
++  await test.page.getByRole('button', { name: 'Submit test' }).click();
++  await test.page.getByText('Test submitted').first().waitFor({ timeout: 20000 });
++  await test.page.evaluate(() => window.__secureHarness.proctor('releaseFeedback'));
++  const review = JSON.stringify(await test.page.evaluate(() => window.__secureHarness.review()));
++  check(review.includes('"77"') && !review.includes('"answer":"1"'), 'Submit test: 77 is in the released record, 1 is not', (review.match(/"answer":"[^"]*"/g) || []).join(' '));
++  await test.context.close();
++}
++
++{ // A tool reports later than a box: a render, an effect and a second timer after the key.
++  const test = await openAt(2, 1200); // the box and Next both in view: no key scrolls Next away
++  const notation = test.page.locator('math-field').last();
++  await notation.waitFor();
++  await notation.click(); await test.page.keyboard.type('[-3,5)');
++  await test.page.locator('[data-secure-save-state="saved"]').waitFor(); await wait(700);
++  await notation.click(); await test.page.keyboard.press('End'); await test.page.keyboard.press('Backspace'); await test.page.keyboard.press('Backspace');
++  await wait(900);
++  await typeAndLeaveInStall(test, test.page.locator('[data-secure-nav="next"]'), 800);
++  await at(test.page, 3);
++  const held = JSON.stringify((await test.page.evaluate(() => window.__secureHarness.draftPayload(1)))?.raw ?? null);
++  check(held.includes('77'), 'a tool item, Next, 800 ms: the 77 typed into its notation is what the Test holds', held.slice(0, 300));
++  await test.context.close();
++}
++
++{ // Two presses while the page is held move one question, not two.
++  const test = await openAt(TYPED);
++  await answerOne(test.page);
++  const point = middle(await settledBox(test.page.locator('[data-secure-nav="next"]')));
++  const sent = [test.page.evaluate(() => { setTimeout(() => { const end = performance.now() + 500; while (performance.now() < end); }, 0); })];
++  await wait(30);
++  for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) sent.push(test.cdp.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount }));
++  await Promise.all(sent); await wait(1500);
++  check((await test.page.locator('[data-secure-navigator-toggle]').innerText()).includes(`Question ${TYPED + 1} of`), 'two presses move one question');
++  await test.context.close();
++}
++
++await browser.close();
++console.log(failed ? `${failed} failed` : 'all passed');
++process.exit(failed ? 1 : 0);

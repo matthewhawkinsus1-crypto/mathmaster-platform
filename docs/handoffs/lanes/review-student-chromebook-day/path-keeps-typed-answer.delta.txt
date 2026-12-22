@@ -1,0 +1,109 @@
+3c3
+< index 000000000..62e495e07
+---
+> index 000000000..df0c9dd8c
+6c6
+< @@ -0,0 +1,47 @@
+---
+> @@ -0,0 +1,57 @@
+53a54,63
+> +
+> +## How long an unfinished question's copy stays
+> +
+> +The other drafts' limit is 45 days, checked when a draft is read again. A Path question's id is never read again once its
+> +session is left, so its copy would have stayed until the browser's data was cleared. The first save for each question now
+> +drops the other `path-…:answers` copies older than that limit. Fresh ones, tool drafts and every other draft are untouched,
+> +and full or blocked storage breaks nothing. A student who never opens another Path question on that device leaves the last
+> +copy there: nothing runs to drop it.
+> +
+> +Broken on purpose, each red: no dropping, any old draft dropped, fresh copies dropped too, blocked storage not caught.
+79c89
+< index 000000000..d8d424172
+---
+> index 000000000..accd6e235
+84c94
+< +{"key":"b247a3c82023adcd","at":"+1,33 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id (path-keeps-typed-answer)"}
+---
+> +{"key":"b192a9d4f7f00f8c","at":"+1,52 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id, and old copies dropped (path-keeps-typed-answer)"}
+162c172
+< index 000000000..e4def8be9
+---
+> index 000000000..1be7e40f0
+165c175
+< @@ -0,0 +1,33 @@
+---
+> @@ -0,0 +1,52 @@
+181,182c191,194
+< + * box on the screen does. What is left behind by a session never finished
+< + * goes with the other drafts' age limit (questionDraftStorage.js).
+---
+> + * box on the screen does. A session never finished leaves its copy behind, and
+> + * its id is never asked for again, so the first save for each question also
+> + * drops every other Path question's copy older than the drafts' age limit (45
+> + * days, questionDraftStorage.js). No other draft is touched.
+184c196
+< +import { removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
+---
+> +import { readQuestionDraft, removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
+196c208,225
+< +export const savePathAnswers = (questionInstanceId, answers) => writeQuestionDraft(pathAnswerDraftKey(questionInstanceId), answers, { edit: true });
+---
+> +const PATH_ANSWERS_KEY = /^path-.+:answers$/;
+> +let sweptFor = null;
+> +const dropOldPathAnswers = (ownKey) => {
+> +  if (sweptFor === ownKey) return;
+> +  sweptFor = ownKey;
+> +  try {
+> +    const { localStorage } = window;
+> +    Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
+> +      .filter((key) => key !== ownKey && PATH_ANSWERS_KEY.test(key))
+> +      .forEach((key) => readQuestionDraft(key)); // a read past the age limit removes the draft
+> +  } catch { /* storage blocked: there is nothing to drop */ }
+> +};
+> +
+> +export const savePathAnswers = (questionInstanceId, answers) => {
+> +  const key = pathAnswerDraftKey(questionInstanceId);
+> +  if (key) dropOldPathAnswers(key);
+> +  return writeQuestionDraft(key, answers, { edit: true });
+> +};
+201c230
+< index 000000000..0b3fb8c4e
+---
+> index 000000000..c560772eb
+204c233
+< @@ -0,0 +1,62 @@
+---
+> @@ -0,0 +1,94 @@
+255a285,316
+> +});
+> +
+> +test('an old copy nobody will ask for again goes with the next question\'s first save, and nothing else does', () => {
+> +  const DAY = 24 * 60 * 60 * 1000;
+> +  const store = (key, days) => window.localStorage.setItem(key, JSON.stringify({ value: { x: '9' }, savedAt: Date.now() - days * DAY }));
+> +  const held = (key) => window.localStorage.getItem(key) !== null;
+> +  store(pathAnswerDraftKey('qi_abandoned'), 46);
+> +  store(pathAnswerDraftKey('qi_last_month'), 44);
+> +  store('path-qi_tool:tool', 46);
+> +  store('mathmaster:draft:v2:s:a:0:0:graded:x', 46);
+> +  window.localStorage.setItem('something-else:answers', 'kept');
+> +  savePathAnswers('qi_new', { x: '4' });
+> +  assert.equal(held(pathAnswerDraftKey('qi_abandoned')), false);
+> +  assert.equal(held(pathAnswerDraftKey('qi_last_month')), true);
+> +  assert.equal(held('path-qi_tool:tool'), true);
+> +  assert.equal(held('mathmaster:draft:v2:s:a:0:0:graded:x'), true);
+> +  assert.equal(held('something-else:answers'), true);
+> +  assert.deepEqual(readPathAnswers('qi_new'), { x: '4' });
+> +});
+> +
+> +test('a full or blocked storage breaks nothing', () => {
+> +  const working = window.localStorage;
+> +  const full = new Storage();
+> +  full.setItem = () => { throw new Error('QuotaExceededError'); };
+> +  window.localStorage = full;
+> +  assert.doesNotThrow(() => savePathAnswers('qi_full', { x: '4' }));
+> +  Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+> +  try {
+> +    assert.doesNotThrow(() => savePathAnswers('qi_blocked', { x: '4' }));
+> +  } finally {
+> +    Object.defineProperty(window, 'localStorage', { configurable: true, writable: true, value: working });
+> +  }

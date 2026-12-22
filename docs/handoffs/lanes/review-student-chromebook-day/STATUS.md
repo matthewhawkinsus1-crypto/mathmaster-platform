@@ -1,22 +1,35 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 15:09 UTC. Findings: `../review-student-chromebook-day.md` (22). Patches are files under `slice-patches/`,
-applied nowhere; trees are for `main` `c874fbe1d87f` plus the one patch.
+As of 2026-12-22 15:43 UTC. Findings: `../review-student-chromebook-day.md` (22). Patches are files under `slice-patches/`,
+applied nowhere.
 
-| Patch | Finding | State | sha256 | Tree |
+| Patch | Finding | State | sha256 | Cut on, tree |
 | --- | --- | --- | --- | --- |
-| SUBMIT-GRADES-WHAT-IS-SHOWN | 1 | **audit verdict TAKE, as cut; posted READY for the integrator. The file and its path are frozen.** Both waits are needed. Full platform suite on `0bf98dfb`: exit 0, 22,053 tests, 0 failed, 2 skipped | `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302` | `c654d3e3527d` (as the lead read it) |
-| PATH-KEEPS-TYPED-ANSWER | 3 | **ready for audit.** Full platform suite on this tree: exit 0, 22,084 tests, 22,082 pass, 0 failed, 2 skipped | `f59033d4f8cb717e990583798196790b65dad03fa76e2a7dd7552d9512dd3474` | `d687d8b0714123f6a86c0c905d3977977f31d697` |
-| GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | ready for audit; focused platform tests 246 of 246, full suite not run | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `6a620ffb853a6d6486ee05d5b7baf32807cbbaeb` |
-| BELL-OFFLINE-ANSWER-WORDS | 2 | **recut: nothing added to the first load** (the first cut added 152 bytes compressed for a student). Words only, box (a), Q155. **Full platform suite running on this tree; hold the audit until it ends** | `8b30022154925fdc11824f431af5945e1613406fb7df58d5410d27cdbcaf49e8` | `60e21895d7ebaff6fad991aaba50576b7be9f420` |
-| SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE | 1 | tests only, on top of the patch above; ready for audit | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` | `b8cb8e3a83293eadd2203d7a8cc1bd90240d26bf` |
-| chromebook-day-0001-submit-what-is-shown | 1 | the test alone; already inside the first patch | | |
+| SUBMIT-GRADES-WHAT-IS-SHOWN | 1 | **Audit: TAKE. Open as pull request 895. Frozen** | `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302` | `c874fbe1`, `c654d3e3527d` |
+| SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE | 1 | **Audit: CONFIRMED.** Opens after 895 | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` | on the fix, `b8cb8e3a8329` |
+| SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | Cut; three secure-exam emulator suites exit 0; **full platform suite running** | `2052317e15e72babb7a9f41cd45a784861a90d759a3621c741855a325ff9ed52` | `d542afea`, `eb1d76eb693f` |
+| BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite queued** | `fc8ae91f89af48c8727888f7dc77965669314759c85f999613503fc60cda8ae9` | `d542afea` + the fix, `e78c647059c5` |
+| WARMUP-CLOSED-WORDS | 21 | One line; **full suite queued** | `95100bd3e95d6215448d98fb66c2ca24a4323a21b3da66a0136ded011e91fb8e` | `d542afea`, `e8287411bb70` |
+| PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE; the change is made (`path-keeps-typed-answer.delta.txt`); **full suite queued** | `e2a61f5387efe07e0718d0b8c68c996e92a1389ec1879062197acb127aae1cb3` | `c874fbe1`, `d4dbfc6ffc93`; on `d542afea`, `7ca6f8ff7024` |
+| GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
+| chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
-The BELL and SUBMIT-GRADES patches both create `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`: whichever lands second
-joins the two lists. Their code applies together.
+Waiting on the lead's word, nothing cut: finding 19 (`time-up-offline-note.md`: the exact words, and keeping the device's
+copy). `told-plainly-proposal.md` and `test-next-while-offline-design.md` stay proposals.
 
-Decided: finding 2, the server rule stays (Q155). Finding 19 is to be fixed before any going-back-offline work;
-`test-next-while-offline-design.md` (finding 4) stays a design.
+## Polish notes
 
-Waiting on the lead's word, nothing cut: finding 19 (`time-up-offline-note.md`), finding 22 (a Test's Next), finding 21's words,
-and telling only the student whose exit ticket arrived late (`told-plainly-proposal.md`).
+Raised only. Things seen in passing that fall short of a finished product.
+
+| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- |
+| Any classwork, Warm-Up or exit ticket question that is an equation to solve | An empty pale rounded square under the title "Literal Equations", above the answer box (`shots/words3-warmup-with-and-without.png`) | It looks like a picture that did not load | Every student |
+| The same questions | The title "Literal Equations" over "Solve 2y = 10 for y." | It is the lesson tool's name, not something a student needs | Every student |
+| Answer box, the same questions | The gray words "type expression for y" | No capital letter; it asks for an expression where the answer is a number | Every student |
+| Exit ticket, on opening | "The exit ticket is open now" with "Start the exit ticket" above the exit ticket already open, and a pop-up saying "start now" as well | Three invitations to do what the student is doing | Every student, every exit ticket |
+| Exit ticket | "Answer all 1 question before the timer reaches zero." | "all 1 question" | Every one-question exit ticket |
+| The bar over the question | "Exit ticket (DOL)" | DOL is staff shorthand | Every student |
+| Any page with the large-text support | The question bar, task card and a two-row toolbar leave about half the screen (finding 18) | It is built for the large screen, not for the student who asked for large text | Students with that support |
+| Any question while offline | "Device reporting unavailable (callable-internal); locally saved work is unchanged." (finding 7) | An engineer's sentence | Every student who loses Wi-Fi |
+| Test, "Submit test" while offline | One word: "internal" (finding 16) | An error code | Every student who loses Wi-Fi |
+| The sign-in page | "guided notes, interactive graphing and daily exit tickets (DOL) — on whatever device is in front of you." | Selling words on a page students see daily | Every student |

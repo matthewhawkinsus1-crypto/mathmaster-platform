@@ -1,0 +1,67 @@
+diff --git a/docs/plans/switch-ledger/notes/warmup-closed-words.md b/docs/plans/switch-ledger/notes/warmup-closed-words.md
+new file mode 100644
+index 000000000..363fad353
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/warmup-closed-words.md
+@@ -0,0 +1,17 @@
++# Lane review of a student's Chromebook day (finding 21, WARMUP-CLOSED-WORDS): why the box
++
++One line of words, `src/app/student/assignmentWorkspaceView.jsx:1505`. Box a: a visible change; the owner's yes.
++
++- Before: "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is
++  allowed."
++- After: "The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed."
++
++It shows in the pill above a Warm-Up question once the Warm-Up is closed. `getWarmupState` gives the same answer, 'closed',
++when the teacher closed it and when its time ran out, so a student whose Warm-Up simply ended was told the teacher did it.
++The new words are true for both.
++
++**First load:** the file is in it, so `App.js` changes by content and is 10 bytes shorter. Nothing is added.
++
++**Tests:** none pinned the old sentence, so none is restated. Two test hosts pass a shortened copy of it to the question as
++their own sample text (`tests/platform/helpers/warmupServerLifecycle.mjs:653`, `tests/browser/warmupReopenDraftMain.jsx:171`)
++and check nothing about it; they are left alone. `tests/platform/warmupClosedWords.test.mjs` is new and red on the old words.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 000000000..22072e1b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5598c8e95ec44f96","at":"+1505","box":"a","what":"A visible change, words only, the owner's yes: a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1b..ed3ce5c31 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1502,7 +1502,7 @@ export function createAssignmentWorkspaceView(
+               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
+                 ? currentDolCopy.lockMessage
+                 : !preview && currentIsWarmup && warmupState.status === 'closed'
+-                  ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
++                  ? 'The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.'
+                   : !preview && currentIsWarmup && warmupState.status === 'ended'
+                     ? 'This class period has ended. Your Warm-Up is available for review only.'
+                     : !preview && currentIsWarmup && warmupState.status === 'waiting'
+diff --git a/tests/platform/warmupClosedWords.test.mjs b/tests/platform/warmupClosedWords.test.mjs
+new file mode 100644
+index 000000000..e388b5842
+--- /dev/null
++++ b/tests/platform/warmupClosedWords.test.mjs
+@@ -0,0 +1,16 @@
++/*
++ * A CLOSED WARM-UP DOES NOT SAY WHO CLOSED IT (chromebook-day review, finding 21).
++ *
++ * getWarmupState says 'closed' both when the teacher closed the Warm-Up and
++ * when its own time ran out, and the screen blamed the teacher for both.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++test('the words for a closed Warm-Up are true whoever closed it', () => {
++  const view = readFileSync(new URL('../../src/app/student/assignmentWorkspaceView.jsx', import.meta.url), 'utf8');
++  const words = view.match(/warmupState\.status === 'closed'\s*\? '([^']+)'/)?.[1];
++  assert.equal(words, 'The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.');
++  assert.doesNotMatch(view, /Your teacher closed the Warm-Up/);
++});
