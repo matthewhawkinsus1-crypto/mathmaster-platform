@@ -9,8 +9,8 @@ Every number below is this lane's own unless it says otherwise. Product code and
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
-| SV-0 a secure Test takes the frame away | `52fde61b8780` | **TAKE**, once the full suite passes (running) |
-| TV-1 no navigation over a practice test | `6a615e9457ff` | **TAKE** with SV-0, once the full suite passes (running) |
+| SV-0 a secure Test takes the frame away | `52fde61b8780` | **TAKE** |
+| TV-1 no navigation over a practice test | `6a615e9457ff` | **TAKE**, right after SV-0, with the owner's yes |
 | SV-3-1, SV-3-2, SV-3-3 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725` | **TAKE WITH CHANGES** |
 | SV-4-1, SV-4-2 Home | `615ba8089487`, `d0ad905ecb47` | **TAKE**, after SV-3 and with 1c |
 | 05-A question frame | `72d3f394c639` | **TAKE WITH CHANGES** |
@@ -39,7 +39,7 @@ Each time a student left, nothing was asked, no integrity event was recorded and
 - Both trees match (`5557e42eefdd`, `cffb636a9802`). Ledger and lint exit 0. SV-0's switch-off build is identical to main's. TV-1 changes one built file, five bytes more for a student as written.
 - The lane's browser check, at 1366 and 390 wide: 34 checks fail on main; SV-0 passes 156 of 156; with TV-1, 192 of 192. It covers what can be pressed, the Tab order, Back and Forward, a typed address, both kinds of pause, and integrity events counted against today's view.
 - My planted faults: the old check put back turns the node test red; TV-1's condition removed turns 8 of 24 browser checks red.
-- Full platform suite on the two together: running.
+- Full platform suite on the two together: 22,093 tests, 22,091 pass, 0 fail, 2 skipped. Both also apply on the newer main, `32a5b9bb4`, ledger exit 0; nothing else was rerun there.
 - TV-1 is seen by today's students, so it needs the owner's yes. The lane says it was given (Q189).
 
 **This check is now part of every student view gate.**
