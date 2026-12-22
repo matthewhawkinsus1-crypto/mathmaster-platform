@@ -39,9 +39,9 @@ test('each assignment is in the state it is there to show', () => {
   assert.equal(assignmentHasHeldTeacherFeedback(of('done')), false);
 });
 
-test('a Late Pass can be offered on the closed one, and each student holds two', () => {
+test('a Late Pass can be offered on the two closed ones, and each student holds two', () => {
   const offered = latePassCandidates({ assignments: Object.keys(STATES_ASSIGNMENTS).map(of), classId: 'c-alg1-p1', classPeriod: 'Period 1', nowValue: now, studentId: devon });
-  assert.deepEqual(offered.map((entry) => entry.assignmentId), [STATES_ASSIGNMENTS.reopenable]);
+  assert.deepEqual(offered.map((entry) => entry.assignmentId).sort(), [STATES_ASSIGNMENTS.closed, STATES_ASSIGNMENTS.reopenable].sort());
   for (const id of STATES_STUDENT_IDS) {
     const held = Object.values(fixture).filter((entry) => entry?.rewardCode === 'latePass' && entry.studentId === id && entry.status === 'available');
     assert.equal(held.length, 2, id);
@@ -54,6 +54,26 @@ test('the one to do carries notes, moving examples, every answer format and STAA
   const [classwork, practice] = ['classwork', 'practice'].map((role) => sections.find((section) => section.role === role));
   assert.equal(classwork.questions.length, 11);
   assert.equal(practice.presentation, 'staar');
+});
+
+test('Period 1 is in class now: its Warm-Up is open, then its exit ticket', () => {
+  const [today] = Object.values(fixture['settings/classSchedule'].modifiedSchedules);
+  assert.deepEqual(today.periods['Period 1'], today.periods['Period 3']);
+  const { warmup, dol, sections, assignedClassIds } = of('toDo');
+  assert.deepEqual(sections.map((section) => section.role), ['warmup', 'classwork', 'practice', 'dol']);
+  assert.deepEqual([warmup.enabled, dol.enabled], [true, true]);
+  // Fifty minutes of class: the exit ticket opens as the Warm-Up closes.
+  assert.equal(50 - dol.minutesBeforeEnd, warmup.closeMinutesAfterStart);
+  assert.deepEqual(assignedClassIds, ['c-alg1-p1']);
+});
+
+test('the one closed for the whole class has a right answer, a wrong one and a blank, with what was typed', () => {
+  assert.equal(lifecycle('closed').isClosed, true);
+  const work = fixture[`grades/${devon}`].gradesByAssignment[STATES_ASSIGNMENTS.closed];
+  assert.deepEqual(Object.values(work).map((record) => record.status), ['correct', 'expired']);
+  const typed = Object.entries(fixture).filter(([path]) => path.startsWith(`grades/${devon}/responseInspectionEvidence/`)).map(([, entry]) => entry)
+    .filter((entry) => entry.assignmentId === STATES_ASSIGNMENTS.closed);
+  assert.equal(typed.length, 2);
 });
 
 test('nothing a student reads in them says test, sample or the like', () => {

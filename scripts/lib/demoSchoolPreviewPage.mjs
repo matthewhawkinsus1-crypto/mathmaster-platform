@@ -1,8 +1,11 @@
 /*
  * THE NEW STUDENT VIEW PREVIEW'S FRONT PAGE: what `npm run demo:school --
  * --new-student-view` shows at `/`, so nobody has to type an address
- * (docs/preview/README.md). Plain links into the demo school; no script, and
- * nothing loaded from anywhere else.
+ * (docs/preview/README.md). Plain links into the demo school, and nothing
+ * loaded from anywhere else. The one script is the two teacher buttons': the
+ * new teacher view is a choice saved in the browser
+ * (src/platform/teacher/nextView/teacherViewPreference.js), so each button
+ * saves its own choice before its link opens.
  *
  * The student links carry no `reset=1`: every tab of one browser shares one
  * made-up school, so what a student does shows on the teacher's screens. Only
@@ -11,7 +14,7 @@
  * (src/platform/student/nextView/studentViewPreference.js).
  */
 export const PREVIEW_STUDENTS = Object.freeze([
-  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1' }),
+  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class is going on now)' }),
   Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class is going on now)' }),
 ]);
 
@@ -19,8 +22,9 @@ export const SAME_SCHOOL = 'fullClass=1&demo=1&questions=systems&states=1';
 export const studentQuery = (id, view) => `?${SAME_SCHOOL}&as=student&studentId=${id}&${view === 'new' ? 'studentView=new' : 'classic=1'}`;
 export const teacherQuery = ({ fresh = false } = {}) => `?${fresh ? 'reset=1&' : ''}${SAME_SCHOOL}`;
 
+const TEACHER_VIEW_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 export const previewPageHtml = (harnessPage) => {
-  const link = (query, text, kind = '') => `<a class="${kind}" target="_blank" href="${(harnessPage + query).replace(/&/g, '&amp;')}">${text}</a>`;
+  const link = (query, text, kind = '', more = '') => `<a class="${kind}" ${more}target="_blank" href="${(harnessPage + query).replace(/&/g, '&amp;')}">${text}</a>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MathMaster demo school</title><link rel="icon" href="data:,">
@@ -39,8 +43,19 @@ ${PREVIEW_STUDENTS.map((student) => `<section><h2>${student.name}</h2><p>${stude
 ${link(studentQuery(student.id, 'new'), 'New student view', 'main')}
 ${link(studentQuery(student.id, 'classic'), 'Today\'s view')}</section>`).join('\n')}
 <section><h2>The teacher, Elena Navarro</h2><p>The same school. What a student turns in shows here when you open it again.</p>
-${link(teacherQuery(), 'Teacher')}</section>
+${link(teacherQuery(), 'Teacher: new view', 'main', 'data-teacher-view="on" ')}
+${link(teacherQuery(), 'Teacher: today\'s view', '', 'data-teacher-view="off" ')}</section>
 <section><h2>Start the school fresh</h2><p>Undoes everything done so far. Use it once each day, and after every update: class times and due dates are set from the moment the school is started.</p>
 ${link(teacherQuery({ fresh: true }), 'Start fresh')}</section>
-</main></body></html>`;
+</main>
+<script>
+document.querySelectorAll('[data-teacher-view]').forEach(function (link) {
+  link.addEventListener('click', function () {
+    try {
+      if (link.dataset.teacherView === 'on') localStorage.setItem('${TEACHER_VIEW_KEY}', 'on');
+      else localStorage.removeItem('${TEACHER_VIEW_KEY}');
+    } catch (error) { /* storage blocked: the teacher's own account menu still switches */ }
+  });
+});
+</script></body></html>`;
 };

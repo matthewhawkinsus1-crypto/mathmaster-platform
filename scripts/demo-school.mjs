@@ -95,9 +95,11 @@ const announce = () => {
 };
 
 const { build, createServer } = await import('vite');
-// The switches the preview turns on, in this build only: the new student view, moving examples, fill-in notes.
-const previewSwitches = newStudentView
-  ? (await import('../tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs')).default.define : null;
+// The switches the preview turns on, in this build only: the new student view, moving examples, fill-in notes, My goal.
+const previewSwitches = newStudentView ? {
+  ...(await import('../tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs')).default.define,
+  'globalThis.__STUDENT_GOALS__': 'true',
+} : null;
 // The harness closes a worked example that opens by itself, for its own checks. A person trying the preview
 // should see it open, as a student does. A check that wants it closed sets this to false first.
 const keepExample = {
@@ -105,13 +107,20 @@ const keepExample = {
   transformIndexHtml: () => [{ tag: 'script', children: 'window.__mmKeepExample ??= true;', injectTo: 'head-prepend' }],
 };
 
+// The preview answers five more server functions in the page: My goal's three, and the two that show a
+// student their answers and solutions after an assignment closes (previewFunctions.js).
+const previewFunctions = { find: /^firebase\/functions$/, replacement: path.join(root, 'tests/browser/teacherWorkflow/previewFunctions.js') };
+const previewPlugins = newStudentView
+  ? [keepExample, await (await import('./lib/previewReviewMyWork.mjs')).previewReviewMyWork(root)] : [];
+
 if (!production) {
   const server = await createServer({
     configFile: path.join(root, newStudentView
       ? 'tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs'
       : 'tests/browser/teacherWorkflow/vite.config.mjs'),
     server: { host, port, strictPort: true, allowedHosts: ['.cloudshell.dev', 'localhost', '127.0.0.1'] },
-    plugins: [...(newStudentView ? [keepExample] : []), {
+    ...(newStudentView ? { define: previewSwitches, resolve: { alias: [previewFunctions] } } : {}),
+    plugins: [...previewPlugins, {
       name: 'demo-school-front-door',
       configureServer(devServer) {
         devServer.middlewares.use((request, response, next) => (isRoot(request.url) ? sendToDemo(response) : next()));
@@ -129,7 +138,7 @@ if (!production) {
   await build({
     configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
     logLevel: 'warn',
-    ...(newStudentView ? { define: previewSwitches, plugins: [keepExample] } : {}),
+    ...(newStudentView ? { define: previewSwitches, resolve: { alias: [previewFunctions] }, plugins: previewPlugins } : {}),
   });
   const TYPES = {
     '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',

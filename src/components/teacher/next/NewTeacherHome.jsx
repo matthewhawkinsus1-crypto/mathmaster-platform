@@ -51,8 +51,8 @@ const NEEDS_YOU_SHOWN = 5;
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
-    onOpenStudent, onOpenAssignment, onSelectClass,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
   } = homeProps;
@@ -82,8 +82,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
   const needsYou = useMemo(
-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes }),
-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes],
+    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
+    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
   );
   // The questions panel below holds the live list; it tells the Grading card how many wait, once the
   // server has confirmed the count (a first answer from the device's cache is not one).
@@ -115,6 +115,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
   const follow = (target) => {
     if (!target) return;
+    if (target.administration) { if (onOpenAdministration) onOpenAdministration(); return; }
     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
     if (target.tab) {
@@ -296,6 +297,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
               <span className="tn-needs__what">
                 <strong>{row.title}</strong>
                 {row.studentId && <span> · {nameOf(row.studentId)}</span>}
+                {row.studentIds && <span>: {row.studentIds.slice(0, NEEDS_YOU_SHOWN).map(nameOf).join('; ')}{row.studentIds.length > NEEDS_YOU_SHOWN ? ` and ${row.studentIds.length - NEEDS_YOU_SHOWN} more` : ''}</span>}
                 {row.detail && <span className="tw-muted"> · {row.detail}</span>}
               </span>
               <button type="button" className="tw-btn tw-btn--sm" onClick={() => follow(row.target)}>{row.action}</button>

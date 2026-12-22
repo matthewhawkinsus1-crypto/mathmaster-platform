@@ -4,16 +4,20 @@
  * for it, so the owner's video school (docs/plans/2026-12-12-demo-school.md)
  * is unchanged.
  *
- * Six assignments, given to Algebra I Period 1 and Algebra II Period 3, with
- * two students' work on them (Devon Hale and Oakley Garza): one to do (the
- * lesson that carries every part a lesson can: fill-in notes, two examples
- * that move, every answer format, STAAR mode), one that has not opened, one late but still open, one closed that a Late Pass can reopen, one
- * done, and one quiz whose grade the teacher holds. Each student has two Late
- * Passes. Everything is invented; the lessons are compiled as a teacher's
+ * Seven assignments, with two students' work on them (Devon Hale and Oakley
+ * Garza). Two are Algebra I Period 1's only: one to do, the lesson that carries
+ * every part a lesson can (a Warm-Up, fill-in notes, two examples that move,
+ * every answer format, STAAR mode, an exit ticket), and one closed for the
+ * whole class, whose answers and solutions show. Algebra II Period 3 has the
+ * other five too: one that has not opened, one late but still open, one closed
+ * that a Late Pass can reopen, one done, and one quiz whose grade the teacher
+ * holds. Each student has two Late Passes. Period 1 is in class now, as Period
+ * 3 is, so Devon's Warm-Up is open and the exit ticket opens after it. Everything is invented; the lessons are compiled as a teacher's
  * import is (demoSchoolLessons.js).
  */
 import { compileLesson } from './demoSchoolLessons.js';
-import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS } from './demoSchool.js';
+import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from './demoSchool.js';
+import { captureAutomaticGradingEvidence, responseInspectionEvidenceDocumentId } from '../../../functions/shared/responseInspector.mjs';
 import { QUESTION_FORMATS_LESSON } from './questionFormatsLesson.js';
 
 const DAY = 86_400_000;
@@ -26,6 +30,7 @@ export const STATES_ASSIGNMENTS = Object.freeze({
   reopenable: 'Yb9mH4sRg2QwT8cKx1Zu',
   done: 'Jr6vN3aEp5XhB7tGd2Lq',
   held: 'Mc2wZ8kFs4UyV9rPb7Tn',
+  closed: 'Tq9cL5nWv3JdM7yBf6Rs',
 });
 
 const teks = (code) => ({ standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }], dok: 2, difficultyBand: 3 });
@@ -80,20 +85,28 @@ const HELD = lesson('Quiz: Slope', [
     typed('states-held-2', 'A.3A', 'What is the slope of y = −2x + 7?', 'Slope', '-2'),
   ]),
 ]);
-// The timed Warm-Up and exit ticket are left out: this lesson is for trying at any hour.
+const CLOSED = lesson('Distributing to Solve', [
+  section('classwork', 'Classwork', [
+    typed('states-closed-1', 'A.5A', 'Solve 2(x + 3) = 16.', 'x', '5', 'Distribute first.'),
+    typed('states-closed-2', 'A.5A', 'Solve 3(x − 2) = 15.', 'x', '7', 'Distribute first.'),
+    typed('states-closed-3', 'A.5A', 'Solve 5(x + 1) = 3x + 17.', 'x', '6', 'Distribute first.'),
+  ]),
+]);
+/** What Devon typed on the closed one: right, wrong, and the last question left blank. */
+const CLOSED_ANSWERS = Object.freeze(['5', '3']);
 // The moving-explanations lane's questions come first, then one of each answer format.
 const questionsOf = (blueprint, role) => blueprint.sections.find((entry) => entry.role === role).questions;
 const toDoLesson = (moving) => ({
   ...QUESTION_FORMATS_LESSON,
   assignment: { ...QUESTION_FORMATS_LESSON.assignment, title: 'Everything in One Lesson' },
-  sections: QUESTION_FORMATS_LESSON.sections.filter((entry) => ['classwork', 'practice'].includes(entry.role))
-    .map((entry) => ({ ...entry, questions: [...questionsOf(moving.lesson, entry.role), ...entry.questions] })),
+  sections: QUESTION_FORMATS_LESSON.sections.map((entry) => (['classwork', 'practice'].includes(entry.role)
+    ? { ...entry, questions: [...questionsOf(moving.lesson, entry.role), ...entry.questions] } : entry)),
 });
 
 const correct = { status: 'correct', totalAttempts: 1, timeSpent: 40 };
 const missed = { status: 'expired', partialCredit: 0, totalAttempts: 1, timeSpent: 60 };
 
-/** Add the six assignments, the two students' work and their Late Passes to a built demo fixture.
+/** Add the seven assignments, the two students' work and their Late Passes to a built demo fixture.
  * `moving`: the moving-explanations lane's { lesson, classworkNotes } (a page and a node test load its JSON differently). */
 export const addDemoSchoolStates = ({ fixture, now, moving }) => {
   // Every other field of an assignment is what the harness's own builder gives one.
@@ -103,21 +116,38 @@ export const addDemoSchoolStates = ({ fixture, now, moving }) => {
     if (end) date.setHours(23, 59, 0, 0); else date.setHours(0, 0, 0, 0);
     return date.toISOString();
   };
-  const add = (id, blueprint, { opens, due, late }) => {
+  const add = (id, blueprint, { opens, due, late, period1Only = false }) => {
     fixture[`assignments/${id}`] = {
       ...base,
       title: blueprint.assignment.title,
       sections: compileLesson(blueprint),
       folder: 'Algebra I',
       gradingPeriod: { id: 'mp2', label: '2nd Marking Period', order: 2 },
-      assignedClassIds: [DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS],
-      assignedClassPeriods: ['Period 1', 'Period 3'],
+      assignedClassIds: period1Only ? [DEMO_ALGEBRA1_CLASS] : [DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS],
+      assignedClassPeriods: period1Only ? ['Period 1'] : ['Period 1', 'Period 3'],
       releaseAt: at(opens, false), dueAt: at(due, true), lateDueAt: at(late, true),
       warmup: { enabled: false }, dol: { enabled: false },
       createdAt: new Date(now + Math.min(opens, 0) * DAY - DAY).toISOString(),
     };
   };
-  add(STATES_ASSIGNMENTS.toDo, toDoLesson(moving), { opens: 0, due: 2, late: 5 });
+  add(STATES_ASSIGNMENTS.toDo, toDoLesson(moving), { opens: 0, due: 2, late: 5, period1Only: true });
+  // Period 1 meets now, for the same fifty minutes as Period 3. The Warm-Up is open for the first fifteen,
+  // and then the exit ticket, so one student shows the whole day in one sitting.
+  const schedule = fixture['settings/classSchedule'];
+  schedule.modifiedSchedules = Object.fromEntries(Object.entries(schedule.modifiedSchedules)
+    .map(([day, entry]) => [day, { ...entry, periods: { ...entry.periods, 'Period 1': { ...entry.periods['Period 3'] } } }]));
+  const { instructionDate } = fixture['assignments/a-today'].warmup;
+  Object.assign(fixture[`assignments/${STATES_ASSIGNMENTS.toDo}`], {
+    warmup: { enabled: true, instructionDate, minutesBeforeStart: 7, closeMinutesAfterStart: 15 },
+    dol: { enabled: true, instructionDate, minutesBeforeEnd: 35, closeMinutesBeforeEnd: 5 },
+  });
+  // Only that lesson is today's in Period 1: the video school's two were taught the school day before,
+  // or their Warm-Ups would open beside it.
+  const taught = fixture['assignments/a-yesterday'].warmup.instructionDate;
+  [DEMO_ASSIGNMENTS.balance, DEMO_ASSIGNMENTS.staar].forEach((id) => {
+    const assignment = fixture[`assignments/${id}`];
+    fixture[`assignments/${id}`] = { ...assignment, warmup: { ...assignment.warmup, instructionDate: taught }, dol: { ...assignment.dol, instructionDate: taught } };
+  });
   // The teacher's tick in Pre-Flight: three note cards before Classwork.
   fixture[`assignments/${STATES_ASSIGNMENTS.toDo}`].classworkNotes = JSON.parse(JSON.stringify(moving.classworkNotes));
   add(STATES_ASSIGNMENTS.upcoming, UPCOMING, { opens: 2, due: 4, late: 7 });
@@ -125,6 +155,22 @@ export const addDemoSchoolStates = ({ fixture, now, moving }) => {
   add(STATES_ASSIGNMENTS.reopenable, REOPENABLE, { opens: -7, due: -4, late: -1 });
   add(STATES_ASSIGNMENTS.done, DONE, { opens: -3, due: 1, late: 4 });
   add(STATES_ASSIGNMENTS.held, HELD, { opens: -2, due: 1, late: 1 });
+
+  add(STATES_ASSIGNMENTS.closed, CLOSED, { opens: -14, due: -11, late: -8, period1Only: true });
+
+  const [devon] = STATES_STUDENT_IDS;
+  const closedQuestions = fixture[`assignments/${STATES_ASSIGNMENTS.closed}`].sections.flatMap((entry) => entry.questions);
+  const closedWork = Object.fromEntries(CLOSED_ANSWERS.map((answer, questionIndex) => {
+    const isCorrect = questionIndex === 0;
+    fixture[`grades/${devon}/responseInspectionEvidence/${responseInspectionEvidenceDocumentId({ assignmentId: STATES_ASSIGNMENTS.closed, questionIndex })}`] = {
+      assignmentId: STATES_ASSIGNMENTS.closed, questionIndex, submissionId: `demo-${devon}-closed-q${questionIndex}`, variantIndex: 0, totalAttempts: 1,
+      evidence: captureAutomaticGradingEvidence({
+        response: { fields: [{ id: 'answer', value: answer }] }, grading: { isCorrect }, question: closedQuestions[questionIndex],
+        submittedAt: at(-12, false), source: 'ordinarySubmission', graderVersion: 'ordinary-response-v3',
+      }),
+    };
+    return [questionIndex, { ...(isCorrect ? correct : missed), variantIndex: 0, lastSubmissionId: `demo-${devon}-closed-q${questionIndex}` }];
+  }));
 
   STATES_STUDENT_IDS.forEach((studentId) => {
     const path = `grades/${studentId}`;
@@ -134,7 +180,7 @@ export const addDemoSchoolStates = ({ fixture, now, moving }) => {
       gradesByAssignment: {
         ...fixture[path].gradesByAssignment,
         // Oakley has extra time as a support, so this one is still open for Oakley; only Devon left it part-done.
-        ...(studentId === STATES_STUDENT_IDS[0] ? { [STATES_ASSIGNMENTS.reopenable]: { 0: correct } } : {}),
+        ...(studentId === devon ? { [STATES_ASSIGNMENTS.reopenable]: { 0: correct }, [STATES_ASSIGNMENTS.closed]: closedWork } : {}),
         [STATES_ASSIGNMENTS.done]: { 0: correct, 1: correct, 2: correct },
         [STATES_ASSIGNMENTS.held]: { 0: correct, 1: missed },
       },

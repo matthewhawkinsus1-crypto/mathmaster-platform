@@ -33,7 +33,7 @@ It first builds the school, which can take a few minutes. When it prints "The de
 A page of buttons opens. Click **Start fresh** first (once each day, and after every update). Then use the buttons:
 
 - **Devon Hale** (Algebra I) or **Oakley Garza** (Algebra II): **New student view**, or **Today's view** to compare.
-- **Teacher**: Elena Navarro, the teacher of the same school.
+- **Elena Navarro**, the teacher of the same school: **Teacher: new view**, or **Teacher: today's view**.
 
 To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
 
@@ -45,7 +45,7 @@ Web Preview's address starts `https://8080-` and ends `cloudshell.dev`. Put one 
 
 | Who | Address ending |
 | --- | --- |
-| Teacher, school started fresh | `/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1&questions=systems&states=1` |
+| Teacher (today's view, or the one last chosen), school started fresh | `/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1&questions=systems&states=1` |
 | Teacher, keeping what students did | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1` |
 | Devon Hale, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&studentView=new` |
 | Devon Hale, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&classic=1` |
@@ -56,21 +56,25 @@ Web Preview's address starts `https://8080-` and ends `cloudshell.dev`. Put one 
 
 Start as **Devon Hale**, who has work in every state. Oakley Garza has extra time as a support, so Oakley's due dates are later and some of the work that is closed for Devon is still open for Oakley.
 
-1. **The new Home.** What to do next, the week's work in one table, the grade, and My Math Path.
+1. **The new Home.** What to do next (the Warm-Up, while it is open), the week's work in one table, the grade, and My Math Path.
 2. **The new Assignments list** (left side, or the bottom bar on a phone). Four tabs:
    - **To do**: "Solving for a Variable" is late but still open. "Two-Step Equations on the Balance" and "Everything in One Lesson" are waiting.
    - **Upcoming**: "Solving Inequalities" opens in two days.
-   - **Can reopen**: "Variables on Both Sides" is closed and part done.
+   - **Can reopen**: "Variables on Both Sides" and "Distributing to Solve" are closed and part done.
    - **Done**: "One-Step Equations", and "Quiz: Slope", whose grade the teacher has not released.
 3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone).
-6. **Everything in One Lesson.** One lesson with every part a lesson can have:
-   - **Fill-in notes** first. Choose a word for each blank, or press **Go to Classwork**.
+6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
+   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
+   - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
    - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
    - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
    - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
-7. **See it as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
+7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills are the same made-up ones for every student, so they do not match Devon's work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh does not clear a goal; a new tab does.
+8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
+9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
+10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
@@ -83,6 +87,7 @@ These are being built now. This page changes as each one arrives.
 
 ## Seen while trying it
 
+- On a phone, the bottom bar has no Rewards or Tests yet. Go to **Grades**, then **More**.
 - On a phone, the pop-up "Warm-Up is active" slides partly under the blue name bar.
 - On a laptop, a question can open scrolled down a little, so its top row is partly hidden. Scroll up to see it.
 - On a laptop, a teacher's request to present (Spotlight) can appear above the part of the page you can see.
@@ -112,6 +117,12 @@ Devon after solving: ![](laptop-devon-5-solved.jpg)
 
 The teacher sees it: ![](laptop-teacher-sees-devon.jpg)
 
+The teacher's new view, Home, Attendance, Class settings, Assignments, and Home on a phone: ![](laptop-teacher-new-1-home.jpg) ![](laptop-teacher-new-2-attendance.jpg) ![](laptop-teacher-new-3-class-settings.jpg) ![](laptop-teacher-new-4-assignments.jpg) ![](phone-teacher-new-1-home.jpg)
+
+My goal: ![](elements/my-goal.jpg) ![](elements/my-goal-set.jpg)
+
+Answers and solutions after work closes: ![](elements/closed-work-answers.jpg)
+
 Closed work, and the same work after a Late Pass: ![](laptop-devon-7-closed-work.jpg) ![](laptop-devon-8-reopened.jpg)
 
 Home, with the Late Pass open: ![](laptop-devon-8b-home-with-open-pass.jpg)
@@ -126,6 +137,8 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | Home | screens lane, SV-4 (second version, 22 December) | no |
 | Moving examples, fill-in notes, and "Tips" | moving explanations lane: MOVING-EQUATIONS, MOVING-GRAPHS, NOTES-CLOZE, TIPS-RENAME | no, except TIPS-RENAME |
 | Live Challenge sound (nothing to hear here: no game runs) | Live Challenge sound lane | see that lane |
-| Question page and tools | question frame lane, 05-A (second version, 22 December) and 05-C | no |
+| Question page and tools | question frame lane, 05-A (third version, 22 December) and 05-C | no |
+| My goal | goal setting lane, S1 corrections, E1 and E2 | the lane says E1 and E2 were; not checked here |
+| The new teacher view | teacher view lane, P1 to P5 | no |
 
-(For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md.)
+(For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

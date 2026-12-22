@@ -18,7 +18,7 @@
  *             scrolls sideways; what has focus is never under the strip;
  *   elements  what else a lesson carries is in the frame, on a laptop and a
  *             phone: the Warm-Up's and exit ticket's time and their close, the
- *             doors to a second try, the worked example, Notes, read aloud and
+ *             doors to a second try, the worked example, Tips in Notes, read aloud and
  *             translation, tries and feedback, the dates and grades of the
  *             lesson's header, and work that is not saved;
  *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
@@ -479,6 +479,14 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       check(await inSight(page, '[data-example-dialog]') && await page.evaluate(() => document.querySelector('[data-example-dialog]').contains(document.activeElement)), `${label}, opens over the frame with focus in it`);
       await page.keyboard.press('Escape'); await page.waitForTimeout(500);
       check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('math-field')), `${label}, closes by keyboard and the cursor is in the answer box`, await active(page));
+    }),
+    row('Tips, in Notes', { where: 'classwork/3' }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /^Notes/);
+      const tips = () => shown(page, '[data-notes-sheet]');
+      const first = await tips();
+      await press(page, /Next note/);
+      check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
     }),
     row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
       await tabTo(page, '.math-tool-workspace [role="radio"]');

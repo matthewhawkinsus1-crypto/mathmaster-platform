@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import Dialog from './ui/Dialog.jsx';
 import { useEscapeThatAsks } from './ui/escapeAsksFirst.js';
 import {
@@ -14,6 +14,7 @@ import { getAssignmentLifecycle } from './assignmentLifecycle';
 import { isAssignmentEligibleForNormalLibrary } from './platform/preflight/assignmentAuthoringState.js';
 import {
   contentVersionLabel,
+  contentVersionOf,
   groupCurrentLibraryReleases,
   normalizeContentLineage,
 } from './platform/assignments/assignmentContentVersion.js';
@@ -149,9 +150,14 @@ export default function AssignmentLibrary({
   nowValue = Date.now(),
   classSchedule,
   classes = [],
+  // The new teacher view (null in the classic view): the filter is the Assignments screen's own, both ways.
+  nv = null,
+  extraAction = null,
 }) {
-  const [selectedFolder, setSelectedFolder] = useState('');
-  const [smartView, setSmartView] = useState('');
+  const [selectedFolder, setSelectedFolder] = useState(nv?.libraryNavigation?.folder || '');
+  const [smartView, setSmartView] = useState(nv?.libraryNavigation?.smartView || '');
+  const keepFilter = nv?.setLibraryNavigation;
+  useEffect(() => { keepFilter?.(selectedFolder || smartView ? { folder: selectedFolder, smartView } : null); }, [keepFilter, selectedFolder, smartView]);
   const [searchQuery, setSearchQuery] = useState('');
   const [draggedAssignmentId, setDraggedAssignmentId] = useState(null);
   const [dragOverFolder, setDragOverFolder] = useState(null);
@@ -271,15 +277,18 @@ export default function AssignmentLibrary({
   });
 
   return (
-    <div style={{ textAlign: 'left' }}>
+    // A chosen chip or folder is the theme's text blue in the new view: the plain blue on its tint is under the contrast minimum.
+    <div style={{ textAlign: 'left', ...(nv && { '--mm-primary': 'var(--mm-primary-text)' }) }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-        <h2 style={{ margin: 0 }}>Library</h2>
+        <h2 style={{ margin: 0, ...(nv && { marginRight: 'auto' }) }}>Library{nv && <span className="tw-small tw-muted" style={{ marginLeft: 10 }}>{filteredAssignments.length} lesson{filteredAssignments.length === 1 ? '' : 's'}</span>}</h2>
+        {extraAction}
         <button
           type="button"
           onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView })}
           style={{ padding: '9px 16px', background: '#1a73e8', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
         >
-          View {filteredAssignments.length} in Assignments &rarr;
+          {/* The new view gives no number here: Assignments counts the top bar's class, and every version. */}
+          {nv ? 'Show in Assignments' : `View ${filteredAssignments.length} in Assignments`} &rarr;
         </button>
       </div>
 
@@ -406,10 +415,10 @@ export default function AssignmentLibrary({
                     </button>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
-                    <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
+                    {!nv && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
                       {contentVersionLabel(assignment)}
-                    </span>
-                    {lineage.familyId && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
+                    </span>}
+                    {!nv && lineage.familyId && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
                       {lineage.releaseStatus === 'superseded' ? 'SUPERSEDED' : 'CURRENT'}
                     </span>}
                     {hasVersionHistory && <button
@@ -422,7 +431,7 @@ export default function AssignmentLibrary({
                     </button>}
                   </div>
                   <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', marginTop: 3 }}>
-                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}
+                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
                   </div>
                 </div>
                 {isUnassigned && typeof onAssignAssignment === 'function' && (

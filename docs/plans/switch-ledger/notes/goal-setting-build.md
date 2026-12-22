@@ -114,3 +114,276 @@ past goals by the new index, and reads only what a call needs.
   the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
   stored in every merge record, is unchanged.
 - No other product change. The emulator test of the reset is a test file only.
+
+### S1-GOAL-NEEDS-EVIDENCE (the audit's finding on S1's rule, 2026-12-22)
+
+**The fault.** "A skill I keep missing" could be a skill at Not Enough Evidence. One level up from there is Needs Attention, so a
+student who went on answering wrong could be told they reached their goal, and the teacher's report would have counted it. Nobody
+could see it: no district has goals on.
+
+**The fix,** all in `functions/shared/studentGoals.mjs` (b): such a skill is not offered; `setMyGoal` refuses it ("Answer a few
+more questions on that skill first, or choose another."); and the verdict no longer calls such a goal reached or moved up.
+
+**One way it happens:** two misses on MODIFIED questions. Modified work carries no weight, so the skill has recent misses and
+no level. The emulator test does exactly that, through the real scoring and the real functions.
+
+**Can a goal set that way exist?** No: S1's functions have refused everyone, as the switch is off for every district. If one
+did, its verdict is Not yet, unless it aimed for Mastered and got there. E1 works its results out with the same verdict, so it
+would count it as "not yet", and needs no change of its own.
+
+**Every start, aim and end** (N not yet, U moved up, R reached; ends in order: Not Enough Evidence, Needs Attention, Developing,
+Secure, Mastered). The first and last rows cannot be set.
+
+| Started at | One level up | Mastered |
+| --- | --- | --- |
+| Not Enough Evidence (before the fix) | N N N N N (N R R R R) | N N N N R (N U U U R) |
+| Needs Attention | N N R R R | N N U U R |
+| Developing | N N N R R | N N N U R |
+| Secure | N N N N R | N N N N R |
+| Mastered | N N N N N | N N N N R |
+
+**Can a level be reached by doing worse?** Every sequence of up to five answers was put through the real scorer (weights 0.7, 1 and
+1.4; DOK 2 and 3; right and wrong: 271,452 answers). A wrong answer never raised Needs Attention or Developing. It raised:
+
+- **Not Enough Evidence to Needs Attention, and to Developing** (one right, then one wrong): why no goal may start there.
+- **Secure to Mastered.** This is the platform's mastery rule, not the goals': the rule asks for a fourth question and a DOK-3
+  question *on record*, right or wrong. Two cases, each ending at an estimate of 86 and Mastered: six right at DOK 2, then one wrong at
+  DOK 3; and right at DOK 3, right, right on a Test, then a wrong Live Challenge answer as the fourth question. (A Live Challenge answer is
+  stored with `dok: null`, so it can be the fourth question but never the DOK-3 one.) The estimate must still be 85 or more.
+  **Reported, not changed:** that rule is on every mastery screen.
+
+`studentGoalsNeedEvidence.test.mjs` holds the table and a search of up to four answers, so a change to either rule turns it red.
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Offered as "a skill I keep missing" | a skill missed twice on modified questions has no level |
+| Accepted when chosen | a skill missed twice on modified questions has no level |
+| Needs Attention refused too | suggestions; a choice may become a goal only for a recent, not-Mastered skill of th; and 2 more |
+| "Not Enough Evidence" taken as a level | a skill missed twice on modified questions has no level; every start, aim and end |
+| Verdict: one level up from no level reached | every start, aim and end |
+| Verdict: moved up from no level | every start, aim and end |
+| Verdict: Mastered from no level not reached | every start, aim and end |
+| Verdict: the same level counted as reached | the verdict, built with the real history builder; every start, aim and end |
+| The first two, on the emulator | a skill with misses and no level is neither offered nor accepted |
+
+## E1: getGoalEvidenceReport, the teacher's goal evidence report (server only)
+
+The owner's Q140 (the design) and Q142 (patches may be written now, off; nothing to `main` before Friday 8 January 2027).
+One new server function: **`getGoalEvidenceReport`**. No screen calls it. No rules, no index, no browser file.
+
+- **`goalEvidence.mjs`, `goalEvidenceStore.js`** (b): new files, reached only from the new function.
+- **`mathPathFunctions.js`, `districtFeatureGate.mjs`** (b): the function, and its place on the `studentGoals` list. Off, it
+  refuses before anything is read. Every other function in both files is untouched.
+- **`studentGoalStore.js`** (c): one comment, which said nothing else reads `studentGoals`.
+- **The data map's goal lines** are made exact (allowed for this slice): the starting estimate is on a goal, a goal can end
+  by a combine, no function writes a weekly look-back yet, and who is shown a goal.
+
+What it does that the plan left open:
+
+- **An assignment the teacher has unpublished is left out**: students cannot see it. An archived one is kept.
+- **An assignment on a chosen skill with no date at all** is not listed, and the answer says so (`undatedClassWork`).
+- **A clear takes back the student's latest recommendation, whoever cleared it.** A student has one at a time.
+- **With no first date asked for**, class work starts on the day of the first goal shown.
+- **Past 500 goals the student list is left out too**, not only the totals and the skills.
+- **An ended goal older than the sixty weeks the history keeps** shows its saved result and no level.
+- **Past 100 student accounts in the class** (turned-off ones still in it included) it refuses before the goals are read.
+- **The sign-in must say the email is verified.** `callerEmail` refuses only one that says it is not.
+
+The assignments are read as a stream, keeping only counts. Measured on the emulator in a process of its own: 200 lessons of
+87 KB in 0.9 to 1.3 seconds, memory from 110 MB to 134 MB at the most (230 MB if they are read all at once). The function has
+512 MiB.
+
+Each mutant below was made alone, and turned these tests red (`goalEvidence.test.mjs`, `goalEvidenceCallable.test.mjs`,
+`districtFeatureGate.test.mjs`). Every new test is turned red by at least one.
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Root let through | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing |
+| No-teacher check and empty-email check removed | an email that is missing |
+| An unverified email accepted | an email that is missing |
+| An email with no word on whether it is verified accepted | an email that is missing |
+| Teacher check removed | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing; and 1 more |
+| The co-teacher list accepted | anyone but the class's teacher of record is refused having read the class and nothing else |
+| The goals' saved email list used instead of the class's teacher | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing; and 7 more |
+| Role check removed | with its switch off; signed out and a student are refused before anything is read |
+| Switch check removed | with the district's own switches; with its switch off; and 2 more |
+| District check removed | the district must be known and the class's |
+| Stamping check removed (this function only) | the district must be known and the class's |
+| A district on neither the sign-in nor the class accepted | the district must be known and the class's |
+| Class id not checked | a class not named |
+| Dates not checked | a class not named |
+| Moved, disabled and combined students kept | only students in the class now |
+| A turned-off student kept | only students in the class now |
+| A combined student kept | only students in the class now |
+| A combined goal counted | the four numbers add up to the students who set a goal; a student with two goals counts once |
+| The result saved | the class's teacher is answered; 100 students are shown; and 3 more |
+| The estimate returned | the answer holds no estimate |
+| Another teacher's recommendation listed | My Path recommendations |
+| A cleared recommendation listed | My Path recommendations |
+| A clear by another teacher ignored | My Path recommendations |
+| Student bound removed | 100 students are shown |
+| Goal bound removed | 500 goals are counted |
+| Skills still shown past 500 goals | past the goals' limit; 500 goals are counted |
+| Recommendation bound: part listed | My Path recommendations; 500 recommendations are listed |
+| Recommendation bound removed | the class's teacher is answered; 500 recommendations are listed |
+| Assignment bound removed | the class's teacher is answered |
+| Assignment bound not said | 200 assignments are listed |
+| An ended goal showing today's level | the four numbers add up to the students who set a goal; an ended goal shows the level of its last whole week |
+| A level claimed for a week no longer kept | an ended goal shows the level of its last whole week |
+| Two goals of a student counted twice | a student with two goals counts once; 500 goals are counted |
+| Two goals on a skill counted twice | a student with two goals counts once |
+| The typed words read | the class's teacher is answered |
+| Every profile and history read | the records read are only the ones a goal needs; the class's teacher is answered |
+| No early stop with no goals | with no goal in the dates nothing more is read than the class |
+| Real-day check removed | the dates asked for are real days or left out; a class not named |
+| Days counted in UTC | only students in the class now |
+| Created said when it opened | class work |
+| Work in the future listed | class work |
+| Work outside the dates listed | class work |
+| An unpublished assignment listed | an assignment counts by the codes that move mastery |
+| Undated class work not said | an assignment counts by the codes that move mastery |
+| Only declared evidence keys counted | class work; an assignment counts by the codes that move mastery; and 2 more |
+| A nameless student named by id | a student with no usable name is null |
+| Assignments kept whole count: every question counted | class work; an assignment counts by the codes that move mastery |
+| An excluded question counted, in both numbers | a question the teacher has excluded |
+| An excluded question counted in the assignment's number only | a question the teacher has excluded |
+| `teacherExcluded: false` taken as excluded | a question the teacher has excluded |
+| The refusal past 100 without its "turned-off ones included" | 100 students are shown |
+| Taken off the switch list | as shipped (studentGoals off) the class's own teacher and root are refused before anything is r |
+
+On the emulator (`tests/integration/goalEvidence.test.mjs`), each made alone:
+
+| Mutant | Test it turned red |
+| --- | --- |
+| The result saved | a made-up class |
+| Judged by the latest week, not the goal's last whole one | a made-up class |
+| A moved student kept | a made-up class |
+| The assignment limit not said | 200 full-size lessons |
+| A write with no mark of this class: an added log record, a batch, a transaction (three mutants) | a made-up class |
+| The students asked for by status, not by class | a made-up class |
+
+"Nothing written" is held two ways: every request the report sends to Firestore is recorded, and only reads are allowed; and
+every document of the suite is the same before and after. (Not the whole database: the suites run side by side on one.)
+The class's students are asked for with `studentsOfClassFilter` (`functions/shared/rosterMembership.mjs`), as
+`singleClassGuard.test.mjs` asks of new code; its tables are unchanged.
+
+**For the audit, one line added to an existing test.** `gradesIndexExemptions.test.mjs` keeps an exact list of the call sites
+that may use that filter, and says "a new call site is a reviewed edit to this list". E1's one query is added as a second
+entry. No check is changed: an entry must be found exactly once, and the field the filter answers is still checked as a
+literal is. Turned red by: the entry taken out; the query made twice; the query's text changed; the filter answering an
+exempted field. **Approved by the audit (2026-12-22),** which asked for one thing more, done: the file's two self-tests ("a
+second time in the listed file", "only because they are listed") looked at the first entry only; they now prove every entry,
+by name. Turned red by: the count check passing over the second entry.
+
+**The audit's change (2026-12-22):** a question the teacher has excluded (`teacherExcluded`) is in neither number of an
+assignment's class work, as in the server's other question counts. A skill left with no question is not listed.
+
+**For E3, written down now:**
+- Each student row carries `studentId`, which can be a district number. **It must never reach the printed copy.**
+- The page says: "Assignments you have unpublished are not listed."
+- The refusal past 100 accounts says turned-off ones are included; the page shows the server's words.
+
+## E2: the student's "My goal" panel, on My Math Path's My Progress
+
+No server function is new or changed. The panel calls S1's three: `getMyGoal` when My Progress opens, `suggestMyGoals` when
+"Set a goal" is pressed, `setMyGoal` when "Set my goal" is.
+
+- **`vite.config.js`**: the constant `globalThis.__STUDENT_GOALS__`, read from the district profile, and one line telling the
+  build that the student goals modules run nothing when imported. (Not under `src/` or `functions/`, so no ledger row.)
+- **`MyMathPathProgress.jsx`, `MyMathPathApp.jsx`** (b): the panel's place and its one prop, both inside a test of the constant.
+- **`goals/goalPanelSlot.js`, `goals/MyGoalPanel.jsx`, `studentGoalModel.js`, `studentGoalService.js`** (b): new, reached only from there.
+
+**Off, the whole browser build is byte for byte S1c's**, every file and every name. **On, no first-load file changes
+either:** every one is the same, file by file, but for the content hashes inside file names, on sign-in and both Homes
+(`studentGoalPanelFirstLoad.test.mjs` builds the app both ways). Raw gzip bytes still move by a few (0, 6 more and 5 fewer), as they do for
+any edit to a screen fetched later: rewording one sentence of My Progress with goals off moved them by 3 to 7, 8 to 39 and 5 to 40.
+The panel is in My Math Path's own file, fetched when a student opens it (14 KB more there, before
+compression). A file of its own was tried and cost each Home about 1.1 KB, because the bundler split what it shares.
+
+The first cut of this slice was not at zero with goals on (7, 58 and 79 bytes). Three things caused it: a small helper
+(`districtFeatureRefusal.js`) that became a file of its own once two screens used it, and one more shared name in each of two
+first-load files. The panel now has its own copy of each, and each copy has a test that fails if the original changes and it does not:
+
+| Copy | Original | Test |
+| --- | --- | --- |
+| `GOAL_TIME_ZONE` | `weeklyPathGrade.mjs` `WEEK_TIME_ZONE` | `studentGoalPanel.test.mjs`, "the panel's own copies are the platform's" |
+| `LEVELS`, the order of the levels | `masteryRule.mjs` `masteryStatusRank` | the same test |
+| `districtHasNone`, how "your district has no goals" is read | `districtFeatureRefusal.js` | `studentGoalPanelFold.test.mjs`, "the service calls the three student functions" |
+
+`studentGoalPanelFold.test.mjs` also keeps the three originals out of the goals modules. With goals on, `check-first-load-budget.mjs` says within
+baseline; the baseline is not touched.
+
+What it does that the plan left open:
+
+- **"Do my Corrections" is not offered.** This screen is not told whether the student's Test has any.
+- **"Not now" is for the rest of the school week**, on this device, for this student, and leaves a "Set a goal" button.
+- **The suggestions are asked for when "Set a goal" is pressed**, not on opening. With none, it says so plainly.
+- **A set that fails asks once whether a goal was set after all** (the answer may have been lost), and never sets again by itself.
+- **From Secure, one level up is Mastered**, so it is offered once. Where the student has met no harder question on the skill,
+  it says Mastered also needs one. The server accepts that goal today.
+- **A class whose district is not known** sees the server's sentence, "Goals are not available for your class yet.", and no button.
+  A district without goals sees nothing at all, and is asked once a session.
+- **`student.goals` in `districtLaterScreens.js`** says the device asks there. It asks the constant now, which a test holds
+  equal. That file is the integrator's: not changed.
+
+In a real browser (`tests/browser/studentGoalPanel.mjs`, run by hand, at 375 and 1366 pixels, light and dark; it fails on any console error or
+warning, which is how a mixed `border` and `borderStyle` in the first cut would have been caught): a goal set by keyboard
+alone; the teacher's read-only view and the Path Simulator draw no panel and make no call; no sideways scroll, no control under
+44 pixels, text at 4.5 to 1.
+
+Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `studentGoalPanelFold.test.mjs`,
+`studentGoalPanelFirstLoad.test.mjs`):
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Teacher sentence removed | before any goal; "Not now" puts the offer away and leaves a way back, which says the te |
+| Lock removed on step 1 | three steps, choices only |
+| Lock removed on the last step | three steps, choices only |
+| Day removed on the last step | three steps, choices only |
+| Date a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| Last day a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| The device's own zone | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only; and 1 more |
+| End counted 21 days flat | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| Teacher preview handed the panel | the host hands the panel its student only as the signed-in student |
+| Simulator handed the panel | the host hands the panel its student only as the signed-in student |
+| Host outside the fold | the host hands the panel its student only as the signed-in student |
+| Drawn outside the fold | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
+| Side-effect line removed | built with goals off, My Progress is exactly what it is without the pa |
+| Panel used outside the fold in a constant | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
+| A goal prop named beside the others | built with goals off, My Progress is exactly what it is without the pa |
+| Constant typed on | one true/false |
+| Constant typed off | one true/false |
+| Typed box with the setting off | three steps, choices only |
+| Typed words sent with the setting off | typed words |
+| Mastered offered where it cannot be reached | Mastered is offered only where it can be reached, and once; changing the skill clears how far |
+| Mastered offered twice | Mastered is offered only where it can be reached, and once |
+| Set not guarded against a second press | Set pressed twice before the screen answers makes one goal |
+| A lost answer not checked | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
+| A failed load retried by itself | a district without goals |
+| A failed set set again | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
+| A refusal offers Try again | a district without goals |
+| No-goals district says something | a district without goals |
+| No-goals answer not remembered | the service calls the three student functions, naming no student |
+| No-goals answer remembered for everyone | the service calls the three student functions, naming no student |
+| A failure remembered as no goals | the service calls the three student functions, naming no student |
+| Not now kept for the device | "Not now" is kept for the week and for one student |
+| Not now shared by all students | "Not now" is kept for the week and for one student |
+| Not now kept for ever | "Not now" is kept for the week and for one student; before any goal; and 8 more |
+| Corrections offered | every choice offered is one the server accepts, and "do my Corrections |
+| Not now leaves no way back | "Not now" puts the offer away and leaves a way back, which says the te |
+| Suggestions asked for on opening | before any goal; three steps, choices only; and 5 more |
+| Past goals hidden | a running goal shows its level now, the week and practice |
+| Switched has no words | this week's tries are said as facts |
+| Practice starts another skill | a running goal shows its level now, the week and practice |
+| A goal offered beside a running one | three steps, choices only |
+| No skill: silence | no skill to suggest, or suggestions that did not come |
+| Week invented for a new goal | this week's tries are said as facts |
+| Zone copy taken from the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
+| Refusal helper shared with the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
+| Level order taken from the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
+| Panel in a file of its own | goals on and goals off give the same first loads, file by file, for si |
+| Zone copy wrong | the panel's own copies are the platform's; the day a new goal can be set is said in Central time, whatever the de; and 2 more |
+| Levels out of order | the panel's own copies are the platform's; Mastered is offered only where it can be reached, and once; and 3 more |
+| Target kept when the skill changes | changing the skill clears how far |
+| One panel for every student | the panel is one student's |
+| Aim worded from no level | Mastered is offered only where it can be reached, and once |

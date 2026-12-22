@@ -19,3 +19,11 @@ Things seen in the preview that fall short of a finished product. Raised only, n
 | Work that cannot be saved | Three wordings at once: "Some work needs attention", "Not saved", and "work that hasn't been sent" when logging out | One problem, three names | Students, new |
 | A held grade | "Held by your teacher" and then "Not counted yet — your teacher has not released this grade" | The same thing said twice | Students, new |
 | One choice question, before pressing Hint | "This has one try — a hint is available. Hints never lower your grade. Your teacher can see you used one." and the Hint panel says it again | Three sentences before the question, then repeated | Students, not compared |
+| Any page during a Warm-Up or exit ticket, on a phone | The pop-up covers the question's words, the top bar, or a teacher's request to present | It hides the thing the student came for, until they find the small ✕ | Students, new |
+| Rewards and Tests, on a phone | The new bottom bar has neither. They are only in today's menu, inside Grades | Two places cannot be found from Home | Students, new |
+| My Path, on a phone | The bottom bar, five coloured buttons on two uneven rows, and five tabs on two rows | Three menus before anything to do | Students, new |
+| Assignment list, dates beside a late lesson | "Late · open until Fri, Dec 25" breaks over two lines inside its badge | A small badge holding a sentence | Students, new |
+| References, on a phone | "Close" runs past the edge of its own button | A button too small for its word | Students, new |
+| Answers and solutions, a question that was right | "Why that works", and then only the answer | The heading promises a reason and gives none | Students, not compared |
+| Teacher's new view, Class → Attendance with All classes chosen | An empty page: "Choose a class in the top bar to see its marks." | The class cannot be picked where the sentence is | Teachers, new |
+| Teacher's new view, Plan → Assignments | A green badge that reads "ONTIME" | One word, all capitals, and not a word | Teachers, not compared |

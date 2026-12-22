@@ -23,6 +23,8 @@ const clean = (value) => String(value ?? '').trim();
  */
 export default function AssignmentLibrary(props) {
   const {
+    // The new teacher view (null in the classic view): the Repair Center is a button, not the first panel.
+    nv = null,
     assignments = [],
     onNavigateToAssignments,
   } = props;
@@ -36,6 +38,7 @@ export default function AssignmentLibrary(props) {
   ), [assignments]);
   const [selectedRepairId, setSelectedRepairId] = useState('');
   const [message, setMessage] = useState('');
+  const [repairOpen, setRepairOpen] = useState(!nv);
 
   // Teacher Library is the narrow automatic persistence shell. Processing is
   // sequential to avoid a burst of writes when an older library contains more
@@ -103,7 +106,7 @@ export default function AssignmentLibrary(props) {
 
   return (
     <>
-      <section
+      {repairOpen && <section
         aria-label="Library Repair Center launcher"
         style={{
           marginBottom: 14,
@@ -146,9 +149,9 @@ export default function AssignmentLibrary(props) {
           </div>
         </div>
         {message && <div role="status" style={{ marginTop: 9, color: 'var(--mm-text)', fontSize: 'calc(12 * var(--mm-px))' }}>{message}</div>}
-      </section>
+      </section>}
 
-      <AssignmentLibraryBase {...props} />
+      <AssignmentLibraryBase {...props} extraAction={nv ? <button type="button" className="tw-btn" aria-expanded={repairOpen} onClick={() => setRepairOpen((open) => !open)}>Repair Center</button> : null} />
     </>
   );
 }

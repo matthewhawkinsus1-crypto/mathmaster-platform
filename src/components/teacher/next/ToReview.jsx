@@ -14,9 +14,13 @@
  *                       only while a class is in session).
  *   Productivity, notes the classic Student Support panel for one class,
  *                       folded: its own review and note tools, unchanged.
+ *                       Opening it reads that class's session summaries
+ *                       (useClassSessionSummaries.js), which the workspace
+ *                       does not stream here.
+ *   Completed           the Action Center's completed rows, folded.
  *   Restore work        the classic Submission recovery tool, folded.
  *
- * It reads what Home reads (the same props) and asks for nothing new.
+ * Everything else is what Home reads (the same props).
  */
 import { useMemo, useState } from 'react';
 // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
@@ -28,19 +32,24 @@ import { classIdsForTeacher, studentsInClass } from '../../../../functions/share
 import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
 import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
-import { actionQueue, closeReviewRecord, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import { actionQueue, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import useClassSessionSummaries from './useClassSessionSummaries.js';
 import useWaitingRead from './useWaitingRead.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
+const COMPLETED_SHOWN = 25;
+
 export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
-    studentSupportEvents = [], studentSessionSummaries = [], needsAttention = [], learningProfilesByStudentId = {},
+    studentSupportEvents = [], needsAttention = [], learningProfilesByStudentId = {},
     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
   } = homeProps;
   const [reported, setQuestions] = useState(null);
   const [closing, setClosing] = useState('');
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [allCompleted, setAllCompleted] = useState(false);
   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
 
@@ -58,6 +67,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   const reviews = source.status;
   const waiting = gradingWaiting({ needsYou: queue.map(() => ({ kind: 'integrity' })), questions, reviews, reviewsComplete: source.eventsComplete });
   const actions = useMemo(() => actionQueue({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
+  const completed = useMemo(() => completedActions({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
+  const sessions = useClassSessionSummaries({ teacherEmail, classId: classRecord?.classId || null, open: toolsOpen });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -184,23 +195,51 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
         </section>
       )}
 
-      <details className="tn-fold">
+      <details className="tn-fold" onToggle={(event) => setToolsOpen(event.currentTarget.open)}>
         <summary>Productivity review and notes <span className="tw-small tw-muted tn-fold__rule">{classRecord ? classRecord.name : 'choose a class in the top bar'}</span></summary>
-        {classRecord ? (
+        {/* Not drawn before the sessions are read: its "No recent session meets the threshold" is a claim about them. */}
+        {classRecord && (sessions.status === 'idle' || sessions.status === 'loading') && <p role="status" className="tn-empty">Reading recent sessions…</p>}
+        {classRecord && sessions.status === 'failed' && <p role="alert" className="tn-empty">Recent sessions could not be read, so the productivity review below is not complete. <button type="button" className="tw-link" onClick={sessions.reload}>Try again</button></p>}
+        {!classRecord && <p className="tn-empty">These tools work on one class. Choose a class in the top bar.</p>}
+        {classRecord && (sessions.status === 'ready' || sessions.status === 'failed') && (
           <StudentSupportDashboard
             students={classRoster}
             profilesByStudentId={learningProfilesByStudentId}
             needsAttention={needsAttention}
             supportEvents={studentSupportEvents}
-            sessionSummaries={studentSessionSummaries}
+            sessionSummaries={sessions.summaries}
             classId={classRecord.classId}
             classPeriod={classRecord.period || null}
             nowValue={nowValue}
             onOpenStudent={onOpenStudent}
             onRecordEvent={onRecordStudentSupportEvent}
           />
-        ) : <p className="tn-empty">These tools work on one class. Choose a class in the top bar.</p>}
+        )}
       </details>
+
+      {(completed.rows.length > 0 || completed.bookkeeping > 0) && (
+        <details className="tn-fold">
+          <summary>Completed <span className="tw-small tw-muted tn-fold__rule">{completed.rows.length}</span></summary>
+          <ul className="tn-needs__list">
+            {(allCompleted ? completed.rows : completed.rows.slice(0, COMPLETED_SHOWN)).map((item) => (
+              <li key={item.id} className="tn-needs__row">
+                <span className="tn-needs__what">
+                  <strong>{item.studentId ? nameOf(item.studentId) : item.studentName || item.title}</strong>
+                  <span>{item.studentId || item.studentName ? ` · ${item.title}` : ''}</span>
+                  <span className="tw-muted">{item.classLabel ? ` · ${item.classLabel}` : ''}{item.summary ? ` · ${item.summary}` : ''}</span>
+                </span>
+                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenAction(item)}>Open</button>
+              </li>
+            ))}
+          </ul>
+          {completed.rows.length > COMPLETED_SHOWN && (
+            <button type="button" className="tw-link" onClick={() => setAllCompleted((value) => !value)}>
+              {allCompleted ? 'Show fewer' : `Show all ${completed.rows.length}`}
+            </button>
+          )}
+          {completed.bookkeeping > 0 && <p className="tn-empty">{completed.bookkeeping} grade-export record{completed.bookkeeping === 1 ? ' was' : 's were'} marked uploaded.</p>}
+        </details>
+      )}
 
       <details className="tn-fold">
         <summary>Restore a student&apos;s saved work <span className="tw-small tw-muted tn-fold__rule">a tool, for when work went missing</span></summary>

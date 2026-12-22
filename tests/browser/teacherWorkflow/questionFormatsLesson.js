@@ -78,6 +78,13 @@ export const QUESTION_FORMATS_LESSON = Object.freeze({
           correctChoices: ['a', 'c'],
           selectCount: 2,
           hints: ['Put each equation in the form y = mx + b.'],
+          // Tips, in the Notes pop-up. The other questions have none.
+          guidedNotes: {
+            steps: [
+              { title: 'Know the form', instruction: 'In y = mx + b, m is the slope and b is where the line crosses the y-axis.' },
+              { title: 'Rewrite the others', instruction: 'Solve 3x − y = 4 and 3x + y = 4 for y, then compare each slope with 3.' },
+            ],
+          },
         },
         {
           questionId: 'formats-dropdown',

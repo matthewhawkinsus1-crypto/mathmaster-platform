@@ -110,6 +110,34 @@ const others = [
   })),
 ];
 
+// The front page's own "Teacher: new view" button, then the screens the teacher-view lane's patches change.
+others.push(...SIZES.map(([size, options]) => run(`The teacher's new view, ${size}`, async () => {
+  const context = await newSession(options);
+  const front = await context.newPage();
+  await front.goto(`${ORIGIN}/`);
+  const [teacher] = await Promise.all([context.waitForEvent('page'), front.getByRole('link', { name: 'Teacher: new view' }).click()]);
+  teacher.problems = [];
+  teacher.on('pageerror', (error) => teacher.problems.push(String(error).slice(0, 200)));
+  await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
+  await settle(teacher, 1500);
+  await look(teacher, `${size}-teacher-new-1-home`);
+  if (size === 'laptop') {
+    for (const [menu, screen, name] of [['Class', 'Attendance', '2-attendance'], ['Setup', 'Class settings', '3-class-settings'], ['Plan', 'Assignments', '4-assignments']]) {
+      await teacher.locator('nav').getByText(menu, { exact: true }).filter({ visible: true }).first().click();
+      await settle(teacher, 800);
+      await teacher.getByRole('tab', { name: screen, exact: true }).or(teacher.getByRole('button', { name: screen, exact: true })).or(teacher.getByRole('link', { name: screen, exact: true })).filter({ visible: true }).first().click();
+      if (screen === 'Attendance') {
+        await teacher.locator('header select, select').first().selectOption({ label: 'Algebra I — Period 1' });
+        // A day this class met: today may be a school holiday, when nobody is marked.
+        await teacher.getByRole('button', { name: /Class day before/ }).click();
+      }
+      await settle(teacher, 1500);
+      await look(teacher, `laptop-teacher-new-${name}`);
+    }
+  }
+  await context.close();
+})));
+
 await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
   const context = await newSession(options);
   const who = `${size}-${student.name.split(' ')[0].toLowerCase()}`;

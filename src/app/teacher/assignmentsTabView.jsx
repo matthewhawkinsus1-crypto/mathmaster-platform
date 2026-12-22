@@ -24,6 +24,7 @@ import { getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getSto
 import { contentVersionOf, contentVersionLabel, latestCurrentLibraryRelease } from '../../platform/assignments/assignmentContentVersion.js';
 import { formatDueDate, formatLateDueDate } from '../student/assignmentRuntimeHelpers.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+import NewViewPart from './newViewPart.jsx';
 import AssignmentCardMenu from '../../AssignmentCardMenu';
 import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
 import { EmptyState, SearchField } from '../../ui/primitives';
@@ -68,6 +69,7 @@ export function renderAssignmentsTab(scope) {
     movingFolderAssignmentId,
     movingFolderValue,
     now,
+    nv,
     openAssignmentHub,
     openDeleteDialog,
     openGradebookFor,
@@ -133,6 +135,9 @@ export function renderAssignmentsTab(scope) {
                 />
               </div>
 
+              {/* The new view: the Library's filter, chosen here too (null in the classic view, which shows it as a line below). */}
+              <NewViewPart nv={nv} part="assignmentFilters" given={{ folderPaths: assignmentFolderPaths, onRepair: openQuestionEditor }} />
+
               {selectedAssignmentIds.size > 0 && (
                 <div className="mm-bulkbar">
                   <span className="mm-bulkbar__count">{selectedAssignmentIds.size} selected</span>
@@ -172,7 +177,7 @@ export function renderAssignmentsTab(scope) {
                 </label>
               )}
 
-              {libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
+              {!nv && libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 14px', marginBottom: '14px', background: 'var(--mm-primary-soft)', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', color: 'var(--mm-primary-text)', fontWeight: 'bold', fontSize: 'calc(13 * var(--mm-px))' }}>
                   <span>Filtered from Library{libraryNavigation.folder ? ` · ${libraryNavigation.folder}` : ''}{libraryNavigation.smartView ? ` · ${SMART_VIEWS.find((view) => view.id === libraryNavigation.smartView)?.label || libraryNavigation.smartView}` : ''}</span>
                   <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
@@ -231,12 +236,13 @@ export function renderAssignmentsTab(scope) {
                           {/* The title opens the assignment's world: its classes,
                               live room, controls, grades and export. */}
                           <button type="button" className="tw-link" style={{ fontSize: 'calc(18 * var(--mm-px))' }} onClick={() => openAssignmentHub(assignment.id)}>{assignment.title}</button>
-                          <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>
-                          {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>V{contentVersionOf(contentUpgradeTarget)} AVAILABLE</span>}
+                          {/* Internal labels are not badges in the new view: its last line says them in words. */}
+                          {!nv && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>}
+                          {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>{nv ? 'NEWER VERSION AVAILABLE' : `V${contentVersionOf(contentUpgradeTarget)} AVAILABLE`}</span>}
                           {recoveryCanBeAdded && <button type="button" data-recovery-can-be-added={assignment.id} onClick={() => openAssignmentHub(assignment.id)} title="Open the assignment details to review and approve Recovery versions for its Warm-Up and DOL." style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', border: '1px solid var(--mm-info-border)', cursor: 'pointer' }}>RECOVERY CAN BE ADDED</button>}
                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : lifecycle.status.toUpperCase()}</span>
                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{assignmentType === 'notesClasswork' ? 'NOTES / CLASSWORK' : assignmentType.toUpperCase()}</span>
-                          {hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>}
+                          {!nv && (hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>)}
                           {assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)' }}>ARCHIVED</span>}
                           {assignment.unpublished && !assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>PAUSED · HIDDEN FROM STUDENTS</span>}
                           {isTestCycleAssignment(assignment) && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>TEST CYCLE</span>}
@@ -246,7 +252,7 @@ export function renderAssignmentsTab(scope) {
                         </div>
                         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>{includedQuestionIndices.length} included question{includedQuestionIndices.length === 1 ? '' : 's'}{canonicalQuestions.length !== includedQuestionIndices.length ? ` · ${canonicalQuestions.length - includedQuestionIndices.length} excluded` : ''} · {isLibraryAssignment(assignment) ? 'Not assigned to a class' : `Classes: ${(assignment.assignedClassIds || []).map((classId) => classesById[classId]?.name || classesById[classId]?.period).filter(Boolean).join(', ') || (assignment.assignedClassPeriods || []).join(', ')}`}<br />{isLibraryAssignment(assignment) ? 'No due date yet' : `Due ${formatDueDate(assignment)} · Late close ${formatLateDueDate(assignment)}`} · {affectedStudents === null
                           ? 'progress, grades and live activity in its details'
-                          : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}</div>
+                          : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}{nv && contentVersionOf(assignment) > 1 && ` · version ${contentVersionOf(assignment)}`}{nv && hasSectionVersions && ' · different by class level'}</div>
                       </div>
                       <AssignmentCardMenu
                         ariaLabel={`More actions for ${assignment.title}`}
@@ -274,7 +280,7 @@ export function renderAssignmentsTab(scope) {
                           }] : []),
                           ...(hasContentUpgrade ? [{
                             key: 'upgrade-content-version',
-                            label: `Upgrade to Content V${contentVersionOf(contentUpgradeTarget)}`,
+                            label: nv ? 'Update to the newer version…' : `Upgrade to Content V${contentVersionOf(contentUpgradeTarget)}`,
                             onClick: () => setContentUpgradeRequest({ assignment, targetAssignment: contentUpgradeTarget }),
                           }] : []),
                           ...(!isLibraryAssignment(assignment) && DISTRICT_HAS_LMS ? [{

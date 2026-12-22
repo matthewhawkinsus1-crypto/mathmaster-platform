@@ -16,7 +16,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { actionQueue, classByStudentId, closeReviewRecord, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
+import { actionQueue, classByStudentId, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
 import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
 import { WAITING_EVENT_KINDS, readWaiting } from '../../src/platform/teacher/nextView/waitingReads.js';
 import { waitingSources } from '../../src/platform/teacher/nextView/waitingModel.js';
@@ -26,7 +26,7 @@ import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
 import { studentsInClass } from '../../functions/shared/classModel.mjs';
 import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
-import { buildHomeJobs } from '../../src/platform/teacher/nextView/homeModel.js';
+import { NEEDS_YOU_KIND, buildHomeJobs, buildNeedsYou } from '../../src/platform/teacher/nextView/homeModel.js';
 import { NEW_VIEW_TABS, TEACHER_PLACES, findScreens, landingTabFor, landingViewFor, placeForTab, rememberTab, screenKey } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { openIntegrityReviewList } from '../../src/platform/teacher/openIntegrityReviewList.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
@@ -445,4 +445,61 @@ test('re-review 2: Home\'s Grading card counts the Retest and Recovery follow-up
   const asked = [];
   assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);
   assert.deepEqual(asked, []);
+});
+
+// Parity with the classic view (docs/handoffs/lanes/teacher-view-standard.md, rows 1, 3 and 5).
+test('parity: To review reads the class\'s session summaries itself, only while the tools are open, and says when it could not', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const useClassSessionSummaries = (await loader.ssrLoadModule('/src/components/teacher/next/useClassSessionSummaries.js')).default;
+  const { mount } = await loader.ssrLoadModule('/tests/platform/helpers/rerenderingHookShim.mjs');
+  const asked = [];
+  const subscribe = (options) => { asked.push(options); return () => { options.stopped = true; }; };
+  const props = { teacherEmail: 't@school.example', classId: 'c3', open: false, subscribe };
+  const view = mount((given) => useClassSessionSummaries(given), props);
+  assert.equal(view.output.status, 'idle');
+  assert.equal(asked.length, 0, 'closed: nothing is read');
+  view.update({ ...props, open: true });
+  assert.deepEqual(asked.map((entry) => entry.classIds), [['c3']], 'the one class, once');
+  assert.equal(asked[0].teacherEmail, 't@school.example');
+  assert.equal(view.output.status, 'loading', 'until the answer, not "none"');
+  asked[0].onChange([{ id: 'x' }]);
+  assert.deepEqual([view.output.status, view.output.summaries], ['ready', [{ id: 'x' }]]);
+  view.update({ ...props, open: true, classId: 'c8' });
+  assert.equal(asked[0].stopped, true, 'the last class\'s listener is closed');
+  assert.deepEqual([view.output.status, view.output.summaries], ['loading', []], 'one class\'s sessions never show under another');
+  asked[1].onError(new Error('denied'));
+  assert.equal(view.output.status, 'failed');
+  view.output.reload();
+  assert.equal(asked.length, 3, 'Try again asks again');
+  asked[2].onChange([]);
+  assert.equal(view.output.status, 'ready');
+  view.update({ ...props, open: true, teacherEmail: '' });
+  assert.equal(view.output.status, 'failed', 'with no e-mail the listener would never answer');
+});
+
+test('parity: the Action Center\'s completed rows are in To review: newest first, one class or all, chores as a count', () => {
+  const row = (id, kind, status, dueAt, classId = 'c3') => ({ id, kind, status, dueAt, classId });
+  const items = [
+    row('old', TEACHER_ACTION_KIND.PARENT_FOLLOW_UP, 'completed', '2026-12-01'),
+    row('open', TEACHER_ACTION_KIND.PARENT_FOLLOW_UP, 'open', '2026-12-09'),
+    row('new', TEACHER_ACTION_KIND.RETEST_RECOVERY, 'completed', '2026-12-05', 'c8'),
+    row('chore', TEACHER_ACTION_KIND.GRADE_UPLOAD, 'completed', '2026-12-06'),
+  ];
+  assert.deepEqual(completedActions({ items }).rows.map((entry) => entry.id), ['new', 'old']);
+  assert.equal(completedActions({ items }).bookkeeping, 1);
+  assert.deepEqual(completedActions({ items, classId: 'c3' }).rows.map((entry) => entry.id), ['old']);
+  assert.deepEqual(completedActions(), { rows: [], bookkeeping: 0 });
+});
+
+test('parity: Home says who is on no class roster, and offers Administration only to an administrator', () => {
+  const classes = [{ classId: 'a', period: 'Period 3' }, { classId: 'b', period: 'Period 3' }, { classId: 'c', period: 'Period 5' }];
+  const students = [{ id: '1', classId: 'a' }, { id: '2', classPeriod: 'Period 3' }, { id: '3', classPeriod: 'Period 3' }, { id: '4', classPeriod: 'Period 5' }];
+  const rowFor = (extra) => buildNeedsYou({ students, classes, ...extra }).find((row) => row.kind === NEEDS_YOU_KIND.ROSTER);
+  assert.equal(rowFor().title, '2 students are not on any class roster', 'a period one class has places its student');
+  assert.deepEqual(rowFor().studentIds, ['2', '3'], 'named on Home: no roster lists them');
+  assert.deepEqual(rowFor().target, { tab: 'students', allClasses: true });
+  assert.deepEqual(rowFor({ isRootAdmin: true }).target, { administration: true });
+  assert.equal(rowFor({ students: students.slice(0, 2) }).title, '1 student is not on any class roster');
+  assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
 });
