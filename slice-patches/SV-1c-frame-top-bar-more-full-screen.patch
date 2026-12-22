@@ -1,6 +1,6 @@
-From a77034edf7e73fb7df882dd4c708860dd65f816c Mon Sep 17 00:00:00 2001
+From b497aac0d1b274e9923382d4c0fd9bb03bb52a05 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:05:32 +0000
+Date: Tue, 22 Dec 2026 15:54:44 +0000
 Subject: [PATCH] New student view 1c: one top bar, More, full screen, the live
  chip (switch off)
 
@@ -8,14 +8,16 @@ The frame's top bar becomes the one pinned bar, with the open Warm-Up or
 exit ticket, the save status, the points, full screen and the account. A
 phone's bar ends in More. Today's notices are rows under the bar. The
 frame now stands down for a secure exam (it read a session id as not
-true). NEW_STUDENT_VIEW stays off, and the off build is main's.
+true). Full screen is one state with one saved choice, whichever button
+asks for it: a question will have a second one. NEW_STUDENT_VIEW stays
+off, and the off build is main's.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
 ---
  .../student-runtime-browser-gates.yml         |   5 +
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../switch-ledger/notes/student-view-build.md |  31 ++
- .../student/next/StudentFrameChrome.js.json   |  23 ++
+ .../student/next/StudentFrameChrome.js.json   |  22 +-
  .../student/next/StudentFrameParts.jsx.json   |  24 ++
  .../app/student/studentShellViews.jsx.json    |   4 +
  .../student/next/studentNext.css.json         |  15 +
@@ -23,21 +25,20 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../nextView/studentLiveSection.js.json       |   3 +
  scripts/lib/ciAreas.mjs                       |   2 +
  src/app/student/next/StudentFrameChrome.js    | 162 ++++++++--
- src/app/student/next/StudentFrameParts.jsx    | 219 +++++++++++---
+ src/app/student/next/StudentFrameParts.jsx    | 219 ++++++++++---
  src/app/student/studentShellViews.jsx         |  11 +
- src/components/student/next/studentNext.css   | 119 +++++++-
- .../student/nextView/studentFullScreen.js     | 145 +++++++++
+ src/components/student/next/studentNext.css   | 119 ++++++-
+ .../student/nextView/studentFullScreen.js     | 157 +++++++++
  .../student/nextView/studentLiveSection.js    |  66 ++++
  tests/browser/newStudentViewBarText.mjs       |   2 +-
- tests/browser/newStudentViewFrame.mjs         | 281 ++++++++++++++++++
+ tests/browser/newStudentViewFrame.mjs         | 299 ++++++++++++++++++
  .../browser/support/newStudentViewHarness.mjs |  59 ++++
  tests/platform/newStudentViewFold.test.mjs    |   6 +
  .../newStudentViewFrameParts.test.mjs         |  77 +++++
- .../newStudentViewFrameRoutes.test.mjs        |  85 +++++-
+ .../newStudentViewFrameRoutes.test.mjs        | 129 +++++++-
  .../newStudentViewFrameStyles.test.mjs        |  31 +-
- .../newStudentViewLiveAndFullScreen.test.mjs  | 150 ++++++++++
- 24 files changed, 1438 insertions(+), 87 deletions(-)
- create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+ .../newStudentViewLiveAndFullScreen.test.mjs  | 175 ++++++++++
+ 24 files changed, 1534 insertions(+), 89 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
@@ -50,13 +51,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  create mode 100644 tests/platform/newStudentViewLiveAndFullScreen.test.mjs
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 01f19a0f2..a8b0e69ec 100644
+index 93313e4499689c8273beadad5c89625e5c6f9aab..d5d450605ace9d29f216acfeb53008ac609dd5f2 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -664,6 +664,11 @@ jobs:
+@@ -669,6 +669,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewBarText.mjs
+         run: node tests/browser/newStudentViewQuestion.mjs
 +      - name: The new student view's frame, its top bar, full screen, notices and More (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
@@ -66,20 +67,20 @@ index 01f19a0f2..a8b0e69ec 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c7ff83e0d..83a98fb46 100644
+index c655c5683257a551c39d22deec2c19a4ce84ea07..4414ac6d2bc024ebe97ba3ef035dc0dbed00b028 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
--| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
-+| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 78b90d910..37e423a10 100644
+index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..37e423a10993a7a8d3013cbdad7146df17f2a893 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
 @@ -104,3 +104,34 @@ imports).
@@ -118,12 +119,11 @@ index 78b90d910..37e423a10 100644
 +  (`newStudentViewFrameRoutes.test.mjs`; in a browser,
 +  `tests/browser/newStudentViewFrame.mjs`, scene `exam`).
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-new file mode 100644
-index 000000000..ace7b1f77
---- /dev/null
+index af3b67714e7176479fdf4613c9ebea5f2c4023be..1712d3c95c3a7f4aa1152d348dff9760bd0ff714 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-@@ -0,0 +1,23 @@
-+[
+@@ -1,5 +1,25 @@
+ [
 +{"key":"0c6333b8158ffeed","at":"+44,9","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"14e82da5a40e5493","at":"+149,54","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
@@ -132,9 +132,12 @@ index 000000000..ace7b1f77
 +{"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"79df475a907c1888","at":"+42","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
 +{"key":"7ad669d66b594a21","at":"+248,5","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"87c5bb91bcf330b1","at":"+71,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"9cbcf631be54a984","at":"+213,3","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+-{"key":"ac98234e6aa121ea","at":"+128","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"}
 +{"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
@@ -142,13 +145,13 @@ index 000000000..ace7b1f77
 +{"key":"c71c587aaa93b977","at":"+210,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"d65f9b105cf71e46","at":"+226,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"e1a0d556e883cbf4","at":"+218","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
-+{"key":"ec1398daa50e5f22","at":"+232","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 new file mode 100644
-index 000000000..76ffabe59
+index 0000000000000000000000000000000000000000..76ffabe5993258286fd47c62afcf2a48d16d0538
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 @@ -0,0 +1,24 @@
@@ -178,7 +181,7 @@ index 000000000..76ffabe59
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 new file mode 100644
-index 000000000..e8ebe6a1e
+index 0000000000000000000000000000000000000000..e8ebe6a1e6839a36173dac4ace71cfc490fbf9ef
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 @@ -0,0 +1,4 @@
@@ -188,7 +191,7 @@ index 000000000..e8ebe6a1e
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
-index 000000000..bb9aadaf9
+index 0000000000000000000000000000000000000000..bb9aadaf932cae38e64216177d1e5d9ad2d745f1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 @@ -0,0 +1,15 @@
@@ -209,16 +212,16 @@ index 000000000..bb9aadaf9
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
 new file mode 100644
-index 000000000..66cb55f1f
+index 0000000000000000000000000000000000000000..cda5a4412524482821e4cc9e8c75497713885cb1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3cb1645dfacc3b1d","at":"+1,145 (added)","box":"b","what":"Slice 1c, a new later file: full screen on a press, remembered on the device per student. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
++{"key":"2c1609bb718053ef","at":"+1,157 (added)","box":"b","what":"Slices 1c and 1d, a new later file: full screen on a press, remembered on the device per student, one state for the top bar's button and the question's. Imported only by the chrome; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json
 new file mode 100644
-index 000000000..24201738d
+index 0000000000000000000000000000000000000000..24201738d97343fbf42bb60bc331aba964969e16
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentLiveSection.js.json
 @@ -0,0 +1,3 @@
@@ -226,20 +229,20 @@ index 000000000..24201738d
 +{"key":"eba811302b4920b0","at":"+1,66 (added)","box":"b","what":"Slice 1c, a new later file: the open Warm-Up or exit ticket for the live chip. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b9..a904d7c69 100644
+index f1b241caae354025c1fd9cb2fdd4e3d9b9bbd1a5..55a0a9d845cc98dd1257b20799fb9a791d85ffd4 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -309,6 +309,8 @@ export const CI_AREAS = {
-     'src/**',
-     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-     'tests/browser/newStudentViewBarText.mjs',
+@@ -314,6 +314,8 @@ export const CI_AREAS = {
+     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+     'tests/browser/newStudentViewQuestion.mjs',
+     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
 +    'tests/browser/newStudentViewFrame.mjs',
 +    'tests/browser/support/newStudentViewHarness.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
-index 4bc96289d..c7d6d33f8 100644
+index 6cda0efe492090052d0314cb537941460c40ba5b..5a91fb2275bbc997857fdef57d77dc7c89a36327 100644
 --- a/src/app/student/next/StudentFrameChrome.js
 +++ b/src/app/student/next/StudentFrameChrome.js
 @@ -7,21 +7,30 @@
@@ -305,7 +308,7 @@ index 4bc96289d..c7d6d33f8 100644
  import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
  import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
  import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
-@@ -44,9 +62,14 @@ import '../../../components/student/next/studentNext.css';
+@@ -45,9 +63,14 @@ import '../../../components/student/next/studentNext.css';
  /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
  export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
  
@@ -321,7 +324,7 @@ index 4bc96289d..c7d6d33f8 100644
    const { routes } = frame;
    const where = studentFrameLevelFor({
      activeView: frame.activeView,
-@@ -67,11 +90,32 @@ export const studentFrameView = (frame, layout) => {
+@@ -68,11 +91,32 @@ export const studentFrameView = (frame, layout) => {
      up: where.ownsItsExit ? { kind: 'place', label: place.label } : studentUpPlace(where.level, { origin: where.origin }),
      crumbs: support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [],
      counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0) },
@@ -356,7 +359,7 @@ index 4bc96289d..c7d6d33f8 100644
  export default function StudentFrameChrome({ frame = null }) {
    const layout = useStudentFrameLayout();
    useEffect(() => {
-@@ -102,31 +146,109 @@ export default function StudentFrameChrome({ frame = null }) {
+@@ -105,31 +149,109 @@ export default function StudentFrameChrome({ frame = null }) {
      return () => { observer?.disconnect(); root.style.removeProperty(STUDENT_BAR_HEIGHT); };
    }, [drawsBar]);
  
@@ -445,8 +448,8 @@ index 4bc96289d..c7d6d33f8 100644
      h(
        'header',
        { className: supportClass ? `sv-top ${supportClass}` : 'sv-top', 'data-student-frame-top': layout },
--      h(StudentUpPlace, { up: view.up, onUp: go }),
-+      h(StudentUpPlace, { up: view.up, onUp: goUp }),
+-      h(StudentUpPlace, question?.up ? { up: question.up, onUp: question.leave } : { up: view.up, onUp: go }),
++      h(StudentUpPlace, question?.up ? { up: question.up, onUp: () => { fullScreen.leave({ keep: true }); question.leave(); } } : { up: view.up, onUp: goUp }),
        view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
        h('div', { className: 'sv-top__grow' }),
 -      view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),
@@ -471,7 +474,7 @@ index 4bc96289d..c7d6d33f8 100644
    );
  }
 diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
-index 68b74bd04..1d91574e5 100644
+index 68b74bd044eaae089e1903d454ee2a702b9d9ff4..1d91574e5a2c1e819d6a4cc599af1a50bc82cc36 100644
 --- a/src/app/student/next/StudentFrameParts.jsx
 +++ b/src/app/student/next/StudentFrameParts.jsx
 @@ -1,8 +1,9 @@
@@ -765,7 +768,7 @@ index 68b74bd04..1d91574e5 100644
 +  );
 +}
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
-index b110c4de2..2360e51a1 100644
+index b110c4de24c3397f5f82efa13a21a1533aa73868..2360e51a19e996ac0ec207c847847bc97ea646a7 100644
 --- a/src/app/student/studentShellViews.jsx
 +++ b/src/app/student/studentShellViews.jsx
 @@ -28,6 +28,7 @@ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.j
@@ -794,7 +797,7 @@ index b110c4de2..2360e51a1 100644
        >
          {today}
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
-index 123f6836c..42b7cd9c2 100644
+index 123f6836cf1157cca9a7867c293f4d729d1663c9..42b7cd9c2f5ef4dd49f39baf089a1166e879f7af 100644
 --- a/src/components/student/next/studentNext.css
 +++ b/src/components/student/next/studentNext.css
 @@ -1,6 +1,6 @@
@@ -986,10 +989,10 @@ index 123f6836c..42b7cd9c2 100644
  .sv-top.mathmaster-support-high-contrast,
 diff --git a/src/platform/student/nextView/studentFullScreen.js b/src/platform/student/nextView/studentFullScreen.js
 new file mode 100644
-index 000000000..1d77d390b
+index 0000000000000000000000000000000000000000..070515883d0960d7cb5c18e6b4f8dfd3f019f9b3
 --- /dev/null
 +++ b/src/platform/student/nextView/studentFullScreen.js
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,157 @@
 +/*
 + * FULL SCREEN IN THE NEW STUDENT VIEW (docs/plans/2026-12-14-student-view-design.md,
 + * "Full screen"; the owner's answer 6; the build's slice 1c).
@@ -1010,6 +1013,9 @@ index 000000000..1d77d390b
 + *   nothing, and what the exam's full screen does changes no saved choice.
 + * - A browser that has no full screen, or that refuses a press (a district's
 + *   device policy), gets no button; the page still uses the whole window.
++ * - THE ONE OWNER of full screen in the new view: the top bar's button and the
++ *   question's (slice 5) both use this hook, so there is one saved choice, and
++ *   what one of them asked for the other can end.
 + */
 +import { useCallback, useEffect, useRef, useState } from 'react';
 +
@@ -1054,6 +1060,12 @@ index 000000000..1d77d390b
 +// Keys that are not a press of anything: Escape means "leave", and a browser does not count the others as a press.
 +const NOT_A_PRESS = new Set(['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
 +
++// This file asked for the full screen the page is in, so leaving it is the student's choice to save. Kept here and not in
++// each caller: Up in the top bar must keep the choice made on the question's button.
++let ours = false;
++// A press that two callers hear asks the browser once.
++let entering = null;
++
 +/**
 + * { offered, on, toggle, leave }
 + *
@@ -1063,34 +1075,37 @@ index 000000000..1d77d390b
 +export const useStudentFullScreen = ({ studentId = null, blocked = false } = {}) => {
 +  const [on, setOn] = useState(isFullScreen);
 +  const [refused, setRefused] = useState(false);
-+  // This hook asked for the full screen the page is in, so leaving it is the student's choice to save.
-+  const ours = useRef(false);
 +  const blockedRef = useRef(blocked);
 +  blockedRef.current = blocked;
-+  if (blocked) ours.current = false;
++  if (blocked) ours = false;
 +
-+  const enter = useCallback(async () => {
++  const enter = useCallback(() => {
 +    const doc = page();
-+    if (!fullScreenOffered(doc) || blockedRef.current) return false;
-+    try {
-+      await doc.documentElement.requestFullscreen();
-+      ours.current = !blockedRef.current;
-+      return true;
-+    } catch {
-+      return false;
-+    }
++    if (!fullScreenOffered(doc) || blockedRef.current) return Promise.resolve(false);
++    entering ??= (async () => {
++      try {
++        await doc.documentElement.requestFullscreen();
++        ours = !blockedRef.current;
++        return true;
++      } catch {
++        return false;
++      } finally {
++        entering = null;
++      }
++    })();
++    return entering;
 +  }, []);
 +
 +  const leave = useCallback(({ keep = false } = {}) => {
 +    const doc = page();
 +    if (!doc?.fullscreenElement) return;
-+    if (keep) ours.current = false;
++    if (keep) ours = false;
 +    doc.exitFullscreen?.()?.catch?.(() => { /* already left */ });
 +  }, []);
 +
 +  const toggle = useCallback(async () => {
 +    if (isFullScreen()) {
-+      ours.current = false;
++      ours = false;
 +      saveStudentFullScreen(studentId, false);
 +      leave();
 +      return;
@@ -1105,8 +1120,8 @@ index 000000000..1d77d390b
 +    const changed = () => {
 +      const now = isFullScreen();
 +      setOn(now);
-+      if (now || !ours.current) return;
-+      ours.current = false;
++      if (now || !ours) return;
++      ours = false;
 +      saveStudentFullScreen(studentId, false);
 +    };
 +    doc.addEventListener('fullscreenchange', changed);
@@ -1137,7 +1152,7 @@ index 000000000..1d77d390b
 +};
 diff --git a/src/platform/student/nextView/studentLiveSection.js b/src/platform/student/nextView/studentLiveSection.js
 new file mode 100644
-index 000000000..3e3c5cc5d
+index 0000000000000000000000000000000000000000..3e3c5cc5d9ff490c08b6b33f64ff42ee3b6f9ce8
 --- /dev/null
 +++ b/src/platform/student/nextView/studentLiveSection.js
 @@ -0,0 +1,66 @@
@@ -1208,7 +1223,7 @@ index 000000000..3e3c5cc5d
 +  };
 +};
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 2e7a9acc8..948affd70 100644
+index 2e7a9acc8f4dc635290234da555d4d3bb2ad47f4..948affd70754c578ac852c506929414d387b64bc 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
 @@ -124,7 +124,7 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
@@ -1222,10 +1237,10 @@ index 2e7a9acc8..948affd70 100644
        if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
 new file mode 100644
-index 000000000..0da8a81ad
+index 0000000000000000000000000000000000000000..4da873761327c2a975490f7ed0749858807a417b
 --- /dev/null
 +++ b/tests/browser/newStudentViewFrame.mjs
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,299 @@
 +/*
 + * THE NEW STUDENT VIEW'S FRAME IN A BROWSER (slice 1c): the top bar as the one
 + * pinned bar, the live chip, full screen, the notice row and the More sheet.
@@ -1422,6 +1437,24 @@ index 000000000..0da8a81ad
 +    await page.waitForTimeout(500);
 +    check(await shown(page, '[data-identity-notice]') === 1, 'notices, decluttered: then the pack-up line again');
 +    await context.close();
++    // Presenting is the same record once the student has said yes, and lasts only inside the assignment they show. It
++    // comes before a Live Challenge there too.
++    const showing = await openStudent({ studentId: SUPPORTED, params: WARM_UP_OPEN, ...LAPTOP });
++    await showing.page.locator('button[data-student-live]').click();
++    await showing.page.waitForSelector('.mathmaster-question-stage', { timeout: 60000 });
++    const PRESENTING = '[data-authenticated-student-shell] > section[role="status"]';
++    const put = (status) => showing.page.evaluate(([studentId, now, state]) => {
++      const store = window.__mmHarnessStore;
++      store.set(`liveChallengeInvites/${studentId}`, { status: 'invited', roomId: 'room-1', playerKey: 'p1' });
++      store.importDoc('liveSpotlightRequests/s1', state && { studentId, status: state, assignmentId: 'a-today', teacherLabel: 'Your teacher', requestedAt: { __ts: now }, expiresAt: { __ts: now + 100000 } });
++    }, [SUPPORTED, Date.now(), status]);
++    await put('accepted');
++    await showing.page.waitForTimeout(700);
++    check(await shown(showing.page, PRESENTING) === 1 && await shown(showing.page, ROWS) === 0, 'notices, decluttered: presenting comes before a Live Challenge', [await shown(showing.page, PRESENTING), await shown(showing.page, ROWS)]);
++    await put(null);
++    await showing.page.waitForTimeout(700);
++    check(await shown(showing.page, PRESENTING) === 0 && /Challenge lobby open/.test(await showing.page.locator('.mathmaster-assignment-status-chip').innerText()), 'notices, decluttered: then the Live Challenge, on the question (its strip\'s button names it, slice 5)');
++    await showing.context.close();
 +  },
 +  phone: async () => {
 +    for (const scheme of ['light', 'dark']) {
@@ -1509,7 +1542,7 @@ index 000000000..0da8a81ad
 +process.exit(0);
 diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
 new file mode 100644
-index 000000000..d9c8b5eb1
+index 0000000000000000000000000000000000000000..d9c8b5eb1aa19bc71167bdb147b6958b446142d4
 --- /dev/null
 +++ b/tests/browser/support/newStudentViewHarness.mjs
 @@ -0,0 +1,59 @@
@@ -1573,10 +1606,10 @@ index 000000000..d9c8b5eb1
 +  return { browser, origin, openStudent };
 +};
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 04f786ecb..6bc86f7c4 100644
+index 6575becee7c4ed5a028b0b8de7fa1d0e09770047..1bde764891a7cb31ed7f00d67fa5b9b353cc6c87 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
 +++ b/tests/platform/newStudentViewFold.test.mjs
-@@ -44,6 +44,12 @@ const APP = 'src/App.jsx';
+@@ -47,6 +47,12 @@ const APP = 'src/App.jsx';
  const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
    + 'routes: renderStudentIdentityShell.routes, pathFor: studentPathFor, activeView, secureExam: secureExamActive, '
    + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
@@ -1590,7 +1623,7 @@ index 04f786ecb..6bc86f7c4 100644
  const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
    + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
 diff --git a/tests/platform/newStudentViewFrameParts.test.mjs b/tests/platform/newStudentViewFrameParts.test.mjs
-index cdd416163..b5f089044 100644
+index cdd416163c7f61962dd885250a5d1a067d3db38d..b5f0890443bb1c301f518efa4e733e896bb5fa02 100644
 --- a/tests/platform/newStudentViewFrameParts.test.mjs
 +++ b/tests/platform/newStudentViewFrameParts.test.mjs
 @@ -145,3 +145,80 @@ test('Log Out asks first while work is unsent, and never blocks: "Log out anyway
@@ -1675,7 +1708,7 @@ index cdd416163..b5f089044 100644
 +  });
 +});
 diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
-index 423296402..519f4c2c2 100644
+index 423296402015bfc68c00260d957cb64d87cde702..644b85d935977a09dbb041d4a5dd43b23f368e40 100644
 --- a/tests/platform/newStudentViewFrameRoutes.test.mjs
 +++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
 @@ -24,6 +24,7 @@ import path from 'node:path';
@@ -1723,20 +1756,63 @@ index 423296402..519f4c2c2 100644
      const second = routesFor('second', { studentDashboardMode: 'mathPath' });
      await draw(frameWith(second));
      assert.deepEqual(current(container), [LEVEL.MATH_PATH]);
-@@ -253,15 +258,77 @@ test('during a secure exam the chrome draws nothing, routes or not: a rail is a
+@@ -253,15 +258,119 @@ test('during a secure exam the chrome draws nothing, routes or not: a rail is a
    });
  });
  
 -test('the top bar draws only what today\'s identity bar lacks: Up, the breadcrumb, the save status; no points chip and no account', async () => {
-+test('a secure exam is a session\'s id, not `true` (useSecureExamActive): that stops the frame too', async () => {
-   await withChrome(async ({ draw, container }) => {
-+    const exam = await import('../../src/platform/assessment/secureExamPresence.js');
-+    exam.setSecureExamActive('exam-session-1');
-+    try {
-+      assert.equal(exam.isSecureExamActive(), true);
-+      await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
-+      assert.equal(elements(container).length, 0);
-+    } finally { exam.clearSecureExamActive(); }
+-  await withChrome(async ({ draw, container }) => {
++for (const wide of [true, false]) {
++  test(`${wide ? 'laptop' : 'phone'}: a secure exam (a session's id, not \`true\`: useSecureExamActive) takes every part of the frame away, and it is back after`, async () => {
++    await withChrome(async ({ draw, press, container }) => {
++      const exam = await import('../../src/platform/assessment/secureExamPresence.js');
++      const page = document.documentElement;
++      const PARTS = ['data-student-frame-top', 'data-student-up', 'data-student-frame-places', 'data-place', 'data-student-live', 'data-save-tone', '.sv-points', 'data-student-full-screen', '.sv-account', 'data-student-more'];
++      const drawn = () => PARTS.filter((name) => find(page, (element) => (name[0] === '.' ? String(element.getAttribute('class') || '').split(' ').includes(name.slice(1)) : element.hasAttribute(name))).length > 0);
++      page.requestFullscreen = async () => {};
++      document.fullscreenEnabled = true;
++      const live = { warmup: { assignment: { id: 'w1' }, state: { endsAt: new Date(Date.now() + 60_000) }, questionIndices: [0] }, assignments: [], tracker: {}, now: Date.now(), open() {} };
++      const frame = (secureExam) => frameWith(routesFor('exam', {}), { secureExam, live, account: account(), support: { declutter: false } });
++      await draw(frame(false));
++      if (!wide) await press(find(container, (element) => element.getAttribute('data-place') === 'more')[0]);
++      const before = drawn();
++      // The laptop's bar has points and full screen; on a phone they are in More and in the question's Tools. The phone's save status is in More, open here.
++      assert.deepEqual(PARTS.filter((name) => !before.includes(name)), wide ? ['data-student-more'] : ['.sv-points', 'data-student-full-screen']);
++      exam.setSecureExamActive('exam-session-1');
++      try {
++        assert.equal(exam.isSecureExamActive(), true);
++        await draw(frame('exam-session-1'));
++        assert.deepEqual(drawn(), []);
++        assert.equal(elements(container).length, 0);
++        // What the stylesheet reads to hide today's bar, navigation and notices.
++        assert.deepEqual([page.dataset.studentFrame, page.dataset.studentNotices], [undefined, undefined]);
++      } finally { exam.clearSecureExamActive(); }
++      await draw(frame(false));
++      assert.deepEqual(drawn(), before.filter((name) => name !== 'data-student-more' && (wide || name !== 'data-save-tone')), 'the frame is back, and More is not left open');
++    }, { wide });
++  });
++}
++
++test('on a question Up is the question\'s own way out; it leaves full screen too, and keeps the choice', async () => {
++  await withVite(async ({ server }) => {
++    const React = (await import('react')).default;
++    const { createRoot } = await import('react-dom/client');
++    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
++    const { setQuestionFrame } = await server.ssrLoadModule('/src/app/student/next/questionFrameStore.js');
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    document.querySelector = () => null;
++    const did = [];
++    document.fullscreenElement = document.documentElement;
++    document.exitFullscreen = async () => { did.push('full screen off'); };
++    const reactRoot = createRoot(container);
++    const routes = routesFor('question', {});
++    await React.act(async () => { reactRoot.render(React.createElement(Chrome, { frame: frameWith(routes, { activeView: 'assignment' }) })); });
++    await React.act(async () => { setQuestionFrame({ up: { kind: 'up', level: 'question', label: 'Assignments', name: 'Up to Assignments' }, leave: () => did.push('left the question') }); });
++    const [up] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
++    await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
++    assert.deepEqual([did, routes.calls], [['full screen off', 'left the question'], []]);
++    await React.act(async () => { setQuestionFrame(null); reactRoot.unmount(); });
 +  });
 +});
 +
@@ -1808,7 +1884,7 @@ index 423296402..519f4c2c2 100644
    });
  });
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
-index a719cea6f..32b4398f8 100644
+index a719cea6fa9c710837c95bade528bae0029a226d..32b4398f8f054464f69db0bcb8ba48b254ba18a3 100644
 --- a/tests/platform/newStudentViewFrameStyles.test.mjs
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
 @@ -59,12 +59,31 @@ test('large text and high contrast reach the frame\'s own sizes and edges', () =
@@ -1851,10 +1927,10 @@ index a719cea6f..32b4398f8 100644
  
 diff --git a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
 new file mode 100644
-index 000000000..d2ce650d2
+index 0000000000000000000000000000000000000000..8393b044fee0f91beb4f1bab229e2e6fb81436dc
 --- /dev/null
 +++ b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,175 @@
 +// THE NEW STUDENT VIEW'S LIVE CHIP AND FULL SCREEN, WHAT THEY DECIDE (the
 +// student view build, slice 1c: nextView/studentLiveSection.js and
 +// nextView/studentFullScreen.js). What they look like in a browser, and a real
@@ -1927,18 +2003,22 @@ index 000000000..d2ce650d2
 +  let asked = 0;
 +  document.fullscreenElement = null;
 +  document.fullscreenEnabled = offered;
-+  document.documentElement.requestFullscreen = async () => { asked += 1; if (refuse) throw new Error('refused'); document.fullscreenElement = document.documentElement; };
++  document.documentElement.requestFullscreen = async () => { asked += 1; if (refuse) throw new Error('refused'); await Promise.resolve(); document.fullscreenElement = document.documentElement; };
 +  document.exitFullscreen = async () => { document.fullscreenElement = null; };
 +  let hook = null;
-+  const Probe = (props) => { hook = useStudentFullScreen(props); return null; };
++  // The top bar's caller and, as on a question, a second one.
++  let other = null;
++  const Other = (props) => { other = useStudentFullScreen(props); return null; };
++  const Probe = ({ two = false, ...props }) => { hook = useStudentFullScreen(props); return two ? React.createElement(Other, props) : null; };
 +  // Its own root element, outside `document`: React listens there, not on the page's stand-in listeners.
 +  const reactRoot = createRoot(document.createElement('div'));
 +  const draw = async (props = {}) => { await React.act(async () => { reactRoot.render(React.createElement(Probe, { studentId: 's1', ...props })); }); };
 +  try {
 +    await draw();
 +    await run({
-+      draw, say, hook: () => hook, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
++      draw, say, hook: () => hook, other: () => other, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
 +      toggle: async () => { await React.act(async () => { await hook.toggle(); }); await say('fullscreenchange'); },
++      toggleOther: async () => { await React.act(async () => { await other.toggle(); }); await say('fullscreenchange'); },
 +      leave: async (options) => { await React.act(async () => { hook.leave(options); }); await say('fullscreenchange'); },
 +      escape: async () => { document.fullscreenElement = null; await say('fullscreenchange'); },
 +    });
@@ -1963,6 +2043,27 @@ index 000000000..d2ce650d2
 +    await page.leave({ keep: true });
 +    assert.deepEqual([page.hook().on, page.saved()], [false, 'on'], 'Up or logging out leaves it and keeps the choice');
 +  });
++});
++
++test('the top bar and the question share one full screen and one saved choice', async () => {
++  await withFullScreen(async (page) => {
++    await page.draw({ two: true });
++    await page.toggleOther();
++    assert.deepEqual([page.hook().on, page.other().on, page.saved()], [true, true, 'on'], 'both buttons say so');
++    await page.leave({ keep: true });
++    assert.deepEqual([page.other().on, page.saved()], [false, 'on'], 'Up in the top bar keeps the choice made on the question');
++    await page.toggleOther();
++    await page.toggle();
++    assert.deepEqual([page.other().on, page.saved()], [false, null], 'one ends what the other began, and it is forgotten');
++    await page.toggle();
++    await page.escape();
++    assert.equal(page.saved(), null, 'Escape');
++  });
++  await withFullScreen(async (page) => {
++    await page.draw({ two: true });
++    await page.say('click');
++    assert.equal(page.asked(), 1, 'one press asks the browser once');
++  }, { saved: REMEMBERED });
 +});
 +
 +test('a remembered choice is taken up on the first press after the page loads, once, and never without one', async () => {

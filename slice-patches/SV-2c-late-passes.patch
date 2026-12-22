@@ -1,4 +1,4 @@
-From 8e072aa790f967ee3f2333b5f5edd0ae81350b9b Mon Sep 17 00:00:00 2001
+From 67f93268774dc64bc4d437da14ee6f4b5ca60c97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:34:38 +0000
 Subject: [PATCH] New student view 2c: Late Passes in Grades (switch off)
@@ -12,25 +12,25 @@ the build is byte for byte the one before.
 Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
- .../switch-ledger/notes/student-view-build.md |  16 ++
- docs/plans/switch-ledger/src/App.jsx.json     |   3 +-
+ .../switch-ledger/notes/student-view-build.md |  15 ++
+ docs/plans/switch-ledger/src/App.jsx.json     |   2 +-
  .../student/next/StudentGradesNext.jsx.json   |   2 +-
  .../next/StudentLatePassesNext.jsx.json       |   3 +
  .../student/next/studentGradesNext.css.json   |   2 +-
  .../nextView/studentGradesView.js.json        |   2 +-
  .../nextView/useStudentLatePasses.js.json     |   3 +
- src/App.jsx                                   |   1 +
- .../student/next/StudentGradesNext.jsx        |  72 ++++--
- .../student/next/StudentLatePassesNext.jsx    |  86 ++++++++
+ src/App.jsx                                   |   2 +-
+ .../student/next/StudentGradesNext.jsx        |  73 ++++--
+ .../student/next/StudentLatePassesNext.jsx    |  86 +++++++
  .../student/next/studentGradesNext.css        |  16 ++
  .../student/nextView/studentGradesView.js     |   7 +-
- .../student/nextView/useStudentLatePasses.js  |  66 ++++++
+ .../student/nextView/useStudentLatePasses.js  |  67 ++++++
  tests/browser/newStudentGradesQaMain.jsx      |  11 +-
  tests/browser/newStudentViewGrades.mjs        |  44 +++-
  tests/platform/fixtures/newStudentGrades.mjs  |  14 ++
- tests/platform/newStudentViewFold.test.mjs    |   5 +-
- .../newStudentViewLatePasses.test.mjs         | 208 ++++++++++++++++++
- 19 files changed, 528 insertions(+), 35 deletions(-)
+ tests/platform/newStudentViewFold.test.mjs    |   4 +-
+ .../newStudentViewLatePasses.test.mjs         | 210 ++++++++++++++++++
+ 19 files changed, 528 insertions(+), 37 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
  create mode 100644 src/components/student/next/StudentLatePassesNext.jsx
@@ -38,33 +38,32 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  create mode 100644 tests/platform/newStudentViewLatePasses.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c8f87e89684f84202d5d1de69607b245da0ba8b8..2e1d3c0c54e0c31eb1ff240d748206db1cbe8f51 100644
+index e76553b55b006db61a6f274e86c75eba45f2a874..f9edbd1140b8d8eea90eb90f5e7a4796cea2b4b7 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
--| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, chosen in `src/app/lazyScreens.js`, one screen drawn and never both, and today's again if the new one cannot load or draw; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
-+| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, chosen in `src/app/lazyScreens.js`, one screen drawn and never both, and today's again if the new one cannot load or draw; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewLatePasses.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 32a1b3f41779ccfe92dd9575e9deb5423df2205b..2507ddb935e518eeb9fbc2a654cc0d436bcd3a35 100644
+index 74cfd2b090c9945f280a17c87cf61655f97dda21..683d9f50a7af7e8c0ce91ea66c08f1715c48d3b9 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
-@@ -177,3 +177,19 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
+@@ -173,3 +173,18 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
    number, not even a section that marked itself.
  - **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
    builds).
 +
 +## Slice 2c: every hunk is (b), behind NEW_STUDENT_VIEW
 +
-+- **`src/App.jsx`**: a folded spread on the one Grades element hands the new
-+  Grades what My Rewards already gets for its Late Pass card, with the passes
-+  and the student. Off, the spread is of `null` and the build drops it: the
-+  off build is byte for byte slice 2b's (`diff -r` of two exact builds).
++- **`src/App.jsx`**: the Grades element's folded spread also hands over what My
++  Rewards already gets for its Late Pass card, in the shape the assignment's
++  page has it (slice 3). Off, the spread is of `null` and the build drops it.
 +- **New later files:** `StudentLatePassesNext.jsx` and
 +  `useStudentLatePasses.js`. What is offered is `latePassCandidates`' answer
 +  with the class's own number of uses; what is open is `openLatePassWindows`';
@@ -75,23 +74,25 @@ index 32a1b3f41779ccfe92dd9575e9deb5423df2205b..2507ddb935e518eeb9fbc2a654cc0d43
 +  after a pass is used or ended. Both are reads My Rewards makes today, under
 +  today's rules.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 65ce2e32ebb7b0c0256da69b616a032e7dfece3d..dd2ed54db2ac6a17d58dd6b1a18bbf80657aae1c 100644
+index d1782f341257d0a630c8bc2b11fcb00e7b14d01d..e4db65a89e96fa618c161d7fc3f680bdb8f5e2f6 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,3 +1,4 @@
+@@ -1,6 +1,6 @@
  [
--{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
-+{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
-+{"key":"b99ac35f260b6232","at":"+4505","box":"b","what":"Slice 2c: a folded spread hands the new Grades what its Late Passes tab reads; off, a spread of null, which the build drops. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
- ]
++{"key":"0830feb567ff3890","at":"+4506","box":"b","what":"Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
-index ad6bb255c61af3d019497fde9d9fbf019a2bd956..aec0fed29037bec538087169663f79858701278f 100644
+index 1cf11d5de84ca10252bcf81e43eb41f8cba44fe9..7161072a00a4493e4cfa37b99d33c193824e7483 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"83a1fe5edab5bce2","at":"+1,533 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
-+{"key":"245580781259f7e3","at":"+1,561 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+-{"key":"b1a98065b8fd5bbd","at":"+1,533 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"7863695aff1aa38b","at":"+1,562 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
 new file mode 100644
@@ -122,27 +123,28 @@ index 02ef1d4e9dbc66fdc2bf2db71f2d524f247bc895..a9208fe8d0ef18e4b8e3a4309b12f59f
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5502ba7ad434c2ac456851354d515a79b632a1d1
+index 0000000000000000000000000000000000000000..2631e6509a0360714ef8aed14bcb67fb351ad82a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"20e13376cd375215","at":"+1,66 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"73e9eae4ad597f09","at":"+1,67 (added)","box":"b","what":"Slice 2c, a new later file: the student's Late Passes for the new Grades. Off, it is not emitted. tests/platform/newStudentViewLatePasses.test.mjs"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 256f89c1d767fc8e0c229d8e184d9dba0e58554a..2975c9b21b5a3b929f8ba326d2d7c679b909c7c4 100644
+index 69b29bacc157ddd9cb599b34d91119feaabe0bed..9307eb289c638b2317300b764362e126661a4c27 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -4502,6 +4502,7 @@ function App() {
+@@ -4503,7 +4503,7 @@ function App() {
                return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
              }}
              whatChangedPanel={renderWhatChangedPanel(false)}
-+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { latePassTab: { ...studentLatePass, passes: studentRewardWallet.latePasses, student: user } } : null)}
+-            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}
++            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
            />
          </>,
        );
 diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
-index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797d7e043c9 100644
+index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7feebad97 100644
 --- a/src/components/student/next/StudentGradesNext.jsx
 +++ b/src/components/student/next/StudentGradesNext.jsx
 @@ -35,11 +35,14 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
@@ -215,16 +217,17 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
                <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
                <span className="sv-g-turn" aria-hidden="true">›</span>
              </button>
-@@ -363,6 +366,8 @@ export default function StudentGradesNext({
+@@ -363,6 +366,9 @@ export default function StudentGradesNext({
    gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
    waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
    studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
 +  // The new view's own: what the Late Passes tab reads (useStudentLatePasses.js).
-+  latePassTab = null,
++  next = null, // the mount's (App.jsx): the student, and My Rewards' own Late Pass answers
++  latePassTab = next?.latePass ? { ...next.latePass, passes: next.rewardWallet?.latePasses, student: next.student } : null,
  }) {
    const layout = useStudentFrameLayout();
    const phone = layout === STUDENT_LAYOUT.PHONE;
-@@ -380,6 +385,11 @@ export default function StudentGradesNext({
+@@ -380,6 +386,11 @@ export default function StudentGradesNext({
    const [openId, setOpenId] = useState(null);
    const [latePassFor, setLatePassFor] = useState(null);
    const latePassUsed = useRef(false);
@@ -236,7 +239,7 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
    const panelId = useId();
    const page = useRef(null);
    const headingRef = useRef(null);
-@@ -421,6 +431,7 @@ export default function StudentGradesNext({
+@@ -421,6 +432,7 @@ export default function StudentGradesNext({
      { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
      ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
      { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
@@ -244,7 +247,7 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
      ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
    ];
    // A window that narrows takes a laptop-only tab to its place on the phone.
-@@ -441,7 +452,7 @@ export default function StudentGradesNext({
+@@ -441,7 +453,7 @@ export default function StudentGradesNext({
    useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
    const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
  
@@ -253,7 +256,7 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
    const grades = (list, caption) => (phone
      ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
      : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
-@@ -474,9 +485,20 @@ export default function StudentGradesNext({
+@@ -474,9 +486,20 @@ export default function StudentGradesNext({
        {!selected && <><MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />{whatChangedPanel}</>}
      </>
    );
@@ -275,7 +278,7 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
      [GRADES_TAB.MISSING]: missing.length ? grades(missing, 'Missing assignments') : <p className="sv-g-card sv-g-empty">Nothing is missing.</p>,
      [GRADES_TAB.TEAMS]: gradebook ? (
        <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your report card…</p>}>
-@@ -486,38 +508,43 @@ export default function StudentGradesNext({
+@@ -486,38 +509,43 @@ export default function StudentGradesNext({
      [GRADES_TAB.PAST]: pastGroups,
    }[current];
    // The numbers and the four ways stand beside the grades; the other tabs have the page's width.
@@ -332,7 +335,7 @@ index 286541215bed1f71283e9e48061411fcca70c2de..fcadb822102ae98c2a4fe1492937f797
        {phone && numbers}
        <div className="sv-g-head">
          <Tabs tabs={tabs} current={current} onChoose={choose} panelId={panelId} phone={phone} />
-@@ -529,5 +556,6 @@ export default function StudentGradesNext({
+@@ -529,5 +557,6 @@ export default function StudentGradesNext({
          {layout === STUDENT_LAYOUT.WIDE ? <>{list}{side}</> : <>{side}{list}</>}
        </div>
      </div>
@@ -500,10 +503,10 @@ index f98f7a45109229c20602767d6d22c3e9de8681a5..6062829574b66b947adceb7b22adae8e
    return { icon: '—', tone: 'quiet', ...STATUS_CHIP[entry.status], text: entry.statusLabel };
 diff --git a/src/platform/student/nextView/useStudentLatePasses.js b/src/platform/student/nextView/useStudentLatePasses.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..104f572bf60606d4e42f54d0f9cd7f37d401a717
+index 0000000000000000000000000000000000000000..f7914eefb2a4a2dea82545e3be640c3280be2cd2
 --- /dev/null
 +++ b/src/platform/student/nextView/useStudentLatePasses.js
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,67 @@
 +/*
 + * THE STUDENT'S LATE PASSES, FOR THE NEW VIEW'S GRADES (docs/plans/
 + * 2026-12-14-student-view-design.md, screen 09; the build's 2c).
@@ -524,6 +527,7 @@ index 0000000000000000000000000000000000000000..104f572bf60606d4e42f54d0f9cd7f37
 + */
 +import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { latePassCandidates, openLatePassWindows } from '../../rewards/latePassCandidates.js';
++import { rosterMembershipOf } from '../rosterMembership.js';
 +
 +const MINUTE = 60_000;
 +
@@ -538,7 +542,7 @@ index 0000000000000000000000000000000000000000..104f572bf60606d4e42f54d0f9cd7f37
 +    nextExpiry: source.passes?.nextExpiry || null,
 +    windows,
 +    candidates: held > 0 ? latePassCandidates({
-+      assignments: source.assignments || [], classId: source.student?.classId, classPeriod: source.student?.classPeriod, studentId: source.student?.id, nowValue, uses, policy,
++      assignments: source.assignments || [], ...rosterMembershipOf(source.student), studentId: source.student?.id, nowValue, uses, policy,
 +    }) : [],
 +    onFinish: source.onFinish || null,
 +  };
@@ -707,34 +711,26 @@ index c3f865f8652f6121286030467a40facb00aefe6f..acba869285b3bbb24b1a4b9b7a5a7169
    const assignments = [...ASSIGNMENTS, HELD];
    const gradeCenter = buildStudentGradeCenter({
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 59cc954b95b0297146334a3945a3182d57ed6144..b4a6456a84dfb716bc690c59efe6b9dbd412d09d 100644
+index 83bcf04ae8b8dc9833c870dd60f01a0ec14eb3c0..b66749aca2fd79d6bd3951bad0d1430b5807ae47 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
 +++ b/tests/platform/newStudentViewFold.test.mjs
-@@ -51,6 +51,9 @@ const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && stu
-   + 'classContext: { classId: user?.classId || null, classPeriod: user?.classPeriod }, activeAssignmentId, currentQuestionIndex, '
-   + "open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); }, }, "
-   + '}} > {today} </StudentFrameSlot>) : today;';
-+// Slice 2c: what the new Grades' Late Passes tab reads, spread onto the one Grades element. Off, the spread is of null, and
-+// the build drops it whole.
-+const GRADES_PROPS = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { latePassTab: { ...studentLatePass, passes: studentRewardWallet.latePasses, student: user } } : null)}';
- const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
-   + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };';
+@@ -65,8 +65,8 @@ const APP_SCREEN_LINES = [
+ // Slice 4: Home's, between the list's and the page's.
+ const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
  
-@@ -136,7 +139,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
+-// Slice 2b: Grades', between the list's and the page's.
+-const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}';
++// Slices 2b and 2c: Grades', between the list's and the page's.
++const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
  
-   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
-     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
--  assert.deepEqual(mentions, [APP_STATEMENT], 'nothing else in App.jsx names the switch, the routes or the frame');
-+  assert.deepEqual(mentions, [APP_STATEMENT, GRADES_PROPS], 'nothing else in App.jsx names the switch, the routes or the frame');
-   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
- });
- 
+ const walk = (node, visit, parents = []) => {
+   if (!node || typeof node.type !== 'string') return;
 diff --git a/tests/platform/newStudentViewLatePasses.test.mjs b/tests/platform/newStudentViewLatePasses.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9a196cc380ac779852be6301e70b4a4400098ad0
+index 0000000000000000000000000000000000000000..916864b26cd07689d45aa93ceb98949e086fe232
 --- /dev/null
 +++ b/tests/platform/newStudentViewLatePasses.test.mjs
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,210 @@
 +// LATE PASSES IN THE NEW STUDENT VIEW'S GRADES (the student view build, slice 2c: docs/plans/2026-12-14-student-view-design.md,
 +// screens 09 and p08), really mounted on fixtures/newStudentGrades.mjs:
 +//   - the list is latePassCandidates' own, the class's second use included; nothing here decides who may use a pass;
@@ -831,7 +827,9 @@ index 0000000000000000000000000000000000000000..9a196cc380ac779852be6301e70b4a44
 +test('laptop: the tab, what is open with Continue, and the closed work a pass could reopen, with its number and no invented gain', async () => {
 +  await withGrades(async ({ show, container, press }) => {
 +    const started = [];
-+    await show({ latePassTab: latePassSource(), onStart: (id) => started.push(id) });
++    // As App hands it over: the mount's `next`, with My Rewards' own Late Pass answers.
++    const { passes, student, ...latePass } = latePassSource();
++    await show({ next: { student, latePass, rewardWallet: { latePasses: passes } }, onStart: (id) => started.push(id) });
 +    assert.equal(words(tab(container, 'passes')), 'Late Passes 2');
 +    await press(tab(container, 'passes'));
 +    assert.match(words(one(container, 'data-late-passes')), /^2 Late Passes left.*They end in 8 days\./);

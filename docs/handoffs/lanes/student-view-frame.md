@@ -1,69 +1,90 @@
-# Lane: the new student view's frame (slices 1c, 1d, 2a, 2b, 2c)
+# Lane: the new student view's frame (slices 1c, 2a, 2b, 2c, 2d)
 
-Branch `claude/lane-student-view-frame`, cut from `main` `c874fbe1d87f`. This lane owns the frame's files (rail, bars, More, the
-routing inside the new view). Other lanes ask for frame changes through the integrator.
+Branch `claude/lane-student-view-frame`. This lane owns the frame's files (rail, bars, More, the routing inside the new view).
+Other lanes ask for frame changes through the integrator.
 
-Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed, nothing writes to production data, and today's teachers
-and students see no change: with the switch off, two exact builds are identical by `diff -r` for 1c (against `main`), 2b (against
-2a) and 2c (against 2b). 2a is a move and is the one slice whose built files differ (see its row).
+Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothing writes to production data. With the switch
+off, two exact builds are identical by `diff -r`: `main` and 1c; 2a and 2b; 2b and 2c; 2c and 2d. 2a is a move, so its file names
+change (its row below); today's teachers and students see no change from it.
 
 ## State, 22 December
 
-**Every patch here is WORKING, NOT GATED.** Lint, the switch ledger, the exact builds, the mutations and this lane's browser
-checks pass. The full platform suite is running on 1c and has not run on the others.
+**Every patch here is WORKING, NOT GATED.** Passed: lint (at 2d), the switch ledger (exit 0 with each slice checked out), the exact
+builds, this lane's node tests, and the Grades browser driver (87 checks). The frame driver passes all but one check, which looked
+for the Live Challenge banner on a question where slice 5 has moved it to the strip's button; the check is corrected and is being
+run again. The question, screens and bar-text drivers and the full platform suite are still running on this stack.
 
-Clashes with the other two lanes, tried in the auditor's order (1c, SV-3, SV-4, 05-A, 05-C): neighbouring rows in
-`scripts/lib/ciAreas.mjs`, the every-switch-off doc and the browser-gates workflow; and 05-C in `StudentFrameChrome.js` and its
-ledger record. 2b also meets SV-3-2 and SV-4-2 in `src/app/lazyScreens.js` and its and `App.jsx`'s ledger records: two separate
-mounts, both needed.
+**One test fails on 2b to 2d, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard, until their screens read
+`useGradesHidden`. Their join lands with 2b.
+
+The `src/` on this branch is the first cut of these slices, on an older `main`. **The patches are the delivery.** They replace the
+ones in b199454be and 24d50061d; the old 1d is now part of 1c.
 
 ## The patches
 
-Under `slice-patches/`, applied in this order on `c874fbe1d87f` (checked in a clean worktree).
+Under `slice-patches/`, on `main` `53cb8403c`, in the integrator's landing order. Checked in a clean worktree with
+`git apply --index`. SV-3 and SV-4 are the screens lane's, at aba73e250.
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `8595e76737af94c981bc49914156ee52c5e94e7fa191cdc08e26dcaa9ebbb948` | `0d6fff07ac259990084b5db97de8a4ef4ffbfd64` |
-| 1d | `SV-1d-one-full-screen.patch` (needs only 1c; also applies after 2c) | `82521744c2b18db4ba9620ee5aeb755f483a3d7e20599188f66b530537e8da55` | on 1c `454fb5438505de6705ecefab346e1f1fc458cc93`, after 2c `60e2ba8cb8772c63a3f711bab08f5a1453d02db3` |
-| 2a | `SV-2a-late-pass-move.patch` | `d10ffce94bbe1f5352cc8191fb13d6ccaa1c04b9508dcf0e01c94ef93737bf3e` | `942f1784972fd766346d1016a5a9edfe2b84bf9b` |
-| 2b | `SV-2b-grades.patch` | `093aa9309a6ded5aa9df8d23e108e4d308a87661e02b07eda72d9ec02968a73f` | `be7df8d91518e57c0d7ece1c55cf43c156bff695` |
-| 2c | `SV-2c-late-passes.patch` | `8d655389f849d4322c7f039aeb4e42a235267286613fc25a38ee69da83ab24b3` | `11d12c2287bb4581b0ee853b6b90df883ab29aae` |
+| 3 | `SV-3-1-screens.patch` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `0964ee39d35707de5c150630f1fd7aa8e54ec986` |
+| 3 | `SV-3-2-mount.patch` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `3fb4198a956d9b0c20c05bc90c3a4d8b93f00ec4` |
+| 3 | `SV-3-3-hide-guard.patch` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `de195f5b376a3580bc16251352d36d640c36e83c` |
+| 4 | `SV-4-1-screen.patch` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `7d2ebdfe321001371c54f62966573885a9ec1838` |
+| 4 | `SV-4-2-mount.patch` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | `9b299e3271659b449effa1b86c6161f94654d441` |
+| 5 | `base-05-A-on-SV-4.patch` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | `68d8b5cd5a43101065d59de29481375b2bc8cdba` |
+| 5 | `base-05-C-on-SV-4.patch` | `6db9311b079d93befb12f2ad329be24dad0cae8e9b268b3a31f1660c05d4d53d` | `9c6d01d20bf52c194accc73bd5e2383a8bf288ac` |
+| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | `3568beb5c94a4625a20f65b7d0007b731f31c86b` |
+| 2a | `SV-2a-late-pass-move.patch` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | `a146d42dbd3f87285b4d936606effc5932d054cf` |
+| 2b | `SV-2b-grades.patch` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | `99732e7a9c2e93832d6a3fc8a606c2f6bbed75ef` |
+| 2c | `SV-2c-late-passes.patch` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | `a4d973132d5e409096e666bd263ebaa897f80b54` |
+| 2d | `SV-2d-hand-over-the-way-out.patch` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | `9435612b1d830ec9524fa96e4f4fb777cc879f5e` |
 
-The trees leave out `slice-patches/` and this page. Pictures: `slice-patches/pictures/SV-1c/`, `SV-2b/`, `SV-2c/` (laptop and phone, light and dark). 2a changes no screen.
+The two `base-` patches are the question lane's 05-A (`c9d6fd21`) and 05-C (`45c92eba`) with neighbouring rows kept, screens first;
+they are here only so that this stack can be made again. 05-A is not final: if it changes, this stack is cut again.
+
+The trees leave out `slice-patches/` and this page. Pictures: `slice-patches/pictures/SV-1c/`, `SV-2b/`, `SV-2c/` (laptop and phone,
+light and dark), taken before the stack was cut again. 2a and 2d change no screen.
 
 ## What a student sees with the switch on
 
 - **1c:** one top bar (Up, breadcrumb, the open Warm-Up or exit ticket and its time, save status, points, full screen, account). A
-  phone's bar ends in More. One notice row.
-- **1d:** nothing new to see. Full screen has one saved choice, whichever button asked for it.
+  phone's bar ends in More, which has Rewards and Tests, as the design has it. One notice row. Up on a question also leaves full
+  screen; the saved choice stays.
 - **2a:** nothing new. The list of open Late Passes moved to its own file.
 - **2b:** Grades. A laptop has a table with a column per section, the three numbers and the ways to raise the grade beside it; a
   press opens one grade in the side panel. A phone has a list and three segments. A grade the teacher holds shows no number
   anywhere. "Hide grade" covers every number on every tab.
 - **2c:** Late Passes: how many are left, what is open now, what one could reopen. A tab on a laptop, a section of Raise my grade on
   a phone. The confirm step is today's.
+- **2d:** nothing yet. A screen with its own way out (a Test Cycle card, Corrections, a Recovery run) can hand it to the Up place.
+
+A fault already on `main`, switch on only: the rail was drawn during a secure exam. 1c fixes it, and its test names every part of
+the frame.
 
 ## First load, in bytes (as written / gzip)
 
 | | signIn | studentHome | teacherHome |
 | --- | --- | --- | --- |
-| Off, `main` and 1c | 431,525 / 136,885 | 2,173,768 / 707,522 | 2,520,360 / 821,217 |
-| Off, 2a, 2b and 2c | 431,525 / 136,889 | 2,173,768 / 707,559 | 2,520,360 / 821,256 |
-| On, `main` (slice 1b) | 431,932 / 137,062 | 2,176,600 / 708,732 | 2,523,192 / 822,431 |
-| On, 1c | 431,932 / 137,066 | 2,177,033 / 708,870 | 2,523,625 / 822,567 |
-| On, 2b | 431,932 / 137,062 | 2,178,504 / 709,064 | 2,525,097 / 822,746 |
-| On, 2c | 431,932 / 137,060 | 2,178,604 / 709,102 | 2,525,197 / 822,793 |
+| Off, `main` and 1c | 431,517 / 136,885 | 2,173,760 / 707,549 | 2,520,352 / 821,236 |
+| Off, 2a to 2d | 431,517 / 136,885 | 2,173,760 / 707,529 | 2,520,352 / 821,216 |
+| On, `main` | 431,924 / 137,056 | 2,176,592 / 708,744 | 2,523,184 / 822,458 |
+| On, slices 3, 4 and 5 | 432,231 / 137,183 | 2,182,103 / 712,040 | 2,528,695 / 825,740 |
+| On, 1c | 432,231 / 137,181 | 2,182,455 / 712,138 | 2,529,047 / 825,837 |
+| On, 2b | 432,231 / 137,185 | 2,182,974 / 712,354 | 2,529,566 / 826,063 |
+| On, 2d | 432,231 / 137,184 | 2,183,051 / 712,350 | 2,529,643 / 826,042 |
 
-Files on each path: 19, 193 and 232 in every row. 2a's +4, +37 and +39 come from changed file hashes in the names.
+Off, every row has 19, 193 and 232 files. On, this lane's slices add no file (19, 200 and 239 with slices 3 to 5 under them).
 
 ## For the lanes that build slices 3 to 5
 
-- **Putting a new screen in today's place:** `newStudentScreen` in `src/app/student/next/studentScreenChoice.js`, called in a fold in
-  `src/app/lazyScreens.js` in exactly Grades' shape. Tests that read that file go through `tests/platform/helpers/newStudentScreens.mjs`.
+- **Putting a new screen in today's place:** the screens lane's `withNextScreen` (`src/app/student/next/studentNextScreen.js`), in the
+  folded block of `src/app/lazyScreens.js`. This lane's own helper is deleted.
 - **"Hide grade":** any screen that draws a grade reads `useGradesHidden(studentId)` (`studentGradeHidden.js`).
 - **Full screen:** `src/platform/student/nextView/studentFullScreen.js` owns it. `useStudentFullScreen({ studentId, blocked })` gives
-  `{ offered, on, toggle, leave }`; any screen may call it (1d). `leave({ keep: true })` leaves and keeps the saved choice.
+  `{ offered, on, toggle, leave }`; any screen may call it. `leave({ keep: true })` leaves and keeps the saved choice.
 - **A level below a place** (one assignment open): `useTellFrameInside` (`studentFrameInside.js`); the frame draws Up and the breadcrumb.
+  `upLabel` names where Up goes when that is not the place (2d).
 - **Hand functions over, do not import them,** when the first load already has their module: an import from a later file can split a
   first-load file in two. Compare a switch-on build before and after.
 - In node tests, never hand a `minimalDom` element to `assert.equal`: a failure prints the whole page and can take 12 GB.
