@@ -125,9 +125,19 @@ The product already has a rule that takes a unit off a right number. It misses t
 - 14: `($)` is not read as dollars
 - 12, 7, 2 and 1: "boxes", "units", "joules" and "items" are not words it knows
 - 9: the label ends "in dollars?", and the question mark stops the match
-- 5: the label shows a different unit
+- 5: my scan met another unit word first (corrected below)
 
 A setting on the box fixes the reading: `unit: 'dollars'` for a unit the module knows, or `units: ['boxes']` for any word.
+
+**Corrected on 22 December: 77 do not, 48 do.** The last five are not faults. Each label has two unit words, such as "c, the cost at that number of hours, in dollars", and the box already takes its own unit, dollars. 48 hours is rightly refused there.
+
+**The whole list, one row for each box:** `content-quality-findings-check/unit-box-list.out.txt` (script `unit-box-list.mjs`, run on main `d542afea7` with the real editor). It has the label, the key, what the box takes today as plain text and from the editor, and what the owner's answer (Q154) would add.
+
+| Boxes | Plain text today | Typed in the editor today | With the owner's answer |
+| --- | --- | --- | --- |
+| 38 | Takes the unit | Takes it | No change |
+| 10 | Takes the unit | Refuses it | Takes it both ways |
+| 77 | Refuses it | Refuses it | Takes it both ways |
 
 **But that is not enough.** The editor rewrites several unit words as they are typed, because parts of them are math names: "months" is sent as `mon\operatorname{\mathrm{th}}s`, "minutes" as `\operatorname{\mathrm{mi}}\nu tes`, "seconds" as `\sec onds`. The same happens to inches, miles, shirts and degrees. So today `1.57 seconds` is wrong in a box labelled "(seconds)" (a2r1-cw-14), `2 inches` is wrong in one labelled "(inches)" (rfh-p-11), and so are `60 miles per hour` (a2h-prt-review-18) and `3 degrees` (tgp-u4-5). The review did not find this, because it graded plain text.
 

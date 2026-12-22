@@ -72,7 +72,7 @@ A tool question whose numbers sit under a field the platform does not read shows
 | Patch | Tool questions touched |
 | --- | --- |
 | Keys | 0 |
-| Regression tolerance | 4 families (Data Modeling Lab), all carry their data under the field the tool reads |
+| Regression tolerance | 4 families, 5 versions, all `dataModelingLab` in `linearFitPrediction` mode: `mm_A_4C_v2_linear-regression-noisy` (5 and 7 points), `-interpolation`, `-context-extrapolation`, `-error-two-points`. Each carries its data in `points` and `predictionX`, which the tool reads: in 20 of 20 draws of each version the tool was sent the question's own points and the stored grading had the three tolerances |
 | Secure test, factored form | 0 |
 | Similar problem | 0, no question changes |
 | Live Challenge | 0 changed. More versions can now be drawn; those in the scan all carry their data |
@@ -85,7 +85,8 @@ The patch's own page has the owner's part, the two questions left out of rounds,
 
 - **Files:** `functions/shared/pathQuestionGeneration.mjs` (the level fix), `functions/shared/liveChallengeDraw.mjs` (new), `functions/liveChallengeFunctions.js` (its four draws share one function) and `functions/testCycleFunctions.js` (the exam simulation names the lowest level). No callable is added or renamed.
 - **Changed from the plan:** a version a round cannot present is taken out *before* the seed chooses, not swapped after. The seed alone still decides, and no family without such a version draws differently because of it.
-- **Tests:** `tests/platform/liveChallengeVersionDraw.test.mjs` (7) and, through the four callables on the emulator, `tests/integration/liveChallengeVersionDraw.test.mjs` (4). On main's code the first test of each is red. Seven mutations, all caught.
+- **The lines in `functions/testCycleFunctions.js`:** one call on main's line 644, inside `buildSimulationExamItem` (from line 623), becomes lines 644 to 649. It has no ownership check. The nearest ones are in the callable that uses it, `issueSecureExamQuestion`: `requireStudent` at main's line 684 and `assertStudentExamSession` at line 691. This patch does not touch them.
+- **Tests:** `tests/platform/liveChallengeVersionDraw.test.mjs` (7) and, through the four callables on the emulator, `tests/integration/liveChallengeVersionDraw.test.mjs` (4). On main's code the emulator file's first test and two of the seven platform tests are red. Seven mutations, all caught.
 - **My Math Path:** 600 draws with a level are pinned to main's by hash. "With no level" does not arise there: a test shows it always names one.
 - **Gates so far:** ledger exit 0 (9 hunks: 2 box (a), 1 (c), 6 (d)); the Live Challenge emulator suites 198 of 198. Lint, build, first load and the full suite are still to run.
 
@@ -103,7 +104,7 @@ Bank content only: no grader, generation code, lesson or secure-test file is tou
 ### The keys patch, recut on 22 December (the integrator's decision)
 
 - **The first cut (sha256 `07df56dd…5745c`) had the audit's verdict TAKE** on all four repairs. The integrator then asked for `familyVersion` to be raised in the same patch.
-- **What differs from it:** `familyVersion` on the four (M90 and M91 from 2 to 3, M1 and M12 from 1 to 2), the generated copies and release identity, the ledger rows, and the release note. One change outside that list: `scripts/lib/asvabAuthoring.mjs` had the ASVAB version fixed at 2, so it now takes one for each family. The course release id is now `f4cc0ea1501a3bb3`, and `25e2f956e32e081b` with the regression patch on top.
+- **What differs from it:** `familyVersion` on the four (M90 and M91 from 2 to 3, M1 and M12 from 1 to 2), the generated copies and release identity, the ledger rows, and the release note. One change outside that list: `scripts/lib/asvabAuthoring.mjs` had the ASVAB version fixed at 2, so it now takes one for each family. **Proof:** I ran the four ASVAB author scripts on main and with the patch. Of the 1,176 families they write, 1,174 are identical byte for byte, and the other two are M90 and M91. (Two of the scripts, `ar` and `mk`, already do not reproduce their committed drafts on main, because constraints were added to the drafts by hand. The patch does not change that, and it edits those drafts by hand.) The course release id is now `f4cc0ea1501a3bb3`, and `25e2f956e32e081b` with the regression patch on top.
 - **Assignments can hold the old key.** `hydrateAssignmentCcmr` copies an ASVAB question into an assignment with its key. A copy of M90 or M91 made before this patch keeps the wrong key after the deploy and the refresh. The release note, `docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md`, has a read-only search for the owner to run, tried on the local emulator, and the repair for each copy. Nobody here has read live data.
 - The text below was written for the first cut. Where it says no `familyVersion` moves, the line above replaces it. The real Live Challenge submit is near line 4093 of `functions/liveChallengeFunctions.js`; line 1443 is the teacher's dry run.
 

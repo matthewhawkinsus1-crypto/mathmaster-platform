@@ -15,6 +15,10 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 15:49 UTC: the unit-box list is written, and one figure is corrected.** `content-quality-findings-check/unit-box-list.out.txt` has all 125 boxes. 77 refuse their own unit, not 82: the other five already take it. Ten more take it as plain text but refuse it as the editor sends it. NUMBER-BOX-ACCEPTS-OWN-UNIT is on hold; nothing is cut.
+  - LIVE-CHALLENGE-LEVEL-NOT-ASKED waits for the integrator's word on `functions/testCycleFunctions.js`.
+  - First of four suite shards passed on the keys recut and on SIMILAR-PROBLEM.
+
 - **2026-12-22 15:37 UTC: LIVE-CHALLENGE-LEVEL-NOT-ASKED is built, saved in `slice-patches/`, not ready.** Its emulator tests pass (198 of 198); its full suite is still to run. It needs the owner's yes: 52 families can now give a harder (DOK 3) version, and those rounds run at least 90 seconds.
   - Tool questions checked for the built-in sample fault: 164 versions in the Path banks and secure tests, none has it.
   - NUMBER-BOX-ACCEPTS-OWN-UNIT (Q154): the file list has gone to the lead. Nothing is cut.

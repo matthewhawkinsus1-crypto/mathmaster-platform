@@ -1,0 +1,159 @@
+As the editor sends each word:
+- feet: `feet`
+- inches: `\operatorname{\mathrm{inch}}es`
+- meters: `meters`
+- years: `years`
+- miles per hour: `\operatorname{\mathrm{mi}}lesperhour`
+- units: `units`
+- months: `mon\operatorname{\mathrm{th}}s`
+- dollars: `dollars`
+- degrees: `\degree rees`
+- joules: `joules`
+- seconds: `\sec onds`
+- centimeters: `centimeters`
+- hours: `hours`
+- boxes: `boxes`
+- minutes: `\operatorname{\mathrm{mi}}\nu tes`
+- items: `items`
+- miles: `\operatorname{\mathrm{mi}}les`
+- pounds: `pounds`
+
+| # | Lesson | Question, box | Label | Key and unit | Takes it as plain text today | Takes it from the editor today | With the owner's answer |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1_Factoring_Polynomials_Honors | fph-p-11 height | The height is the shortest dimension. Height when x = 5 (feet) | 3 feet | yes | yes | no change |
+| 2 | 2_Remainder_and_Factor_Theorems_Honors | rfh-p-11 shortest | The shortest dimension at that x (inches) | 2 inches | yes | no | would take 2 inches |
+| 3 | 3_Radical_Expressions | rx-p-13 length | L ≈ (meters) | 1.43 meters | yes | yes | no change |
+| 4 | 4_Rational_Exponents_Honors | reh-cw-8 mars | Mars (table): T ≈ (years, to the nearest hundredth) | 1.87 years | yes | yes | no change |
+| 5 | 4_Rational_Exponents_Honors | reh-p-9 t16 | An object at a = 16 AU: T = 16^(3/2) = (years) | 64 years | yes | yes | no change |
+| 6 | 5_Solving_Radical_Equations_Honors | srh-p-9 h9 | A sailor can see 9 miles. Height h = (feet) | 54 feet | yes | yes | no change |
+| 7 | 5_Solving_Radical_Equations_Honors_Step_Algebra | srh-p-9 h9 | A sailor can see 9 miles. Height h = (feet) | 54 feet | yes | yes | no change |
+| 8 | 6_Unit_Test_Polynomials_Radicals_Honors | a2h-prt-review-18 speed | (a) Speed, in miles per hour | 60 miles per hour | yes | no | would take 60 miles per hour |
+| 9 | 6_Unit_Test_Polynomials_Radicals_Honors | a2h-prt-review-18 skid | (b) Length of the skid, in feet | 54 feet | yes | yes | no change |
+| 10 | Algebra1_DOL5_Review | dol5-review-q07 jk | JK (units) | 11 units | no | no | would take 11 units |
+| 11 | Algebra1_DOL5_Review | dol5-review-q07 jl | JL (units) | 14 units | no | no | would take 14 units |
+| 12 | Algebra1_DOL5_Review | dol5-review-q13 months | About how many months (x)? | 4 months | no | no | would take 4 months |
+| 13 | Algebra1_DOL5_Review | dol5-review-q13 dollars | About how many dollars (y)? | 35 dollars | no | no | would take 35 dollars |
+| 14 | Algebra1_DOL5_Review_Honors | dol5-review-q07 jk | JK (units) | 11 units | no | no | would take 11 units |
+| 15 | Algebra1_DOL5_Review_Honors | dol5-review-q07 jl | JL (units) | 14 units | no | no | would take 14 units |
+| 16 | Algebra1_DOL5_Review_Honors | dol5-review-q13 months | About how many months (x)? | 4 months | no | no | would take 4 months |
+| 17 | Algebra1_DOL5_Review_Honors | dol5-review-q13 dollars | About how many dollars (y)? | 35 dollars | no | no | would take 35 dollars |
+| 18 | Algebra2_Honors_Thanksgiving_Packet | tgp-u4-5 distance | How far from the setting, in degrees | 3 degrees | yes | no | would take 3 degrees |
+| 19 | District_DOL2_Absolute_Value_and_3x3_Systems_Review | dol2r-pr-15 xA | Measure of angle A (degrees) | 31 degrees | yes | no | would take 31 degrees |
+| 20 | District_DOL2_Absolute_Value_and_3x3_Systems_Review | dol2r-pr-15 yB | Measure of angle B (degrees) | 93 degrees | yes | no | would take 93 degrees |
+| 21 | District_DOL2_Absolute_Value_and_3x3_Systems_Review | dol2r-pr-15 zC | Measure of angle C (degrees) | 56 degrees | yes | no | would take 56 degrees |
+| 22 | L1_Operations_on_Polynomials | opp-cw-9 value | The profit, in dollars, when 1000 units are sold | 3500 dollars | no | no | would take 3500 dollars |
+| 23 | L1_Operations_on_Polynomials | opp-pr-9 at800 | The interest, in dollars, if she invests $800 in the bond | 27.1 dollars | no | no | would take 27.1 dollars |
+| 24 | L1_Operations_on_Polynomials | opp-dol-3 value | The profit, in dollars, when 500 items are sold | 3150 dollars | no | no | would take 3150 dollars |
+| 25 | L1_nth_Roots | a2r1-cw-13 energy | (b) Cube each side: k ≈ (joules, nearest tenth) | 23.9 joules | no | no | would take 23.9 joules |
+| 26 | L1_nth_Roots | a2r1-cw-14 time | (a) T ≈ (seconds, nearest hundredth) | 1.57 seconds | yes | no | would take 1.57 seconds |
+| 27 | L1_nth_Roots | a2r1-cw-14 length | (b) Square, then multiply by 32: L ≈ (feet, nearest tenth) | 20.3 feet | yes | yes | no change |
+| 28 | L1_nth_Roots | a2r1-p-9 radius | r ≈ (centimeters, nearest tenth) | 6.8 centimeters | yes | yes | no change |
+| 29 | L1_nth_Roots | a2r1-p-10 energy | k ≈ (joules, nearest tenth) | 84.8 joules | no | no | would take 84.8 joules |
+| 30 | L1_nth_Roots | a2r1-dol-3 period | T ≈ (seconds, nearest hundredth) | 5.09 seconds | yes | no | would take 5.09 seconds |
+| 31 | L2_Operations_with_Radical_Expressions | a2r2-p-15 length | L for M = 30 (meters, nearest hundredth) | 1.43 meters | yes | yes | no change |
+| 32 | L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions | l2-cw-5 upEquivalent | Shifting j(x) LEFT 4 units gives the same graph as shifting it UP how many units? | 8 units | no | no | would take 8 units |
+| 33 | L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions | l2-pr-7 p1amt | g(x) = f(x − 7): number of units | 7 units | no | no | would take 7 units |
+| 34 | L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions | l2-pr-7 p6amt | g(x) = f(x + 5): number of units | 5 units | no | no | would take 5 units |
+| 35 | T1_L1_Solving_Linear_Equations | m3l1-cw-16 x | The value of x (inches) | 2.5 inches | yes | no | would take 2.5 inches |
+| 36 | T1_L1_Solving_Linear_Equations_Honors | m3l1h-cw-16 x | The value of x (inches) | 2.5 inches | yes | no | would take 2.5 inches |
+| 37 | T1_L1_Solving_Linear_Equations_Honors | m3l1h-pr-11 h | The number of hours for which the charges are equal | 4 hours | no | no | would take 4 hours |
+| 38 | T1_L1_Solving_Linear_Equations_Honors | m3l1h-pr-11 cost | The charge at that number of hours (dollars) | 245 dollars | yes | yes | no change |
+| 39 | T1_L3_Geometric_Sequences_and_Exponential_Functions | m4t1l3-cw-5 after7 | Length after 7 cuts (feet, nearest thousandth) | 0.078125 feet | yes | yes | no change |
+| 40 | T1_L3_Geometric_Sequences_and_Exponential_Functions | m4t1l3-pr-5 after | Height after 2 bounces (feet) | 7 feet | yes | yes | no change |
+| 41 | T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors | m4t1l3h-cw-5 after7 | Length after 7 cuts (feet, nearest thousandth) | 0.078125 feet | yes | yes | no change |
+| 42 | T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors | m4t1l3h-pr-5 after | Height after 2 bounces (feet) | 14 feet | yes | yes | no change |
+| 43 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-3 boxes | The number of boxes Elijah must sell to make exactly $1,600 | 420 boxes | no | no | would take 420 boxes |
+| 44 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-4 sample | Total sales, in dollars, if Elijah sells 100 boxes | 400 dollars | no | no | would take 400 dollars |
+| 45 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-6 sample | Total sales, in dollars, if Elijah sells 421 boxes | 1603.75 dollars | no | no | would take 1603.75 dollars |
+| 46 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-8 c | How many boxes would Elijah have to sell to earn exactly $700? | 180 boxes | no | no | would take 180 boxes |
+| 47 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-10 boxes | The least number of boxes Elijah can sell to make the deposit | 287 boxes | no | no | would take 287 boxes |
+| 48 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-10 check | Total sales, in dollars, for that many boxes | 1101.25 dollars | no | no | would take 1101.25 dollars |
+| 49 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-10 short | Total sales, in dollars, for one box fewer | 1097.5 dollars | no | no | would take 1097.5 dollars |
+| 50 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-11 mostA | a. The greatest whole number of boxes | 153 boxes | no | no | would take 153 boxes |
+| 51 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-11 checkA | a. Total sales, in dollars, for that many boxes | 598.75 dollars | no | no | would take 598.75 dollars |
+| 52 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-11 leastB | b. The least whole number of boxes | 394 boxes | no | no | would take 394 boxes |
+| 53 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-cw-11 checkB | b. Total sales, in dollars, for that many boxes | 1502.5 dollars | no | no | would take 1502.5 dollars |
+| 54 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-5 whole | The greatest number of boxes the elevator can carry with the operator | 66 boxes | no | no | would take 66 boxes |
+| 55 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-6 whole | The greatest whole number of hours of video before the battery drops below 20% | 15 hours | no | no | would take 15 hours |
+| 56 | T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-dol-2 whole | The least whole number of minutes after which the troop is below 3200 feet | 176 minutes | no | no | would take 176 minutes |
+| 57 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-2 boxes | The number of boxes Elijah must sell to make exactly $1,600 | 420 boxes | no | no | would take 420 boxes |
+| 58 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-5 c | How many boxes would Elijah have to sell to earn exactly $700? | 180 boxes | no | no | would take 180 boxes |
+| 59 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-6 least | The least whole number of items for which candles earn more | 21 items | no | no | would take 21 items |
+| 60 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-8 boxes | The least number of boxes Elijah can sell to make the deposit | 287 boxes | no | no | would take 287 boxes |
+| 61 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-8 check | Total sales, in dollars, for that many boxes | 1101.25 dollars | no | no | would take 1101.25 dollars |
+| 62 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-8 short | Total sales, in dollars, for one box fewer | 1097.5 dollars | no | no | would take 1097.5 dollars |
+| 63 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-9 mostA | a. The greatest whole number of boxes | 153 boxes | no | no | would take 153 boxes |
+| 64 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-9 checkA | a. Total sales, in dollars, for that many boxes | 598.75 dollars | no | no | would take 598.75 dollars |
+| 65 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-9 leastB | b. The least whole number of boxes | 394 boxes | no | no | would take 394 boxes |
+| 66 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-cw-9 checkB | b. Total sales, in dollars, for that many boxes | 1502.5 dollars | no | no | would take 1502.5 dollars |
+| 67 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-4 whole | The least whole number of minutes after which the troop is below 2500 feet | 116 minutes | no | no | would take 116 minutes |
+| 68 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-5 whole | The greatest number of boxes the elevator can carry with the operator | 41 boxes | no | no | would take 41 boxes |
+| 69 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-11 least | The least whole number of months for which Gym A costs less | 3 months | no | no | would take 3 months |
+| 70 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-11 save | How much less Gym A costs over 12 months (dollars) | 150 dollars | yes | yes | no change |
+| 71 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-14 empty | The number of hours until the phone reaches 0% | 20 hours | no | no | would take 20 hours |
+| 72 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-16 t | The greatest number of miles | 75 miles | no | no | would take 75 miles |
+| 73 | T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-dol-2 whole | The greatest whole number of hours of video before the battery drops below 25% | 13 hours | no | no | would take 13 hours |
+| 74 | T2_L1_Solving_Systems_by_Graphing | m3t2l1-cw-9 gap | How much more has Diego saved than Samuel after 5 weeks, in dollars? | 15 dollars | no | no | would take 15 dollars |
+| 75 | T2_L1_Solving_Systems_by_Graphing | m3t2l1-cw-13 week6 | How much will each of them have after 6 weeks, in dollars? | 100 dollars | no | no | would take 100 dollars |
+| 76 | T2_L1_Solving_Systems_by_Graphing | m3t2l1-pr-9 a10 | Total cost of Plan A after 10 months, in dollars | 104 dollars | yes | yes | no change |
+| 77 | T2_L1_Solving_Systems_by_Graphing | m3t2l1-pr-9 b10 | Total cost of Plan B after 10 months, in dollars | 128 dollars | yes | yes | no change |
+| 78 | T2_L1_Solving_Systems_by_Graphing | m3t2l1-pr-10 gap | How much taller is Candle A than Candle B after 3 hours, in centimeters? | 6 centimeters | no | no | would take 6 centimeters |
+| 79 | T2_L1_Solving_Systems_by_Graphing_Honors | m3t2l1h-cw-9 gap | How much more has Diego saved than Samuel after 5 weeks, in dollars? | 15 dollars | no | no | would take 15 dollars |
+| 80 | T2_L1_Solving_Systems_by_Graphing_Honors | m3t2l1h-cw-13 week6 | How much will each of them have after 6 weeks, in dollars? | 100 dollars | no | no | would take 100 dollars |
+| 81 | T2_L1_Solving_Systems_by_Graphing_Honors | m3t2l1h-pr-10 a150 | Company A’s total for a 150-mile trip (dollars) | 77.5 dollars | yes | yes | no change |
+| 82 | T2_L1_Solving_Systems_by_Graphing_Honors | m3t2l1h-pr-10 b150 | Company B’s total for a 150-mile trip (dollars) | 85 dollars | yes | yes | no change |
+| 83 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-3 onions | Estimate from the graph: about how many pounds of onions, to the nearest whole pound? | 3 pounds | no | no | would take 3 pounds |
+| 84 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-3 potatoes | Estimate from the graph: about how many pounds of potatoes, to the nearest whole pound? | 25 pounds | no | no | would take 25 pounds |
+| 85 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-7 ninety | How much has Daniel earned after 90 minutes, in dollars? | 10.5 dollars | no | no | would take 10.5 dollars |
+| 86 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-7 danielNoon | Daniel’s earnings by noon, in dollars | 35 dollars | yes | yes | no change |
+| 87 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-7 chloeNoon | Chloe’s earnings by noon, in dollars | 24.5 dollars | yes | yes | no change |
+| 88 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-cw-18 charge | What should Mia charge, in dollars? | 88 dollars | no | no | would take 88 dollars |
+| 89 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-pr-4 followUp | The money collected from adult tickets, in dollars | 620 dollars | yes | yes | no change |
+| 90 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-pr-6 x | h, the number of hours when the two shops cost the same | 6 hours | no | no | would take 6 hours |
+| 91 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-pr-6 y | c, the cost at that number of hours, in dollars | 48 dollars | yes | yes | no change |
+| 92 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-pr-6 followUp | The lower of the two shops’ prices for a 10-hour rental, in dollars | 64 dollars | yes | yes | no change |
+| 93 | T2_L2_Solving_Systems_by_Substitution | m3t2l2-pr-16 order | How much do 4 hot dogs and 5 drinks cost, in dollars? | 23 dollars | no | no | would take 23 dollars |
+| 94 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-cw-7 ninety | How much has Daniel earned after 90 minutes, in dollars? | 10.5 dollars | no | no | would take 10.5 dollars |
+| 95 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-cw-7 danielNoon | Daniel’s earnings by noon, in dollars | 35 dollars | yes | yes | no change |
+| 96 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-cw-7 chloeNoon | Chloe’s earnings by noon, in dollars | 24.5 dollars | yes | yes | no change |
+| 97 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-pr-5 x | m, the number of months when the two gyms cost the same | 4 months | no | no | would take 4 months |
+| 98 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-pr-5 y | c, the total cost at that number of months, in dollars | 170 dollars | yes | yes | no change |
+| 99 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-pr-5 followUp | The lower of the two gyms’ total costs for 1 month, in dollars | 50 dollars | yes | yes | no change |
+| 100 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-pr-6 followUp | The amount paid for the hot dogs alone, in dollars | 68 dollars | yes | yes | no change |
+| 101 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-dol-2 x | h, the number of hours when the two shops cost the same | 4 hours | no | no | would take 4 hours |
+| 102 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-dol-2 y | c, the cost at that number of hours, in dollars | 60 dollars | yes | yes | no change |
+| 103 | T2_L2_Solving_Systems_by_Substitution_Honors | m3t2l2h-dol-2 followUp | The lower of the two shops’ prices for a 10-hour rental, in dollars | 90 dollars | yes | yes | no change |
+| 104 | T2_L3_Solving_Systems_with_Matrices | l3m-wu-1 grocery25 | Total money collected selling $25 grocery cards (both months), in dollars | 8050 dollars | yes | yes | no change |
+| 105 | T2_L3_Solving_Systems_with_Matrices | l3m-wu-1 gas50 | Total money collected selling $50 gas cards (both months), in dollars | 44900 dollars | yes | yes | no change |
+| 106 | T2_L4_Graphing_Inequalities_in_Two_Variables | m3t2l4-p-4 money | Money raised by 35 muffins and 19 smoothies ($) | 273 dollars | no | no | would take 273 dollars |
+| 107 | T2_L4_Graphing_Inequalities_in_Two_Variables | m3t2l4-p-4 extra | How many dollars over the goal is that? | 23 dollars | no | no | would take 23 dollars |
+| 108 | T2_L4_Graphing_Inequalities_in_Two_Variables_Honors | m3t2l4h-p-4 money | Money raised by 30 muffins and 23 smoothies ($) | 258 dollars | no | no | would take 258 dollars |
+| 109 | T2_L4_Graphing_Inequalities_in_Two_Variables_Honors | m3t2l4h-p-4 extra | How many dollars over the goal is that? | 8 dollars | no | no | would take 8 dollars |
+| 110 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-wu-3 paid | Money paid by 4 adults and 4 students ($) | 68 dollars | no | no | would take 68 dollars |
+| 111 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-cw-2 w1 | First trip: weight (pounds) | 600 pounds | yes | yes | no change |
+| 112 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-cw-2 m1 | First trip: money ($) | 250 dollars | no | no | would take 250 dollars |
+| 113 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-cw-2 w2 | Second trip: weight (pounds) | 1000 pounds | yes | yes | no change |
+| 114 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-cw-2 m2 | Second trip: money ($) | 375 dollars | no | no | would take 375 dollars |
+| 115 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-p-4 raised | Money the plan raises ($) | 170 dollars | no | no | would take 170 dollars |
+| 116 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-p-9 e1 | 10 hours tutoring and 10 hours lifeguarding: earnings ($) | 250 dollars | no | no | would take 250 dollars |
+| 117 | T2_L5_Systems_of_Linear_Inequalities | m3t2l5-p-9 e2 | 4 hours tutoring and 15 hours lifeguarding: earnings ($) | 210 dollars | no | no | would take 210 dollars |
+| 118 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-wu-3 paid | Money paid by 5 adults and 8 students ($) | 146 dollars | no | no | would take 146 dollars |
+| 119 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-cw-2 w1 | First trip: weight (pounds) | 600 pounds | yes | yes | no change |
+| 120 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-cw-2 m1 | First trip: money ($) | 250 dollars | no | no | would take 250 dollars |
+| 121 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-cw-2 w2 | Second trip: weight (pounds) | 1000 pounds | yes | yes | no change |
+| 122 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-cw-2 m2 | Second trip: money ($) | 375 dollars | no | no | would take 375 dollars |
+| 123 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-p-4 raised | Money the plan raises ($) | 166 dollars | no | no | would take 166 dollars |
+| 124 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-p-9 e1 | 10 hours tutoring and 10 hours lifeguarding: earnings ($) | 250 dollars | no | no | would take 250 dollars |
+| 125 | T2_L5_Systems_of_Linear_Inequalities_Honors | m3t2l5h-p-9 e2 | 4 hours tutoring and 15 hours lifeguarding: earnings ($) | 210 dollars | no | no | would take 210 dollars |
+
+125 boxes.
+- 77: plain no, editor no, gains
+- 10: plain yes, editor no, gains
+- 38: plain yes, editor yes, no change
+
+The label has two unit words:
+- a2h-prt-review-18 speed, "(a) Speed, in miles per hour": its unit is miles per hour; 60 miles is wrong and stays so
+- m3l1h-pr-11 cost, "The charge at that number of hours (dollars)": its unit is dollars; 245 hours is wrong and stays so
+- m3t2l2-pr-6 y, "c, the cost at that number of hours, in dollars": its unit is dollars; 48 hours is wrong and stays so
+- m3t2l2h-pr-5 y, "c, the total cost at that number of months, in dollars": its unit is dollars; 170 months is wrong and stays so
+- m3t2l2h-dol-2 y, "c, the cost at that number of hours, in dollars": its unit is dollars; 60 hours is wrong and stays so
