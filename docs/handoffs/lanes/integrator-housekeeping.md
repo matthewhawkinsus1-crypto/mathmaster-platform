@@ -11,6 +11,44 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 ## Log (newest first, UTC)
 
+### 2026-12-22 00:39 UTC: next ledger filing, dry run on main fadc4f06e (waiting for #878 and #879)
+
+- **Asked by the lanes lead at 00:36 UTC.** The integrator has given the word. The patch is built only: no pull request, no merge by us. The base is the main that holds #878 and #879. If either is still open at 02:00 UTC, the cut is delivered on `fadc4f06e`.
+- **Merges since `32db78572`,** in first-parent order: #865, #864, #868 (LEDGER-FILING-32DB785, merged), #867, #866, #862, #874, #875, #876, #877. The list is `slice-patches/tools/merges-fadc4f0.txt`.
+- **Dry run** (`slice-patches/tools/file-ledger-to-on-main.mjs` in merge order):
+  - 155 entries in 68 live records move:
+
+    | Pull request | Entries |
+    | --- | --- |
+    | #864 | 20 |
+    | #867 | 16 |
+    | #866 | 55 |
+    | #862 | 44 |
+    | #875 | 17 |
+    | #876 | 3 |
+
+  - #865, #868, #874 and #877 recorded none, so they get no file.
+  - All 68 records are emptied and deleted; none is modified.
+- **Proof script** (`slice-patches/tools/prove-ledger-filing.cjs`): 155/155 byte-identical, 155/155 attributed, 0 problems.
+- **Checks:**
+  - `--check` and `ledger:switches` exit 0 with 0 notes;
+  - 76/76;
+  - a one-byte mutation in `pr866.json` turns it red;
+  - lint 0;
+  - 75 files, only the ledger directory plus 6 hash lines in the test.
+- **Records shared with the waiting cuts** (the filing deletes each of these, so the cut's hunk on it will not apply):
+
+  | Cut | Shared record |
+  | --- | --- |
+  | SERVER-KEY-FORM-CHECK (answer-checker lane; all four variants) | `functions/authoringFunctions.js.json` |
+  | goal setting S1 | `functions/shared/districtFeatureGate.mjs.json` |
+  | goal setting S1b | `functions/accountsFunctions.js.json` |
+  | goal setting S1c | none |
+  | SIGNIN-AFTER-MARK (roster-link-deleted-students lane; all variants) | `functions/accountsFunctions.js.json` |
+  | SIMPLIFY-MEMO | none; it applies after the filing |
+
+- The final cut follows when #878 and #879 are on main.
+
 ### 2026-12-21 12:34 UTC: LEDGER-FILING-32DB785, recut once on main 32db78572 (#857 merged)
 
 - **The patch.** `slice-patches/LEDGER-FILING-32DB785.patch`:
