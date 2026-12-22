@@ -1,0 +1,73 @@
+From be716542aa2db796794c94b6e2b85813b8116226 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:00:04 +0000
+Subject: [PATCH] Readiness line 12: leave the connection check out of "grades
+ in no class"
+
+grades/test_connection is the connection check's own document
+(functions/shared/connectionProbe.js): it sits in the roster collection,
+in no class, and is no student. Line 12 counted it, so on a freshly
+purged platform, where it is the only grades document, the line read
+"1 student record is in no class" and NOT READY from R2's code on. The
+count now leaves it out, as connectionProbe.js already said readiness
+does.
+
+The emulator test seeds the check, stamped as the backfill leaves it.
+Without the change the line reads "2 student records are in no class"
+(8 of 9 pass); with it, 9 of 9. No other line changes: the check
+carries the district, and line 19 counts only records in a class.
+---
+ scripts/lib/districtReadiness.mjs                           | 5 ++++-
+ .../districtReadiness/districtReadiness.test.mjs            | 6 +++++-
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 890be2dbeb..6fe5309d94 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -87,6 +87,7 @@ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
++import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
+ import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+@@ -212,7 +213,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
+   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+   const gradeClasses = await db.collection('grades').select('classId').get();
+-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
++  // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
++  // and is no student, so it is left out (functions/shared/connectionProbe.js).
++  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0).length };
+   const flag = await db.doc(RULES_FLAG_PATH).get();
+   let known;
+   try {
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 49a4768234..ff32a176c6 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -94,6 +94,9 @@ test.before(async () => {
+     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
+     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
+     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
++    // The connection check's own document (functions/shared/connectionProbe.js): in the roster collection, in no class, no
++    // student. Stamped, as the backfill stamps it; line 12 must not count it.
++    'grades/test_connection': { ok: true, at: 1765400000000, district: CURRENT },
+   }, { project: PROJECT });
+   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
+   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+@@ -128,7 +131,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
+   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
+   assert.equal(lines['known to the server'].status, 'ready');
+-  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on.
++  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on. The
++  // connection check is in no class too, and is not counted: it is no student.
+   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
+   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
+   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
+-- 
+2.43.0
+
