@@ -21,7 +21,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
-| GRADES-6-8-4-shapes-8-10C-drafts `f555d59b421e…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. One hint to reword before they go in the bank |
+| GRADES-6-8-5-circle-graphs `ed29b266ca7d…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off, if my full run is clean (running). Two things to raise before the switch goes on |
+| GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
@@ -227,6 +228,27 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
+
+## GRADES-6-8-5-circle-graphs (sha256 `ed29b266ca7d…`, on main `d542afea7` with patches 1 to 3, tree `235e268e4f25`): TAKE for the keys and the server half, switch off
+
+Circle graphs for 7.6G: five drafts, one new kind of display, and one name added to the list of what the server may send. Behind `PATH_DATA_DISPLAYS`, off.
+
+- **Keys:** 300 draws of each question, 1,500 in all, worked out from only what the browser is sent. Every right answer is marked right. The ratio is right as read, in lowest terms, as `\frac` and as decimals. Every answer is a whole number where it should be.
+- **Wrong answers:** 5,520 usual mistakes on the four number questions, and three wrong ratios on each draw of the fifth. None is marked right.
+- **Explanations:** every number in them matches my own working on all 1,500 draws.
+- **The browser** was sent no key, solution, feedback or generator numbers.
+- **A bad graph:** 50 parts, parts that are not a list, an empty part and a negative number are all refused. An extra `expected` or `answer` written on a part is not sent.
+- **Switch off:** none of the five can be issued. The off build is byte for byte patch 3's (783 files).
+- **Raise 1, before the switch goes on:** in `circle-part`, `circle-whole` and `circle-two-parts` the whole group is 100 in 94 of 900 draws. A student who only copies the percent is then right (in `circle-whole`, one who answers 100 because a circle is 100%). Leaving 100 out would fix it.
+- **Raise 2, before the switch goes on:** 15 planted faults, 8 red, 7 green. The green ones are three wrong lines in explanations (wrong arithmetic, wrong answer, ratio upside down), three limits moved by a step (a part under a tenth, six parts, eleven letters), and the percent sign lost from the screen reader's table. All are right today; the test does not hold them.
+- **Note:** a ratio typed with a colon (`40:20`) is marked wrong. The question says "Write it as a fraction", so that is fair.
+- **Gates here:** ledger 0 against main, lint 0, build 0, its test file 36 of 36. **Not run by me:** the screens.
+
+## GRADES-6-8-4-shapes-8-10C-drafts, second cut (sha256 `a353d51bc672…`, tree `cc7b7759bb02`): TAKE
+
+Replaces `f555d59b421e`. The only changes to the questions are the reworded hint and `dx != dy` on the three slides.
+
+I ran every check below again. 3,000 draws: every right answer right, and now none of the 5,700 wrong ones is marked right. 9,000 statements true, nothing leaked. All nine planted faults now fail its test (15 of 15 without them).
 
 ## GRADES-6-8-4-shapes-8-10C-drafts (sha256 `f555d59b421e…`, on GEOMETRY-A2, tree `35a3041179cf`): TAKE
 
