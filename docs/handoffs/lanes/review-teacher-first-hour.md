@@ -124,6 +124,24 @@ Added 2026-12-22 12:10 UTC. Same setup; teacher 1 now has two classes, Period 3 
 
 Once, after many quick page loads at phone width, "Loading your MathMaster workspace…" stayed for over 25 seconds; the next load was normal. The cause was not found and it did not happen again, so it is not counted as a finding.
 
+## Polish notes
+
+Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
+
+| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+|---|---|---|---|---|
+| P1 | Home, with a student working | Raw math code in the student tiles: "Isaiah says $\sqrt{20} = 10$, because…" (finding 16) | Looks like a broken page | Every teacher during class |
+| P2 | Assignment review, preview table | "Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.", "translations.es", "solutionReview" (finding 11) | Code on a teacher's screen | Every teacher who assigns |
+| P3 | Gradebook, Details | "Question 1 · multiAnswer · Grade ×1.5" (finding 13) | An internal type name, and no question text | Every teacher who grades |
+| P4 | Gradebook, a response, its history | "2026-12-22T11:07:44.865Z" (finding 18) | A machine's time, not a clock time | A teacher who has regraded |
+| P5 | Review and gradebook badges | "RIGOR UNKNOWN", "Content V1", "ONTIME", "SECTION VERSIONS" (finding 20) | Labels for the makers, in capitals | Every teacher |
+| P6 | Right after assigning, Google Classroom never connected | "MathMaster assignment published; Classroom needs a mapping" (finding 15) | Success reads like a fault | Teachers without Google Classroom |
+| P7 | Classes, when the project has none | "No classes yet." above eight cards, "Period 1" to "Period 8", "0 students" (finding 19) | The page contradicts itself | The first teacher of a new district |
+| P8 | Any teacher screen on a phone | Title and header buttons fill about 310 px before the content (second pass) | More than a third of the screen is header | Teachers on a phone |
+| P9 | Paste AI Assignment, with ordinary text | "Unexpected token 'S', \"Slope less\"... is not valid JSON" (finding 10) | A programmer's error message | A teacher pasting their own lesson |
+| P10 | Students, Open, My Math Path, new student | A red box starting "evaluation error at L2677:22" (finding 8). Emulator wording; production's differs | A database message on screen | Every teacher of a new student |
+| P11 | Grade Export, a student who never started | "No finalized canonical grade" (finding 21) | "Canonical" means nothing to a teacher | Every teacher at export time |
+
 ## Patches asked for by the lead
 
 Cut on main `0bf98df`, each its own file, not applied. **Both change what today's teachers see and need the owner's yes.**
