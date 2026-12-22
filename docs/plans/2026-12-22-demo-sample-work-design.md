@@ -111,6 +111,34 @@ I checked by giving the product's own profile rule the same made-up work with th
 | An Action Center with many rows (18) | **As many as the work earns**: grade exports, follow-ups, retests. It will not be padded to a number |
 | TEAMS Sync and Differences | **In part.** A teacher entering a section number is real, and Sync can show it. Differences compares with what TEAMS says, and there is no TEAMS to ask, so it stays empty (question 7) |
 
+### Where the Algebra II work sits
+
+**The demo school already has it.** Algebra II, Period 3 shows 42 Algebra II question records in TEKS & Mastery, each question with a TEKS and a DOK level. The report of "0 Algebra II question records" is true of the **plain test school** on `main` (no `&demo=1`), whose lessons are all Algebra I. That school is for tests, and this plan does not change it.
+
+| Algebra II lesson | TEKS | State |
+| --- | --- | --- |
+| Remainder & Factor Theorems | A2.7D, A2.7E | In the demo now: 23 finished, 7 part done |
+| 3×3 Systems: Planes & Elimination | A2.3A, A2.3B | In the demo now: today's lesson |
+| Factoring Polynomials | A2.7E, A2.7B | **Slice 2** |
+| Radical Expressions | A2.7G | **Slice 2** |
+
+### Other states asked for by the teacher-data polish lane
+
+| State | Where |
+| --- | --- |
+| 12 or more pieces of work, on 3 standards, from 2 kinds of work, for some students | Some Algebra II students have this now; slice 2 gives it to most. The screens show it only after decision 69 (B) |
+| An answer whose grade a teacher changed twice | Slice 2, through the inspector's own grade change |
+| A practice test in progress, and a locked one | Slice 4, by leaving the test window as the rules count it |
+| Finished lessons not yet exported, in several classes | Slice 2: some lessons are left unexported |
+| A Test Cycle with all its checks answered, and students at different stages | Slice 4 |
+
+### Two faults in the demo school's own files (raised, not fixed here)
+
+Both are in files the integrator holds. They were found by together-tester two.
+
+1. **With Plane Space on, the demo school does not open.** Two questions become Plane Space questions, and `demoResponse` in `demoSchoolAlgebraTwo.js` stops with "no way to answer a planeSpace question". It needs an answer writer for that tool. **Any tool that replaces a question type can do the same**, so the seed should be run with each new tool's switch on before that switch reaches the demo.
+2. **`T1_L1_Solving_Linear_Equations.json` is missing from `DRIVER_LESSONS`** (`scripts/lib/ciAreas.mjs`). I ran that one test: it is red on the preview (`adf44521d`) and on the integrator's branch (`26175204c`). Slice 2's four lessons must be added to the same list.
+
 ### What the trial proved
 
 In scratch, the server's files ran **unmodified** in Node over the preview's in-memory database, with a clock that can be set to the day of each event:
@@ -163,6 +191,7 @@ Two test stand-ins were needed: the server's own "as if this switch were on" hel
 | File | Why |
 | --- | --- |
 | `scripts/demo-school.mjs`, `scripts/lib/demoSchoolPreviewPage.mjs` | Build the work at start; add `&work=1`; correct the start page's words about Goals. **Under `scripts/`: needs the integrator's word** |
+| `scripts/lib/ciAreas.mjs` | Slice 2's four lessons join `DRIVER_LESSONS`. **Under `scripts/`: needs the integrator's word** |
 | `tests/browser/teacherWorkflow/fakeFirestore.js` | Load the finished school |
 | `tests/browser/teacherWorkflow/fakeFunctions.js`, `goalFunctions.js`, `previewFunctions.js`, `fakeAdminScreens.js`, `fakeTestCycleService.js` | Answer from the school instead of from fixed lists; answer `listProctorExamSessions` |
 | `tests/browser/teacherWorkflow/previewServer/firebase.js` | Add `.stream()` |

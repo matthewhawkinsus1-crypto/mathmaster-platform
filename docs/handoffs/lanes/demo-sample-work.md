@@ -2,6 +2,13 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 22 December 2026, 23:20 UTC: the teacher-data polish lane's list, answered in the design
+
+- **Algebra II work:** the demo school has it (42 question records, seen on the preview). "0 Algebra II question records" is the plain test school on `main`. Two more Algebra II lessons come in slice 2.
+- **Its other states** are placed in slices 2 and 4 (design, section 2).
+- **Two faults raised for the integrator, not fixed:** the demo does not open with Plane Space on (reported by together-tester two; not reproduced here), and one lesson is missing from `DRIVER_LESSONS`. That test was run here and is red on the preview `adf44521d` and on the integrator's branch `26175204c`.
+- **One file added to the clearance list:** `scripts/lib/ciAreas.mjs`, for slice 2.
+
 ## 22 December 2026: the check that opens every teacher screen, built in scratch
 
 **A draft, not ready to apply:** it is red on purpose until slice 1's fixes, which wait for the integrator's go-ahead.
@@ -46,13 +53,14 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 **Not run:** the full platform suite, lint and builds of this branch (it changes documents only), and `demoSchoolJourneys.mjs`.
 
 **Waiting for**
-1. The integrator's word, by file, on the list in the design's section 4. `scripts/demo-school.mjs` and `scripts/lib/demoSchoolPreviewPage.mjs` are the ones in his area.
+1. The integrator's word, by file, on the list in the design's section 4. `scripts/demo-school.mjs`, `scripts/lib/demoSchoolPreviewPage.mjs` and `scripts/lib/ciAreas.mjs` are the ones in his area.
 2. The owner's answers.
 
 (The base is settled: the preview branch. See the rulings.)
 
 ## Verdicts and rulings received
 
+- **22 December 2026, 23:18 UTC, the lanes lead:** passes on the teacher-data polish lane's list ("Add Algebra II sample work to your slice plan and tell me where it sits"), and two faults from together-tester two: "Those two are in the integrator's demo school files: note them in your design, do not fix them."
 - **22 December 2026, 21:56 UTC, the lanes lead, on the design:**
   - Base: "yes, cut on the preview branch at a stated commit (name the branch and the full commit in every patch; the integrator applies them there, you never push to it)".
   - "Until its go-ahead: write nothing under scripts/ and change none of the existing tests/browser/teacherWorkflow files; you MAY build the wholly new files in scratch (tests/browser/teacherWorkflow/demoWork/, demoEveryScreen.mjs, tests/platform/demoSchoolWork.test.mjs) and run them there."
