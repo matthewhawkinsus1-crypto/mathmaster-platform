@@ -59,6 +59,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 19:32 UTC: the labels patch is ready.** PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (`43b5fd74…`), run on `f38577497`, base main `53cb8403c` + keys: the full suite in four shards is 5,493, 5,581, 5,268 and 5,745 tests, **22,087 in all, 0 fail, 2 skipped**. Lint, build, first load and all six bank and release checks exit 0. The audit had said take once this ended clean.
+  - Live Challenge's full suite has started, on `5fd9a8349`.
+
 - **2026-12-22 19:26 UTC: two more audit verdicts.**
   - **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…`): take, no change.** The audit tried the owner's search on an emulator: it writes nothing and found both the Test and the Retest. Trees on main `32a5b9bb4`: `7be1ed380` with the factored form, then `2bd5a2223`. Shards 3 and 4 of its full suite are still to end; then the lead runs the two patches as one stack.
   - **Live Challenge's note (`d96e5056…`): confirmed.** Its full suite is still owed.
