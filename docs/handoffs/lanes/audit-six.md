@@ -4,7 +4,19 @@ Independent audit lane for the integrator, beside audit four. Newest first. Ever
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
 Queue: 1. teacher-boundary fixes: 1a, 1b, 1c and 2 below; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
-3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
+3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, second cut below; 5. the moving-explanations and guided-notes slices: the first is below.
+
+## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once my browser drivers and a full suite pass
+
+sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. It replaces the row for the old cut below. No switch: teachers and students hear the change as soon as it is out.
+- **It does what the lane says the owner asked.** The teacher's computer plays the music, "new leader" at most once at the end of a round, and "challenge complete". Every effect is off there. A student's device plays 3, 2, 1, GO and that student's own right or wrong answer, with a Sound on/off button. The dry run and the practice screens make none.
+- **The planted fault I had left green is closed:** a sound on a board change now goes red.
+- **Two tabs, tried in real Chromium** (the lane's test uses a stand-in for the browser's lock): the tab turned on last plays and the other falls quiet; Enable Audio takes the music back; leaving the game lets go.
+  When the playing tab is closed, the other stays silent until Enable Audio is pressed, while its button says "Audio Ready". Small.
+- **Planted faults:** eight red (effects on the teacher's computer, one more announcer line, an open Pace Race counted as ended, "new leader" repeating, both tabs playing, a sound on a board change, sound off ignored, part credit sounding wrong).
+  One green, optional: a Sound button that does nothing when pressed.
+- **For the owner:** sound starts on, and a wrong answer can be heard by neighbours. In the Rush games and Graph the Line the button is covered during a round. "New leader" speaks only when first place changes, so not after every round.
+- **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. **Running:** liveChallengeShellQa, liveChallengeTeachingQa, liveChallengeProjectorPrivacyQa. **Not run by me:** the full platform suite (the lane reports 22,085 pass), and real speakers.
 
 ## Teacher-boundary fixes 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `b5d281dfbb21`): 1b and 1c TAKE WITH CHANGES, 1a and 2 wait for the full suite
 
@@ -36,7 +48,9 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 
 **Ran, on main with 1a, 1b and 2 together:** the full rules suite with 1a, 448 of 448 on main and 454 of 454 on #880; the whole functions emulator suite, 686 of 686; callable boundaries, 101 of 101; callable isolation, 5 of 5.
 **Planted faults in 1a:** eleven, all red (any teacher let in, the administrator left out, the class list open to any class's teacher, a change riding on a folder, folders closed, the limit moved or removed, the Library closed, the second or sixth class forgotten, an unverified address).
-**Still running:** planted faults in 1b and 2, all four rules patches together, and the full platform suite with `tests/tools` on one tree that carries everything (`c0b61f5ca97b`, ledger clean).
+**Planted faults in 1b and 2:** seven, all red (the check never asked, the newest record deciding, a deleted class refusing, the student's own class not looked up; rows or the waiting count unfiltered, the root administrator filtered).
+**All four rules patches together on main** (1a, both rules-reads patches and FIRST-REVIEW-READ's option): 481 of 481.
+**Still running:** the full platform suite with `tests/tools` on one tree that carries everything (`c0b61f5ca97b`, ledger clean).
 
 ## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
 
@@ -56,7 +70,7 @@ I read every diff. Nothing is wrong in what they do so far. These are my runs, o
 
 - **Applying on today's main:** nine apply as they are. For `MASTERY-TEACHER-LIST` the lane added `MASTERY-TEACHER-LIST-ON-C874FBE1D` at `827da8b16` (sha256 `b4e0f3321d7f`). All ten then apply on main `c874fbe1d87f` (tree `4fbb54c99430`),
   the same as my own tree but for one record file. **Owed, small:** in `docs/plans/switch-ledger/functions/mathPathFunctions.js.json` the re-cut deletes the five entries of the goal-setting and key-form work. The ledger still passes, but they are kept nowhere else; leave them, or move them to `on-main/`.
-- **With FIRST-REVIEW-READ** (`claude/lane-first-release-readiness`): its rules option applies on top of both rules patches, on main and on #880. I checked that they apply, not that they pass together.
+- **With FIRST-REVIEW-READ** (`claude/lane-first-release-readiness`): its rules option applies on top of both rules patches, on main and on #880. On main they also pass together, with 1a: 481 of 481. On #880 I checked only that they apply.
 - **Passing:** ledger for each patch, lint, build, first load, 102 tests in the changed platform test files, and the 10 emulator tests of the mastery list and its backfill.
 - **The rules clause on a list:** the TEKS dashboard lists mastery profiles across students, and Firestore allows ten lookups per query. I tried it at 5 to 150 students, with and without former students: it still works, because on a list the lookup never answers and the access list decides (control: the lookup alone is refused even at 5).
   No test in the patch holds this. **Suggested, not owed:** put `authorizedTeacher()` before `teachesPresenceStudent(studentId)`, as `studentCcmrPlans` does, and add the list as a case.
@@ -132,7 +146,8 @@ It is a check on lesson files in the repository, and it stops only a developer's
 
 ## Operations fix wave (`claude/lane-review-operations` at `4d3bab2ed`)
 
-**IN PROGRESS: the verdicts below are provisional.** The platform suite and three browser drivers are still running.
+**The verdicts stand; the lane is re-cutting, and the re-cut gets its own runs.** On this cut, two of the platform suite's four parts passed (10,982 tests, 0 failed) and I stopped the rest.
+Browser drivers: testCycleLifecycleQa 81 checks and testCycleRichToolQa 490 checks pass. liveChallengeShellQa had 2 findings at its reconnect step on a heavily loaded machine; run again twice, it had none.
 
 All six sha256 values match the lane's README, and all six trees match when applied in order on `dc3ce3280282`.
 **On main `30508f5c2ae3` the wave does not apply with `git am`:** patch 2 stops at its second commit, because main now has its own switch-ledger
@@ -195,5 +210,4 @@ Green, so not held: the two named under 3.
   Emulator suites, with the whole wave on main, all passing: teacher tokens 4, lesson import 6, callable isolation 5, Classroom push drain 6, grade authority 14, Test Cycle certification 41, canonical persistence 35, Warm-Up reopen 1,
   secure exam auto-finalize 11, secure exam navigation 26, Classroom re-grade report 7, district guard 11, account merge 7, student deletion 47, roster link 20, record district 13, Live Challenge launch 11, Graph the Line launch 4, demo people writer 21, two-district rehearsal 28, My Math Path journey 12.
   Red: district jobs, Live Challenge finish, callable boundaries, each explained above.
-- Running or queued: `npm run test:platform` on main (no failure in the first 14,000 tests); three browser drivers (`testCycleLifecycleQa`, `testCycleRichToolQa`, `liveChallengeShellQa`).
 - Not run: the other browser drivers of `live-challenge-option-b` and `student-pass3-emulator-journeys`, which on the server side meet only the log-field renames; the rules suite (no rules change); the emulator suites not named here; any Google or production call.
