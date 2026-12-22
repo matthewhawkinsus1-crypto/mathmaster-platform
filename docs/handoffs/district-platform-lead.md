@@ -205,6 +205,24 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 09:40 UTC on 2026-12-22: THE DISTRICT ROUND IS VERIFIED AND PUSHED: the five drafts are on `main` `d9b7ad8b57e4`; journeys dispatched on r3 and r4; rulings on R5 and R6
+
+- **Bundle** `slice-patches/merges-d9b7ad8/district-stack-merges.bundle` on `claude/lane-first-release-readiness` `e0116803e8c9`, sha256 `17ac2d9be8ba…`: matches; verifies; each head a fast-forward of its draft and holding `main` `d9b7ad8b57e4`; no model name or co-author line.
+
+| Draft | Was | Now | Tree | Added by hand |
+|---|---|---|---|---|
+| #869 R1 | `00f0b7a24147` | `9f64144e75fa` | `bdb94d9a7193` | merge of `main` (two ledger records); then the line 12 fix |
+| #870 R2 | `aff9383f663c` | `9a4363af5d8f` | `f3cf80a142b5` | merge of R1 (two ledger records; both sides kept in `districtReadiness.mjs`, its emulator test, the launch certification test) |
+| #871 R3 | `6b6ae982e456` | `882f0d153ca1` | `500cf813a392` | merge of R2 (none); then the journeys patch |
+| #872 R4 | `d4168b07ef61` | `dff5b9b0ae8b` | `7fa395eaaf0c` | merge of R3 (two ledger records); then the journeys patch |
+| #873 claims | `7d8dd99b9664` | `630dbeb6e4e1` | `8a1d95f57ca5` | merge of R4 (none) |
+
+- **Hand changes read by me with `--remerge-diff`.** R2's `districtReadiness.mjs` keeps R2's class reading AND the line 12 fix (`!isConnectionProbe('grades', doc.id) && classIdsOfStudent(...)`); its test keeps R2's stricter assertion ('not ready') with the fix's comment and seeded connection document. No assertion weakened.
+- **The lane's gate, not re-run by me yet:** ledger, lint, platform on all five (24,062; 24,133; 24,133; 24,139; 24,140 tests, 0 failed, 2 skipped each); on claims the rules, both builds and 41 emulator suites. My own ledger, lint and platform on the top tip follows.
+- **"Student and Teacher Journeys" dispatched once each** on `claude/pr-district-r3` and `-r4` at 09:38 UTC; both pages read when they finish.
+- **Rulings.** (1) The switches stack in the calendar's order on `630dbeb6e4e1`: R6, R6-T, R5, R7 (R6 is released Saturday 9 January, the rules and flag Monday 11, R5 after; R6 as cut on R5 would have turned on `claimRequired` early). The switches lane has my word. (2) The first school day with students: asked of the owner (the calendar page says Tuesday 5 January; `functions/shared/schoolYearCalendar.mjs` has 4 and 5 January as staff days). Until he answers, line 11 is read on or after Wednesday 6 January.
+- **The owner's terminal:** the 4a plan on the scratch copy finished at 09:14 UTC (200 roster rows, 175 in 11 classes and 25 with no class id; kept records in the delete list as the plan directs; 0 sign-in accounts, because a scratch copy holds none, so account deletion is not rehearsed). He is checking the list himself before the scratch purge.
+
 ### State, 09:25 UTC on 2026-12-22: THE OWNER'S YES TO Q146 TO Q150; #886 open; `main` will move five to seven times today
 
 - **Order of the openings, one at a time, each merged when green:** #886 the midnight-wait fix (open now, head `4790a394c0bb`, tree `7afced414b78`); then the demo four; then SERVER-KEY-FORM-CHECK; SIGNIN-AFTER-MARK; goal setting S1, S1b, S1c one after another. After each merge I post the new `main` here and check the next applies unchanged.
