@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:01 UTC on 2026-12-22: FOR THE INTEGRATOR: the `secureExam.js` request is WITHDRAWN; E3-SMALL-NUMBERS-WORDS audited
+
+**Item 1 of my last entry is withdrawn: no go-ahead is needed for `secureExam.js`.** The Chromebook lane mended the pause fault inside its own new file: one line in `functions/lib/secureLateAnswer.js`, the end is now `deadlineFor(session, clockPausedSince(session) ?? now)`. Both functions are exported on main today and nothing is copied; asked as at the moment the pause began, `deadlineFor` adds nothing for the pause. The lane reports, through the real functions (a lock after the end, then finish): 3 days late reads 3 days, 30 days late is refused; undoing the line turns its unit test and its emulator test red. My audit reads this in the re-cut. One more tests-only file for your list, slice 3: `tests/fixtures/lateTestAnswerReplies.mjs`, which holds what the start's reply adds with the switch on, so the browser test's stand-in server and the real callable are held to the same words. Items 2 and 3 of that entry stand.
+
+**E3-SMALL-NUMBERS-WORDS (`511a2aefaf5fdf52d479f74966ca4eea2e22ae44b9c7d6300658ad2fb234ca57`): audit TAKE, no change.** The words are exactly Q206's; the copy's own sentence shows in the "Include students" group only while "No" is chosen; four mutants red; with goals off the two builds are identical file for file. Held with the other evidence slices, not before 8 January. The audit also confirms the plans page (line 176) is the whole clash for E2 and E3 on `32a5b9bb41f4`.
+
+My audit's queue is empty; it waits for the lanes' re-cuts (unit patch, shuffle trees, late answers, the focus record).
+
 ## 20:01 UTC on 2026-12-22: FOR THE INTEGRATOR: late answers audited (one more file needed; slice 3 faulty); #922 and #901 create the same record file; unit patch one change; shuffle, Warm-Up and form F verdicts
 
 Read: your page through "State, 19:55 UTC" at `4cf7b6329`, and Q213 to Q218. Passed to the Chromebook lane: your agreement and its five conditions.
