@@ -70,7 +70,7 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `1963
 | 12 | `SV-2b-grades.patch` | frame `cc9ceee75` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | `f8921a5bc7ed` | none |
 | 13 | `SV-2c-late-passes.patch` | frame `cc9ceee75` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | `b20ed07c9729` | none |
 | 14 | `SV-2d-hand-over-the-way-out.patch` | frame `cc9ceee75` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | `31b8f3564f9f` | none |
-| 15 | `base-SV-2b-join-on-05-C.patch` | this lane | `b42148a2acd265c7ad9c471655524737a1bd90e5db79c622d98614d3e62d3c93` | `4f0ed375fb75` | the screens lane's `SV-2b-join-hide` (`20f3a7ac`) clashes with their own `SV-3-4` and `SV-4-2b`: two ledger records and their browser check. This is it with both sides kept, until they cut it again |
+| 15 | `SV-2b-join-hide.patch` | screens `d83c0dc3a` | `7dcd9c134b97562ac73f98722be5deeae9ac85eb8dc0bdb733a614c0b4c5d8bd` | `4f0ed375fb75` | none: their new cut. It also goes on right after 2b |
 | 16 | `05-D-one-full-screen.patch` | question frame `34b83401a` | `d9b06d2c6cd62acdf430e51f72daeed71359f47d897061495c47a780e4f43d27` | `4e979ea67c99` | none |
 | 17 | `05-E-short-window.patch` | question frame `34b83401a` | `622f39736f9b8064c349ab91542df366690031842427e4b89a123c346a485029` | `9340ea97b887` | none |
 | 18 | `05-F-follow-ups.patch` | question frame `34b83401a` | `40b1c2b147a63db385eeaba784dfdf6faf55fcfb91f683150054ae07ef958c3f` | `6f077c847c39` | none |
@@ -89,8 +89,8 @@ difference.
 **What this copy brings:** the untrue sentence on the assignment page is gone (`SV-3-4`); `05-D`, `05-E` and `05-F` are in, and go on 1c with 2a to
 2d without a clash. The first-load sizes and the timings below were measured on the copy before it.
 
-**Still to come:** the frame lane's next 1c, and `05-D` cut again on it: until then a phone has no Log Out while a question is open. The
-screens lane's own join. `05-G` waits for `A11Y-M`.
+**Still to come:** the frame lane's next 1c, and `05-D` cut again on it: until then a phone has no Log Out while a question is open. `SV-4-3`,
+which the screens lane may cut again with its work on the time to Home. `05-G` waits for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
