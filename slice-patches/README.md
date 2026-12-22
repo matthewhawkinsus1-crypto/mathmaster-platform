@@ -35,6 +35,8 @@ Still true, and not a fault in these slices: while the notes are open, the bar a
 - The example's sheet covers the frame, its bottom bar and its Tools sheet.
 - The two branches meet in two test files, `fakeFirestore.js` and `fixture.js`, where each adds its own lesson to a list. Keep both.
 
+**In the owner's preview** (`claude/preview-new-student-view` at `42edb6c9c`): walked by hand at 360 x 740 as Devon Hale, from Assignments to "Everything in One Lesson": notes, the moving equation, the question, the moving graph. Nothing broke or scrolled sideways. That copy does not have MOVING-BACK. The notes said "expressions. This card is done."; they now say "Yes, expressions. This card is done.", or "The word is ..." after Show me.
+
 To see it: `npx vite --config tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort`, open `/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910006&studentView=new&questions=moving`, then `/assignments/a-today/classwork/1?as=student&studentId=910006&questions=moving`.
 
 ## NOTES-CLOZE adds up to 61 bytes to the first load, and the owner accepted that
@@ -66,8 +68,8 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | ledger 0, lint 0, build 0, first load 0, suite 0: 22049 pass, 0 fail, 2 skipped |
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | **running, not finished** |
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `bcbc2bc2257ec59c8e1d0c0086304c8ab48c3130` | **running, not finished** |
-| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `d578412fd445d8caf71e8d854fe903799c72012a` | **running, not finished** |
-| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `87e15ca28f0d8509c5057b7680e16b35ad6bb430` | **running, not finished** |
+| NOTES-CLOZE | `b90504de79c1da6ef9ea47de5e368ee97d4f54b1bd023cd8bbfc708dbf073a7e` | `df19a87c2e1f87b2ee28b905c093099c08595c1c` | **running, not finished** |
+| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `99d8753f8c70c292621b4aaee538e0202a299318` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.

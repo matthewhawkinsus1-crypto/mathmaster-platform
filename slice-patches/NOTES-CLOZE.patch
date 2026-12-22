@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 11:53:53 +0000
+Date: Tue, 22 Dec 2026 15:39:00 +0000
 Subject: [PATCH] Classwork notes: fill in the word, before the first question,
  switch off
 
@@ -35,13 +35,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  src/platform/notes/ClassworkNotesOpening.jsx  |  63 +++++++
  src/platform/notes/classworkNotes.js          | 163 ++++++++++++++++++
  tests/browser/classworkNotes.html             |   8 +
- tests/browser/classworkNotes.mjs              | 143 +++++++++++++++
+ tests/browser/classworkNotes.mjs              | 145 ++++++++++++++++
  tests/browser/classworkNotes.vite.config.mjs  |  23 +++
  tests/browser/classworkNotesMain.jsx          |  84 +++++++++
  tests/platform/classworkNotes.test.mjs        | 135 +++++++++++++++
  .../referenceInformationHierarchy.test.mjs    |   2 +-
  vite.config.js                                |   3 +
- 29 files changed, 915 insertions(+), 5 deletions(-)
+ 29 files changed, 917 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/classwork-notes.md
  create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
@@ -166,12 +166,12 @@ index 0000000000000000000000000000000000000000..202e58884549b8fb121f871d9735a022
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..25a58e91b606333c0c91dde14bf80a60a5460781
+index 0000000000000000000000000000000000000000..ef2fe029caf537654c51c26ed05bf97cfc51012a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c92ab286641fb2f4","at":"+1,104 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useRef, useState } from 'react';"}
++{"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
 new file mode 100644
@@ -469,7 +469,7 @@ index a25113911321035c5f29117d00b452addd37c1b0..5d791de5a96d95e58d02bbe83eaa7f5a
            <legend style={legendStyle}>Guided Notes by section</legend>
 diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..2a45d89c9e4c2b5f704e0cdbcf6fd88f3688c94f
+index 0000000000000000000000000000000000000000..add6e4d0d825927447465e2dd38628d60d34d472
 --- /dev/null
 +++ b/src/platform/notes/ClassworkNotes.jsx
 @@ -0,0 +1,104 @@
@@ -520,7 +520,7 @@ index 0000000000000000000000000000000000000000..2a45d89c9e4c2b5f704e0cdbcf6fd88f
 +    setStored(next, { edit: true });
 +    setChosen(null);
 +    setMisses(0);
-+    setSaid(blanksLeft([card], next) ? `${card.answers[blank]}. Now the next blank.` : `${card.answers[blank]}. This card is done.`);
++    setSaid(`${shown ? 'The word is' : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
 +    // The word pressed may be gone now: the finished sentence is what comes next.
 +    if (!blanksLeft([card], next)) cardRef.current?.focus();
 +  };
@@ -831,10 +831,10 @@ index 0000000000000000000000000000000000000000..6cf4952ae085b225ea53f5ae06cf689b
 +</html>
 diff --git a/tests/browser/classworkNotes.mjs b/tests/browser/classworkNotes.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..299386770f2ddcc9d9a401e498d2410057bff9c0
+index 0000000000000000000000000000000000000000..d7f02d4e3bd798885667b4ed6026671f1c580a2c
 --- /dev/null
 +++ b/tests/browser/classworkNotes.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,145 @@
 +// CLASSWORK NOTES: FILL IN THE WORD
 +// (docs/plans/2026-12-22-guided-notes-design.md, slice 1).
 +//
@@ -912,7 +912,9 @@ index 0000000000000000000000000000000000000000..299386770f2ddcc9d9a401e498d24100
 +  await word(page, 'solution');
 +  check(await page.locator('[data-notes-show]').count() === 1, 'after two misses there is Show me');
 +  await page.locator('[data-notes-show]').click();
++  check(await said(page) === 'The word is equation. Now the next blank.', 'Show me gives the word, and does not say the student found it', await said(page));
 +  await word(page, 'expressions');
++  check(await said(page) === 'Yes, expressions. This card is done.', 'the right word gets a yes', await said(page));
 +  check(await page.locator('[data-notes-filled]').count() === 2 && !(await page.locator('[data-notes-blank]').count()), 'the finished card reads as a sentence', await page.locator('[data-notes-card]').innerText());
 +  await page.locator('[data-notes-next]').click();
 +  await go('opening=1');
