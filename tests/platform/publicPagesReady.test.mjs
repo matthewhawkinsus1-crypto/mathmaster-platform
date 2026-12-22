@@ -7,11 +7,18 @@
 // So this file does not ask whether the switch is off. It asks: IF it is on,
 // is every page approved by the owner and free of blanks? Off, the pages may
 // be drafts. On, a single draft page or a single blank fails here.
+//
+// The same for hosting. firebase.json sends "no-cache" for the app's addresses
+// by a list, and the three new addresses are not on it. That file is not
+// folded by the switch: a line added there is live at the next deploy, switch
+// off or not, so it is not in this patch. Instead, on, this file fails until
+// the list has all three, so the two go out in one release.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PUBLIC_PAGES } from '../../src/platform/publicPages/publicPagesSwitch.js';
 import { DRAFT_NOTICE, OWNER_BLANK, PUBLIC_PAGE_WORDS } from '../../src/app/public/publicPageWords.js';
 import { publishBlockers } from './helpers/publicPagesReady.mjs';
+import { publicPageIds, publicPagePath } from '../../src/app/public/publicPagePaths.js';
 
 const page = (status, ...texts) => ({ title: 'A page', status, sections: [{ heading: 'A heading', items: texts.map((text, index) => ({ id: `X-0${index + 1}`, text })) }] });
 
@@ -39,4 +46,16 @@ test('the page draws the draft notice for exactly the pages this test calls draf
   assert.match(source, /\{words\.status !== 'approved' && <p className="mm-public__draft" role="note">\{DRAFT_NOTICE\}<\/p>\}/,
     'the notice comes off only for "approved": a page with any other status still says it is a draft');
   assert.match(DRAFT_NOTICE, /^Draft\./);
+});
+
+test('with the switch on, hosting sends no-cache for the three addresses', async () => {
+  const { readFileSync } = await import('node:fs');
+  const hosting = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8')).hosting;
+  const noCache = (Array.isArray(hosting) ? hosting : [hosting]).flatMap((site) => site.headers || [])
+    .filter((rule) => rule.regex && (rule.headers || []).some((header) => header.key === 'Cache-Control' && /no-cache/.test(header.value)))
+    .map((rule) => new RegExp(rule.regex));
+  assert.ok(noCache.some((rule) => rule.test('/assignments') && rule.test('/grades')), 'the app\'s own addresses are found on the no-cache list, so this test reads the right rule');
+  const missing = publicPageIds().map(publicPagePath).filter((address) => !noCache.some((rule) => rule.test(address) && rule.test(`${address}/`)));
+  assert.ok(!PUBLIC_PAGES || missing.length === 0,
+    `PUBLIC_PAGES is on, and firebase.json's no-cache list lacks ${missing.join(', ')}: after a release a browser could keep an old copy of the page's shell and ask for files that are gone. Add them in the release that turns the switch on.`);
 });

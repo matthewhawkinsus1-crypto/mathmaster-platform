@@ -219,7 +219,7 @@ The patch, its sha256, its base, the tree it gives and the full suite's exact co
 
 The page itself is two files fetched only when a page is opened: 10,442 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
 
-**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
+**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (4) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
 
 | Broken on purpose | What failed |
 | --- | --- |
@@ -235,8 +235,9 @@ The page itself is two files fetched only when a page is opened: 10,442 bytes of
 | The same, with every blank filled but the pages left as drafts | the ready test, naming 3 draft pages |
 | The same, with the pages marked approved but one blank left | the ready test and the words test |
 | A page's status set to a word other than draft or approved | the words test |
+| The switch on with every page filled and approved, and `firebase.json` as it is today | the ready test: the no-cache list lacks `/privacy`, `/terms`, `/contact` |
 
-And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved" and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
+And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved", the three addresses on the no-cache list and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
 
 **In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
 
@@ -260,7 +261,7 @@ Two places and no more: the import on line 6, and the one folded block on lines 
 
 ## For the integrator before the switch goes on
 
-1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. The lane did not touch `firebase.json`. Add the three to that list in the release that turns the switch on.
+1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. Add the three to that list in the release that turns the switch on. **Why it is not in this patch:** `firebase.json` is not folded by the switch. A line added there is live at the next deploy whether the switch is on or off, so the patch would no longer change nothing while off, and the file was not on the list sent to the integrator. **What holds it instead:** `publicPagesReady.test.mjs` fails when the switch is on and the list lacks any of the three, so the switch cannot go on without them.
 2. **The draft notice** comes off per page, with the owner's yes for that page.
 3. **Signed in, an address like `/privacy` used to land on Home with "That page is not in MathMaster".** On, it opens the page. Off, unchanged.
 
