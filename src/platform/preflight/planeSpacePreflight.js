@@ -33,6 +33,16 @@
  *     question of another type whose variant is a Plane Space item is a Plane
  *     Space item for some students. Each variant is checked as the question
  *     it becomes;
+ *   - SECTION RECOVERY IS A ONE-TRY SECTION (the owner, Q237). A Warm-Up or
+ *     Exit Ticket a student missed can come back as a Recovery, dealt again
+ *     from a question family, and a Recovery is answered once. An Exit Ticket
+ *     is refused already. A Warm-Up Plane Space item is refused when a
+ *     Recovery could deal it again: when it is built from a question family
+ *     (`questionFamily`), or when the slot Recovery generates from
+ *     (assessRecoverySlot, the same reading Recovery itself uses) is a Plane
+ *     Space item. A Warm-Up Plane Space question with fixed numbers is not
+ *     dealt again: a Recovery of that Warm-Up either leaves it out or deals
+ *     the bound family's question, which is not Plane Space;
  *   - the refusal is the tool's own declared capability
  *     (toolCapabilities.js, supportsAssessmentMode: false). When the words
  *     are reworked for graded use, that one line is what changes.
@@ -48,6 +58,9 @@ import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy
 import { ACTIVITY_POLICIES, getEffectiveActivityPolicy, isActivityRole } from '../../../functions/shared/activityPolicies.mjs';
 import { resolveQuestionActivityRole } from '../policies/activityPolicies.js';
 import { getToolCapabilities } from '../../tools/toolCapabilities.js';
+import { RECOVERY_SECTIONS } from '../../../functions/shared/recoveryPolicy.mjs';
+import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
+import { assessRecoverySlot } from '../../../functions/shared/sectionRecoveryReadiness.mjs';
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -60,6 +73,14 @@ const sectionWords = (role) => SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[rol
 
 /** Is the tool declared fit for a graded check with one try? (toolCapabilities.js) */
 export const planeSpaceFitForGradedChecks = () => getToolCapabilities(PLANE_SPACE_TOOL).supportsAssessmentMode === true;
+
+/** Could a Section Recovery deal this Plane Space item again? Read as Recovery reads it (sectionRecoveryReadiness.mjs). */
+export const planeSpaceComesBackInRecovery = (question = {}, { assignment = {}, role = '' } = {}) => {
+  if (!RECOVERY_SECTIONS.includes(role)) return false;
+  if (isFamilyBackedQuestion(question)) return true;
+  const slot = assessRecoverySlot({ assignmentId: String(assignment?.id || ''), question, assignment: isObject(assignment?.recoveryContent) ? assignment : null });
+  return isObject(slot.recoveryQuestion) && isPlaneSpaceItem(slot.recoveryQuestion);
+};
 
 /** What stops one Plane Space item from being given, in words a teacher can act on. */
 export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1, label = `Question ${questionNumber}` } = {}) => {
@@ -76,6 +97,8 @@ export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, quest
     errors.push(`${label} is a Plane Space item whose section role, "${String(named)}", is not one the app knows. Plane Space is given on ${GIVEN_WORDS} sections only. Give the question one of those roles.`);
   } else if (oneTry && !planeSpaceFitForGradedChecks()) {
     errors.push(`${label} is a Plane Space item in ${sectionWords(role)} section, where a student has one try. Plane Space says how the planes meet as the student works, so it is given on ${GIVEN_WORDS} sections only. Move the question, or use the written question in its place.`);
+  } else if (!planeSpaceFitForGradedChecks() && planeSpaceComesBackInRecovery(question, { assignment, role })) {
+    errors.push(`${label} is a Plane Space item that can come back in Section Recovery, where a student has one try. A ${ACTIVITY_POLICIES[role]?.name || role} question built from a question family is dealt again in a Recovery. Give the question fixed numbers (no questionFamily), or move it to Classwork or Practice.`);
   }
   if (isObject(question.assessmentContext)) {
     errors.push(`${label} is a Plane Space item with an assessment context. Plane Space is never on a secure test.`);

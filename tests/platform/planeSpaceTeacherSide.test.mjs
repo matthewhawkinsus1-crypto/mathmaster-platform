@@ -239,6 +239,37 @@ test('the role is read as the student\'s app reads it: the assignment\'s when th
   }
 });
 
+test('Section Recovery counts as one try: a Warm-Up Plane Space item that a Recovery could deal again is refused (the owner, Q237)', async () => {
+  const { RECOVERY_SECTIONS } = await import('../../functions/shared/recoveryPolicy.mjs');
+  const { assessRecoverySlot } = await import('../../functions/shared/sectionRecoveryReadiness.mjs');
+  const { planeSpaceComesBackInRecovery } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+  // The sections a Recovery exists for. The Exit Ticket is refused as one try; the Warm-Up is the one this rule adds.
+  assert.deepEqual(RECOVERY_SECTIONS, ['warmup', 'dol']);
+  const FAMILY = { questionFamily: { id: 'planes.madeUp', version: 1 } };
+  const fromFamily = { ...TURN, ...FAMILY, activityRole: 'warmup' };
+  // Recovery reads such a question as a family slot: it is what would be dealt again.
+  assert.equal(assessRecoverySlot({ assignmentId: 'a', question: fromFamily }).source, 'family');
+  assert.equal(planeSpaceComesBackInRecovery(fromFamily, { role: 'warmup' }), true);
+  assert.deepEqual(planeSpaceQuestionErrors(fromFamily, { questionNumber: 1 }), ['Question 1 is a Plane Space item that can come back in Section Recovery, where a student has one try. A Warm-Up question built from a question family is dealt again in a Recovery. Give the question fixed numbers (no questionFamily), or move it to Classwork or Practice.']);
+  assert.equal(planeSpaceQuestionErrors({ ...BUILD, ...FAMILY, activityRole: 'warmup' }).length, 1);
+  // The same family-backed item where no Recovery exists is not refused by this rule.
+  for (const role of ['classwork', 'practice']) assert.deepEqual(planeSpaceQuestionErrors({ ...TURN, ...FAMILY, activityRole: role }), [], role);
+  // A Warm-Up Plane Space question with fixed numbers is not dealt again, so it stays.
+  const fixed = { ...TURN, activityRole: 'warmup' };
+  assert.equal(assessRecoverySlot({ assignmentId: 'a', question: fixed }).recoveryQuestion, null);
+  assert.equal(planeSpaceComesBackInRecovery(fixed, { role: 'warmup' }), false);
+  assert.deepEqual(planeSpaceQuestionErrors(fixed), []);
+  // An Exit Ticket one is refused as one try, family or not: one sentence, not two.
+  assert.equal(planeSpaceQuestionErrors({ ...TURN, ...FAMILY, activityRole: 'dol' }).length, 1);
+  // A variant that makes a Warm-Up question family-backed is read too, and so is the whole of Pre-Flight.
+  const found = auditAssignmentPlaneSpace({}, [{ ...TURN, activityRole: 'warmup', variants: [{ ...FAMILY }] }]);
+  assert.equal(found.errors.length, 1);
+  assert.match(found.errors[0], /^Question 1, variant 1 is a Plane Space item that can come back in Section Recovery/);
+  const model = buildAssignmentV5PreflightModel(assignmentWith([['warmup', [{ ...TURN, ...FAMILY }]], ['practice', [BUILD]]]));
+  assert.equal(model.isValid, false);
+  assert.ok(model.errors.some((error) => error.startsWith('Question 1 is a Plane Space item that can come back in Section Recovery')), model.errors.join(' | '));
+});
+
 test('the refusal is the tool\'s own declared capability, and something reads it', async () => {
   const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
   const { planeSpaceFitForGradedChecks } = await import('../../src/platform/preflight/planeSpacePreflight.js');
