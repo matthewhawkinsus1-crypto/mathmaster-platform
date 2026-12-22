@@ -1,0 +1,509 @@
+diff --git a/docs/plans/switch-ledger/notes/plane-step-per-axis.md b/docs/plans/switch-ledger/notes/plane-step-per-axis.md
+new file mode 100644
+index 000000000..21482a391
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/plane-step-per-axis.md
+@@ -0,0 +1,6 @@
++# Each axis of a plane may have its own plotting step
++
++- **Box (d), a fix, no switch.** Content review, row 43. One step for both axes put correct points out of reach: a press on (1, 35) landed on (0, 35).
++- **The default is unchanged.** `snapStep` still means both axes. `xSnapStep` and `ySnapStep` are optional, and only the systems graph passes them, from the question's `graph`.
++- **Presses, drags, the keyboard's crosshair, the drawn grid and the spoken description** all follow the same two steps.
++- **When a student sees it.** After the next site deploy, and once a teacher re-imports the lesson. An assignment already published keeps its own copy.
+diff --git a/docs/plans/switch-ledger/src/platform/language/graphDescription.js.json b/docs/plans/switch-ledger/src/platform/language/graphDescription.js.json
+new file mode 100644
+index 000000000..8c22ec550
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/language/graphDescription.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2f72be01c0825b3e","at":"+823,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"de84d1886e315277","at":"+771,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json b/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json
+new file mode 100644
+index 000000000..9557c0b61
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"12f90226f5dde04d","at":"+481,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"336557c0f4b3cc48","at":"+1314","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"3487892da833d0db","at":"+453,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"4dc5fcbbf7b149ad","at":"+690","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"4dc5fcbbf7b149ad#2","at":"+706","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"5eb82522766c3de9","at":"+605","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"79e54abaa9da36ae","at":"+395,6","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"c0e82c97c898adf0","at":"+490,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"cb7c7356052172a5","at":"+178,5","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"cf6fe7f763fabfee","at":"+402,5","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"e172a7c0fef442f2","at":"+1333","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/planeTouch.js.json b/docs/plans/switch-ledger/src/tools/shared/planeTouch.js.json
+new file mode 100644
+index 000000000..1a490ea1d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/planeTouch.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"be58f9e2a228b6a6","at":"+96,3","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"c0cd4c0529b68b87","at":"+135,5","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"f0cb23d4e3f39a8e","at":"+112,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+new file mode 100644
+index 000000000..f07915e20
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
++]
+diff --git a/src/platform/language/graphDescription.js b/src/platform/language/graphDescription.js
+index a0e12f54c..14703bf06 100644
+--- a/src/platform/language/graphDescription.js
++++ b/src/platform/language/graphDescription.js
+@@ -768,6 +768,8 @@ const describeKinds = ({
+ export function describeCoordinatePlane({
+   xMin = -10, xMax = 10, yMin = -10, yMax = 10,
+   xTickStep = null, yTickStep = null, snapStep = 1,
++  // One axis's own step (CoordinatePlane), else snapStep.
++  xSnapStep = null, ySnapStep = null,
+   points = [], lines = [], functions = [], polylines = [], regions = [],
+   verticalLines = [], horizontalLines = [],
+   // `revealCoordinates` may be passed and is deliberately ignored: the
+@@ -818,8 +820,8 @@ export function describeCoordinatePlane({
+   const xStep = Number(xTickStep) > 0 ? Number(xTickStep) : niceStep(w.xMax - w.xMin);
+   const yStep = Number(yTickStep) > 0 ? Number(yTickStep) : niceStep(w.yMax - w.yMin);
+   const res = {
+-    x: resolutionFor(w.xMax - w.xMin, snapStep, xStep, minorGridDrawn),
+-    y: resolutionFor(w.yMax - w.yMin, snapStep, yStep, minorGridDrawn),
++    x: resolutionFor(w.xMax - w.xMin, Number(xSnapStep) > 0 ? xSnapStep : snapStep, xStep, minorGridDrawn),
++    y: resolutionFor(w.yMax - w.yMin, Number(ySnapStep) > 0 ? ySnapStep : snapStep, yStep, minorGridDrawn),
+   };
+   const list = (value) => (Array.isArray(value) ? value : []);
+ 
+diff --git a/src/tools/shared/CoordinatePlane.jsx b/src/tools/shared/CoordinatePlane.jsx
+index 59ae7e4bf..d3bf7c60a 100644
+--- a/src/tools/shared/CoordinatePlane.jsx
++++ b/src/tools/shared/CoordinatePlane.jsx
+@@ -175,6 +175,11 @@ export default function CoordinatePlane({
+   // never be able to land on (3, -1.5). Tools pass 0.5/0.25 only when the
+   // question genuinely lives between the gridlines.
+   snapStep = 1,
++  // One axis's own step, where the two scales differ (x in weeks, y in tens of
++  // dollars): one step for both cannot reach (1, 35) and (0, 25) alike. Left
++  // out, or not a positive number, that axis uses snapStep.
++  xSnapStep = null,
++  ySnapStep = null,
+   cursorLabel = 'Point',
+   // COORDINATE READOUT — ON BY DEFAULT, OFF WHERE READING THE PLANE IS THE ANSWER.
+   //
+@@ -387,13 +392,18 @@ export default function CoordinatePlane({
+ 
+   // Minor lines sit at the resolution the student can actually click, so the
+   // grid tells the truth about where a point can land.
+-  const minorStep = Number.isFinite(Number(snapStep)) && Number(snapStep) > 0 ? Number(snapStep) : 1;
++  // [across, up]: the same number twice unless an axis has its own step.
++  const positiveStep = (step) => Number.isFinite(Number(step)) && Number(step) > 0;
++  const xSnap = positiveStep(xSnapStep) ? Number(xSnapStep) : snapStep;
++  const ySnap = positiveStep(ySnapStep) ? Number(ySnapStep) : snapStep;
++  const minorStep = [xSnap, ySnap].map((step) => (positiveStep(step) ? Number(step) : 1));
++  const [xMinorStep, yMinorStep] = minorStep;
+   const showMinorGrid = (interactive || readableGrid)
+-    && (xMax - xMin) / minorStep <= MAX_MINOR_LINES
+-    && (yMax - yMin) / minorStep <= MAX_MINOR_LINES
+-    && minorStep < xStep;
+-  const xMinor = showMinorGrid ? buildMinorTicks(xMin, xMax, minorStep) : [];
+-  const yMinor = showMinorGrid ? buildMinorTicks(yMin, yMax, minorStep) : [];
++    && (xMax - xMin) / xMinorStep <= MAX_MINOR_LINES
++    && (yMax - yMin) / yMinorStep <= MAX_MINOR_LINES
++    && (xMinorStep < xStep || (xMinorStep !== yMinorStep && yMinorStep < yStep));
++  const xMinor = showMinorGrid ? buildMinorTicks(xMin, xMax, xMinorStep) : [];
++  const yMinor = showMinorGrid ? buildMinorTicks(yMin, yMax, yMinorStep) : [];
+ 
+   // Keep the tick labels visible when the origin is scrolled out of the window
+   // instead of letting them render off the edge of the plot.
+@@ -440,8 +450,8 @@ export default function CoordinatePlane({
+       reach: finger ? FINGER_REACH_PX / viewBoxRenderScale({ rect, viewBoxWidth: width, viewBoxHeight: height }) : 0,
+     });
+     if (!point) return null;
+-    const x = finger ? snapInsideWindow(point.x, snapStep, xMin, xMax) : snapValue(point.x, snapStep);
+-    const y = finger ? snapInsideWindow(point.y, snapStep, yMin, yMax) : snapValue(point.y, snapStep);
++    const x = finger ? snapInsideWindow(point.x, xSnap, xMin, xMax) : snapValue(point.x, xSnap);
++    const y = finger ? snapInsideWindow(point.y, ySnap, yMin, yMax) : snapValue(point.y, ySnap);
+     if (x == null || y == null) return null;
+     // CLAMPED TO THE AUTHORED DOMAIN, not to the current view. Intentional
+     // button zoom must not become a way to answer outside the authored graph.
+@@ -468,8 +478,8 @@ export default function CoordinatePlane({
+   const MIN_SPAN_STEPS = 4;
+   const MAX_DOMAIN_MULTIPLE = 2;
+ 
+-  const clampSpan = (span, domainSpan) => Math.min(
+-    Math.max(span, minorStep * MIN_SPAN_STEPS),
++  const clampSpan = (span, domainSpan, step) => Math.min(
++    Math.max(span, step * MIN_SPAN_STEPS),
+     domainSpan * MAX_DOMAIN_MULTIPLE,
+   );
+ 
+@@ -477,8 +487,8 @@ export default function CoordinatePlane({
+     if (!zoomable) return;
+     setView((current) => {
+       const from = current || domain;
+-      const xSpan = clampSpan((from.xMax - from.xMin) * factor, domainXMax - domainXMin);
+-      const ySpan = clampSpan((from.yMax - from.yMin) * factor, domainYMax - domainYMin);
++      const xSpan = clampSpan((from.xMax - from.xMin) * factor, domainXMax - domainXMin, xMinorStep);
++      const ySpan = clampSpan((from.yMax - from.yMin) * factor, domainYMax - domainYMin, yMinorStep);
+       const fx = focus && Number.isFinite(focus[0]) ? focus[0] : (from.xMin + from.xMax) / 2;
+       const fy = focus && Number.isFinite(focus[1]) ? focus[1] : (from.yMin + from.yMax) / 2;
+       const ratioX = (fx - from.xMin) / Math.max(1e-9, from.xMax - from.xMin);
+@@ -592,7 +602,7 @@ export default function CoordinatePlane({
+     setPointerPreview(null);
+     setKeyboardCursor((current) => {
+       const base = keyboardSpot(current || [0, 0]);
+-      return keyboardSpot([base[0] + dx * minorStep, base[1] + dy * minorStep]);
++      return keyboardSpot([base[0] + dx * xMinorStep, base[1] + dy * yMinorStep]);
+     });
+   };
+ 
+@@ -677,7 +687,7 @@ export default function CoordinatePlane({
+   // every render: the description follows what they say, not the object.
+   const toolMarksKey = JSON.stringify([toolMarks?.kinds ?? null, toolMarks?.features ?? null]);
+   const generatedDescription = useMemo(() => describeCoordinatePlane({
+-    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep,
++    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep, xSnapStep, ySnapStep,
+     detail: descriptionDetail,
+     minorGridDrawn: showMinorGrid,
+     listPlottedPoints: interactive,
+@@ -693,7 +703,7 @@ export default function CoordinatePlane({
+     toolMarks: hasToolMarks ? toolMarks : null,
+     emptyText: interactive ? 'Nothing is plotted yet.' : 'Nothing is plotted.',
+   }), [
+-    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep,
++    xMin, xMax, yMin, yMax, xTickStep, yTickStep, snapStep, xSnapStep, ySnapStep,
+     describedPoints, describedLines, describedFunctions, describedPolylines, describedRegions, describedVerticals, describedHorizontals,
+     nameText, hasToolMarks, interactive, descriptionDetail, showMinorGrid, toolMarksKey,
+   ]);
+@@ -1301,7 +1311,7 @@ export default function CoordinatePlane({
+             <div className="mathmaster-plot-help" style={{ margin: '6px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textAlign: 'left' }}>
+               {showPlotHelp === 'keyboard' ? null : (
+                 <p style={{ margin: 0 }}>
+-                  Press the grid and slide to aim{minorStep === 1 ? ' at a whole-number point' : ''} — the point lands where you
++                  Press the grid and slide to aim{xMinorStep === 1 && yMinorStep === 1 ? ' at a whole-number point' : ''} — the point lands where you
+                   let go{canMovePoints ? '; drag a point to move it' : ''}.
+                   {keyboardHelpVisible ? '' : ` ${KEYBOARD_ROUTE_SENTENCE}`}
+                 </p>
+@@ -1320,7 +1330,7 @@ export default function CoordinatePlane({
+               {keyboardHelpVisible ? (
+                 <p style={{ margin: '3px 0 0' }}>
+                   The arrow keys move the
+-                  crosshair{minorStep === 1 ? ' one unit' : ` by ${tidy(minorStep)}`} (Shift for five); Enter plots it.
++                  crosshair{xMinorStep !== yMinorStep ? ` ${tidy(xMinorStep)} across or ${tidy(yMinorStep)} up` : xMinorStep === 1 ? ' one unit' : ` by ${tidy(xMinorStep)}`} (Shift for five); Enter plots it.
+                   {zoomable ? ' The +/− buttons below zoom in when you need a closer view.' : ''}
+                 </p>
+               ) : showPlotHelp === 'keyboard' ? (
+diff --git a/src/tools/shared/planeTouch.js b/src/tools/shared/planeTouch.js
+index 4e1afdf5f..442b9cac8 100644
+--- a/src/tools/shared/planeTouch.js
++++ b/src/tools/shared/planeTouch.js
+@@ -93,6 +93,9 @@ export const snapInsideWindow = (value, step, low, high) => {
+   return tidy((first <= last ? clamp(nearest, first, last) : nearest) * size);
+ };
+ 
++/** A grid step as [across, up]: one number is both. */
++const axisSteps = (step) => (Array.isArray(step) ? step : [step, step]);
++
+ /*
+  * WHERE THE KEYBOARD'S CROSSHAIR STANDS (found by N60, on laptops too).
+  *
+@@ -106,8 +109,8 @@ export const snapInsideWindow = (value, step, low, high) => {
+  * on the authored edge (CoordinatePlane.jsx).
+  */
+ export const keyboardGridPoint = ([x, y], step, view, domain = view) => [
+-  snapInsideWindow(x, step, Math.max(view.xMin, domain.xMin), Math.min(view.xMax, domain.xMax)),
+-  snapInsideWindow(y, step, Math.max(view.yMin, domain.yMin), Math.min(view.yMax, domain.yMax)),
++  snapInsideWindow(x, axisSteps(step)[0], Math.max(view.xMin, domain.xMin), Math.min(view.xMax, domain.xMax)),
++  snapInsideWindow(y, axisSteps(step)[1], Math.max(view.yMin, domain.yMin), Math.min(view.yMax, domain.yMax)),
+ ];
+ 
+ /*
+@@ -129,7 +132,9 @@ export const keyboardGridPoint = ([x, y], step, view, domain = view) => [
+  * snap, where a press is not snapped either).
+  */
+ export const pressPicksUpPoint = ([pressX, pressY], [pointX, pointY], step) => {
+-  const size = Number(step) > 0 ? Number(step) : 1;
+-  const half = size / 2 + size * 1e-6;
+-  return Math.abs(pressX - pointX) <= half && Math.abs(pressY - pointY) <= half;
++  const [halfX, halfY] = axisSteps(step).map((given) => {
++    const size = Number(given) > 0 ? Number(given) : 1;
++    return size / 2 + size * 1e-6;
++  });
++  return Math.abs(pressX - pointX) <= halfX && Math.abs(pressY - pointY) <= halfY;
+ };
+diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+index 665408d75..846042b5e 100644
+--- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
++++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+@@ -628,6 +628,7 @@ function LinearConstructMode({ questionData, onAction }) {
+             yMin={questionData.graph?.yMin ?? -6} yMax={questionData.graph?.yMax ?? 12}
+             xTickStep={questionData.graph?.xStep ?? null} yTickStep={questionData.graph?.yStep ?? null}
+             snapStep={Number(questionData.snapStep) > 0 ? Number(questionData.snapStep) : 1}
++            xSnapStep={questionData.graph?.xSnapStep ?? null} ySnapStep={questionData.graph?.ySnapStep ?? null}
+             lines={drawnLines}
+             points={plotted}
+             onPlot={handlePlot}
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json
+index 1d3b38825..b6748738d 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json
+@@ -747,7 +747,9 @@
+             "yMin": 0,
+             "yMax": 500,
+             "xStep": 50,
+-            "yStep": 50
++            "yStep": 50,
++            "xSnapStep": 50,
++            "ySnapStep": 25
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1018,7 +1020,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 5
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1086,7 +1090,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 2
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1149,7 +1155,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 5
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1827,7 +1835,9 @@
+             "yMin": 0,
+             "yMax": 140,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 2
+           },
+           "interaction": "construct",
+           "equationLabels": [
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
+index c39c4743f..807819ad3 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
+@@ -667,7 +667,9 @@
+             "yMin": 0,
+             "yMax": 500,
+             "xStep": 50,
+-            "yStep": 50
++            "yStep": 50,
++            "xSnapStep": 50,
++            "ySnapStep": 25
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1028,7 +1030,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 5
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1096,7 +1100,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 2
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -1159,7 +1165,9 @@
+             "yMin": 0,
+             "yMax": 160,
+             "xStep": 1,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 1,
++            "ySnapStep": 5
+           },
+           "interaction": "construct",
+           "equationLabels": [
+@@ -2092,13 +2100,15 @@
+             "xMin": 0,
+             "xMax": 200,
+             "yMin": 0,
+-            "yMax": 120,
++            "yMax": 90,
+             "xStep": 20,
+-            "yStep": 10
++            "yStep": 10,
++            "xSnapStep": 10,
++            "ySnapStep": 1
+           },
+           "hints": [
+             "Start each line at its y-intercept: the fixed charge.",
+-            "Find a second point on each line by substituting a number of miles, such as 20 or 50.",
++            "Find a second point on each line. Substitute a number of miles, such as 20.",
+             "Read the crossing point and check it in both models."
+           ],
+           "scaffold": {
+@@ -2115,7 +2125,7 @@
+           ],
+           "solutionReview": {
+             "reasoning": [
+-              "A passes through (0, 40) and (20, 45); B through (0, 25) and (50, 45).",
++              "A passes through (0, 40) and (20, 45); B through (0, 25) and (20, 33).",
+               "The lines cross at (100, 65).",
+               "Check: 0.25(100) + 40 = 65 and 0.4(100) + 25 = 65."
+             ],
+diff --git a/tests/platform/planePanZoomContract.test.mjs b/tests/platform/planePanZoomContract.test.mjs
+index b31b808c1..394d06a4c 100644
+--- a/tests/platform/planePanZoomContract.test.mjs
++++ b/tests/platform/planePanZoomContract.test.mjs
+@@ -92,7 +92,9 @@ test('zoom is bounded at both ends', () => {
+   // already restores the authored window, so a bigger multiple only makes the
+   // axes small again — the exact problem this feature exists to fix.
+   assert.match(plane, /const MAX_DOMAIN_MULTIPLE = 2;/);
+-  assert.match(plane, /Math\.max\(span, minorStep \* MIN_SPAN_STEPS\)/);
++  assert.match(plane, /Math\.max\(span, step \* MIN_SPAN_STEPS\)/);
++  assert.match(plane, /domainXMax - domainXMin, xMinorStep\)/);
++  assert.match(plane, /domainYMax - domainYMin, yMinorStep\)/);
+ });
+ 
+ /* ---------- everything a pinch does, a button does ---------- */
+diff --git a/tests/platform/planeStepsPerAxis.test.mjs b/tests/platform/planeStepsPerAxis.test.mjs
+new file mode 100644
+index 000000000..de8f9ff81
+--- /dev/null
++++ b/tests/platform/planeStepsPerAxis.test.mjs
+@@ -0,0 +1,75 @@
++// EACH AXIS MAY HAVE ITS OWN PLOTTING STEP.
++//
++// Content review, row 43 (Algebra I, Module 3 Topic 2 Lesson 1): x in weeks and
++// y in dollars shared one step of 5, so a press on (1, 35), a correct point,
++// landed on (0, 35) and was marked wrong. The graph now says a step for x and a
++// step for y; a plane that says neither behaves as it did.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { keyboardGridPoint, pressPicksUpPoint, snapInsideWindow } from '../../src/tools/shared/planeTouch.js';
++import { describeCoordinatePlane } from '../../src/platform/language/graphDescription.js';
++import systemsWorkspaceGrader from '../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
++
++const questionsOf = (node) => (Array.isArray(node) ? node.flatMap(questionsOf)
++  : !node || typeof node !== 'object' ? []
++    : [...(node.graph?.xSnapStep ? [node] : []), ...Object.values(node).flatMap(questionsOf)]);
++const questions = ['', '_Honors'].flatMap((suffix) => questionsOf(JSON.parse(readFileSync(
++  new URL(`../../teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing${suffix}.json`, import.meta.url), 'utf8',
++))));
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++const onStep = (value, step) => near(value / step, Math.round(value / step));
++
++test('ten questions with two scales say a step for each axis', () => {
++  assert.deepEqual(questions.map((question) => question.questionId), [
++    'm3t2l1-cw-7', 'm3t2l1-cw-10', 'm3t2l1-cw-11', 'm3t2l1-cw-12', 'm3t2l1-pr-8',
++    'm3t2l1h-cw-6', 'm3t2l1h-cw-10', 'm3t2l1h-cw-11', 'm3t2l1h-cw-12', 'm3t2l1h-pr-8',
++  ]);
++});
++
++questions.forEach(({ questionId, system, graph, ...rest }) => {
++  const lines = [[system.m1, system.b1], [system.m2, system.b2]];
++  const xs = [];
++  for (let x = graph.xMin; x <= graph.xMax; x += graph.xSnapStep) xs.push(x);
++  const reachable = lines.map(([m, b]) => xs.map((x) => [x, m * x + b])
++    .filter(([, y]) => y >= graph.yMin && y <= graph.yMax && onStep(y, graph.ySnapStep)));
++
++  test(`${questionId}: every whole step along each line that is in the window can be pressed`, () => {
++    lines.forEach(([m, b], index) => {
++      const inWindow = xs.map((x) => m * x + b).filter((y) => y >= graph.yMin && y <= graph.yMax);
++      // Company A gains $2.50 every 10 miles: every second point is a whole dollar.
++      const share = questionId === 'm3t2l1h-pr-8' && index === 0 ? 2 : 1;
++      assert.equal(reachable[index].length, Math.ceil(inWindow.length / share), `line ${index + 1}`);
++    });
++    const steps = [graph.xSnapStep, graph.ySnapStep];
++    reachable.flat().forEach(([x, y]) => {
++      assert.deepEqual([snapInsideWindow(x, steps[0], graph.xMin, graph.xMax), snapInsideWindow(y, steps[1], graph.yMin, graph.yMax)].map(Number), [x, Number(y.toFixed(6))]);
++      assert.deepEqual(keyboardGridPoint([x, y], steps, graph), [x, Number(y.toFixed(6))]);
++    });
++    // The lines the plane draws tell the truth: both steps are fine enough to draw.
++    assert.ok((graph.xMax - graph.xMin) / steps[0] <= 90 && (graph.yMax - graph.yMin) / steps[1] <= 90);
++  });
++
++  test(`${questionId}: any two of those points on each line are graded right`, () => {
++    const question = { type: 'systemsWorkspace', questionId, system, graph, ...rest };
++    const work = (points) => ({ construction: points.map((pair) => ({ points: pair.map(([x, y]) => ({ x, y })) })) });
++    const right = (points) => systemsWorkspaceGrader.grade(question, work(points)).parts.filter((part) => part.id.startsWith('line-')).every((part) => part.isCorrect);
++    assert.equal(right(reachable.map((points) => [points[0], points[1]])), true);
++    assert.equal(right(reachable.map((points) => [points.at(-2), points.at(-1)])), true);
++    // One step up, one step across, and the same point twice stay wrong.
++    assert.equal(right(reachable.map((points) => [points[0], [points[1][0], points[1][1] + graph.ySnapStep]])), false);
++    assert.equal(right(reachable.map((points) => [points[0], [points[1][0] + graph.xSnapStep, points[1][1]]])), false);
++    assert.equal(right(reachable.map((points) => [points[0], points[0]])), false);
++  });
++});
++
++test('one step still means both axes, and a pair is read across then up', () => {
++  const view = { xMin: 0, xMax: 10, yMin: 0, yMax: 160 };
++  assert.deepEqual(keyboardGridPoint([1.2, 33], 5, view), [0, 35]);
++  assert.deepEqual(keyboardGridPoint([1.2, 33], [1, 5], view), [1, 35]);
++  assert.equal(pressPicksUpPoint([1, 35], [0, 35], 5), true);
++  assert.equal(pressPicksUpPoint([1, 35], [0, 35], [1, 5]), false);
++  assert.equal(pressPicksUpPoint([0, 35], [0, 35], [1, 5]), true);
++  const plane = { ...view, xTickStep: 1, yTickStep: 10, snapStep: 5, minorGridDrawn: true };
++  assert.deepEqual(describeCoordinatePlane({ ...plane, xSnapStep: null, ySnapStep: null }), describeCoordinatePlane(plane));
++});
+diff --git a/tests/platform/planeTouchPrecision.test.mjs b/tests/platform/planeTouchPrecision.test.mjs
+index b88f0702c..429fcf638 100644
+--- a/tests/platform/planeTouchPrecision.test.mjs
++++ b/tests/platform/planeTouchPrecision.test.mjs
+@@ -168,8 +168,8 @@ test('the plane gives a finger the reach and the window snap, and a mouse and a
+   const convert = region(plane, 'const graphPointFromEvent = (event) => {', 'const MIN_SPAN_STEPS', 'the press-to-point conversion');
+   assert.match(convert, /const finger = event\.pointerType === 'touch';/);
+   assert.match(convert, /reach: finger \? FINGER_REACH_PX \/ viewBoxRenderScale\(\{ rect, viewBoxWidth: width, viewBoxHeight: height \}\) : 0,/);
+-  assert.match(convert, /const x = finger \? snapInsideWindow\(point\.x, snapStep, xMin, xMax\) : snapValue\(point\.x, snapStep\);/);
+-  assert.match(convert, /const y = finger \? snapInsideWindow\(point\.y, snapStep, yMin, yMax\) : snapValue\(point\.y, snapStep\);/);
++  assert.match(convert, /const x = finger \? snapInsideWindow\(point\.x, xSnap, xMin, xMax\) : snapValue\(point\.x, xSnap\);/);
++  assert.match(convert, /const y = finger \? snapInsideWindow\(point\.y, ySnap, yMin, yMax\) : snapValue\(point\.y, ySnap\);/);
+   // Still clamped to the authored domain after the snap (planePanZoomContract).
+   assert.match(convert, /return \[clamp\(x, domainXMin, domainXMax\), clamp\(y, domainYMin, domainYMax\)\];/);
+   // The keyboard's crosshair is not a press: no finger's reach. (Where it may
+@@ -283,7 +283,7 @@ test('zoomed out, the keyboard crosshair stays on the authored graph, as a press
+ test('the plane\'s keys go through that rule: the arrows, the first key and Enter', () => {
+   assert.match(plane, /const keyboardSpot = \(point\) => keyboardGridPoint\(point, minorStep, \{ xMin, xMax, yMin, yMax \}, domain\);/, 'the window drawn, and the authored graph');
+   const move = region(plane, 'const moveKeyboardCursor = (dx, dy) => {', 'const handleKeyDown', 'the arrow keys');
+-  assert.match(move, /const base = keyboardSpot\(current \|\| \[0, 0\]\);\s*return keyboardSpot\(\[base\[0\] \+ dx \* minorStep, base\[1\] \+ dy \* minorStep\]\);/, 'a grid step a key, from a grid point to a grid point');
++  assert.match(move, /const base = keyboardSpot\(current \|\| \[0, 0\]\);\s*return keyboardSpot\(\[base\[0\] \+ dx \* xMinorStep, base\[1\] \+ dy \* yMinorStep\]\);/, 'a grid step a key, from a grid point to a grid point');
+   assert.doesNotMatch(move, /clamp\(tidy\(base/, 'no longer clamped to the window\'s edge');
+   const enter = region(region(plane, 'const handleKeyDown = (event) => {', '\n  };', 'the plane\'s keys'), "case 'Enter':", "case 'Escape':", 'Enter');
+   assert.match(enter, /const target = keyboardSpot\(keyboardCursor \|\| \[0, 0\]\);\s*setKeyboardCursor\(target\);/, 'Enter plots where the crosshair stands, on the grid');
