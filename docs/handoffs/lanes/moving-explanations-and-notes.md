@@ -21,3 +21,6 @@ Raised only, not fixed here. All seen on 22 December in the made-up school with 
 | Assignments list in the preview, phone | Four tabs do not fit, so "Done" sits alone on a second row | The row looks broken | Every student on a phone |
 | Assignment page in the preview, phone, before any work | "Grade so far" shows a long dash in large type, then "Not counted yet — nothing has been recorded for this assignment." | A large mark that means nothing; the sentence is enough | Every student opening new work |
 | "Why this step?" in a worked example, phone | The heading breaks across the top edge of its own box | It looks like a drawing fault | Students on a phone in Classwork |
+| Notes or a worked example open over a question, laptop and phone | The pop-up's letters are in a different typeface from the page behind it | It looks like part of another site | Every student who opens one |
+| Any question in the newest question frame, laptop | "Due: Dec 17, 2026, 11:59" with "PM" alone on a second line | One word on its own line looks like a mistake | Every student with a due time |
+| Any question in the newest question frame, laptop | Two full-screen buttons, one above the other: a picture in the top bar and "Full screen" in the strip | It is not clear whether they do the same thing | Every student on a laptop |

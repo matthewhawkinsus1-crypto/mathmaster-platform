@@ -42,6 +42,8 @@ Still true, and not a fault in these slices: while the notes are open, the bar a
 
 **In the owner's preview** (`claude/preview-new-student-view` at `42edb6c9c`): walked by hand at 360 x 740 as Devon Hale, from Assignments to "Everything in One Lesson": notes, the moving equation, the question, the moving graph. Nothing broke or scrolled sideways. That copy does not have MOVING-BACK. The notes said "expressions. This card is done."; they now say "Yes, expressions. This card is done.", or "The word is ..." after Show me.
 
+Run again on 22 December with the question frame lane's newest layout (A, C, D, E and F at 34b83401a, with SV-1c 776ada462): 72 of 72, laptop and phone. No product file clashed. Their A and NEW-VIEW-CHECK both add a made-up lesson in the same lines of `fakeFirestore.js` and `fixture.js`, and both record hunks in `assignmentWorkspaceView.jsx.json`: whichever lands second keeps both.
+
 To see it: `npx vite --config tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort`, open `/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910006&studentView=new&questions=moving`, then `/assignments/a-today/classwork/1?as=student&studentId=910006&questions=moving`.
 
 ## NOTES-CLOZE adds up to 61 bytes to the first load, and the owner accepted that
