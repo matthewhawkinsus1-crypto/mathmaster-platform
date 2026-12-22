@@ -32,13 +32,13 @@ A shape and a move appear, such as "reflect over the y-axis." The student places
 
 ## What it takes
 
-1. Check the Geometry tool against this page: arrow keys for every step, no answer spoken aloud, named corners, and turns about the origin.
-2. A My Math Path entry for it, if it has none.
+1. **A My Math Path entry that keeps the answer on the server.** This is missing. Today the question sends its moves to the browser, and the image can be worked out from them. The new courses lane will build this next. The questions wait for it.
+2. A check with a screen reader. Nobody has done one yet. That lane says the rest works: every step by keyboard, corners by name, turns about the origin, fraction dilations, and the written rule.
 3. Ten questions for 8.10C, then dilations for 8.3B and 8.3C.
 
 **Size: medium**, because the tool itself is being built elsewhere.
 
 ## Questions for the owner
 
-1. Write the 8.10C questions as soon as the tool passes its audit? *I recommend yes: 8.10C is readiness.*
+1. Write the 8.10C questions as soon as the My Math Path entry is built and audited? *I recommend yes: 8.10C is readiness.*
 2. Should turns in grade 8 be about the origin only? *I recommend yes; that is what the standard says.*
