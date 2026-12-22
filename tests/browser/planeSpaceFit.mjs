@@ -21,6 +21,8 @@
  *   MOTION    a plane glides to its new place; with reduced motion it is there
  *             at once.
  *   SOUND     silent until the student turns it on.
+ *   TEACHER   the teacher's preview says how the item is marked and what View
+ *             Student Work will show; a student's screen does not.
  *   WORDS     the picture has a text alternative that names every equation
  *             and how the planes meet, and a live region says each change.
  */
@@ -335,5 +337,24 @@ for (const reduced of [false, true]) {
   await close();
 }
 
+/* ------------------------------------------------------------------- TEACHER */
+// A teacher looking at the item before assigning is told how it is marked; a student is not.
+for (const [item, words] of [['onePoint', /no answer key: any three planes that meet the task are right/], ['turn', /replays the student's own moves on this system, refuses a move that is not a legal one/]]) {
+  const teacher = await open(`item=${item}&view=teacher`);
+  const note = teacher.page.locator('[data-plane-space-teacher-note]');
+  assert.equal(await note.count(), 1, `${item}: the teacher's preview carries the note`);
+  assert.match(await note.innerText(), /^For the teacher\. /);
+  assert.match(await note.innerText(), words);
+  assert.match(await note.innerText(), /View Student Work/);
+  const clipped = await note.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+  assert.equal(clipped, false);
+  await shot(teacher.page, `teacher-${item}`);
+  assert.deepEqual(teacher.errors, []);
+  await teacher.close();
+  const student = await open(`item=${item}`);
+  assert.equal(await student.page.locator('[data-plane-space-teacher-note]').count(), 0, `${item}: a student never sees the teacher's note`);
+  await student.close();
+}
+
 await browser.close();
-console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound and words all passed.');
+console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound, words and the teacher\'s note all passed.');

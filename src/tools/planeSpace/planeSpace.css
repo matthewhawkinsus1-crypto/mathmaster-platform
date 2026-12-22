@@ -163,3 +163,4 @@
 .mm-plane-space .ps-log { margin: 0 0 8px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); max-height: 3.1em; overflow: auto; }
 .mm-plane-space .ps-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
 .mm-plane-space .ps-note { margin: 4px 0; }
+.mm-plane-space .ps-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }

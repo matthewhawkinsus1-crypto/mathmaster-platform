@@ -246,13 +246,38 @@ export const axisNote = (plane) => {
   return '';
 };
 
+/* --------------------------------------------------- planes on a question */
+
+/**
+ * Three planes as a question holds them. A stored assignment is a Firestore
+ * document, and Firestore holds no array directly inside an array, so a
+ * question names its planes: `{ A: [a, b, c, d], B: [...], C: [...] }`. A list
+ * of three is read as well (the student's own work, which travels as text, and
+ * a question built in memory). Anything else is null.
+ */
+export const namedPlanes = (value) => {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value);
+    if (keys.length === PLANE_NAMES.length && PLANE_NAMES.every((name) => Array.isArray(value[name]))) return PLANE_NAMES.map((name) => value[name]);
+  }
+  return null;
+};
+
+/** Three planes in the form a stored question holds them. */
+export const planesByName = (planes) => Object.fromEntries(PLANE_NAMES.map((name, index) => [name, planes[index].slice(0, 4)]));
+
 /* ------------------------------------------------------------------ build */
+
+// The question's own starting planes when they are ones the controls can reach, or null.
+const startPlanesOf = (question = {}) => {
+  const planes = namedPlanes(question.startPlanes);
+  return isPlaneTriple(planes) && planes.every(isBuildablePlane) ? copyPlanes(planes) : null;
+};
 
 /** The planes a build question opens on. */
 export const buildStartOf = (question = {}) => (
-  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane)
-    ? copyPlanes(question.startPlanes)
-    : copyPlanes(DEFAULT_BUILD_START)
+  startPlanesOf(question) || copyPlanes(DEFAULT_BUILD_START)
 );
 
 export const buildGoalOf = (question = {}) => (BUILD_GOALS.includes(question.goal) ? question.goal : 'onePoint');
@@ -305,9 +330,10 @@ export const judgeBuild = (question, planes) => {
 /* ------------------------------------------------------------------- turn */
 
 /** The system a turn question starts from, or null when the question has none. */
-export const turnSystemOf = (question = {}) => (
-  isPlaneTriple(question.system, QUESTION_ENTRY_LIMIT) ? copyPlanes(question.system) : null
-);
+export const turnSystemOf = (question = {}) => {
+  const planes = namedPlanes(question.system);
+  return isPlaneTriple(planes, QUESTION_ENTRY_LIMIT) ? copyPlanes(planes) : null;
+};
 
 const isIndex = (value) => value === 0 || value === 1 || value === 2;
 const isMultiplier = (value) => isWhole(value) && value !== 0 && Math.abs(value) <= TURN_LIMITS.multiplier;
@@ -424,8 +450,8 @@ export const planeSpaceQuestionProblems = (question = {}) => {
   if (!PLANE_SPACE_MODES.includes(mode)) return [`planeSpace mode must be one of: ${PLANE_SPACE_MODES.join(', ')}.`];
   if (mode === 'build') {
     if (!BUILD_GOALS.includes(question.goal)) problems.push(`planeSpace build goal must be one of: ${BUILD_GOALS.join(', ')}.`);
-    if (question.startPlanes != null && !(isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane))) {
-      problems.push(`planeSpace startPlanes must be three planes [a, b, c, d] of whole numbers, a, b, c from ${-BUILD_LIMITS.coefficient} to ${BUILD_LIMITS.coefficient} and not all 0, d from ${-BUILD_LIMITS.constant} to ${BUILD_LIMITS.constant}.`);
+    if (question.startPlanes != null && !startPlanesOf(question)) {
+      problems.push(`planeSpace startPlanes must be three planes, { A: [a, b, c, d], B: [...], C: [...] }, of whole numbers, a, b, c from ${-BUILD_LIMITS.coefficient} to ${BUILD_LIMITS.coefficient} and not all 0, d from ${-BUILD_LIMITS.constant} to ${BUILD_LIMITS.constant}.`);
     }
     if (question.goal === 'throughPoint' && !throughPointOf(question)) {
       problems.push(`planeSpace throughPoint must be three whole numbers from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}.`);
@@ -437,7 +463,7 @@ export const planeSpaceQuestionProblems = (question = {}) => {
     return problems;
   }
   const system = turnSystemOf(question);
-  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than ${QUESTION_ENTRY_LIMIT}, a, b, c not all 0.`];
+  if (!system) return [`planeSpace system must be three planes, { A: [a, b, c, d], B: [...], C: [...] }, of whole numbers no larger than ${QUESTION_ENTRY_LIMIT}, a, b, c not all 0.`];
   const point = commonPointExact(system);
   if (!point) return ['planeSpace system must have exactly one solution.'];
   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');

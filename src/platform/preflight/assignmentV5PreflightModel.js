@@ -32,6 +32,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
 // Calculator technique items: judged only with the switch on (functions/shared/learningDesignSwitches.mjs).
 import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
 import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
+import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
+import { auditAssignmentPlaneSpace } from './planeSpacePreflight.js';
 import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
 import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
 import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
@@ -316,6 +318,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
   // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
+  // A Plane Space item that cannot be given as it stands (planeSpacePreflight.js): blocking.
+  // With the switch off this is not in the build, and the tool schema refuses the item.
+  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'blocking', messages: auditAssignmentPlaneSpace(runtimeSource, questions, deliveredOnly).errors });
 
   const errors = diagnosticGroups
     .filter((group) => group.severity === 'blocking')

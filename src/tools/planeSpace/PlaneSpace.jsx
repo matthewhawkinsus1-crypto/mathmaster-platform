@@ -5,7 +5,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
-import { SubmitText, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+import { SubmitText, useTeacherView, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
 import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs';
 import { resolvePlaneSpaceMode } from '../../../functions/shared/serverGrading/declarations/planeSpace.mjs';
 import {
@@ -58,6 +58,9 @@ import './planeSpace.css';
  * The point where all three meet is a dot with no numbers on it, and is not
  * drawn at all where the activity withholds verdicts.
  *
+ * A teacher looking at the item (a preview before assigning) is told, under
+ * the buttons, how it is marked and what View Student Work will show.
+ *
  * Sound is off unless the student turns it on (planeSpaceSound.js). Planes
  * glide to a new place, or jump when the device asks for reduced motion.
  */
@@ -97,6 +100,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
   const mode = resolvePlaneSpaceMode(questionData);
   const turning = mode === 'turn';
   const { verdictsWithheld, questionTerminal } = useToolRuntimeContext();
+  const teacherView = useTeacherView();
   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
   const start = buildStartOf(questionData);
   const system = turnSystemOf(questionData);
@@ -268,6 +272,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
             <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
           </div>
           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
+          {teacherView ? (
+            <p className="ps-teacher" data-plane-space-teacher-note="">
+              <strong>For the teacher. </strong>
+              {turning
+                ? 'This item has no answer key. The server replays the student\'s own moves on this system, refuses a move that is not a legal one, and marks one part for each of x, y and z standing alone. View Student Work lists every move and the equation it made.'
+                : 'This item has no answer key: any three planes that meet the task are right. The server works out how the planes meet from the twelve whole numbers the student built. View Student Work shows the three equations and how they meet.'}
+              {' '}The point where the planes meet is a dot with no numbers on it, and is not drawn where verdicts are withheld.
+            </p>
+          ) : null}
           {feedback ? (
             <div data-plane-space-result="">
               <ResultPill ok={feedback.isCorrect}>
