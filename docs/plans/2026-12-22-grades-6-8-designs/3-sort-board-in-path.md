@@ -24,7 +24,7 @@
 
 ## In a Live Challenge round
 
-The same six cards for everyone. The number keys 1, 2 and 3 send the picked card to a group, so a round takes no typing and no dragging. The round ends when the board is right, not when it is full.
+The same six cards for everyone. The number keys 1, 2 and 3 send the picked card to a group, so a round takes no typing and no dragging. One Check marks the whole board. No card is marked by itself, so guessing card by card does not pay.
 
 ## How it is marked
 

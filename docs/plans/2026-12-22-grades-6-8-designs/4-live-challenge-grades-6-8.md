@@ -39,6 +39,8 @@ The same screens as today, with smaller numbers and no calculator in grades 6 an
 
 **Size: medium** for Solver Race and Inequality Graphing Rush alone. Each other game adds a small piece. No new grader.
 
+**A longer clock needs one more fact.** The game design lane measured that every bank question gets 25 seconds in a "45 second" Standard Challenge, because no bank question records its number of steps. That lane estimates about a quarter of grade 6 DOK 2 questions need longer. I have not checked this myself.
+
 ## Questions for the owner
 
 1. Start with Solver Race in all three grades? *I recommend yes: it reaches three readiness standards at once.*
