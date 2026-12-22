@@ -13,6 +13,7 @@ import {
   rowsNotCreated,
   rowsNotCreatedCsv,
   splitPastedLine,
+  summarizePastedRoster,
 } from '../../src/platform/admin/pastedRosterModel.js';
 import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
 
@@ -41,14 +42,43 @@ test('\\r\\n and blank lines are accepted; line numbers are the paste\'s own', (
   assert.deepEqual(rows.map((row) => row.line), [2, 5]);
 });
 
-test('a first row with no digit in its ID cell is a header, shown and ignored; a numeric first row is kept', () => {
+test('a first row of column headings is a header, shown and not sent; a numeric first row is kept', () => {
   const withHeader = parsePastedRoster('Student ID\tFirst name\tLast name\n1500123\tJordan\tWilliams');
   assert.deepEqual(withHeader.header, { line: 1, cells: ['Student ID', 'First name', 'Last name'] });
   assert.equal(withHeader.rows.length, 1);
   const without = parsePastedRoster('1500123\tJordan\tWilliams\nStudent ID\tFirst\tLast');
   assert.equal(without.header, null);
+  assert.equal(parsePastedRoster('1500123\tFirst\tLast').header, null, 'a row with a number for an ID is a student, whatever its names say');
   assert.equal(without.rows.length, 2, 'only the FIRST row can be a header');
   assert.equal(byLine(preview('1500123\tJordan\tWilliams\nStudent ID\tFirst\tLast'))[2].status, 'blocked', 'a later word row is a bad row, not a header');
+});
+
+test('headings are read however a school system words them, when they are in the screen\'s order', () => {
+  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name']) {
+    const parsed = parsePastedRoster(`${line}\n1500123\tJordan\tWilliams`);
+    assert.equal(parsed.error, null, line);
+    assert.equal(parsed.header?.line, 1, line);
+    assert.equal(parsed.rows.length, 1, line);
+  }
+});
+
+test('a header naming the columns in another order refuses the whole paste: swapped names are never previewed as ready', () => {
+  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name']) {
+    const parsed = parsePastedRoster(`${line}\n1500123\tWilliams\tJordan`);
+    assert.deepEqual(parsed.rows, [], `no row to preview or send: ${line}`);
+    assert.match(parsed.error, /The header row reads ".+"\. The columns must be District\/SIS student ID, First name, Last name, in that order\./, line);
+  }
+});
+
+test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
+  for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
+    const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
+    assert.equal(parsePastedRoster(text).header, null, `"${id}" is not a header`);
+    const rows = preview(text);
+    assert.deepEqual(rows.map((row) => [row.line, row.firstName, row.status]), [[1, 'Jordan', 'blocked'], [2, 'Avery', 'ready']], `"${id}"`);
+    assert.equal(summarizePastedRoster(rows).blocked, 1);
+    assert.deepEqual(rowsNotCreated(rows).map((row) => row.line), [1, 2], 'listed among the rows not created (nothing is sent yet)');
+  }
 });
 
 test('an empty paste, or only a header, is refused before any preview', () => {
