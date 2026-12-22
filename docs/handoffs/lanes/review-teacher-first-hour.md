@@ -471,7 +471,19 @@ Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no b
 ### What the owner answered at about 21:15 UTC on 2026-12-22 ("Accept 221-225"), for this lane
 
 - **Q222: yes** to the Weekly Path sentence (above).
-- **Q224: yes** to finding 51 being built and opened right after #901, "with about 42 compressed bytes". That figure was mine and was wrong. Measured: the plain sentence is 79 (61 together with form F), the class bar 34. The integrator takes the measured figures back to the owner.
+- **Q224: yes** to finding 51 being built and opened right after #901, "with about 42 compressed bytes". That figure was mine and was wrong. Measured: the plain sentence is 79 (61 together with form F), the class bar 34. The integrator ruled at 22:05 UTC: the class bar form, 34, is under what the owner said yes to and is taken; the plain form is set aside.
+
+### `slice-patches/new-view-no-class-says-why-BAR-with-check.patch` (finding 51), the form chosen under Q224
+
+- sha256 `cf44a94db9cb5e237795dc10ff99469427a4b4641e327856e792a6a3259a3af1`. Base: main `870b3d78159b` with #901 (`b73bf72a2a9c`), tree `55d4bd9d1697d35909f5916e642b79fbca4ffdaa`. With the patch: `3edb8bd7c2667b4dc196dd14199deeaec29bd5f1`. It lands after #901.
+- One product hunk, box a: Class, Weekly Path and Pacing draw the usual view's class bar for a teacher of no class.
+- First load, by content: 34 compressed bytes (102 raw) for the teacher; 16 (88 raw) together with form F; 0 for sign-in and the student.
+- The empty moment, first opening only, production build, one browser, three runs each: 0.31 to 0.32 s with no limit and on slow 4G, 0.52 to 0.53 s on slow 3G.
+- Ledger 0, `switchLedger.test.mjs` 0. **Journeys, five mutations, lint, builds, budget and the four shards are running.**
+
+**The stack on that main, ledger 0 at each step** (measured from main with #901): #922 joined `2630c63bf3bc`; focus `e68a9a68f3d7`; form F `d1e6468b00cb`; class bar form `de26a1ca0f5e`; Weekly Path words `79b3b603b1c6`. Form F alone over #901: `05ad5148327b`. Weekly Path words alone on main: `c66fa3989f5d`.
+
+The plain form, set aside, had passed everything on the older main: journeys, lint, builds, budget, shards 0, 0, 0, 0 (22,112 pass, 2 skipped).
 
 ## Tests-only patch
 
