@@ -49,7 +49,7 @@ index 000000000..7b65d5956
 +]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..550b4d3bc
+index 000000000..2426617c7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
 @@ -0,0 +1,53 @@
@@ -98,8 +98,8 @@ index 000000000..550b4d3bc
 +**In the browser:** the first load is the same by content (sign-in, student home and teacher home, compared file by file). One file loaded
 +later, the district profile's, grows by 121 bytes: it lists every switch, server-only ones too.
 +
-+**For the integrator's pages, not changed here:** `docs/commercial/data-map.md`, the row for `examSessions/items`, should name the late
-+answer.
++**Not in this slice:** the row for `examSessions/items` in `docs/commercial/data-map.md` does not name the late answer yet. The page is
++generated from `scripts/lib/districtDataMapNotes.mjs`, a file this lane may not change without a go-ahead; asked for, by line.
 +
 +**Proof:** `tests/platform/secureLateAnswer.test.mjs` (the rules) and `tests/integration/lateTestAnswer.test.mjs` (the real functions on the
 +Firestore emulator, run with the other integration tests by `npm run test:challenge-finish`).

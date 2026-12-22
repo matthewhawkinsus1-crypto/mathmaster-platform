@@ -14,7 +14,7 @@ index 40da94bb1..367d2e8f8 100644
  {"key":"f151ac2bf059b21b","at":"+26","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"},
  {"key":"fadd47c9de57cf6f","at":"+1126,46","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 8bd0c4b74..368094213 100644
+index 01ebeac1d..8999f1ef5 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
 @@ -74,3 +74,44 @@ that the student's first load shares.
@@ -60,8 +60,8 @@ index 8bd0c4b74..368094213 100644
 +by about 4 KB in all).
 +
 +**Proof:** `tests/platform/lateTestAnswerDevice.test.mjs`; `tests/browser/secureLateAnswer.mjs` (the real screen at 1366x768 with the
-+server out of reach as the time ends; the switch off, as before), run by hand: no workflow lists it, and `.github` is the
-+integrator's; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
++server out of reach as the time ends; the switch off, as before), run by hand: no workflow runs it until the
++integrator's own patch adds it, after this slice lands; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 index d3d9adc70..dc5236af1 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json

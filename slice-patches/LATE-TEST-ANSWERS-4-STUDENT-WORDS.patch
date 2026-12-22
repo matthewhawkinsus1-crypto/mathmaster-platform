@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 368094213..573fa51a2 100644
+index 8999f1ef5..4781f81b3 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
 @@ -115,3 +115,25 @@ by about 4 KB in all).
  **Proof:** `tests/platform/lateTestAnswerDevice.test.mjs`; `tests/browser/secureLateAnswer.mjs` (the real screen at 1366x768 with the
- server out of reach as the time ends; the switch off, as before), run by hand: no workflow lists it, and `.github` is the
- integrator's; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
+ server out of reach as the time ends; the switch off, as before), run by hand: no workflow runs it until the
+ integrator's own patch adds it, after this slice lands; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
 +
 +## Slice 4: what the student is told. On slice 3; land it only with slice 2, which is what makes "your teacher can see it" true
 +
