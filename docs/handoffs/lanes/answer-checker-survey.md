@@ -7,6 +7,12 @@
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 15:19 UTC: where each December 22 patch stands.** All apply unchanged on main `c874fbe1d`.
+  - Ready for audit: `PATH-BANK-KEYS-WRONG-EVERY-VERSION` (tree `d36ba417b`) and the default `SECURE-TEST-FACTORED-FORM-ACCEPTED` (tree `1fae16845`). The default's full suite: exit 0, 22,058 tests, 0 fail, 2 skipped.
+  - Not ready: `SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator` (tree `9331b5c9a`). Its full suite was stopped at a time limit and is running again in four shards.
+  - Not ready: `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION`, saved here while its shards run. Ledger, lint, build and first load exit 0.
+  - HOLD: both cuts of `PATH-BANK-REGRESSION-TOLERANCE`. They go on top of the patch above, and their full suites come next.
+
 - **2026-12-22 14:03 UTC: HOLD both cuts of `PATH-BANK-REGRESSION-TOLERANCE`.** The full platform suite found an existing test that fails with the patch: `supportFamily_dataAndModels.test.mjs`.
   - It is a false match, 49/10 found inside 2349/107, and main has it on other draws. The patch still cannot open with a red test.
   - An 11-line repair in `src/` works in a scratch copy. It is outside the patch's allowed files and waits for a ruling. See HOLD in `slice-patches/README.md`.

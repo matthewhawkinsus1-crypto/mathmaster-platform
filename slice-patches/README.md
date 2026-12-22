@@ -6,6 +6,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
+| `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: **NOT READY, full suite still running.** The guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch | main `c874fbe1d` | `d99d77205` | `fa6ef1ba9` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: **the default.** The unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `06b23de1f` on `30508f5c2`; `7ed58d343` on `dd63511ff` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`: the alternative; **needs the owner to change his ruling of 19 November for this Test** | main `0bf98dfbd` | `418d531f4` | `a799fcfcd`; `000555c18` on `30508f5c2`; `183f15123` on `dd63511ff` | `8830f613e4d22fcdd3ef3835efd7d3c3b64b4508bdf6f022f0c193b2f032a962` |
 | `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91) | main `89f122214`; also cut-tested on `0bf98dfbd` | `320df9406` | `e26555876`; `2bd93d463` on `0bf98dfbd` | `07df56ddaff1608ca9cbabc1d6008e3ccc9751b3e9b619cb117fc4eac8c5745c` |
