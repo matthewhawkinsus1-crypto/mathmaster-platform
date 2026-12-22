@@ -20,10 +20,15 @@ less than I said; F36 is new.
 
 Ninth part added 22 December 2026, 16:49 UTC: the new student view, Live Challenge, grades and reports. It adds F44 to F48, all MINOR.
 
+Tenth part added 22 December 2026, 17:11 UTC: supports and more question types in the new student view, and a whole Live Challenge on the real server code.
+It adds F49 to F52 and **corrects F38**: the invisible letters are there for every student, not only with High contrast.
+
 ## Delivery: four patches (22 December 2026, 15:50 UTC)
 
 **The lanes lead's audit:** patch 4 **TAKE**. Patches 1, 2 and 3 **TAKE once the owner says yes** to how they look. It rebuilt every tree and ran
 the colour test itself. It also found that the test's list of allowed failures was not exact; patch 3 is cut again for that (below).
+**The new cut is CONFIRMED in both forms** (22 December 2026, told to me by 17:11 UTC): 22,960 pairs, 0 failing, 31 listed, and the audit's own breaks all fail the test.
+The calculator fix is open as held draft #900, so **the after-calculator form of patch 3 is the one that will be offered**.
 Nothing is applied to main.
 
 On main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f` (tree `58fd74dea5f81d77a36475875465f2cf422d4ed8`), each applies as is.
@@ -127,6 +132,10 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 | P34 | Live Challenge projector, text at 150% | The title is cut: "Period 3 Warm-Up C…" with room below it | Cut in front of the class | Teachers who enlarge text |
 | P35 | New teacher view, Families, Contact | Labels centred over left-aligned boxes; the follow-up date box is square and runs past the card's edge | Unstyled beside its neighbours | Teachers |
 | P36 | New teacher view, Grading, Readiness | Row names and explanations are centred under left-aligned headings; the page has no "Readiness" title as the other tabs do; two students are "Name unavailable" (this may be the harness's data) | Reads like an older screen | Coordinators, who will look here |
+| P37 | Live Challenge, a wrong answer | The student is told "0% credit +0 points", never that the answer is not right | Cold, and unclear beside "Correct! +1146 points" | Every student who misses a round |
+| P38 | Live Challenge, round results | The "T-1st" medal wraps to two lines and spills out of its circle | Overflowing badge | Students who tie |
+| P39 | A lesson while the Warm-Up is open | A yellow bar says "Warm-Up active, 9:36 remaining" and a pop-up says the same again, over the question, for about ten seconds on each page load | Said twice, and in the way (F52) | Every student in the first minutes of class |
+| P40 | New student view with "Larger text" | "Assignments" is wider than its place on the rail and touches both edges | Cramped | Students with that support |
 
 ## The answer first
 
@@ -138,7 +147,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Thirteen SERIOUS findings, 32 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Fifteen SERIOUS findings, 34 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -552,7 +561,7 @@ Shared by the current and new student views unless their code differs: the quest
 | # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- |
 | F37 | SERIOUS | none by itself (browser zoom still works, 1.4.4) | **SHOWN.** "Larger text" does not enlarge the question. Classwork, practice, Warm-Up, exit ticket, STAAR view: task 17 px without and with it, answer box 24 and 24, Submit 16 and 16, choices 16 and 16. The toolbar goes 13.3 to 25.9 px (two 120% wrappers nest). Secure test: nothing changes. My Math Path: the card's base goes 18 to 21.24 px and no word changes. **The support evidence report still says "Larger text — provided", "Recorded by MathMaster"** for the assignment. At 125% in a 1366 by 633 window the bigger toolbar covers 30% of the exit ticket's answer box as it opens; without the support it covers none. Picture: `review-accessibility/f37-larger-text-off-above-on-below.png` (off above, on below) | Students whose plan has larger text, and every student marked inclusion; teachers who rely on the report | Scale `--mm-px` itself on the wrapper (`App.css:353`; `PathSupportBar.jsx:42` for My Math Path), once and not nested, and give the secure test the same wrapper. A guess at the fix, not tried |
-| F38 | SERIOUS | 1.4.3 | **SHOWN**, light theme. My Math Path with "High contrast": the card is painted black and its inherited text white, but its inner boxes stay white. The letters **A, B, C, D on the choices are white on white, 1:1**; the label above the answer is `#3c4043` on black, 2.01:1; "Language tools" 3.47:1. The dark theme has none of these. The supports were given to the page as the server names them, not through the teacher's editor. Picture: `review-accessibility/f38-path-high-contrast-letters-gone.png` | Students whose plan has high contrast, and every student marked inclusion, on My Math Path | Set the colour tokens inside the card, not `background` and `color` alone (`PathSupportBar.jsx:49-53`) |
+| F38 | SERIOUS | 1.4.3 | **SHOWN**, light theme. **Corrected: the letters are F49 and do not come from this support; the rest stands.** My Math Path with "High contrast": the card is painted black and its inherited text white, but its inner boxes stay white. The letters **A, B, C, D on the choices are white on white, 1:1**; the label above the answer is `#3c4043` on black, 2.01:1; "Language tools" 3.47:1. The dark theme has none of these. The supports were given to the page as the server names them, not through the teacher's editor. Picture: `review-accessibility/f38-path-high-contrast-letters-gone.png` | Students whose plan has high contrast, and every student marked inclusion, on My Math Path | Set the colour tokens inside the card, not `background` and `color` alone (`PathSupportBar.jsx:49-53`) |
 
 **F37, the method and the numbers.** As the teacher: Students, Dunn Harper, support profile, tick "Larger text" ("Applied automatically", "Applies to: All activities, Warm-Up,
 Classwork, Practice, DOL, Quiz, Test"), save. Then as that student, each question's own address, before and after, at 1366 by 768. Computed font size in px of every visible word;
@@ -626,7 +635,7 @@ the teacher's screens; district is the ID editor; the privacy texts are drafts u
 
 | # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- |
-| F44 | MINOR, new view | 2.4.1 | **SHOWN.** "Skip to main content" is the seventh Tab stop, after the six places on the rail, so it skips only "Log Out". On a lesson the student passes the whole rail on every page load. Landmarks and headings are there for a screen reader; a keyboard-only student has no such way round. The conformance report draft says every signed-in screen **starts** with this link; in the new student view that is not so | Keyboard-only students | Put the skip link before the rail in the page |
+| F44 | MINOR, new view | 2.4.1 | **SHOWN.** "Skip to main content" is the seventh Tab stop, after the six places on the rail, so it skips only "Log Out". On a lesson the student passes the whole rail on every page load. Landmarks and headings are there for a screen reader; a keyboard-only student has no such way round. **The conformance report draft must change, or the view.** `docs/accessibility/accessibility-conformance-report-draft.md`, line 82, row 2.4.1 Bypass Blocks (Supports, Supports), says: "Every signed-in screen starts with a "Skip to main content" link that works, and has one main landmark (99 of 99 whole pages read)." In the new student view the link works but the screen does not start with it | Keyboard-only students | Put the skip link before the rail in the page |
 | F45 | MINOR | 1.4.10, 2.4.7 | **SHOWN.** The question bar does not wrap in a short, narrow window. "Show progress" ends 28 px past a 683 px window (**200% zoom, new view only**: the rail takes the room; the current view fits). At 250% zoom **both views** cut it by half; at 300% it is wholly off the page and "Overview" is cut. The page does not scroll sideways and Tab does not bring it in, so focus goes off the screen. The question chooser, Previous and Next stay. At 200% in the new view, "Open Work View" covers the end of "Your answer", and the rail's last place, Tests, is cut through its name because the rail does not scroll | Students who zoom | Let the bar wrap, as it does with progress showing; let the rail scroll |
 | F46 | MINOR | 1.4.4, 1.4.10 | **SHOWN.** Projector during a round, browser text at 200%: the question is cut after its first line and the clock and standings are out of sight, in a 250 px strip that holds 993 px and must be scrolled. The strip is not a Tab stop itself. At 150% the question and clock fit | A class whose teacher enlarges text, as they watch the screen | Shorten the lower bar's sentence at large text, and keep the clock with the question |
 | F47 | MINOR | 1.4.11 | **SHOWN.** Student pages, light theme: the focus ring on "Log Out" is `#1a73e8` on the navy bar `#17365d`, **2.71:1**. Dark passes. In both student views. Administration's two view buttons measure 2.32:1 against the black bar, but the ring stands beside a white button there and is easy to see, so I do not count them | Low-vision keyboard students | The light ring colour on the navy bar |
@@ -638,6 +647,38 @@ the hint, which is right, and the line under it is announced twice.
 **Not covered:** other question types in the new student view; its large-text and high-contrast supports; phones in it (above 200% zoom it turns into a bar at the bottom with four places, the
 other two under More on Home); a full Live Challenge pressed through from Create Lobby (each stage was staged in the harness's store, so what is said between stages was not judged); whether
 a sync, a notice or an export succeeds and how that is announced; four Setup tabs, where the scene script stopped after a reload (the eighth part read them). At 200% text the bars on a question leave about 230 of 768 px; I did not compare that with the current view.
+
+# Tenth part: supports and more question types in the new student view; a whole Live Challenge (22 December 2026, 17:11 UTC)
+
+Main `53cb8403cfd7`, Chromium, made-up students, no screen reader. The supports were ticked on the teacher's support profile editor, one at a time (on My Math Path they were given to the page as the
+server names them). The Live Challenge ran from "Create Lobby" to the podium with the repository's own `liveChallengeShellQa.mjs`, scenario `classic`: the real console, projector and student
+screens, the real server code, the local emulator. A scratch copy wrote down every announcement and every move of focus. That script ended with exit 1 on four checks, all the same: fonts refused
+(403) because my scratch copy links to `node_modules` elsewhere. Every other check of the game passed.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F49 | SERIOUS, both views | 1.4.3 | **SHOWN.** My Math Path, multiple choice, **light theme, no support on**: the letters A, B, C, D stand in empty-looking circles, `#ffffff` on `#ffffff`, **1:1**. The circle turns blue, and its letter shows, only on the choice already picked. The dark theme is fine. The letter has been white since the file's first version (20 August); I first blamed High contrast (F38). The choices can still be read and picked, and a screen reader is not told the letters. Picture: `review-accessibility/f49-path-choice-letters-invisible.png` | Every student on a Path choice question, whenever anyone says "look at B" | `PathResponseFields.jsx:154`: white only when picked, otherwise `var(--mm-text-strong)`. Not tried |
+| F50 | SERIOUS, both views | none by itself (the words stay readable) | **SHOWN.** "High contrast" in the **dark theme** makes the edges of buttons weaker, not stronger. Previous, Next, Overview, Show progress, Vocabulary, Read aloud, Calculator, Hint, Hide grade and See results go from 1.46 to 1.6:1 down to **1.26:1**; the two math keys go from a visible blue edge to 1.29:1. In the light theme the support does what it says. Picture: `review-accessibility/f50-high-contrast-dark-black-edges.png` | Students whose plan has high contrast, and every student marked inclusion, in the dark theme | `App.css`, `.mathmaster-support-high-contrast button`: the edge is fixed as `#000`. Use `var(--mm-text-strong)`, as the new rail does. Not tried |
+| F51 | MINOR | 4.1.3, 2.4.3 | **SHOWN.** The teacher's side of a game says almost nothing aloud: on the projector "Get ready… 3, 2, 1", and at the end "The report is ready, under After the game". Nothing says that the lobby opened, a round closed, or results are up. Focus falls to `body` after Create Lobby, Start Challenge and Next Round, and after End Game is confirmed. **I pressed Tab each time: it goes to a nearby control** (Mute, Projector View, Enable Audio), not to the top of the page | Blind teachers | Use the announcer that is already there (`LiveChallengeTeacher.jsx:766`) for "Round 1 is closed. Results are up." |
+| F52 | MINOR, both views | 2.4.11 (2.2) | **SHOWN.** At 1366 by 768 the pop-up "Warm-Up is active" wholly covers the control that has keyboard focus: Open Work View on matrices, dividing and radicals; Factor and Zero-product property too, and Start over in the new view. It goes after about ten seconds, or with its ×. At 200% text the pop-up, the yellow bar and the toolbar leave only scraps of the question | Keyboard students; students who enlarge text | Do not show the pop-up on a page that already has the yellow bar |
+
+**F37 is the same in the new view.** With "Larger text" the rail grows (11.5 to 14 px), and so do the bar's page name (18 to 21.5) and the toolbar (13.3 to 25.9). The task (17), the answer box (24) and Submit (16) do not.
+On Home, Assignments, Grades and Rewards the student's own lessons, dates and grades do not grow either. A choice on My Math Path stays at 16 px.
+
+**F38 in the new view:** the same black card with white boxes inside, "Answer" at 2.01:1 and "Language tools" at 3.47:1, light theme only.
+
+**Read aloud works.** With that support on, "Read aloud" by keyboard speaks the task, then the choices, or the name of the answer box, in words ("3 times the quantity x plus 2 end quantity minus x").
+I read the words handed to the browser's voice; I did not hear them.
+
+**More question types, sound in both themes:** matrices, radicals, dividing polynomials, systems and inequalities on graphs, step algebra, slope, choices, and questions in parts: 32 questions, each read in light, in dark and at
+200% text, and walked with Tab in light. No text fails, every stop is named, nothing scrolls sideways. At 200% text the math keys `|x|`, `a⁄b` and "move out →" measure slightly wider than their buttons. The only new fault is F52.
+
+**The student's side of Live Challenge is the best-spoken part of the product I have read.** The count, "Go!", "Your answer is locked in", the points, the place, the total and "Time is up! The results are coming." are all announced, and
+focus goes to "Your answer is locked in". Two gaps: F24 is confirmed on the real server (Final Standings appear with nothing said), and after "Go!" the question itself is neither announced nor given focus, so a screen-reader
+student must find it while the clock runs.
+
+**Not covered:** the other ticks on the support editor (about 45); supports in the STAAR view, a secure Test and Live Challenge in the new view; how fast a blind student reaches the question in a round; phones, except that the
+game itself had one phone and one tablet.
 
 # Comparison, all parts
 
