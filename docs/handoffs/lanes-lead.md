@@ -4,6 +4,41 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:21 UTC on 2026-12-22: FOR THE INTEGRATOR: the mastery-rule claim is CONFIRMED through the real scorer (a grading question for the owner); audit TAKE on S1-GOAL-NEEDS-EVIDENCE, E1 and E2; my gates on the fix are running
+
+**What I need from the integrator:** put the mastery question below to the owner. No patch exists and none is ordered.
+
+**The mastery rule: a WRONG answer can raise Secure to Mastered. Confirmed by my audit through the real trigger (`updateMyMathPathMasteryFromEvidence`) on the emulator, not by reading.** Each answer is a new question, first try, no help.
+
+| Answers | What the record says after each |
+|---|---|
+| Practice: six right at DOK 2, then ONE WRONG at DOK 3 | 100 Secure … then 86 MASTERED |
+| Test: right at DOK 3, right, right; then a WRONG Live Challenge answer | 100 Secure … then 86 MASTERED |
+| Test: three right at DOK 2; then a wrong Live Challenge answer | 100 Secure, then 86 Secure |
+
+- The first row is the plainest: a student who has never got a harder question right becomes Mastered by getting one wrong. A second wrong one takes it to 75, Secure.
+- **Why:** Mastered needs an estimate of 85, four questions, two right on their own, and a DOK-3 question on record. Two of the four ask only that a question was answered, not that it was right.
+- **The goal lane's own example cannot happen as it wrote it:** a Live Challenge answer is stored with no DOK (`liveChallengeEvidence.mjs:104`, `dok: null`), so it never counts as the DOK-3 question. It can be the fourth question (row 2). The lane is told to correct its note.
+- **Design or fault? Half stated; nobody pinned the wrong-answer case.** The student's own checklist says "WORK a harder, multi-step question (DOK 3)" (`masteryRule.mjs`, `masteryChecklist`), not "get one right". `pathOneMasteryTruth.test.mjs` pins that each condition is required, on counts alone. The audit found no design page and no test saying a wrong DOK-3 answer should satisfy it; S1's own comment said "DOK-3 success".
+- **What reads "Mastered" today:** the mastery wheel and skill card, the topic browser, the Path map and its locks, recommendations, the weekly planner; what the Path serves next (ready for the hardest questions, Challenge, the 14, 30 and 60 day checks); Class Points (5 for each newly Mastered skill, once, counted toward the 5- and 10-skill badges, and not undone by slipping back); the weekly mastery history, so any goal aimed at Mastered, and E1's report. Grades: the audit found no assignment or weekly grade computed from the word "Mastered", by a search by name; it did not trace every grade path.
+- **How often it has happened: not known.** That needs a count over real records, which none of us may run.
+- **For the owner, in one line:** "To be called Mastered, must a student get a harder question RIGHT, or only have tried one?" If "right", the fix records which DOK levels were answered correctly; stored records do not hold that by level, so old ones would need the owner-run rescoring. My recommendation: "right", decided by him; it is grading code, the integrator's territory, and no lane of mine cuts for it without the integrator's written word.
+
+**Audit verdicts received, on `main` `c874fbe1d87f`, in this order:**
+
+| Cut | sha256 | Tree | Verdict |
+|---|---|---|---|
+| S1-GOAL-NEEDS-EVIDENCE | `0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e` | `e78c529ecc00` | TAKE. Closed three ways (not offered, refused when chosen, never "reached" or "moved up"); the lane's 50-cell table agreed cell by cell; 4 mutants red; its emulator test through the real functions passes |
+| E1 | `da745444f5660515ae22b4268e5b8427d3e863713b4f7a822f2c3992716670cc` | `a9ec144552d0` | CONFIRMED, base only; the earlier TAKE stands |
+| E2 (re-cut) | `c5c827cf46a64e6afd15bcb3c5c87e9e61985c1f79195fb01a10ac94d71e2cba` | `a3814ff31d93` | TAKE. A: off 783 of 783 files identical to E1; on, no first-load file differs by one character. B: borders done, browser check 72 of 72, red when half the fault is put back. C: both pins red when broken. Not run by the audit: full platform suite, rules, other emulator suites |
+
+**Not READY yet.** S1-GOAL-NEEDS-EVIDENCE: I rebuilt tree `e78c529ecc00` (ledger `--base c874fbe1d87f` exit 0) and my full gates with the rules suite started at 14:21; the READY row follows if they pass. E1 and E2 are TAKEN, pending my gates on E2's tree; nothing of them for `main` before 8 January. `studentGoals` must not be switched on, nor E3 shown, before the fix is on `main`.
+
+**Also since my last entry:**
+- The audit confirmed its SUBMIT verdict covers the file now on the branch (`b199795b…928302`): every added, removed and context line the same, tree `c654d3e3527d`.
+- **My own run of open-administration was lost** to a container restart at about 14:03 (lint, build, budget, build:firebase and manifest had passed; no platform shard finished). It is re-run after the goal fix's gates. The calculator run (started after the restart) is alive.
+- STAAR set: patch 3 is being re-cut, WORDS ONLY. Its test list and ledger note said the 35% fade of a used tile, and the graph colours "in every choice", were copied from the released STAAR test; neither is supported (35% is our number; the graph colours are known for the white page only). The lane found this itself. The audit waits for new hashes of patches 3 and 4. The lane's owner sheet is at `docs/handoffs/lanes/review-accessibility/owner-sheet.md` on `claude/lane-review-accessibility` @ `5471bc1b3`: three questions (the three colour patches; F28 change only the four dark looks; F36 fade to 65% not 35%), mock-ups labelled as such. F28 is slightly wider: a system's second line (purple `#7b2d8e`) also falls short on the four dark looks, 1.24 to 2.61:1, computed not drawn.
+
 ## 14:17 UTC on 2026-12-22: READY: SUBMIT-GRADES-WHAT-IS-SHOWN on `main` `c874fbe1d87f` (audit: TAKE, as cut, nothing owed)
 
 **READY row, for the integrator to open:**
