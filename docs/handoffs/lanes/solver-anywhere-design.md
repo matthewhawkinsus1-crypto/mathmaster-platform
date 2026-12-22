@@ -11,7 +11,42 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `d542afea7b2f` (the lead's ruling A, 22 Dec 15:12 UTC): the chain to use
+## THE CHAIN ON MAIN `53cb8403cfd7` (the lead's word, 22 Dec 16:02 UTC): the chain to use
+
+**No patch needed a change:** the seven files cut for `d542afea` apply as they are, cut 4 included.
+
+| # | Patch (`slice-patches/restack-d542afea/`) | Tree after it on `53cb8403` | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| 1 | `SOLVER-SUPPORT-0-DISTRICT-SWITCH.patch` | `4dc17e8be6703b63e1222fda73777f6a968b5522` | exit 0 | `b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90` |
+| 2 | `SOLVER-SUPPORT-1-RESOLVER.patch` | `e8ab48fea4f3b208cd2282983efd69c40c58f3d9` | exit 0 | `79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8` |
+| 3 | `SOLVER-SUPPORT-2-SETUP-CHECK.patch` | `8e579dc600a7281af3a130aa3db13bbd7507a706` | exit 0 | `97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87` |
+| 4 | `SOLVER-SUPPORT-3A-RECORD.patch` | `e61b56e34e0e94fee89f92ea21c7a235e872d3d5` | exit 0 | `ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7` |
+| 5 | `SOLVER-SUPPORT-3B-CALLER.patch` | `3c74d779256954618dcbc8cb1654d50e8206c9ca` | exit 0 | `f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978` |
+| 6 | `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` | `70db2bdd62dea7844e1e9149750d0a575492625b` | exit 0 | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
+| 7 | `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` | `55bf6d29ca5471a225a22a9eaacff4e4fb231a43` | exit 0 | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
+
+**Gates on the final tree there:** started 16:07 UTC; results below when done. (The run on `d542afea`, started 15:13, was stopped at 16:02 when the target moved. Until then: lint, manifest, build, budget, first load, platform 22,188 pass and 0 fail, rules and boundaries all exit 0; isolation and challenge-finish did not run to the end.)
+<!-- 53CB-GATES -->
+
+## For the student-view-places lane
+
+For the integrator's lane `claude/lane-student-view-places`. **Slice 5 is PARKED: take nothing from here until the integrator says so.** Base: main `53cb8403cfd7`.
+
+1. **The seven patches,** in the order of the table above.
+2. **Slice 5's source** (`src/` only): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. `git apply` on the seven: exit 0. It leaves out the one line of point 3. It has no ledger records, notes or unit tests with it: it is for looking at, not for main.
+3. **The one line that side writes,** in `src/app/student/assignmentWorkspaceView.jsx`, where the question screen is handed the calculator setting. Without it the solver never appears:
+   - from `assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}`
+   - to `assignmentToolPolicy={assignment?.toolPolicy}`
+   - The calculator does not change: `QuestionEngine` reads it out of the policy (`assignmentCalculatorModeFrom`).
+4. **The harness config and its switch stand-in** (tests only, under `slice-patches/wip/new-student-view-check/tests/browser/`): `solverSupportNewStudentView.vite.config.mjs` (`810bafdb13e3…`) and `solverSupportDistrictStandIn.js` (`cd9ebc2f49d9…`). They turn the district's solver switch on for the page only.
+5. **The seeded question:** the harness's fixture has none the solver accepts. The driver `solverSupportNewStudentView.mjs` puts one in through `window.__mmHarnessStore`: a `multiAnswer` item, standard A.5A, "What value of w makes the equation 3(w + 3) = 2(w − 8) true?", one number box, and `toolPolicy.solverSupport: true` on the lesson.
+6. **The viewer must be a student** (`&as=student&studentId=910003&studentView=new`). A teacher's preview never draws the new view, and it gives the question no course, so the solver is refused there.
+
+**What the draft driver showed on `53cb8403` + the seven + slice 5:** the button, Start, one move, Close and Submit work and can be reached in Classwork and Practice on a phone and a laptop, and on the phone for the student with every accommodation. No button with the setting or the district off. The DOL case is not proven yet: its seeding is being fixed.
+
+**What slice 5's source does not have yet:** the plan's later rulings. It still offers the button only where the prompt itself holds an equation (11 built-in questions, not the plan's 16), and it has neither of the two kept rules (`promptHoldsInequality`, `promptUsesCarriedGraph`); those come with the 16.
+
+## THE CHAIN ON MAIN `d542afea7b2f` (the lead's ruling A, 22 Dec 15:12 UTC): the same files, now used on `53cb8403`
 
 Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the other six files are byte for byte those of `restack-c874fbe1/`. All seven applied in order to a fresh checkout of `d542afea` give these trees:
 
@@ -27,8 +62,7 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 
 **Cut 4:** `src/` and `tests/` unchanged (patch-id `2f8c3892eea5…` before and after). Its record adds our two rows (`247c3f75`, `e535214e`) to main's four, whose text is untouched; main's last row gains the comma JSON needs before the row after it.
 
-**Gates on the final tree there:** started 15:13 UTC; results below when done.
-<!-- D542-GATES -->
+**Gates there:** stopped when the target moved; see the section above.
 
 **Audit:** the lead's audit CONFIRMED all seven cuts on `c874fbe1` (message of 15:42 UTC): product code line for line but for the folded delta in 3a; the `useAnswerFormRules.js` entry in 1b's closing test judged a genuine need. Cut 4's re-cut is read as its own delta.
 
@@ -1042,6 +1076,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 16:07 UTC: the seven patches apply unchanged on `53cb8403`; full gates running there since 16:07. The section "For the student-view-places lane" is written. The owner's priority for the break: what a visiting coordinator or teacher meets first. Next: gate results, the draft driver's DOL case, one report to the lead.
 - 2026-12-22 15:42 UTC: the audit confirmed the re-stack on `c874fbe1`; the pin's fourth name (E1) recorded. Gates on `d542afea` still running.
 - 2026-12-22 15:13 UTC: cut 4 re-cut for `d542afea` and published (first section); full gates running there. Next: write the results in that section, report to the lead; then the tests-only draft of the new-student-view check.
 - 2026-12-22 15:12 UTC: the lead's `d542afea` questions answered (first section); "Polish notes" opened. Next re-stack owes cut 4's record a join. HOLDING; slice 5 parked.

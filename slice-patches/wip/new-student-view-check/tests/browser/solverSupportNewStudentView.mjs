@@ -70,12 +70,15 @@ const open = async ({ device, student = '910003', section = 'classwork', setting
         answerFields: [{ id: 'w', label: 'w', answer: '-25', inputProfile: 'number', answerFormat: 'number' }],
       })),
     }));
-    store.update(lesson, { sections, toolPolicy: { ...stored.toolPolicy, ...(on ? { solverSupport: true } : {}) } });
+    // The DOL opens only near the end of class: with no class window it is open now.
+    store.update(lesson, { sections, dol: { enabled: false }, toolPolicy: { ...stored.toolPolicy, ...(on ? { solverSupport: true } : {}) } });
     return sections.length;
   }, { lesson: LESSON, role: section, on: setting });
   assert.equal(seeded, 1, `the lesson has one ${section} section`);
   await page.waitForTimeout(800);
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  // Home offers no Start for a lesson that is only a DOL: it is opened by its own address.
+  if (section === 'dol') await page.goto(`${ORIGIN}/assignments/a-today/dol/1?as=student&studentId=${student}&questions=real&studentView=new&district=${district}`, { timeout: 180000 });
+  else await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
   await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
   await page.locator('math-field').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(1500);
@@ -131,6 +134,8 @@ for (const [device, student, section] of [['phone', '910003', 'classwork'], ['ph
 for (const [name, options] of [['the setting off', { setting: false }], ['the district off', { district: 'off' }], ['the DOL', { section: 'dol' }]]) {
   const { page, close } = await open({ device: 'phone', ...options });
   await page.waitForTimeout(1500);
+  if (options.section === 'dol') assert.match(await page.locator('body').innerText(), /\bDOL\b|exit ticket/i, `${name}: the DOL question is open`);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `none-${name.replaceAll(' ', '-')}.png`) });
   assert.equal(await button(page).count(), 0, `${name}: no button`);
   await close();
   console.log(`✓ no button: ${name}`);
