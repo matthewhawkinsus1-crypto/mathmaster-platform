@@ -81,7 +81,7 @@ Its data checklist has a row for biometric data, and its "Student Data" definiti
 
 **Step 3: the general Texas privacy act.** It needs data from "automatic measurements" of "biological characteristics" that is "used to identify a specific individual". We measure nothing and identify nobody by it. Photographs are excluded as well. Separately, the act largely does not reach a small business or school-records data (question 11).
 
-**Step 4: COPPA.** The list is open, so the test is whether the item is a biometric identifier "that can be used for" automated recognition. An argument exists that enough handwriting could be. Against it: the rule names thirteen or so items and not this one, and a flat picture of homework is not made into a recognition template. I weigh it as unlikely, not impossible. It changes little: a child's work stored with the child's account is protected under COPPA anyway, so notice and permission are needed whatever the label.
+**Step 4: COPPA.** The list is open, so the test is whether the item is a biometric identifier "that can be used for" automated recognition. An argument exists that enough handwriting could be. Against it: the rule names nine or ten items and not this one, and a flat picture of homework is not made into a recognition template. I weigh it as unlikely, not impossible. It changes little: a child's work stored with the child's account is protected under COPPA anyway, so notice and permission are needed whatever the label.
 
 **Step 5: FERPA is different.** It names handwriting. The words "can be used for automated recognition" do not require that anyone does so. Two things limit the effect:
 

@@ -35,7 +35,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "'Biometric identifier' means a retina or iris scan, fingerprint, voiceprint, or record of hand or face geometry."
   - "may not sell, lease, or otherwise disclose the biometric identifier to another person unless"
 
-### S03. Tex. Educ. Code ch. 26 (§§26.004, 26.008, 26.009, parental rights)
+### S03. Tex. Educ. Code ch. 26 (§§26.004, 26.008, 26.0083, 26.009, parental rights)
 
 - Opened: 2026-12-22 10:16:18 UTC, <https://tcss.legis.texas.gov/resources/ED/htm/ED.26.htm>
 - Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. §26.009 as amended by S.B. 12, Acts 2025, 89th Leg., R.S., Ch. 1125, Sec. 18, eff. September 1, 2025; §26.004 as amended by S.B. 12 and S.B. 13, 2025.
@@ -46,6 +46,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "'Psychological or psychiatric examination or test' means a method designed to elicit information regarding an attitude, habit, trait, opinion, belief, feeling, or mental disorder or a condition thought to lead to a mental disorder, regardless of the manner in which the method is presented or characterized, including a method that is presented or characterized as a survey, check-in, or screening or is embedded in an academic lesson."
   - "Written consent for a parent's child to participate in a district activity described by Subsection (a) must be signed by the parent and returned to the district."
   - "A parent is entitled to access to all written records of a school district concerning the parent's child"
+  - "Before administering a student well-being questionnaire or health screening form to a student enrolled in prekindergarten through 12th grade, a school district must provide a copy of the questionnaire or form to the student's parent and obtain the parent's consent"
   - "full information regarding the school activities of a parent's child"
   - "An attempt by any school district employee to encourage or coerce a child to withhold information from the child's parent is grounds for discipline"
 
@@ -103,6 +104,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Any person who maintains computerized data that includes sensitive personal information not owned by the person shall notify the owner or license holder of the information of any breach of system security immediately after discovering the breach"
   - "without unreasonable delay and in each case not later than the 60th day after the date on which the person determines that the breach occurred"
   - "a civil penalty of at least $2,000 but not more than $50,000 for each violation"
+  - "Civil penalties under this section may not exceed $250,000 for all individuals to whom notification is due after a single breach."
 
 ### S08. Tex. Bus. & Com. Code ch. 17, subch. E (Deceptive Trade Practices Act; §§17.45, 17.46, 17.47, 17.50)
 
@@ -148,6 +150,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "valued at $100,000 or more in the aggregate for each 12-month period"
   - "must give advance notice to the district if the person or an owner or operator of the business entity has been convicted of a felony"
+  - "This section does not apply to a publicly held corporation."
 
 ### S13. Tex. Loc. Gov't Code ch. 201 (§§201.003, 201.005, local government records)
 
@@ -266,6 +269,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Biometric record, as used in the definition of personally identifiable information, means a record of one or more measurable biological or behavioral characteristics that can be used for automated recognition of an individual. Examples include fingerprints; retina and iris patterns; voiceprints; DNA sequence; facial characteristics; and handwriting."
   - "A personal identifier, such as the student's social security number, student number, or biometric record"
   - "Record means any information recorded in any way, including, but not limited to, handwriting, print, computer media"
+  - "from disclosing or requiring a student to disclose the student's name, identifier, or institutional email address in a class in which the student is enrolled"
+  - "by any means, including oral, written, or electronic means, to any party except the party identified as the party that provided or created the record"
   - "A contractor, consultant, volunteer, or other party to whom an agency or institution has outsourced institutional services or functions may be considered a school official under this paragraph provided that the outside party"
   - "Performs an institutional service or function for which the agency or institution would otherwise use employees"
   - "Is under the direct control of the agency or institution with respect to the use and maintenance of education records"
@@ -294,6 +299,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "An operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to disclosure of his or her personal information to third parties, unless such disclosure is integral to the website or online service."
   - "Providing a consent form to be signed by the parent and returned to the operator by postal mail, facsimile, or electronic scan"
   - "to direct the operator to delete the child's personal information"
+  - "the gathering of any personal information from a child by any means"
+  - "reasonable steps to determine that such entities are capable of maintaining the confidentiality, security, and integrity of the information"
   - "the operator must establish, implement, and maintain a written information security program that contains safeguards that are appropriate to the sensitivity of the personal information collected from children and the operator's size, complexity, and nature and scope of activities"
   - "Personal information collected online from a child may not be retained indefinitely."
   - "a written data retention policy that sets forth the purposes for which children's personal information is collected, the business need for retaining such information, and a timeframe for deletion of such information"
@@ -315,20 +322,6 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "longstanding Commission guidance by which operators rely on school authorization to collect personal information in limited circumstances rather than on parental consent"
   - "a school must also obtain information about an operator's data"
   - "[a]s a best practice, we recommend that schools or school districts decide whether a particular site's or service's information practices are appropriate, rather than delegating that decision to the teacher."
-
-### S35. 15 U.S.C. §6501 (COPPA definitions)
-
-- Opened: 2026-12-22 10:16:18 UTC, <https://www.law.cornell.edu/uscode/text/15/6501>
-- Version: Read on Cornell's Legal Information Institute, which republishes the official text.
-- Words relied on:
-  - "receives notice of the operator’s personal information collection, use, and disclosure practices, and authorizes the collection, use, and disclosure, as applicable, of personal information"
-
-### S36. 15 U.S.C. §6502 (COPPA; state law clause)
-
-- Opened: 2026-12-22 10:16:18 UTC, <https://www.law.cornell.edu/uscode/text/15/6502>
-- Version: Read on Cornell's Legal Information Institute, which republishes the official text.
-- Words relied on:
-  - "No State or local government may impose any liability for commercial activities or actions by operators in interstate or foreign commerce in connection with an activity or action described in this chapter that is inconsistent with the treatment of those activities or actions under this section."
 
 ### S37. 20 U.S.C. §1232h (Protection of Pupil Rights Amendment)
 
@@ -362,6 +355,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Beginning April 26, 2028, a public entity with a total population of less than 50,000 or any public entity that is a special district government shall ensure"
   - "the population estimate for the independent school district as calculated by the United States Census Bureau in the most recent Small Area Income and Poverty Estimates"
   - "the public entity can demonstrate that the noncompliance has such a minimal impact on access"
+  - "Content posted by a third party, unless the third party is posting due to contractual, licensing, or other arrangements with the public entity."
+  - "a public entity has the burden of proving that compliance with § 35.200 would result in such alteration or burdens"
 
 ### S41. DOJ interim final rule, FR Doc. 2026-07663 (Apr. 20, 2026), 91 Fed. Reg. 20902
 
@@ -370,6 +365,13 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "is extended from April 24, 2026, to April 26, 2027"
   - "This IFR is effective April 20, 2026."
+
+### S49. U.S. Department of Justice, ada.gov, page explaining the web and mobile app rule
+
+- Opened: 2026-12-22 10:16:19 UTC, <https://www.ada.gov/resources/2024-03-08-web-rule/>
+- Version: Guidance, not law.
+- Words relied on:
+  - "Many state or local governments post content on their websites that is developed by an outside technology company, like calendars, scheduling tools, maps, reservations systems, and payment systems. This content would not fall under the exception"
 
 ### S42. 13 CFR part 121 (SBA size rules; §§121.103, 121.201)
 
@@ -448,6 +450,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "'mere puffing' statements are not actionable under sections 17.46(b)(5) or 17.46(b)(7) of the DTPA"
   - "(1) the specificity of the alleged misrepresentation, (2) the comparative knowledge between the buyer and seller, and (3) whether the representation concerns past or present conditions, or future conditions"
   - "making the misrepresentation is, itself, actionable"
+  - "Imprecise or vague statements are generally considered puffing, and are not actionable under the DTPA, while statements of material fact are actionable."
 
 ### S63. Pebble Beach Co. v. Tour 18 I Ltd., No. 96-21102 (5th Cir. 1998), 155 F.3d 526
 
@@ -463,6 +466,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "the use cannot be one that creates a likelihood of confusion as to source, sponsorship, affiliation, or approval"
   - "conspicuous disclaimers that disclaim affiliation may reduce or eliminate confusion"
+  - "Nor are we convinced that Smack’s logo on the shirts acts as a disclaimer."
 
 ### S65. Scott Fetzer Co. v. House of Vacuums Inc., No. 03-51118 (5th Cir. Aug. 12, 2004)
 
@@ -477,6 +481,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Version: Read on Cornell's Legal Information Institute, which republishes the official text.
 - Words relied on:
   - "they are records under the Act only when and if they 'are maintained by an educational agency or institution or by a person acting for such agency or institution.'"
+  - "The teacher does not maintain the grade while students correct their peers’ assignments or call out their own marks."
+  - "Even assuming the teacher’s grade book is an education record–a point the parties contest and one we do not decide here"
 
 ### S67. Gonzaga University v. Doe, No. 01-679 (U.S. 2002)
 
@@ -493,6 +499,13 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "falsely, misleadingly, and deceptively represented to Texas schools, their teachers, Texas school-aged children and their parents that their exfiltrated PII, SPI, and PHI was deleted when it was not"
   - "false and misleading representations in its Data Privacy Agreements with schools"
+
+### S59. Jack Daniel's Properties, Inc. v. VIP Products LLC, No. 22-148 (U.S. 2023)
+
+- Opened: 2026-12-22 10:16:18 UTC, <https://www.law.cornell.edu/supremecourt/text/22-148>
+- Version: Read on Cornell's Legal Information Institute, which republishes the official text.
+- Words relied on:
+  - "Consumer confusion about source—trademark law’s cardinal sin—is most likely to arise when someone uses another’s trademark as a trademark."
 
 ### S69. State of Texas v. Google LLC, petition under §503.001 (from the Attorney General's website)
 
@@ -547,6 +560,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "Systematically enables students to set goals for themselves and monitor their progress over time."
   - "Consistently sets, modifies and meets short- and long-term professional goals"
+  - "The teacher formally and informally collects, analyzes and uses student progress data and makes needed lesson adjustments."
 
 ### S76. T-TESS Implementation Guidebook, © TEA 2/10/2022
 
@@ -555,13 +569,6 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "T-TESS is an evidence-based evaluation system that allows teacher input through the collection of artifacts and evidence."
   - "the collection of instructional artifacts, including student work"
-
-### S77. PTAC, Model Terms of Service guidance (PTAC-FAQ-4, January 2015, revised March 2016)
-
-- Opened: 2026-12-22 10:17:49 UTC, <https://studentprivacy.ed.gov/sites/default/files/resource_document/file/TOS_Guidance_Mar2016.pdf>
-- Version: Guidance, not law.
-- Words relied on:
-  - "without advance notice to and consent from the"
 
 ## Contract templates
 
@@ -586,6 +593,10 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "for which the LEA would otherwise use employees"
   - "be bound by the terms of this DPA to any other Subscribing LEA who signs the acceptance in said Exhibit"
   - "All Subprocessors used by the Operator to perform functions pursuant to the Service Agreement shall be identified in Exhibit F."
+  - "student data, educational records, employee data, metadata, user content, course content, materials, and any and all data and information that the District (or any authorized end user(s)) uploads or enters through their use of the product"
+  - "De-identified Information may be used by the Operator only for the purposes of development, product improvement, to demonstrate or market product effectiveness, or research"
+  - "indemnify and hold harmless the LEA, its officers, agents, and employees from any and all claims, losses, suits, or liability including attorneys’ fees for damages or costs resulting from the acts or omissions of its Subprocessors"
+  - "providing one year’s credit monitoring to affected individuals"
 
 ### S81. Texas NDPA v1r6, with Exhibit G "Supplemental SDPC State Terms for Texas" (template wording inside an agreement signed in 2026)
 
@@ -603,6 +614,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Any terms under Exhibit 'H' do not apply to Exhibit 'E' and render Exhibit 'E' null and void."
   - "research and development of the Provider's educational sites, services, or applications, and to demonstrate the effectiveness of the Services"
   - "Exhibit 'E' will expire three (3) years from the date the original DPA was signed."
+  - "that party agrees in writing not to attempt re-identification, and (b) prior written notice has been given to the LEA who has provided prior written consent for such transfer"
 
 ### S82. National Data Privacy Agreement, Version 2.2, web copy
 
@@ -675,6 +687,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Version: As shown on the vendor's page that day; vendors change these. Which terms the company's accounts are under is not on file.
 - Words relied on:
   - "OpenAI will, at Customer’s instruction, return or delete Customer Data"
+  - "OpenAI will notify Customer without undue delay after becoming aware of any Personal Data Breach."
+  - "OpenAI will remain liable for the acts and omissions of its Sub-Processors"
 
 ## Looked for and could not open
 
@@ -699,4 +713,4 @@ Nothing in this list is relied on as verified.
 
 ## Read but not relied on
 
-34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11, 31 and 39; Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinions in Nos. 03-409 and 22-148.
+34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11, 31 and 39; Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinion in No. 03-409; 15 U.S.C. §§1115, 6501, 6502 and 6505; the PTAC model terms guide of 2016; an Education Department letter of August 2026.

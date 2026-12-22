@@ -9,7 +9,7 @@
 **Line 29** (question 16)
 
 - Old: student records stored … in the United States and nowhere else
-- New: (site sentence) Student records are stored with Google. Some information also goes to systems your district already uses, when a teacher sends it, such as the gradebook, Google Classroom and the district's own forms.
+- New: (site sentence) Student records are stored with Google. Where your district turns them on, some information also goes to systems the district already uses, such as the gradebook, Google Classroom and the district's own forms.
 - Why: The ledger marks the old sentence NOT TRUE. Quoted here from the ledger; the site text itself is not in this repository's documents.
 
 ## `commercial/data-export-and-deletion.md`
