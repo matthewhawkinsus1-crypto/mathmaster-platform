@@ -42,6 +42,28 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## Support records, N and R (`claude/lane-accessibility-fixes` at `bcc09075c`): N TAKE; R TAKE WITH CHANGES
+
+| Patch | sha256 | Tree on `4d3a1e29f206` | Verdict |
+| --- | --- | --- | --- |
+| A11Y-N-LARGER-TEXT-RECORD | `594bfe309293` | `0d60f0a961a5` | **TAKE**, after M, with the owner's own yes |
+| A11Y-R-EARLIER-RECORDS | `c343d7f9102f` | `46278432338b` | **TAKE WITH CHANGES** (one, below), with M, O and Q, with the owner's own yes |
+
+I put on the lane's whole stack; every tree it names on the way, and the final one (`8b5cf8775457`), matches. I audited N and R, and in M, O and Q only what they write in a record. The rest of the stack is not audited here.
+
+- **Owed, R: a new "High contrast: provided" record says more than is true.** The owner's sentence calls the old records "partly provided", one reason being that small grey text did not change. It still does not change, as the lane's own page says. In the light theme an assignment's edges were already dark and O leaves them so.
+  Yet from R on a new record gets no words at all, so a report reads "partly provided" before the release and plainly "provided" after it. The lane noted this on its own page, but not in R's part of the delivery notes, where the owner would read it.
+  Either give new high-contrast records a short sentence too, in the owner's words, or put this to the owner beside R and get a yes to it as it is. The code comment that version 2 is "the whole of it" needs the same correction.
+- **What is stored, in the running app:** a student with the three supports, and one with inclusion only, open an assignment. All three records say version 2, each under its own id. If the page is not larger or not decluttered, no version is claimed.
+- **Nothing stored is changed.** The words are added as a record is read, and they are the owner's, word for word. A staff member's own record never gets them. Counts of assignments stay as they were.
+- **Ran:** 22 of 22 support-record rules tests in the emulator, N's among them; 1,684 tests in the files that touch support records and case review, 0 fail, 2 skipped; ledger and lint; the browser case Q184. **Not run yet:** the full platform suite; the lane reports it green.
+- **Planted faults, six:** five go red in the platform tests. Taking the words off the two screens does not; the browser case covers the report, nothing covers the case review's support tab.
+
+**Raise only:**
+- N says no report changes. One small thing does: an assignment opened before and after the release reads "provided (2)" in the report's list of assignments.
+- The words are missing from four places that still say "provided": the report's spreadsheet file, its list of assignments, the case review's "Support evidence that exists", and the support line on an assignment. The printed case review has them, under its limitations, not beside the count.
+- "Larger text. In 1 assignment: Larger text: partly provided." names the support twice.
+
 ## Content patches (`claude/lane-content-fixes`): TAKE all three, 1, 2 and 1B together, once my full suite passes (running)
 
 | # | Patch | sha256 | Tree on `4d3a1e29f206` | Tree on main `32a5b9bb41f4` | Verdict |
