@@ -115,6 +115,9 @@ E1 is cut on S1c, E2 on E1, E3 on E2.
 - **Where:** a "Goals" button on the Standards dashboard, for each class the signed-in teacher is teacher of record of. Root
   sees no button for other teachers' classes, and the server refuses in any case.
 - **What it holds:** the approved page, its dates, notes and printed copy, exactly as designed.
+- **From the audit of E1:** each student row carries `studentId`, which can be a district number: **it must never reach the
+  printed copy.** The page says "Assignments you have unpublished are not listed." and shows the server's own refusal for a
+  class with more than 100 student accounts, turned-off ones included.
 - **Stores:** nothing.
 - **Tests:**
   - the page drawn from the server rule's own answers, not from made-up ones;

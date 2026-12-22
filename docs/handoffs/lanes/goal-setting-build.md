@@ -11,6 +11,38 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 11:34 UTC: E1 re-cut (`slice-patches/evidence/E1.patch`), the audit's change made
+
+The audit took E1 with one change (lanes lead, 10:09 UTC). This replaces the first cut (`d76e8b37…`). Still server only, off, and
+one new server function: **`getGoalEvidenceReport`**. The integrator's go-ahead for the three files of its own that E1 edits
+(`districtFeatureGate.mjs`, `districtRequestCoverage.test.mjs`, `tenancyInventory.mjs`) came through the lanes lead at 10:57 UTC.
+
+| Slice | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- |
+| E1 re-cut | S1c `a41cd9e3b0a669a2143a5ae4798d89fbdb8a64a0` | `4f33624b40430af9d5208339c210a249b108b688` | `53c4b3d272e0116ae65521e0b90e46c04a13515b` | `69e0fe65c2e069cda5a219ed9cec331b7b45c222c4bb99372aa5031735d8db59` |
+
+**What changed, and nothing else:**
+1. **A question the teacher has excluded is in neither number** of an assignment's class work (`goalEvidence.mjs`). Of three
+   questions with one of the two on the skill excluded, it says 1 of 2; with the only one on the skill excluded, the
+   assignment is not listed. Both pinned in one new test; three mutants (no fix; one number only; `false` taken as excluded) red.
+2. **`gradesIndexExemptions.test.mjs`: its two self-tests now prove every entry of the list, by name.** Stricter. The mutant
+   that passes over the second entry turns both red.
+3. **The refusal past 100 accounts** says "turned-off ones included".
+4. **Written down for E3:** `studentId` can be a district number and must never reach the printed copy; "Assignments you have
+   unpublished are not listed."
+
+**Ledger,** `--base a41cd9e3…`: **EXIT 0**. 5 hunks, 4 (b), 1 (c), none unexplained; 58 ON THE BASE notes.
+
+**Gates, all on this tree:** lint 0; platform 22,092 tests, 22,089 passed, 0 failed, 3 skipped (existing); rules 420 of 420 (the second of
+its two parts; exit 0 for both); callable isolation 5 of 5; boundaries 101 of 101; challenge-finish 676 of 676; both builds and the
+first-load budget 0. All 48 earlier platform mutants run again, red. No browser file changes. The functions manifest names this
+function and S1's three, as before.
+
+**E2, the student's "My goal" panel:** built and committed, its full gates running; delivered in its own section when they are done.
+
+**Wording:** where this lane's plans say "your lawyer", read "the legal research record" (`docs/commercial/legal-research/`): the
+T-TESS line, the export of goals, the agreement naming goals.
+
 ## 2026-12-22 09:33 UTC: E1 delivered (`slice-patches/evidence/E1.patch`), ready for the audit
 
 **Server only, off.** One new server function: **`getGoalEvidenceReport`** (`functions/mathPathFunctions.js`). No screen calls

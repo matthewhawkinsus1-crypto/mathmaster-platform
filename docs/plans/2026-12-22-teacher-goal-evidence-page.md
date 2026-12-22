@@ -185,6 +185,9 @@ function.
 
 ## Questions for the owner
 
+*Since 22 December, where these say "your lawyer", read "the legal research record" (`docs/commercial/legal-research/`): the owner
+does the legal work in-house. The questions are kept as they were asked and approved (Q140).*
+
 1. **Should the student's goal-setting screen be built together with this page?** Without it no student can set a goal, so
    the page stays empty. *Recommended: yes. Build the student's screen and this page side by side, and turn goals on only
    when both are out. The weekly look-back comes after.*

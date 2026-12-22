@@ -16,12 +16,12 @@ index 9dcb8de8e457988e4652ab1eb15eef835bd6d661..47b07675d75f8ac6ba22558077c6eea8
  | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json b/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..508de06cd859bf76fc6fe6b0908d268df0abfd7c
+index 0000000000000000000000000000000000000000..4720ce0acd2a06eb467421b6e9fdab0a36dbd385
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"47fb2f8b6cfb10b3","at":"+1,91 (added)","box":"b","what":"E1's reads for getGoalEvidenceReport: loaded by nothing until that function has checked studentGoals (off), the class's teacher and the known district; reads only, bounded (100 students, 500 goals, 500 recommendations, 200 assignments); no write in the file"}
++{"key":"79812d770b429914","at":"+1,91 (added)","box":"b","what":"E1's reads for getGoalEvidenceReport: loaded by nothing until that function has checked studentGoals (off), the class's teacher and the known district; reads only, bounded (100 students, 500 goals, 500 recommendations, 200 assignments); no write in the file"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
 index 2c19a394c242f7e3b64aff1d9168e11ba8c93760..7fc4da95cb5872eac9d9d643dd0d78bc9f7f3558 100644
@@ -54,18 +54,18 @@ index d9d4ef8bc3363351ac9f6168f1ba876fb4e89925..2050e040983cc8f02d3727b343d77fc6
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json b/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..01001fd691b72845830c35e954bebf8f6eb9706a
+index 0000000000000000000000000000000000000000..63267e89fe79dc52926c3f2eedfffa6176febfad
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e4df69ad4915a3e2","at":"+1,227 (added)","box":"b","what":"E1's rule, pure: imported only by getGoalEvidenceReport after the switch and by its store"}
++{"key":"b9640c6050731df6","at":"+1,229 (added)","box":"b","what":"E1's rule, pure: imported only by getGoalEvidenceReport after the switch and by its store"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..8bd3d25f3b7259c60c26d46e3aae81027ee305c5 100644
+index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..d663ac0f556e95d6ba8aae35dbb50db5e95eb805 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -114,3 +114,106 @@ past goals by the new index, and reads only what a call needs.
+@@ -114,3 +114,120 @@ past goals by the new index, and reads only what a call needs.
    the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
    stored in every merge record, is unchanged.
  - No other product change. The emulator test of the reset is a test file only.
@@ -149,6 +149,10 @@ index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..8bd3d25f3b7259c60c26d46e3aae8102
 +| Only declared evidence keys counted | class work; an assignment counts by the codes that move mastery; and 2 more |
 +| A nameless student named by id | a student with no usable name is null |
 +| Assignments kept whole count: every question counted | class work; an assignment counts by the codes that move mastery |
++| An excluded question counted, in both numbers | a question the teacher has excluded |
++| An excluded question counted in the assignment's number only | a question the teacher has excluded |
++| `teacherExcluded: false` taken as excluded | a question the teacher has excluded |
++| The refusal past 100 without its "turned-off ones included" | 100 students are shown |
 +| Taken off the switch list | as shipped (studentGoals off) the class's own teacher and root are refused before anything is r |
 +
 +On the emulator (`tests/integration/goalEvidence.test.mjs`), each made alone:
@@ -171,10 +175,20 @@ index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..8bd3d25f3b7259c60c26d46e3aae8102
 +that may use that filter, and says "a new call site is a reviewed edit to this list". E1's one query is added as a second
 +entry. No check is changed: an entry must be found exactly once, and the field the filter answers is still checked as a
 +literal is. Turned red by: the entry taken out; the query made twice; the query's text changed; the filter answering an
-+exempted field.
++exempted field. **Approved by the audit (2026-12-22),** which asked for one thing more, done: the file's two self-tests ("a
++second time in the listed file", "only because they are listed") looked at the first entry only; they now prove every entry,
++by name. Turned red by: the count check passing over the second entry.
++
++**The audit's change (2026-12-22):** a question the teacher has excluded (`teacherExcluded`) is in neither number of an
++assignment's class work, as in the server's other question counts. A skill left with no question is not listed.
++
++**For E3, written down now:**
++- Each student row carries `studentId`, which can be a district number. **It must never reach the printed copy.**
++- The page says: "Assignments you have unpublished are not listed."
++- The refusal past 100 accounts says turned-off ones are included; the page shows the server's words.
 diff --git a/functions/lib/goalEvidenceStore.js b/functions/lib/goalEvidenceStore.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..039f965c9023391a9f21c9bd31e6c7a5f0fb1c6e
+index 0000000000000000000000000000000000000000..967bd8d3aa9a7556c73113383d33ef741dbc5a7c
 --- /dev/null
 +++ b/functions/lib/goalEvidenceStore.js
 @@ -0,0 +1,91 @@
@@ -244,7 +258,7 @@ index 0000000000000000000000000000000000000000..039f965c9023391a9f21c9bd31e6c7a5
 +  const roster = await readUpTo(db.collection("grades").where(...membership.studentsOfClassFilter(classId))
 +    .select(...identity.STUDENT_IDENTITY_FIELDS, "profile.displayName", "profile.name", "profile.googleName", "sisStudentId", "status", "mergedInto"), limits.students);
 +  if (roster.more) {
-+    throw Object.assign(new Error(`This class has more than ${limits.students} student accounts in it, which is more than this page can show.`), { code: "failed-precondition" });
++    throw Object.assign(new Error(`This class has more than ${limits.students} student accounts, turned-off ones included, which is more than this page can show.`), { code: "failed-precondition" });
 +  }
 +  const students = evidence.evidenceStudents(roster.records);
 +
@@ -359,10 +373,10 @@ index 83c96a21a9955fea984487cc3b52c1c86ecf7e5c..7493584721806236bd51bea4c65727ae
  /**
 diff --git a/functions/shared/goalEvidence.mjs b/functions/shared/goalEvidence.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..301580f39b32d8f5356e48ea5245f51fe9877b4f
+index 0000000000000000000000000000000000000000..f864a3966f4e49857750bf806f2ffe4c80efb4a6
 --- /dev/null
 +++ b/functions/shared/goalEvidence.mjs
-@@ -0,0 +1,227 @@
+@@ -0,0 +1,229 @@
 +/*
 + * THE TEACHER'S GOAL EVIDENCE REPORT: THE RULE (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
 + * claude/lane-goal-setting-build; the owner's Q140).
@@ -450,11 +464,13 @@ index 0000000000000000000000000000000000000000..301580f39b32d8f5356e48ea5245f51f
 +/**
 + * What the report keeps of one assignment: how many of its questions are on each skill, by the codes that move a
 + * student's mastery (attemptEvidenceEvent.mjs: the declared evidence keys and the primary skills). Null for one with
-+ * no question on any skill, and for one the teacher has unpublished, which students cannot see.
++ * no question on any skill, and for one the teacher has unpublished, which students cannot see. A question the teacher
++ * has excluded is in neither number, as in the server's other question counts (functions/lib/assignmentRuntime.js).
 + */
 +export const assignmentEvidence = ({ id, assignment = {} }) => {
 +  if (assignment.unpublished === true) return null;
-+  const questions = list(assignment.sections).flatMap((section) => list(section?.questions));
++  const questions = list(assignment.sections).flatMap((section) => list(section?.questions))
++    .filter((question) => question?.teacherExcluded !== true);
 +  const bySkill = {};
 +  questions.forEach((question) => {
 +    const declared = list(question?.masteryEvidenceKeys).map((key) => text(key).replace(/^texas:/i, ''));
@@ -874,10 +890,10 @@ index 38be7cf75ef76309a99c3ccb3efb885b095e8022..8d9dc8f699935d907588e5c4d89b3f0e
      https: { functions: 3, wrapped: 1 },
 diff --git a/tests/platform/goalEvidence.test.mjs b/tests/platform/goalEvidence.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..070438ad611b3352bf1eac4cce457c895950a9e1
+index 0000000000000000000000000000000000000000..e3412da26427ccac471c41e57ef5a1a4c5b9e3b1
 --- /dev/null
 +++ b/tests/platform/goalEvidence.test.mjs
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,200 @@
 +// THE TEACHER'S GOAL EVIDENCE REPORT: THE RULE (functions/shared/goalEvidence.mjs; the owner's Q140).
 +//
 +// Pure. Who may ask, and what is read, is tests/platform/goalEvidenceCallable.test.mjs; the real records are
@@ -1028,6 +1044,17 @@ index 0000000000000000000000000000000000000000..070438ad611b3352bf1eac4cce457c89
 +  assert.equal(report({ goals: [goal], assignments: [lesson('undated', { codes: ['8.7C'] })] }).undatedClassWork, false, 'only on a chosen skill');
 +});
 +
++test('a question the teacher has excluded is in neither number, and a skill left with none is not listed', () => {
++  const question = (code, extra = {}) => ({ standards: { primary: [code] }, ...extra });
++  const work = (questions) => report({ goals: [goalOf('a')], assignments: [
++    assignmentEvidence({ id: 'x', assignment: { title: 'x', releaseAt: '2027-01-20T15:00:00Z', sections: [{ questions }] } })].filter(Boolean) })
++    .skills[0].classWork.map(({ questions: on, of }) => [on, of]);
++  const code = goalOf('a').standard;
++  assert.deepEqual(work([question(code), question(code, { teacherExcluded: true }), question('8.7C')]), [[1, 2]], 'one of two on the skill excluded');
++  assert.deepEqual(work([question(code, { teacherExcluded: true }), question('8.7C')]), [], 'the only one on the skill excluded');
++  assert.deepEqual(work([question(code), question('8.7C', { teacherExcluded: false })]), [[1, 2]], 'only true excludes');
++});
++
 +test('My Path recommendations: only this teacher\'s own, not one that was cleared, students counted once a day, and no student outside the class', () => {
 +  const goal = goalOf('a');
 +  const recommendations = [
@@ -1069,7 +1096,7 @@ index 0000000000000000000000000000000000000000..070438ad611b3352bf1eac4cce457c89
 +});
 diff --git a/tests/platform/goalEvidenceCallable.test.mjs b/tests/platform/goalEvidenceCallable.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9dcd6d9c5e3c77603117cb92aa39eaf3952e46f6
+index 0000000000000000000000000000000000000000..d56b0a8361b89c16d26ff33f11d0540ca20a9c59
 --- /dev/null
 +++ b/tests/platform/goalEvidenceCallable.test.mjs
 @@ -0,0 +1,244 @@
@@ -1283,7 +1310,7 @@ index 0000000000000000000000000000000000000000..9dcd6d9c5e3c77603117cb92aa39eaf3
 +  seedMany('grades', 99, student);
 +  const refused = await call(auth());
 +  assert.equal(refused.code, 'failed-precondition');
-+  assert.match(refused.message, /more than 100 student accounts/);
++  assert.match(refused.message, /more than 100 student accounts, turned-off ones included/);
 +  assert.equal(refused.reads.length, 2);
 +});
 +
@@ -1318,7 +1345,7 @@ index 0000000000000000000000000000000000000000..9dcd6d9c5e3c77603117cb92aa39eaf3
 +  assert.deepEqual([past.limits.assignments, listed(past)], [true, 200]);
 +});
 diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
-index d525cec29d18d87ac0cba5263909d7478b780569..76f702ab0a9f9ede8ad3755dcf3ab4dd66121a16 100644
+index d525cec29d18d87ac0cba5263909d7478b780569..56311bc536f12df11f271c1bbc0574e1607d0e3b 100644
 --- a/tests/platform/gradesIndexExemptions.test.mjs
 +++ b/tests/platform/gradesIndexExemptions.test.mjs
 @@ -125,6 +125,7 @@ const clauseText = (text, index) => {
@@ -1329,6 +1356,40 @@ index d525cec29d18d87ac0cba5263909d7478b780569..76f702ab0a9f9ede8ad3755dcf3ab4dd
  ];
  
  const checkGradeQueries = (queries, sharedFilter, exempted) => {
+@@ -205,21 +206,26 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
+   });
+ }
+ 
++// The failure names the entry, so each entry has its own proof.
++const saysFound = ({ file, clause }, count) => (error) => error.message.includes(`the listed call site ${file} ${clause} is found exactly once (found ${count})`);
++
+ test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
+   const sharedFilter = await loadSharedFilter();
+   const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+-  const [listed] = SHARED_FILTER_CALL_SITES;
+-  const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
+-  assert.equal(again.length, 1, 'the scan finds the probe query');
+-  assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
++  for (const listed of SHARED_FILTER_CALL_SITES) {
++    const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
++    assert.equal(again.length, 1, `the scan finds the probe query (${listed.file})`);
++    assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), saysFound(listed, 2));
++  }
+ });
+ 
+ test('the listed call sites pass, and only because they are listed', async () => {
+   const sharedFilter = await loadSharedFilter();
+   const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+-  const [listed] = SHARED_FILTER_CALL_SITES;
+-  const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
+-  assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
++  for (const listed of SHARED_FILTER_CALL_SITES) {
++    const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
++    assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), saysFound(listed, 0));
++  }
+   assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
+ });
+ 
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 24fd6c7ce23c3ea593bf5b9d65f3dbb4fbddbb30..e5e1aef946b3f742bc5b882768407a7ab7d3d902 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
