@@ -326,13 +326,14 @@ test('the student reads their own evidence and mastery whatever the access list 
   await assertFails(getDoc(doc(studentB(), 'studentMasteryProfiles/STUDENT_A')));
 });
 
-test('a record with no access list is readable by no teacher at all', async () => {
-  // Exactly the state of every record written before this existed, which is
-  // why the backfill has to report zero before the scoped rules go live.
+test('a record with no access list is readable by the student\'s current teacher, and by no other', async () => {
+  // Every assignment answer's event is in this state (attemptEvidenceEvent.mjs
+  // writes no list). The roster row the path names says who teaches the
+  // student now, so no list is needed for that teacher and none is guessed.
   await env.withSecurityRulesDisabled(async (context) => {
     await setDoc(doc(context.firestore(), 'grades/STUDENT_A/evidenceEvents/ev-legacy'), { studentId: 'STUDENT_A' });
   });
-  await assertFails(getDoc(doc(teacherA(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
+  await assertSucceeds(getDoc(doc(teacherA(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
   await assertFails(getDoc(doc(teacherB(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
   await assertSucceeds(getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
 });
