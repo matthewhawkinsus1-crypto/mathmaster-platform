@@ -15,7 +15,7 @@ Every one is switch-ledger **box (a)**: none goes on without the owner's own yes
 | The new browser cases | **51 of 51 pass** on groups 1 to 3 together (49 in one run; F1 and F29 timed out opening the page on a loaded machine and passed when run again). On main, before the fixes, 47 of them fail; the four that pass are the readers' own check and three guards |
 | Ledger, lint, `audit:theme-colors`, build and first-load budget | exit 0 for groups 1 and 2; group 3 with its suite |
 | Each group | its combined file and its fixes one by one give the same tree |
-| First load, as downloaded | all three: sign-in +394 bytes, a student's Home +1,366, a teacher's Home +1,639, measured before G and O last changed. **The owner accepted these** (Q221). Within the budget, whose baseline is not touched |
+| First load, as downloaded | all three: sign-in +395 bytes, a student's Home +1,384, a teacher's Home +1,656. **The owner accepted these** (Q227); they are the ceilings. Within the budget, whose baseline is not touched |
 | Full `npm run -s test:platform`, group 1 | **22,101 tests: 22,099 pass, 0 fail, 2 skipped, exit 0**, on the same code; only a sentence in one ledger note has changed since |
 | The same, groups 2 and 3 | running |
 | Existing browser drivers | 16 of 16 exit 0 on the three groups before G and O last changed; running again. The seventeenth, `studentShellLargeText`, passes but for one screen that timed out once on a loaded machine and then passed twice alone |
