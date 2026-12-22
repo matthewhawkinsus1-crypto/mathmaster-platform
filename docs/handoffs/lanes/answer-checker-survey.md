@@ -89,6 +89,18 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 23:01 UTC: SIMILAR-PROBLEM and regression are with the audit,** in that order.
+
+  | | SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION | PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys |
+  | --- | --- | --- |
+  | sha256 | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | `971f4d84a1f22a5b415b670f6b673495cb660064a8011db3c7aadebbe7740e41` |
+  | Head | `2eb03b5d8`, on main `d542afea7` | `ade82201c`, on `53cb8403c` + keys + labels + SIMILAR-PROBLEM |
+  | Tree there | `8c313e82f` | `16abf8534` |
+  | Tree on main `3c11bfcef` | `fe041c94c` alone; `f056a5dac` on keys + sentence + labels | `c2580ec9b`, on keys + sentence + labels + SIMILAR-PROBLEM |
+  | Full suite | 22,083 tests, 0 fail, 2 skipped | 22,094 tests, 0 fail, 2 skipped |
+
+  - The worked-example guard patch still waits for the integrator's word on `src/platform/supports/families/`.
+
 - **2026-12-22 23:01 UTC: the regression patch's full suite is clean, so it and SIMILAR-PROBLEM are both ready for the audit.** PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys (`971f4d84…`, head `ade82201c`): 5,525, 5,613, 5,310 and 5,646 tests, **22,094 in all, 0 fail, 2 skipped**. Lint, build, first load and the six bank and release checks exit 0; content adds 0 bytes to every first load.
   - Live Challenge on the new main has passed 2 of 4 shards.
 
