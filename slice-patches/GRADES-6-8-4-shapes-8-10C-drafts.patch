@@ -1,7 +1,7 @@
 From ddaa687b8ea937fe455c35b892ced8eba7a12289 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:31:46 +0000
-Subject: [PATCH 1/2] Ten grade 8 drafts for 8.10C on Shapes on the Plane
+Subject: [PATCH 1/3] Ten grade 8 drafts for 8.10C on Shapes on the Plane
 
 In neither bank. No student can get one while the tool's switch is off.
 
@@ -1638,7 +1638,7 @@ index 000000000..664d56e8e
 From e390e9652f384d354daf2aa8f72d7b7bf7447ecd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:57:59 +0000
-Subject: [PATCH 2/2] 8.10C drafts: a hint with one answer, slides that catch a
+Subject: [PATCH 2/3] 8.10C drafts: a hint with one answer, slides that catch a
  trade, and the words held to the figures
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1746,3 +1746,33 @@ index 664d56e8e..60ea1eac3 100644
  const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
  const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
  const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+
+From f6eecab5d8eb413d927fc5bbdfa96add03a48ff9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:24 +0000
+Subject: [PATCH 3/3] 8.10C drafts: the way to turn back is held to the figures
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/shapesOnThePlaneGrade8.test.mjs | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/tests/platform/shapesOnThePlaneGrade8.test.mjs b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+index 60ea1eac3..976de6744 100644
+--- a/tests/platform/shapesOnThePlaneGrade8.test.mjs
++++ b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+@@ -189,11 +189,10 @@ test(`the words are true of the figures, and no hint gives the answer, on ${DRAW
+       const about = [question.prompt, ...question.supportHints, ...question.attemptFeedback].join(' ');
+       const explained = [headline, ...reasoning, answerSummary].join(' ');
+       // The turn, its size and its direction. A quarter turn one way is three the other.
+-      const turns = [...`${question.prompt} ${explained}`.matchAll(/\$(\d+)\^\\circ\$ ?(counterclockwise|clockwise)?/g)];
+-      for (const [, size, way] of turns) {
++      const turnsIn = (text, back) => [...text.matchAll(/\$(\d+)\^\\circ\$ ?(counterclockwise|clockwise)?/g)].map(([, size, way]) => ({ size, way, back }));
++      // The explanation of an undone turn says how to turn back.
++      for (const { size, way, back } of [...turnsIn(question.prompt, false), ...turnsIn(explained, undoing)]) {
+         facts += 1;
+-        // The review of an undone turn says how to turn back.
+-        const back = undoing && way === 'clockwise';
+         const [start, end] = back ? [after, before] : [before, after];
+         const quarters = way === 'clockwise' ? 360 - size : Number(size);
+         assert.deepEqual(start.map((corner) => TURN[quarters](corner).map(zero)), end, `${name}, the turn: ${told}`);

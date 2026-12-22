@@ -4,8 +4,8 @@ Ten grade 8 questions for 8.10C on Shapes on the Plane. **They are drafts, in ne
 
 - **Base:** main `d542afea7b2f`, then `GEOMETRY-A-SHAPES-ON-THE-PLANE.patch` (sha256 `744a37b42413`), then `GEOMETRY-A2-ISSUED-AND-STANDARDS.patch` (sha256 `ec2dcc41375c`), both from `claude/lane-new-courses-geometry-precalc-calculus`. Base tree `711c126702313ad684289279f73bd0b4c9c7423c`.
 - **Lands after:** those two patches. Its test needs their tool.
-- **Tree with this patch:** `79ebf83806500b8e4603d81a7236773633eb2253`.
-- **sha256:** `1dc6761a518fd4fdc0c408c135597e167d46dcab253f8921f6987078ca034fb5`.
+- **Tree with this patch:** `05654cc13756368484ab1119d79ec7fc7fd6a23c`.
+- **sha256:** `2d7a9df746429ae22fcbeea850a307838f6a34e40a8d666f19abbd0d2d2891f9`.
 - **Files:** two new ones, `drafts/shapes-on-the-plane/grade8.json` and `tests/platform/shapesOnThePlaneGrade8.test.mjs`. No code, no bank and no release file changes, so no build changes.
 
 ## The questions
