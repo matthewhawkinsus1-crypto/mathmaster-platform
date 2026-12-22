@@ -1,4 +1,4 @@
-# Lane: live-challenge-game-design (design only, no product change)
+# Lane: live-challenge-game-design (design done; now building LC-19)
 
 Branch `claude/lane-live-challenge-game-design`, cut from main 53cb8403. Reports to the integrator (`@parent`).
 Deliverable: [docs/plans/2026-12-22-live-challenge-game-design.md](../../plans/2026-12-22-live-challenge-game-design.md), parts A to F, proposals LC-1 to LC-20.
@@ -35,8 +35,20 @@ Polish walk two owns the walk of all eight modes; its rows 5 to 21, 73, 74, 77 a
 4. **"Name it" is multiple choice, four choices and one try,** and it is part of the "Graph it and name it" preset (LC-4).
 5. **For the privacy lane to check:** the data map's row for `liveChallengePrivate/players` lists name, ID and grades. The same record also holds a student's answers: the points they placed, the choice they made, what they typed in the boxes (`functions/shared/lineGraphAttempts.mjs:227`). It probably should say "work" too.
 
+## Building LC-19 (since 2026-12-22)
+The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-18 not now), through the integrator. Not a yes to any merge or switch.
+
+| Step | Patch | State |
+|---|---|---|
+| 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | cut on main `32a5b9bb4`; full suite clean; with audit ten |
+| 2, the guessing repair (LC-4) | on top of step 1 | built; full suite and planted faults running |
+| 3, a pace in place of "Time per round" | none | not started; not asked for yet |
+
+- Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
+- Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
+
 ## Next
-- Waits on the owner's answers, LC-1 to LC-20. Steps 1 and 2 (clock repair, guessing repair) are ready to hand to a build lane on a yes.
+- Finish step 2's gates, cut its patch, send it to audit ten. Then answer the audits.
 
 ## How to resume
-`git fetch origin claude/lane-live-challenge-game-design && git checkout claude/lane-live-challenge-game-design`. Read the page, then this one.
+`git fetch origin claude/lane-live-challenge-game-design && git checkout claude/lane-live-challenge-game-design`. Read the page, then this one. To work on a step: check out its base, `git am` the patches in order, and build from there.

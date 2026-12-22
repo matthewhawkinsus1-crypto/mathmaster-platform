@@ -1,0 +1,1360 @@
+From fa02a3984fe36b5782be90ed35c663267e01541c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:45:47 +0000
+Subject: [PATCH] Live Challenge: a round's clock comes from its question
+ (switch off)
+
+LC-2 and step 1 of LC-19, accepted by the owner on 2026-12-22. No bank
+question records its steps, so a game set to 45 seconds ran 25 for nearly
+all of them, and 97 Algebra II questions could not be drawn in a timed game.
+
+With LIVE_CHALLENGE_CAREFUL_CLOCK on, the platform works out the seconds a
+careful student needs for the version it issued, and the round runs twice
+that: rounded up to 5, never under 20, never under 90 for a DOK 3 question.
+The teacher's setting still works: 45 is the usual clock, 60 a third more,
+90 half as much again. Off, as shipped, every server output and every file
+of the build is main's.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../functions/functionsCommon.js.json         |   5 +
+ .../functions/liveChallengeFunctions.js.json  |  11 +
+ .../functions/shared/liveChallenge.mjs.json   |   3 +
+ .../shared/liveChallengeModes.mjs.json        |   5 +
+ .../shared/liveChallengeRoundTiming.mjs.json  |   6 +
+ .../shared/liveChallengeSwitches.mjs.json     |   3 +
+ .../notes/live-challenge-careful-clock.md     | 104 +++++++
+ .../liveChallenge/ChallengeDryRun.jsx.json    |   3 +
+ .../ChallengeStudentShell.jsx.json            |   3 +
+ .../LiveChallengeTeacher.jsx.json             |   3 +
+ .../contract/liveChallengeContract.js.json    |   7 +
+ .../challengeReplayModel.js.json              |   3 +
+ functions/functionsCommon.js                  |   7 +-
+ functions/liveChallengeFunctions.js           |  75 +++--
+ functions/shared/liveChallenge.mjs            |  13 +
+ functions/shared/liveChallengeModes.mjs       |   7 +-
+ functions/shared/liveChallengeRoundTiming.mjs | 128 ++++++++-
+ functions/shared/liveChallengeSwitches.mjs    |  23 ++
+ .../liveChallenge/ChallengeDryRun.jsx         |   3 +-
+ .../liveChallenge/ChallengeStudentShell.jsx   |   2 +-
+ .../liveChallenge/LiveChallengeTeacher.jsx    |   7 +-
+ .../contract/liveChallengeContract.js         |  13 +-
+ .../liveChallenge/challengeReplayModel.js     |   2 +
+ .../liveChallengeCarefulClock.test.mjs        | 110 ++++++++
+ tests/platform/challengeDryRunWiring.test.mjs |   4 +-
+ .../liveChallengeCarefulClock.test.mjs        | 258 ++++++++++++++++++
+ .../liveChallengeCarefulClockScreens.test.mjs |  44 +++
+ .../liveChallengeLunchPacing.test.mjs         |   7 +-
+ .../liveChallengeTeachingCore.test.mjs        |  11 +-
+ .../liveChallengeTimeoutFinalization.test.mjs |   2 +-
+ vite.config.js                                |   3 +
+ 32 files changed, 831 insertions(+), 45 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/functionsCommon.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-careful-clock.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json
+ create mode 100644 functions/shared/liveChallengeSwitches.mjs
+ create mode 100644 tests/integration/liveChallengeCarefulClock.test.mjs
+ create mode 100644 tests/platform/liveChallengeCarefulClock.test.mjs
+ create mode 100644 tests/platform/liveChallengeCarefulClockScreens.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 1c41ee0d2..47c295023 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+new file mode 100644
+index 000000000..976e18134
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"416a69f713031447","at":"+844","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"60f7478f3f99133e","at":"+839,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"f7cc5ffe372937a1","at":"+816","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 000000000..4c4b76be8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"0b6ef923a0f2f58d","at":"+4150","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"27ebd8b7c9ced5f0","at":"+182","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"5432847f36662010","at":"+216,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"71340ac2cf199c7c","at":"+3822","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
+new file mode 100644
+index 000000000..08b7c59a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"09141efde322346c","at":"+136,13","box":"c","what":"openedRoundSeconds: normalizeRoundSeconds as before for every round up to 120 seconds; only a longer opened round, which main never opens, keeps its own length. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
+new file mode 100644
+index 000000000..4640f8ddf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"4aadeb95c8784a05","at":"+237","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"6cdfa0f08d8448f6","at":"+55","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"f20188f709c6988a","at":"+230,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
+new file mode 100644
+index 000000000..d05f5c5cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"21a8bee64db0c7a7","at":"+56","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"afad8a4085e3bcb0","at":"+53,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"c9fd030469c44734","at":"+266,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"d64d09f0f4bf15cf","at":"+122,120","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
+new file mode 100644
+index 000000000..c0e58a5cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bad0976b3e35d3bf","at":"+1,23 (added)","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the constant and carefulClockOn. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md b/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md
+new file mode 100644
+index 000000000..81a48ab73
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md
+@@ -0,0 +1,104 @@
++# Live Challenge: the clock comes from the question
++
++LC-2 and step 1 of LC-19 in `docs/plans/2026-12-22-live-challenge-game-design.md`, accepted by the owner on 2026-12-22. The switch is `LIVE_CHALLENGE_CAREFUL_CLOCK` in `functions/shared/liveChallengeSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, so the build and the server cannot disagree.
++
++## What was wrong
++
++A game set to 45 seconds runs 25 for nearly every bank question, because no bank question records how many steps it takes. A multi-step (DOK 3) question needs 90 seconds, and the rule never gives it that, so 97 of 194 Algebra II questions could not be drawn in a timed game.
++
++## What the switch does
++
++**Careful seconds** are what one question takes a student who does not rush. The platform works them out; nobody types them.
++
++| Part | Seconds |
++| --- | --- |
++| Reading | 3 words a second: the prompt, the choices, and the table, steps or points beside them. A formula is 2 words. A graph is 15. |
++| Working | 5 for each step, 6.5 at DOK 2 and above. The steps are the count the question records, else the lines of its worked solution, else 2. |
++| Answering | By the kind of box: a choice 3, a number 4, a point or inequality 5, an expression 7, an equation, interval, set or words 8. A tool 12. |
++| Solver Race | 5 to read, then 11 for each step. |
++
++**The clock is twice the careful seconds**, rounded up to the next 5. It is never under 20, and never under 90 for a DOK 3 question. A race is never cut below the time it has today: a one-step literal or absolute-value equation keeps 55 seconds, where the rule alone gives 35.
++
++- It is worked out from the version the server just issued, so each version of a family gets its own time.
++- It never looks at the answer. The clock is on every screen, and must not say how long the answer is.
++- These are estimates. No class has been timed.
++
++## What "45 seconds" means while the old setting and the new clock both exist
++
++The teacher's "Time per round" stays until step 3 replaces it with a pace. With the switch on it multiplies the careful seconds:
++
++| Setting | Clock | A question of 30 careful seconds |
++| --- | --- | --- |
++| 45, the default | 2 times careful: the usual clock | 60 |
++| 15 to 44 (a saved or Warm-Up game) | the same as 45. A short setting never takes a question's time away | 60 |
++| 60 | a third more (2.67 times) | 80 |
++| 90 to 120 | half as much again (3 times), the most there is | 90 |
++
++- The setup offers 45, 60 and 90. 20 and 30 are not offered, because they would do nothing; a remembered game of 20 or 30 seconds opens as 45.
++- In a Pace Race there is no countdown. The same seconds only set how fast "fast" is for the speed points, as today.
++- The room still stores the teacher's own setting. The open round stores its own seconds, as today.
++- Main stretched every question by the setting without looking at it. So at the longest settings a very quick question gets less than main gave: 22 of the 3,200 at 90 (5 or 10 seconds less), and 642 at 120, a setting the screen does not offer. At 45 and 60 none does.
++
++## The clock before and after
++
++At the default, 45 seconds, over the seed banks. "Level" is the question's own depth of knowledge. A few families hold a version of another level, and that version's clock is the one shown, which is why a level 2 row can reach 90 "before" and a level 3 row can go under 90 "after". Live Challenge serves Algebra I and II today; the other banks are listed because the rule covers them.
++
++| Course | Level (DOK) | Questions | A timed game can draw: before → after | Clock before | Careful seconds, middle | Clock after: shortest / middle / longest |
++| --- | --- | --- | --- | --- | --- | --- |
++| Algebra I | 1 | 26 | 26 → 26 | 25 | 20 | 30 / 45 / 50 |
++| Algebra I | 2 | 147 | 147 → 147 | 25 or 90 | 29 | 40 / 60 / 130 |
++| Algebra I | 3 | 6 | 0 → 6 | never drawn | 37 | 75 / 90 / 120 |
++| Algebra II | 2 | 97 | 97 → 97 | 25 | 52 | 60 / 105 / 195 |
++| Algebra II | 3 | 97 | 0 → 97 | never drawn | 59 | 80 / 120 / 200 |
++| Grade 6 | 1 | 88 | 88 → 88 | 25 | 20 | 30 / 40 / 65 |
++| Grade 6 | 2 | 132 | 132 → 132 | 25 | 24 | 40 / 50 / 75 |
++| Grade 6 | 3 | 12 | 0 → 12 | never drawn | 38 | 90 / 90 / 90 |
++| Grade 7 | 1 | 75 | 75 → 75 | 25 | 20 | 30 / 45 / 70 |
++| Grade 7 | 2 | 115 | 115 → 115 | 25 | 24 | 40 / 50 / 95 |
++| Grade 7 | 3 | 12 | 0 → 12 | never drawn | 36 | 90 / 90 / 90 |
++| Grade 8 | 1 | 82 | 82 → 82 | 25 | 20 | 35 / 45 / 80 |
++| Grade 8 | 2 | 124 | 124 → 124 | 25 | 25 | 40 / 55 / 95 |
++| Grade 8 | 3 | 12 | 0 → 12 | never drawn | 42 | 90 / 90 / 95 |
++| ACT | 1 | 23 | 23 → 23 | 25 | 21 | 35 / 45 / 70 |
++| ACT | 2 | 71 | 71 → 71 | 25 | 28 | 45 / 55 / 90 |
++| ACT | 3 | 42 | 0 → 42 | never drawn | 30 | 90 / 90 / 90 |
++| Digital SAT | 1 | 33 | 33 → 33 | 25 | 21 | 25 / 45 / 85 |
++| Digital SAT | 2 | 531 | 531 → 531 | 25 | 27 | 30 / 55 / 115 |
++| Digital SAT | 3 | 99 | 0 → 99 | never drawn | 27 | 90 / 90 / 120 |
++| ASVAB | 1 | 65 | 65 → 65 | 25 | 20 | 35 / 45 / 60 |
++| ASVAB | 2 | 546 | 546 → 546 | 25 | 25 | 40 / 55 / 95 |
++| ASVAB | 3 | 565 | 0 → 565 | never drawn | 28 | 90 / 90 / 95 |
++| TSIA2 | 1 | 62 | 62 → 62 | 25 | 20 | 30 / 40 / 60 |
++| TSIA2 | 2 | 95 | 95 → 95 | 25 | 25 | 35 / 50 / 80 |
++| TSIA2 | 3 | 43 | 0 → 43 | never drawn | 30 | 90 / 90 / 90 |
++
++Solver Race at 45 seconds, 1 to 4 steps: 25 / 35 / 45 / 55 before, 35 / 55 / 80 / 100 after. Literal and absolute-value equations: 55 to 60 before, 55 to 80 after.
++
++**A game gets longer.** Ten Algebra II rounds had 250 seconds of clock and now have about 1,050 to 1,200. A round still ends early when enough of the class has answered (70% by default). A teacher may want 5 or 8 rounds.
++
++## With LIVE-CHALLENGE-LEVEL-NOT-ASKED
++
++That patch lets the round's seed choose the version, so 52 families of level 1 or 2 can give a DOK 3 one. The code of the two patches applies in either order. One record file, `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json`, is new in both: whoever merges second keeps both lists of entries. With both, 813 such draws all got at least 90 seconds, because the clock reads the version that was issued.
++
++## The boxes
++
++- **b**, everything behind the switch: the rule in `liveChallengeRoundTiming.mjs`, the server's candidate list, opening and dry run, the setup's choices, the screens' words, and the two lines of the authoring contract.
++- **c**: `openedRoundSeconds` in `liveChallenge.mjs`, used by progress and submission. A round's stored length was cut to 120 before its speed was scored. No round on main runs over 120, so nothing changes; a careful round can (up to 200 at the default), and must be scored on its own length even if the switch goes off mid-round. `buildDryRunRound` puts the two copies of one step of the dry run in one function; what it returns while off is unchanged.
++
++## Existing tests edited: four files, each named
++
++- `challengeDryRunWiring.test.mjs` lists the functions of the dry-run block and "fails here until it is named". `buildDryRunRound` is named. It writes nothing, and every other assertion there is untouched.
++- Four assertions held the exact text of a line this patch changes. Each now holds the new text, and none was removed:
++
++| Test | Held before | Holds now |
++| --- | --- | --- |
++| `liveChallengeLunchPacing.test.mjs`, "final speed scoring uses activeRoundSeconds…" | `normalizeRoundSeconds(… latestRoom.activeRoundSeconds …)` | `openedRoundSeconds(latestRoom)`; and it runs it: the opened length first, the setting only when none is stored |
++| `liveChallengeTimeoutFinalization.test.mjs`, "auto-finalized work gets deadline timing…" | the same line | the same new line |
++| `liveChallengeTeachingCore.test.mjs`, "the candidate filter applies the timing rule…" | the filter's one call | both branches, the switch's and main's |
++| `liveChallengeTeachingCore.test.mjs`, "the DOK rule judges the round…" | the opening's one call | both branches; and it runs the new clock's 90-second floor |
++
++## Not changed
++
++- The setup's "Scoring" card still works its examples from the setting, not from a question's clock. Points are step 3.
++- The rushes and Graph the Line keep their own rounds.
++- No stored game, score or record is rewritten.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+new file mode 100644
+index 000000000..672f688de
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9d48ff3e19216275","at":"+155,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+new file mode 100644
+index 000000000..00a8a53a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"745c4443d3f5e812","at":"+117","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index d6d20543c..c3600e87f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json b/docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json
+new file mode 100644
+index 000000000..06b4bf092
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2fdae2e4fbd768b8","at":"+14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"63eda240ba7e233f","at":"+53,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"8c710791b0863633","at":"+58,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"d4989b647bf336db","at":"+46,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"e2d8104b2d283bc2","at":"+9","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json
+new file mode 100644
+index 000000000..bfefde97b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ccbeed52f96e7fe","at":"+156,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++]
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 7c1f56b70..e65b4bdb3 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -815,7 +815,7 @@ async function studentDeletionMark() {
+ let liveChallengeEngineModules = null;
+ async function liveChallengeEngine() {
+   if (!liveChallengeEngineModules) {
+-    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence] = await Promise.all([
++    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming] = await Promise.all([
+       import("./shared/liveChallengeLifecycle.mjs"),
+       import("./shared/liveChallengeTimer.mjs"),
+       import("./shared/liveChallengeModes.mjs"),
+@@ -838,9 +838,12 @@ async function liveChallengeEngine() {
+       // A Graph the Line game's first tries, counted onto each standing at the
+       // finish, and its own mastery evidence (behind the owner's switch).
+       import("./shared/lineGraphEvidence.mjs"),
++      // A round's clock from its question (LC-2), behind its switch.
++      import("./shared/liveChallengeSwitches.mjs"),
++      import("./shared/liveChallengeRoundTiming.mjs"),
+     ]);
+     liveChallengeEngineModules = {
+-      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence,
++      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming,
+     };
+   }
+   return liveChallengeEngineModules;
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a748..c684067ef 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -181,7 +181,7 @@ const questionStyleLabel = (style) => (
+ 
+ async function loadChallengeCandidates(db, { courseId, standardCode, questionStyle = "any", roundSeconds = null, timingMode = "timed" }) {
+   const challenge = await liveChallengeRules();
+-  const { difficulty } = await liveChallengeEngine();
++  const { difficulty, switches, roundTiming } = await liveChallengeEngine();
+   const normalized = challenge.canonicalChallengeStandard(standardCode);
+   const style = challenge.canonicalQuestionStyle(questionStyle);
+   // A RANDOM WINDOW, NOT THE FIRST PAGE. Without ordering, Firestore returns
+@@ -215,11 +215,14 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
+   // A caller that names no round length (an older dry run) is not filtered.
+   // Judged against the length each question's round would actually run
+   // (complexityAdjustedRoundSeconds, as prepareLiveChallengeRoundOpening
+-  // computes it), not the teacher's baseline.
++  // computes it), not the teacher's baseline. While LIVE_CHALLENGE_CAREFUL_CLOCK
++  // is on that length comes from the question, so a DOK 3 question always fits.
+   const fitting = roundSeconds == null
+     ? candidates
+     : candidates.filter((question) => difficulty.fitsTimedRound(question, {
+-      roundSeconds: challenge.complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question }),
++      roundSeconds: switches.carefulClockOn()
++        ? roundTiming.carefulClockSecondsFor({ question, settingSeconds: roundSeconds, timingMode })
++        : challenge.complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question }),
+       timingMode,
+     }));
+ 
+@@ -1323,6 +1326,26 @@ async function requireOwnedDryRun(db, request, dryRunId) {
+   return { teacherEmail, ref, dryRun };
+ }
+ 
++/**
++ * One rehearsed round. While LIVE_CHALLENGE_CAREFUL_CLOCK is on it carries the
++ * seconds its question would run in the game; off, the rehearsal's clock is the
++ * teacher's setting for every round, as it was.
++ */
++async function buildDryRunRound(db, { ref, roundIndex, questionId, authoredQuestion, roundSeconds, timingMode }) {
++  const { switches, roundTiming } = await liveChallengeEngine();
++  const solutionSink = switches.carefulClockOn() ? {} : null;
++  const question = await buildLiveChallengePublicQuestion(db, {
++    roomId: ref.id, roundIndex, questionId, authoredQuestion, solutionSink,
++  });
++  return {
++    roundIndex,
++    question,
++    ...(solutionSink ? {
++      roundSeconds: roundTiming.carefulClockSecondsFor({ question: solutionSink.issued, settingSeconds: roundSeconds, timingMode }),
++    } : {}),
++  };
++}
++
+ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun", async (request) => {
+   await requireTeacher(request);
+   const teacherEmail = callerEmail(request);
+@@ -1386,11 +1409,8 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
+     updatedAt: FieldValue.serverTimestamp(),
+   }));
+ 
+-  const rounds = await Promise.all(questionIds.map(async (questionId, roundIndex) => ({
+-    roundIndex,
+-    question: await buildLiveChallengePublicQuestion(db, {
+-      roomId: ref.id, roundIndex, questionId, authoredQuestion: planned.roundQuestions?.[roundIndex] || null,
+-    }),
++  const rounds = await Promise.all(questionIds.map((questionId, roundIndex) => buildDryRunRound(db, {
++    ref, roundIndex, questionId, authoredQuestion: planned.roundQuestions?.[roundIndex] || null, roundSeconds, timingMode,
+   })));
+ 
+   return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
+@@ -1418,12 +1438,10 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
+   const districtStamp = await districtStampFor(request.auth);
+   await ref.set(districtStamp(ref, patch, { stored: dryRun }), { merge: true });
+ 
+-  return {
+-    roundIndex,
+-    question: await buildLiveChallengePublicQuestion(db, {
+-      roomId: ref.id, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
+-    }),
+-  };
++  return buildDryRunRound(db, {
++    ref, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
++    roundSeconds: dryRun.roundSeconds, timingMode: dryRun.timingMode,
++  });
+ }));
+ 
+ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallengeDryRunResponse", async (request) => {
+@@ -1631,15 +1649,20 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+   const currentQuestion = await buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion, solutionSink });
+   // A multi-step (DOK 3+) question never runs under DOK3_MIN_ROUND_SECONDS in
+   // a timed round, whatever the adjustment gave (liveChallengeDifficulty.mjs).
+-  const { difficulty } = await liveChallengeEngine();
+-  const roundSeconds = difficulty.timedRoundSecondsFor({
+-    question: solutionSink.issued || authoredQuestion || currentQuestion,
+-    adjustedSeconds: challenge.complexityAdjustedRoundSeconds({
+-      baselineSeconds: room.roundSeconds,
+-      question: authoredQuestion || currentQuestion,
+-    }),
+-    timingMode: room.timingMode,
+-  });
++  const { difficulty, switches, roundTiming } = await liveChallengeEngine();
++  const issued = solutionSink.issued || authoredQuestion || currentQuestion;
++  // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, twice the careful seconds of the
++  // version just issued (liveChallengeRoundTiming.mjs).
++  const roundSeconds = switches.carefulClockOn()
++    ? roundTiming.carefulClockSecondsFor({ question: issued, settingSeconds: room.roundSeconds, timingMode: room.timingMode })
++    : difficulty.timedRoundSecondsFor({
++      question: issued,
++      adjustedSeconds: challenge.complexityAdjustedRoundSeconds({
++        baselineSeconds: room.roundSeconds,
++        question: authoredQuestion || currentQuestion,
++      }),
++      timingMode: room.timingMode,
++    });
+   return { roundIndex, questionId, currentQuestion, roundSeconds, solution: solutionSink.record || null };
+ }
+ 
+@@ -3818,7 +3841,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
+             ? crypto.createHash("sha256").update(normalizedState).digest("hex")
+             : "";
+           const startsAtMs = toDate(room.startsAt || room.roundStartedAt)?.getTime() || Date.now();
+-          const totalMs = challenge.normalizeRoundSeconds(room.activeRoundSeconds || room.roundSeconds) * 1000;
++          const totalMs = challenge.openedRoundSeconds(room) * 1000;
+           secureMilestone = {
+             productiveDepth, expectedDepth, stateHash,
+             elapsedMs: Math.min(totalMs, Math.max(0, Date.now() - startsAtMs)), totalMs,
+@@ -4149,9 +4172,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
+     // their 22.5 s earns what a classmate's at 11 s of 15 s does, never the
+     // "time expired" tier of the class's clock.
+     const timeMultiplier = engine.accommodations.storedTimeMultiplier(player.timeMultiplier);
+-    const activeRoundMs = Math.round(challenge.normalizeRoundSeconds(
+-      latestRoom.activeRoundSeconds || latestRoom.roundSeconds,
+-    ) * 1000 * timeMultiplier);
++    const activeRoundMs = Math.round(challenge.openedRoundSeconds(latestRoom) * 1000 * timeMultiplier);
+     const personalEndsAtMs = engine.accommodations.personalRoundTimer(latestTimer, timeMultiplier, {
+       fullDurationMs: engine.accommodations.roomFullRoundMs(latestRoom),
+     }).endsAtMs || 0;
+diff --git a/functions/shared/liveChallenge.mjs b/functions/shared/liveChallenge.mjs
+index 26dfba59d..eea9d8cff 100644
+--- a/functions/shared/liveChallenge.mjs
++++ b/functions/shared/liveChallenge.mjs
+@@ -133,6 +133,19 @@ export const normalizeRoundSeconds = (value) => clamp(
+   MAX_ROUND_SECONDS,
+ );
+ 
++/**
++ * The length of the round that is open, for scoring its speed: the seconds it
++ * was opened with (activeRoundSeconds, written only by the server). A round
++ * whose clock came from its question may run past MAX_ROUND_SECONDS, which
++ * bounds the teacher's setting, so its own length is never cut to it.
++ */
++export const openedRoundSeconds = (room = {}) => {
++  const opened = Math.round(Number(room?.activeRoundSeconds));
++  return opened > MAX_ROUND_SECONDS && Number.isFinite(opened)
++    ? opened
++    : normalizeRoundSeconds(room?.activeRoundSeconds || room?.roundSeconds);
++};
++
+ export const canonicalChallengeStandard = (value) => {
+   const raw = String(value || '').trim();
+   if (!raw || raw.toLowerCase() === 'mixed') return 'mixed';
+diff --git a/functions/shared/liveChallengeModes.mjs b/functions/shared/liveChallengeModes.mjs
+index 5804494eb..27f94b87f 100644
+--- a/functions/shared/liveChallengeModes.mjs
++++ b/functions/shared/liveChallengeModes.mjs
+@@ -52,6 +52,7 @@ import {
+   questionSetRoundOutcome,
+   questionSpecsFromReceipts,
+ } from './liveChallengeResponses.mjs';
++import { LIVE_CHALLENGE_CAREFUL_CLOCK } from './liveChallengeSwitches.mjs';
+ import { RANK_DIRECTION, normalizeRankingSpec } from './liveChallengeRanking.mjs';
+ import { PLACEMENT_CURVE, SCORING_STRATEGY_ID, getScoringStrategy, isRegisteredScoringStrategy } from './liveChallengeScoring.mjs';
+ import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
+@@ -226,10 +227,14 @@ const DEFAULT_ROUND_LIMITS = Object.freeze({
+  * the console and for the class memory that fills it in again
+  * (liveChallengeClassMemory.mjs), so a remembered game always shows as a
+  * choice the console has.
++ *
++ * While a round's clock comes from its question (LIVE_CHALLENGE_CAREFUL_CLOCK),
++ * 45 is the usual clock and nothing shorter changes it (liveChallengeRoundTiming.mjs
++ * clockTimesCarefulFor), so the two choices that would do nothing are not offered.
+  */
+ export const CLASSIC_SETUP_CHOICES = Object.freeze({
+   roundCounts: Object.freeze([5, 8, 10, 12, 15, 20]),
+-  roundSeconds: Object.freeze([20, 30, 45, 60, 90]),
++  roundSeconds: (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK) ? Object.freeze([45, 60, 90]) : Object.freeze([20, 30, 45, 60, 90]),
+ });
+ 
+ const normalizeRoundLimits = (id, raw) => {
+diff --git a/functions/shared/liveChallengeRoundTiming.mjs b/functions/shared/liveChallengeRoundTiming.mjs
+index ad82409af..472417487 100644
+--- a/functions/shared/liveChallengeRoundTiming.mjs
++++ b/functions/shared/liveChallengeRoundTiming.mjs
+@@ -50,7 +50,10 @@ import {
+   complexityAdjustedRoundSeconds,
+   liveChallengeResponseReadiness,
+   normalizeChallengeTimingMode,
++  normalizeRoundSeconds,
++  pathToolIdOf,
+ } from './liveChallenge.mjs';
++import { carefulClockOn } from './liveChallengeSwitches.mjs';
+ import { DOK3_MIN_ROUND_SECONDS, fitsTimedRound, questionDok, timedRoundSecondsFor } from './liveChallengeDifficulty.mjs';
+ 
+ export const READING_WORDS_PER_SECOND = 3;
+@@ -116,6 +119,126 @@ export const wordsToRead = (question = {}) => {
+   return countWords(prompt) + choices.reduce((total, choice) => total + countWords(choice), 0);
+ };
+ 
++/*
++ * CAREFUL SECONDS: WHAT ONE QUESTION TAKES A STUDENT WHO DOES NOT RUSH
++ * (LC-2; used only while LIVE_CHALLENGE_CAREFUL_CLOCK is on).
++ *
++ * Reading, then working, then answering. Nobody types it in: it is worked out
++ * from the question as it is issued, so each version of a family gets its own.
++ * These are estimates, not a class's measured times.
++ *
++ *   Reading    everything shown, at READING_WORDS_PER_SECOND: the prompt, the
++ *              choices, and the table, steps or graph beside them.
++ *   Working    STEP_SECONDS for each step. The steps are the count the question
++ *              records; without one, the lines of its worked solution. A DOK 2
++ *              or deeper question's steps take a third as long again.
++ *   Answering  by the KIND of answer box, never by the answer itself: the clock
++ *              is on every screen, and must not say how long the answer is.
++ */
++export const STEP_SECONDS = 5;
++export const DEEPER_STEP_FACTOR = 1.3;
++export const STEPS_WHEN_UNKNOWN = 2;
++export const CHOICE_ENTRY_SECONDS = 3;
++export const TOOL_ENTRY_SECONDS = 12;
++export const TYPED_ENTRY_SECONDS = /* @__PURE__ */ Object.freeze({
++  number: 4, orderedPair: 5, inequality: 5, expression: 7, equation: 8, interval: 8, set: 8, text: 8,
++});
++const OTHER_TYPED_ENTRY_SECONDS = 7;
++// Reading a graph (its axes, its scale, what is drawn), as words.
++export const WORDS_PER_GRAPH = 15;
++// A race's equation is solved line by line in the algebra workspace: a glance at
++// the equation, then for each step the thinking and the typing of its line.
++export const RACE_READ_SECONDS = 5;
++export const RACE_STEP_SECONDS = 11;
++
++/** The clock is this many times the careful seconds at the usual setting, and at most. */
++export const CLOCK_TIMES_CAREFUL = 2;
++export const CLOCK_TIMES_CAREFUL_MOST = 3;
++export const CLOCK_ROUNDED_TO_SECONDS = 5;
++export const MIN_CAREFUL_CLOCK_SECONDS = 20;
++
++const listOf = (value) => (Array.isArray(value) ? value : []);
++const cellsOf = (row) => (Array.isArray(row) ? row : listOf(row?.cells));
++
++/* The words beside the prompt: a table's cells, worked steps, points, a graph. */
++const stimulusWords = (stimulus, depth = 0) => {
++  if (!stimulus) return 0;
++  if (typeof stimulus !== 'object') return countWords(stimulus);
++  const table = stimulus.table && typeof stimulus.table === 'object' ? stimulus.table : stimulus;
++  const shown = [
++    stimulus.title,
++    stimulus.note,
++    ...listOf(table.headers ?? table.columns),
++    ...listOf(table.rows).flatMap(cellsOf),
++    ...listOf(stimulus.expressions),
++    ...listOf(stimulus.steps).flatMap((step) => [step?.label, step?.work]),
++  ];
++  return shown.reduce((total, part) => total + countWords(part && typeof part === 'object' ? part.text ?? part.value : part), 0)
++    + listOf(stimulus.orderedPairs).length * WORDS_PER_FORMULA
++    + (stimulus.graph ? WORDS_PER_GRAPH : 0)
++    + (depth < 2 ? listOf(stimulus.panels).reduce((total, panel) => total + stimulusWords(panel, depth + 1), 0) : 0);
++};
++
++const positive = (value) => (Number(value) > 0 ? Number(value) : null);
++
++/** The steps a question takes: the count it records, else its worked solution's lines. */
++export const stepsOf = (question = {}) => Math.max(1, Math.floor(
++  positive(question?.solutionDepth)
++  ?? positive(question?.expectedProductiveStepCount)
++  ?? positive(listOf(question?.solutionReview?.reasoning).filter((line) => text(line)).length)
++  ?? STEPS_WHEN_UNKNOWN,
++));
++
++const answeringSeconds = (question) => {
++  if (pathToolIdOf(question)) return TOOL_ENTRY_SECONDS;
++  return listOf(question?.responseFields).reduce((total, field) => {
++    const profile = text(field?.inputProfile);
++    const seconds = profile === 'choice' || (!profile && listOf(field?.choices).length)
++      ? CHOICE_ENTRY_SECONDS
++      : TYPED_ENTRY_SECONDS[profile] ?? OTHER_TYPED_ENTRY_SECONDS;
++    return total + seconds;
++  }, 0);
++};
++
++/** Seconds a careful student needs for this question, as issued. */
++export const carefulSecondsFor = (question = {}) => {
++  if (pathToolIdOf(question) === 'stepAlgebra') return RACE_READ_SECONDS + RACE_STEP_SECONDS * stepsOf(question);
++  const dok = questionDok(question);
++  return (wordsToRead(question) + stimulusWords(question?.stimulus)) / READING_WORDS_PER_SECOND
++    + stepsOf(question) * STEP_SECONDS * (dok !== null && dok >= 2 ? DEEPER_STEP_FACTOR : 1)
++    + answeringSeconds(question);
++};
++
++/**
++ * What the teacher's "Time per round" means while the clock comes from the
++ * question: 45 seconds or fewer is the usual clock, twice the careful seconds.
++ * Longer settings lengthen it in proportion (60 is a third more), to three
++ * times at most (90 and over). No setting makes a round shorter than the usual.
++ */
++export const clockTimesCarefulFor = (settingSeconds = DEFAULT_ROUND_SECONDS) => Math.min(
++  CLOCK_TIMES_CAREFUL_MOST,
++  Math.max(CLOCK_TIMES_CAREFUL, CLOCK_TIMES_CAREFUL * normalizeRoundSeconds(settingSeconds) / DEFAULT_ROUND_SECONDS),
++);
++
++/**
++ * The seconds a round runs for its question: twice the careful seconds (more
++ * for a longer setting), rounded up to the next 5, never under 20, and never
++ * under DOK3_MIN_ROUND_SECONDS for a multi-step question in a timed round.
++ * A race already had a clock from its steps, so it is never cut below that one:
++ * a one-step literal or absolute-value equation keeps its 55 seconds.
++ */
++export const carefulClockSecondsFor = ({ question = {}, settingSeconds = DEFAULT_ROUND_SECONDS, timingMode = 'timed' } = {}) => {
++  const wanted = Math.max(
++    carefulSecondsFor(question) * clockTimesCarefulFor(settingSeconds),
++    pathToolIdOf(question) === 'stepAlgebra' ? complexityAdjustedRoundSeconds({ baselineSeconds: settingSeconds, question }) : 0,
++  );
++  // A thousandth is taken off first, so 45.0000001 is 45 and not 50.
++  const rounded = Math.ceil((wanted - 0.001) / CLOCK_ROUNDED_TO_SECONDS) * CLOCK_ROUNDED_TO_SECONDS;
++  return timedRoundSecondsFor({
++    question, timingMode, adjustedSeconds: Math.max(MIN_CAREFUL_CLOCK_SECONDS, rounded),
++  });
++};
++
+ const EXPLAIN = /\b(?:explain|justify|show (?:your )?work|in your own words|describe how)\b/i;
+ 
+ const asksToExplain = (question = {}) => {
+@@ -140,7 +263,10 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
+   // Run the way the game runs it: the teacher's length is a baseline, the
+   // question fits its own round (complexityAdjustedRoundSeconds), and a
+   // multi-step question is never given less than DOK3_MIN_ROUND_SECONDS.
+-  const adjusted = complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question });
++  // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, the question's own clock instead.
++  const adjusted = carefulClockOn()
++    ? carefulClockSecondsFor({ question, settingSeconds: roundSeconds, timingMode })
++    : complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question });
+   const seconds = timed ? timedRoundSecondsFor({ question, adjustedSeconds: adjusted, timingMode: 'timed' }) : null;
+ 
+   const words = wordsToRead(question);
+diff --git a/functions/shared/liveChallengeSwitches.mjs b/functions/shared/liveChallengeSwitches.mjs
+new file mode 100644
+index 000000000..bfe29a421
+--- /dev/null
++++ b/functions/shared/liveChallengeSwitches.mjs
+@@ -0,0 +1,23 @@
++/*
++ * LIVE CHALLENGE'S OWN SWITCHES: ONE CONSTANT EACH, READ BY THE SERVER AND BY
++ * THE BUILD (docs/plans/2026-12-22-live-challenge-game-design.md, LC-2, LC-19).
++ *
++ * LIVE_CHALLENGE_CAREFUL_CLOCK: a round's clock comes from its question. OFF as
++ * shipped. Flipping it is this one line.
++ *
++ *   Off: a question that records no step count runs 25 seconds at the default
++ *   setting, whatever it asks, and a multi-step (DOK 3) question is left out of
++ *   a timed game unless the setting is long.
++ *   On: the platform works out the seconds a careful student needs for each
++ *   question (liveChallengeRoundTiming.mjs, carefulSecondsFor) and the round
++ *   runs twice that. No question is left out for want of time.
++ *
++ * The server and tests read the constant through carefulClockOn. The build
++ * reads it too: vite.config.js defines globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__
++ * from it, so off the minifier drops every branch and the build is main's.
++ * tests/platform/liveChallengeCarefulClock.test.mjs holds the two equal.
++ */
++export const LIVE_CHALLENGE_CAREFUL_CLOCK = false;
++
++/** For server code and tests (never folded by a build): is it on? */
++export const carefulClockOn = () => (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK) === true;
+diff --git a/src/components/liveChallenge/ChallengeDryRun.jsx b/src/components/liveChallenge/ChallengeDryRun.jsx
+index e0bcc9064..ebbad6e09 100644
+--- a/src/components/liveChallenge/ChallengeDryRun.jsx
++++ b/src/components/liveChallenge/ChallengeDryRun.jsx
+@@ -152,7 +152,8 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle
+   const round = dryRun.rounds[roundIndex];
+   const isLast = roundIndex >= dryRun.rounds.length - 1;
+   const paceMode = (dryRun.timingMode || timingMode) === 'pace';
+-  const roundEndsAt = paceMode ? null : roundStartedAt + (dryRun.roundSeconds * 1000);
++  // With the clock from the question, each round has its own (functions/shared/liveChallengeSwitches.mjs).
++  const roundEndsAt = paceMode ? null : roundStartedAt + ((globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? round?.roundSeconds || dryRun.roundSeconds : dryRun.roundSeconds) * 1000);
+   const remainingMs = roundEndsAt == null ? 0 : Math.max(0, roundEndsAt - now);
+   const elapsedMs = Math.max(0, now - roundStartedAt);
+ 
+diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
+index d6e731f67..6d77bce60 100644
+--- a/src/components/liveChallenge/ChallengeStudentShell.jsx
++++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
+@@ -114,7 +114,7 @@ export function StudentLobbyCard({ room, alias, joining = false, playerCount = 0
+       <p style={{ margin: '8px 0 0', color: '#b8c4ef' }}>
+         {lobbyGameWords(room)}
+         {rounds ? ` · ${rounds} round${rounds === 1 ? '' : 's'}` : ''}
+-        {room?.timingMode === 'pace' ? ' · Pace Race' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
++        {room?.timingMode === 'pace' ? ' · Pace Race' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !rush && room?.roundSeconds ? ' · each question has its own time' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
+       </p>
+       {rewards.length > 0 && <p style={{ margin: '10px 0 0', color: '#ffd23f', fontWeight: 900 }}>🏆 {rewards.join(' · ')}</p>}
+       <div className="mm-gp-tagline" style={{ marginTop: 20, fontSize: 'clamp(calc(13 * var(--mm-px)), calc(3.4vw * var(--mm-text-scale, 1)), calc(17 * var(--mm-px)))' }}>
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index c6188de68..2ebfe75d7 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -1186,7 +1186,7 @@ export default function LiveChallengeTeacher({
+         <div style={{ display: 'grid', gap: 18 }}>
+           <div>
+             <h2 style={{ margin: 0 }}>Live Challenge dry run</h2>
+-            <p style={{ color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>{courseLabel(courseId)} · {standardCode === 'mixed' ? 'Mixed review' : standardCode} · {questionStyle === 'tools' ? 'Interactive tools only' : questionStyle === 'noTools' ? 'Typed and chosen answers only' : 'Any question'} · {roundCount} rounds · {timingMode === 'pace' ? 'Pace Race · unlimited solving time' : `${roundSeconds}s each`}.</p>
++            <p style={{ color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>{courseLabel(courseId)} · {standardCode === 'mixed' ? 'Mixed review' : standardCode} · {questionStyle === 'tools' ? 'Interactive tools only' : questionStyle === 'noTools' ? 'Typed and chosen answers only' : 'Any question'} · {roundCount} rounds · {timingMode === 'pace' ? 'Pace Race · unlimited solving time' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? 'time fitted to each question' : `${roundSeconds}s each`}.</p>
+           </div>
+           {/* The dry run checks the questions; its points are Accuracy First's. */}
+           {classicStrategyId !== 'accuracyFirst' && <p data-mm-dry-run-scoring-note="1" style={{ margin: 0, color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>Your game will be scored by {classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.label}. This dry run is for checking the questions, so the points it shows are Accuracy First&apos;s.</p>}
+@@ -1343,7 +1343,8 @@ export default function LiveChallengeTeacher({
+                 >
+                   {CLASSIC_SETUP_CHOICES.roundSeconds.map((seconds) => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
+                 </select>
+-                {timingMode === 'pace' && <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Disabled in Pace Race. Students have unlimited solving time until the closing threshold starts the separate closing countdown.</span>}
++                {globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && timingMode !== 'pace' ? <span data-mm-careful-clock-help="" style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>MathMaster gives each question the time it needs. 45 is the usual time. 60 gives a third more, and 90 gives half as much again.</span>
++                  : timingMode === 'pace' && <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Disabled in Pace Race. Students have unlimited solving time until the closing threshold starts the separate closing countdown.</span>}
+               </label>
+               <label style={{ fontWeight: 800 }}>Race clock
+                 <select value={timingMode} onChange={(event) => setTimingMode(event.target.value)} style={field}>
+@@ -1516,7 +1517,7 @@ export default function LiveChallengeTeacher({
+               {/* A classic round's time is fitted to its question (a one-step
+                   question gets less, a multi-step one more); a rush round is
+                   exactly this long. */}
+-              <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{room.timingMode === 'pace' ? 'Timing' : 'Per round'}</div><div style={{ fontSize: 'calc(34 * var(--mm-px))', fontWeight: 1000 }}>{room.timingMode === 'pace' ? 'Pace' : `${questionSetRoom ? '' : '~'}${room.roundSeconds}s`}</div>{room.timingMode !== 'pace' && !questionSetRoom && <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>fitted to each question</div>}</div>
++              <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{room.timingMode === 'pace' ? 'Timing' : 'Per round'}</div><div style={{ fontSize: 'calc(34 * var(--mm-px))', fontWeight: 1000 }}>{room.timingMode === 'pace' ? 'Pace' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !questionSetRoom ? 'Fitted' : `${questionSetRoom ? '' : '~'}${room.roundSeconds}s`}</div>{room.timingMode !== 'pace' && !questionSetRoom && <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? 'to each question' : 'fitted to each question'}</div>}</div>
+               <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Scoring</div><div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000, marginTop: 6 }}>{presentation.placementPoints ? 'Grand Prix' : presentation.strategyId === 'correctCount' ? 'Correct Count' : 'Points'}</div></div>
+             </div>
+             <div style={{ color: 'var(--mm-primary-text)', lineHeight: 1.5 }}>
+diff --git a/src/platform/contract/liveChallengeContract.js b/src/platform/contract/liveChallengeContract.js
+index f3f4125e6..b659ac675 100644
+--- a/src/platform/contract/liveChallengeContract.js
++++ b/src/platform/contract/liveChallengeContract.js
+@@ -6,10 +6,12 @@ import {
+   MIN_ROUND_SECONDS,
+   complexityAdjustedRoundSeconds,
+ } from '../../../functions/shared/liveChallenge.mjs';
++import { LIVE_CHALLENGE_CAREFUL_CLOCK } from '../../../functions/shared/liveChallengeSwitches.mjs';
+ import { DOK3_MIN_ROUND_SECONDS } from '../../../functions/shared/liveChallengeDifficulty.mjs';
+ import {
+   READING_SHARE_PERCENT,
+   READING_WORDS_PER_SECOND,
++  STEP_SECONDS,
+   WORDS_PER_FORMULA,
+   maxPromptWordsFor,
+ } from '../../../functions/shared/liveChallengeRoundTiming.mjs';
+@@ -41,14 +43,21 @@ const secondsForSteps = (steps) => complexityAdjustedRoundSeconds({
+   baselineSeconds: DEFAULT_ROUND_SECONDS, question: { solutionDepth: steps },
+ });
+ 
++// While LIVE_CHALLENGE_CAREFUL_CLOCK is on, a round's time comes from its
++// question (liveChallengeRoundTiming.mjs carefulClockSecondsFor), so the two
++// lines that name seconds say so. The word limits stay: they keep a round short.
+ export const liveChallengeSectionLines = () => [
+   `## ${LIVE_CHALLENGE_SECTION}`,
+   '- Use this section only when the teacher asks for questions for a Live Challenge (a timed class game). It does not apply to a lesson or any other assignment, and a lesson never carries Live Challenge fields.',
+   '- Return one Assignment V5 object as usual, with a single section of role "practice" holding the round questions. The teacher imports those questions into the Live Challenge Question Library, and MathMaster draws each game\'s rounds from it. Each question must stand on its own, in any round and in any order.',
+-  `- A round gives the whole class ONE question for ${MIN_ROUND_SECONDS}-${MAX_ROUND_SECONDS} seconds (${DEFAULT_ROUND_SECONDS} by default), and a game has ${MIN_ROUND_COUNT}-${MAX_ROUND_COUNT} rounds. At the default MathMaster runs a one-step question for ${secondsForSteps(1)} seconds, a two-step question for ${secondsForSteps(2)} and a three-step question for ${secondsForSteps(3)}. Reading, working and answering all have to fit.`,
++  (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK)
++    ? `- A round gives the whole class ONE question, and a game has ${MIN_ROUND_COUNT}-${MAX_ROUND_COUNT} rounds. MathMaster works out each round's time from its question: the reading, about ${STEP_SECONDS} seconds for each step of the worked solution, and the answering, then doubled. Give every question a worked solution with one line for each step, because its lines are counted. Never write a time yourself.`
++    : `- A round gives the whole class ONE question for ${MIN_ROUND_SECONDS}-${MAX_ROUND_SECONDS} seconds (${DEFAULT_ROUND_SECONDS} by default), and a game has ${MIN_ROUND_COUNT}-${MAX_ROUND_COUNT} rounds. At the default MathMaster runs a one-step question for ${secondsForSteps(1)} seconds, a two-step question for ${secondsForSteps(2)} and a three-step question for ${secondsForSteps(3)}. Reading, working and answering all have to fit.`,
+   `- Keep the prompt and any choices to at most ${wordsForSteps(1)} words for a one-step question, ${wordsForSteps(2)} for two steps and ${wordsForSteps(3)} for three (a formula counts as ${WORDS_PER_FORMULA} words). Students read about ${READING_WORDS_PER_SECOND} words a second, and reading should take no more than ${READING_SHARE_PERCENT}% of the round. Put the question first; no story and no preamble.`,
+   '- Ask for ONE answer: a number, an expression, an equation, or a choice from four options. Do not ask for several parts, an explanation, a justification or shown work; a timed round has nowhere to write one.',
+-  `- Write DOK 1 or 2 (recall, or a skill or concept). A DOK 3 question needs a round of at least ${DOK3_MIN_ROUND_SECONDS} seconds, and a DOK 4 question never fits a timed round.`,
++  (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK)
++    ? `- Write DOK 1 or 2 (recall, or a skill or concept). A DOK 3 question makes a round of at least ${DOK3_MIN_ROUND_SECONDS} seconds, so use few. A DOK 4 question never fits a timed round.`
++    : `- Write DOK 1 or 2 (recall, or a skill or concept). A DOK 3 question needs a round of at least ${DOK3_MIN_ROUND_SECONDS} seconds, and a DOK 4 question never fits a timed round.`,
+   '- Make it answerable by thinking and one entry: no scratchpad, no multi-stage tool, no table or graph the student must build. Reading one graph or figure is fine.',
+   '- Make it unambiguous when read fast: one correct answer, the units and the form of the answer stated, no trick wording, and no "which of these is NOT" (a fast reader skips the NOT).',
+   '- Give each question its own idea. Do not repeat a question with different numbers: when a question has a generator MathMaster varies the numbers itself.',
+diff --git a/src/platform/liveChallenge/challengeReplayModel.js b/src/platform/liveChallenge/challengeReplayModel.js
+index 76e04a5fe..c7dbeee63 100644
+--- a/src/platform/liveChallenge/challengeReplayModel.js
++++ b/src/platform/liveChallenge/challengeReplayModel.js
+@@ -153,5 +153,7 @@ export const replaySummary = (room = {}) => {
+     room.timingMode === 'pace' ? 'Pace Race' : (integerOr(room.roundSeconds, 0) ? `${room.roundSeconds}s each` : null),
+     room.scoringStrategyId === 'grandPrix' ? 'Grand Prix' : room.scoringStrategyId === 'correctCount' ? 'Correct Count' : null,
+   ];
++  // With the clock from the question, a shared question's rounds are not "45s each".
++  if (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !game && room.timingMode !== 'pace' && parts[2]) parts[2] = 'time fitted to each question';
+   return parts.filter(Boolean).join(' · ');
+ };
+diff --git a/tests/integration/liveChallengeCarefulClock.test.mjs b/tests/integration/liveChallengeCarefulClock.test.mjs
+new file mode 100644
+index 000000000..101fd0db9
+--- /dev/null
++++ b/tests/integration/liveChallengeCarefulClock.test.mjs
+@@ -0,0 +1,110 @@
++// A ROUND'S CLOCK FROM ITS QUESTION (LIVE_CHALLENGE_CAREFUL_CLOCK), through the
++// callables a teacher and a student use, against a real Firestore. Run through
++// `npm run test:challenge-finish`.
++//
++// A standard whose only questions are multi-step Algebra II ones: off, a timed
++// game of them is refused, as on main; on, it is played, each round runs its own
++// question's time, and an answer in a round longer than two minutes is paid for
++// speed over that whole round.
++
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { randomUUID } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++
++const functionsIndex = require(path.join(repo, 'functions/index.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++const { carefulClockSecondsFor } = await import(path.join(repo, 'functions/shared/liveChallengeRoundTiming.mjs'));
++const db = admin.firestore();
++
++const TEACHER = 'careful-clock-teacher@example.com';
++const STUDENT = 'careful-clock-student';
++const CLASS_ID = 'careful-clock-class';
++const STANDARD = 'CAREFULCLOCK1';
++const teacher = (data) => ({ auth: { uid: `${TEACHER}-uid`, token: { role: 'teacher', email: TEACHER, email_verified: true } }, data, rawRequest: { headers: {} } });
++const student = (data) => ({ auth: { uid: `${STUDENT}-uid`, token: { role: 'student', studentId: STUDENT, email: `${STUDENT}@example.com`, email_verified: true } }, data, rawRequest: { headers: {} } });
++const call = (name, request) => functionsIndex[name].run(request);
++const turn = (on) => { if (on) globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; else delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__; };
++after(() => turn(false));
++
++const bank = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json'), 'utf8')).documents;
++// A table's rows as the bank's release stores them: Firestore takes no array in an array.
++const stored = (value) => JSON.parse(JSON.stringify(value), (key, entry) => (key === 'rows' && Array.isArray(entry) ? entry.map((row) => (Array.isArray(row) ? { cells: row } : row)) : entry));
++// Four with one version each, the longest first (200 seconds).
++const questions = bank.filter((entry) => entry.dok === 3 && !entry.variants?.length)
++  .sort((a, b) => carefulClockSecondsFor({ question: b }) - carefulClockSecondsFor({ question: a })).slice(0, 4)
++  .map((entry) => ({ ...stored(entry), id: `careful-${entry.id}`, active: true, courseId: 'algebra2', alignmentKeys: [`texas:${STANDARD}`] }));
++await Promise.all(questions.map((question) => db.collection('pathQuestionBank').doc(question.id).set(question)));
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra2', period: CLASS_ID, name: 'Careful clock' });
++await db.collection('grades').doc(STUDENT).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: CLASS_ID, firstName: 'Clock', lastName: 'Student' });
++
++const setup = { classId: CLASS_ID, courseId: 'algebra2', standardCode: STANDARD, roundCount: 3, roundSeconds: 45, timingMode: 'timed' };
++const refusalOf = (promise) => promise.then(() => null, (error) => error);
++const issuedBy = async (id, roundIndex, questionId) => (await mathPath.instantiateQuestion(stored(questions.find((entry) => entry.id === questionId)), `challenge|${id}|${roundIndex}|${questionId}`)).question;
++
++test('off: a timed game of multi-step questions is refused, as on main', async () => {
++  turn(false);
++  for (const name of ['createLiveChallenge', 'createChallengeDryRun']) {
++    const error = await refusalOf(call(name, teacher(setup)));
++    assert.match(String(error?.message), /Only 0 of these questions fit 45-second rounds/, name);
++  }
++});
++
++test('on: the dry run is offered, and each round names its own seconds, a swapped one too', async () => {
++  turn(true);
++  const dryRun = await call('createChallengeDryRun', teacher(setup));
++  assert.equal(dryRun.rounds.length, 3);
++  const idsOf = async () => (await db.collection('liveChallengeDryRuns').doc(dryRun.dryRunId).get()).data().questionIds;
++  for (const round of dryRun.rounds) {
++    const issued = await issuedBy(dryRun.dryRunId, round.roundIndex, (await idsOf())[round.roundIndex]);
++    assert.equal(round.roundSeconds, carefulClockSecondsFor({ question: issued }));
++    assert.ok(round.roundSeconds >= 90);
++  }
++  const swapped = await call('swapChallengeDryRunRound', teacher({ dryRunId: dryRun.dryRunId, roundIndex: 1 }));
++  assert.equal(swapped.roundSeconds, carefulClockSecondsFor({ question: await issuedBy(dryRun.dryRunId, 1, (await idsOf())[1]) }));
++});
++
++test('on: the game is played, on the question\'s clock, and speed is paid over the whole round', async () => {
++  turn(true);
++  const { roomId } = await call('createLiveChallenge', teacher(setup));
++  const roomRef = db.collection('liveChallengeRooms').doc(roomId);
++  const privateRef = db.collection('liveChallengePrivate').doc(roomId);
++  // The longest question first, so the first round is over two minutes.
++  const { questionIds } = (await privateRef.get()).data();
++  await privateRef.update({ questionIds: [questions[0].id, ...questionIds.filter((id) => id !== questions[0].id)].slice(0, 3) });
++  await call('joinLiveChallenge', student({ roomId }));
++  await call('startLiveChallenge', teacher({ roomId }));
++
++  const room = (await roomRef.get()).data();
++  const issued = await issuedBy(roomId, 0, questions[0].id);
++  const seconds = carefulClockSecondsFor({ question: issued });
++  assert.ok(seconds > 120, `${seconds} seconds`);
++  assert.equal(room.activeRoundSeconds, seconds);
++  assert.equal(room.roundSeconds, 45, 'the teacher\'s own setting is kept');
++  assert.equal(room.endsAt.toMillis() - room.startsAt.toMillis(), seconds * 1000);
++
++  // Move the round's start back 130 seconds: past the setting's old limit of 120.
++  const startsAt = admin.firestore.Timestamp.fromMillis(Date.now() - 130_000);
++  const endsAt = admin.firestore.Timestamp.fromMillis(startsAt.toMillis() + seconds * 1000);
++  await roomRef.update({ startsAt, roundStartedAt: startsAt, endsAt, roundEndsAt: endsAt });
++  // The switch going off mid-round does not change the round that is open.
++  turn(false);
++  const { privateGrading } = await mathPath.buildIssuePlan(issued);
++  const answered = await call('submitLiveChallengeResponse', student({
++    roomId, roundIndex: 0, roundVersion: room.roundVersion, roundToken: room.roundToken, submissionId: randomUUID(),
++    responsePayload: { responses: Object.fromEntries(privateGrading.fields.map((field) => [field.id, field.expected])) },
++    humanElapsedMs: 130_000, connectionQuality: 'synchronized',
++  }));
++  assert.equal(answered.isCorrect, true);
++  // Accuracy First pays up to 200 for speed (20%), falling evenly to the bell.
++  const expected = 200 * (seconds - 130) / seconds;
++  assert.ok(Math.abs(answered.speedBonus - expected) <= 3, `speed bonus ${answered.speedBonus}, about ${Math.round(expected)} expected (0 if the round were cut to 120)`);
++});
+diff --git a/tests/platform/challengeDryRunWiring.test.mjs b/tests/platform/challengeDryRunWiring.test.mjs
+index 9d9000a1f..f61adedca 100644
+--- a/tests/platform/challengeDryRunWiring.test.mjs
++++ b/tests/platform/challengeDryRunWiring.test.mjs
+@@ -130,12 +130,14 @@ test('the dry-run callables write nothing but the dry-run document', () => {
+   // The whole safety claim of this feature — no room, no invite, no player, no
+   // report, no mastery evidence, no grade — rests on this block touching one
+   // collection. Reading the bank is expected; writing anywhere else is not.
+-  // The block, by name: the owner check and the four dry-run callables, each
++  // The block, by name: the owner check, the round builder and the four dry-run callables, each
+   // whole. A function added among them is a change to this claim, so it fails
+   // here until it is named.
+   const dryRun = topLevelDeclarationsBetween(functionsIndex, 'function requireOwnedDryRun', 'exports.discardChallengeDryRun');
+   assert.deepEqual(dryRun.map(({ name }) => name), [
+     'function requireOwnedDryRun',
++    // One round, read from the bank and returned: it writes nothing (LC-2).
++    'function buildDryRunRound',
+     'exports.createChallengeDryRun',
+     'exports.swapChallengeDryRunRound',
+     'exports.gradeChallengeDryRunResponse',
+diff --git a/tests/platform/liveChallengeCarefulClock.test.mjs b/tests/platform/liveChallengeCarefulClock.test.mjs
+new file mode 100644
+index 000000000..cb7232a96
+--- /dev/null
++++ b/tests/platform/liveChallengeCarefulClock.test.mjs
+@@ -0,0 +1,258 @@
++/*
++ * A ROUND'S CLOCK COMES FROM ITS QUESTION (LC-2, LC-19), behind
++ * LIVE_CHALLENGE_CAREFUL_CLOCK (functions/shared/liveChallengeSwitches.mjs).
++ *
++ * The server's own opening, candidate list and dry-run round are run here, with
++ * the bank's own questions, by loading functions/liveChallengeFunctions.js with
++ * its private functions handed out. Held:
++ *   - off, as shipped: every playable question in the banks is drawn or left
++ *     out, and runs, exactly as main's rule says (written out below, so a change
++ *     to the shared rule shows too);
++ *   - on: the clock is twice the careful seconds, rounded up to 5, never under
++ *     20, at least 90 for a multi-step question, for the version that was
++ *     issued; nothing is left out for want of time, and no question gets less
++ *     time than main gives it (at settings over 60, which main stretched without
++ *     looking at the question, only a race keeps that promise);
++ *   - the clock never depends on the answer;
++ *   - what each teacher's setting means.
++ */
++import test, { afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++import Module, { createRequire } from 'node:module';
++import path from 'node:path';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++import * as live from '../../functions/shared/liveChallenge.mjs';
++import { questionDok } from '../../functions/shared/liveChallengeDifficulty.mjs';
++import { LIVE_CHALLENGE_CAREFUL_CLOCK, carefulClockOn } from '../../functions/shared/liveChallengeSwitches.mjs';
++import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
++import {
++  carefulClockSecondsFor, carefulSecondsFor, clockTimesCarefulFor, stepsOf, validateChallengeRound,
++} from '../../functions/shared/liveChallengeRoundTiming.mjs';
++import { liveChallengeSectionLines } from '../../src/platform/contract/liveChallengeContract.js';
++import { replaySummary } from '../../src/platform/liveChallenge/challengeReplayModel.js';
++
++const functionsDir = fileURLToPath(new URL('../../functions/', import.meta.url));
++const require = createRequire(path.join(functionsDir, 'index.js'));
++const sampling = require('./lib/challengeSampling.js');
++
++/** liveChallengeFunctions.js, with the functions a callable keeps to itself. */
++const server = (() => {
++  const file = path.join(functionsDir, 'liveChallengeFunctions.js');
++  const loaded = new Module(file, null);
++  loaded.filename = file;
++  loaded.paths = Module._nodeModulePaths(functionsDir);
++  loaded._compile(`${readFileSync(file, 'utf8')}\nexports.__private = { loadChallengeCandidates, prepareLiveChallengeRoundOpening, buildDryRunRound, draw: typeof drawLiveChallengeQuestion === 'function' ? drawLiveChallengeQuestion : mathPath.instantiateQuestion };`, file);
++  return loaded.exports.__private;
++})();
++
++const folder = path.join(functionsDir, 'seeds/pathQuestionBank');
++const BANKS = Object.fromEntries(readdirSync(folder).filter((file) => file.endsWith('_seed.json')).map((file) => [
++  file.replace('_pathQuestionBank_seed.json', ''),
++  JSON.parse(readFileSync(path.join(folder, file), 'utf8')).documents.filter((question) => question.active !== false && live.liveChallengeEligible(question)),
++]));
++const PLAYABLE = Object.values(BANKS).flat();
++const BY_ID = new Map(PLAYABLE.map((question) => [question.id, question]));
++// The one read the opening makes.
++const db = { collection: () => ({ doc: (id) => ({ get: async () => ({ exists: BY_ID.has(id), data: () => BY_ID.get(id) }) }), where: () => ({}) }) };
++
++const turnOn = () => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; };
++afterEach(() => { delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__; });
++
++const open = (question, { roundSeconds = 45, timingMode = 'timed', roomId = 'clock' } = {}) => server.prepareLiveChallengeRoundOpening(db, {
++  roomId, roundIndex: 0,
++  room: { challengeMode: question.pathToolId === 'stepAlgebra' ? 'solverRace' : 'standard', roundSeconds, timingMode },
++  privateState: { questionIds: [question.id], roundQuestions: BY_ID.has(question.id) ? null : [question] },
++});
++// The version the server issues for this round: through its one draw, once it has one.
++const issuedFor = async (question, roomId = 'clock') => (await server.draw(question, `challenge|${roomId}|0|${question.id}`)).question;
++const SETTINGS = [15, 20, 30, 45, 60, 90, 120];
++
++/* main 4d3a1e29f206's rule, written out. */
++const mainAdjusted = (question, setting) => {
++  const depth = Math.max(1, Math.floor(Number(question.solutionDepth || question.expectedProductiveStepCount) || 1));
++  let reference = depth <= 1 ? 25 : depth === 2 ? 35 : depth === 3 ? 45 : 55 + Math.min(15, (depth - 4) * 5);
++  if (/literal|absolute/.test(String(question.challengeFamily || question.pathToolId || '').toLowerCase())) reference = Math.max(reference, 55);
++  if (/advanced|challenge/.test(String(question.difficultyBand || question.difficulty || '').toLowerCase())) reference += 5;
++  return Math.max(15, Math.min(120, Math.round(reference * (setting / 45))));
++};
++const mainClock = (question, setting) => ((questionDok(question) ?? 0) >= 3 ? Math.max(90, mainAdjusted(question, setting)) : mainAdjusted(question, setting));
++const mainDraws = (question, setting) => (questionDok(question) ?? 0) <= 2 || (questionDok(question) === 3 && mainAdjusted(question, setting) >= 90);
++
++const candidatesFrom = async (questions, options) => {
++  const original = sampling.sampleBankWindow;
++  sampling.sampleBankWindow = async () => questions.map((question) => ({ id: question.id, data: () => question }));
++  try {
++    return await server.loadChallengeCandidates(db, { courseId: 'algebra1', standardCode: 'A.1A', ...options });
++  } finally { sampling.sampleBankWindow = original; }
++};
++
++test('off as shipped, and the build reads the same constant', async () => {
++  assert.equal(LIVE_CHALLENGE_CAREFUL_CLOCK, false);
++  assert.equal(carefulClockOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__'], JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK));
++});
++
++test('off: every playable question in the banks opens with main\'s clock, at every setting', async () => {
++  assert.ok(PLAYABLE.length > 3000, `${PLAYABLE.length} questions`);
++  for (const question of PLAYABLE) {
++    const issued = await issuedFor(question);
++    const opening = await open(question);
++    assert.equal(opening.roundSeconds, mainClock(issued, 45), question.id);
++  }
++  for (const question of [...BANKS.algebra2, ...SOLVER_RACE_CATALOG]) {
++    for (const setting of SETTINGS) {
++      assert.equal((await open(question, { roundSeconds: setting })).roundSeconds, mainClock(question.id && BY_ID.has(question.id) ? await issuedFor(question) : question, setting), `${question.id} at ${setting}`);
++      assert.equal((await open(question, { roundSeconds: setting, timingMode: 'pace' })).roundSeconds, mainAdjusted(question, setting), `${question.id} in a Pace Race at ${setting}`);
++    }
++  }
++});
++
++test('off: main\'s questions are drawn and main\'s are left out; on, none is left out for want of time', async () => {
++  for (const [course, questions] of Object.entries(BANKS)) {
++    for (const setting of [20, 45, 90]) {
++      const off = await candidatesFrom(questions, { roundSeconds: setting });
++      const kept = questions.filter((question) => mainDraws(question, setting));
++      assert.deepEqual(off.map((entry) => entry.question.id), kept.map((question) => question.id), `${course} at ${setting}`);
++      assert.equal(off.excludedForTiming, questions.length - kept.length);
++      turnOn();
++      const on = await candidatesFrom(questions, { roundSeconds: setting });
++      delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++      assert.deepEqual(on.map((entry) => entry.question.id), questions.map((question) => question.id), `${course} at ${setting}, on`);
++      assert.equal(on.excludedForTiming, 0);
++    }
++  }
++  assert.equal(BANKS.algebra2.filter((question) => !mainDraws(question, 45)).length, 97, 'the Algebra II questions no timed game could draw');
++  // An extended-thinking question still never enters a timed round.
++  turnOn();
++  const deep = { ...BANKS.algebra2[0], dok: 4 };
++  assert.equal((await candidatesFrom([deep], { roundSeconds: 120 })).length, 0);
++  assert.equal((await candidatesFrom([deep], { roundSeconds: 45, timingMode: 'pace' })).length, 1);
++});
++
++test('on: the clock is twice the careful seconds, rounded up to 5, never under 20, for the version issued', async () => {
++  turnOn();
++  let versions = 0;
++  for (const question of PLAYABLE) {
++    for (const roomId of question.variants?.length ? ['a', 'b', 'c', 'd'] : ['a']) {
++      const issued = await issuedFor(question, roomId);
++      const careful = carefulSecondsFor(issued);
++      const { roundSeconds } = await open(question, { roomId });
++      assert.ok(careful >= 9 && careful <= 110, `${question.id}: ${careful} careful seconds`);
++      assert.equal(roundSeconds % 5, 0, question.id);
++      assert.ok(roundSeconds >= 20, question.id);
++      if ((questionDok(issued) ?? 0) >= 3) assert.ok(roundSeconds >= 90, `${question.id}: a multi-step question in ${roundSeconds} s`);
++      const floor = (questionDok(issued) ?? 0) >= 3 ? 90 : 20;
++      if (roundSeconds > floor) assert.ok(roundSeconds - careful * 2 > -0.01 && roundSeconds - careful * 2 < 5, `${question.id}: ${careful} careful, ${roundSeconds} on the clock`);
++      else assert.ok(careful * 2 <= floor + 0.01, question.id);
++      versions += 1;
++    }
++  }
++  assert.ok(versions > PLAYABLE.length);
++});
++
++test('on: no question gets less time than main gives it, up to 60 seconds; a race, at any setting', async () => {
++  for (const question of [...PLAYABLE, ...SOLVER_RACE_CATALOG]) {
++    for (const setting of SETTINGS.filter((seconds) => seconds <= 60 || !BY_ID.has(question.id))) {
++      const now = carefulClockSecondsFor({ question, settingSeconds: setting });
++      assert.ok(now >= mainClock(question, setting), `${question.id} at ${setting}: ${now} s, main ${mainClock(question, setting)} s`);
++    }
++  }
++});
++
++const number = (extra = {}) => ({ id: 'n', dok: 1, prompt: 'What is $3+4$ times two?', responseFields: [{ id: 'a', inputProfile: 'number', expected: '14' }], solutionReview: { reasoning: ['one', 'two'] }, ...extra });
++
++test('careful seconds, worked by hand', () => {
++  // 6 words (4, and a formula as 2) is 2 s; two steps 10 s; a number 4 s.
++  assert.equal(carefulSecondsFor(number()), 16);
++  assert.equal(carefulClockSecondsFor({ question: number() }), 35);
++  // A step more, from the worked solution or the recorded count.
++  assert.equal(carefulSecondsFor(number({ solutionReview: { reasoning: ['one', 'two', 'three'] } })), 21);
++  assert.equal(carefulSecondsFor(number({ solutionDepth: 3 })), 21);
++  assert.equal(stepsOf(number({ solutionReview: null })), 2, 'nothing recorded: two steps');
++  // Deeper: each step takes a third as long again.
++  assert.equal(carefulSecondsFor(number({ dok: 2 })), 19);
++  // What is shown beside the prompt is read: 4 cells and 2 headings, a graph.
++  assert.equal(carefulSecondsFor(number({ stimulus: { table: { headers: ['x', 'y'], rows: [['1', '2'], ['3', '4']] } } })), 18);
++  assert.equal(carefulSecondsFor(number({ stimulus: { table: { headers: ['x', 'y'], rows: [{ cells: ['1', '2'] }, { cells: ['3', '4'] }] } } })), 18, 'as the bank stores a table');
++  assert.equal(carefulSecondsFor(number({ stimulus: { kind: 'graph', graph: {} } })), 21);
++  // Every box takes time; a choice is one press.
++  assert.equal(carefulSecondsFor(number({ responseFields: [{ inputProfile: 'number' }, { inputProfile: 'equation' }] })), 24);
++  assert.equal(carefulSecondsFor(number({ responseFields: [{ inputProfile: 'choice', choices: ['1', '2', '3'] }] })), 16);
++  // Never under 20 s, and a multi-step question never under 90.
++  assert.equal(carefulClockSecondsFor({ question: { solutionDepth: 1 } }), 20);
++  assert.equal(carefulClockSecondsFor({ question: number({ prompt: '$2$', solutionDepth: 1, responseFields: [{ inputProfile: 'choice' }] }) }), 20);
++  assert.equal(carefulClockSecondsFor({ question: number({ dok: 3 }) }), 90);
++  assert.equal(carefulClockSecondsFor({ question: number({ dok: 3 }), timingMode: 'pace' }), 40);
++});
++
++test('Solver Race: 35, 55, 80 and 100 seconds for one to four steps, and the longer round a literal or absolute-value equation had', () => {
++  const race = (solutionDepth, challengeFamily = 'linearEquation') => carefulClockSecondsFor({ question: { pathToolId: 'stepAlgebra', solutionDepth, challengeFamily } });
++  assert.deepEqual([1, 2, 3, 4].map((depth) => race(depth)), [35, 55, 80, 100]);
++  assert.equal(race(1, 'literalEquation'), 55);
++  assert.equal(race(1, 'absoluteValueEquation'), 55);
++  assert.equal(race(3, 'absoluteValueEquation'), 80);
++});
++
++test('the clock is on every screen, so it never depends on the answer', () => {
++  const secret = ['responseFields', 'expected', 'accepted', 'acceptedAnswers', 'expectedFinalRelation', 'answer'];
++  for (const question of PLAYABLE) {
++    const other = JSON.parse(JSON.stringify(question), (key, value) => (secret.slice(1).includes(key) ? 'a much longer answer than this question has' : value));
++    assert.equal(carefulSecondsFor(other), carefulSecondsFor(question), question.id);
++  }
++});
++
++test('what "Time per round" means: 45 or fewer is the usual clock, 60 a third more, 90 and over half as much again', () => {
++  assert.deepEqual([15, 20, 30, 45].map(clockTimesCarefulFor), [2, 2, 2, 2]);
++  assert.equal(clockTimesCarefulFor(60).toFixed(3), '2.667');
++  assert.deepEqual([90, 120].map(clockTimesCarefulFor), [3, 3]);
++  assert.deepEqual(SETTINGS.map((settingSeconds) => carefulClockSecondsFor({ question: number({ solutionReview: { reasoning: ['1', '2', '3', '4'] } }), settingSeconds })), [55, 55, 55, 55, 70, 80, 80]);
++});
++
++test('a round longer than two minutes is scored on its own length', async () => {
++  assert.equal(live.openedRoundSeconds({ activeRoundSeconds: 195, roundSeconds: 45 }), 195);
++  for (const activeRoundSeconds of [undefined, null, 0, 'x', 7, 15, 25, 90, 120]) {
++    assert.equal(live.openedRoundSeconds({ activeRoundSeconds, roundSeconds: 45 }), live.normalizeRoundSeconds(activeRoundSeconds || 45), String(activeRoundSeconds));
++  }
++  const source = readFileSync(path.join(functionsDir, 'liveChallengeFunctions.js'), 'utf8');
++  assert.equal(source.match(/challenge\.openedRoundSeconds\((?:room|latestRoom)\) \* 1000/g)?.length, 2, 'progress and submission');
++  assert.doesNotMatch(source, /normalizeRoundSeconds\(\s*\w+\.activeRoundSeconds/);
++});
++
++test('a dry run rehearses the same clock; off, it says nothing new', async () => {
++  const ref = { id: 'dry' };
++  for (const question of [BANKS.algebra2.find((entry) => questionDok(entry) === 3), BANKS.grade6[0], PLAYABLE.find((entry) => entry.variants?.length)]) {
++    const round = (setting) => server.buildDryRunRound(db, { ref, roundIndex: 0, questionId: question.id, authoredQuestion: null, roundSeconds: setting, timingMode: 'timed' });
++    assert.deepEqual(Object.keys(await round(45)), ['roundIndex', 'question']);
++    turnOn();
++    for (const setting of [45, 90]) assert.equal((await round(setting)).roundSeconds, (await open(question, { roomId: 'dry', roundSeconds: setting })).roundSeconds, question.id);
++    delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++  }
++});
++
++test('the import check, the authoring words and the setup choices follow the switch', async () => {
++  const deep = BANKS.algebra2.find((entry) => questionDok(entry) === 3);
++  const before = liveChallengeSectionLines().join('\n');
++  assert.equal(validateChallengeRound({ question: deep }).ok, false);
++  assert.match(before, /one-step question for 25 seconds/);
++  assert.match(replaySummary({ roundCount: 10, roundSeconds: 45 }), /45s each/);
++  const off = await import('../../functions/shared/liveChallengeModes.mjs');
++  assert.deepEqual(off.CLASSIC_SETUP_CHOICES.roundSeconds, [20, 30, 45, 60, 90]);
++
++  turnOn();
++  const judged = validateChallengeRound({ question: deep });
++  assert.equal(judged.ok, true);
++  assert.equal(judged.seconds, carefulClockSecondsFor({ question: deep }));
++  const after = liveChallengeSectionLines().join('\n');
++  assert.doesNotMatch(after, /25 seconds/);
++  assert.match(after, /works out each round's time from its question/);
++  assert.equal(after.split('\n').length, before.split('\n').length);
++  assert.match(replaySummary({ roundCount: 10, roundSeconds: 45 }), /time fitted to each question/);
++  assert.match(replaySummary({ roundCount: 10, timingMode: 'pace', roundSeconds: 45 }), /Pace Race/);
++  assert.match(replaySummary({ roundCount: 3, roundSeconds: 60, challengeMode: 'graphFeatureRush' }), /60s each/);
++  const on = await import('../../functions/shared/liveChallengeModes.mjs?careful-clock-on');
++  assert.deepEqual(on.CLASSIC_SETUP_CHOICES.roundSeconds, [45, 60, 90]);
++});
+diff --git a/tests/platform/liveChallengeCarefulClockScreens.test.mjs b/tests/platform/liveChallengeCarefulClockScreens.test.mjs
+new file mode 100644
+index 000000000..0782dadf8
+--- /dev/null
++++ b/tests/platform/liveChallengeCarefulClockScreens.test.mjs
+@@ -0,0 +1,44 @@
++/*
++ * WHAT A TEACHER AND A STUDENT READ WHILE A ROUND'S CLOCK COMES FROM ITS
++ * QUESTION: a build with LIVE_CHALLENGE_CAREFUL_CLOCK on, drawn by Vite's SSR
++ * loader (one server a file: a second would start the app's Firestore again).
++ * No screen may promise "45 seconds each", because no round runs that. The
++ * build as shipped, off, is main's byte for byte (slice-patches note), and
++ * liveChallengeCarefulClock.test.mjs holds the define to the constant.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let server = null;
++let LiveChallengeTeacher = null;
++let StudentLobbyCard = null;
++before(async () => {
++  server = await createServer({
++    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': 'true' },
++  });
++  ({ default: LiveChallengeTeacher } = await server.ssrLoadModule('/src/components/liveChallenge/LiveChallengeTeacher.jsx'));
++  ({ StudentLobbyCard } = await server.ssrLoadModule('/src/components/liveChallenge/ChallengeStudentShell.jsx'));
++});
++after(async () => { await server?.close(); });
++const seen = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++
++test('the setup offers the three times that differ, and says what they mean', () => {
++  const html = renderToStaticMarkup(React.createElement(LiveChallengeTeacher, {
++    allStudents: [{ id: 's1', classId: 'c1' }], classes: [{ classId: 'c1', name: 'Period 1', course: 'algebra1', status: 'active' }], signedInEmail: 'teacher@example.com',
++  }));
++  const [, select] = html.match(/Time per round\s*(<select[\s\S]*?<\/select>)/);
++  assert.deepEqual([...select.matchAll(/<option value="(\d+)"/g)].map((match) => Number(match[1])), [45, 60, 90]);
++  assert.match(seen(html), /MathMaster gives each question the time it needs\. 45 is the usual time\. 60 gives a third more, and 90 gives half as much again\./);
++});
++
++test('the student\'s lobby does not promise a time; a rush still names its own', () => {
++  const lobby = (room) => seen(renderToStaticMarkup(React.createElement(StudentLobbyCard, { room, alias: 'Otter' })));
++  const classic = lobby({ challengeMode: 'standard', roundCount: 10, roundSeconds: 45, timingMode: 'timed' });
++  assert.match(classic, /10 rounds · each question has its own time/);
++  assert.doesNotMatch(classic, /45/);
++  assert.match(lobby({ challengeMode: 'standard', roundCount: 10, roundSeconds: 45, timingMode: 'pace' }), /Pace Race/);
++  assert.match(lobby({ challengeMode: 'graphFeatureRush', roundCount: 3, roundSeconds: 60 }), /3 rounds · 60s each/);
++});
+diff --git a/tests/platform/liveChallengeLunchPacing.test.mjs b/tests/platform/liveChallengeLunchPacing.test.mjs
+index c96edb7c6..ec7c46f42 100644
+--- a/tests/platform/liveChallengeLunchPacing.test.mjs
++++ b/tests/platform/liveChallengeLunchPacing.test.mjs
+@@ -167,9 +167,12 @@ test('a round command that raced Finish is told the match finished, not that its
+   }
+ });
+ 
+-test('final speed scoring uses activeRoundSeconds rather than the teacher baseline', () => {
++test('final speed scoring uses activeRoundSeconds rather than the teacher baseline', async () => {
+   const block = topLevelDeclaration(server, 'exports.submitLiveChallengeResponse');
+-  assert.match(block, /const activeRoundMs = (?:Math\.round\()?challenge\.normalizeRoundSeconds\([\s\S]*latestRoom\.activeRoundSeconds \|\| latestRoom\.roundSeconds/);
++  assert.match(block, /const activeRoundMs = Math\.round\(challenge\.openedRoundSeconds\(latestRoom\) \* 1000 \* timeMultiplier\);/);
++  const { openedRoundSeconds } = await import('../../functions/shared/liveChallenge.mjs');
++  assert.equal(openedRoundSeconds({ activeRoundSeconds: 90, roundSeconds: 45 }), 90, 'the round as it was opened');
++  assert.equal(openedRoundSeconds({ roundSeconds: 45 }), 45, 'the teacher baseline only when the round stored none');
+   assert.match(block, /totalMs: activeRoundMs/);
+   assert.doesNotMatch(block, /totalMs: challenge\.normalizeRoundSeconds\(latestRoom\.roundSeconds\) \* 1000/);
+ });
+diff --git a/tests/platform/liveChallengeTeachingCore.test.mjs b/tests/platform/liveChallengeTeachingCore.test.mjs
+index 5ee03964e..b048d7f5b 100644
+--- a/tests/platform/liveChallengeTeachingCore.test.mjs
++++ b/tests/platform/liveChallengeTeachingCore.test.mjs
+@@ -177,8 +177,10 @@ test('no DOK-3 question under a 45-second timer; DOK 4 never in a timed round',
+ 
+ test('the candidate filter applies the timing rule on the server', () => {
+   const loader = regionOf(server, 'async function loadChallengeCandidates(');
+-  // Judged against the round the question would actually run, not the baseline.
+-  assert.match(loader, /difficulty\.fitsTimedRound\(question, \{\s*roundSeconds: challenge\.complexityAdjustedRoundSeconds\(\{ baselineSeconds: roundSeconds, question \}\),\s*timingMode,\s*\}\)/);
++  // Judged against the round the question would actually run, not the baseline:
++  // its own clock while that switch is on, the adjusted baseline while it is off
++  // (liveChallengeCarefulClock.test.mjs runs both over the whole bank).
++  assert.match(loader, /difficulty\.fitsTimedRound\(question, \{\s*roundSeconds: switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{ question, settingSeconds: roundSeconds, timingMode \}\)\s*: challenge\.complexityAdjustedRoundSeconds\(\{ baselineSeconds: roundSeconds, question \}\),\s*timingMode,\s*\}\)/);
+   const create = regionOf(server, 'exports.createLiveChallenge = onCall');
+   assert.match(create, /\.plan\(\{\s*db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,/);
+ });
+@@ -321,7 +323,10 @@ test('the DOK rule judges the round a question would really run, and the opening
+   assert.equal(timedRoundSecondsFor({ question: { dok: 2 }, adjustedSeconds: 50 }), 50);
+   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50, timingMode: 'pace' }), 50);
+   const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(');
+-  assert.match(opening, /const roundSeconds = difficulty\.timedRoundSecondsFor\(\{/);
++  assert.match(opening, /const roundSeconds = switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
++  // The question's own clock keeps the same floor.
++  const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
++  assert.equal(carefulClockSecondsFor({ question: shallow }), DOK3_MIN_ROUND_SECONDS);
+ });
+ 
+ test('an extended-time student is scored for speed against their own round', () => {
+diff --git a/tests/platform/liveChallengeTimeoutFinalization.test.mjs b/tests/platform/liveChallengeTimeoutFinalization.test.mjs
+index 0ccf931a6..ebd2adeb5 100644
+--- a/tests/platform/liveChallengeTimeoutFinalization.test.mjs
++++ b/tests/platform/liveChallengeTimeoutFinalization.test.mjs
+@@ -38,7 +38,7 @@ test('deadline finalization shares the manual secure submit path and has a synch
+ 
+ test('auto-finalized work gets deadline timing while retaining the bounded arrival policy', () => {
+   const submit = topLevelDeclaration(server, 'exports.submitLiveChallengeResponse');
+-  assert.match(submit, /const activeRoundMs = (?:Math\.round\()?challenge\.normalizeRoundSeconds\([\s\S]*activeRoundSeconds/);
++  assert.match(submit, /const activeRoundMs = Math\.round\(challenge\.openedRoundSeconds\(latestRoom\) \* 1000 \* timeMultiplier\);/);
+   assert.match(submit, /autoFinalizedAtRoundEnd === true[\s\S]*\? activeRoundMs/);
+   // Arrival is judged inside the transaction by the room's own timer…
+   assert.match(submit, /const latestTimer = roundTimer\.timerFromRoom\(latestRoom\);/);
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025..d9e8b9dfe 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
++import { LIVE_CHALLENGE_CAREFUL_CLOCK } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+@@ -56,6 +57,8 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
++      // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
++      'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+
+base-commit: 32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9
+-- 
+2.43.0
+
