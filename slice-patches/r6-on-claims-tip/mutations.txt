@@ -1,0 +1,5 @@
+R6-M1 the switch back off -> RED: districtStamping(1) jobWalkScope(1) districtJobWalksSwitch(1) switchLedger(1)
+R6-M2 the proof's database is not stamped -> RED: districtWrappedEntry(1) districtWrappedDiscipline(1)
+R6-M3 the scope is never applied -> RED: jobWalkScope(4)
+R6-M4 a walked collection dropped from the guard's list -> RED: districtJobWalksSwitch(1)
+MUT DONE

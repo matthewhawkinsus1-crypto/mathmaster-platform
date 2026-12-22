@@ -1,0 +1,79 @@
+[
+ {
+  "weekStartsOn": "Sunday",
+  "publishedMon4": "2026-12-27",
+  "byHandSun10": "2027-01-03",
+  "publishedMon11": "2027-01-03",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ },
+ {
+  "weekStartsOn": "Monday",
+  "publishedMon4": "2026-12-28",
+  "byHandSun10": "2026-12-28",
+  "publishedMon11": "2027-01-04",
+  "byHandIs": "second run of the week Monday 4 published",
+  "gradedAsOfByHand": "2027-01-04T13:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-04T13:00:00.000Z",
+  "scheduledFor": "2027-01-04T13:00:00.000Z",
+  "sameWeekAsMon11": false
+ },
+ {
+  "weekStartsOn": "Tuesday",
+  "publishedMon4": "2026-12-22",
+  "byHandSun10": "2026-12-29",
+  "publishedMon11": "2026-12-29",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ },
+ {
+  "weekStartsOn": "Wednesday",
+  "publishedMon4": "2026-12-23",
+  "byHandSun10": "2026-12-30",
+  "publishedMon11": "2026-12-30",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ },
+ {
+  "weekStartsOn": "Thursday",
+  "publishedMon4": "2026-12-24",
+  "byHandSun10": "2026-12-31",
+  "publishedMon11": "2026-12-31",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ },
+ {
+  "weekStartsOn": "Friday",
+  "publishedMon4": "2026-12-25",
+  "byHandSun10": "2027-01-01",
+  "publishedMon11": "2027-01-01",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ },
+ {
+  "weekStartsOn": "Saturday",
+  "publishedMon4": "2026-12-26",
+  "byHandSun10": "2027-01-02",
+  "publishedMon11": "2027-01-02",
+  "byHandIs": "FIRST publish of this week (Monday 11 would have been)",
+  "gradedAsOfByHand": "2027-01-10T21:00:00.000Z",
+  "gradedAsOfIfLeftToMonday": "2027-01-11T13:00:00.000Z",
+  "scheduledFor": "2027-01-11T13:00:00.000Z",
+  "sameWeekAsMon11": true
+ }
+]

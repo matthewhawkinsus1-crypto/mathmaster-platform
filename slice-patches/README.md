@@ -4,7 +4,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 ## Where this stands (2026-12-22)
 
-**R5 is re-cut on the lead's claims tip and GATED GREEN there** (the section "R5 on the claims tip"). R6 and R7 are restacked on it and **NOT YET GATED**. The lead has said one more round onto `main` is coming; the three cuts are re-applied on that tip once, so each is kept as a patch that says its base.
+**R5 and R6 are re-cut on the lead's claims tip and GATED GREEN there** (the sections "R5 on the claims tip" and "R6 on the claims tip"). R7 is restacked on R6 and **NOT YET GATED**. The lead has said one more round onto `main` is coming; the three cuts are re-applied on that tip once, so each is kept as a patch that says its base.
 
 | Patch | What it is | State |
 | --- | --- | --- |
@@ -12,18 +12,19 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | R5-PRE3 | the batch deletion started for no district is refused before the deletion | **on `main`** (#876); audit four: TAKE, nothing owed. [`r5-pre3/`](r5-pre3/README.md) |
 | R5-PRE4 | two operator tools start their writes for the district they name | **on `main`** (#882); audit four: TAKE, nothing owed. [`r5-pre4/`](r5-pre4/README.md) |
 | **R5** | `claimRequired` on, one commit | **GATED GREEN on `claude/pr-district-claims` `7d8dd99b` + R5-PRE3 + R5-PRE4.** [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch). It goes to the owner only after R6's gate (the lead's ruling). **It can lock the root administrator out; see its operator's steps.** |
-| R6 | `scopeJobWalks` on, one commit on R5 | restacked; **NOT YET GATED** |
+| **R6** | `scopeJobWalks` on, one commit on R5 | **GATED GREEN on R5.** [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), sha256 `491adfd0…c1c0`, tree `7d350a40…`. Its Sunday 10 January step is the owner's Q145 option a |
 | R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked; **NOT YET GATED** |
 
 `refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
 
-Everything from "R5 on `main` `f3156b0b3`" downward is the record of earlier bases. It is kept for the measurement, the administrators table and the reasoning, which have not changed; its hashes and its operator line numbers are superseded by the section "R5 on the claims tip". The R6 and R7 sections there are rewritten when each is gated.
+Everything from "R5 on `main` `f3156b0b3`" downward is the record of earlier bases. It is kept for the measurement, the administrators table and the reasoning, which have not changed; its hashes and its operator line numbers are superseded by the section "R5 on the claims tip". The old R6 section there is superseded by "R6 on the claims tip"; the R7 section is rewritten when R7 is gated.
 
 ## What is in this folder
 
 | Folder | What it is |
 | --- | --- |
 | `r5-on-claims-tip/` | **The current `R5.patch`** and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
+| `r6-on-claims-tip/` | **The current `R6.patch`** and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
 | `r5-pre3/`, `r5-pre4/` | The third and fourth fixes beneath R5, each with its own record. |
 | `r6-q107-measurement/` | The weekly Path grades job run twice for a published week, measured on the emulator. |
 | `r5/` | The superseded `R5.patch` (on `main` `f3156b0b3`) and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. `r5/old-base/`: the same for the cut on the old base. |
@@ -188,6 +189,153 @@ node scripts/release-firebase.mjs --whats-live
 2. Case 504 fixed: it is (`test:challenge-finish` 675 of 675).
 3. Readiness lines 21, 23 and 24 READY with `--expect claimRequired=true`: in the operator's steps.
 4. The `INITIAL_TEACHER_EMAILS` hand check: in the operator's steps.
+
+## R6 on the claims tip: `scopeJobWalks` (GATED GREEN, 2026-12-22)
+
+| | |
+| --- | --- |
+| Base, said exactly | R5 as recorded above: `claude/pr-district-claims` `7d8dd99b96644621c54eeafe386f8f844968a49e` + `r5-pre3/R5-PRE3.patch` + `r5-pre4/R5-PRE4.patch` + `r5-on-claims-tip/R5.patch`. **Base tree `23cc8ecc7f529cd9ea5757c5ebd8b81935cc9e19`** |
+| Patch | [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), one commit, 23 files |
+| sha256 of the patch | `491adfd0a62e63a09280ec832e13e00df7918b308fde54d7ed7a32d39863c1c0` |
+| Tree after it | `7d350a404fe5dfdc50373022ab8fb1164b661b48` |
+| Commit, as this lane built it | `f1bfcc5e55361b8fbb1b2d503b5ecff72ced59ca` on parent `df82c306f998633b06b05cf0f6ced161e9a60381` (the ids depend on who builds the base; the tree is the check) |
+| Must not be merged without | R1, R2, R3, R4, R5-PRE to R5-PRE4, R5 |
+| Switches it assumes on | R1 to R4's (as R5's table) and `claimRequired` (R5). Its guard needs four of them, and not `claimRequired`: below |
+
+**To rebuild:** as R5's rebuild above, with `r6-on-claims-tip/R6.patch` as a fourth patch; the fourth tree must read `7d350a404fe5dfdc50373022ab8fb1164b661b48`.
+
+**One switch and nothing else in what ships.** Outside `tests/` and `docs/` the patch touches one file, `functions/shared/districtTenancy.mjs`: `scopeJobWalks: false` to `true`, and two comments. The other 22 files: 10 platform test files (one a new helper, `tests/platform/helpers/jobWalksNotScoped.mjs`), 9 emulator test files, the ledger record, its note, and one row of the switches table.
+
+### The guard
+
+The R6 guard is on `main` (`jobWalksReadiness`, `functions/shared/districtTenancy.mjs`; the readiness report's line 9), so it is not re-cut. It refuses the switch unless `stampNewWrites`, `issueDistrictClaim`, `requestDistrictFromAccount` and the browser's `BROWSER_CARRIES_DISTRICT` are on and every walked collection counts zero records without a district. It does not ask for `claimRequired`. `tests/platform/districtJobWalksSwitch.test.mjs` holds each of those, and the emulator test `tests/integration/districtJobs/districtJobs.test.mjs` holds it against the switches as shipped.
+
+### What a person in the current district sees change
+
+**Nothing**, once the readiness lines in the operator's steps read READY. Measured:
+
+- Every case of every wrapped server function is run twice more over its own database with every record stamped: the walks not scoped, then scoped. Nothing differs in any case (answer, database, log, outside calls, sign-in accounts, requests, reads and writes). No file names an exception.
+- In the emulators, over one district with every record stamped, every scheduled job's one pass changes exactly the records it changes with the walks not scoped, makes the same outside calls, and asks the same queries with its own district added.
+- The built site is byte-identical to the parent's (the gate, below).
+
+**What it costs if a record has no district:** a walked record that names no district is found by no job. It is not finalized, archived or expired. That is what the guard and readiness lines 9 and 11 are for. Three emulator test files write such records themselves; they name the switch off, as the undo.
+
+### The gate, with numbers (tree `7d350a404fe5dfdc50373022ab8fb1164b661b48`, every check on that tree)
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`) | 24,082 tests: 24,078 pass, 0 fail, 4 skipped |
+| Lint (`npm run lint`) | exit 0, 699 warnings; the parent (R5) has 699, the same ones. No new warning |
+| `npm run build`, same build stamp as the parent's build | exit 0; all 782 files of `dist/` byte-identical to the parent's |
+| First load (`npm run check:first-load`) | exit 0, within its baseline; the files it measures are the parent's, byte for byte |
+| `npm run build:firebase` | exit 0 |
+| Functions manifest against the parent | exit 0: 277 functions, every definition identical |
+| Switch ledger, R6 against its parent (R5, `df82c306…`) | exit 0: 1 file, 4 hunks, a 1, c 3, none unexplained, none without a box ([`r6-on-claims-tip/ledger-against-parent.txt`](r6-on-claims-tip/ledger-against-parent.txt)) |
+| The 38 emulator suites, one at a time (the `npm run` lines of `.github/workflows/full-platform-suite.yml`) | **all 38 exit 0: 1,566 tests, 1,566 pass.** `test:rules` 416 of 416, `test:challenge-finish` 675 of 675, `test:district-jobs:emulator` 21 of 21 (two more than under R5: this patch's), `test:two-district-rehearsal:emulator` 28 of 28, `test:callable-boundaries:emulator` 89 of 89, `test:line-graph-launch:emulator` 4 of 4. One line per suite: [`r6-on-claims-tip/emulators.txt`](r6-on-claims-tip/emulators.txt) |
+
+One run, 05:42 to 07:42 UTC on 22 December; nothing failed and nothing was run a second time. The worktree was clean at the end of the run, on the commit it started on. The patch was then cut from that tree with its final message and rebuilt by `git am` on the parent: the same tree.
+
+**Which base the ledger run used.** R6 is a stacked patch, so by the lead's ruling its ledger check is the run against its parent: exit 0. The run against `main` exits 1 (2 hunks without a box, 5 recorded hunks gone: [`r6-on-claims-tip/ledger-against-main.txt`](r6-on-claims-tip/ledger-against-main.txt)), as it must while R1 to R5 are not on `main`. The run against `main` is owed at the cut on a `main` that has the stack.
+
+### Mutations (on this tree)
+
+| Mutation | Tests that turn red |
+| --- | --- |
+| R6-M1: the switch back off (`scopeJobWalks: true` to `false`) | `districtStamping` (1), `jobWalkScope` (1), `districtJobWalksSwitch` (1), `switchLedger` (1) |
+| R6-M2: the wrapped functions' proof no longer stamps its database (`tests/platform/helpers/wrappedFunctionsProof.mjs`) | `districtWrappedEntry` (1), `districtWrappedDiscipline` (1) (the two wrapped files run; the helper serves them all) |
+| R6-M3: the scope is never applied (`functions/lib/jobWalkScope.js` returns null always) | `jobWalkScope` (4) |
+| R6-M4: a walked collection dropped from the guard's list (`weeklyPathClassroomConfig`) | `districtJobWalksSwitch` (1) |
+
+Each file was put back after its run. The runs: [`r6-on-claims-tip/mutations.txt`](r6-on-claims-tip/mutations.txt).
+
+### NOT RUN
+
+- The ledger against a `main` that has R1 to R5: there is no such `main` yet.
+- The gate on `main` as it is today: R6 is gated on the stack above, and again when it is re-applied on the lead's next tip.
+- The browser suites (Playwright) and any check on a real device.
+- Google itself: the by-hand run's command below is Google's, not `main`'s, and was not run. The second run of the job is measured on the emulator only ([`r6-q107-measurement/`](r6-q107-measurement/README.md)).
+- Anything against a real Firebase project. Nothing was deployed. Nobody ran the operator's steps.
+
+### The operator's steps for R6. Nobody has run these.
+
+Every command but one is quoted from `main` `d9b7ad8b57e4` with its file and line; the one that is not is marked. `<project-id>` and `<id>` are typed by the operator.
+
+**Before the release: what must read READY.** From a checkout of the R6 commit, so the report judges R6's own switches:
+
+```
+node scripts/district-readiness.mjs --district <id> --project <project-id> --expect scopeJobWalks=true
+```
+
+(`scripts/district-readiness.mjs:5` for the command, `:9` for `--expect`; "Exit code 0 only when no line is NOT READY", `:16`. It writes nothing, `:19`.)
+
+These lines must read READY, and the command must exit 0:
+
+- **Line 3, backfill completeness** (`scripts/lib/districtReadiness.mjs:10`): every record carries its district. A scoped walk asks for its district's records by a where, so a walked record with no district is found by no job.
+- **Line 9, the scheduled jobs** (`scripts/lib/districtReadiness.mjs:30`, printed at `:385`): "the switches' rule for the scheduled jobs holds". This is the R6 guard.
+- **Line 10, records no pass walks** (`scripts/lib/districtReadiness.mjs:37`): no walked record is stamped with an unknown district or one in another letter case.
+- **Line 11, records stamped in time** (`scripts/lib/districtReadiness.mjs:43`, printed at `:410`): "no record in a walked collection has gone without a known district past its job's period".
+- **The judged switch line** that `--expect scopeJobWalks=true` adds (line 5, `scripts/lib/districtReadiness.mjs:16`, printed at `:328`): the checkout really has the switch on.
+
+If any of these is NOT READY, stop. Do not release.
+
+**The release.**
+
+```
+node scripts/release-firebase.mjs            # the plan; deploys nothing
+node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
+```
+
+(`AGENTS.md:246-247`; the same two commands at `scripts/release-firebase.mjs:14-15`.) The plan should name Cloud Functions only: R6 changes one file the functions load (`functions/shared/districtTenancy.mjs`) and nothing under `src/`, no rule and no index.
+
+**The check afterwards.**
+
+```
+node scripts/release-firebase.mjs --whats-live
+```
+
+(`AGENTS.md:313`, `scripts/release-firebase.mjs:16`: which commit Hosting and the Functions run.) Then the readiness report again, the same command as above: lines 9 and 11 must still read READY. Line 11 is the one that moves after the release: it counts a walked record that has gone longer than its job's period without a district, which under R6 is a record no job will act on. Run it again after one school day.
+
+**Sunday 10 January 2027: the weekly Path grades job, once by hand, only if two readings find no class it would publish for the first time. The owner's decision (Q107, Q132, Q136, Q145 option a), final.**
+
+The weekly Path grades job (`publishWeeklyPathGrades`, `functions/mathPathFunctions.js:1917`) runs by itself at 07:00 on Mondays, America/Chicago (`:1918-1919`). Under R6 its walk asks for this district's enabled classes only (`:1928-1930`). So that the first scoped run is not the one teachers wait on before first period, the owner has decided it is run once by hand on Sunday 10 January, with R6 live, and Monday 11 January's own run is read before school.
+
+What the by-hand run is, as the truth:
+
+- **It is the whole job for the whole district.** There is no way on `main` to start the scheduled job for one class. Every class with weekly Path sync enabled is run, not only the made-up class. The made-up class is where the result is **read**.
+- **For a class whose week starts on Monday and which had weekly sync on by Monday 4 January, it is a second run of a published week.** The job takes, class by class, "the week that just closed" on that class's own week start (`:1946`); on Sunday 10 January that is the week of 28 December to 3 January, which Monday 4 January's run has already published.
+- **A second run changes no grade unless a record dated before the first publish has been changed since** (a correction to the data). Measured on the emulator with the walks scoped ([`r6-q107-measurement/`](r6-q107-measurement/README.md)): the second run wrote no grade and left every published record byte for byte the same; it called Classroom only to read (once per class for the client, once per class to find the course work, once per student to find the submission). Work a student finished after the first publish did not move the grade. When a record of the closed week was changed to read as finished on time, the second run sent that one student's corrected grade (23.34 to 36.67) and no other. That is what Monday's own run would do too; the owner said yes with this exception known (Q136).
+
+**Two more cases in which the by-hand run is a FIRST publish and sends real grades. The owner has seen them and chose option a (Q145): the by-hand run only if neither is found.** Neither comes from R6; both are how the job works whenever it is started on a day other than Monday. Computed from `main`'s own functions for the three dates ([`r6-on-claims-tip/weekStart.probe.mjs`](r6-on-claims-tip/weekStart.probe.mjs), its output [`weekStart.json`](r6-on-claims-tip/weekStart.json)); not run on the emulator.
+
+- **A class whose week does not start on Monday.** A class's week start is a setting (`weeklyPathGoals`, `byClass`, `weekStartsOn`; absent means Monday: `functions/lib/weeklyPathFreezeInputs.js:42-44`, `:51-61`). For a week start on any other day, the week that has just closed on Sunday 10 January is one Monday 4 January did not publish (for a Sunday start, the week of 3 to 9 January). The by-hand run publishes it: the Classroom assignment is created and every grade sent a day early, and each grade is fixed as of the moment of the by-hand run, not Monday 07:00 (`functions/shared/weeklyPathGrade.mjs:364-369`), so late work finished between the by-hand run and Monday 07:00 does not count for that week. Monday 11 January's run then finds the week published and changes nothing.
+- **A class that turned weekly sync on after 07:00 on Monday 4 January.** Monday 11 January's run would publish only the week of 4 to 10 January for it. The by-hand run publishes the week of 28 December to 3 January for it, which the job would otherwise never have sent.
+
+**So, before the by-hand run, two readings by hand (the owner's Q145, option a).** Neither is a command from `main`; `main` has none for either:
+
+1. In the console, the shared setting `weeklyPathGoals`: under `byClass`, any entry with a `weekStartsOn` other than 1. None, or no `weekStartsOn` anywhere: every class starts on Monday.
+2. The class ids in the "Weekly Path grades published" lines of Monday 4 January's run (`functions/mathPathFunctions.js:1947`), against the classes with weekly sync enabled now. Any enabled class not in Monday 4's log is a class the by-hand run would publish for the first time.
+
+If either reading finds a class: **no by-hand run.** Monday 11 January's scheduled run is then the first scoped run, read before school as below.
+
+The command. **Not from `main`; unverified; the operator confirms the job's name in the console first, and reads the job's last run time before and after.** `main` has no command that starts a scheduled function; this is Google's own:
+
+```
+gcloud scheduler jobs run firebase-schedule-publishWeeklyPathGrades-us-central1 --location=us-central1 --project=<project-id>
+```
+
+The job's name and region are what Firebase's naming gives for a scheduled function called `publishWeeklyPathGrades` in `us-central1`; this lane has not seen the project's scheduler and has not run the command anywhere.
+
+What to read afterwards, in the function's log:
+
+1. **The start line**, "Weekly Path grade publishing starting", with `weekKey` and `classes` (`functions/mathPathFunctions.js:1939`). `classes` is how many enabled classes the scoped walk found. It must equal the count of enabled classes: compare it with the `classes` of Monday 4 January's start line (the same line, from the run before R6), allowing for any class a teacher enabled or disabled since. `main` has no command that counts enabled classes without running the job; a count made in the console (`weeklyPathClassroomConfig` where `enabled` is true) is by hand and is not from `main`. A smaller number than expected means the scoped walk is not finding a class: take the way back before Monday.
+2. **The made-up class's line**, "Weekly Path grades published", with `classId`, `weekKey`, `ok`, `published`, `skipped` and `reason` (`:1947-1950`). It must be there, with `ok` true.
+3. **`published` on every class's line must read 0**, unless a correction is expected. `published` counts the grades this run wrote and returned (`functions/lib/weeklyPathSync.js:242`); a second run of a published week with nothing changed writes none, and every student is counted in `skipped` (`:243`). A line with `published` above 0 is a corrected grade sent to Classroom (the exception above), or a class whose first publish on 4 January did not happen; read which before Monday.
+4. No line "Weekly Path grade publishing failed for one class" (`:1955`).
+5. If the log holds no start line at all: either no class is enabled ("Weekly Path grade publishing: no classes have it enabled", `:1932`; with classes enabled, that line under R6 means the scoped walk found none), or the district's `lmsSync` feature reads off (`:1925`, which returns without a line).
+
+Then **Monday 11 January, before school:** the same five things in the log of the job's own 07:00 run, which is the first publish of the week that closed on 10 January, so `published` is above 0 there for the classes with work; and the made-up class's grades in Classroom.
+
+**The way back.** A release of the commit before R6 (`scopeJobWalks: false`), by the same two release commands. With the switch off every walk is the unscoped one again; R6 writes nothing that has to be undone (it changes which records a job reads, not what it writes). The release tool's own report lists its rollback steps (`AGENTS.md:294-297`). A grade the by-hand run corrected in Classroom is not undone by the way back, and need not be: it is the grade Monday's run would send.
 
 ## R5 on `main` `f3156b0b3` (superseded: the record of the cut delivered on 2026-12-21)
 
@@ -534,7 +682,7 @@ node scripts/release-firebase.mjs --whats-live
 
 > **R6 and R7 below are NOT YET GATED on the final base.** Both are restacked there (each one commit's worth of change on the patch beneath it, ledger exit 0 against its parent) and wait for their own full gate, R6 first. The text below is carried from the earlier candidates and is re-proved, and its numbers replaced, when each is gated. One thing is already known to be out of date: R7 has a new hard precondition, readiness line 22 (question 4).
 
-## R6: `scopeJobWalks`
+## R6: `scopeJobWalks` (the old base's record; superseded by "R6 on the claims tip")
 
 ### The guard
 

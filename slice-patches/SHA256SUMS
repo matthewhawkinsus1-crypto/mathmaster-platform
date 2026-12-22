@@ -1,4 +1,4 @@
-cbd289678e367fe24e9356d8bf62cabdd733653ca9a6c46b2848cf178534841d  ./README.md
+9ad7b54ac26fe135b2612255355c7715a474bc89826b33f694bcad70cceb5808  ./README.md
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
 ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt
@@ -60,6 +60,13 @@ b9de2baf5d76e6e3b797603eb9ce170cf155da39f43d23d4974bbaa245c09c0b  ./r5/emulators
 7aadc767dc8c28440dfaa79f3a0f1c7b2465b7c3c64d36194f24aa2da80e1d77  ./r5/old-base/emulators.txt
 f6d98a7f44f9b0a50ac653ffe16207c00ac2e6158e2fa99cd179bc241324e644  ./r5/old-base/ledger.txt
 94dda252b994d79322be8d3167ab587fa9240a6a8371a023abe1c72281965f3d  ./r5/old-base/mutations.txt
+491adfd0a62e63a09280ec832e13e00df7918b308fde54d7ed7a32d39863c1c0  ./r6-on-claims-tip/R6.patch
+15f2cbb44ba06736a6e266c184c24469fc951ab0aaab3dedba118699c5770586  ./r6-on-claims-tip/emulators.txt
+aa59cf951998b8df4e57ffc5b35fbba23e9ff1b4a3fa45665eba81a1f0961ac7  ./r6-on-claims-tip/ledger-against-main.txt
+ae9e37c81ce53f668bd3eae018e3f3bf5954deaa9721bd96801e2eb2377f959a  ./r6-on-claims-tip/ledger-against-parent.txt
+adc9b71df82896068c5fdbb123675827e0062acbaa2546fdec7b85e04665ab66  ./r6-on-claims-tip/mutations.txt
+897498d96990c74852e20d8cbe3a0f31b4507bc08c65728753750d4bc388c549  ./r6-on-claims-tip/weekStart.json
+c11d4f44ef7d51f086b269c0fd9eb1a3118848a9c7025ff9a44c3f5de9889994  ./r6-on-claims-tip/weekStart.probe.mjs
 38799c9d88150f54cb6159a73047916326206eeacc0f88336c53ff7b8150345e  ./r6-q107-measurement/README.md
 60214ad9cb52e0f3ef5eee104db307af796b9b192531a2f3570eb69fb4a51171  ./r6-q107-measurement/report.json
 bb4996a8f1b99f9bb2ec433d023b3a4fad750629a898ffa93dbabdbc8ef17a74  ./r6-q107-measurement/secondRun.probe.mjs
