@@ -1,0 +1,60 @@
+diff --git a/tests/platform/day1V5FinalAssignment.test.mjs b/tests/platform/day1V5FinalAssignment.test.mjs
+index 57ac55c0c..5f26470d0 100644
+--- a/tests/platform/day1V5FinalAssignment.test.mjs
++++ b/tests/platform/day1V5FinalAssignment.test.mjs
+@@ -33,6 +33,15 @@ const solutionOf = (question) => classifyLinearSystem(
+ );
+ // The triple as a student could read it: "(3, 1, 5)", "3,1,5", "(1, −2, 4)".
+ const plainMath = (text) => text.replace(/\$/g, '').replace(/−/g, '-');
++// Left side minus right side of "3x + 2y = 26" with numbers in for the letters.
++const gapAt = (line, point) => {
++  const [left, right] = line.split('=').map((side) => side.replace(/\s+/g, '').split(/(?=[+-])/).reduce((sum, term) => {
++    const [, sign, digits, letter] = term.match(/^([+-]?)(\d*)([xyz]?)$/);
++    return sum + (sign === '-' ? -1 : 1) * Number(digits || 1) * (letter ? point[letter] : 1);
++  }, 0));
++  return left - right;
++};
++const holdsAt = (line, point) => gapAt(line, point) === 0;
+ const signed = (n) => (n < 0 ? `[-−]\\s*${-n}` : `${n}`);
+ const tripleText = ({ x, y, z }) => new RegExp(`${signed(x)}\\s*,\\s*${signed(y)}\\s*,\\s*${signed(z)}`);
+ 
+@@ -126,9 +135,36 @@ test('the worked examples are right, line by line, and are no question of this l
+     equations.forEach((equation) => assert.ok(plainMath(example.problem).includes(equation), equation));
+     questions.forEach((question) => assert.notDeepEqual(question.equations, equations));
+   });
+-  // Each combined line holds at the solution.
+-  assert.deepEqual(solve(['3x + 2y = 26', '3x + 4y = 40'], ['x', 'y']), { x: 4, y: 7 });
+-  ['3x + 2y = 26', '3x + 4y = 40', '2y = 14'].forEach((line) => assert.ok(big.steps.some((step) => plainMath(step.show).includes(line)), line));
++  // Every equation printed in a step is true at the solution, and every point is the solution.
++  [[big, { x: 4, y: 7, z: 8 }, 10], [small, { x: 7, y: 2 }, 5]].forEach(([example, solution, equationCount]) => {
++    const printed = example.steps.flatMap((step) => [...step.show.matchAll(/\$([^$]+)\$/g)].map((match) => plainMath(match[1])));
++    const equations = printed.filter((line) => line.includes('='));
++    assert.equal(equations.length, equationCount, example.id);
++    equations.forEach((line) => assert.ok(holdsAt(line, solution), line));
++    assert.deepEqual(printed.filter((line) => !line.includes('=')), [`(${Object.values(solution).join(', ')})`]);
++  });
++  // The combined lines are the sums and differences the steps name.
++  [
++    [big, 'Add (1) and (2): 3x + 2y = 26.', three[0], three[1], 1],
++    [big, 'Add (2) and (3): 3x + 4y = 40.', three[1], three[2], 1],
++    [big, 'Subtract A from B: 2y = 14,', '3x + 4y = 40', '3x + 2y = 26', -1],
++    [small, 'Add (1) and (2): 4x = 28.', two[0], two[1], 1],
++  ].forEach(([example, words, first, second, sign]) => {
++    assert.ok(example.steps.some((step) => plainMath(step.show).startsWith(words)), words);
++    [{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }].forEach((point) => {
++      assert.equal(gapAt(words.replace(/^.*: |[.,]$/g, ''), point), gapAt(first, point) + sign * gapAt(second, point), words);
++    });
++  });
++  // A hint that quotes a term quotes the one in the equation it names.
++  [
++    ['3x3-d1-pr-2', 'The z-terms are 2z, -z and 2z.', ['+ 2z =', '- z =', '+ 2z =']],
++    ['3x3-d1-pr-3', 'Equation 1 has -z. Multiply it so its z-term cancels with the 2z in equation 2.', ['- z =', '+ 2z =']],
++    ['3x3-d1-pr-5', 'Equation 3 has -z.', ['', '', '- z =']],
++    ['3x3-d1-pr-6-ccmr-bridge', 'One equation has +y and the other has -y.', ['+ y =', '- y =']],
++  ].forEach(([id, words, terms]) => {
++    assert.ok(byId(id).supportHints.some((hint) => plainMath(hint).startsWith(words)), id);
++    terms.forEach((term, index) => assert.ok(byId(id).equations[index].includes(term), `${id}: ${term}`));
++  });
+   // Both keep the writing standard.
+   lesson.lessonSupports.examples.forEach((example) => assert.deepEqual(writingFaults(WRITING_KIND.EXAMPLE, '', { screens: example.steps.length }), [], example.id));
+   lesson.lessonSupports.examples.flatMap((example) => example.steps).forEach((step) => {

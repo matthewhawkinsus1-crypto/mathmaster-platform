@@ -16,6 +16,7 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | passed by audit six |
 | SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | passed by audits ten (keys) and eight (words); re-import needs the owner's yes |
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
+| SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | gated; with audit ten |
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | not yet gated; its run is going |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | not yet gated; same run |
@@ -102,7 +103,6 @@ Raised only.
 - Row 42 asks for braces round a set. Whether to require them is the owner's rule.
 - M83: the right verdict is "keep" in every draw. Some exam families also have a right option that never changes (SAT 422, TSIA2 442, A2 8C 348).
 - SAT asymptote families are tagged A2.6G; A2.6K fits better (Path row 378).
-- The 3×3 Systems lesson test checks three of the lines in its worked example. A wrong number planted in another line, or in the pr-3 hint, is not caught (audit ten). The lesson text itself is right.
 - A complex answer can print as `1i`, and one A2 8C review prints `+ (0)(5)` when b is 0.
 - Many SAT and TSIA2 families have no hint at all.
 - ASVAB says "bracket" for a parenthesis in about 90 places.
