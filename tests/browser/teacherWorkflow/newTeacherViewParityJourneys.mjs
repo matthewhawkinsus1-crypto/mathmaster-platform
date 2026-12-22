@@ -202,6 +202,45 @@ const JOURNEYS = [
     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
   }, AT_SCALE],
+  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
+    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+    const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
+    await place(page, 'teams');
+    await chooseClass(page, classId);
+    await tab(page, 'Files (CSV)');
+    const chip = (name) => page.getByRole('group', { name: 'Show' }).getByRole('button', { name });
+    const count = async (name) => Number(/(\d+)\s*$/.exec(await chip(name).innerText())[1]);
+    await page.locator('.tw-export-row').first().waitFor({ timeout: 60_000 });
+    // The counts are the whole list's only once nothing says it is still loading.
+    const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
+    await settled();
+    if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
+    const before = await count(/^To export/);
+    const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();
+    // The sync has every part of that one lesson in TEAMS (what a real step records in columnMap).
+    await page.evaluate(([id, ref, name]) => {
+      const store = window.__mmHarnessStore;
+      const lesson = store.paths('assignments/').filter((entry) => entry.split('/').length === 2).find((entry) => store.get(entry).title === name).split('/')[1];
+      const map = Object.fromEntries(['warmup', 'classwork', 'practice', 'dol', 'exitTicket'].map((part) => [`${id}__${lesson}__${part}@${ref}`, `X-${part}`]));
+      store.set(`teamsSyncClasses/${id}`, { ...store.get(`teamsSyncClasses/${id}`), classId: id, columnMap: map });
+    }, [classId, section, title]);
+    // Linking the class is a write, so its sync state is asked for again.
+    await tab(page, 'Sync');
+    const card = page.locator(`[data-teams-sync-class="${classId}"]`);
+    await card.locator('input').first().fill(section);
+    await card.getByRole('button', { name: 'Save sections' }).click();
+    await card.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
+    await tab(page, 'Files (CSV)');
+    await chip(/^In TEAMS/).waitFor({ timeout: 60_000 });
+    await settled();
+    if (await count(/^In TEAMS/) !== 1 || await count(/^To export/) !== before - 1) throw new Error(`${await count(/^In TEAMS/)} in TEAMS, ${await count(/^To export/)} of ${before} to export`);
+    await chip(/^In TEAMS/).click();
+    const row = page.locator('.tw-export-row');
+    await page.waitForFunction(() => document.querySelectorAll('.tw-export-row').length === 1, null, { timeout: WAIT });
+    if (await row.count() !== 1 || !(await row.innerText()).includes(title) || /Not exported/.test(await row.innerText())) throw new Error(await row.first().innerText());
+    if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
+    await done('files');
+  }, AT_SCALE],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

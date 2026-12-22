@@ -73,3 +73,13 @@ view's Routes & make-ups tab (`focus === 'routes'`; Grade Export's is null).
 The lines, the controls and every save are the ones it had; the new
 `RoutesList.jsx` finds and folds them. Tests: `newTeacherViewRoutes.test.mjs`
 and the journey `routes`.
+
+## Patch 7: TEAMS → Files (CSV)
+
+Only on the new view's Files tab (`view === 'files'`) the screen reads each
+class's sync state (the answer Home's card keeps for a minute), and a lesson never
+exported that the sync has in TEAMS is its own group and says so. The other
+sync tabs no longer say "Loading your classes' grades…": they list no lesson.
+The list is still built in the background there, because the sync's tools are
+drawn from it. In Grade Export (no view) nothing is read and nothing changes.
+Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
