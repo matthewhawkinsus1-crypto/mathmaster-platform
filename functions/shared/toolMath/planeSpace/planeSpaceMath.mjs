@@ -240,7 +240,7 @@ export const axisNote = (plane) => {
   const missing = [0, 1, 2].filter((index) => plane[index] === 0);
   if (missing.length === 2) {
     const kept = [0, 1, 2].find((index) => plane[index] !== 0);
-    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`;
+    return `Only ${PLANE_VARIABLES[kept]} is left: this plane cuts straight across the ${PLANE_VARIABLES[kept]}-axis.`;
   }
   if (missing.length === 1) return `No ${PLANE_VARIABLES[missing[0]]}: this plane runs parallel to the ${PLANE_VARIABLES[missing[0]]}-axis.`;
   return '';

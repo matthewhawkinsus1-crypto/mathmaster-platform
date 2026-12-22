@@ -157,7 +157,7 @@ test('equations and moves are written the way a student writes them', () => {
   assert.equal(moveText({ type: 'scale', target: 2, k: -1 }), 'C \u2192 (\u22121)\u00b7C');
   assert.equal(moveText({ type: 'divide', target: 2, k: -7 }), 'C \u2192 C \u00f7 (\u22127)');
   assert.equal(axisNote([0, -3, -1, -9]), 'No x: this plane runs parallel to the x-axis.');
-  assert.equal(axisNote([0, 0, 1, 3]), 'A flat wall: only z is left.');
+  assert.equal(axisNote([0, 0, 1, 3]), 'Only z is left: this plane cuts straight across the z-axis.');
   assert.equal(axisNote([1, 1, 1, 6]), '');
   assert.equal(tidyDivisor([0, 0, -7, -21]), -7);
   assert.equal(tidyDivisor([2, 4, 6, 8]), 2);
