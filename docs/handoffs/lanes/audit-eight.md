@@ -19,10 +19,10 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
-| Grades 6 to 8, patch 1 (25 questions) | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
-| Grades 6 to 8, patch 2 (data displays, off) | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
-| Grades 6 to 8, patch 3 (place a point, off) | TAKE | Nothing. Rebase needed: see "Together". |
-| Shapes on the plane (off) | TAKE WITH CHANGES | Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
+| Grades 6 to 8, patch 1 (25 questions), first cut; recut, not yet audited | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
+| Grades 6 to 8, patch 2 (data displays, off), first cut; recut, not yet audited | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
+| Grades 6 to 8, patch 3 (place a point, off), first cut; recut, not yet audited | TAKE | Nothing. Rebase needed: see "Together". |
+| Shapes on the plane (`5f031622f093`, off) | ON HOLD, was TAKE WITH CHANGES | The lane is recutting it: it found that Pre-Flight refuses these questions, so none could be assigned. My audit missed that. Also owed: Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
 
 ### Three polish fixes (no switch)
 
