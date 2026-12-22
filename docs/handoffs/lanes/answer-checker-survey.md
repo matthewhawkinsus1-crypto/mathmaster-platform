@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 20:44 UTC: why the regression patch turned SIMILAR-PROBLEM's test red.** The together-tester found it: the test pins 40 worked examples withheld, and with the regression patch the count is 20.
+  - **20 is right.** The guard withholds an example whose answer states a number the question would accept, and it reads the question's own tolerances to know. Four families now have narrower ones, so fewer examples are withheld. The server's marking accepts no number from any of the 1,200 examples shown beside them.
+  - The regression patch is cut again (`971f4d84…`): the count moves with its reason in the note, and a new test holds every example to the server's marking. SIMILAR-PROBLEM is unchanged.
+  - **A gap on main, reported:** for a linear regression question with no intercept setting of its own, the guard uses a narrower default than the marking, so an example can state a number the question accepts. Before this patch, 95 of 1,180 examples beside these four families did.
+
 - **2026-12-22 20:10 UTC: the factor box is ready, and the unit patch has the audit's change.**
   - **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…`):** full suite 22,089 tests, 0 fail, 2 skipped. Every gate is finished.
   - **NUMBER-BOX-ACCEPTS-OWN-UNIT, audit verdict on `6bca9446…`: take with one change.** "How many square feet …?" was read as feet. The change is made: the whole unit is read, or none. New file `cc0cc4d5…`, ready for the audit to read; its full suite is running.

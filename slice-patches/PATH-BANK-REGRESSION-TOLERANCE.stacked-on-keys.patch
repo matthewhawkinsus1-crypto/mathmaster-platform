@@ -14,15 +14,45 @@ index b0064772b..3de768550 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md b/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md
 new file mode 100644
-index 000000000..b41f60de3
+index 000000000..3a0ad6276
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,35 @@
 +# Path bank: the boxes of PATH-BANK-REGRESSION-TOLERANCE
 +
 +Tool settings in the Algebra I bank only: no grader or other product code changes. The hunks under `functions/seeds/` are box **(d), a fix**. The hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
 +
 +Found by the content-quality review (row M47) and confirmed by the answer-checker lane's own check. `tests/platform/pathRegressionUsesEveryPoint.test.mjs` grades every version of the four families through the server's own functions.
++
++## Why one pinned number in another test moves from 40 to 20
++
++`tests/platform/similarProblemAvoidsAnswerFraction.test.mjs` counts the worked examples that are withheld beside a regression question. It pinned 40 of 1,800. With this patch the right number is 20.
++
++**The tolerance reaches the examples on purpose.** The guard that picks a worked example (`src/platform/supports/families/dataAndModels.js`, `nearAnAnswer`) refuses one whose answer states any number the question beside it would accept. To know what the question accepts, it reads the question's own tolerances. These four families had none, so it used wide defaults: slope 0.2 or 12%, intercept 0.8, prediction 0.5 or 8%. The settings are narrower now, so fewer numbers count as answers and fewer examples are refused. No code changed.
++
++**The 20 that are shown now** are the five examples beside each of four questions:
++
++| Question (draw) | Its slope, intercept, prediction | Shown again when |
++| --- | --- | --- |
++| noisy, draws 2, 21 and 22 (the same data) | 3.9, 5.4, 32.7 | the slope or the intercept setting is narrowed, either one |
++| error-two-points, draw 40 | 4.8, 11.8, 40.6 | any one of the three is narrowed |
++
++With the old settings every example the guard tried for these four stated a number inside one of the wide ranges, so the student would have had no example at all.
++
++**The 20 still withheld** are four questions of the `clean` family, whose settings this patch does not touch.
++
++**20 is right, by the server's own marking.** I gave the server every number stated in the answer of every example shown beside the four families (1,200 examples), as the slope, the intercept and the prediction of the question beside it. It accepts none. `tests/platform/pathRegressionUsesEveryPoint.test.mjs` now holds that. It is red when the intercept setting is taken away and when the guard ignores the tolerances.
++
++| Families of this patch, 1,200 examples | Withheld | Shown with a number the question accepts |
++| --- | --- | --- |
++| Before, old settings and old marking | 20 | 95 |
++| After, new settings and new marking | 0 | 0 |
++
++**So it also closes a gap.** Before, 95 of the 1,180 examples shown did state a number the question accepted, because of one default: for a question with no intercept setting, the guard allows 0.8 (`dataAndModels.js`, line 676) and the marking allows 0.8 or 8%, whichever is larger (`functions/shared/pathDataModelingGrading.mjs`, line 342). Once a family has its own setting, both read that. I tried the marking's default in the guard, and the 95 become 0. That line is not changed here: it matters only for questions that still have no setting.
++
++**Other examples change too.** 856 of the 1,200 are a different example than before: the search stops at the first safe one, and an earlier one is safe now.
++
++**What a student sees:** nothing in My Math Path. Its player shows no worked examples of this kind, and the tolerances are not sent to the browser. Lesson files are not touched.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 index e804bdab0..4c436503f 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
@@ -306,10 +336,10 @@ index 00d6bf0f2..1b4efa962 100644
  export default DEPLOYED_COURSE_PATH_RELEASE;
 diff --git a/tests/platform/pathRegressionUsesEveryPoint.test.mjs b/tests/platform/pathRegressionUsesEveryPoint.test.mjs
 new file mode 100644
-index 000000000..bbf740c14
+index 000000000..ec5cd5a2d
 --- /dev/null
 +++ b/tests/platform/pathRegressionUsesEveryPoint.test.mjs
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,128 @@
 +// "Use ALL the data": four Algebra I regression families refuse the line
 +// through only the first and last points, and take the least-squares line
 +// (the content-quality check, 2026-12-22, row M47). Without tolerances of
@@ -323,6 +353,8 @@ index 000000000..bbf740c14
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
++
++import { buildSimilarWorkedExample } from '../../src/platform/supports/workedExample/similarProblem.js';
 +
 +const require = createRequire(import.meta.url);
 +const mathPath = require('../../functions/lib/mathPath.js');
@@ -398,3 +430,59 @@ index 000000000..bbf740c14
 +    }
 +  });
 +}
++
++// The tolerances also decide which worked examples may stand beside a question:
++// one whose answer states a number the question accepts is withheld. Narrower
++// tolerances withhold fewer, so each example shown is held to the server's marking.
++test('no number in a worked example\'s answer is accepted as an answer to the question beside it', async () => {
++  let shown = 0;
++  for (const id of FAMILIES) {
++    const template = documents.find((document) => document.id === id);
++    for (let draw = 0; draw < 60; draw += 1) {
++      const { question } = await mathPath.instantiateQuestion(template, `similar-fraction|${id}|${draw}`);
++      const { privateGrading } = await mathPath.buildIssuePlan(question);
++      const points = question.points.map((point) => (Array.isArray(point) ? point : [point.x, point.y]).map(Number));
++      const x = Number(question.predictionX);
++      const { m, b } = leastSquares(points);
++      const xs = points.map(([value]) => value);
++      const predictionType = x < Math.min(...xs) || x > Math.max(...xs) ? 'extrapolation' : 'interpolation';
++      const partsOf = async (raw) => (await mathPath.gradePathToolResponse(privateGrading, {
++        raw: { m: String(m), b: String(b), predictionX: String(x), predictionY: String(m * x + b), predictionType, ...raw },
++      })).parts;
++      const right = await partsOf({});
++      assert.ok(right.fit && right.prediction, `${id} draw ${draw}: the question's own answers are accepted`);
++      const numbers = new Set();
++      for (let seed = 1; seed <= 5; seed += 1) {
++        const example = buildSimilarWorkedExample(question, { seed });
++        assert.ok(example, `${id} draw ${draw} seed ${seed}: an example`);
++        shown += 1;
++        for (const [found] of example.answer.matchAll(/\d+(?:\.\d+)?/g)) [found, `-${found}`].forEach((number) => numbers.add(number));
++      }
++      for (const number of numbers) {
++        const at = `${id} draw ${draw}: ${number}`;
++        assert.equal((await partsOf({ m: number })).fit, false, `${at} as the slope`);
++        assert.equal((await partsOf({ b: number })).fit, false, `${at} as the intercept`);
++        assert.equal((await partsOf({ predictionY: number })).prediction, false, `${at} as the prediction`);
++      }
++    }
++  }
++  assert.equal(shown, 1200);
++});
+diff --git a/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs b/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
+index 2962425e6..60f08e811 100644
+--- a/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
++++ b/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
+@@ -63,7 +63,12 @@ test('no worked sibling of a regression question matches the fraction spelling o
+     }
+   }
+   assert.deepEqual(matched.slice(0, 5), [], `${matched.length} siblings match`);
+-  assert.deepEqual(seen, { siblings: 1800, withheld: 40, withFraction: 240 });
++  // 40 before the four Algebra I regression families got tolerances of their own
++  // (docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md). A sibling
++  // is withheld when its answer states a number this question would accept. Four
++  // questions accept fewer numbers now, so their 20 siblings are safe to show. The
++  // 20 left are four questions of the clean family, whose settings did not change.
++  assert.deepEqual(seen, { siblings: 1800, withheld: 20, withFraction: 240 });
+ });
+ 
+ test('nor the fraction spelling of an intercept or a prediction', () => {
