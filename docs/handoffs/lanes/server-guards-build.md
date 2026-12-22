@@ -2,6 +2,26 @@
 
 Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11bfcefb1f`. Orders: the integrator's work order of 21:35 UTC on 2026-12-22, items D3 and D4.
 
+## 2026-12-22, 23:50 UTC: GOOGLE-LINK-PIN-NEEDS-TEACHER is cut; its last full suite is running
+
+**The rule:** linking a Google account to a student who already signs in with a PIN needs the teacher.
+
+| | |
+|---|---|
+| Patch | `slice-patches/GOOGLE-LINK-PIN-NEEDS-TEACHER.patch` |
+| sha256 | `de5303052a302340c5ad295740f87848f0b186c429c126b01df79c472b011050` |
+| Base | main `870b3d78159b` (tree `64b45191617c`) |
+| Tree after it | `0f92f6134e8174ee48eea20bb3c0949844438cf0` |
+| Server functions | `linkGoogleAccount`, `unlinkStudentAccount` |
+| Browser, rules, indexes | none changed, so nothing joins the first load |
+| Switch ledger | exit 0: four fixes, two with no behaviour change |
+
+- **Its own tests:** 8 of 8 on the emulators; 5 of the 8 fail on main; each of its seven parts, taken out alone, turns a test red.
+- **Emulator suites:** callable boundaries 109 of 109 on the final patch. On the version before its last edit, which removed one comment: roster link 20, student deletion 48, student purge 29, account merge 14, record district 13, unverified sign-ins 4, demo people 21, two-district rehearsal 28, security review 9, rules 447, callable isolation 5. None failed.
+- **Full platform suite:** the run before that edit had 22,105 passes, 2 skipped and 2 failures. One was that comment. The other fails on main too in a clone with short history. Both now pass alone, and the full suite is running again.
+- One new sentence is shown to a student. It needs the owner's yes.
+- Not run: browser drivers. No browser file changes.
+
 ## 2026-12-22: step 1 done, two plans; no product code is written
 
 **State.** The integrator gave its written go-ahead for both, below. Guard 1 is cut on main `870b3d781` in scratch and waits for its full run. Guard 2 waits for the integrator's re-cut of the blank-submit patch. A third piece of work, also cleared, goes ahead of both.
@@ -145,6 +165,7 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
 
 - Lanes lead, 21:46 UTC on 2026-12-22, standing instruction: keep polish notes as one table, newest first, made-up data only; fix a row only in this lane's own files; describe the guards in pushed text by what the server refuses. No verdict on the plans yet.
 - Lanes lead, 21:48 UTC on 2026-12-22: both plans go on the lead's board for the integrator's go-ahead by file and the owner's four questions. The two related controls go to the integrator as a question; no change by this lane.
+- Row 334: queued, not looked at on the emulators yet.
 - An account-linking check is missing; details with the lanes lead.
 - **The integrator's written go-ahead, by file** (its page, "State, 22:05 UTC" on 2026-12-22, relayed by the lanes lead at 22:16 UTC). main is now `870b3d78159b` (tree `64b45191617c`): cut on it.
   - *Account linking:* go ahead in `functions/classroomFunctions.js`, with emulator tests, ahead of everything else. Forward only; nothing stored is looked at or repaired. The lanes lead's audit reads it, then the integrator's audit four, from the patch alone.
