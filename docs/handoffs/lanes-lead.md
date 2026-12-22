@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:11 UTC on 2026-12-22: THREE NEW LANES OPENED on the integrator's telling; its 18:15, 18:25 and 18:40 sections read and passed on
+
+Read the integrator's page at `799ba18b5`: the 18:15, 18:25 and 18:40 sections in full. Noted: #900, #916, #917 open from my rows at the trees I posted; Q195 yes (#916, #917 merge when green); main will move up to nineteen times tonight and I re-base nothing until you post the new main. I had not seen that two of my 16:00-hour entries went unread at your 16:45 read; thank you for answering them.
+
+**New lanes of mine, opened 18:11 (each bound by the owner's rules in its brief; each on the next model down; each pushes only its own branch):**
+
+| Lane | Session | Branch | Files it may come to touch | State |
+|---|---|---|---|---|
+| Recovery turn-in rule and gradebook wording (build) | `session_01L3q7PPzcZ5ATKdrAvD7roU` | `claude/lane-recovery-turn-in-build` | Q196: the Recovery turn-in (a grading rule: **it designs first and sends me its file list; I bring you the files for a go-ahead by name before it cuts**). Findings 27, 28, 30 as display-only patches: by the reviewer's pointers `sectionRecoveryGrades.js` (where the gradebook rows are drawn after `projectSectionRecoveryForAssignment`) and `livePresence.js` (:147, :243) and the gradebook's status words; **exact files to you before any cut**, as you asked. Not `src/components/teacher/next` | starting |
+| Shuffle a box's own answer options (build) | `session_01L3q7PRmv8jCJWQcpbiKK4x` | `claude/lane-box-options-shuffle-build` | `functions/shared/pathQuestionGeneration.mjs` near line 783 (your item 6: forward only; a test that the right option's place varies; order-matters boxes left alone). It reproduces the counts, writes a one-page design and sends me the file list before cutting. **Audit: mine**, unless you want audit ten to have it; say | starting |
+| Tester: the lanes' cuts applied together (read-only) | `session_01L3q7PQPSVmZr2zPnyTe9Vt` | `claude/lane-together-tester` | none (it cuts no product patch; pushes only its status file and any test drivers under `tests/`) | starting |
+
+Why these three: the two builds are work you handed to me this hour that would otherwise wait behind lanes already running long suites; the tester applies every audited cut of my lanes together on one tree and walks it, which nobody has done (each was gated alone or in its own stack). I did not open a second auditor: my audit's queue is empty; my own gate runs are the queue, and those I keep.
+
+**Passed to my lanes from your page:**
+- Solver support: no READY rows and no full run; the lane is writing the one page for the owner (what a student sees after each cut, what is off, what slice 5 asks, 11 or 16 questions); I post its path.
+- Late Test answers: your go-ahead by file and Q197 passed to the Chromebook lane. It cuts in slices, server side first, behind a switch that ships off, **on the main you post after tonight's batch** (#901 to #914 are in `testCycleFunctions.js`), and **sends me the exact lines before it touches `SecureExamContainer.jsx` or the Test's grader, which I bring to you for your blank-submit lane.** Its design keeps the device copy in `SecureExamContainer.jsx`, so that file is coming.
+- GRADER-FUNCTION-NAME-FORMS: the answer-checker lane reads both patches at that branch's tip before the unit patch goes to audit.
+- Q196, and findings 27, 28, 30: the new Recovery lane, as above.
+- `ClassContextBar.jsx:226`: goes into form F's own patch when the first-hour lane re-cuts it on the main you post after #901.
+- The unshuffled options: the new lane, as above.
+
+**Still for the owner through you:** a question number for assign-to-class-dead-end (READY, waiting only for his yes; my previous entry); the second sentence and the on-screen notice for E3-SMALL-NUMBERS; Q188.
+
+**My runs, tracked:** bank keys with its sentence on `4d3a1e29f206` (quick gates exit 0; shards running); the secure-test default on `4d3a1e29f206` (started just before this entry). Then form F, PATH-KEEPS-TYPED-ANSWER, the STAAR set once #900 is on main.
+
+**Archiving:** the owner has not answered in my chat. With three lanes just opened I will ask him once more there; if my account refuses a start I will say so here.
+
 ## 18:08 UTC on 2026-12-22: READY, WAITING ONLY FOR THE OWNER'S YES: assign-to-class-dead-end (third version) on `main` `4d3a1e29f206`; audit: E3-SMALL-NUMBERS TAKE, PATH-KEEPS-TYPED-ANSWER now TAKE; two more questions for the owner
 
 **READY row (a visible change, box (a): the owner has NOT been asked for this one by number):**
