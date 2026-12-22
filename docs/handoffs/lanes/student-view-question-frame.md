@@ -60,7 +60,7 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Pre-Flight | Elsewhere: a teacher's screen; no student screen has it | | |
 | Review My Work | Elsewhere: the assignment's results | | |
 | My goal | Elsewhere: My Math Path (`claude/lane-goal-setting-build`) | | |
-| Step help, "Tips" | Not found by either name in `main`'s student screens. To place when it lands | | |
+| Tips (the lesson files' `guidedNotes`; "Guided Notes" before #894) | Held, in the Notes pop-up | yes | `classwork/3`, Notes |
 | Moving mini explanations, first-time Classwork notes | Held: the example over everything, the notes in the question's place, later behind Notes | by that lane, on `28c95fdb3`: `movingNotesInNewView.mjs` on `claude/lane-design-moving-explanations` | |
 
 ## Questions for the owner, each with a recommendation
@@ -96,6 +96,7 @@ students have now.
 | More, on any weighted question | "This question counts 1.5 times a standard-weight question in this section's grade and in the assignment grade." | Written for a gradebook, not a student | Students |
 | Select two, drop-down, tiles and table questions | The Submit is inside the question, and the tools column or the phone's bar has none; on others it is there | Submit moves from question to question | Students, both views |
 | Select two | A badge says "Multiselect" beside "Select the answers" | A software word, and a second title | Students |
+| Notes, on a question with tips | A purple heading and a purple "I wrote it down", over a page whose buttons are blue; "Previous note" looks the same when it cannot be pressed | Two colours for the main button; a dead control that looks live | Students, both views |
 | The keypad under an answer box | A key named "move out" | It does not say what it moves, or out of what | Students |
 | The rail with large text on, new view | "Assignments" is wider than its button | The word touches the edges | Students with large text, new view |
 | First-time Classwork notes in the new view (reported by the moving explanations lane) | The strip says "Question 1 of 2" with no question on the screen | It names something that is not there | Students, when both switches are on |
