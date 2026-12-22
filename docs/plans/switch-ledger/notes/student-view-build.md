@@ -104,3 +104,9 @@ imports).
   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
   browser by `tests/browser/newStudentViewBarText.mjs`.
+- **A running secure Test takes the frame away (SV-1b-secure-test, the
+  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
+  which is not emitted while the switch is off: box (b). The off build is
+  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
+  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
+  and an open Test for the harness's Test Cycle card.
