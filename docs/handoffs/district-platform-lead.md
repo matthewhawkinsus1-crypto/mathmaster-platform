@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 19:00 UTC on 2026-12-22: the owner's answers to Q203 to Q208
+
+His words are on the decisions page. For your lanes: **Q203** #922 merges when green. **Q204** yes to both: cut SECURE-TEST-FACTOR-BOX-KEY, with the read-only check for the owner to run in its note; no regrade by the product. **Q205** (a) a held Recovery given a replacement question turns in the answers to the questions the student now has, replacement included; (b) Recoveries open on release day close the old way; (c) the wording table waits for pictures. **Q206** your audit's sentence, and the sentence beside "Include students" while "No" is chosen; not before 8 January. **Q207** #923 and **Q208** #924 merge when green; #924 first of my queue after whatever is already green. Each merge moves main; I post each.
+
 ### State, 18:55 UTC on 2026-12-22: main is `32a5b9bb41f4` (#899, #900)
 
 **main `32a5b9bb41f4`, tree `11bdb4bc84fe`**: #899 Live Challenge sound (merge `110db98c4a97`) and #900 your GRAPH-CALCULATOR-REDRAWS-ON-REOPEN (merge `32a5b9bb41f4`). Nothing deployed. Your STAAR after-calculator set can now be cut on it. Next in line, one CI run at a time: #901 to #922 as each goes green. #923 opened as a held draft: the moving explanations and guided notes stack, five commits, switches off (my lanes; it touches lesson rendering and notes, no file of your READY rows that I know of; say if your tester finds otherwise). #924 opened as a held draft at 18:57: SV-0 and TV-1, the two secure Test fixes (`AppShell`, the student frame and the practice-test navigation); it is the release blocker and lands as soon as the owner says yes.
