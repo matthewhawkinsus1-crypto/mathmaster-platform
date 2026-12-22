@@ -23,7 +23,8 @@
  *                                        false). `/` is then a page of links:
  *                                        the teacher, and two students in the
  *                                        new view and in today's.
- *                                        Works with --production too.
+ *                                        Served built, as --production is;
+ *                                        --dev uses the dev server instead.
  *
  * All listen on port 8080, the port Google Cloud Shell's Web Preview opens,
  * and send `/` to the demo school's page (DEMO_SCHOOL_PATH). In Cloud Shell (CLOUD_SHELL=true)
@@ -39,8 +40,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const production = process.argv.includes('--production');
 const newStudentView = process.argv.includes('--new-student-view');
+// The preview is served built: the dev server sends hundreds of files, and over Cloud Shell's Web Preview
+// that can pass the app's own "taking too long to start" limit. `--dev` serves it from the dev server.
+const production = process.argv.includes('--production') || (newStudentView && !process.argv.includes('--dev'));
 const port = Number(process.env.PORT || 8080);
 const inCloudShell = process.env.CLOUD_SHELL === 'true';
 const host = process.env.HOST || (inCloudShell ? '0.0.0.0' : '127.0.0.1');
@@ -111,7 +114,9 @@ if (!production) {
 } else {
   const outDir = path.join(root, 'dist-demo-school');
   process.env.OUT_DIR = outDir;
-  console.log('Building the demo school the way production is built (a few minutes)…');
+  // The preview needs no source maps, and building them takes more memory than a small machine has to spare.
+  if (newStudentView) process.env.SOURCEMAP ||= 'off';
+  console.log('Building the demo school the way production is built (up to a few minutes)…');
   await build({
     configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
     logLevel: 'warn',

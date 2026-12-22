@@ -28,14 +28,14 @@ npm ci
 npm run demo:school -- --new-student-view
 ```
 
-When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
+It first builds the school, which can take a few minutes. When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
 
 A page of buttons opens. Click **Start fresh** first (once each day, and after every update). Then use the buttons:
 
 - **Devon Hale** (Algebra I) or **Oakley Garza** (Algebra II): **New student view**, or **Today's view** to compare.
 - **Teacher**: Elena Navarro, the teacher of the same school.
 
-The first screen can take a minute to appear. After that it is quicker. To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
+To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
 
 To see a phone's screen on your computer, make the browser window as narrow as it goes.
 

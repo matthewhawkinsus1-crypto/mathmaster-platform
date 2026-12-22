@@ -51,9 +51,9 @@ const look = async (page, name) => {
   await page.getByText(/^Loading/).first().waitFor({ state: 'hidden', timeout: 30000 });
   await settle(page, 600);
   await page.screenshot({ path: path.join(shots, `${name}.jpg`), type: 'jpeg', quality: 80 });
-  const { sideways, text } = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth > window.innerWidth, text: document.body.innerText }));
+  const { sideways, text } = await page.evaluate(() => ({ sideways: globalThis.document.documentElement.scrollWidth > globalThis.innerWidth, text: globalThis.document.body.innerText }));
   if (sideways) failures.push(`${name}: the page scrolls sideways`);
-  if (/could not be displayed|Something went wrong/i.test(text)) failures.push(`${name}: the page says something could not be shown`);
+  if (/could not be displayed|Something went wrong|did not finish loading/i.test(text)) failures.push(`${name}: the page says something could not be shown`);
   if (page.problems.length) failures.push(`${name}: ${page.problems.splice(0).join(' | ')}`);
   console.log(`looked at ${name}`);
 };
@@ -116,8 +116,10 @@ await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDE
     await page.getByRole('tab', { name: /^Can reopen/ }).or(page.getByRole('button', { name: /^Can reopen/ })).first().click();
     await settle(page, 600);
     await look(page, `${who}-2b-can-reopen`);
-    await page.goto(`${ORIGIN}/assignments/${STATES_ASSIGNMENTS.late}${studentQuery(student.id, 'new')}`);
-    await settle(page, 1500);
+    await page.getByRole('tab', { name: /^To do/ }).or(page.getByRole('button', { name: /^To do/ })).first().click();
+    await page.getByRole('button', { name: size === 'phone' ? /^Solving for a Variable/ : 'Open Solving for a Variable' }).or(page.getByRole('link', { name: size === 'phone' ? /^Solving for a Variable/ : 'Open Solving for a Variable' })).first().click();
+    await page.getByText('Practice').first().waitFor();
+    await settle(page, 800);
     await look(page, `${who}-2c-one-assignment`);
   }
   // Straight to the question by its address: where Home and the list lead changes as the new screens arrive.
