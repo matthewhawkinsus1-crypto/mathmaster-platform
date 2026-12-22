@@ -49,7 +49,7 @@ The Late Pass line arrives a moment after the rest, so the cards under it move d
 4. "Raise my grade", "Open in Grades" and "See all grades" all open today's Grades: its new tabs are a later slice.
 5. "What changed" is an "N updates" button that opens in place.
 6. When nothing is due in seven days, the table shows the next work under "Due later".
-7. The Late Pass line arrives a moment after the rest (the integrator's ruling), and the cards under it move down once.
+7. The Late Pass line arrives a moment after the rest (the integrator's ruling), and the cards under it move down once. Its height is not reserved: Home does not know who has an open pass until the read answers, so every student without one would keep an empty gap. No bytes either way.
 8. The goal's place draws nothing: no goal is passed in yet.
 9. Two header bars show, the frame's and today's identity bar, until slice 1c.
 
