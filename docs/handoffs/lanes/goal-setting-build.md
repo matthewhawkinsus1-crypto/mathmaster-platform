@@ -11,6 +11,13 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 15:42 UTC: for E1's restack in January (nothing cut now)
+
+**From the lanes lead:** solver support's slice 0 adds a test in `tests/platform/districtLaterScreens.test.mjs` that pins the `studentGoals` list as three
+names (`suggestMyGoals`, `setMyGoal`, `getMyGoal`). E1 adds a fourth, `getGoalEvidenceReport`. Whichever of the two merges second must add the fourth name to that pin, or
+the test goes red. If slice 0 is on main when E1 is restacked for January, E1 carries that one-line test edit.
+**E3's delta** is with the audit.
+
 ## 2026-12-22 15:32 UTC: E3 re-cut with the audit's one change; the small-numbers question is on the owner sheet
 
 **The audit's verdict on E3** (lanes lead, message of 15:26 UTC): TAKE WITH ONE CHANGE. It read the whole patch, reproduced tree `25bbf7d81959`, ran the journey (12 of 12) and the page check (28 of 28), and 8 mutants went red.

@@ -20,6 +20,10 @@ What moved: `E3-old-to-new.diff`. Figures lower down for the earlier E3 (`673eca
 **E1: only its base moved.** Its product code and its own tests are byte for byte the audited ones; the patch differs in context and in where its notes sit.
 It judges a goal with S1's verdict, so the fix reaches it with no change of its own.
 
+**E1, to do when it is restacked:** solver support's slice 0 adds a test in `tests/platform/districtLaterScreens.test.mjs` that pins the `studentGoals` list as three
+names (`suggestMyGoals`, `setMyGoal`, `getMyGoal`). E1 adds a fourth, `getGoalEvidenceReport`. Whichever of the two merges second must add the fourth name to that pin, or
+the test goes red. If slice 0 is on main when E1 is restacked for January, E1 carries that one-line test edit. The E1 file here is unchanged.
+
 **E2: the audit's changes, all made:**
 - **A, first load at zero, on and off.** The panel has its own copy of three small things, each with a test that fails if the original changes and the
   copy does not (named in the lane notes), and a test keeps the three originals out.
