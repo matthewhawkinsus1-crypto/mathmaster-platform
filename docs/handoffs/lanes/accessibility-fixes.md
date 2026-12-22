@@ -1,7 +1,7 @@
 # Lane: accessibility fixes
 
 **Where it stands:** twenty-two patches and one of tests, on `main` `32a5b9bb4`, are in three landing groups in `slice-patches/groups/`, with their gates and pictures in
-[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). The full platform suite passes on group 1; groups 2 and 3 are running. Audited with nothing owed: the tests, K, E, F, A and N; R was too, on a cut before its base changed. Audit eight's findings on D, G and O are answered in this cut.
+[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). The full platform suite passes on group 1; groups 2 and 3 are running. Audited with nothing owed: the tests, K, E, F, A, N and R (R's file is unchanged). Audit eight's findings on D, G and O are answered in this cut.
 Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
 The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
