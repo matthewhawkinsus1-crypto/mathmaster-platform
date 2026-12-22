@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 31b928075..46b6872de 100644
+index 368094213..573fa51a2 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -106,3 +106,25 @@ by about 4 KB in all).
+@@ -115,3 +115,25 @@ by about 4 KB in all).
  **Proof:** `tests/platform/lateTestAnswerDevice.test.mjs`; `tests/browser/secureLateAnswer.mjs` (the real screen at 1366x768 with the
  server out of reach as the time ends; the switch off, as before), run by hand: no workflow lists it, and `.github` is the
  integrator's; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
@@ -28,8 +28,60 @@ index 31b928075..46b6872de 100644
 +the old ones with the switch off. Slices 3 and 4, broken on purpose twelve ways, each red: a saved answer kept, the fixed copy
 +replaced, 9 days for 7, a refusal misread, the copy dropped while waiting, an empty reply taken as a receipt, the words on a Test
 +turned in by hand, nothing kept at the end, a copy kept with the switch off, no clean-up, no second try, the old offline words.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index dc5236af1..afe104cd6 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,17 +1,20 @@
+ [
+-{"key":"1215bc7c4338f2fc","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"04c957bc48ed5a1b","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"2291bdda12e7554b","at":"+1025,6","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"3928efaa64b154db","at":"+1081","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"575e2c047c3fffa3","at":"+1056","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"71ec20478edfc5ae","at":"+1060","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+-{"key":"73bd9177268fad97","at":"+1038,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"778833426087df58","at":"+523","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"961a0b1df715f26b","at":"+1036","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"abc02d00b3257fb4","at":"+1140","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"add8efdcef2d28c3","at":"+1040,3","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"c2790f5fbc95c230","at":"+1091","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"c7417db71773e9cc","at":"+561","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"c7417db71773e9cc#2","at":"+739","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"d2d01735661975d5","at":"+202,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"e2b31cb6014db897","at":"+121,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+new file mode 100644
+index 000000000..9024b3eb9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"02feae410c982be6","at":"+578,5","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"3b5909edea7468f5","at":"+558","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"d6ca858c4acc945d","at":"+591","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+index 710a87cfb..bf8a89a05 100644
+--- a/docs/plans/switch-ledger/src/services/secureExamService.js.json
++++ b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+@@ -1,8 +1,8 @@
+ [
+-{"key":"18718b4a48f95cce","at":"+565,16","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"1c23bc5c8a2e5170","at":"+414,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"5dfda52f7e1f3001","at":"+214,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"9979431dae230520","at":"+218","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"aa871afae2bd9d46","at":"+406","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"bb95621b0825e343","at":"+565,17","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
+ ]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 1a091078d..70dd47248 100644
+index afbc9b20d..236afe719 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -14,7 +14,7 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
@@ -111,10 +163,10 @@ index 2eff227b9..f298b2c96 100644
  
  /**
 diff --git a/src/services/secureExamService.js b/src/services/secureExamService.js
-index 6663a2c96..788941aec 100644
+index 7252ab007..afd62b179 100644
 --- a/src/services/secureExamService.js
 +++ b/src/services/secureExamService.js
-@@ -568,6 +568,7 @@ export const finalizeSecureExam = async ({ examSessionId, reason = 'studentSubmi
+@@ -569,6 +569,7 @@ export const finalizeSecureExam = async ({ examSessionId, reason = 'studentSubmi
   */
  export const sendLateSecureExamAnswer = async ({ examSessionId, questionInstanceId, responsePayload }) => {
    if (isMock()) {
@@ -123,10 +175,10 @@ index 6663a2c96..788941aec 100644
      if (session.status !== 'time_expired') throw Object.assign(mockError('failed-precondition', 'This test has not finished yet.'), { details: { final: false } });
      session.lateAnswers = { [questionInstanceId]: clone(responsePayload), ...session.lateAnswers };
 diff --git a/tests/browser/secureLateAnswer.mjs b/tests/browser/secureLateAnswer.mjs
-index 42d66c352..cf5d2a091 100644
+index ff50d2df9..5f228823e 100644
 --- a/tests/browser/secureLateAnswer.mjs
 +++ b/tests/browser/secureLateAnswer.mjs
-@@ -47,6 +47,7 @@ const runOut = async ({ switchOn, before = null }) => {
+@@ -48,6 +48,7 @@ const runOut = async ({ switchOn, before = null }) => {
    await offline(page, true);
    await type(page, '47');
    await page.getByText(/^Time is up\./).waitFor({ timeout: 15000 });
@@ -134,7 +186,7 @@ index 42d66c352..cf5d2a091 100644
    return { page, context };
  };
  
-@@ -58,6 +59,7 @@ const runOut = async ({ switchOn, before = null }) => {
+@@ -59,6 +60,7 @@ const runOut = async ({ switchOn, before = null }) => {
    const keptAtTheEnd = (await copies(page)).find(([kind, value]) => kind === 'mm-secure-late' && value.includes('47'));
    check(Boolean(keptAtTheEnd), 'the unsent answer is kept apart when time runs out');
    check(await page.evaluate(() => localStorage.getItem('mm-secure-late:other:q') === null && localStorage.getItem('mm-secure-late:other2:q') !== null), 'a copy of 8 days left by anyone is gone, and one of 6 stays');
@@ -142,7 +194,7 @@ index 42d66c352..cf5d2a091 100644
    await type(page, '9');
    await wait(900);
    check((await copies(page)).some(([kind, value]) => kind === 'mm-secure-late' && value === keptAtTheEnd?.[1]), 'what is typed after the end does not replace it');
-@@ -65,6 +67,7 @@ const runOut = async ({ switchOn, before = null }) => {
+@@ -66,6 +68,7 @@ const runOut = async ({ switchOn, before = null }) => {
    await page.waitForSelector(FINISHED, { timeout: 20000 });
    await page.waitForFunction(() => !Object.keys(localStorage).some((key) => /^mm-secure-(draft|late):/.test(key) && !key.includes(':other2:')), null, { timeout: 20000 }).catch(() => {});
    check((await copies(page)).length === 1, 'once the server has it, nothing of this Test is left on the device', JSON.stringify(await copies(page)));
@@ -150,7 +202,7 @@ index 42d66c352..cf5d2a091 100644
    const received = await page.evaluate(() => globalThis.__received);
    check(JSON.stringify(received || {}).includes('47') && !JSON.stringify(received || {}).includes('479'), 'the server received the answer as it was when time ran out', JSON.stringify(received));
    await context.close();
-@@ -75,10 +78,23 @@ const runOut = async ({ switchOn, before = null }) => {
+@@ -76,10 +79,23 @@ const runOut = async ({ switchOn, before = null }) => {
    await offline(page, false);
    await page.waitForSelector(FINISHED, { timeout: 20000 });
    await wait(500);
@@ -175,7 +227,7 @@ index 42d66c352..cf5d2a091 100644
  console.log(`${failures ? `${failures} finding(s)` : 'No findings'}`);
  process.exit(failures ? 1 : 0);
 diff --git a/tests/platform/lateTestAnswerDevice.test.mjs b/tests/platform/lateTestAnswerDevice.test.mjs
-index 18d1e008d..5dc394262 100644
+index fb5938ae1..94c119523 100644
 --- a/tests/platform/lateTestAnswerDevice.test.mjs
 +++ b/tests/platform/lateTestAnswerDevice.test.mjs
 @@ -1,6 +1,7 @@
@@ -186,9 +238,9 @@ index 18d1e008d..5dc394262 100644
  import { LATE_COPY_DAYS, dropDrafts, dropLateAnswer, dropLateAnswers, keepUnsentAnswers, lateAnswersOf, sendLateAnswers, sweepOldCopies } from '../../src/platform/assessment/lateTestAnswer.js';
  
  const DAY = 24 * 60 * 60 * 1000;
-@@ -90,3 +91,14 @@ test('storage that is blocked breaks nothing', async () => {
-   keepUnsentAnswers('s1', 5); dropLateAnswers('s1'); sweepOldCopies();
-   assert.equal(await sendLateAnswers('s1', async () => ({ stored: true })), 'none');
+@@ -116,3 +117,14 @@ test('a device whose storage is full loses nothing: the copy takes its draft\'s
+   keepUnsentAnswers('s1', null, { over: true }); dropDrafts('s1');
+   assert.deepEqual([kept('s1'), Object.keys(store)], [{ q: 'the only one' }, ['mm-secure-late:s1:q']]);
  });
 +
 +test('the finished screen says it only when the time ran out, and reads as before otherwise', () => {

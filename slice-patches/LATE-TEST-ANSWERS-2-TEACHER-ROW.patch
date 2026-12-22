@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
-index 7330b7fa6..684e68ed2 100644
+index c59223a77..0ed3f8e9f 100644
 --- a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"61cb80d19108fbb1","at":"+1,79 (added)","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
-+{"key":"71c382c270a15683","at":"+1,182 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
+-{"key":"1cf098cc762043a0","at":"+1,88 (added)","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
++{"key":"8ffd9724d5fafce0","at":"+1,191 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 index 7b65d5956..40da94bb1 100644
@@ -20,11 +20,11 @@ index 7b65d5956..40da94bb1 100644
  {"key":"fadd47c9de57cf6f","at":"+1126,46","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index f2c94d290..2289d700a 100644
+index 550b4d3bc..8bd0c4b74 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -46,3 +46,26 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
- Broken on purpose, ten ways, each red: the refusals for released results, for a Test turned in in time, for a replaced
+@@ -51,3 +51,26 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
+ Broken on purpose, eleven ways, each red: the end moved by a pause that began after it; the refusals for released results, for a Test turned in in time, for a replaced
  sitting, for 7 days and for an empty answer; the switch; the first answer staying; the graded answer recognised; the
  session's flag not written; the question's draft written as well.
 +
@@ -72,7 +72,7 @@ index 000000000..04b99b117
 +{"key":"d27c3f4855f4acf1","at":"+1,48 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
 +]
 diff --git a/functions/lib/secureLateAnswer.js b/functions/lib/secureLateAnswer.js
-index 646c86d6a..8760a1b0d 100644
+index 0321540cf..f4cef531d 100644
 --- a/functions/lib/secureLateAnswer.js
 +++ b/functions/lib/secureLateAnswer.js
 @@ -18,7 +18,8 @@
@@ -85,7 +85,7 @@ index 646c86d6a..8760a1b0d 100644
   */
  
  const secureExam = require('./secureExam');
-@@ -76,4 +77,106 @@ function decideLateAnswer({ session = {}, questionInstanceId, item = null, draft
+@@ -85,4 +86,106 @@ function decideLateAnswer({ session = {}, questionInstanceId, item = null, draft
    };
  }
  
@@ -373,7 +373,7 @@ index 000000000..73563e742
 +  );
 +}
 diff --git a/tests/integration/lateTestAnswer.test.mjs b/tests/integration/lateTestAnswer.test.mjs
-index ab0a12216..296ac40c7 100644
+index abc12c274..c9bfc6eb6 100644
 --- a/tests/integration/lateTestAnswer.test.mjs
 +++ b/tests/integration/lateTestAnswer.test.mjs
 @@ -7,7 +7,9 @@
@@ -387,11 +387,10 @@ index ab0a12216..296ac40c7 100644
   */
  import test, { after, before } from 'node:test';
  import assert from 'node:assert/strict';
-@@ -119,3 +121,41 @@ test('what it refuses', async () => {
-     assert.equal((await read(itemRef(sitting.examSessionId, sitting.second))).lateAnswer, undefined);
+@@ -122,6 +124,44 @@ test('what it refuses', async () => {
    }
  });
-+
+ 
 +test('the teacher reads it on that student\'s row, sets the grade by hand, and nothing else moves', async () => {
 +  const listing = async () => fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: ASSIGNMENT }));
 +  const rowOf = (result, studentId) => result.rows.find((row) => row.studentId === studentId);
@@ -429,6 +428,10 @@ index ab0a12216..296ac40c7 100644
 +    assert.equal('lateAnswers' in rowOf(await listing(), ADA), false, 'a sitting the teacher replaced is not shown');
 +  });
 +});
++
+ test('a teacher\'s pause after the time ran out does not move the end: 3 days late says so, 30 days late is refused', async () => {
+   const DAY = 24 * 60 * 60 * 1000;
+   const { examSessionId, second } = await sit(GUS, { finish: null });
 diff --git a/tests/platform/lateTestAnswers.test.mjs b/tests/platform/lateTestAnswers.test.mjs
 new file mode 100644
 index 000000000..dc45eda83

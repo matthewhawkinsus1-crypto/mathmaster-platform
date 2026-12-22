@@ -12,12 +12,12 @@ index 1c41ee0d2..7ec454f92 100644
  | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
 diff --git a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 new file mode 100644
-index 000000000..7330b7fa6
+index 000000000..c59223a77
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"61cb80d19108fbb1","at":"+1,79 (added)","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
++{"key":"1cf098cc762043a0","at":"+1,88 (added)","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 index d9d4ef8bc..9b4965c0c 100644
@@ -49,10 +49,10 @@ index 000000000..7b65d5956
 +]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..f2c94d290
+index 000000000..550b4d3bc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,53 @@
 +# Late Test answers: why the boxes
 +
 +The owner's Q171, Q172 and Q197: a Test answer that reached the server after the Test's time ran out may be seen by the
@@ -83,7 +83,12 @@ index 000000000..f2c94d290
 +**It refuses:** a teacher or no sign-in; another student ("not found"); an empty answer; a question not in the Test; a Test still
 +running (the only refusal the page may ask again after); one turned in before its time ran out, by the student or the teacher;
 +one whose results are out; more than 7 days after the end; a sitting the teacher has since replaced; a practice test.
++The end is the moment the time ran out: a teacher's pause that began after it, and stays on a Test turned in, does not move it.
 +Sent twice, the first stays. The answer that was graded is recognised and not kept as late.
++
++**For the owner to know: the limit of this.** For 7 days after a Test, a student who can change what the Chromebook sends could send an
++answer typed after the end. The server cannot tell. It can only record when an answer arrived, so the teacher's row says "MathMaster
++cannot tell when it was typed", nothing is graded, and credit is the teacher's decision each time.
 +
 +**Existing tests changed, each only to know the new name:** the callable lists and counts (`districtRequestCoverage`,
 +`tenancyInventory`, the callable isolation cases and table), the server-only switches (`districtServerFeatures`), and
@@ -98,15 +103,15 @@ index 000000000..f2c94d290
 +
 +**Proof:** `tests/platform/secureLateAnswer.test.mjs` (the rules) and `tests/integration/lateTestAnswer.test.mjs` (the real functions on the
 +Firestore emulator, run with the other integration tests by `npm run test:challenge-finish`).
-+Broken on purpose, ten ways, each red: the refusals for released results, for a Test turned in in time, for a replaced
++Broken on purpose, eleven ways, each red: the end moved by a pause that began after it; the refusals for released results, for a Test turned in in time, for a replaced
 +sitting, for 7 days and for an empty answer; the switch; the first answer staying; the graded answer recognised; the
 +session's flag not written; the question's draft written as well.
 diff --git a/functions/lib/secureLateAnswer.js b/functions/lib/secureLateAnswer.js
 new file mode 100644
-index 000000000..646c86d6a
+index 000000000..0321540cf
 --- /dev/null
 +++ b/functions/lib/secureLateAnswer.js
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,88 @@
 +'use strict';
 +
 +/*
@@ -160,6 +165,15 @@ index 000000000..646c86d6a
 +  === JSON.stringify(canonical(recordedPayloadOf({ responsePayload: other })));
 +
 +/**
++ * When this Test's time ran out. A Test turned in while a teacher's pause was
++ * on keeps that pause, and deadlineFor adds the length of a pause under way: it
++ * would move the end on with the clock for ever. A Test whose time ran out was
++ * paused only after its end, so the end is asked for as at the moment the pause
++ * began, where a pause has added nothing yet.
++ */
++const endOfTimeOf = (session, now) => secureExam.deadlineFor(session, secureExam.clockPausedSince(session) ?? now);
++
++/**
 + * What to do with one late answer.
 + *   { outcome: 'store', lateAnswer }   nothing is held yet
 + *   { outcome: 'held', arrivedAt }     one is held already; the first stays
@@ -172,7 +186,7 @@ index 000000000..646c86d6a
 +  if (!secureExam.TERMINAL_STATES.has(session.status)) return refusal('notFinished');
 +  if (session.status !== 'time_expired') return refusal('notTimeExpired');
 +  if (session.feedbackReleased === true) return refusal('resultsReleased');
-+  const endedAt = secureExam.deadlineFor(session, now);
++  const endedAt = endOfTimeOf(session, now);
 +  if (!Number.isFinite(endedAt) || now - endedAt > LATE_ANSWER_WINDOW_MS) return refusal('tooLate');
 +  const known = navigationRules.navigationOf(session).items?.[questionInstanceId];
 +  if (!known || !item) return refusal('notIssued');
@@ -306,10 +320,10 @@ index 9ee257935..e0ae12edd 100644
      data: (A, e) => ({ examSessionId: e?.examSessionId, questionInstanceId: e?.questionInstanceId, submissionId: 'iso-exam-submission-1', responsePayload: { responses: { answer: '0' } } }),
 diff --git a/tests/integration/lateTestAnswer.test.mjs b/tests/integration/lateTestAnswer.test.mjs
 new file mode 100644
-index 000000000..ab0a12216
+index 000000000..abc12c274
 --- /dev/null
 +++ b/tests/integration/lateTestAnswer.test.mjs
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,144 @@
 +/*
 + * A TEST ANSWER THAT ARRIVES AFTER TIME RAN OUT, against a real Firestore and the real functions
 + * (sendLateSecureExamAnswer; functions/lib/secureLateAnswer.js). Run through `npm run test:challenge-finish`.
@@ -329,8 +343,9 @@ index 000000000..ab0a12216
 +
 +const CLASS = 'late-answer-class';
 +const ASSIGNMENT = 'late_answer_test_cycle';
-+const STUDENTS = ['LATE_ADA', 'LATE_BEN', 'LATE_CAL', 'LATE_DEE', 'LATE_EVE', 'LATE_FAY'];
-+const [ADA, BEN, CAL, DEE, EVE, FAY] = STUDENTS;
++const PREFIX = 'lateans_';
++const STUDENTS = ['LATE_ADA', 'LATE_BEN', 'LATE_CAL', 'LATE_DEE', 'LATE_EVE', 'LATE_FAY', 'LATE_GUS'];
++const [ADA, BEN, CAL, DEE, EVE, FAY, GUS] = STUDENTS;
 +const sessionRef = (id) => db.collection('examSessions').doc(id);
 +const itemRef = (id, question) => sessionRef(id).collection('items').doc(question);
 +const read = async (ref) => (await ref.get()).data();
@@ -356,13 +371,13 @@ index 000000000..ab0a12216
 +};
 +
 +before(async () => {
-+  await Promise.all(certFamilies().map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
++  await Promise.all(certFamilies({ prefix: PREFIX }).map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
 +  await db.collection('classes').doc(CLASS).set({ name: 'Late answers', course: 'algebra1', courseLevel: 'standard', period: 'Period 5', teacherOfRecord: TEACHER_EMAIL, status: 'active' });
 +  await Promise.all(STUDENTS.map((id) => db.collection('grades').doc(id).set({
 +    displayName: id, classId: CLASS, classPeriod: 'Period 5', assignedTeacherEmail: TEACHER_EMAIL, status: 'active',
 +    gradesByAssignment: { [ASSIGNMENT]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
 +  })));
-+  await db.collection('assignments').doc(ASSIGNMENT).set({ ...certAssignment({ classIds: [CLASS] }), id: ASSIGNMENT });
++  await db.collection('assignments').doc(ASSIGNMENT).set({ ...certAssignment({ classIds: [CLASS], prefix: PREFIX }), id: ASSIGNMENT });
 +  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT, classId: CLASS }));
 +});
 +after(async () => {
@@ -370,7 +385,7 @@ index 000000000..ab0a12216
 +  await Promise.allSettled([
 +    ...sessions.map((snapshot) => db.recursiveDelete(snapshot.ref)),
 +    ...STUDENTS.flatMap((id) => [db.collection('grades').doc(id).delete(), db.collection('testCycleRecords').doc(`${ASSIGNMENT}__${id}`).delete()]),
-+    ...certFamilies().map(({ id }) => db.collection('pathQuestionBank').doc(id).delete()),
++    ...certFamilies({ prefix: PREFIX }).map(({ id }) => db.collection('pathQuestionBank').doc(id).delete()),
 +    db.collection('assignments').doc(ASSIGNMENT).delete(), db.collection('classes').doc(CLASS).delete(),
 +  ]);
 +});
@@ -419,7 +434,8 @@ index 000000000..ab0a12216
 +    assert.equal(await refusedAs(send(BEN, data(ben, { responsePayload: { responses: {} } }))), 'invalid-argument');
 +    assert.equal(await refusedAs(send(CAL, data(cal))), 'failed-precondition notFinished false');
 +    assert.equal(await refusedAs(send(DEE, data(dee))), 'failed-precondition notTimeExpired true');
-+    await fns.releaseTestCycleResults.run(teacherRequest({ assignmentId: ASSIGNMENT, studentId: EVE, stage: 'test' }));
++    await fns.releaseTestCycleResults.run(teacherRequest({ assignmentId: ASSIGNMENT, studentIds: [EVE], stage: 'test' }));
++    assert.notEqual((await readSession(ben.examSessionId)).feedbackReleased, true, 'hers alone');
 +    assert.equal((await readSession(eve.examSessionId)).feedbackReleased, true);
 +    assert.equal(await refusedAs(send(EVE, data(eve))), 'failed-precondition resultsReleased true');
 +    await fns.teacherTestCycleAction.run(teacherRequest({ assignmentId: ASSIGNMENT, studentId: FAY, action: 'resetSecureSession', stage: 'test' }));
@@ -430,6 +446,27 @@ index 000000000..ab0a12216
 +    assert.equal((await readSession(sitting.examSessionId)).hasLateAnswer, undefined);
 +    assert.equal((await read(itemRef(sitting.examSessionId, sitting.second))).lateAnswer, undefined);
 +  }
++});
++
++test('a teacher\'s pause after the time ran out does not move the end: 3 days late says so, 30 days late is refused', async () => {
++  const DAY = 24 * 60 * 60 * 1000;
++  const { examSessionId, second } = await sit(GUS, { finish: null });
++  await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'lock' }));
++  await fns.finalizeSecureExam.run(studentRequest(GUS, { examSessionId, reason: 'timeExpired' }));
++  const turnedIn = await readSession(examSessionId);
++  assert.equal(turnedIn.status, 'time_expired');
++  assert.ok(turnedIn.teacherPause.since > 0, 'the pause stays on the Test that was turned in');
++  // Days passing: the start and the pause, that much further back.
++  const passed = (days) => sessionRef(examSessionId).set({ startedAt: turnedIn.startedAt - days * DAY, teacherPause: { ...turnedIn.teacherPause, since: turnedIn.teacherPause.since - days * DAY } }, { merge: true });
++  const data = { examSessionId, questionInstanceId: second, responsePayload: answer('77') };
++  await on(async () => {
++    await passed(30);
++    assert.match((await refusal(send(GUS, data))).message, /taken for 7 days after a test ends/);
++    await passed(3);
++    assert.equal((await send(GUS, data)).stored, true);
++    const { arrivedAt, endedAt } = (await read(itemRef(examSessionId, second))).lateAnswer;
++    assert.equal(Math.floor((arrivedAt - endedAt) / DAY), 3);
++  });
 +});
 diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
 index 55c1bd154..488e64ea9 100644
@@ -523,10 +560,10 @@ index 1d60a743d..fb3527654 100644
    }
 diff --git a/tests/platform/secureLateAnswer.test.mjs b/tests/platform/secureLateAnswer.test.mjs
 new file mode 100644
-index 000000000..ebb1e6dff
+index 000000000..104c852e2
 --- /dev/null
 +++ b/tests/platform/secureLateAnswer.test.mjs
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,84 @@
 +/*
 + * WHICH LATE TEST ANSWERS ARE KEPT, AND WHICH ARE REFUSED (functions/lib/secureLateAnswer.js).
 + * The callable, the stored record and what is left alone: tests/integration/secureLateAnswer/.
@@ -554,6 +591,15 @@ index 000000000..ebb1e6dff
 +    outcome: 'store',
 +    lateAnswer: { responsePayload: { responses: { answer: '77' } }, arrivedAt: END + 3 * MINUTE, endedAt: END },
 +  });
++});
++
++test('a pause that began after the end does not move the end: 3 days late reads 3 days, and 30 is refused', () => {
++  const DAY = 24 * 60 * MINUTE;
++  const paused = session({ teacherPause: { since: END + MINUTE, holds: ['proctor'] } });
++  assert.equal(decide({ session: paused, now: END + 3 * DAY }).lateAnswer.endedAt, END);
++  assert.equal(decide({ session: paused, now: END + 30 * DAY }).reason, 'tooLate');
++  // A pause earlier in the Test, already over, did give the student that time back.
++  assert.equal(decide({ session: session({ pausedSeconds: 120 }) }).lateAnswer.endedAt, END + 2 * MINUTE);
 +});
 +
 +test('a changed answer to a question that was graded is kept beside it', () => {

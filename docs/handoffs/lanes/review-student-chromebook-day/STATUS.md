@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 19:34 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 20:00 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -11,15 +11,36 @@ applied nowhere.
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite exit 0: 22,099 tests, 22,097 pass, 0 failed, 2 skipped, on `4dbae08c01d0` (the patch on `6279164f`). Audit: TAKE.** Then 9 lines added to its note, nothing else (`bell-offline-answer-words.delta.txt`): **the audit confirmed that delta, 19:25 UTC.** Its browser test, `dolCloseCopy.mjs`, must stay in CI: two of the audit's ten mutations are caught only there | `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee` | `6279164f`, `7b7b870ad5de`; on `4d3a1e29`, `755137034ca1` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Needs the owner's yes, not given yet.** Full suite exit 0: 22,094 tests, 22,092 pass, 0 failed, 2 skipped, on `322991a79d79` | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); **full suite then exit 0: 22,100 tests, 22,098 pass, 0 failed, 2 skipped, on this tree. Audit: CONFIRMED, TAKE. Frozen** | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
-| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off.** Its emulator suites and the full suite are running | `c32240bec9ad24a3e284680cc7944c219541c94b93e9d6c04a4241ece5e958eb` | `32a5b9bb`, `f4f102a24767` |
-| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1.** Emulator run waits for slice 1's | `e0a7343ce39e9a123ae9793d4bad73eec6910ff0dfefab3d72687ca1ee6b91c9` | `32a5b9bb` + 1, `37e8c06b9301` |
-| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916.** Browser test passes; emulator run waits | `8d996f31529fd1ed1020b6de391138b0de6e5553c927122406d573ae2596b73e` | `32a5b9bb` + 1 + 2 + 916, `00fa640f7319` |
-| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3.** Browser test passes; emulator run waits | `d6d9dd17e66c7195392ea30aa0eb48df4eec860a6f51051d8b20f4fd13f793c8` | `32a5b9bb` + 1 + 2 + 916 + 3, `b61fbbba4fa4` |
+| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off. RE-CUT after the audit, NOT OFFERED YET:** its suites are running | `cf12d0b9613befd4fd9ebb14e4474b5f070d0ba6f4c45bb6b6856b1caf6b54d7` | `32a5b9bb`, `df3b595189d4` |
+| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1. Re-cut, not offered yet** | `11ed05484d67b136fc6f8b5d624ebf497e5286fd87346aa734e5f046b871f8fd` | `32a5b9bb` + 1, `725723c7fc89` |
+| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916. Re-cut, not offered yet** | `6dcc45777b14d5fc823a82032d6433447afa9e16bfa8c8983f1f588575ecce11` | `32a5b9bb` + 1 + 2 + 916, `96f6814c7b35` |
+| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3. Re-cut, not offered yet** | `07f8e668e06196d836449734860c05e19da5efcae1f11b9d3cdf1babb37f9a1e` | `32a5b9bb` + 1 + 2 + 916 + 3, `283f873bd70b` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
 `main` is now `6279164f`. The three waiting patches apply to it, ledger exit 0, and their suites run on these trees: Path `b0a9448b84cb`,
 bell words `4dbae08c01d0`, Warm-Up words `322991a79d79`.
+
+**Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
+
+- **Slice 1: TAKE WITH TWO CHANGES.** (1) The stored end was wrong if a teacher paused the Test just after its time ran out: the pause
+  stays on the Test turned in, and the end moved forward with the clock. Driven through the real functions, 3 days late read "4
+  minutes after the end", and 30 days late was accepted. The audit's own fix needed `secureExam.js`, outside the go-ahead.
+  *Mended without that file:* the end is asked for as at the moment the pause began. (2) `integrationFixtureNamespaces` was red:
+  the emulator test used the shared `cert_` families. *Mended:* its own prefix.
+- **Slice 2: the code reads right; TAKE once 1 is mended and its own run is reported.**
+- **Slice 3: THREE FAULTS, not yet.** (1) `districtFeatureEnabled` is async and both new places compared it without `await`: with the
+  switch on, nothing was ever kept or sent. (2) With the switch **off**, an account that call refuses left a rejected promise with nobody
+  listening; `districtWrappedTestCycle` was red. *Both mended:* one helper, `await` inside try/catch, false on error. (3) The lane's own
+  test released every student's results (`studentId` for `studentIds`). *Mended.* (4) With the device's storage full, the Test's
+  card deleted the only copy. *Mended:* a draft goes only once its copy is kept, and a test holds it. Also the browser test's stand-in
+  server said the switch was on by itself. *Mended:* it says what a shared fixture holds, and the emulator test holds the real
+  callable to that fixture.
+- **Slice 4: the words are right; it waits on 3.**
+- **Added to the note:** the limit for the owner (for 7 days a student could send an answer typed after the end by altering what the
+  device sends, and the server cannot tell), and that the card can send twice at once and the server keeps the first.
+- **The lesson, in force from here:** nothing goes to the lead before every test written for it has run and the platform files naming the
+  code are green, and each message says so. The first cuts were sent with emulator tests that had never run.
 
 **Go-ahead for the late-answer build** (the integrator's, in writing, sent on by the lead at 19:06 UTC): the owner said yes to all
 three questions (Q197). Files: `functions/testCycleFunctions.js`, `functions/shared/districtServerFeatures.mjs` in place of
