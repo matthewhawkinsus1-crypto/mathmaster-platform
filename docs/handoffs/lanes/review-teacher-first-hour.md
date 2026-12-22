@@ -272,9 +272,24 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 ### `slice-patches/open-administration-for-a-teacher.patch` (finding 3)
 
 - sha256 `29ddb4d635283979bb978df07364ad0133f5a505022db524af328a0c7f7ed382`. The lead's audit says take it; the lead reports the owner's yes to the words (Q166), and to the added bytes only if no form adds none. The file stays as the record of what was audited.
-- It is not to be merged as it stands: it will be cut again after the integrator's slice "1c".
-- My one run of all journeys was not green (two timeouts, then green alone). The lead's audit had 26 of 26 in one run.
-- A form that adds nothing exists, below.
+- Replaced by form F, next. My one run of all journeys on this first cut was not green (two timeouts, then green alone); the audit had 26 of 26 in one run.
+
+### `slice-patches/open-administration-form-f.patch` (finding 3), the one to use
+
+- sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
+- On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
+- Shard 2 failed once because two of my own emulator files were in that folder (`deploymentVouches.test.mjs`). With them moved out the whole shard passes, 5,697 of 5,697.
+- First load: 16 compressed bytes fewer for the teacher, 0 for sign-in and the student.
+- Three mutations turn journey M red: the button for everyone, for nobody, and the words dropped. The new words test is red under the last.
+- In the new teacher view these words are not shown at all (finding 37).
+
+### On top of the teacher-boundary slice 1c (`e035f6088c4c`)
+
+Only two ledger records collide with 1c; the code does not. For that order use these two, in turn:
+
+- `slice-patches/assign-to-class-dead-end-on-1c.patch`, sha256 `3b012eda26516a5f5de03e47c0416df2d2de7fe0dd5466df26b7527bb75049e5`.
+- `slice-patches/open-administration-form-f-on-1c.patch`, sha256 `85d63b1e2d1bd29323a0ea9cd1654116e912ce0e9d5748a9236c62e877c9caa8`; tree of all three on main `53cb8403c`: `ed22f95924c5c55c79e7a2c7a144a66be0f74d6a`.
+- Run on that tree: all journeys 0 (28 of 28 in one run), 1c's own journeys 0, build 0, budget 0, each ledger 0, `switchLedger.test.mjs` 0, first load 16 bytes fewer. **The full platform suite, lint and build:firebase were not run on it.**
 
 **Forms measured on `d542afea7`, compressed bytes added to the teacher's first load (sign-in and the student's Home: 0 in every form):**
 
@@ -286,13 +301,11 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 | D. One inline condition in `TeacherWorkspace.jsx` | +35 | TeacherHome +30, TeacherWorkspace +5 |
 | **F. The alert's own words changed, no conditional sentence** | **-16** | TeacherWorkspace +5, needsAttention -21 |
 
-Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no button. **Its words are not the ones the owner said yes to**, and everyone reads them, the administrator too (who keeps the button):
+Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no button. Its words were approved later (Q170), and everyone reads them, the administrator too (who keeps the button):
 
 - No classes. Now: "Until one exists, every screen is guessing from class period labels." Form F: "Only an administrator can create one."
 - Students on no roster. Now: "so MathMaster cannot tell which one they belong to." Form F: "so an administrator must choose which one they belong to."
 - Student page: "Your administrator manages class membership", as audited.
-
-Checked for form F: journey M 0 at both sizes, with its one wording check changed to the new words; the platform tests that name the queue or its actions 0 (288 tests). Not run: the full suite, the ledger, all journeys.
 
 ## Tests-only patch
 
