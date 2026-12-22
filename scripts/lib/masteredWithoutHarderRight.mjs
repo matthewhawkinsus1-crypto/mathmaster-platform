@@ -10,9 +10,13 @@
  *
  * READ ONLY. It calls collection/doc/orderBy/select/limit/startAfter/get and
  * getAll, never a write (tests/platform/masteredWithoutHarderRightReport.test.mjs
- * runs it on a database that throws on one). It asks for no answer a student
- * wrote and no support a student used, and gives back numbers only: no
- * student, no skill, no name.
+ * runs it on a database that throws on one). It gives back numbers only: no
+ * student, no skill, no name, no answer.
+ *
+ * TWO COUNTS. The stored records (gatherMasteredWithoutHarderRight), and what
+ * students' screens will stop showing as Mastered on the day the rule is
+ * switched on (gatherSwitchOnDay): the assignment average alone then shows
+ * Secure at most (the owner, "Yes to 167").
  *
  * HOW A SKILL IS READ. The evidence goes through the trigger's own reading and
  * scorer (functions/shared/masteryScoring.mjs), so which skill an answer
@@ -29,6 +33,7 @@
  */
 import { MASTERY_RULE, MASTERY_STATUS, isMasteredProfile } from '../../functions/shared/masteryRule.mjs';
 import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
+import { assignmentsWithSplitRecords, hydrateGradeDocument } from '../../functions/shared/gradeEntryStorage.mjs';
 import { studentAssignmentView } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedMastery.js';
 import { assignmentIsForStudent } from '../../src/assignmentLifecycle.js';
@@ -87,33 +92,90 @@ export const kindOf = (entry, finals = new Map()) => {
   return finals.size >= counted ? KIND.NOT_RIGHT : KIND.SOME_MISSING;
 };
 
-/** The skills this student's screens call Mastered from their assignment work alone, whatever the stored record says. */
-const masteredByAssignments = async (db, studentId) => {
-  const [grade] = await db.getAll(db.collection('grades').doc(studentId), { fieldMask: [...STUDENT_FIELDS] });
-  const data = grade.exists ? grade.data() || {} : {};
+/** The student and their assignments as the student's app builds them. */
+const studentInputs = async (db, studentId, stored, assignmentOf) => {
+  // A record stored split has its support flags beside the grades document (gradeEntryStorage.mjs), and help changes the average.
+  const split = assignmentsWithSplitRecords(stored);
+  const detail = split.length ? await db.getAll(...split.map((id) => db.collection('grades').doc(studentId).collection('responseDetail').doc(id))) : [];
+  const data = hydrateGradeDocument(stored, Object.fromEntries(detail.filter((snapshot) => snapshot.exists).map((snapshot) => [snapshot.id, snapshot.data()])));
   const gradesByAssignment = isPlain(data.gradesByAssignment) ? data.gradesByAssignment : {};
-  const ids = Object.keys(gradesByAssignment);
-  const assignments = [];
-  for (let start = 0; start < ids.length; start += 100) {
-    // eslint-disable-next-line no-await-in-loop
-    const found = await db.getAll(...ids.slice(start, start + 100).map((id) => db.collection('assignments').doc(id)));
-    found.forEach((snapshot) => {
-      if (!snapshot.exists) return;
-      // As the student's app holds it (studentAssignmentScope.js studentScopedAssignment, which loads the
-      // Firebase client and so cannot be loaded here), but for the staff names it also takes off a DOL.
-      const assignment = { id: snapshot.id, ...studentAssignmentView(snapshot.data() || {}, { studentId }) };
-      if (assignmentIsForStudent(assignment, { classId: data.classId || null, classPeriod: data.classPeriod })) assignments.push(assignment);
-    });
+  const assignments = (await assignmentOf(Object.keys(gradesByAssignment)))
+    // As the student's app holds it (studentAssignmentScope.js studentScopedAssignment, which loads the
+    // Firebase client and so cannot be loaded here), but for the staff names it also takes off a DOL.
+    .map(([id, assignment]) => ({ id, ...studentAssignmentView(assignment, { studentId }) }))
+    .filter((assignment) => assignmentIsForStudent(assignment, { classId: data.classId || null, classPeriod: data.classPeriod }));
+  return { student: { id: studentId, gradesByAssignment, supportUsageByAssignment: data.supportUsageByAssignment || {} }, assignments };
+};
+
+// Assignments are shared by a class, so the latest ones read are kept; bounded, because each holds its questions.
+const ASSIGNMENTS_KEPT = 300;
+const assignmentReader = (db) => {
+  let kept = new Map();
+  return async (ids) => {
+    const missing = ids.filter((id) => !kept.has(id));
+    const read = [];
+    for (let start = 0; start < missing.length; start += 100) {
+      // eslint-disable-next-line no-await-in-loop
+      read.push(...await db.getAll(...missing.slice(start, start + 100).map((id) => db.collection('assignments').doc(id))));
+    }
+    const found = new Map([
+      ...ids.filter((id) => kept.has(id)).map((id) => [id, kept.get(id)]),
+      ...read.map((snapshot) => [snapshot.id, snapshot.exists ? snapshot.data() || {} : null]),
+    ]);
+    kept = new Map([...[...kept].filter(([id]) => !found.has(id)), ...found].slice(-ASSIGNMENTS_KEPT));
+    return ids.map((id) => [id, found.get(id)]).filter(([, assignment]) => assignment);
+  };
+};
+
+/** The skills this student's screens show as Mastered, by the student app's own code, with the rule off or on. */
+export const masteredOnScreen = ({ student, assignments, serverProfiles, ruleOn }) => {
+  const was = [globalThis.__RECORD_RIGHT_BY_DOK__, globalThis.__MASTERED_NEEDS_HARDER_RIGHT__];
+  globalThis.__RECORD_RIGHT_BY_DOK__ = ruleOn;
+  globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ = ruleOn;
+  try {
+    const unified = buildUnifiedMasteryProfiles({ student, assignments, serverProfiles });
+    return new Set(Object.keys(unified).filter((code) => unified[code].mastery.status === MASTERY_STATUS.MASTERED));
+  } finally {
+    [globalThis.__RECORD_RIGHT_BY_DOK__, globalThis.__MASTERED_NEEDS_HARDER_RIGHT__] = was;
   }
-  const student = { id: studentId, gradesByAssignment, supportUsageByAssignment: data.supportUsageByAssignment || {} };
-  // No server document: what the assignment record says by itself.
-  const unified = buildUnifiedMasteryProfiles({ student, assignments, serverProfiles: {} });
-  return new Set(Object.keys(unified).filter((code) => unified[code]?.favourableRecord?.status === MASTERY_STATUS.MASTERED));
+};
+
+/**
+ * What the day the rule is switched on changes on screen: every student with a
+ * grades document, their screens built twice, with the rule off and with it on.
+ */
+export const gatherSwitchOnDay = async ({ db, documentId, pageSize = DEFAULT_PAGE_SIZE }) => {
+  const report = { students: 0, shown: 0, drop: 0, studentsDropping: 0 };
+  const assignmentOf = assignmentReader(db);
+  const query = db.collection('grades').orderBy(documentId).select(...STUDENT_FIELDS);
+  let last = null;
+  for (;;) {
+    let page = query.limit(pageSize);
+    if (last) page = page.startAfter(last);
+    // eslint-disable-next-line no-await-in-loop
+    const { docs } = await page.get();
+    // eslint-disable-next-line no-await-in-loop
+    const profiles = docs.length ? await db.getAll(...docs.map((doc) => db.collection('studentMasteryProfiles').doc(doc.id)), { fieldMask: ['profiles'] }) : [];
+    for (const [index, snapshot] of docs.entries()) {
+      // eslint-disable-next-line no-await-in-loop
+      const inputs = await studentInputs(db, snapshot.id, snapshot.data() || {}, assignmentOf);
+      const serverProfiles = profiles[index].exists ? profiles[index].data()?.profiles || {} : {};
+      const off = masteredOnScreen({ ...inputs, serverProfiles, ruleOn: false });
+      const on = masteredOnScreen({ ...inputs, serverProfiles, ruleOn: true });
+      const dropped = [...off].filter((code) => !on.has(code)).length;
+      report.students += 1;
+      report.shown += off.size;
+      report.drop += dropped;
+      if (dropped) report.studentsDropping += 1;
+    }
+    if (docs.length < pageSize) return report;
+    last = docs.at(-1);
+  }
 };
 
 export const gatherMasteredWithoutHarderRight = async ({ db, documentId, helpers, pageSize = DEFAULT_PAGE_SIZE }) => {
   const report = {
-    students: 0, studentsWithMastered: 0, mastered: 0, studentsWithoutRight: 0, stillShown: 0,
+    students: 0, studentsWithMastered: 0, mastered: 0, studentsWithoutRight: 0,
     kinds: Object.fromEntries(Object.values(KIND).map((kind) => [kind, 0])),
   };
   const query = db.collection('studentMasteryProfiles').orderBy(documentId).select(...PROFILE_FIELDS);
@@ -138,18 +200,13 @@ export const gatherMasteredWithoutHarderRight = async ({ db, documentId, helpers
         voided: voidedEventKeys(stored),
         helpers,
       });
-      const without = [];
+      let without = 0;
       mastered.forEach(([key, entry]) => {
-        const code = toDisplayCode(key);
-        const kind = kindOf(entry, finals[code]);
+        const kind = kindOf(entry, finals[toDisplayCode(key)]);
         report.kinds[kind] += 1;
-        if (kind !== KIND.RIGHT) without.push(code);
+        if (kind !== KIND.RIGHT) without += 1;
       });
-      if (!without.length) continue;
-      report.studentsWithoutRight += 1;
-      // eslint-disable-next-line no-await-in-loop
-      const shown = await masteredByAssignments(db, snapshot.id);
-      report.stillShown += without.filter((code) => shown.has(code)).length;
+      if (without) report.studentsWithoutRight += 1;
     }
     if (docs.length < pageSize) return report;
     last = docs.at(-1);
@@ -169,8 +226,13 @@ export const countLines = (report) => [
   `     b. answered and not right, but the record counts more answers than were found, so a right one may be missing: ${report.kinds[KIND.SOME_MISSING]}`,
   `     c. no answer to a harder question was found: ${report.kinds[KIND.NONE_FOUND]}`,
   '',
-  `Of line 2, skills the student's screens show as Mastered from their assignment work whatever this record says: ${report.stillShown}`,
-  '',
   'A record written before each question was scored once counts every try as an answer, so it can fall under 2b with nothing missing.',
   'These are today\'s stored records. This count changes none of them, and switching the new rule on removes none by itself.',
+];
+
+export const switchOnLines = (report) => [
+  'WHAT STUDENTS SEE ON THE DAY THE RULE IS SWITCHED ON',
+  `Skills shown as Mastered on student screens now: ${report.shown} (${report.students} students with grades read)`,
+  `Of those, skills that will show Secure instead that day: ${report.drop} (${report.studentsDropping} students)`,
+  'They are Mastered now only from assignment work, which will show Secure at most. No grade, score or stored record changes.',
 ];

@@ -22,9 +22,11 @@
 
 import { buildStudentMasteryProfile, collectStudentEvidence } from '../../masteryEngine.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
-import { adaptLegacyMasteryToPhase5, retentionSignal } from '../profile/legacyMasteryAdapter.js';
+import { adaptLegacyMasteryToPhase5, retentionSignal, rightByDokOfRows } from '../profile/legacyMasteryAdapter.js';
 import { teksSkillId } from '../path/skillGraph.js';
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from '../../../functions/shared/learningDesignSwitches.mjs';
 import {
+  HARDER_RIGHT,
   MASTERY_STATUS,
   classifyMasteryStatus,
   masteryFactsFromProfile,
@@ -130,6 +132,15 @@ export const buildUnifiedMasteryProfiles = ({
   });
   const server = serverProfiles && typeof serverProfiles === 'object' ? serverProfiles : {};
   const codes = new Set([...Object.keys(fallbackProfiles), ...Object.keys(server)].map(toDisplayCode).filter(Boolean));
+  // A skill the server has no record of is judged on its assignment answers, by the same rule: a DOK-3 one right.
+  if ((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true) {
+    codes.forEach((code) => {
+      if (!fallbackProfiles[code] || server[code] || server[`texas:${code}`]) return;
+      const rightByDok = rightByDokOfRows(evidenceRows.filter((row) => toDisplayCode(row.teks) === code));
+      fallbackProfiles[code].accumulator = { rightByDok, harderRight: HARDER_RIGHT.REQUIRED };
+    });
+  }
   const recordByCode = {};
   Object.entries(legacyProfile?.teks || {}).forEach(([rawCode, summary]) => {
     const record = assignmentRecordFor(summary);

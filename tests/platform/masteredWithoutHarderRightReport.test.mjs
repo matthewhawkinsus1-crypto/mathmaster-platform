@@ -8,8 +8,8 @@
 //   - each kind: the right answer is there; answered and not right; not right
 //     but answers are missing; no harder answer found;
 //   - what "right" means: the FINAL attempt, at DOK 3 or above, not removed;
-//   - which of them the student's screens show as Mastered anyway;
-//   - IT ONLY READS, asks for no answer or support, and prints counts only.
+//   - what student screens stop showing as Mastered on the day the rule is switched on;
+//   - IT ONLY READS, and prints counts only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -21,10 +21,11 @@ import { fileURLToPath } from 'node:url';
 import { MASTERY_STATUS, isMasteredProfile } from '../../functions/shared/masteryRule.mjs';
 import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
 import {
-  EVENT_FIELDS, KIND, PROFILE_FIELDS, STUDENT_FIELDS, countLines, finalAnswersBySkill, gatherMasteredWithoutHarderRight, kindOf, withoutRight,
+  EVENT_FIELDS, KIND, PROFILE_FIELDS, STUDENT_FIELDS, countLines, finalAnswersBySkill, gatherMasteredWithoutHarderRight, gatherSwitchOnDay, kindOf, masteredOnScreen, switchOnLines, withoutRight,
 } from '../../scripts/lib/masteredWithoutHarderRight.mjs';
 import { studentView } from '../../scripts/lib/masteryScoringBackfill.mjs';
 import { VOIDED_EVIDENCE_FIELD } from '../../scripts/lib/pathChoiceMasteryRemoval.mjs';
+import { splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
 import { recordQuestionAttempt } from '../../src/attemptPolicy.js';
 import { studentScopedAssignment } from '../../src/platform/assignments/studentAssignmentScope.js';
 import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
@@ -70,10 +71,9 @@ const student = (studentId, answers, { kept = () => true, voided = [], extra = {
   return profiles;
 };
 
-/** An assignment of one question on the skill, right first time: Mastered on the assignment record. */
+/** An assignment of one question on the skill. */
 const question = { questionId: 'aq0', type: 'algebra', dok: 2, alignments: [{ framework: 'teks', code: SKILL, role: 'primary', evidenceLevel: 'assessed' }] };
 documents.set('assignments/A1', { title: NEVER, assignedClassIds: ['C1'], questions: [question] });
-const doneInAssignment = { classId: 'C1', gradesByAssignment: { A1: { 0: recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record } } };
 
 // 6 right at DOK 2 and one wrong at DOK 3 is 86: Mastered today.
 student('s01-right', [...right(6), { dok: 3 }]);
@@ -86,7 +86,7 @@ student('s06-some-missing', [...right(7), { dok: 3 }, WRONG_3], { kept: (index) 
 student('s07-none-found', [...right(6), { dok: 3 }], { kept: (index) => index !== 6 });
 student('s08-removed', [...right(6), { dok: 3 }], { voided: [6] });
 student('s09-not-mastered', [...right(1), WRONG_3]);
-student('s10-shown-anyway', [...right(6), WRONG_3], { extra: doneInAssignment });
+student('s10-wrong-too', [...right(6), WRONG_3]);
 // Two Mastered skills, one of each; a modified DOK-3 answer right counts as right, as today.
 student('s11-two-skills', [
   ...right(6), WRONG_3, ...Array.from({ length: 4 }, () => ({ code: 'A.3A' })), { code: 'A.3A', dok: 3, modified: true },
@@ -136,7 +136,7 @@ test('the whole count, whatever the page size', async () => {
     // eslint-disable-next-line no-await-in-loop
     const { report, attempts } = await gather({ pageSize });
     assert.deepEqual(report, {
-      students: 13, studentsWithMastered: 10, mastered: 11, studentsWithoutRight: 7, stillShown: 1,
+      students: 13, studentsWithMastered: 10, mastered: 11, studentsWithoutRight: 7,
       kinds: {
         [KIND.RIGHT]: 4, // s01, s04, s05, s11's second skill
         [KIND.NOT_RIGHT]: 4, // s02, s03, s10, s11
@@ -149,21 +149,53 @@ test('the whole count, whatever the page size', async () => {
   }
 });
 
-test('"shown anyway" is what the student\'s own app shows from the assignment record', () => {
-  const data = documents.get('grades/s10-shown-anyway');
-  const assignments = [studentScopedAssignment('A1', documents.get('assignments/A1'), 's10-shown-anyway')];
-  const view = studentView({ student: { id: 's10-shown-anyway', gradesByAssignment: data.gradesByAssignment }, assignments, serverProfiles: {} });
-  assert.equal(view.unified[SKILL].mastery.status, MASTERY_STATUS.MASTERED);
+// The day the rule is switched on. A question's record: right first time.
+const once = () => recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record;
+const shownBy = (rows) => {
+  const store = readOnlyStore(new Map(rows));
+  return { ...store, day: (options = {}) => gatherSwitchOnDay({ db: store.db, documentId: '__name__', ...options }) };
+};
+
+test('SWITCH-ON DAY: a skill shown as Mastered from the assignment average alone is counted; one the evidence calls Mastered is not', async () => {
+  const mastered = documents.get('studentMasteryProfiles/s02-wrong').profiles;
+  const secure = student('scratch', right(3));
+  ['studentMasteryProfiles/scratch', 'grades/scratch', ...[0, 1, 2].map((n) => `grades/scratch/evidenceEvents/scratch-${n}`)].forEach((key) => documents.delete(key));
+  const grade = { classId: 'C1', gradesByAssignment: { A1: { 0: once() } } };
+  const { attempts, day } = shownBy([
+    ['assignments/A1', documents.get('assignments/A1')],
+    ['grades/average-only', grade],
+    ['grades/evidence-secure', grade], ['studentMasteryProfiles/evidence-secure', { profiles: secure }],
+    ['grades/evidence-mastered', grade], ['studentMasteryProfiles/evidence-mastered', { profiles: mastered }],
+    ['grades/another-class', { ...grade, classId: 'ANOTHER' }],
+    ['grades/no-work', {}],
+    ['grades/not-right', { classId: 'C1', gradesByAssignment: { A1: { 0: recordQuestionAttempt({ record: null, isCorrect: false, supportUsage: {} }).record } } }],
+  ]);
+  for (const pageSize of [1, 2, 6, 100]) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual(await day({ pageSize }), { students: 6, shown: 3, drop: 2, studentsDropping: 2 }, `page size ${pageSize}`);
+  }
+  assert.deepEqual(attempts, [], 'no write was attempted');
+  assert.equal(globalThis.__MASTERED_NEEDS_HARDER_RIGHT__, undefined, 'the switches are put back');
+  const screen = switchOnLines(await day()).join('\n');
+  assert.match(screen, /on student screens now: 3 \(6 students/);
+  assert.match(screen, /show Secure instead that day: 2 \(2 students\)/);
 });
 
-test('an assignment that is not for the student\'s class shows them nothing', async () => {
-  const grade = documents.get('grades/s10-shown-anyway');
-  documents.set('grades/s10-shown-anyway', { ...grade, classId: 'ANOTHER' });
-  try {
-    assert.equal((await gather()).report.stillShown, 0);
-  } finally {
-    documents.set('grades/s10-shown-anyway', grade);
-  }
+test('a record stored split is read whole: help kept in its detail lowers the average, so it is not shown as Mastered', async () => {
+  const helped = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: { hintUsed: true } }).record;
+  const { summary, detail } = splitQuestionRecord(helped);
+  assert.ok(detail, 'the record splits');
+  const rows = [['assignments/A1', documents.get('assignments/A1')], ['grades/split', { classId: 'C1', gradesByAssignment: { A1: { 0: summary } } }]];
+  assert.equal((await shownBy([...rows, ['grades/split/responseDetail/A1', { questions: { 0: detail } }]]).day()).shown, 0);
+  assert.equal((await shownBy([['assignments/A1', documents.get('assignments/A1')], ['grades/split', { classId: 'C1', gradesByAssignment: { A1: { 0: once() } } }]]).day()).shown, 1, 'the same without help');
+});
+
+test('the screens are the student app\'s own: the same as the app\'s scoped assignment gives', () => {
+  const data = { gradesByAssignment: { A1: { 0: once() } } };
+  const inputs = { student: { id: 'x', ...data }, assignments: [studentScopedAssignment('A1', documents.get('assignments/A1'), 'x')], serverProfiles: {} };
+  assert.deepEqual([...masteredOnScreen({ ...inputs, ruleOn: false })], [SKILL]);
+  assert.deepEqual([...masteredOnScreen({ ...inputs, ruleOn: true })], []);
+  assert.equal(studentView(inputs).unified[SKILL].mastery.status, MASTERY_STATUS.MASTERED);
 });
 
 test('it reads masked fields: no answer, no support, no name; and opens evidence only for a student with a Mastered skill', async () => {
@@ -171,7 +203,9 @@ test('it reads masked fields: no answer, no support, no name; and opens evidence
   const maskOf = (label) => JSON.stringify(masks.find(([name]) => name === label)?.[1]);
   assert.equal(maskOf('studentMasteryProfiles'), JSON.stringify(PROFILE_FIELDS));
   assert.equal(maskOf('grades/s01-right/evidenceEvents'), JSON.stringify(EVENT_FIELDS));
-  assert.equal(maskOf('getAll'), JSON.stringify(STUDENT_FIELDS));
+  const store = readOnlyStore(documents);
+  await gatherSwitchOnDay({ db: store.db, documentId: '__name__' });
+  assert.equal(JSON.stringify(store.masks.find(([name]) => name === 'grades')?.[1]), JSON.stringify(STUDENT_FIELDS));
   assert.doesNotMatch(JSON.stringify(EVENT_FIELDS), /submittedResponse|supportUsage|prompt/);
   assert.ok(!reads.includes('grades/s09-not-mastered/evidenceEvents'));
 });
@@ -185,7 +219,6 @@ test('the screen is counts: no student and no skill', async () => {
   assert.match(screen, /every question the record counts found: 4$/m);
   assert.match(screen, /may be missing: 1$/m);
   assert.match(screen, /was found: 2$/m);
-  assert.match(screen, /whatever this record says: 1$/m);
   assert.doesNotMatch(screen, /s\d\d-|A\.\dA|NEVER-READ|undefined|NaN/);
 });
 

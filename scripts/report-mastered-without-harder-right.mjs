@@ -6,11 +6,14 @@
  *
  *   node scripts/report-mastered-without-harder-right.mjs --project <project-id> --confirm-project <project-id>
  *       # Reads every stored mastery record; for a student with a Mastered
- *       # skill, their evidence; and for a student with one that has no right
- *       # harder answer, their grades and assignments.
+ *       # skill, their evidence; and every student's grades and assignments,
+ *       # to build their screens with the rule off and on.
+ *       # Counts (1) stored Mastered skills with and without a right harder
+ *       # answer, and (2) skills that will stop showing as Mastered on the
+ *       # day the rule is switched on.
  *       # Prints COUNTS ONLY: no student, no skill, no name.
  *
- *   [--page-size <n>]   mastery records read at a time (default 100, at most 500)
+ *   [--page-size <n>]   records read at a time (default 100, at most 500)
  *
  * It writes nothing to the database and no file, in any form of the command:
  * there is no --execute and no --out.
@@ -21,7 +24,7 @@ import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 
 import { firestoreValues, openDatabase, readArguments } from './lib/districtDataCli.mjs';
-import { DEFAULT_PAGE_SIZE, countLines, gatherMasteredWithoutHarderRight } from './lib/masteredWithoutHarderRight.mjs';
+import { DEFAULT_PAGE_SIZE, countLines, gatherMasteredWithoutHarderRight, gatherSwitchOnDay, switchOnLines } from './lib/masteredWithoutHarderRight.mjs';
 
 const HELP = 'See the top of scripts/report-mastered-without-harder-right.mjs for the form of this command. It only reads.';
 if (process.argv.includes('--help')) {
@@ -45,9 +48,11 @@ try {
   const functionsRequire = createRequire(new URL('../functions/package.json', import.meta.url));
   const helpers = functionsRequire('./lib/mathPath.js');
   const { db } = openDatabase(project);
-  const report = await gatherMasteredWithoutHarderRight({ db, documentId: firestoreValues().FieldPath.documentId(), helpers, pageSize });
+  const reading = { db, documentId: firestoreValues().FieldPath.documentId(), pageSize };
+  const report = await gatherMasteredWithoutHarderRight({ ...reading, helpers });
+  const switchOn = await gatherSwitchOnDay(reading);
   console.log(`READ ONLY. Stored mastery records of project "${project}". Nothing was written.\n`);
-  countLines(report).forEach((line) => console.log(line));
+  [...countLines(report), '', ...switchOnLines(switchOn)].forEach((line) => console.log(line));
   process.exit(0);
 } catch (error) {
   console.error(`Stopped: ${error.message}`);

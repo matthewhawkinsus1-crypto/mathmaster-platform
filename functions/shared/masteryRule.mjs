@@ -85,6 +85,10 @@ export const masteryStatusRank = (status) => STATUS_ORDER.indexOf(status);
  * weekly planner, the Path map, locks and the topic browser all agree. It only
  * ever raises: a status, the score and the evidence weight. The server never
  * stores it.
+ *
+ * With MASTERED_NEEDS_HARDER_RIGHT on (the owner's "Yes to 167", 2026-12-22)
+ * the assignment record raises a status to SECURE at most: Mastered shows only
+ * when the evidence meets the rule. The number shown is still the higher one.
  */
 const validRecord = (record) => (record && typeof record === 'object' && !Array.isArray(record) ? record : null);
 /**
@@ -119,7 +123,10 @@ export const classifyMasteryStatus = ({
   const record = validRecord(favourableRecord);
   // The higher of the two statuses. Only a real status raises one: a record
   // never sets "Not Enough Evidence".
-  return record && masteryStatusRank(record.status) > Math.max(0, masteryStatusRank(earned)) ? record.status : earned;
+  const raised = (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
+    && record?.status === MASTERY_STATUS.MASTERED ? MASTERY_STATUS.SECURE : record?.status;
+  return record && masteryStatusRank(raised) > Math.max(0, masteryStatusRank(earned)) ? raised : earned;
 };
 
 const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented, rightByDok, harderRight }) => {
