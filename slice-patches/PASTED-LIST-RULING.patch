@@ -1,7 +1,7 @@
 From 9b2308d4e33e92654392ceabd3bb523c2453f1ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:49:22 +0000
-Subject: [PATCH 1/5] Pasted list: a row is Ready only when the screen is sure
+Subject: [PATCH 1/8] Pasted list: a row is Ready only when the screen is sure
  of its ID and names
 
 On audit five and the integrator's ruling:
@@ -301,7 +301,7 @@ index 5d1e573d1..c22a3eb48 100644
 From 9cae4ec4ef5c20bb0db84f972a858c48c5ed9eda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:18 +0000
-Subject: [PATCH 2/5] Test: a tab line wrapped whole in quotation marks is
+Subject: [PATCH 2/8] Test: a tab line wrapped whole in quotation marks is
  blocked
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
@@ -329,7 +329,7 @@ index 132c08929..01b02ccd1 100644
 From b964df0c43a5945c75c9b507b2d5d5e4341c946b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:28 +0000
-Subject: [PATCH 3/5] Test: quotation marks in a tab line block the row
+Subject: [PATCH 3/8] Test: quotation marks in a tab line block the row
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
@@ -358,7 +358,7 @@ index 01b02ccd1..93436e383 100644
 From f11988ede9e5bef80ef6130292ffb3a40431ebd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:51 +0000
-Subject: [PATCH 4/5] Ledger: box the pasted-list sure-cells hunks, and state
+Subject: [PATCH 4/8] Ledger: box the pasted-list sure-cells hunks, and state
  the limits
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
@@ -421,7 +421,7 @@ index 3bb5799cc..251cd2ca7 100644
 From ec0c560ce9549aca9c77056af4df955686654bab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:52:27 +0000
-Subject: [PATCH 5/5] Test: the screen shows the header row it leaves out
+Subject: [PATCH 5/8] Test: the screen shows the header row it leaves out
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
@@ -444,6 +444,152 @@ index c22a3eb48..075140e55 100644
  test('with no header row, the preview heads its columns with what each is read as', () => {
    const view = open('1500001\tWilliams\tJordan');
    const headings = all(view.output, (node) => node.type === 'th').map(textOf);
+-- 
+2.43.0
+
+
+From 6982e6eb1c1b89ac476d4ba560871043f2630645 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:56:39 +0000
+Subject: [PATCH 6/8] Pasted list: a state ID heading is refused, not read as
+ the District/SIS ID
+
+Found by audit five: "state" among the ID headings let state numbers make
+accounts. The refusal does not suggest deleting such a header. Three tests
+audit five found owed.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ src/platform/admin/pastedRosterModel.js   |  4 +++-
+ tests/platform/pastedRosterParse.test.mjs | 25 +++++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
+index 35dcc25ed..610c7f2c2 100644
+--- a/src/platform/admin/pastedRosterModel.js
++++ b/src/platform/admin/pastedRosterModel.js
+@@ -78,7 +78,7 @@ export const splitPastedLine = (line) => (String(line).includes('\t') ? String(l
+ // "number" is a bare "#", "No.", "Num" or "Number": it heads a numbered class
+ // list as often as an ID column, so it is not the ID.
+ const HEADINGS = [
+-  ['id', /^(district|sis|local|perm|state)*(id|id#|idnumber|number|no|num|#)$/],
++  ['id', /^(district|sis|local|perm)*(id|id#|idnumber|number|no|num|#)$/],
+   ['first', /^(first|firstname|fname|given|givenname|forename)$/],
+   ['last', /^(last|lastname|lname|surname|family|familyname)$/],
+   ['name', /^name$/],
+@@ -116,6 +116,8 @@ const headingRefusal = (header, lines) => {
+       if (cells.map(headingOf).join() === COLUMN_ORDER) continue;
+       const number = cells.find((cell) => headingOf(cell) === 'number');
+       if (number !== undefined) return `The header row${where} reads ${read}. The column headed "${number}" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.`;
++      // Never "delete the header" here: the numbers under it may be another agency's.
++      if (cells[0] && cells.map(headingOf).join() === ',first,last') return `The header row${where} reads ${read}. The screen does not know "${cells[0]}" as a heading for the District/SIS student ID. If that column holds another number, such as a state ID, replace it with the District/SIS IDs, head it "Student ID", and paste again.`;
+       return `The header row${where} reads ${read}. The columns must be ${want}. Put the columns in that order and paste again, or delete the header row if the rows are already in it.`;
+     }
+     if (beforeFirstId && mayBeUnknownHeadings(line)) {
+diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
+index 93436e383..0129c0b35 100644
+--- a/tests/platform/pastedRosterParse.test.mjs
++++ b/tests/platform/pastedRosterParse.test.mjs
+@@ -109,6 +109,31 @@ test('headings the screen does not know are refused, never guessed: no row is pr
+   assert.equal(byLine(preview('1500123\tJordan\tWilliams\nExchange\tAvery\tLee'))[2].status, 'blocked');
+ });
+ 
++test('a state or other agency number is not the District/SIS ID: its heading is refused', () => {
++  for (const head of ['State ID', 'State Student ID', 'State Number', 'State #', 'Unique ID', 'TSDS ID']) {
++    const parsed = parsePastedRoster(`${head}\tFirst name\tLast name\n1500123\tJordan\tWilliams`);
++    assert.deepEqual(parsed.rows, [], head);
++    assert.match(parsed.error, /does not know ".+" as a heading for the District\/SIS student ID\./, head);
++    assert.doesNotMatch(parsed.error, /delete the header/, 'deleting it would make the other numbers into IDs');
++  }
++});
++
++test('a number column over headings the screen does not know is refused', () => {
++  const parsed = parsePastedRoster('#\tApellido\tNombre\n1\tWilliams\tJordan');
++  assert.deepEqual(parsed.rows, []);
++  assert.match(parsed.error, /looks like row numbers/);
++});
++
++test('a first row whose ID has a digit is a student with a wrong ID, not a heading', () => {
++  const rows = preview('S1500123\tJordan\tWilliams');
++  assert.deepEqual(rows.map((row) => [row.line, row.status]), [[1, 'blocked']]);
++});
++
++test('the CSV leaves the names blank for a row its quotation marks block', () => {
++  const [, first] = rowsNotCreatedCsv(rowsNotCreated(preview('1500123,Jordan,"Williams'))).split('\r\n');
++  assert.match(first, /^1500123,,,Not sent \(preview\),/);
++});
++
+ test('a bare number heading is called what it is: row numbers, not student IDs', () => {
+   const parsed = parsePastedRoster('#\tFirst name\tLast name\n1\tJordan\tWilliams');
+   assert.equal(parsed.error, 'The header row reads "# · First name · Last name". The column headed "#" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.');
+-- 
+2.43.0
+
+
+From ac91cd6f44c2fa0f005b5c9a308f2f443bb51301 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:56:46 +0000
+Subject: [PATCH 7/8] Note: the state ID ruling-out and the limits audit five
+ added
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ docs/plans/switch-ledger/notes/pasted-list-sure-cells.md | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
+index 74a84e291..251fa1dd0 100644
+--- a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
++++ b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
+@@ -5,7 +5,8 @@ four findings, fixed on the integrator's ruling. All in `pastedRosterModel.js`;
+ 
+ - **(d)** A bare "#", "No." or "Number" heading is a row-number column: the paste is refused and says so.
+ - **(d)** Headings the screen does not know are refused, not guessed. The known ones are English ("Student ...",
+-  "Surname", "Perm ID" and the like). "Student Surname" keeps its s.
++  "Surname", "Perm ID" and the like). "Student Surname" keeps its s. A state ID is not the District/SIS ID: "State ID"
++  and the like are refused, and the refusal does not suggest deleting the header.
+ - **(d)** The rows not created go back exactly as pasted, so a blocked row is blocked again for the same reason. The
+   CSV keeps the line in "As pasted" and leaves the names blank when the screen is unsure of them.
+ - **(d)** Quotation marks that cannot be read for sure (a line break or a quote inside a cell) block the row.
+@@ -17,3 +18,6 @@ Limits, not closed:
+ - With no header row, names pasted last-name-first cannot be told apart. Only the preview's column headings show it.
+ - Unknown words below the first numbered row are shown as bad rows, not as a refusal.
+ - A first row whose ID cell is a word the screen does not know as "no ID" refuses the whole paste.
++- A header whose ID cell is blank or "N/A" over unknown words reads as a student with no ID, so last-name-first rows
++  under it are Ready.
++- "Student #" over row numbers 1, 2, 3, or a numbered list with no header, is Ready with those numbers as IDs.
+-- 
+2.43.0
+
+
+From 9e5d675f93aec942baf00acc825e655376eb9bf2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:56:47 +0000
+Subject: [PATCH 8/8] Switch ledger: box the state-ID hunks
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ .../switch-ledger/src/platform/admin/pastedRosterModel.js.json  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+index 251cd2ca7..a59eb47a3 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
++{"key":"0e8daf4991ab48b9","at":"+75,56","box":"d","what":"which headings are known: English only, a state ID and a bare number column are not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
+ {"key":"41759785cc549c23","at":"+206","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
+ {"key":"4a9859cfa7acf0d4","at":"+154,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
+ {"key":"53e32e1bce8e5f6b","at":"+313,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
+@@ -8,6 +9,5 @@
+ {"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
+ {"key":"9029662a2eb6a09e","at":"+328,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
+ {"key":"c0542921fa681f6d","at":"+323,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
+-{"key":"ebe2f53b33de0a95","at":"+75,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
+ {"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
+ ]
 -- 
 2.43.0
 
