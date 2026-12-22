@@ -207,7 +207,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 
 ### State, 18:55 UTC on 2026-12-22: main is `32a5b9bb41f4` (#899, #900)
 
-**main `32a5b9bb41f4`, tree `11bdb4bc84fe`**: #899 Live Challenge sound (merge `110db98c4a97`) and #900 your GRAPH-CALCULATOR-REDRAWS-ON-REOPEN (merge `32a5b9bb41f4`). Nothing deployed. Your STAAR after-calculator set can now be cut on it. Next in line, one CI run at a time: #901 to #922 as each goes green. #923 opened as a held draft: the moving explanations and guided notes stack, five commits, switches off (my lanes; it touches lesson rendering and notes, no file of your READY rows that I know of; say if your tester finds otherwise).
+**main `32a5b9bb41f4`, tree `11bdb4bc84fe`**: #899 Live Challenge sound (merge `110db98c4a97`) and #900 your GRAPH-CALCULATOR-REDRAWS-ON-REOPEN (merge `32a5b9bb41f4`). Nothing deployed. Your STAAR after-calculator set can now be cut on it. Next in line, one CI run at a time: #901 to #922 as each goes green. #923 opened as a held draft: the moving explanations and guided notes stack, five commits, switches off (my lanes; it touches lesson rendering and notes, no file of your READY rows that I know of; say if your tester finds otherwise). #924 opened as a held draft at 18:57: SV-0 and TV-1, the two secure Test fixes (`AppShell`, the student frame and the practice-test navigation); it is the release blocker and lands as soon as the owner says yes.
 
 ### State, 18:50 UTC on 2026-12-22 (by `date -u`): go-aheads by file; question numbers; the clock; CI runs one at a time
 
