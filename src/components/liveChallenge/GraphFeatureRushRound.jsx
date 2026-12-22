@@ -500,6 +500,9 @@ export default function GraphFeatureRushRound({
   persist = true,
   practice = false,
   onPracticeAgain = null,
+  // Told each new verdict on this device's own answer (its sound). A
+  // teacher's practice passes none.
+  onFeedback = null,
 }) {
   const roomId = room.roomId;
   const roundIndex = Number(room.currentRound) || 0;
@@ -821,6 +824,11 @@ export default function GraphFeatureRushRound({
   }, [playing]);
 
   const feedback = session?.feedback || null;
+  const onFeedbackRef = useRef(onFeedback);
+  onFeedbackRef.current = onFeedback;
+  useEffect(() => {
+    if (feedback) onFeedbackRef.current?.(feedback.kind);
+  }, [feedback?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const feedbackQuestion = feedback ? session.questions[feedback.questionIndex] : null;
   // A message belongs to its graph: it shows through that graph's flash or
   // skip pause, and clears when the next graph appears.
