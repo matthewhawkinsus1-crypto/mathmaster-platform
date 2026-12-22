@@ -1,0 +1,9 @@
+[
+{"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
+{"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
+{"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
+{"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+{"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
+{"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
+]

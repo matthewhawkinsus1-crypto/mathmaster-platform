@@ -29,7 +29,8 @@ export const PREFLIGHT_STEPS = Object.freeze([
 
 export const PREFLIGHT_STEP_IDS = Object.freeze(PREFLIGHT_STEPS.map((step) => step.id));
 
-const blocker = (stepId, message) => ({ stepId, message });
+// `field`: the box of the Details step it is about, so the box can say it is the wrong one and read the message.
+const blocker = (stepId, message, field = null) => (field ? { stepId, message, field } : { stepId, message });
 
 // The check's own names (courseRigor.js), and one for a report that lists no gaps.
 const HONORS_BLOCKER_LABELS = Object.freeze({
@@ -154,7 +155,7 @@ export const collectReviewBlockers = ({
   const mode = resolveCreationMode({ assignedClassIds: assignedIds, assignedClassPeriods: assignedPeriods });
 
   if (!String(draft.title || '').trim()) {
-    blockers.push(blocker('details', 'Give the assignment a title.'));
+    blockers.push(blocker('details', 'Give the assignment a title.', 'title'));
   }
   const reusedKey = String(duplicateAssignmentKey || '').trim();
   if (reusedKey) {
@@ -164,7 +165,7 @@ export const collectReviewBlockers = ({
   // to save to the library forced teachers to invent a date and then remember
   // to fix it, which is worse than having none.
   if (mode === 'assign' && !draft.dueAt) {
-    blockers.push(blocker('details', 'Set a due date before assigning this to students.'));
+    blockers.push(blocker('details', 'Set a due date before assigning this to students.', 'dueAt'));
   }
   // The late window is optional now. Without one, work after the due date is
   // practice rather than a second graded chance.
@@ -172,7 +173,7 @@ export const collectReviewBlockers = ({
     const due = parseDate(draft.dueAt);
     const late = parseDate(draft.lateDueAt);
     if (due === null || late === null || late <= due) {
-      blockers.push(blocker('details', 'The final late due date must be after the regular due date.'));
+      blockers.push(blocker('details', 'The final late due date must be after the regular due date.', 'lateDueAt'));
     }
   }
   if (draft.releaseAt && draft.dueAt) {
@@ -181,7 +182,7 @@ export const collectReviewBlockers = ({
     // A release after the due date hides the assignment until it is already
     // late, which reads as "nothing appeared" to every student in the class.
     if (release !== null && due !== null && release >= due) {
-      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.'));
+      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.', 'releaseAt'));
     }
   }
 

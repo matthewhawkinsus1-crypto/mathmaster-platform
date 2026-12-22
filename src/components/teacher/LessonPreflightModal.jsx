@@ -237,13 +237,20 @@ const HONORS_TONE_MARKS = Object.freeze({ done: '✓', busy: '↻', note: 'i', a
 
 // A blocker list scoped to one step, shown at the top of that step so the
 // reason is next to the control that fixes it rather than eight screens down.
+// The line about one box, where its reasons are listed (here on a phone, under Check on a laptop), and what that box
+// says for itself: that it is wrong, and that line.
+const problemId = (field) => (field ? `preflight-problem-${field}` : undefined);
+const boxProblem = (readiness, field) => (readiness.all.some((entry) => entry.field === field)
+  ? { 'aria-invalid': true, 'aria-describedby': problemId(field) }
+  : {});
+
 const StepBlockers = ({ blockers }) => {
   if (!blockers.length) return null;
   return (
     <div role="alert" style={{ padding: 13, marginBottom: 16, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9 }}>
       <strong>{blockers.length === 1 ? 'One thing to fix here' : `${blockers.length} things to fix here`}</strong>
       <ul style={{ margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
-        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}
+        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}
       </ul>
     </div>
   );
@@ -1406,11 +1413,11 @@ export const LessonPreflightModal = ({
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
+        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
         <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
+        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
       </div>
     </section>
   );
@@ -2636,7 +2643,7 @@ export const LessonPreflightModal = ({
       {!isNarrow && readiness.total > 0 && (
         <div role="alert" style={{ padding: 14, marginTop: 18, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8 }}>
           <strong>Fix before creating:</strong>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}</ul>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}</ul>
         </div>
       )}
     </section>
@@ -2675,7 +2682,7 @@ export const LessonPreflightModal = ({
               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
             </span>
           </div>
-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
         </header>
 
         {/* The step rail doubles as the blocker summary: a step with an unresolved
