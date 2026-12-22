@@ -11,6 +11,16 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 17:50 UTC: E3-SMALL-NUMBERS accepted; two wordings asked of the owner
+
+- **E3-SMALL-NUMBERS (`291ee729…a7006b`): TAKE,** no change. FROZEN. The audit wrote the rule again itself and compared it over 24,861 made-up classes: 0 disagreements.
+- **This lane's four points:** 1, 2 and 3 are fine as they are; 4 goes to the owner.
+- **Asked of the owner through the integrator, not decided, nothing cut:**
+  - (a) The sentence for a class of 10 or more on one line. He approved only "Too few students to show numbers without names."; the audit prefers "Numbers are left out because they would describe every student." to "These numbers would describe every student."
+  - (b) Whether the screen says it too, beside "Include students" while "No" is chosen.
+- **One small wording patch on top, once he answers:** (a), (b), and line 10 of `tests/browser/goalEvidencePage.mjs`, whose comment still describes the check as it was before the rule.
+- S2 is not started. Nothing else is running in this lane.
+
 ## 2026-12-22 17:46 UTC: E3-SMALL-NUMBERS delivered (the owner's Q186)
 
 **The owner decided** (relayed by the lanes lead): yes, and 10 is the number. Own patch on top of E3; E3's file is untouched. Off. Not for main before Friday 8 January 2027.
