@@ -1,0 +1,167 @@
+/*
+ * GRADES IN THE NEW STUDENT VIEW (screens 06, 07, 08 and 10, and p06 to p10;
+ * the build's slice 2b). Loaded by StudentGradesNext.jsx only, so today's
+ * students and every teacher never fetch it.
+ *
+ * Flat cards with 1-px borders (the design, "Light and fast"). The layout is
+ * the frame's (studentFrameLayout.js), as a class on the page: no width query
+ * here. Every size follows the student's text size.
+ */
+.sv-g { box-sizing: border-box; padding: 0 16px 48px; color: var(--mm-text); font-size: calc(14 * var(--mm-px)); line-height: 1.45; text-align: left; }
+.sv-g :is(h2, p, ul, dl, dd, table) { margin: 0; }
+.sv-g h2 { font-size: calc(15 * var(--mm-px)); font-weight: 800; letter-spacing: normal; color: var(--mm-text-strong); overflow-wrap: anywhere; }
+.sv-g-card { box-sizing: border-box; background: var(--mm-surface); border: 1px solid var(--mm-border-soft); border-radius: 12px; }
+.sv-g-quiet, .sv-g-over { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 500; }
+.sv-g-over { font-weight: 700; }
+.sv-g-strong { font-weight: 800; }
+.sv-g-warn { color: var(--mm-error-text); font-weight: 800; }
+.sv-g-empty { padding: 16px; }
+
+/* ------------------------------------------------------------ Buttons */
+.sv-g-button {
+  box-sizing: border-box; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--mm-control-border); border-radius: 9px;
+  background: var(--mm-surface); color: var(--mm-text-strong); font: inherit; font-weight: 800; cursor: pointer;
+}
+.sv-g-button:hover { background: var(--mm-surface-hover); }
+.sv-g-button--main { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
+.sv-g-button--main:hover { background: var(--mm-primary); filter: brightness(1.08); }
+.sv-g-button[aria-pressed='true'] { border-color: var(--mm-primary); background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+.sv-g-link, .sv-g-close {
+  min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--mm-link, var(--mm-primary-text));
+  font: inherit; font-weight: 800; text-align: left; text-decoration: underline; cursor: pointer;
+}
+.sv-g :is(button, summary, h2):focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.sv-g-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ------------------------------------------------------------ Tabs (laptop, tablet) and segments (phone) */
+.sv-g:not(.sv-g--phone) .sv-g-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 14px; }
+.sv-g-tabs { flex: 1 1 0; min-width: min(100%, calc(560 * var(--mm-px))); display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 1px solid var(--mm-border-soft); }
+.sv-g-tabs button {
+  min-height: 48px; margin: 0 0 -1px; padding: 8px 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent;
+  color: var(--mm-text-muted); font: inherit; font-weight: 800; cursor: pointer;
+}
+.sv-g-tabs button:hover { color: var(--mm-text-strong); }
+.sv-g-tabs button[aria-selected='true'] { border-bottom-color: var(--mm-primary); color: var(--mm-primary-text); }
+.sv-g-segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 10px 0; padding: 4px; border-radius: 12px; background: var(--mm-surface-control); }
+.sv-g-segments button {
+  min-height: 58px; margin: 0; padding: 4px; border: 1px solid transparent; border-radius: 9px; background: transparent;
+  color: var(--mm-text); font: inherit; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer;
+}
+.sv-g-segments button[aria-selected='true'] { border-color: var(--mm-border); background: var(--mm-surface); color: var(--mm-primary-text); }
+.sv-g-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ The page: the grades, and the panel beside them */
+.sv-g-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sv-g--wide .sv-g-main[data-beside] { grid-template-columns: minmax(0, 1fr) minmax(0, calc(330 * var(--mm-px))); align-items: start; }
+.sv-g-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sv-g-side > .sv-g-card { padding: 14px 16px; }
+.sv-g-body { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+/* ------------------------------------------------------------ The table (06) */
+.sv-g-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; font-variant-numeric: tabular-nums; }
+.sv-g-table :is(th, td) { padding: 0 8px; height: 44px; border-bottom: 1px solid var(--mm-border-soft); text-align: right; font-weight: 500; }
+.sv-g-table tr:last-child :is(th, td) { border-bottom: 0; }
+.sv-g-table thead th { height: 34px; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 800; white-space: nowrap; }
+.sv-g-table thead abbr { text-decoration: none; }
+.sv-g-table :is(th:first-child, th:last-child, td:last-child) { text-align: left; }
+.sv-g-table :is(th:first-child) { padding-left: 14px; }
+.sv-g-table tbody tr { cursor: pointer; }
+.sv-g-table tbody tr:hover { background: var(--mm-surface-hover); }
+.sv-g-table tbody tr[data-current] { background: var(--mm-primary-soft); }
+.sv-g-table tbody th button {
+  width: 100%; min-height: 44px; margin: 0; padding: 6px 0; border: 0; background: transparent; color: var(--mm-text-strong);
+  font: inherit; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.sv-g-table tbody th button:focus-visible { outline-offset: -3px; }
+.sv-g [data-cell='held'], .sv-g [data-cell='none'] { color: var(--mm-text-muted); }
+.sv-g-table .sv-g-grade { color: var(--mm-text-strong); font-weight: 800; }
+.sv-g-table .sv-g-grade[data-cell='held'] { font-size: calc(12.5 * var(--mm-px)); font-weight: 700; color: var(--mm-text-muted); }
+.sv-g-chip {
+  display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--mm-surface-control); color: var(--mm-text);
+  font-size: calc(12.5 * var(--mm-px)); font-weight: 800; line-height: 1.5;
+}
+.sv-g-table .sv-g-chip { white-space: nowrap; }
+.sv-g-chip[data-tone='good'] { background: var(--mm-success-bg); color: var(--mm-success-text); }
+.sv-g-chip[data-tone='doing'], .sv-g-chip[data-tone='recovery'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+.sv-g-chip[data-tone='late'] { background: var(--mm-warning-soft); color: var(--mm-warning-text); }
+.sv-g-chip[data-tone='missing'] { background: var(--mm-error-bg); color: var(--mm-error-text); }
+
+/* ------------------------------------------------------------ One assignment's grade (07, p07) */
+.sv-g-panel { display: grid; gap: 10px; }
+.sv-g-panel__top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.sv-g-close { min-width: 44px; margin: -10px 0 0; text-align: right; }
+.sv-g-panel h2 { font-size: calc(17 * var(--mm-px)); }
+.sv-g-panel__grade { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.sv-g-panel__grade strong { font-size: calc(26 * var(--mm-px)); font-weight: 900; line-height: 1.2; color: var(--mm-text-strong); }
+.sv-g-panel__grade strong[data-kind='held'] { font-size: calc(17 * var(--mm-px)); }
+.sv-g-sections { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sv-g-sections :is(th, td) { padding: 8px 4px; border-bottom: 1px solid var(--mm-border-soft); text-align: right; font-weight: 500; }
+.sv-g-sections thead th { color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 800; }
+.sv-g-sections :is(th:first-child) { text-align: left; }
+.sv-g-sections tbody tr[data-cell='score'] td:nth-child(2) { font-weight: 800; }
+.sv-g-recovery { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--mm-info-border); border-radius: 10px; background: var(--mm-info-bg); color: var(--mm-info-text); }
+.sv-g-recovery .sv-g-button { justify-self: start; }
+.sv-g-meter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 800; }
+.sv-g-meter progress { width: calc(110 * var(--mm-px)); max-width: 100%; accent-color: var(--mm-primary); }
+
+/* ------------------------------------------------------------ The numbers */
+.sv-g-numbers { display: grid; gap: 6px; }
+.sv-g-numbers__row { display: grid; gap: 10px; justify-items: start; }
+.sv-g-numbers dl { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.sv-g-numbers dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.sv-g-numbers dt { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); font-weight: 600; }
+.sv-g-numbers dd { color: var(--mm-text-strong); font-size: calc(23 * var(--mm-px)); font-weight: 900; line-height: 1.25; }
+.sv-g-numbers [data-number='projected'] dd { color: var(--mm-text-muted); }
+.sv-g-source { display: inline-block; padding: 0 5px; border: 1px solid var(--mm-border); border-radius: 5px; font-size: calc(10.5 * var(--mm-px)); font-weight: 800; }
+.sv-g-math { display: grid; gap: 6px; }
+.sv-g--phone .sv-g-numbers { padding: 10px 12px; }
+.sv-g--phone .sv-g-numbers__row, .sv-g--tablet .sv-g-numbers__row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+
+/* ------------------------------------------------------------ Ways to raise it (08, p08) */
+.sv-g-ways { padding: 0; list-style: none; }
+.sv-g-ways > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 0; border-bottom: 1px solid var(--mm-border-soft); }
+.sv-g-ways > li:last-child { border-bottom: 0; }
+.sv-g-ways > li > :first-child { flex: 1 1 calc(150 * var(--mm-px)); min-width: 0; overflow-wrap: anywhere; }
+.sv-g-way { display: block; color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 600; }
+.sv-g-ways > li[data-urgency='high'] .sv-g-way { color: var(--mm-warning-text); }
+.sv-g-raise, .sv-g-raise > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.sv-g-raise .sv-g-ways > li { padding: 12px 16px; }
+.sv-g-raise .sv-g-recovery { margin-top: 8px; }
+
+/* ------------------------------------------------------------ The phone's list (p06) */
+.sv-g--phone { padding: 10px 12px 24px; font-size: calc(16 * var(--mm-px)); }
+.sv-g-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.sv-g-list { padding: 0; list-style: none; overflow: hidden; }
+.sv-g-list > li + li { border-top: 1px solid var(--mm-border-soft); }
+.sv-g-list__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 60px;
+  margin: 0; padding: 10px 14px; border: 0; background: transparent; color: var(--mm-text-strong); font: inherit; font-weight: 800; text-align: left; cursor: pointer;
+  scroll-margin-top: calc(var(--mm-student-identity-bar-height, 52px) + 8px);
+}
+.sv-g-list__row:focus-visible { outline-offset: -3px; }
+.sv-g-list__name { display: grid; gap: 4px; justify-items: start; overflow-wrap: anywhere; }
+.sv-g-list__row .sv-g-grade[data-cell='held'] { max-width: calc(90 * var(--mm-px)); font-size: calc(13.5 * var(--mm-px)); }
+/* A square, so turning it takes no more room than it had. */
+.sv-g-turn { display: grid; place-items: center; width: 1em; height: 1em; line-height: 1; color: var(--mm-text-muted); font-size: calc(20 * var(--mm-px)); transform: rotate(90deg); }
+.sv-g-list__row[aria-expanded='true'] .sv-g-turn { transform: rotate(-90deg); }
+.sv-g-list__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 14px 14px; }
+.sv-g-past { padding: 0 14px; }
+.sv-g-past summary { min-height: 48px; display: list-item; padding: 12px 0; box-sizing: border-box; font-weight: 800; cursor: pointer; }
+.sv-g-past > section { padding-bottom: 14px; }
+.sv-g-period { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 6px 0; }
+
+/* ------------------------------------------------------------ Accommodations and forced colours */
+.sv-g.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+.sv-g.mathmaster-support-large-text :is(.sv-g-chip, .sv-g-quiet, .sv-g-over, .sv-g-way, thead th) { font-size: calc(15.5 * var(--mm-px)); }
+.sv-g.mathmaster-support-high-contrast :is(.sv-g-card, .sv-g-chip, .sv-g-recovery) { border: 1px solid var(--mm-text-strong); }
+.sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
+/* The page's high-contrast rule gives every button a dark edge: only the current tab keeps one. */
+.sv-g.mathmaster-support-high-contrast .sv-g-tabs button { border-color: transparent !important; }
+.sv-g.mathmaster-support-high-contrast .sv-g-tabs button[aria-selected='true'] { border-bottom-color: var(--mm-text-strong) !important; }
+.sv-g.mathmaster-support-high-contrast .sv-g-segments button:not([aria-selected='true']) { border-color: transparent !important; }
+@media (forced-colors: active) {
+  .sv-g-tabs button[aria-selected='true'] { border-bottom-color: Highlight; }
+  .sv-g-segments button[aria-selected='true'] { border-color: Highlight; }
+  .sv-g-table tbody tr[data-current] th { border-left: 4px solid Highlight; }
+  .sv-g-chip { border: 1px solid CanvasText; }
+}

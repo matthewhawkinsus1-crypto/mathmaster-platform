@@ -3926,7 +3926,7 @@ function App() {
   // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
   // render's routes for its frame, set on this render's shell. Off, the build
   // folds the statement away whole.
-  if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };
+  if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };
   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
     activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,

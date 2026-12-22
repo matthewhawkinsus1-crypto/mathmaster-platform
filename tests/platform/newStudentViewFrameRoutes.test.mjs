@@ -84,7 +84,7 @@ const appStatement = () => {
   const source = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
   const line = source.split('\n').map((text) => text.trim()).find((text) => text.startsWith('if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes'));
   assert.ok(line, 'App.jsx has its one folded statement');
-  const names = ['navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'assignmentResultRoute', 'activeTestCycleOrigin'];
+  const names = ['navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'assignmentResultRoute', 'activeTestCycleOrigin', 'studentWaysToRaiseNow'];
   const run = new Function('renderStudentIdentityShell', ...names, line);
   return (shell, routes) => run(shell, ...names.map((name) => routes[name]));
 };
@@ -162,7 +162,7 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
     assert.equal(frameB.routes.navigateStudent, second.navigateStudent);
     assert.equal(frameA.support.largeText, true);
     assert.equal(frameB.support.largeText, false, 'each render\'s frame is its own student\'s');
-    assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode']);
+    assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'studentWaysToRaiseNow']);
   }, { optedIn: ['910004', '910005'] });
 });
 
@@ -305,6 +305,64 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
     assert.doesNotMatch(find(quiet, (element) => element.hasAttribute('data-student-live'))[0].textContent, /\d/, 'no countdown');
     assert.deepEqual(caught, []);
   }, { wide: true });
+});
+
+test('a grade open inside Grades is one level down in the frame (slice 2b): Up and its crumb close it, and Grades stays the place', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { studentFrameView } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    assert.ok(React);
+    const frame = frameWith(routesFor('grades', { studentDashboardMode: 'grades' }));
+    const inside = { level: LEVEL.GRADES, title: 'Unit 3 Review', onUp: () => {} };
+    const open = studentFrameView(frame, 'wide', { inside });
+    assert.deepEqual([open.up.kind, open.up.label, open.place.id], ['up', 'Grades', LEVEL.GRADES]);
+    assert.deepEqual(open.crumbs.map((crumb) => crumb.label), ['Home', 'Grades', 'Unit 3 Review']);
+    assert.equal(studentFrameView(frame, 'wide', {}).up.kind, 'place');
+    // Another screen on the page never shows what Grades had open.
+    assert.equal(studentFrameView(frameWith(routesFor('rewards', { studentDashboardMode: 'rewards' })), 'wide', { inside }).up.kind, 'place');
+  });
+});
+
+test('Up from an open grade closes it and goes nowhere else', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { createRoot } = await import('react-dom/client');
+    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    const { useTellFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');
+    const routes = routesFor('grades', { studentDashboardMode: 'grades' });
+    let closed = 0;
+    const Screen = ({ title }) => { useTellFrameInside({ level: LEVEL.GRADES, title, onUp: () => { closed += 1; } }); return null; };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    document.querySelector = () => null;
+    const reactRoot = createRoot(container);
+    const draw = (title) => React.act(async () => { reactRoot.render(React.createElement('div', null, React.createElement(Chrome, { frame: frameWith(routes) }), React.createElement(Screen, { title }))); });
+    const ups = () => find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
+    await draw('Unit 3 Review');
+    const [up] = ups();
+    await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    assert.deepEqual([closed, routes.calls], [1, []]);
+    await draw(null);
+    assert.equal(ups().length, 0, 'the screen closed it: Grades is the place again');
+    await React.act(async () => { reactRoot.unmount(); });
+  });
+});
+
+test('Grades\' badge counts the ways to raise the grade that can be taken now, and says so (slice 2b)', async () => {
+  await withChrome(async ({ draw, container }) => {
+    let asked = 0;
+    const ways = [{ action: 'start' }, { action: 'openResult' }, { action: 'none' }];
+    const routes = routesFor('ways', { studentDashboardMode: 'mathPath', studentWaysToRaiseNow: () => { asked += 1; return ways; } });
+    const live = { assignments: [], tracker: {}, now: 1 };
+    await draw(frameWith(routes, { live }));
+    const badge = () => find(container, (element) => element.hasAttribute('data-place-count'))[0];
+    assert.equal(badge().getAttribute('data-place-count'), '2');
+    assert.match(badge().textContent, /2 ways to raise your grade/);
+    await draw(frameWith(routes, { live }));
+    assert.equal(asked, 1, 'not built again while nothing it reads has changed');
+    await draw(frameWith(routes, { live, support: { declutter: true } }));
+    assert.ok(!badge());
+  });
 });
 
 test('while the frame is drawn the page says so, and one notice at a time for a student who declutters; both go when it does', async () => {

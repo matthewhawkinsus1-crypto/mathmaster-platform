@@ -153,3 +153,27 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
 - `latePassFinish.test.mjs` read the moved lines as source text. It now mounts
   the list and presses it, as shipped and with `LATE_PASS_FINISH` forced on for
   the test.
+
+## Slice 2b: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`src/app/lazyScreens.js`**: Grades is chosen in one folded expression.
+  Its other side is today's line, letter for letter
+  (`newStudentViewFold.test.mjs`), so off the build drops
+  `studentScreenChoice.js`, the new screen and everything they import.
+- **`src/app/student/next/studentScreenChoice.js`** (new): one screen is
+  drawn, never both (a hidden copy of today's Grades would ask the server for
+  the TEAMS grades a second time), chosen by the frame's own answer for that
+  student. If the new screen cannot load, or throws, today's is drawn with the
+  same props.
+- **`src/App.jsx`**: one more name, `studentWaysToRaiseNow`, in the folded
+  `routes` statement: the count beside Grades is the length of the list Grades
+  draws.
+- **New later files:** `StudentGradesNext.jsx`, `studentGradesNext.css`,
+  `StudentReportCardNext.jsx`, `studentGradesView.js`, `studentGradeHidden.js`
+  and `studentFrameInside.js`. They compute nothing about a grade: every
+  number is a field of the Grade Center entry, the Recovery list, the ways to
+  raise the grade or the TEAMS answer.
+- **Held grades.** While an assignment is Pending Grade no cell of it has a
+  number, not even a section that marked itself.
+- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
+  builds).

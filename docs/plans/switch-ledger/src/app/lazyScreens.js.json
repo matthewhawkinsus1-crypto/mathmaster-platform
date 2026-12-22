@@ -1,0 +1,4 @@
+[
+{"key":"3e8f55dadf76d087","at":"+13","box":"b","what":"Slice 2b: Grades is chosen in one folded expression, whose other side is today's line letter for letter; the import is read only inside it. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+{"key":"c97153d56abfc57b","at":"+148,5","box":"b","what":"Slice 2b: Grades is chosen in one folded expression, whose other side is today's line letter for letter; the import is read only inside it. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
+]

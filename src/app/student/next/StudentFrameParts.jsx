@@ -24,7 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 import DOLCountdown from '../../../components/student/DOLCountdown.jsx';
 import Dialog from '../../../ui/Dialog.jsx';
 import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
-import { STUDENT_DESTINATION_DASHBOARD_MODE } from '../../../platform/student/navigationModel.js';
+import { LEVEL, STUDENT_DESTINATION_DASHBOARD_MODE } from '../../../platform/student/navigationModel.js';
 import { STUDENT_FRAME_PLACES, STUDENT_PHONE_BAR_PLACES } from '../../../platform/student/nextView/studentFramePlaces.js';
 
 const ICON_PATHS = {
@@ -51,6 +51,9 @@ export function StudentFrameIcon({ name }) {
 
 // A press with a modifier, or not the main button, opens the address elsewhere, as the browser would.
 const opensElsewhere = (event) => event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+/** What a place's count counts, for a screen reader: the eye has the place and the number. */
+const countWords = (place, count) => (place === LEVEL.GRADES ? `${count === 1 ? 'way' : 'ways'} to raise your grade` : 'late or missing');
 
 /** The places the phone's bar has no room for: they are in its More sheet. */
 const PLACES_IN_MORE = STUDENT_FRAME_PLACES.filter((place) => !STUDENT_PHONE_BAR_PLACES.includes(place.id));
@@ -95,7 +98,7 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts = 
             {count > 0 && (
               <span className="sv-badge" data-place-count={count}>
                 <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
-                <span className="mm-visually-hidden"> {count} late or missing</span>
+                <span className="mm-visually-hidden"> {count} {countWords(place.id, count)}</span>
               </span>
             )}
           </a>

@@ -57,6 +57,11 @@ export function studentViewOptedIn(studentId, options) {
   return decided.on;
 }
 
+/** The answer already given on this page, for code that has no student to ask with. */
+export function studentViewDecidedOn() {
+  return decided?.on === true;
+}
+
 class StudentFrameBoundary extends Component {
   constructor(props) {
     super(props);

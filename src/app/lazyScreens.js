@@ -10,6 +10,7 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
 import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.js';
 import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
+import { newStudentScreen } from './student/next/studentScreenChoice.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -144,7 +145,11 @@ const studentScreen = (load, opening) => {
   StudentScreen.prefetch = () => chunk.load().catch(() => { /* opening the screen asks again */ });
   return StudentScreen;
 };
-export const StudentGradeCenter = studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…');
+// The new student view's Grades in its place, on a device opted in (app/student/next/studentScreenChoice.js). Off, the build
+// folds this to today's line.
+export const StudentGradeCenter = globalThis.__NEW_STUDENT_VIEW__
+  ? newStudentScreen(studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…'), () => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…')
+  : studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…');
 export const StudentAssignmentsCenter = studentScreen(() => import('../components/student/StudentAssignmentsCenter.jsx'), 'Opening your assignments…');
 export const StudentRewardsCenter = studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
 export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');

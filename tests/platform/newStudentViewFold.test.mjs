@@ -52,7 +52,7 @@ const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && stu
   + "open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); }, }, "
   + '}} > {today} </StudentFrameSlot>) : today;';
 const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
-  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
+  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -147,6 +147,23 @@ test('nothing else in the shell\'s file reaches the new view', () => {
   const lines = outside.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|StudentFrameSlot|studentViewOptedIn|studentFrameSlot/.test(line));
   const code = lines.map((line) => line.trim()).filter((line) => !line.startsWith('//') && !line.startsWith('*'));
   assert.deepEqual(code, ["import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';"]);
+});
+
+test('a screen of the new view is chosen in lazyScreens.js inside a fold, whose other side is today\'s line (slice 2b)', () => {
+  const source = raw('src/app/lazyScreens.js');
+  const tests = [];
+  walk(parseAst(source, { lang: 'js', sourceType: 'module' }), (node, parents) => {
+    if (isSwitch(node)) tests.push(parents.at(-1));
+    if (node.type === 'CallExpression' && node.callee?.name === 'newStudentScreen') assert.ok(folded(parents, node), 'newStudentScreen is called only inside the fold');
+    if (node.type === 'ImportExpression' && /student\/next\//.test(node.source.value)) assert.ok(folded(parents, node), `${node.source.value} is fetched only inside the fold`);
+  });
+  assert.equal(tests.length, 1);
+  for (const choice of tests) {
+    assert.equal(choice.type, 'ConditionalExpression');
+    const today = source.slice(choice.alternate.start, choice.alternate.end);
+    assert.equal(today, "studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…')");
+    assert.equal(source.slice(choice.consequent.arguments[0].start, choice.consequent.arguments[0].end), today, 'the screen it falls back to is today\'s');
+  }
 });
 
 test('studentFrameSlot.js leaves nothing behind with the switch off', () => {

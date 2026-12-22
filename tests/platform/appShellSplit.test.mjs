@@ -14,6 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { posix } from 'node:path';
 import { appFactoryPaths, appFactorySource, appHookPaths, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const app = read('src/App.jsx');
@@ -87,7 +88,8 @@ test('every moved helper, scope table and lazy screen is imported by App and dec
 });
 
 test('every screen in lazyScreens.js is a lazy import, so none joins the first load', () => {
-  const screens = read('src/app/lazyScreens.js');
+  // As the build ships it: a screen the new student view replaces is chosen in a fold, whose off side is held to this rule.
+  const screens = asShipped(read('src/app/lazyScreens.js'));
   const declarations = [...screens.matchAll(/^export const ([A-Za-z0-9]+) = (.*)$/gm)];
   assert.ok(declarations.length >= 30);
   for (const [, name, value] of declarations) {
@@ -109,6 +111,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
     '../platform/runtime/retryableChunk.js',
     '../platform/student/navigationModel.js',
     './shell/screenChange.js',
+    // How the new student view's screens are chosen: read only inside the fold, so the build drops it with the switch off.
+    './student/next/studentScreenChoice.js',
   ], 'lazyScreens.js imports a screen eagerly');
 });
 

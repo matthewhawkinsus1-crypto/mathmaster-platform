@@ -51,6 +51,7 @@ import { buildRewardWallet } from '../../../platform/rewards/rewardWallet.js';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
 import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
+import { useStudentFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
@@ -67,7 +68,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
 export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
 
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
-export const studentFrameView = (frame, layout) => {
+export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0 } = {}) => {
   // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
   if (!frame || frame.secureExam || !frame.routes) return null;
   const { routes } = frame;
@@ -81,15 +82,21 @@ export const studentFrameView = (frame, layout) => {
   const support = studentFrameSupport(frame.support);
   const phone = layout === STUDENT_LAYOUT.PHONE;
   const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
+  // What the screen itself has open below its place (one assignment's grade): the Up place closes that first.
+  const below = inside && inside.level === where.level ? inside : null;
+  const crumbs = support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [];
   return {
     where,
     place,
     support,
     phone,
+    below,
     // A screen that owns its own exit keeps it in slice 1b: the Up place names the place there.
-    up: where.ownsItsExit ? { kind: 'place', label: place.label } : studentUpPlace(where.level, { origin: where.origin }),
-    crumbs: support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [],
-    counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0) },
+    up: where.ownsItsExit ? { kind: 'place', label: place.label }
+      : below ? { kind: 'up', level: where.level, label: place.label, name: `Up to ${place.label}` }
+        : studentUpPlace(where.level, { origin: where.origin }),
+    crumbs: below && crumbs.length ? [...crumbs, { level: 'inside', label: below.title }] : crumbs,
+    counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0), [LEVEL.GRADES]: Math.max(0, Number(waysToRaise) || 0) },
     // On a phone the top bar says only what is wrong; "All work saved" is in More.
     save: save && (!phone || SAVE_PROBLEM.has(save.tone)) ? save : null,
   };
@@ -131,7 +138,16 @@ export default function StudentFrameChrome({ frame = null }) {
     return () => { delete root.dataset.studentLayout; };
   }, [layout]);
 
-  const view = studentFrameView(frame, layout);
+  const inside = useStudentFrameInside();
+  // The ways to raise the grade that are open now: the list Grades draws. App builds it from these, so it is asked again
+  // only when one of them changes, not on every keystroke of an answer.
+  const waysToRaiseNow = frame?.routes?.studentWaysToRaiseNow;
+  const waysToRaise = useMemo(
+    () => (waysToRaiseNow && !frame.secureExam ? waysToRaiseNow().filter((way) => way.action !== 'none').length : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
+  );
+  const view = studentFrameView(frame, layout, { inside, waysToRaise });
   const drawsBar = Boolean(view && view.phone);
   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
@@ -204,6 +220,7 @@ export default function StudentFrameChrome({ frame = null }) {
   const { routes } = frame;
   const go = (level) => {
     setMore(false);
+    if (view.below && level === view.where.level) { view.below.onUp(); return; }
     if (isStudentFramePlace(level)) routes.navigateStudent?.(level);
     else routes.openStudentOriginLevel?.(level);
   };
