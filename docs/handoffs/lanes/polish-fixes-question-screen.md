@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22, 23:20 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/`, on main `870b3d781`, for the lead's audit. Claims 7 and 9 are held. Claim 8 is withdrawn. Rows 13 and 33 (student half) are claimed below and wait for an answer. Next: the parts not walked.
+- **State (2026-12-22, 23:25 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/` and are with audit three. The full platform suite is running again on their final tree, alone, as the lead asked. Next, in order: the lead's two graph-match findings (claim only); row 13, which may be cut; the rest of row 33's checks.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result
@@ -32,6 +32,24 @@ What still goes wrong is narrower than row 5 says: some graphs do not fit in a C
 **Number 9 is smaller than the row says.** The long blank gap was not there on the one tool question opened (a number line). Next being out of sight was.
 
 All nine change what students see today, so each needs the owner's yes. First-load bytes have not been measured for any of them.
+
+## Deliveries
+
+| When | What | Where | State |
+| --- | --- | --- | --- |
+| 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | With audit three; each needs the owner's yes |
+
+## The parts walked second
+
+At 1366 by 768, on main `870b3d781`. Nothing here is claimed unless the lead says so.
+
+| Part | What was opened | Found |
+| --- | --- | --- |
+| Tools inside a Test | 12 questions, Test practice sandbox, by Start | In 11 of 12, Next and "Review and submit" are below the window when the question opens (Next at 816 to 1,512). So row 149, claim 9, is general. Step Algebra says "never uses a try" in a Test, which has no tries |
+| My Math Path | 18 tools, each in the Path's own question screen on a test page | The same tools show the same faults as in a lesson: Complex Plane, Function Operations, Compare the Sequences. The patches change the same files |
+| The real 3×3 Planes lesson | Classwork 1 to 3, Practice 1 to 6 | On a planes question the choices are below the model: when a student reads "What does the model confirm?" the model has gone up behind the task card. Submit is at about 1,235. The exit ticket was closed, so not seen |
+| STAAR mode | 5 questions, at the top and at the foot | Submit can be reached on all 5. The task card is pinned about 45 pixels too low, and work shows through the gap above it |
+| Live Challenge | The lobby and a multiple-choice round | At 768 the whole round fits. At 633 "Lock In Answer" is below the window. Other question types were refused by my made-up room, so no tool round was seen |
 
 ## Claims for rows 13 and 33 (student half)
 
@@ -111,7 +129,7 @@ The page heights are the same and nothing scrolls sideways. The secure Test was 
 - **Also opened:** a secure Test with one tool question, the planes with a Warm-Up open, a correct answer, and Function Investigation in dark mode.
 - **No page errors** in any of the 51 scenes, in either walk.
 
-**Not done:** STAAR mode; the real "3×3 Systems: Planes & Elimination" lesson; Live Challenge; My Math Path; other tools inside a secure Test; tools part-way through or after a miss; phones; the new student view. No test suite, lint or build was run, because nothing in the product changed.
+**Not done in this first walk** (the second walk is above): tools part-way through or after a miss; phones; the new student view. No test suite, lint or build was run, because nothing in the product changed.
 
 The scripts and the measurements are beside the pictures, in `polish-fixes-question-screen/`.
 
@@ -119,6 +137,9 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 Newest first.
 
+- **23:18 UTC, the lanes lead.** Row 33: "do NOT cut yet. I agree one patch for both halves is right and I am asking the integrator on my board who cuts it ... Finish the checks you list (STAAR and lesson pages at 633, wider windows, dark mode, Live Challenge, Recovery) so the claim is complete. I will not accept +46 bytes for a half when the whole is smaller." Row 13: "YES, cut it as the empty box, marked 'waits for the owner's yes: reverses an earlier choice', with each of the 8 expectations moved with its reason beside it in the patch note and a new test that holds the box empty when the line above gives the example; mutation-check it. It is not to be joined to COMBINED-SEVEN."
+- **23:16 UTC, the lanes lead, from together-tester two, on main `870b3d78` with every switch off.** Two claims to make with pictures, before any cut, ahead of rows 13 and 33. (A) After Submit on a graph-match question the page jumps to the verdict and the graph leaves the screen; the long "Transformation bridge" panel pushes the verdict down. (B) The match graph is squashed: a unit up is 62% of a unit across. Say whether they stack on the `GraphDisplay` patch or change it. "do not cut until I say, since the integrator's new student view and Grab the Graph touch the same graph".
+- **23:13 UTC, the lanes lead.** The seven go to audit three. "One thing owed first from you: the full platform suite once on the FINAL tree of COMBINED-SEVEN (after the one-line fix), tracked, alone, before rows 13 and 33; send the real counts. A suite that last ran with a failure is not a clean suite. Put the deliveries in your status file."
 - **22:59 UTC, the lanes lead, from the integrator's page.** "polish walk row 23 (the CORRECT stamp over the answer) was being fixed twice. The integrator's polish fixes lane keeps it (built, with a browser check, name NO-STAMP-OVER-ANSWER). DROP your claim on row 23: do not cut or deliver a patch for it; if you already have one, leave it in your branch, mark it 'withdrawn, integrator's lane holds row 23' in your status file, and tell me its files so I can warn of overlap. Everything else of yours carries on."
 - **22:16 UTC, the lanes lead, from the integrator.** Three more rows: "the STUDENT half of row 33 (blank side strips on student pages; the width decides how questions and the exam calculator are laid out), and rows 13 and 24 of the walk's list (24 you already have). Its teacher view lane holds rows 7, 20, 22, 46, 48 and the teacher and sign-in half of 33. Add 13 and 33-student to your claim table with pictures, files and who else is in them before cutting; row 33 changes page width, so it is the riskiest thing on your list: say exactly which pages change, measure the first load by content, and check the secure Test and the STAAR view at 1366 by 768 and 633 high with it. main is now 870b3d78159bfaa05668ed6b359b1c62bd8dcd85 (tree 64b45191617c): cut on it."
 - **21:54 UTC, the lanes lead.** Claims 1 to 6 given, each its own small patch with a browser check at 768 and 633 that is red without it, before and after pictures, first load by content, ledger and note. Two cautions: find why the `GraphDisplay.jsx` inline style was there and check every place it is drawn; "No TEKS alignment" is words, so its own patch, waiting for the owner's yes. The Complex Plane notation is marked for the owner. Held: 7, 8, 9. Row 230 goes to the owner. Then walk, in this order: other tools inside a Test, My Math Path, STAAR mode, Live Challenge, the 3x3 Planes lesson.
@@ -128,6 +149,12 @@ Raised only. Not fixed here. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Three-planes question, laptop: Classwork 1 of the 3×3 Planes lesson | The question about the model sits below it, so the model is off the screen when the student answers | yes | student | `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | the real lesson's questions, demo school |
+| Step Algebra inside a secure Test | "A longer route is still correct algebra and never uses a try", where a Test has no tries | no | student | `src/StepByStepAlgebraCore.jsx` | Test practice sandbox |
+| STAAR mode, any tool question, scrolled | The task card is pinned too low, and work shows through the gap above it | yes | student | `src/components/staar/StaarShell.css` | demo school |
+| Any tool while it loads | "Opening Work View…", though no Work View is opening | no | student | `src/QuestionEngine.jsx:2816` | demo school |
+| Live Challenge, multiple choice, inner height 633 | "Lock In Answer" is below the window, and is white on pale grey | yes | student | not known | made-up room in the demo school |
+| My Math Path and lessons, Regression Calculator | "Submit — uses 1 of 3 tries" breaks over two lines | no | student | `src/tools/regressionCalculator/RegressionCalculator.jsx` | the tool's sample question |
 | Complex Plane question, read by a screen reader | The points are still called x and y, not real and imaginary | no | student | `src/tools/shared/CoordinatePlane.jsx` | demo school, one-question lesson |
 | Radical Workshop on a phone (the tool-opening audit finds it on main too) | The task is written as code: `3\sqrt{72x^5y^2}` | yes | student | not known | the tool's sample question |
 | Matrix Lab, laptop (same audit, same on main) | The task scrolls away while the student is at the answer boxes | no | student | not known | the tool's sample question |
