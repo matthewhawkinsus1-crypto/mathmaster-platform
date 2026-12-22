@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 07:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -23,6 +23,7 @@ Last refreshed: 07:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q150 | **Open MIDNIGHT-WAIT-STEP-LIMIT as a pull request, and merge it when green** (one workflow file: the Live Challenge finish step's limit goes from 10 minutes to 45 and its job's from 20 to 60, because three suites wait on the real clock, up to 34 minutes, for Chicago's midnight; no test changed). It is what turned #885's job red. Audit four: TAKE, nothing owed. My check on `main` `d9b7ad8b57e4`, tree `42af9d7b5533`: the diff read line by line, ledger 0, the 273 tests that read the workflows pass. Cost: a real hang in that step now takes 45 minutes to stop. | Yes to both; first of the openings, since it protects the others' runs. |
 | Q147 | **Open SERVER-KEY-FORM-CHECK as a pull request, and merge it when green** (the server checks an answer-key form before a lesson's seed import is processed; no new function; the lanes lead's READY row; audit TAKE). Tree `f7a90280c3dd` on `main` `d9b7ad8b57e4`; its ledger check against `main` exit 0 in my run. | Yes to both. It goes first of the three. |
 | Q148 | **Then open SIGNIN-AFTER-MARK as a pull request, and merge it when green** (a fix inside sign-in for a student marked deleted; no new function; audit TAKE, nothing owed). Tree `ad95bee00cb8` after Q147; ledger against its parent exit 0. | Yes to both, after Q147 has merged. |
 | Q149 | **Then open goal setting S1, S1b and S1c as THREE pull requests, one after another, and merge each when green** (three new server functions for a student's own goal: `getMyGoal`, `setMyGoal`, `suggestMyGoals`; functions 268 become 271; everything behind the `studentGoals` switch, off; no screen uses them yet; audit TAKE on all three). Three and not one because the ledger check passes for each slice against its parent and fails for the three taken together. Final tree `2a5ea3bacca0`. My own run on the whole stack of five (Q147 to Q149): lint 0, platform 22,067 tests, 22,065 passed, 0 failed, 2 skipped. | Yes. Merging is not turning on: the switch stays off and nothing deploys. |

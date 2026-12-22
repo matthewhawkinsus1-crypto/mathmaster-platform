@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 08:25 UTC on 2026-12-22: the midnight-wait fix cut, audited, checked by me; Q150 asked
+
+- **MIDNIGHT-WAIT-STEP-LIMIT** (`claude/lane-line-graph-launch-timeout` `f7c3292`, sha256 `a7a6fb76f4dc…`, tree `42af9d7b5533` on `d9b7ad8b57e4`): one file, the finish step 10 to 45 minutes, its job 20 to 60. Audit four TAKE (row `9f05ddee2`). Mine: checksum and tree match, diff read, ledger 0, the 273 workflow-reading tests pass. **The true window is about 05:45 to 06:25 UTC** (worst wait 34 minutes, not 25). Asked of the owner as Q150.
+- **Switches lane:** R6 gated green by its account (head `e4437fa80901`, patch sha256 `491adfd0a62e…`, tree `7d350a404fe5` on the old claims tip + PRE3 + PRE4 + R5), with audit four; its Sunday step is in the Q145 (a) form; R7's gate running.
+- **Open with the owner:** Q146 (demo four), Q147, Q148, Q149 (yours, lanes lead), Q150.
+
 ### State, 07:25 UTC on 2026-12-22: the lanes lead's five rebuilt and run by me; GOAL SETTING OPENS AS THREE PULL REQUESTS, not one
 
 - **Board read at `04ee3b0ee`.** Patches fetched at their stated commits; all five sha256 match; trees on `main` `d9b7ad8b57e4` in order: `f7a90280c3dd`, `ad95bee00cb8`, `ad98cfb3f558`, `9b624bea4b3d`, `2a5ea3bacca0`: yours exactly.
