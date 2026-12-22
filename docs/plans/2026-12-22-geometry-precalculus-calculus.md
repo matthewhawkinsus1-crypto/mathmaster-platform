@@ -1,6 +1,6 @@
 # Geometry, Precalculus and Calculus: what Texas asks, what we have, and what to build
 
-Status: 2026-12-22, Parts 1 to 3 (research and proposal). Nothing is built, and no teacher or student sees anything new.
+Status: 2026-12-22. Parts 1 to 3 are done, and you have answered: Shapes on the plane goes first, and calculus is AP Calculus AB. Shapes on the plane is written behind a switch that is off and is not released, so no teacher or student sees anything new.
 
 ## Part 1. What Texas asks for
 
@@ -15,9 +15,7 @@ Status: 2026-12-22, Parts 1 to 3 (research and proposal). Nothing is built, and 
 
 1. Texas law does name two calculus courses, **AP Calculus AB** (§111.54) and **AP Calculus BC** (§111.55), one credit each, with Precalculus recommended first. The rule does not list what to teach. It says the content is "prescribed in the College Board Publication".
 2. Both count as a third or fourth math credit. So can an IB mathematics course, and, after Algebra II, a course endorsed by a college (TEC §28.025(b-5)); a calculus class that is not AP would have to come in by a route like that one. **AP Precalculus** (§111.56) is also on the list.
-3. So "Calculus standards" means choosing a framework, and the likely one is AP. **Which do you teach, or want to: AP Calculus AB, AP Calculus BC, or a college-credit (dual credit) calculus?** No calculus standard is written here until you answer.
-
-If the answer is AP: the framework belongs to the College Board. We would cite its unit and topic numbers and say in our own words what each asks. We would not copy its text.
+3. So "Calculus standards" means choosing a framework, and the likely one is AP. **You chose AP Calculus AB first.** The framework belongs to the College Board, so we cite its unit and topic numbers and say in our own words what each asks. See [AP Calculus AB](#ap-calculus-ab).
 
 ### What a Geometry teacher is measured by
 
@@ -227,7 +225,7 @@ It can also show two triangles and ask "which moves take the first onto the seco
 
 > *"Simplify tan(x) · cos(x)." The student types sin x, sin(x) or 1 · sin(x). All three mean the same.*
 
-- **How it is marked.** The server works out both answers at a fixed set of values of x, skipping any where either is undefined, and they must agree to nine digits every time. For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
+- **How it is marked.** By rewriting both answers into one standard form in whole numbers and fractions, never by decimals. The design is on its own page: [reading trig, logs and sums](2026-12-22-reading-trig-logs-and-sums.md). For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
 - **"All solutions"** (P.5N): the server lists the solutions from both answers across several turns and compares the two lists, so any letter and any starting solution count.
 - **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.
 - **Risk.** This touches the answer checker every course uses. It would be a new way of checking that a question asks for by name, so no existing question changes.
@@ -281,10 +279,61 @@ Some of the refusals in the exact values rows may be what you want, since you ma
 
 ### Calculus
 
-Nothing is ranked for Calculus until you choose the framework. The likely piece is one screen for limits, tangent slopes and area under a curve, built on F and on E.
+AP Calculus AB comes after the Geometry pieces. What it needs is in [AP Calculus AB](#ap-calculus-ab).
 
 ### What I need from you
 
-1. **Is A the right first piece?**
-2. **Which calculus:** AP Calculus AB, AP Calculus BC, or college credit?
-3. **For B, later:** would you check a list of proof reasons?
+You have answered the first two: A goes first, and calculus is AP Calculus AB.
+
+1. **For B, the proof builder, which comes next:** would you check a list of proof reasons?
+2. **For AP Calculus AB:** can someone allow this environment to open `apcentral.collegeboard.org`, or put the College Board's course description in the project's private files? I have not been able to read the document itself.
+
+## AP Calculus AB
+
+This is the College Board's copyrighted framework. The numbers below are theirs. The descriptions are mine, in short, and are not their text.
+
+**How sure this is.** The College Board's site is closed to this environment, so I read its pages only through web search results, not the document itself. Unit weights, the BC-only marks and the topics of Units 2, 3, 4, 5 and 7 came back clearly. For Units 1, 6 and 8 some topics came back only in part, and those rows need a check against the document before any standard is entered in the platform.
+
+### The course
+
+AB has eight units. BC has the same eight, six extra topics inside them, and two more units.
+
+| Unit | Share of the multiple-choice section (AB) | What it asks, by topic number | BC adds |
+|---|---|---|---|
+| **1. Limits and continuity** | 10–15% | 1.1–1.9: what a limit is; finding one from a graph, a table or algebra; squeezing. 1.10–1.13: breaks in a graph, and filling them. 1.14–1.16: limits at infinity, asymptotes, and the Intermediate Value Theorem | none |
+| **2. What a derivative is** | 10–15% | 2.1–2.4: average and instant rates, the definition, estimating, where one exists. 2.5–2.10: the power, sum, product and quotient rules; sine, cosine, e^x, ln x and the other trig functions | none |
+| **3. Derivatives of combined functions** | 5–10% | 3.1–3.4: the chain rule, implicit equations, inverses, inverse trig. 3.5–3.6: choosing a rule, and second and higher derivatives | none |
+| **4. Derivatives in context** | 10–15% | 4.1–4.3: meaning in a situation, motion on a line, other rates. 4.4–4.5: related rates. 4.6: estimating with the tangent line. 4.7: L'Hospital's Rule | none |
+| **5. Derivatives and graphs** | 15–20% | 5.1–5.2: Mean and Extreme Value Theorems. 5.3–5.7: rising, falling, highest, lowest, bending. 5.8–5.9: matching f, f′ and f″. 5.10–5.12: best-value problems, and curves given by an equation | none |
+| **6. Integrals** | 15–20% | 6.1–6.5: adding up change, Riemann sums, behavior of an area function. 6.6–6.10: rules for integrals, the Fundamental Theorem, antiderivatives, substitution, long division and completing the square. 6.14: choosing a method | 6.11, 6.12, 6.13 |
+| **7. Differential equations** | 5–10% | 7.1–7.2: writing one, and checking a solution. 7.3–7.4: slope fields. 7.6–7.8: separating variables, starting values, exponential growth | 7.5, 7.9 |
+| **8. Using integrals** | 10–15% | 8.1–8.3: average value, motion, totals in context. 8.4–8.6: area between curves. 8.7–8.12: volumes by slices, discs and washers | 8.13 |
+
+Units 9 and 10 are BC only.
+
+**So that BC is never blocked:** the list keeps the College Board's own numbers, including the gaps at 6.11 to 6.13, 7.5, 7.9 and 8.13. Each topic is marked AB or BC only. Adding BC later adds rows and renumbers nothing.
+
+### The exam
+
+- **From May 2027 the multiple-choice section changes:** 29 questions in 62 minutes without a calculator, then 13 in 38 minutes with one. It was 30 in 60 and 15 in 45.
+- The written section is 2 questions in 30 minutes with a graphing calculator, then 4 in 60 minutes without.
+- **Explaining counts.** Justifying an answer is 10–20% of the multiple choice and 35–60% of the written part. The platform cannot mark a free written explanation.
+
+### What the platform would need
+
+This is a first look, by unit. The topic-by-topic verdicts, like those for Geometry and Precalculus, wait for the document.
+
+| Need | Units | Where it comes from |
+|---|---|---|
+| Reading typed trig, logs, e and roots in any equal form | 2, 3, 4, 6, 7 | Piece E. Almost every typed derivative or integral depends on it |
+| "+ C": an integral that is right up to a constant | 6, 7 | A small addition to E |
+| A graph with holes, jumps and asymptotes to read limits from | 1 | Partly there: the drawing takes open and closed points. To be checked |
+| A tangent line that slides along a curve, and matching f, f′ and f″ | 2, 4, 5 | New screen |
+| Area under a curve, with rectangles the student sets | 6, 8 | New screen, sharing the grid with the tangent line |
+| Slope fields to draw and match | 7 | New screen, small once the arrows of piece G exist |
+| Slices, discs and washers | 8 | Pictures, from piece C |
+| Choosing the reasons for a claim, in order | 1, 5 | Piece B, the proof builder |
+
+**What this means for the order.** Nothing changes: A, then B, then C. E comes next, because calculus leans on it most.
+
+Sources, all College Board: [Course and Exam Description](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf), [Course at a Glance poster](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-at-a-glance-printable-poster.pdf), [AP Calculus AB course page](https://apcentral.collegeboard.org/courses/ap-calculus-ab), [AP Calculus AB exam page](https://apcentral.collegeboard.org/courses/ap-calculus-ab/exam), [AB sample syllabus](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-sample-syllabus-1.pdf), and [changes for 2026-27](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-and-exam-description-clarifications-effective-fall-2026.pdf).
