@@ -54,7 +54,7 @@ The audit took slice 4. The integrator then ruled that a phone's Home must say "
 | sha256 | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` |
 | Tree, with `SV-3-4-audit` below it | `2ffeda1cbc448688bf62e7caff8e9c4a33eb994e` on `main` `53cb8403c`; `db8b3bdd9cfd4fc74ea5444f5db579ffa8c106f0` on `main` `4d3a1e29f` |
 
-Checks on the second: off build identical to `main`'s; ledger 0; lint 0; browser 70 checks, exit 0, one of them this label at 390 wide, whole and on one line; `test:platform` **still running**.
+Checks on the second: off build identical to `main`'s; ledger 0; lint 0; browser 70 checks, exit 0, one of them this label at 390 wide, whole and on one line; `test:platform` **22,142 pass, 0 fail, 2 skipped**, exit 0.
 
 ## Departures from the approved design, all known ones
 
