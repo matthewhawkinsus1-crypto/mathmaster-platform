@@ -2,32 +2,31 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## Where this stands (2026-12-21)
+## Where this stands (2026-12-22)
 
-**16:45 UTC: the base moved again. Read `docs/handoffs/lanes/last-three-switches.md`, the top STATE line, first.** The R5 recorded below as delivered is superseded by the lead's ruling of one base for all three (`main` `c451f27e` + R1 to R4 + C1 to C3 + LINE23B); R5, R6 and R7 are NOT YET GATED on that base.
-
-**`main` moved on 2026-12-21 to `f3156b0b3` (the release). Everything below this paragraph that names `e281c2f33` is the record of the old base.** On the new `main`:
-
-- R5-PRE and R5-PRE2 apply unchanged and are **gated green on the tip**: [`fixes-on-f3156b0b3/`](fixes-on-f3156b0b3/README.md).
-- **R5 is re-cut on `f3156b0b3` + the first-release lane's R1 to R4 + the two fixes, and GATED GREEN** (tree `e3ac270b…`, sha256 `777d80ed…7015`): the next section. Delivered to audit four and the lead.
-- R6 and R7 are restacked on it locally. **R6 is NOT YET GATED** (its gate is running); **R7 is NOT YET GATED** and, on the lead's ruling, sits above the first-release lane's design (C) patches C1 to C3 (and LINE23B), without which it must not be merged or turned on.
-- R6 on the old base was gated but never delivered: platform and tools 23,726 with 0 failing; lint, builds, manifest, ledger clean; emulators 33 of 35 green. The two red: `test:challenge-finish` case 504 (the old base's known failure, fixed on the new stack) and one 25-second timeout in `test:line-graph-launch:emulator` that had passed in the two runs before it. Not explained; it is run again on the new stack.
+**R5 is re-cut on the lead's claims tip and GATED GREEN there** (the section "R5 on the claims tip"). R6 and R7 are restacked on it and **NOT YET GATED**. The lead has said one more round onto `main` is coming; the three cuts are re-applied on that tip once, so each is kept as a patch that says its base.
 
 | Patch | What it is | State |
 | --- | --- | --- |
-| R5-PRE | the fix for the sign-in fault R5 showed, one commit on bare `main` | gated green; audit four: TAKE. [`r5-pre/`](r5-pre/README.md) |
-| R5-PRE2 | three more callables refuse a caller with no district before they write, one commit on R5-PRE | gated green; audit four: TAKE. [`r5-pre2/`](r5-pre2/README.md) |
-| **R5** | `claimRequired` on, one commit | **Re-cut on 2026-12-21 with the administrators measurement the lead asked for: GATED, with the base's one known test failure. Audit four: TAKE (its row `463b11b4a`), both its items closed. Its release conditions: the ledger against `main` exits 0 at the re-cut; case 504 fixed; readiness lines 21, 23 and 24 READY with `--expect claimRequired=true`; the `INITIAL_TEACHER_EMAILS` hand check. To do at the re-cut: cite line 24 beside line 23 in the note.** One emulator case is red, and it is the base's own (below). **It can lock the root administrator out; see "Administrators" below.** [`r5/R5.patch`](r5/R5.patch) |
-| R6 | `scopeJobWalks` on, one commit on R5 | restacked on the final base; **NOT YET GATED** |
-| R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked on the final base; **NOT YET GATED**. Readiness line 22 stands in its way for the current district (question 4) |
+| R5-PRE, R5-PRE2 | the sign-in fault R5 showed, and three more callables that refuse first | **on `main`** (#864). [`r5-pre/`](r5-pre/README.md), [`r5-pre2/`](r5-pre2/README.md) |
+| R5-PRE3 | the batch deletion started for no district is refused before the deletion | **on `main`** (#876); audit four: TAKE, nothing owed. [`r5-pre3/`](r5-pre3/README.md) |
+| R5-PRE4 | two operator tools start their writes for the district they name | **on `main`** (#882); audit four: TAKE, nothing owed. [`r5-pre4/`](r5-pre4/README.md) |
+| **R5** | `claimRequired` on, one commit | **GATED GREEN on `claude/pr-district-claims` `7d8dd99b` + R5-PRE3 + R5-PRE4.** [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch). It goes to the owner only after R6's gate (the lead's ruling). **It can lock the root administrator out; see its operator's steps.** |
+| R6 | `scopeJobWalks` on, one commit on R5 | restacked; **NOT YET GATED** |
+| R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked; **NOT YET GATED** |
 
-`refuseInactiveDistrict` is not turned on anywhere. What it would add is question 3 at the end.
+`refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
+
+Everything from "R5 on `main` `f3156b0b3`" downward is the record of earlier bases. It is kept for the measurement, the administrators table and the reasoning, which have not changed; its hashes and its operator line numbers are superseded by the section "R5 on the claims tip". The R6 and R7 sections there are rewritten when each is gated.
 
 ## What is in this folder
 
 | Folder | What it is |
 | --- | --- |
-| `r5/` | The delivered `R5.patch` (on the new `main`) and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. `r5/old-base/`: the same for the cut on the old base. |
+| `r5-on-claims-tip/` | **The current `R5.patch`** and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
+| `r5-pre3/`, `r5-pre4/` | The third and fourth fixes beneath R5, each with its own record. |
+| `r6-q107-measurement/` | The weekly Path grades job run twice for a published week, measured on the emulator. |
+| `r5/` | The superseded `R5.patch` (on `main` `f3156b0b3`) and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. `r5/old-base/`: the same for the cut on the old base. |
 | `fixes-on-f3156b0b3/` | The two fixes on the new `main`: the gate of their tip. |
 | `r5-pre/`, `r5-pre2/` | The two fixes beneath R5, each with its own record. |
 | `rebuild/` | `build-base.sh` and `union-ledger.py`: build the base, and R5 on it, in a new worktree. |
@@ -37,7 +36,160 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 The earlier `candidates/` folder is removed. Its three patches were cut on a base the first-release lane has since re-cut; the branch history keeps them.
 
-## R5 on the new `main`: `claimRequired` (GATED GREEN, delivered 2026-12-21)
+## R5 on the claims tip: `claimRequired` (GATED GREEN, 2026-12-22)
+
+This is the current R5. One more re-apply is coming (the lead's next round onto `main`); the patch says its base so that it can be applied there once.
+
+| | |
+| --- | --- |
+| Base, said exactly | `claude/pr-district-claims` (#873) at `7d8dd99b96644621c54eeafe386f8f844968a49e`, tree `ca609b7ebdb7…` (R1 `00f0b7a24147`, R2 `aff9383f663c`, R3 `6b6ae982e456`, R4 `d4168b07ef61` beneath, with C1 to C3 and LINE23B; it holds `main` `09b0271d92`, so R5-PRE and R5-PRE2), **then two patches stacked by this lane** because that tip does not yet hold them: [`r5-pre3/R5-PRE3.patch`](r5-pre3/) and [`r5-pre4/R5-PRE4.patch`](r5-pre4/) (sha256 `7f6e4a5958e618602be53a8ecea7a59642ba775f562e339464a7934c65cb03fa`), each applied with `git am --committer-date-is-author-date`. **Base tree `bcae2adffcf63e81a7782633fb1cd40e1f33e31e`** (after R5-PRE3 alone: `05f23730…`). Both fixes are on `main` now (#876, #882), so on the next tip nothing is stacked. |
+| Patch | [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch), one commit, 164 files |
+| sha256 of the patch | `dc29750dc66e919bd2d26be7e6f67e81728095cd503f87da989af62fe1b9f50f` |
+| Tree after it | `23cc8ecc7f529cd9ea5757c5ebd8b81935cc9e19` |
+| Commit, as this lane built it | `df82c306f998633b06b05cf0f6ced161e9a60381` on parent `1d140457951fe5b07c0f509bbdc88deddad7503d` (the ids depend on who builds the base; the tree is the check) |
+| Must not be merged without | R1, R2, R3, R4, R5-PRE, R5-PRE2, R5-PRE3, R5-PRE4 |
+| Switches it assumes on | `stampNewWrites`, `dualWriteDistrictSettings` (R1); `issueDistrictClaim`, `requestDistrictFromAccount` (R2); `BROWSER_CARRIES_DISTRICT` (R3); `QUERIES_ASK_BY_DISTRICT` (R4) |
+
+**To rebuild:**
+
+```
+git fetch origin claude/pr-district-claims claude/lane-last-three-switches
+git worktree add --detach ../r5-rebuild 7d8dd99b96644621c54eeafe386f8f844968a49e
+cd ../r5-rebuild
+for p in r5-pre3/R5-PRE3.patch r5-pre4/R5-PRE4.patch r5-on-claims-tip/R5.patch; do
+  git show origin/claude/lane-last-three-switches:slice-patches/$p | git am --committer-date-is-author-date
+  git rev-parse HEAD^{tree}
+done
+```
+
+The three trees must read `05f23730…`, `bcae2adffcf63e81a7782633fb1cd40e1f33e31e`, `23cc8ecc7f529cd9ea5757c5ebd8b81935cc9e19`. Rebuilt here that way from the patch file: tree `23cc8ecc…`.
+
+**One switch and nothing else in what ships.** Outside `tests/` and `docs/` the patch touches one file, `functions/shared/districtTenancy.mjs`: `claimRequired: false` to `true`, and two comments. The other 163 files: 69 platform test files, 91 emulator test files, the ledger record, its note, and one row of the switches table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`.
+
+### What changed from the cut audit four read (sha256 `777d80ed…7015`, tree `e3ac270b…`)
+
+No code. The switch, its comments, the ledger record and its note are the same lines. 157 of the 160 files of that cut carry the same changed lines here. The delta, all of it in tests:
+
+- **Three platform test files that came to `main` with the lesson import (#862) after R5 was cut**, each given the one line R5 gives every proof of that kind (`test.after(standInClaimNotRequired())`, with the standard comment): `tests/platform/lessonDraftFunction.test.mjs`, `tests/platform/assignmentAiMetering.test.mjs`, `tests/platform/lessonImportFunctions.test.mjs`. Without it, R5's first gate on this base had 29 platform failures in these three files and nowhere else. The list, case by case: [`r5-on-claims-tip/first-gate-29-failures.txt`](r5-on-claims-tip/first-gate-29-failures.txt).
+
+  | File | Failing | The one reason |
+  | --- | --- | --- |
+  | `lessonDraftFunction.test.mjs` | 12 | every teacher caller is the file's `teacherAuth`, whose token carries a role and no district label; `draftAssignmentFromLesson` is wrapped, so the wrapper refuses first: "This account is not assigned to a district." |
+  | `assignmentAiMetering.test.mjs` | 10 | the same: the metered AI callables are wrapped and the file's callers carry no district label |
+  | `lessonImportFunctions.test.mjs` | 7 | 6 the same (`startLessonImport`, `discardLessonImport` asked by an unlabelled teacher); the 7th, the scheduled purge (line 242), is a knock-on of those six inside the file: run alone on the same code with `claimRequired` on as shipped it passes, and the job logs `{"district":"tx-desoto","purged":1,"failed":0}` |
+
+  **None is a product fault.** In every case the product does what R5 means it to: a caller with no district label and no record naming one is refused, before anything is read or written. What the three files measure (the draft, the metering, the import) is measured with the claim stood in off by name, every assertion as it was. No product file is changed; no test is skipped, loosened or deleted.
+- `tests/integration/solverRaceStoredPlan.test.mjs` (new on `main`): the same stand-in, for the same reason.
+- `tests/platform/districtWrappedGrading.test.mjs`: the tip's own list is now forty-two wrapped callables; R5's block (`expectClaimRequiredFindings`) is the same lines, merged by hand beside it.
+- `tests/platform/latePassBonus.test.mjs`: R5-PRE4 added cases to this file. R5's stand-in is the same line; the file's own `standing` helper now stands its switches in over it (`standInOver`), so the file-level stand-in is not dropped when a case restores.
+- `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`: the pin for readiness line 23 that the earlier cut carried "for that base only" is out, as that record said it would be: LINE23B is beneath R5 on this base.
+
+### What a person in the current district sees change
+
+Nothing, once the readiness lines of the operator's steps read READY. The built site is byte-identical to the parent's (below), and the code R5 switches is the same as measured in "The open question, settled by measurement" and "Administrators" further down.
+
+### The gate, with numbers (tree `23cc8ecc…`, every check on that tree)
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`) | 24,080 tests: 24,076 pass, 0 fail, 4 skipped |
+| Lint (`npm run lint`) | exit 0, 699 warnings; the parent has 699. No new warning |
+| `npm run build`, same build stamp as the parent's build | exit 0; all 782 files of `dist/` byte-identical to the parent's |
+| First load (`npm run check:first-load`) | exit 0, within its baseline; the files it measures are the parent's, byte for byte |
+| `npm run build:firebase` | exit 0 |
+| Functions manifest against the parent | exit 0: 277 functions, every definition identical |
+| Switch ledger, R5 against its parent (`1d140457…`) | exit 0: 1 file, 2 hunks, a 1, c 1, none unexplained, none without a box ([`r5-on-claims-tip/ledger-against-parent.txt`](r5-on-claims-tip/ledger-against-parent.txt)) |
+| The 38 emulator suites, one at a time (the `npm run` lines of `.github/workflows/full-platform-suite.yml`) | **all 38 exit 0: 1,564 tests, 1,564 pass.** `test:rules` 416 of 416, `test:challenge-finish` 675 of 675, `test:callable-boundaries:emulator` 89 of 89, `test:student-deletion:emulator` 47 of 47, `test:line-graph-launch:emulator` 4 of 4. One line per suite: [`r5-on-claims-tip/emulators.txt`](r5-on-claims-tip/emulators.txt) |
+
+The worktree was clean at the end of the run, on the commit it started on. This is the second full gate on this base: the first (29 platform failures, above; everything else the same numbers, lint one warning more for an unused import since removed) is what found the three files. A container restart killed one run part-way; it was started again from the beginning, and the numbers above are from that whole run.
+
+**Which base the ledger run used.** R5 is a stacked patch, so by the lead's ruling its ledger check is the run against its parent: exit 0. The run against `main` exits 1 (2 hunks without a box, 4 recorded hunks gone: [`r5-on-claims-tip/ledger-against-main.txt`](r5-on-claims-tip/ledger-against-main.txt)), as it must while R1 to R4 are not on `main`. The run against `main` is owed at the cut on a `main` that has the stack; nothing of R5 is released before that run exits 0.
+
+### Mutations (on this tree)
+
+| Mutation | Tests that turn red |
+| --- | --- |
+| The switch back off | `districtStamping` (2), `districtRequestDistrict` (2), `districtSignInClaims` (1), `signInUnderClaimRequired` (1), `studentSignInDistrict` (1), `districtClaimsBackfill` (1), `districtInactiveRefusal` (2), `sharedSettingsStep3` (2), `studentDistrictFromClass` (1), `switchLedger` (1) |
+| A caller with no label is not refused | `districtStamping` (1), `districtRequestDistrict` (4), `districtFeatureGate` (1), `sharedSettingsStep3` (2), `callerWithoutDistrictWritesNothing` (1), `studentSignInIdNotOnRoster` (4) |
+| A record naming no district is not refused | `districtStamping` (1), `districtRequestDistrict` (5), `districtSignInClaims` (2), `signInUnderClaimRequired` (6), `districtClaimsBackfill` (1), `districtInactiveRefusal` (2), `studentDistrictFromClass` (1), `callerWithoutDistrictWritesNothing` (3), `districtWrappedAccounts` (1), `districtWrappedGrading` (1) |
+| The proof's rule records nothing | `districtWrappedAccounts` (1), `districtWrappedGrading` (1), `districtWrappedTestCycle` (1) |
+| A labelled caller's difference is let through | `districtWrappedAccounts` (1) |
+
+Each file was put back after its run. The runs: [`r5-on-claims-tip/mutations.txt`](r5-on-claims-tip/mutations.txt). The first gate is itself the mutation for the three re-pinned files: without the stand-in, 29 red.
+
+### NOT RUN
+
+- The emulator mutation (a record naming no district not refused, against `claimRequiredStaffRecord` and `claimRequiredAdministrators`): run on the first base, where it turned both red (`r5/old-base/mutations.txt`); not repeated here. The two tests themselves ran here, green, in `test:callable-boundaries:emulator`.
+- The ledger against a `main` that has R1 to R4: there is no such `main` yet.
+- The gate on `main` as it is today (`d9b7ad8b…`): R5 is gated on the tip above, which holds `main` `09b0271d92`. It is gated again when it is re-applied on the lead's next tip.
+- The browser suites (Playwright) and any check on a real device.
+- Anything against a real Firebase project. Nothing was deployed. Nobody ran the operator's steps.
+
+### The operator's steps for R5. Nobody has run these.
+
+Every command is quoted from `main` `d9b7ad8b57e4` with its file and line. Six readiness lines (19 to 24) are not on `main`; R2 and the claims slice add them, and they are quoted from a checkout of the R5 commit and marked so. `<project-id>` and `<id>` are typed by the operator.
+
+**Before the release: what must read READY.** From a checkout of the R5 commit:
+
+```
+node scripts/district-readiness.mjs --district <id> --project <project-id> --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect claimRequired=true
+```
+
+(`scripts/district-readiness.mjs:5` for the command, `:9` for `--expect`, repeatable; "Exit code 0 only when no line is NOT READY", `:16`; it writes nothing, `:19`.)
+
+These lines must read READY, and the command must exit 0:
+
+- **Line 1, the district's record** (`scripts/lib/districtReadiness.mjs:8`; R5 checkout, printed at `:440`): "the record exists, is valid and is active".
+- **Line 3, backfill completeness** (`scripts/lib/districtReadiness.mjs:10`), for every collection. A hard precondition. The ones that lock a person out if left behind: `teacherDirectory` and every other staff record, the root administrator's included (a staff record naming no district is refused at sign-in, and the sign-in does not stamp it: measured, `r5-measurement/`); `classes` and `classJoinCodes`; and `grades`. `authThrottle` is expected to hold records with no district and is counted apart, never against readiness (R5 checkout: `scripts/lib/districtReadiness.mjs:458`).
+- **Line 6, accounts, staff and students** (`scripts/lib/districtReadiness.mjs:21`), judged because of `--expect issueDistrictClaim=true`. Without the `--expect` this line is only NOTED and proves nothing.
+- **Line 12, grades in no class** (`scripts/lib/districtReadiness.mjs:46`).
+- **Line 13, first links: classes and class codes** (`scripts/lib/districtReadiness.mjs:51`; R5 checkout, printed at `:611`): "every class and class code (classes, classJoinCodes) carries a district".
+- **Line 19, roster rows not naming their class's teacher.** Not on `main` (R5 checkout: `scripts/lib/districtReadiness.mjs:65`, printed at `:642`).
+- **Line 21, `claimRequired` only with `requestDistrictFromAccount`.** Not on `main` (R5 checkout: `scripts/lib/districtReadiness.mjs:90`, printed at `:684-687`). NOT READY for the pair "claimRequired on, requestDistrictFromAccount off", which refuses every PIN sign-in. That pair is never released.
+- **Line 23, the root administrator's staff record carries this district.** Not on `main` (R5 checkout: `scripts/lib/districtReadiness.mjs:95`, printed at `:736-751`).
+- **Line 24, every staff account's own staff record carries this district.** Not on `main` (R5 checkout: `scripts/lib/districtReadiness.mjs:103`, printed at `:769-778`).
+- **The three judged switch lines** the `--expect`s add (line 5, `scripts/lib/districtReadiness.mjs:16`).
+
+**The root administrator. The switch does not go on while line 23 or line 24 reads NOT READY.** Two states lock the root administrator out after R5, and line 23 reads NOT READY for both:
+
+1. their staff record exists and names no district;
+2. they have no staff record at all.
+
+In either, the sign-in is refused even with a labelled account (measured, "Administrators" below). Their own sign-in writes the record, with no district; the backfill stamps it.
+
+**A check by hand, which no readiness line can make** (line 24 says so itself). The operator reads the deployed value of the functions' environment variable `INITIAL_TEACHER_EMAILS` (`functions/lib/auth.js:154` reads it) and confirms that each address in it has a staff record (`teacherDirectory/<address>`) carrying the district. If one has not, the switch does not go on: that teacher would be refused at sign-in.
+
+If any line is NOT READY, stop. Accounts are labelled by the claims tool, dry run first (`scripts/backfill-district-claims.mjs:7` dry run, `:11` the write); it labels an account only from a record that already carries the district, so line 3 comes before line 6.
+
+**The two operator tools.** Neither the late-pass bonus tool nor the messaging-switches tool is run with `claimRequired` on from a checkout that does not hold R5-PRE4. It is on `main` since #882, so from a checkout of R5 on such a `main` both name their district: the bonus tool takes `--district <id>` (`scripts/pay-late-pass-bonus.mjs:17-20`; required once `claimRequired` is on) and the messaging tool already takes it (`scripts/set-district-messaging-switches.mjs:8-9`). Before PRE4, with the claim required, the bonus tool's write had no district to carry.
+
+**The release.**
+
+```
+node scripts/release-firebase.mjs            # the plan; deploys nothing
+node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
+```
+
+(`AGENTS.md:246-247`; the same commands at `scripts/release-firebase.mjs:14-15`.) The plan should name Cloud Functions only: R5 changes one file the functions load, nothing under `src/`, no rule and no index.
+
+**The check afterwards.**
+
+```
+node scripts/release-firebase.mjs --whats-live
+```
+
+(`AGENTS.md:313`, `scripts/release-firebase.mjs:16`.) Then the readiness report again, the same command: every line above still READY. Then one real sign-in of each kind by a person who agrees to try it: a teacher with Google, **the root administrator first**, a student with a PIN, a student with Google. A refusal reads "This account is not assigned to a district."; if anyone sees it, take the way back first and look afterwards.
+
+**The way back.** A release of the commit before R5 (`claimRequired: false`), by the same two release commands. A caller and a record with no district are the current district's again; R5 writes nothing, so there is nothing to undo in the data. **Order matters: R5 comes off BEFORE any release that turns R2's switches off.** With `requestDistrictFromAccount` off and `claimRequired` on, every PIN sign-in is refused and a scheduled job has no district to be asked for. Readiness line 21 reads NOT READY for that pair when asked with `--expect requestDistrictFromAccount=false`.
+
+### Audit four's release conditions (from its TAKE of the earlier cut), and where each stands
+
+1. The ledger against `main` exits 0 at the re-cut: still to come (above).
+2. Case 504 fixed: it is (`test:challenge-finish` 675 of 675).
+3. Readiness lines 21, 23 and 24 READY with `--expect claimRequired=true`: in the operator's steps.
+4. The `INITIAL_TEACHER_EMAILS` hand check: in the operator's steps.
+
+## R5 on `main` `f3156b0b3` (superseded: the record of the cut delivered on 2026-12-21)
 
 This is the R5 that is delivered. The section "R5: `claimRequired`" further down is the old base's record; it is kept for the measurement, the administrators table and the reasoning, which have not changed.
 
