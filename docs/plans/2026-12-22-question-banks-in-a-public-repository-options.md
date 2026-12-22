@@ -26,12 +26,10 @@
 
 | Test | Designs | Versions | Where its students' questions come from |
 | --- | ---: | ---: | --- |
-| Algebra I, District DOL 2 retest | 13 | 832 | Only this file |
-| Algebra II Honors, Polynomials and Radicals: Test, Corrections and Retest | 32 | 2,909 | Only this file: all 32 designs its plan names |
+| Algebra I, District DOL 2 retest | 13 | 832 | Only the published bank |
+| Algebra II Honors, Polynomials and Radicals: Test, Corrections and Retest | 32 | 2,909 | Only the published bank: all 32 designs its plan names |
 
-A student who searched the file for their own question would find it, with its answer beside it.
-
-**When My Math Path counts:** when the weekly grade is sent to Google Classroom, when a Live Challenge stands in for the Warm-Up, and when a teacher builds a secure Test from Path questions. Practice tests (SAT, ACT, TSIA2, ASVAB: 2,176 of the designs) use these banks too, but are not graded. Path questions are harder to look up, because the numbers change each time.
+**When My Math Path counts:** when the weekly grade is sent to Google Classroom, when a Live Challenge stands in for the Warm-Up, and when a teacher builds a secure Test from Path questions. Practice tests (SAT, ACT, TSIA2, ASVAB: 2,176 of the designs) use these banks too, but are not graded. The numbers in Path questions change each time, so they are less exposed.
 
 **How long:** the Path banks since August 2026, the secure Tests since 5 October 2026.
 

@@ -20,7 +20,7 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 - Counts over the 57 lesson files, the Path banks and the 2 secure banks.
 - **Not run:** any test suite except the ones named under "Checks" below, a real Chromebook, the new student view, production.
 
-The drivers are in `docs/handoffs/lanes/answer-keys-design/` as `.txt`, so nothing runs them by accident. `keys*.mjs` go in the Chromebook rig's folder (branch `claude/lane-review-student-chromebook-day`): run `keys.mjs` to seed, then one of the others. `sealcheck.mjs` and `fillcheck.mjs` go at the repository root, with the `.diff.txt` applied and a dev server on port 5213.
+The measuring scripts are not kept here, because this repository is public.
 
 ## Checks
 
@@ -33,15 +33,9 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
-None received yet.
+- **2026-12-22, lanes lead, standing instruction from the owner:** note anything that lacks commercial polish under `## Polish notes
 
-## Questions for the owner
-
-Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes.
-
-## Polish notes (raised only)
-
-- **After Log Out, the lesson with its answers stays on the device**, readable by the next person at a shared Chromebook. Page 1 fixes it for Exit Tickets and Quizzes only.
-- On an incorrect choice question, all three options get a red outline, not only the one chosen (`answer-keys-design/dol-choice-wrong.png`).
-- The "Exit ticket is open" notice covers part of the question's result on a 1366 by 768 screen (same picture).
-- A student's own grade record says whether a Quiz answer was right before the teacher releases it. The screen hides it; the record in the browser does not.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Exit Ticket, a choice question, after a wrong answer. Signed in as a student, question opened by its link, 1366 by 768 | All three options get a red outline, not only the one chosen, so it is unclear what was wrong. Picture: `answer-keys-design/dol-choice-wrong.png` | yes | student | not known | One made-up lesson, "Pick one." with three options |
+| The same screen, and a Quiz question after Submit | The "Exit ticket (DOL) is open, start now" notice covers part of the result, even when the student is already in the Exit Ticket. Pictures: `dol-choice-wrong.png`, `quiz-right.png` | yes | student | not known | The same made-up lesson and a made-up quiz |

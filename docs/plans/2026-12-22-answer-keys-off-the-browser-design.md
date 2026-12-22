@@ -17,44 +17,35 @@
 
 ## 1. What reaches the browser today
 
-I signed a made-up student in to the real app, with the real security rules and functions, on emulators. The lesson held marked answers so I could search for them.
+I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Answers reached the device at sign-in, for work not yet open, and Log Out did not clear them. On a shared Chromebook that matters.
 
-| Where I looked | What was there |
-| --- | --- |
-| Network traffic, on Home, nothing opened | The Exit Ticket's typed answer, its correct choice, its worked solution, and the recipe for a question with changing numbers. Also the answer to the quiz that was three days away |
-| Saved on the device (the browser's Firestore database) | The same |
-| Page memory, with an Exit Ticket question open | The finished answer to that student's own version, worked out by the browser, with its worked solution |
-| Saved on the device **after Log Out** | Still there |
+**This repository is public, so this page gives kinds and counts only.** The field-by-field detail and the measuring scripts are not here; the lanes lead can have them by message.
 
-The last row matters on shared Chromebooks: the next person at that device can read the file without signing in.
+### By kind
 
-### Field by field
+Exit Ticket and Quiz questions have the same shape. Counts are Exit Ticket questions in our 57 lesson files: **136 questions, 119 with a stored answer**. None of the files has a Quiz section, so Quiz findings come only from the made-up lesson.
 
-The browser downloads the whole lesson document, `assignments/{id}`. Exit Ticket and Quiz questions have the same shape, so this table holds for both. Counts are Exit Ticket questions in our 57 lesson files: **136 questions, 119 with a stored answer**. None of the 57 files has a Quiz section, so Quiz counts come only from the made-up lesson.
-
-| Field in `sections[].questions[]` | Gives away the answer? | Found |
+| Kind of information | Gives away the answer? | Found |
 | --- | --- | ---: |
-| `answerFields[].answer` | **Yes.** For a choice, it is the correct option's own words | 149 fields, 23 questions with choices |
-| `solutionReview` | **Yes**, worked out in full | 95 |
-| `generator.derived` | **Yes.** The formulas for the answer | 73 |
-| `correctEquation`, `correctDomain`, `correctRange`, `expectedConstraints`, `xIntercepts`, `yIntercept`, `behavior` and similar | **Yes** | 38 |
-| `acceptedAnswers` | **Yes** | 0 in these files; used by typed questions |
-| `misconceptions`, `numericTolerance` | Partly | 18 |
-| `questionFamily`, `generator.parameters` | With the app's own code, yes | 90 |
-| `prompt`, `graph`, `equations`, options | No. The student has to see these | all |
+| Typed answers and correct choices | **Yes** | 149 |
+| Worked solutions | **Yes** | 95 |
+| Recipes for questions with changing numbers | **Yes** | 73 |
+| Stored graph and equation features | **Yes** | 38 |
+| Notes on common mistakes, and how close counts as right | Partly | 18 |
+| The question itself: wording, graph, options | No. The student has to see it | all |
 
-The last row has a limit no design removes. If a question shows a graph, the data that draws the graph is on the device.
+The last row has a limit no design removes. If a question shows a graph, the data that draws it is on the device.
 
 ### What I checked in the earlier pages
 
 | Claim | Result |
 | --- | --- |
-| The key is in the lesson document, for these roles | **True.** Seen in the traffic, on disk and in memory |
+| The key is in the lesson document, for these roles | **True.** Seen in the running app |
 | The server re-marks the answer and ignores the browser's verdict | **True for all 136** Exit Ticket questions here: the server has a marker for each |
-| One path still records the browser's own verdict, in any role | **True**, by reading. As in the review, the details stay off this public page |
+| One known weakness in marking is still open | **True**, by reading. It is with the integrator and is not described here |
 | Exit Ticket and Quiz show no right or wrong, so students would notice nothing | **Wrong for the Exit Ticket.** It shows the verdict at once (`assignmentWorkspaceView.jsx:185`). True for the Quiz |
 | The October plan removes the key by deleting fields from the lesson | **No longer enough.** See section 2 |
-| The strict reading switches are on in production; the shadow key copy is deployed; how many live lessons are affected | **Could not check.** I have no production access |
+| Production settings, what is deployed there, and how many live lessons are affected | **Could not check.** I have no production access |
 
 ![Exit Ticket today: "Incorrect", at once](../handoffs/lanes/answer-keys-design/dol-choice-wrong.png)
 ![Quiz today: "Response submitted. Feedback opens later"](../handoffs/lanes/answer-keys-design/quiz-right.png)
@@ -118,7 +109,7 @@ I then filled in every box. In 8 answer-box questions, the check that says "Writ
 | The answer-form hint sent without the answer | The Test's question format. Lessons use a different one |
 | The code that rebuilds a student's version on the server, already used to mark it | |
 
-**The blank-submit lane.** I read its page and its branch at `b5f822a1`. It stops an empty Submit from using a try, and this design keeps that. The fix for the path that keeps the browser's verdict is not on that branch yet. This design needs it: for a sealed question, a browser's verdict must never be recorded. Slice 2 starts after that fix is on `main`.
+**The blank-submit lane.** I read its page and its branch at `b5f822a1`. It stops an empty Submit from using a try, and this design keeps that. The integrator's marking fix is not on that branch yet. This design needs it: for a sealed question, a browser's verdict must never be recorded. Slice 2 starts after that fix is on `main`.
 
 ## 4. Slices and days
 
@@ -156,7 +147,7 @@ Every slice ships behind a switch that is off. **With the switch off, the built 
 
 **4. The student screen.**
 - Files: `src/app/student/gradingControls.js`, `assignmentWorkspaceView.jsx`, `src/QuestionEngine.jsx`, `src/MultiAnswerGrader.jsx`, `src/platform/interaction/answerShapeGuard.js`, `src/platform/interaction/answerFormatHints.js`, the systems workspace and function characteristics screens, a new service and a new device store, both loaded only with a lesson.
-- Tests: open, drop the connection, answer, return. Log out, then search the device for the answer.
+- Tests: open, drop the connection, answer, return. After log out, no answer is left on the device.
 - Risk: medium. **First-load size is measured by content.** Nothing may be added to it.
 
 **5. Teacher screens.**
