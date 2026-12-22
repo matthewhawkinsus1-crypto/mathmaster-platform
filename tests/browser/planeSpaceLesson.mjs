@@ -14,9 +14,8 @@
  *                marked right. The solution's numbers are nowhere on the page
  *                until the student's own moves produce them.
  *   BOTH         fit between the app's bars with the lesson's own words above them.
- *   CLASSWORK 3 and the exit ticket's second question are still the written
- *                reflection, four options (their order is the
- *                content fixes lane's change).
+ *   CLASSWORK 3 and the exit ticket's second question are not Plane Space: what
+ *                they ask is the content fixes lane's to say.
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -160,14 +159,11 @@ const assertFits = async (page, label) => {
 }
 
 /* ------------------------------- the two that stay: written reflection, right one not first */
-for (const [id, right] of [['3x3-d1-cw-3', 'The ordered triple satisfies all three equations, so the point lies on all three planes.'], ['3x3-d1-dol-2', 'Its coordinates make all three equations true at the same time.']]) {
+for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) {
   const { page, errors } = await open(id, 'body');
   const asked = await question(page);
-  assert.equal(asked.type, 'systemsWorkspace');
-  assert.equal(asked.mode, 'spatial');
-  const [field] = asked.answerFields;
-  assert.equal(field.answer, right);
-  assert.ok(field.options.includes(right));
+  assert.equal(asked.type, 'systemsWorkspace', `${id} is still a Systems Workspace question`);
+  assert.equal('planeSpace' in asked, false);
   assert.equal(await page.locator(ROOT).count(), 0, `${id} is not a Plane Space item`);
   await page.close();
   assert.deepEqual(errors.filter((error) => !/WebGL|three/i.test(error)), [], id);

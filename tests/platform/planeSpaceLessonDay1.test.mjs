@@ -104,14 +104,10 @@ test('the lesson as changed is one Pre-Flight passes', () => {
   assert.equal(model.isValid, true);
 });
 
-test('the two that stay are still the written reflection, and carry no Plane Space block', () => {
-  // Where their right option sits is the content fixes lane's change, not this patch's.
+test('the other two plane questions are not Plane Space and carry no block', () => {
+  // What they ask, and where their right option sits, is the content fixes lane's to say.
   for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) {
-    const question = byId(id);
-    assert.equal(question.type, 'systemsWorkspace');
-    assert.equal(question.mode, 'spatial');
-    assert.equal(question.answerFields[0].type, 'choice');
-    assert.ok(question.answerFields[0].options.includes(question.answerFields[0].answer));
+    assert.equal(byId(id).type, 'systemsWorkspace');
     assert.equal('planeSpace' in authoredById(id), false);
   }
 });
