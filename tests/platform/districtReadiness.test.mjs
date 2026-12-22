@@ -93,6 +93,7 @@ test('a district with everything in place: every line ready or noted, and the re
     [23, 'the root administrator\'s staff record exists and carries this district', 'ready'],
     // Line 24: every account labelled a teacher has a staff record carrying this district: READY.
     [24, 'every staff account\'s own staff record carries this district', 'ready'],
+    [25, 'the scoped walks\' indexes are built', READINESS.NOTED],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -1053,4 +1054,43 @@ test('24. every staff account\'s own staff record: each account labelled a teach
     + UNSEEN, false]);
   assert.deepEqual(judged(undefined, { expect: { claimRequired: true } }).slice(0, 3), [24, READINESS.NOT_READY, `not counted. ${UNSEEN}`]);
   assert.deepEqual(judged(undefined).slice(0, 2), [24, READINESS.NOTED]);
+});
+
+test('the report says what claimRequired was judged as: the expected value when one is given, else this checkout\'s', () => {
+  // The release that turns claimRequired on reads this (scripts/lib/releaseReadinessGate.mjs).
+  const facts = READY_FACTS();
+  assert.deepEqual(readinessReport({ ...facts, expect: { claimRequired: true } }).judgedWith, { claimRequired: true });
+  assert.deepEqual(readinessReport({ ...facts, expect: { claimRequired: false }, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: true } } }).judgedWith, { claimRequired: false });
+  assert.deepEqual(readinessReport({ ...facts, expect: {}, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: true } } }).judgedWith, { claimRequired: true });
+  assert.deepEqual(readinessReport({ ...facts, expect: {}, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: false } } }).judgedWith, { claimRequired: false });
+});
+
+test('line 25, the scoped walks\' indexes: not read unless the project\'s list is handed in; then judged once scopeJobWalks will be on', () => {
+  const line25 = (facts) => readinessLines(facts).find((entry) => entry.number === 25);
+  const facts = READY_FACTS();
+  const scoped = (value) => ({ ...facts.switches, tenancy: { ...facts.switches.tenancy, scopeJobWalks: value } });
+  // No list handed in: noted, whatever the switch, so no report's verdict changes for want of a file.
+  for (const value of [true, false]) {
+    const entry = line25({ ...facts, switches: scoped(value) });
+    assert.equal(entry.status, READINESS.NOTED);
+    assert.match(entry.why, /^not read: the tool reads no index\. Hand in the project's own list \(--indexes <file>\) to have the 7 judged$/);
+  }
+  assert.equal(line25({ ...facts, walkIndexes: null }).status, READINESS.NOTED);
+  // All seven there and built.
+  const built = line25({ ...facts, walkIndexes: { readable: true, missing: [], building: [] } });
+  assert.deepEqual([built.status, built.why], [READINESS.READY, "all 7 are in the project's list and built"]);
+  // One missing, one still building: NOT READY once the switch will be on (this checkout's, or expected), noted before.
+  const short = { readable: true, missing: ['presence'], building: [{ collectionGroup: 'examSessions', state: 'CREATING' }] };
+  const on = line25({ ...facts, switches: scoped(true), walkIndexes: short });
+  assert.equal(on.status, READINESS.NOT_READY);
+  assert.match(on.why, /^missing: presence; not built yet: examSessions \(CREATING\)\. With scopeJobWalks on, each of those collections' scheduled job fails at its first run/);
+  assert.equal(line25({ ...facts, switches: scoped(false), walkIndexes: short }).status, READINESS.NOTED);
+  assert.equal(line25({ ...facts, switches: scoped(false), expect: { scopeJobWalks: true }, walkIndexes: short }).status, READINESS.NOT_READY);
+  assert.equal(line25({ ...facts, switches: scoped(true), expect: { scopeJobWalks: false }, walkIndexes: short }).status, READINESS.NOTED);
+  assert.equal(readinessReport({ ...facts, switches: scoped(true), walkIndexes: short }).ready, false);
+  // A file that is not the list is never in order.
+  for (const value of [true, false]) {
+    const entry = line25({ ...facts, switches: scoped(value), walkIndexes: { readable: false, missing: [], building: [] } });
+    assert.deepEqual([entry.status, entry.why], [READINESS.NOT_READY, "the file handed in (--indexes) is not the project's index list"]);
+  }
 });
