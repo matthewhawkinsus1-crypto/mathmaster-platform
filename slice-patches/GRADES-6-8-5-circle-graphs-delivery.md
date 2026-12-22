@@ -33,7 +33,7 @@ A circle graph whose percents do not make 100, with a part under a tenth of the 
 - **In a browser:** 1366, 390, 360 and 320 pixels wide, with text at 100%, 150% and 200% (390 wide) and 150% (360 wide). No words overlap or leave the picture. The words grow when the text size is changed while the question is open. Dark mode and a contrast theme were seen on the first cut. Not checked with a real screen reader.
 - **Off build:** all 783 files are byte for byte patch 3's.
 - **Lint** and the **switch ledger:** exit 0.
-- **Full platform suite:** running on this cut; the result will be added here.
+- **Full platform suite:** 22,168 pass, 0 fail, 2 skipped, on this cut.
 
 ## Audit
 
