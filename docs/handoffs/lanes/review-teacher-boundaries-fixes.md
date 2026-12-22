@@ -1,7 +1,8 @@
 # Fixes: a teacher and the classes of other teachers
 
 For findings 1 and 2 of `review-teacher-boundaries.md` and finding 1 of `review-teacher-first-hour.md`. Four separate changes, five patches in
-`slice-patches/`, each cut alone on main `dc3ce3280282`; each also applies on main `c874fbe1d87f`, and all together there. Nothing is merged or
+`slice-patches/`. 1c is cut on main `d542afea7b2f`, because #894 added a ledger file it also adds (it keeps both sets of entries); the others are
+cut on main `dc3ce3280282`. All apply together on `d542afea7b2f`. Nothing is merged or
 deployed, and no real project was read or written. The tests that showed the faults are turned around inside each patch.
 
 | | Patch | Rules deploy? | What it does | What people see |
@@ -136,7 +137,7 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
 |---|---|---|
-| `TEACHER-SEES-OWN-CLASSES` | `67436c6cbd0bb0c0f142e8dd82d8362b87ef4fa5e4b49e399ed7fcbdd0424d45` | `993148c05d63e90e5e3daaa4a30c2b38fcaa59ed` |
+| `TEACHER-SEES-OWN-CLASSES` | `5d1428ab17656051b3a586bafb0ec6b6a63f8fbb9603d832e736921df9d1141e` | `0c27c9226205ef4a5a5d124f3e916c6d6a8798ac` (on `d542afea7b2f`) |
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
 | `TEST-CYCLE-RECORDS-OWNER` | `ad55e31871d39a2277d2c86c2e20d51c2a57e9338a067ae644429d3e5841e1ed` | `8656941c98e1e5325e39089e0fcda7aef0b16c25` |
