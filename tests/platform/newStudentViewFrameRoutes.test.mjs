@@ -24,6 +24,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { observeThenPublish } from '../../src/platform/layout/publishAfterResize.js';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { LEVEL } from '../../src/platform/student/navigationModel.js';
 
@@ -165,13 +166,16 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
   }, { optedIn: ['910004', '910005'] });
 });
 
-const withChrome = async (run) => {
+const withChrome = async (run, { wide = false } = {}) => {
   await withVite(async ({ server }) => {
     const React = (await import('react')).default;
     const { createRoot } = await import('react-dom/client');
     const { default: StudentFrameChrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
     const container = document.createElement('div');
     document.body.appendChild(container);
+    // helpers/minimalDom.mjs matches tag names only; the chrome asks for its own top bar by its attribute.
+    document.querySelector = (selector) => { const name = /^\[([a-z-]+)\]$/.exec(selector)?.[1]; return (name && find(document.documentElement, (element) => element.hasAttribute(name))[0]) || null; };
+    if (wide) window.matchMedia = (query) => ({ matches: !/pointer: coarse/.test(query), addEventListener() {}, removeEventListener() {} });
     const caught = [];
     const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error), onUncaughtError: (error) => caught.push(error) });
     const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
@@ -195,6 +199,7 @@ const frameWith = (routes, extra = {}) => ({
   support: {},
   saveStatus: { tone: 'saved', text: 'All work saved' },
   lateOrMissing: 0,
+  observeThenPublish,
   ...extra,
 });
 const placeLinks = (container) => find(container, (element) => element.localName === 'a' && element.hasAttribute('data-place'));
@@ -207,8 +212,8 @@ test('after App\'s state moves, the chrome draws and goes by the new render\'s r
     assert.deepEqual(current(container), [LEVEL.GRADES]);
 
     // studentDashboardMode moves: the current place follows, and a press is the new render's.
-    // (My Path, not Rewards: the phone's bar has no Rewards until 1c's More, and
-    // this page's layout is whichever studentFrameLayout.js finds.)
+    // (My Path, not Rewards: on a phone Rewards is in More, and this page's
+    // layout is whichever studentFrameLayout.js finds.)
     const second = routesFor('second', { studentDashboardMode: 'mathPath' });
     await draw(frameWith(second));
     assert.deepEqual(current(container), [LEVEL.MATH_PATH]);
@@ -253,15 +258,77 @@ test('during a secure exam the chrome draws nothing, routes or not: a rail is a 
   });
 });
 
-test('the top bar draws only what today\'s identity bar lacks: Up, the breadcrumb, the save status; no points chip and no account', async () => {
+test('a secure exam is a session\'s id, not `true` (useSecureExamActive): that stops the frame too', async () => {
   await withChrome(async ({ draw, container }) => {
+    const exam = await import('../../src/platform/assessment/secureExamPresence.js');
+    exam.setSecureExamActive('exam-session-1');
+    try {
+      assert.equal(exam.isSecureExamActive(), true);
+      await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
+      assert.equal(elements(container).length, 0);
+    } finally { exam.clearSecureExamActive(); }
+  });
+});
+
+const pressable = (container) => find(container, (element) => ['a', 'button'].includes(element.localName)).map((element) => element.getAttribute('aria-label') || element.textContent.trim());
+const account = (extra = {}) => ({
+  studentId: '910004', student: { firstName: 'Riley', lastName: 'Moreno' }, period: 'Period 2', course: 'algebra1',
+  classPoints: { unavailable: false, account: { balance: 240 }, grants: [] }, onLogout: () => {}, logoutRisk: null, ...extra,
+});
+
+test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the live chip, the save status, the points, the account, in that order', async () => {
+  await withChrome(async ({ draw, press, container, caught }) => {
     const routes = routesFor('top', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.GRADES } });
-    await draw(frameWith(routes, { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' } }));
+    const opened = [];
+    const live = {
+      warmup: { assignment: { id: 'w1' }, state: { status: 'active', endsAt: new Date(Date.now() + 300000), questionIndices: [2, 3] }, questionIndices: [3] },
+      assignments: [], schedule: null, tracker: {}, now: Date.now(), classContext: { classId: 'c1' }, open: (...args) => opened.push(args),
+    };
+    const frame = { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' }, account: account(), live };
+    await draw(frameWith(routes, frame));
     const [top] = container.querySelectorAll('header');
-    assert.ok(top);
-    assert.equal(find(top, (element) => element.hasAttribute('data-student-up')).length, 1, 'the one Up place');
+    const parts = find(top, (element) => /^(sv-crumbs|sv-live|sv-saved|sv-points|sv-account)$/.test(element.getAttribute('class') || '') || element.hasAttribute('data-student-up')).map((element) => element.getAttribute('class'));
+    assert.deepEqual(parts, ['sv-up', 'sv-crumbs', 'sv-live', 'sv-saved', 'sv-points', 'sv-account']);
     assert.equal(find(top, (element) => element.getAttribute('role') === 'status')[0]?.textContent, 'Not saved yet');
-    assert.equal(find(top, (element) => /sv-points|sv-account/.test(element.getAttribute('class') || '')).length, 0, 'no second points chip or account');
-    assert.equal(find(top, (element) => element.localName === 'button').length, 1, 'Up is the top bar\'s one button');
+    assert.equal(find(top, (element) => element.getAttribute('class') === 'sv-points')[0].getAttribute('aria-label'), '240 Class Points');
+    assert.ok(pressable(top).includes('Riley Moreno, Algebra I · Period 2. Account and Log out'));
+    // The top bar is before the rail in the page, so the keyboard meets it first.
+    assert.ok(elements(container).indexOf(top) < elements(container).indexOf(find(container, (element) => element.hasAttribute('data-student-frame-places'))[0]));
+    const [chip] = find(top, (element) => element.hasAttribute('data-student-live'));
+    await press(chip);
+    assert.deepEqual(opened, [['w1', 3]]);
+    // A student who declutters has no breadcrumb and no points chip; the save status and the account stay.
+    await draw(frameWith(routes, { ...frame, support: { declutter: true, hideCountdowns: true } }));
+    const [quiet] = container.querySelectorAll('header');
+    assert.equal(find(quiet, (element) => /sv-points|sv-crumbs/.test(element.getAttribute('class') || '')).length, 0);
+    assert.equal(find(quiet, (element) => /^(sv-saved|sv-account)$/.test(element.getAttribute('class') || '')).length, 2);
+    assert.doesNotMatch(find(quiet, (element) => element.hasAttribute('data-student-live'))[0].textContent, /\d/, 'no countdown');
+    assert.deepEqual(caught, []);
+  }, { wide: true });
+});
+
+test('while the frame is drawn the page says so, and one notice at a time for a student who declutters; both go when it does', async () => {
+  await withChrome(async ({ draw }) => {
+    const page = document.documentElement.dataset;
+    await draw(frameWith(routesFor('one', {}), { support: { declutter: true } }));
+    assert.deepEqual([page.studentFrame, page.studentNotices], ['drawn', 'one']);
+    await draw(frameWith(routesFor('two', {})));
+    assert.deepEqual([page.studentFrame, page.studentNotices], ['drawn', undefined]);
+    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-1', support: { declutter: true } }));
+    assert.deepEqual([page.studentFrame, page.studentNotices], [undefined, undefined]);
+  });
+});
+
+test('the account and the Rewards note say only what is known', async () => {
+  await withVite(async ({ server }) => {
+    const { studentFrameAccountFor, studentRewardsNote } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    assert.equal(studentFrameAccountFor(null), null);
+    assert.deepEqual(studentFrameAccountFor(account()), { name: 'Riley Moreno', context: 'Algebra I · Period 2', points: 240 });
+    const unknown = studentFrameAccountFor(account({ course: null, classPoints: { unavailable: true, account: { balance: 0 } } }));
+    assert.deepEqual([unknown.context, unknown.points], ['Period 2', null], 'no course guessed, and points that did not load are not 0');
+    const now = Date.now();
+    assert.equal(studentRewardsNote({ grants: null }, 240, now), '240 Class Points');
+    assert.equal(studentRewardsNote({ grants: [] }, 1, now), '1 Class Point');
+    assert.equal(studentRewardsNote({ inventoryUnavailable: true, grants: [] }, null, now), '');
   });
 });
