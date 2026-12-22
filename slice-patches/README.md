@@ -4,6 +4,8 @@ Each patch is a plain `git diff --binary`: apply it with `git apply --index` on 
 
 **Gated** means the full platform run, lint, build, first load and ledger are green for it. **Not yet gated** means those runs are still to come, and the patch may change if one goes red; its sha256 here changes with it. Audits may read either.
 
+Each patch's ledger is exact on its own base. Put several in one pull request and the ledger wants one new set of records for them, as CONTENT-FIXES-1-MARKING-COMBINED has. Ask this lane for that file.
+
 | Patch | Base | Commit in my checkout | Tree | sha256 | State | Delivery note |
 |---|---|---|---|---|---|---|
 | `CONTENT-FIXES-1-MARKING-COMBINED.patch` | main `3c11bfcef` | `ab7428719` | `c929304be` | `60529ff86602c72b14562178a66a036c79860f388203ec4ea1f8bde241fe88b2` | the three parts are gated and passed by audit six; this tree has its ledger and 238 tests | `docs/plans/content-fixes-1-marking-combined.md` |
@@ -14,9 +16,9 @@ Each patch is a plain `git diff --binary`: apply it with `git apply --index` on 
 | `SYSTEMS-3X3-LESSON.patch` | main `32a5b9bb4` | `d5181292f` | `1b973d894` | `968f4b89dca55ff7c1371e2fb6d2e2e3de7e9bd57d43cc376578953981a27d70` | gated | `docs/plans/systems-3x3-lesson.md` |
 | `LESSON-FILES-NO-DISTRICT-NAME.patch` | `SYSTEMS-3X3-LESSON` (`d5181292f`); it also applies on main alone | `642956b13` | `77235d645` | `33f5b29051bcf1349d39b6fe309d8a98139a955a36bff7468b7971c3cf83f95a` | gated | `docs/plans/lesson-files-no-district-name.md` |
 | `SYSTEMS-3X3-LESSON-TEST.patch` | `LESSON-FILES-NO-DISTRICT-NAME` (`642956b13`); it needs only `SYSTEMS-3X3-LESSON` | `db50150f5` | `c7aefb062` | `f93f0a3a613481b78f49d53abd94ef521f5c2b198f13aba498f63a373f51a03a` | test file only; not yet in a full run | `docs/plans/systems-3x3-lesson-test.md` |
-| `CONTENT-FIXES-3-WORDING.patch` | `CONTENT-FIXES-2-COURSE` (`cd85b1aa2`) | `a23cd91d2` | `bf18bda3c` | `fcf3825ec402898585a8bb7074f2433f429574448b20f77f4721057095466eec` | not yet gated | `docs/plans/content-fixes-3-wording.md` |
-| `CONTENT-FIXES-4-EXPLANATIONS.patch` | `CONTENT-FIXES-3-WORDING` (`a23cd91d2`) | `f62ef18f8` | `b7f028ee0` | `7080f2d4ed8032f48fe9af0c6ad167bc449d68fb8cfd71d92b9aea80f8c2f0aa` | not yet gated | `docs/plans/content-fixes-4-explanations.md` |
-| `CONTENT-FIXES-5-TAGS.patch` | `CONTENT-FIXES-4-EXPLANATIONS` (`f62ef18f8`) | `4b94b26e7` | `ba618da98` | `8adae35af667a6de8076c7e5961c3a4fe4d3f87f26672616583be0bc5ef341fb` | not yet gated | `docs/plans/content-fixes-5-tags.md` |
+| `CONTENT-FIXES-3-WORDING.patch` | `CONTENT-FIXES-2-COURSE` (`cd85b1aa2`) | `a23cd91d2` | `bf18bda3c` | `fcf3825ec402898585a8bb7074f2433f429574448b20f77f4721057095466eec` | gated | `docs/plans/content-fixes-3-wording.md` |
+| `CONTENT-FIXES-4-EXPLANATIONS.patch` | `CONTENT-FIXES-3-WORDING` (`a23cd91d2`) | `f62ef18f8` | `b7f028ee0` | `7080f2d4ed8032f48fe9af0c6ad167bc449d68fb8cfd71d92b9aea80f8c2f0aa` | gated | `docs/plans/content-fixes-4-explanations.md` |
+| `CONTENT-FIXES-5-TAGS.patch` | `CONTENT-FIXES-4-EXPLANATIONS` (`f62ef18f8`) | `4b94b26e7` | `ba618da98` | `8adae35af667a6de8076c7e5961c3a4fe4d3f87f26672616583be0bc5ef341fb` | gated | `docs/plans/content-fixes-5-tags.md` |
 | `CONTENT-FIXES-2-EXAM.patch` | `CONTENT-FIXES-5-TAGS` (`4b94b26e7`) | `5e07faa5a` | `4f769cc8e` | `55da3012f0787711dc034f6eee8328c87b580ba96121073703fdad51607ec652` | not yet gated | `docs/plans/content-fixes-2-exam.md` |
 | `CONTENT-FIXES-3-TO-5-EXAM.patch` | `CONTENT-FIXES-2-EXAM` (`5e07faa5a`) | `e45bcd9c5` | `51f801c67` | `3fdced84e4c995596d8dd7c7047ad7e54da5b996ef2ffae4bdf5ecea841b6973` | not yet gated | `docs/plans/content-fixes-3-to-5-exam.md` |
 | `CONTENT-FIXES-6-OWN-POINT.patch` | `CONTENT-FIXES-3-TO-5-EXAM` (`e45bcd9c5`) | `c2c6be16e` | `e229ff1ee` | `5e4e59c474fcf0b5afc42c441181d7ef22db8e3b5b5f98388cd349d0a142b748` | not yet gated | `docs/plans/content-fixes-6-own-point.md` |

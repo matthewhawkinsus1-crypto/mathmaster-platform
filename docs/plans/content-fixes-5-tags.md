@@ -7,7 +7,21 @@
 
 ## Proof
 
-No question, key or number changes here, only the standard or the DOK level each question is counted under.
+Most rows change only the standard or the DOK level a question is counted under.
+
+**Seven Grade 8 questions are rewritten, so their keys are new.** Each was tagged 8.3B, 8.10A or 8.11A but asked for something else, such as a coordinate after a dilation. Now each asks what its standard asks. The old question is gone from new draws; one already issued keeps its own key.
+
+| Question | It now asks | Key |
+|---|---|---|
+| `mm_gen_8_8_3B_coordinate-image` | which statement about a dilated triangle is true (3 options) | the length is multiplied and the angle stays |
+| `mm_gen_8_8_3B_table-coordinate` | the missing side of a dilated figure | `{{bk}}`, which is b times k |
+| `mm_gen_8_8_3B_reverse-factor` | the scale factor from two side lengths | `{{k}}` |
+| `mm_gen_8_8_10A_translate-point` | the length of a segment after a translation | `{{L}}` |
+| `mm_gen_8_8_10A_rotation-table` | an angle after a rotation | `{{b}}` |
+| `mm_gen_8_8_10A_reverse-translation` | which transformation reverses the order of the vertices | a reflection |
+| `mm_gen_8_8_11A_trend-predict` | which point shows a student on a scatterplot | (practice time, score) |
+
+Each was issued and marked by the server's own grader on 12 draws. The right answer was marked right all 84 times. Every wrong option, or four wrong numbers for a number box, was refused: 288 refusals and no wrong answer accepted.
 
 ## familyVersion and a student's stored mastery
 
@@ -25,7 +39,12 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
+
+- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base f62ef18f8 --head HEAD` exits 0.
 
 ## Before and after
 

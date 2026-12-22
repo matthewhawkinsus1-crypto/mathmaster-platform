@@ -9,6 +9,8 @@
 
 On the finished stack every bank was drawn 83,425 times in all, and every draw gave a complete question. `npm run check:writing` passes.
 
+**Keys.** No bank question changes its key: old and new were drawn side by side for all 221 families. In the lessons, the right option is reworded in `l2-cw-6`, `m3t2l1-cw-4` and `m3t2l1h-cw-4`; it is the same option in the same place. The back-up question of `m4t1l4-wu-3` and `m4t1l4h-wu-3` now asks about √200, not √50, so its right option is "14 and 15".
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 221 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -23,7 +25,12 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
+
+- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base a23cd91d2 --head HEAD` exits 0.
 
 ## Before and after
 

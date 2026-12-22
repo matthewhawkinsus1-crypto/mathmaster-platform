@@ -9,6 +9,20 @@
 
 On the finished stack every bank was drawn 83,425 times in all, and every draw gave a complete question. `npm run check:writing` passes, with no text over a limit that is not on the list.
 
+**Keys.** Old and new were drawn side by side for all 497 families (40 draws of each version). In seven, the key itself is written differently or comes from new numbers:
+
+| Question | Before | After |
+|---|---|---|
+| `mm_gen_8_8_7C_ladder-context` | height 2mn, some ladders far too long | height 2smn, ladders of 41 feet or less |
+| `mm_gen_6_6_5B_discount` | p × k | p × k ÷ 5, from the new prices |
+| `mm_A_2B_v2_error-point-slope-sign`, version 2 | `y=1x- 3` | `y=x- 3` |
+| `mm_gen_7_7_5B_circumference-diameter-ratio`, `mm_gen_7_7_9C_semicircle-rectangle`, `mm_A_9B_v2_recover-start` | 3.1399999999999997 | 3.14: the same number without the computer's stray digits |
+| `mm_A2_3D_v2_rounded-residual-tolerance` | 0.03960000000000008 | 0.0396: the same |
+
+**One question takes its answer another way.** Version 2 of `mm_A_3C_v2_multi-feature-intercepts` had five number boxes and a choice. Now the student plots both intercepts and types the slope, as in version 1.
+
+The server's own grader marked the right answer right in every draw tried (12 each) and refused the wrong ones.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 497 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -23,7 +37,12 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
+
+- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base cd85b1aa2 --head HEAD` exits 0.
 
 ## Before and after
 

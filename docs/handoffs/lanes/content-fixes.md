@@ -18,10 +18,10 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | gated; with audit ten |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | not yet gated; its run is going |
-| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | not yet gated; same run |
-| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks | not yet gated; same run |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | not yet gated; next run |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | gated; to audit eight |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | gated; to audit eight |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | gated; to audit ten |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | not yet gated; its run is going |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
@@ -104,7 +104,6 @@ Raised only.
 - M83: the right verdict is "keep" in every draw. Some exam families also have a right option that never changes (SAT 422, TSIA2 442, A2 8C 348).
 - SAT asymptote families are tagged A2.6G; A2.6K fits better (Path row 378).
 - A complex answer can print as `1i`, and one A2 8C review prints `+ (0)(5)` when b is 0.
-- Many SAT and TSIA2 families have no hint at all.
 - ASVAB says "bracket" for a parenthesis in about 90 places.
 - The platform's own worked-example sentence at `src/platform/supports/families/linearReasoning.js:805` is 28 words long. The limit is 15, so a new question cannot use it.
 - Row 70: the leak check flags hints that use a number only as an instruction ("move 1 unit right").
