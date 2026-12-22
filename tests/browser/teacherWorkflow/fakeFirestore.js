@@ -233,33 +233,23 @@ export const recordHarnessCallable = (name, responseBytes = null) => {
 // teacher's load to localStorage on every change is the harness's cost, not the
 // app's, and gradeExportPerfProbe.mjs times the app.
 const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale';
-// The preview's school (`&states=1`) is one school in every tab: what another tab saved is taken in before this one
-// saves, and as soon as it is saved, so a Live Challenge can be watched and played side by side. Every other page
-// keeps the copy it opened.
+// The preview's school (`&states=1`) is one school in every tab (sharedSchool.js): each tab sends the documents it
+// changed and takes in the others'. Every other page keeps the copy it opened.
 const sharedByTabs = new URLSearchParams(window.location.search).get('states') === '1';
 const unsaved = new Set();
-let lastSaved = null;
-const takeOtherTabs = () => {
-  if (!sharedByTabs) return false;
-  let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch { return false; }
-  if (!saved || saved === lastSaved) return false;
-  lastSaved = saved;
-  const theirs = new Map(JSON.parse(saved));
-  const mine = [...unsaved];
-  [...store.keys()].forEach((path) => { if (!theirs.has(path) && !unsaved.has(path)) remove(path); });
-  theirs.forEach((data, path) => { if (!unsaved.has(path)) put(path, revive(data)); });
-  unsaved.clear();
-  mine.forEach((path) => unsaved.add(path));
-  return true;
-};
+const sharedSchool = sharedByTabs ? await (await import('./sharedSchool.js')).openSharedSchool({
+  apply: (docs, { whole = false } = {}) => {
+    if (whole) [...store.keys()].forEach((path) => { if (!Object.hasOwn(docs, path)) { remove(path); unsaved.delete(path); } });
+    Object.entries(docs).forEach(([path, data]) => { if (data) put(path, revive(data)); else remove(path); unsaved.delete(path); });
+    // At load there is nothing listening yet.
+    listeners.forEach((listener) => listener.emit());
+  },
+}) : null;
 const persist = () => {
   if (volatile) return;
-  if (sharedByTabs) {
-    takeOtherTabs();
+  if (sharedSchool) {
+    if (unsaved.size) sharedSchool.send(Object.fromEntries([...unsaved].map((path) => [path, store.has(path) ? serialize(store.get(path)) : null])));
     unsaved.clear();
-    lastSaved = JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]));
-    try { localStorage.setItem(STORAGE_KEY, lastSaved); } catch (error) { console.warn('The demo school is too big to share between tabs.', error); }
     return;
   }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]))); } catch { /* quota: harness only */ }
@@ -304,16 +294,15 @@ const movingLesson = demoSchoolStates
   ? { lesson: (await import('./movingNotesLesson.json')).default, classworkNotes: (await import('./movingNotesLesson.js')).classworkNotes }
   : null;
 
-const loadOrSeed = () => {
+const loadOrSeed = async () => {
   const params = new URLSearchParams(window.location.search);
-  const saved = params.get('reset') ? null : localStorage.getItem(STORAGE_KEY);
   store.clear();
   fingerprints.clear();
   versions.clear();
+  if (sharedSchool && !params.get('reset') && await sharedSchool.load()) return;
+  const saved = params.get('reset') || sharedSchool ? null : localStorage.getItem(STORAGE_KEY);
   if (saved) {
     JSON.parse(saved).forEach(([path, data]) => put(path, revive(data)));
-    unsaved.clear();
-    lastSaved = saved;
     return;
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
@@ -322,11 +311,14 @@ const loadOrSeed = () => {
   if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now(), Timestamp });
   if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now(), moving: movingLesson });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
-  // Started fresh: nothing of the school saved before is taken in.
-  try { lastSaved = localStorage.getItem(STORAGE_KEY); } catch { /* the page keeps its own copy */ }
+  if (sharedSchool) {
+    unsaved.clear();
+    await sharedSchool.start(Object.fromEntries([...store.entries()].map(([path, data]) => [path, serialize(data)])));
+    return;
+  }
   persist();
 };
-loadOrSeed();
+await loadOrSeed();
 
 // Writes are delivered after the current task, like Firestore's own snapshot
 // events; each listener then decides whether its result changed.
@@ -743,9 +735,10 @@ export const harnessStore = {
   // "device" (browser context) saved to the server into another device's
   // already-open page, Timestamps intact.
   exportDoc: (path) => (store.has(path) ? serialize(store.get(path)) : null),
-  // The preview's Live Challenge (previewFunctions.js): several documents as stored, in one save, and what other tabs saved.
+  // The preview's Live Challenge (previewFunctions.js): several documents as stored, in one save; and once this resolves,
+  // every tab's saved changes are here and this tab's are saved.
   importDocs: (docs) => { Object.entries(docs).forEach(([path, data]) => { if (data) put(path, revive(data)); else remove(path); }); notify(); },
-  takeOtherTabs: () => { if (takeOtherTabs()) listeners.forEach((listener) => listener.emit()); },
+  settleTabs: async () => { await sharedSchool?.settle(); },
   importDoc: (path, data) => { if (data) put(path, revive(data)); else remove(path); notify(); },
   // The device's connection, as the draft journeys switch it (see draftNetwork).
   // `announce: false` is the server becoming reachable (or not) without the
@@ -765,7 +758,6 @@ export const harnessStore = {
   },
 };
 if (typeof window !== 'undefined') window.__mmHarnessStore = harnessStore;
-if (sharedByTabs) window.addEventListener('storage', (event) => { if (event.key === STORAGE_KEY) harnessStore.takeOtherTabs(); });
 
 // Live presence needs heartbeats to stay "online". The fixture marks which
 // students are simulated as working; keep their heartbeat fresh.

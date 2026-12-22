@@ -13,6 +13,8 @@ export const QUESTION_LAYOUT = Object.freeze({ COLUMNS: 'columns', STACK: 'stack
 export const COLUMNS_QUERY = '(min-width: 75em) and (min-height: 31.25em)';
 // The dock is the upright phone's: on its side a phone's tools are in the task panel.
 export const PHONE_QUERY = '(max-width: 37.49em) and (orientation: portrait)';
+/** Too short for the frame's own bars beside a question (studentQuestion.css hides them). */
+export const SHORT_QUERY = '(max-height: 31.24em)';
 
 export const questionLayout = ({ columns = false, phone = false } = {}) => {
   if (phone) return QUESTION_LAYOUT.PHONE;

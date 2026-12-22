@@ -1,6 +1,7 @@
 [
 {"key":"0830feb567ff3890","at":"+4506","box":"b","what":"Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
 {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
 {"key":"94906ec01683920d","at":"+2304","box":"b","what":"one folded statement that asks for Home's code when sign-in names the student: with NEW_STUDENT_VIEW off it is dropped"},
 {"key":"c0f445e5a4938e62","at":"+4644","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},

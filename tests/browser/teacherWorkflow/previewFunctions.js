@@ -70,8 +70,9 @@ const callAsMe = async (name, data) => {
   const auth = student
     ? { uid: `student-${student}`, token: { role: 'student', studentId: student } }
     : { uid: 'harness-teacher-uid', token: { role: 'teacher', email: TEACHER_EMAIL, email_verified: true } };
-  harnessStore.takeOtherTabs();
-  return callLiveChallenge(name, { auth, data, school });
+  // One call at a time in all the tabs (the lock below), each on what the one before it saved.
+  await harnessStore.settleTabs();
+  try { return await callLiveChallenge(name, { auth, data, school }); } finally { await harnessStore.settleTabs(); }
 };
 
 export const httpsCallable = (functions, name) => {

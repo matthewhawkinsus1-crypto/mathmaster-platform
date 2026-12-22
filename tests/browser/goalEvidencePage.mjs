@@ -7,7 +7,8 @@
 //   1. The Goals button is there for a class's own teacher, and not for root or anyone else on another's class.
 //   2. PAPER, by the browser's own Print: only the copy; no student until chosen, then initials or names, never an id;
 //      the choice back at No after a print; the PDF's title names the class only; the T-TESS line on paper, not on screen.
-//   3. A copy without students: a skill fewer than 3 chose is not named; with only such skills, none is.
+//   3. A copy without students: a skill fewer than 3 chose is not named; a class of two has no numbers, skills or levels, and
+//      the screen says so beside the choice, before the print, while "No" is chosen.
 //   4. Switching class while the first class's report is on its way never shows its students.
 //   5. No sideways scroll, no control under 44 px, text at 4.5 to 1: phone and desk, light and dark. No page error.
 import path from 'node:path';
@@ -98,6 +99,11 @@ try {
   await page.getByRole('combobox').selectOption('c2');
   await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
   check(!has(await page.locator('body').innerText(), PEOPLE.c1).length, 'the second class shows none of the first\'s students');
+  const beside = page.getByRole('group', { name: 'Include students' }).getByText('Too few students to show numbers without names.');
+  check(await beside.isVisible(), 'the screen says beside the choice that this copy will have no numbers');
+  await page.getByLabel('Initials').check();
+  check(await beside.count() === 0, 'and not with Initials chosen');
+  await page.getByLabel('No', { exact: true }).check();
   copy = await printed(page);
   check(copy.text.includes('Too few students to show numbers without names.') && !/students? in the class|reached|not yet|A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy of a class of two has no number, no skill and no level');
   await page.getByRole('combobox').selectOption('c1');

@@ -73,7 +73,7 @@ const STATUS_CHIP = Object.freeze({
 /** The one chip a row carries: held first, then a Late Pass open on it, then a Recovery it can act on, else the model's own status words. */
 export const statusChipFor = (entry, recoveries = [], window = null) => {
   if (gradeIsHeld(entry)) return { icon: '…', text: entry.statusLabel, tone: 'doing' };
-  if (window) return { icon: '⏰', text: `Late Pass · ${window.hoursLeft <= 1 ? 'less than 1 h' : `${window.hoursLeft} h`} left`, tone: 'pass' };
+  if (window) return { icon: '⏰', text: `Late Pass · ${window.left}`, tone: 'pass' };
   const recovery = recoveries.find((item) => RECOVERY_CHIP[item.phase] || RECOVERY_CHIP[item.state]);
   if (recovery) return (RECOVERY_CHIP[recovery.phase] || RECOVERY_CHIP[recovery.state])(recovery);
   return { icon: '—', tone: 'quiet', ...STATUS_CHIP[entry.status], text: entry.statusLabel };

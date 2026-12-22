@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
+  INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, copyWithoutNumbers, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
 } from '../../../platform/teacher/goalEvidenceModel.js';
 import { fetchGoalEvidence } from '../../../services/goalEvidenceService.js';
 
@@ -187,6 +187,8 @@ function ClassGoals({ classId, classLabel, load }) {
                   <input type="radio" name="goal-copy-students" checked={include === value} onChange={() => setInclude(value)} style={{ width: 20, height: 20, margin: 0 }} />{words}
                 </label>
               ))}
+              {/* Said before the print, not found out after it (the owner's Q206). */}
+              <span role="status" data-goal-copy-without-numbers style={{ ...TEXT, margin: 0, alignSelf: 'center' }}>{include === 'no' ? copyWithoutNumbers(report) : null}</span>
             </div>
           </fieldset>
           <button type="button" onClick={() => window.print()} style={BUTTON}>Print or save as PDF</button>

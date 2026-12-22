@@ -70,8 +70,11 @@ const placeHref = (pathFor, id) => (pathFor ? pathFor({ dashboardMode: STUDENT_D
  * The bar's last item is More, a button for the sheet that holds the places
  * the bar has no room for (`onMore`, `moreOpen`). It is the current one while
  * the student is in one of those places.
+ *
+ * The current place's own link does nothing on that place itself, and leads
+ * back to it from what is open below it (`onPlaceItself` false: a Test Cycle).
  */
-export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '', pathFor = null, onMore = null, moreOpen = false }) {
+export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '', pathFor = null, onMore = null, moreOpen = false, onPlaceItself = true }) {
   const places = variant === 'bar' ? STUDENT_FRAME_PLACES.filter((place) => STUDENT_PHONE_BAR_PLACES.includes(place.id)) : STUDENT_FRAME_PLACES;
   const inMore = variant === 'bar' && PLACES_IN_MORE.some((place) => place.id === current);
   return (
@@ -90,7 +93,7 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts = 
             onClick={(event) => {
               if (opensElsewhere(event)) return;
               event.preventDefault();
-              if (!active) onOpen?.(place.id);
+              if (!active || !onPlaceItself) onOpen?.(place.id);
             }}
           >
             <StudentFrameIcon name={place.id} />
@@ -218,7 +221,7 @@ export function StudentFullScreenButton({ on = false, onToggle = null }) {
  * while describeLogoutRisk (logoutGuard.js) says this device holds work that
  * has not been sent, and never blocks: "Log out anyway" is one press away.
  */
-function StudentLogOut({ onLogout = null, logoutRisk = null, buttonRef = null, className = 'sv-button' }) {
+export function StudentLogOut({ onLogout = null, logoutRisk = null, buttonRef = null, className = 'sv-button' }) {
   const [confirming, setConfirming] = useState(false);
   const ownRef = useRef(null);
   const logoutRef = buttonRef || ownRef;
@@ -302,7 +305,7 @@ export function StudentFrameAccount({ name = 'Student', context = '', onLogout =
  * sits on the bar. Escape, a press outside it or a place closes it, and focus
  * goes back to what opened it.
  */
-export function StudentMoreSheet({ current = null, notes = {}, name = 'Student', context = '', save = null, onOpen = null, onClose = null, onLogout = null, logoutRisk = null, pathFor = null, className = '' }) {
+export function StudentMoreSheet({ current = null, notes = {}, name = 'Student', context = '', save = null, onOpen = null, onClose = null, onLogout = null, logoutRisk = null, pathFor = null, className = '', onPlaceItself = true }) {
   return (
     <>
       <div className="sv-scrim" aria-hidden="true" onClick={onClose} />
@@ -320,7 +323,7 @@ export function StudentMoreSheet({ current = null, notes = {}, name = 'Student',
                 if (opensElsewhere(event)) return;
                 event.preventDefault();
                 onClose?.();
-                if (current !== place.id) onOpen?.(place.id);
+                if (current !== place.id || !onPlaceItself) onOpen?.(place.id);
               }}
             >
               <StudentFrameIcon name={place.id} />

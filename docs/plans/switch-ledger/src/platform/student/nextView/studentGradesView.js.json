@@ -1,3 +1,3 @@
 [
-{"key":"867769a0d180e677","at":"+1,106 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+{"key":"68a3b14c9250f3eb","at":"+1,106 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
 ]

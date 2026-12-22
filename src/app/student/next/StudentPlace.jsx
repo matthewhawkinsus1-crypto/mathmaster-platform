@@ -24,6 +24,7 @@ export const PLACES = Object.freeze({
   testCycle: Object.freeze({ level: LEVEL.TEST_CYCLE, back: 'Back to Test' }),
   tests: Object.freeze({ level: LEVEL.SECURE_EXAMS, back: 'Back to Tests' }),
   rewards: Object.freeze({ level: LEVEL.REWARDS, back: '' }),
+  liveChallenge: Object.freeze({ level: LEVEL.LIVE_CHALLENGE, back: '' }),
 });
 
 // The Up place says where today's own button says it goes: "Back to my corrections" is "My corrections". No words: the place's name.

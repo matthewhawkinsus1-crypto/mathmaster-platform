@@ -77,7 +77,7 @@ ${link(studentQuery(PREVIEW_CLASSMATE.id, 'new'), PREVIEW_CLASSMATE.name)}</sect
 <section><h2>Another student</h2><p>${PREVIEW_STUDENTS[1].name}, ${PREVIEW_STUDENTS[1].about}.</p>
 ${studentButtons(PREVIEW_STUDENTS[1])}</section>
 <section><h2>Not right yet</h2>
-<ul><li>In the new student view, the menu down the left side still works during a secure Test. It should not. It is being fixed.</li></ul></section>
+<ul><li>The note “Warm-Up is active” covers part of a student's page until it is closed with its ×.</li></ul></section>
 </main>
 <script>
 document.querySelectorAll('[data-teacher-view]').forEach(function (link) {

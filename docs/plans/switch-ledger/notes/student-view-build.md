@@ -104,10 +104,24 @@ imports).
   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
   browser by `tests/browser/newStudentViewBarText.mjs`.
+- **A running secure Test takes the frame away (SV-1b-secure-test, the
+  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
+  which is not emitted while the switch is off: box (b). The off build is
+  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
+  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
+  and an open Test for the harness's Test Cycle card.
+- **No navigation over a practice test in progress (today's view, Q189).**
+  Box (a), the owner's yes on 22 December: one condition around
+  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
+  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
+  Rewards, My Math Path and Tests & Exams above it, until it is turned in.
+  It stays hidden while a teacher has paused the test, which is still in
+  progress then, and returns when the test is turned in. The navigation
+  had been there since `5b3c74387` (7 October). No stored work is touched.
 
 ## Slice 1c: every hunk is (b)
 
-Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
+Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
 
 - **`src/platform/student/nextView/studentFullScreen.js`**,
   **`studentLiveSection.js`**: new later files, imported only by the chrome.
@@ -129,30 +143,19 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
   `publishAfterResize`, `workloadReceipt` and `logoutGuard` out of files the
   first load already had: two more files and about 700 more gzip bytes on
   the student's home. Handed over, no first-load path has a file more.
-- **A fault of 1b's found and mended here (switch on only).** The chrome
-  stood down for a secure exam only when `secureExam === true`, but the app
-  hands it the exam session's id (`useSecureExamActive`), so the rail, a way
-  out of a locked test, was drawn during one. Any value stops it now
-  (`newStudentViewFrameRoutes.test.mjs`; in a browser,
-  `tests/browser/newStudentViewFrame.mjs`, scene `exam`).
+- **`studentFrameAccount.js`**: a new later file, read by nothing until the
+  question's strip draws Log Out (05-E). It keeps nothing on the device.
 
-## Slice 2a: every hunk is (c), a move
+## Slice 2a: every hunk is (b)
 
-- **`src/components/student/rewards/LatePassOpenWindows.jsx`** (new) and
-  **`StudentRewardsCenter.jsx`**: the list of a student's open Late Passes and
-  "End my Late Pass" (`FinishLatePass`) moved out, word for word, so that the
-  new view's Grades can draw the same list. My Rewards draws the same elements
-  in the same place. No switch: today's students load the moved code, in the
-  same file as before.
-- **What proves nothing changed:** two exact builds, before and after the
-  move, with the file hashes taken out of names and text: one built file
-  differs, `StudentRewardsCenter` (27,489 to 27,638 bytes, a later file, not on
-  any first load). Every first-load path has the same files and the same bytes
-  as written; as downloaded, `signIn` is +4, `studentHome` +37 and
-  `teacherHome` +39 bytes, all from the changed hashes in the names.
-- `latePassFinish.test.mjs` read the moved lines as source text. It now mounts
-  the list and presses it, as shipped and with `LATE_PASS_FINISH` forced on for
-  the test.
+- **`src/components/student/next/LatePassOpenWindows.jsx`**: a new later file,
+  read by nothing until slice 2c. A copy, on purpose, of the open Late Passes
+  and "End my Late Pass" of `StudentRewardsCenter.jsx`. Moving them into a file
+  both views import changed the build today's students have (the build names a
+  shared file differently), and the switch-off build must stay `main`'s.
+- The two are held alike by `newStudentViewLatePassWindows.test.mjs`, which
+  mounts both, presses them the same way and compares them after every step.
+  When today's My Rewards goes, its copy goes with it.
 
 ## Slice 2b: every hunk is (b), behind NEW_STUDENT_VIEW
 
@@ -188,6 +191,8 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
   class's `latePassClassPolicies` record, once when Grades opens and again
   after a pass is used or ended. Both are reads My Rewards makes today, under
   today's rules.
+- **No countdowns.** A student whose support plan hides them is told when an
+  open Late Pass and the passes themselves end, never how long is left.
 
 ## Slice 2d: every hunk is (b), behind NEW_STUDENT_VIEW
 

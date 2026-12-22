@@ -21,9 +21,11 @@ import { useModalDialog } from '../../../ui/Dialog.jsx';
 import { DUE_WORDS } from '../../../platform/student/studentWords.js';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+import { StudentLogOut } from './StudentFrameParts.jsx';
+import { useStudentFrameAccount } from './studentFrameAccount.js';
 import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
-import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
+import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
 
 const useMedia = (query) => {
@@ -154,18 +156,26 @@ export function QuestionDock({ children }) {
  * open. The words are the header's own (assignmentWorkspaceView.jsx).
  */
 function HeaderLines({ host }) {
-  const [panel, setPanel] = useState(null);
-  useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
-  if (!panel) return null;
   const { dates, classroomGrade, dailyClasswork } = host;
-  return createPortal(
+  return (
     <div className="mathmaster-assignment-status-line" data-question-header-lines="">
       {dates?.dueLine && <span>{dates.dueLine}</span>}
       {dates?.finalLine && <span>{dates.finalLine}</span>}
       {classroomGrade && <span>Google Classroom shows {classroomGrade.grade}%{classroomGrade.final ? ' (final)' : ' (not final yet)'}{!classroomGrade.final && !classroomGrade.current ? '. Classroom will catch up with your newer grade.' : ''}</span>}
       {dailyClasswork && <span>Daily classwork: {dailyClasswork.score === 100 ? 'Done — 100%' : 'In progress'}</span>}
-    </div>,
-    panel,
+    </div>
+  );
+}
+
+/** Who is signed in, and the frame's own Log Out (it asks first while work is unsent), where its bars are not drawn. */
+function AccountLine() {
+  const account = useStudentFrameAccount();
+  if (!account) return null;
+  return (
+    <div className="mathmaster-assignment-status-line sv-q-account" data-question-account="">
+      <strong>{account.name}</strong>
+      <StudentLogOut onLogout={account.onLogout} logoutRisk={account.logoutRisk} />
+    </div>
   );
 }
 
@@ -187,6 +197,7 @@ const opensInView = () => {
 export default function StudentQuestionFrame({ host, touched }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
+  const short = useMedia(SHORT_QUERY);
   const layout = questionLayout({ columns, phone });
   const full = useFullScreen(host.studentId);
   const { on, toggle } = full;
@@ -283,6 +294,9 @@ export default function StudentQuestionFrame({ host, touched }) {
     if (wantsCollapsed !== null && wantsCollapsed !== collapsed) latest.current.toggleNavigator();
   }, [wantsCollapsed, collapsed]);
 
+  // The strip's More: what the lesson's header and the frame's bars say, where they are not drawn.
+  const [panel, setPanel] = useState(null);
+  useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
   // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
@@ -296,8 +310,14 @@ export default function StudentQuestionFrame({ host, touched }) {
       {layout !== QUESTION_LAYOUT.STACK && (
         <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
       )}
-      {(layout !== QUESTION_LAYOUT.STACK || full.on) && <HeaderLines host={host} />}
-      {strip && due && (layout !== QUESTION_LAYOUT.STACK || full.on) && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
+      {panel && createPortal(
+        <>
+          {(layout !== QUESTION_LAYOUT.STACK || short || full.on) && <HeaderLines host={host} />}
+          {(layout === QUESTION_LAYOUT.PHONE || short || full.on) && <AccountLine />}
+        </>,
+        panel,
+      )}
+      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}

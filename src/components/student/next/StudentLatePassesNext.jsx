@@ -7,10 +7,10 @@
  * Its own file, fetched when it is first shown. It spends nothing: "Use a Late
  * Pass" opens today's confirm step (UseLatePassDialog.jsx), which asks the
  * server. The open windows, and "End my Late Pass" while LATE_PASS_FINISH is
- * on, are My Rewards' own (LatePassOpenWindows.jsx).
+ * on, read and work as My Rewards' do (LatePassOpenWindows.jsx).
  */
 import { useId } from 'react';
-import LatePassOpenWindows from '../rewards/LatePassOpenWindows.jsx';
+import LatePassOpenWindows from './LatePassOpenWindows.jsx';
 import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
 import { LATE_PASS, describeExpiry, formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
 import '../../rewards/rewards.css';
@@ -25,7 +25,7 @@ const WHY_NOT = Object.freeze([
 
 /** `gradeNow(assignmentId)`: the grade as Grades draws it (held and hidden included), handed over: importing its model here
  * split a file of the first load in two. `gains`: assignment id → the TEAMS answer's own words ("Up to +5 on your average"), where the server sent them. */
-export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hidden, onContinue, onUse, onFinished }) {
+export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hidden, hideCountdowns = false, onContinue, onUse, onFinished }) {
   const id = useId();
   const nowMs = Date.now();
   const { held, nextExpiry, windows, candidates, onFinish } = passes;
@@ -34,14 +34,14 @@ export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hi
       <div className="sv-g-body">
         <section className="sv-g-card sv-g-passes__held" aria-labelledby={`${id}-held`}>
           <h2 id={`${id}-held`} data-late-passes-left={held}><strong>{held}</strong> Late {held === 1 ? 'Pass' : 'Passes'} left</h2>
-          <p>{LATE_PASS.studentDescription}{held > 0 && nextExpiry && <> <strong>They end {describeExpiry(nextExpiry, nowMs)}.</strong></>}</p>
+          <p>{LATE_PASS.studentDescription}{held > 0 && nextExpiry && <> <strong>They end {hideCountdowns ? formatRewardDate(nextExpiry, nowMs) : describeExpiry(nextExpiry, nowMs)}.</strong></>}</p>
         </section>
         {windows.length > 0 && (
           <section className="sv-g-card" aria-labelledby={`${id}-open`}>
             <h2 id={`${id}-open`}>Open on a Late Pass now</h2>
             {windows.map((entry) => (
               <div key={entry.assignmentId} className="sv-g-pass" data-late-pass-window={entry.assignmentId}>
-                <div><LatePassOpenWindows windows={[entry]} onFinish={onFinish} onFinished={onFinished} /></div>
+                <div><LatePassOpenWindows windows={[entry]} showTimeLeft={!hideCountdowns} onFinish={onFinish} onFinished={onFinished} /></div>
                 <button type="button" className="sv-g-button sv-g-button--main" onClick={() => onContinue(entry.assignmentId)}>Continue<span className="mm-visually-hidden">: {entry.title}</span></button>
               </div>
             ))}

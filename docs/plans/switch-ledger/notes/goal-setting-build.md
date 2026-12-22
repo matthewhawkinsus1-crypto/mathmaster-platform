@@ -512,3 +512,20 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
 | Counts left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
 | Limits left on | a copy without students has no numbers, skills or levels for a class o |
 | Past the 500 limit | past the 500-goal limit the copy says that, as before, and not that th |
+
+
+## E3-SMALL-NUMBERS-WORDS: its two wordings (the owner's Q206)
+
+- For a class of 10 or more on one line, the copy says "Numbers are left out because they would describe every student." This replaces the
+  sentence given above.
+- The page says the copy's own sentence beside "Include students" while "No" is chosen, before the print. With initials or names chosen, or when the
+  copy has its numbers, it says nothing. The rule is asked once, in `copyWithoutNumbers()`, so the screen and the copy cannot disagree.
+
+Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Not said on the screen | while "No" is chosen, the screen says beside the choice that the copy  |
+| Said with initials or names too | while "No" is chosen, the screen says beside the choice that the copy  |
+| Said for every class | while "No" is chosen, the screen says beside the choice that the copy  |
+| The old sentence | nor when every student of a class of 10 or more is on the same line, w |

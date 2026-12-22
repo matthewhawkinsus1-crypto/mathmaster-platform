@@ -36,7 +36,8 @@ test('no board and no rank under the question while the student is thinking', ()
 });
 
 test('the header shows the student\'s own score and never their place', () => {
-  const code = executableSource(header);
+  // This one mark hands the exit button to the new student view's top bar ("place" there is a screen, not a rank).
+  const code = executableSource(header).replace('{...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}', '');
   assert.match(code, /Your score/);
   assert.doesNotMatch(code, /headerPlace|standings|shortPlaceText|place/i);
 });

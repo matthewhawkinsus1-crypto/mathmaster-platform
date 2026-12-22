@@ -309,6 +309,12 @@ export const CI_AREAS = {
     'src/**',
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
+    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
+    'tests/browser/newStudentViewSecureTest.mjs',
+    'tests/browser/support/newStudentViewHarness.mjs',
+    'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+    'tests/browser/teacherWorkflow/innerScreensFixture.js',
+    // Its Assignments list and assignment page (slice 3), on the same harness.
     // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.

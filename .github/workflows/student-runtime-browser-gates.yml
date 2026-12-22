@@ -664,6 +664,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewBarText.mjs
+      - name: A secure Test in the new student view, with today's ways out and no other (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewSecureTest.mjs
       - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
         if: ${{ !cancelled() }}
         env:

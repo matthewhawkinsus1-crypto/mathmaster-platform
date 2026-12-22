@@ -454,6 +454,57 @@ const frame = () => [
     check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
     await close();
   }],
+  ['frame: Log Out from an open question', async () => {
+    // Where the frame's own bars are not drawn, it is in the strip's More: the frame's button, with its question.
+    await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+      const { page, errors, close } = await openQuestion('classwork/1', { device });
+      if (full) await press(page, /Full screen$/);
+      await press(page, '.mathmaster-assignment-status-chip');
+      const button = page.locator('[data-question-account] button').filter({ visible: true });
+      const line = await page.locator('[data-question-account]').innerText().catch(() => '');
+      check(/Late work accepted until/.test(await page.locator('.mathmaster-assignment-status-panel').innerText()), `frame: on ${name}, More has the dates of the lesson's header`);
+      check(/Devon Mercer/.test(line) && /Log Out/.test(line), `frame: on ${name}, More says who is signed in and has Log Out`, line);
+      const box = await button.boundingBox();
+      check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
+      const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
+      check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
+      await close();
+    }));
+    // Work not sent yet: it asks first, in the window and over everything, and Escape stays.
+    await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+      const { page, close } = await openQuestion('classwork/1', { device, lesson: 'questions=real', prepare: installDeviceStorageFault });
+      await setDeviceStorageFull(page, true);
+      await typeIn(page, '.mathmaster-question-stage math-field', '8');
+      await page.locator('[data-save-line]').waitFor({ state: 'attached', timeout: 15_000 });
+      if (full) await press(page, /Full screen$/);
+      await press(page, '.mathmaster-assignment-status-chip');
+      await page.locator('[data-question-account] > button').focus();
+      await page.keyboard.press('Enter');
+      await page.locator('[data-logout-confirm]').waitFor({ timeout: 5_000 }).catch(() => {});
+      const asked = await page.evaluate(() => {
+        const box = document.querySelector('[data-logout-confirm]');
+        if (!box) return null;
+        const { top, bottom, left, right } = box.getBoundingClientRect();
+        const seen = [...box.querySelectorAll('button')].filter((button) => { const at = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }).length;
+        const fixed = document.createElement('div'); fixed.style.cssText = 'position:fixed;inset:0;visibility:hidden'; box.parentElement.append(fixed);
+        const window_ = fixed.getBoundingClientRect(); fixed.remove();
+        return { inside: top >= 0 && left >= 0 && bottom <= innerHeight + 1 && right <= innerWidth + 1, window: Math.round(window_.height) === innerHeight, seen, focus: document.activeElement.innerText };
+      });
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `logout-asks-${device.viewport.width}.png`) });
+      check(asked?.inside && asked.window && asked.seen === 2 && /Stay/.test(asked.focus), `frame: on ${name}, with work not sent, Log Out asks first, in the window`, JSON.stringify(asked));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      check(await page.locator('[data-logout-confirm]').count() === 0 && await page.evaluate(() => /Log Out/.test(document.activeElement.innerText) && Boolean(document.querySelector('.math-tool-workspace'))), `frame: on ${name}, Escape stays, back on Log Out`);
+      await close();
+    }));
+    const { page, close } = await openQuestion('classwork/1');
+    await press(page, '.mathmaster-assignment-status-chip');
+    check(await page.locator('[data-question-account]').count() === 0, 'frame: with the top bar in view, More does not repeat its Log Out');
+    await close();
+  }],
   ['frame: Tab goes from the task to the work to the tools', async () => {
     await Promise.all([1, 3].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);
@@ -468,18 +519,20 @@ const frame = () => [
     }));
   }],
   ['frame: the due time', async () => {
-    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE]].flatMap(([name, device]) => [true, false].map(async (set) => {
+    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE], ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a narrow laptop', 1000, 700]].map(([name, width, height]) => [name, { viewport: { width, height } }])].flatMap(([name, device]) => [true, false].map(async (set) => {
       const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
       const seen = await page.evaluate(() => {
         const due = document.querySelector('[data-question-due]');
         if (!due) return null;
         const box = due.getBoundingClientRect();
         const over = [...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).some((part) => { const other = part.getBoundingClientRect(); return other.right > box.left + 1 && other.left < box.right - 1 && other.bottom > box.top + 1 && other.top < box.bottom - 1; });
-        return { text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
+        const rows = new Set([...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).map((part) => { const at = part.getBoundingClientRect(); return Math.round((at.top + at.height / 2) / 24); })).size;
+        return { rows, list: due.parentElement.querySelector('select')?.getBoundingClientRect().width || 0, text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
       });
       check(set ? /Due: .*11:59/.test(seen?.text) && seen.inside && !seen.over && !seen.sideways : seen === null, `frame: ${set ? 'the due time is on the screen, outside More' : 'with no due date nothing is said'}, on ${name}`, JSON.stringify(seen));
+      if (set && name === 'a narrow laptop') check(seen.rows === 1 && seen.list >= 150, 'frame: a narrow laptop keeps the strip\'s buttons in one row, and its list can be read', JSON.stringify(seen));
       check(errors.length === 0, `frame: the due time (${set ? 'set' : 'none'}) on ${name}, no page error`, errors.join('; '));
-      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device === PHONE ? 'phone' : 'laptop'}.png`) });
+      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device.viewport.width}.png`) });
       await close();
     })));
   }],
@@ -526,7 +579,7 @@ const frame = () => [
     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
     ways = await visibleWaysOut(page);
-    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
+    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which stays on screen (slice 1c)', ways.join());
     // Round the whole page with Tab and back: what has focus is never under the strip.
     const hidden = [];
     for (const key of ['Tab', 'Shift+Tab']) {
@@ -629,10 +682,16 @@ const frame = () => [
         bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
         cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
         work: innerHeight - strip.getBoundingClientRect().bottom,
+        more: (({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)(strip.querySelector('.mathmaster-assignment-status-chip')),
+        over: [...strip.querySelectorAll('button, select, strong')].filter((element) => shown(element) && getComputedStyle(element.parentElement).clipPath === 'none').flatMap((element, at, all) => all.slice(at + 1).filter((other) => {
+          const [a, b] = [element.getBoundingClientRect(), other.getBoundingClientRect()];
+          return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        }).map((other) => `${element.innerText} and ${other.innerText}`)),
       };
     });
     check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
     check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
+    check(seen.more <= 1 && seen.over.length === 0, `${label}, More says its whole word and nothing in the strip is over anything else`, JSON.stringify([seen.more, seen.over]));
     check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
     await page.locator('.mathmaster-unified-nav-back').focus(); await page.keyboard.press('Enter');
@@ -651,6 +710,22 @@ const frame = () => [
       const { page, errors, close } = await openQuestion('classwork/1', { device: options, student: '910005' });
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `accommodations-${device}.png`) });
       check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with large text, high contrast and read-aloud, on a ${device}: nothing sideways, no page error`, errors.join('; '));
+      await close();
+    }));
+  }],
+  ['frame: Hide task beside an open calculator', async () => {
+    // With a tool beside the page the task is above the work: its button is on it, seen and pressed, and not under the tools.
+    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator'], [/References/, 'References']].map(async ([tool, name]) => {
+      const { page, close } = await openQuestion('classwork/1');
+      await press(page, tool);
+      await page.waitForTimeout(1200);
+      const seen = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('button')].find((entry) => /^(Hide|Show) task/.test(entry.innerText) && entry.checkVisibility());
+        const card = button.closest('.mathmaster-desktop-question-anchor').getBoundingClientRect();
+        const at = button.getBoundingClientRect();
+        return { inside: at.left >= card.left && at.right <= card.right && at.top >= card.top, seen: button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)) };
+      });
+      check(seen.inside && seen.seen, `frame: with ${name} open, Hide task is on the task and nothing is over it`, JSON.stringify(seen));
       await close();
     }));
   }],

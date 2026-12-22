@@ -96,6 +96,10 @@ const scenes = {
   phone: async () => {
     const { context, page, errors } = await openQa(PHONE);
     await wholePage(page, 'phone');
+    const numbers = await page.evaluate(() => [...document.querySelectorAll('[data-number] dd, [data-hide-grade]')].map((node) => Math.round(node.getBoundingClientRect().top)));
+    check(numbers.length === 4 && Math.max(...numbers.slice(0, 3)) - Math.min(...numbers.slice(0, 3)) <= 1, 'phone: the three numbers are one line', numbers);
+    const list = await page.evaluate(() => [...document.querySelectorAll('.sv-g-list__row')].filter((row) => row.getBoundingClientRect().bottom <= document.querySelector('.sv-bar').getBoundingClientRect().top).length);
+    check(list >= 3, 'phone: three grades are on the first screen', list);
     await shot(page, 'phone-grades-light');
     await page.locator('[data-open-grade="recovery"]').click();
     await wholePage(page, 'phone, a grade open');

@@ -1,10 +1,11 @@
 /*
- * A STUDENT'S OPEN LATE PASSES: WHAT IS OPEN, THE TIME LEFT, AND "END MY LATE PASS".
+ * A STUDENT'S OPEN LATE PASSES IN THE NEW VIEW: WHAT IS OPEN, THE TIME LEFT, AND "END MY LATE PASS" (slice 2a).
  *
- * Moved verbatim from StudentRewardsCenter.jsx, where My Rewards draws it in
- * the Late Pass card (the student view build, slice 2a), so the new student
- * view's Grades can draw the same list. It must be drawn inside an element
- * with the rewards stylesheet (rewards.css), which its caller loads.
+ * A copy, on purpose, of what My Rewards draws in its Late Pass card (StudentRewardsCenter.jsx): sharing the one there
+ * would change the build today's students have, and the new view must not. The two are held alike by a test that draws
+ * both and presses them side by side (tests/platform/newStudentViewLatePassWindows.test.mjs): change one, change the
+ * other. When today's view goes, the copy there goes with it. It is drawn inside an element with the rewards
+ * stylesheet (rewards.css), which its caller loads.
  */
 import React, { useRef, useState } from 'react';
 import { finishLatePassErrorMessage } from '../../../platform/rewards/latePassCandidates.js';
@@ -60,15 +61,16 @@ function FinishLatePass({ entry, onFinish, onFinished }) {
   );
 }
 
-/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. */
-export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null }) {
+/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. `showTimeLeft` is false for a
+ * student who sees no countdowns, who gets the end alone; My Rewards has no such rule. */
+export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null, showTimeLeft = true }) {
   const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
   return (
     <>
       {windows.map((entry) => (
         <React.Fragment key={entry.assignmentId}>
           <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
-            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
+            <strong>Open: {entry.title}.</strong>{showTimeLeft && <> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`}</>} Finish by {entry.endsWords}.
           </p>
           {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
         </React.Fragment>

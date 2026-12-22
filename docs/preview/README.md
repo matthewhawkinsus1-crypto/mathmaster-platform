@@ -73,7 +73,7 @@ The start page's steps, each tried by a script as they are written there:
 
 **Not tried yet:** pressing the button that builds a new lesson.
 
-**Not right yet.** In the new student view, the menu down the left side still works during a secure Test; it should not, and it is being fixed. On a phone there is no Log Out while a question is open; go back to Home first.
+**Not right yet.** The note "Warm-Up is active" covers part of a student's page until it is closed with its ×.
 
 ## What you can try now
 
@@ -87,7 +87,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Done**: "One-Step Equations", and "Quiz: Slope", whose grade the teacher has not released.
 3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
-5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due.
+5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
 6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
    - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
    - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
@@ -98,7 +98,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
 9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
-11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. On a phone, Rewards and Tests are under **More**.
+11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
@@ -153,12 +153,12 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `db276bdb2`), as it would merge | no |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `b46c8e556`), as it would merge | no |
 | Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
-| My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers | the lane says E1 and E2 were; not checked here |
+| My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P24 | no |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `4d3a1e29f`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `32a5b9bb4`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)
