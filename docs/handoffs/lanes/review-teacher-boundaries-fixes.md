@@ -109,4 +109,20 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 ## Checks
 
-GATES
+**Still running: the full platform suite (1c alone; all four together) and the callable isolation suite. Until they are recorded here, these patches are not gated.**
+
+- **1c:** browser journeys C1 to C4 as two teachers (in-memory teacher screens, not the first-hour lane's real-emulator rig, which was not rerun); each mutation of the hiding and of the saves was caught.
+- **1a, whole rules suite:** 446 on main's rules, 454 on the draft rules, no failures. Two tests added afterwards (a live correction of 180 students at once; the ten shared lessons) pass on both: that file is 28 of 28.
+- **1a, mutations, each caught:** another teacher of the school, the second class's teacher changing the class list, a district administrator elsewhere, an unverified address, create versus update, removing the last class, the six-class limit, and others.
+- **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
+- **1b, whole functions emulator suite (`test:challenge-finish`'s files):** 673, no failures; callable boundaries 80, no failures; six mutations caught.
+- **2, the same suite:** 671, no failures; callable boundaries 80, no failures; three mutations caught. Two older test files gave their students no class; they now do.
+- **Ledger** clean on each and on all four together. **Lint** clean on 1b, 2 and 1c.
+
+| Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
+|---|---|---|
+| `TEACHER-SEES-OWN-CLASSES` | `707ac75405a65b22564972e86deee87101dac4186c86db9dc163c22a0a4915a3` | `7fddbacb5025ba41f4eef7da49f751e321591ac7` |
+| `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
+| `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
+| `TEST-CYCLE-RECORDS-OWNER` | `8c69a8a43061558c26cc1fe3a8ff62a4a15d46f0e882047496e43bc84d80adf2` | `b3e2839e905c3f0748530e94eb6ad64d1b9a190b` |
+| `GRADE-MONITOR-OWN-CLASSES` | `4670c2de7feac618f781720c01d052e451fa34e474992e8aa6434390e896cc45` | `58a74ad5eb6a4e2cb1de05e0da8b15f7f5f4e839` |
