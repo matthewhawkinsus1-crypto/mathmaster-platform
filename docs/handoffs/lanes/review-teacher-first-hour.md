@@ -196,6 +196,31 @@ Added 2026-12-22 16:10 UTC. Main `53cb8403c`, the repository's teacher harness, 
 - "To review", "Points & passes", "Failure notices" and "Conduct" each say plainly why they are empty.
 - "Path Simulator" and "Demo" are safe places to look around, and both say so. **Demo is the best thing to show a visitor, and it is the last tab under Setup.**
 
+## Sixth pass: a first lesson end to end, new teacher view and new student view
+
+Added 2026-12-22 16:38 UTC. Main `53cb8403c`, emulators, browsers on Central time. The new teacher view was turned on with its button. **The new student view is off in every release; I switched it on in my local build only**, and opened it with `?studentView=new`. Path: the administrator signs in and makes a class; the teacher makes a class code, sets bell times, uploads a repository lesson and assigns it; a student answers four questions; a Live Challenge; the gradebook. **Rows 43 to 47 are about the new views or the administrator's screen.** No fix is cut.
+
+| # | Severity | Evidence | What appeared | Why it matters to a visitor | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 43 | SERIOUS | SHOWN | Administration opens on "Failures, last 14 days", then "Run migration", "Backfill record access", "Move extension details" and more. "Create class", the first thing a new district needs, is 3,163 px down: past four screens at 1366×768. | The first administrator meets database repairs they must not guess at, before the one task they came for. | Put "Create a class" and the class list first; fold the rest under "Maintenance". |
+| 44 | SERIOUS | SHOWN | With one class and no bell times, the new Home says "No classes meet today." and "No more classes today". No link to the class, to its code, to assigning a lesson, or to the bell times that would make it appear. | The class was just made and Home looks as if it was not. Finding 12 again, in the new view. | "Algebra I — 3rd Period has no bell times yet. Set them.", with the class code and "Assign a lesson" beside it. |
+| 45 | SERIOUS | SHOWN. S27 | Finding 28 in the new view. Ada answered four questions, then went to her Grades page. Home then listed her under "need you" as "Not started", and the Live room said "Has not started". Her own page, one press away, says "In progress · 4/19 answered · 12%". Also: three students read "Not started" while the "not started" box says 0 and opens to "Nobody here." | Three answers to one question. | As finding 28. Count a student in the box that matches their label. |
+| 46 | SERIOUS before this view is shown | SHOWN. S28 | The new student Home has two menus with the same six places (the new rail, and today's coloured buttons), "All work saved" twice, and two bars on top. The names differ too: "My Rewards" and "My Math Path" in one, "Rewards" and "My Path" in the other. The new view may simply be unfinished. | It is the first student screen a visitor sees. | Drop today's buttons and saved line when the new rail is there. |
+| 47 | SERIOUS | SHOWN. S29 | Class grid: a red "12" for Ada, about 10 minutes into the class. She had 78% on what she had answered. Nothing says the lesson is still open. | A red 12 reads as failing. | While the lesson is open, show progress ("4 of 19") or a grey number. |
+| 48 | MINOR | SHOWN | The Live room prints the unfilled question: "Simplify $\sqrt{\dfrac{ {{top}} }{ {{d2}} }}$." Wider than finding 16: the student's own numbers are missing too. | Code on the teacher's screen in class. | Show the student's own version, as a formula. |
+
+**Seen again in the new view, unchanged:** the review of a lesson starts with "Section Balance & Rigor" and is 8,144 px long (finding 11); a successful assign says "MathMaster assignment published; Classroom needs a mapping" (15); "ONTIME", "Content V1", "SECTION VERSIONS" (20); "GRADE SO FAR 0%" before the first answer (36).
+
+**What worked**
+
+- Upload, tick the class, "Create & Assign": the lesson was on the student's Home seconds later, and on the teacher's Home with its timers.
+- Home is calm and right at the start: "Class just started. Nobody needs you yet."
+- The student got the open Warm-Up first, with its closing time. The class code, the PIN and the first sign-in all worked at the first try.
+- Ending a Live Challenge early asks first and says that answers already given still count.
+- **The assign-to-class patch, third version, was driven to the end here:** with the class selected, Library, "Assign to class", tick, "Save Dates", review, "Create & Assign". A new assigned lesson was made, the Library copy stayed unassigned, and the student saw the lesson.
+
+**Not done:** one real student at a time, laptop size only. "Build Assignment in MathMaster" (outside AI) was not pressed.
+
 ## Polish notes
 
 Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
@@ -241,7 +266,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - Tree on `c874fbe1d`: `36e587c9c688a17053873b64423c2c2f91854151`. There: journeys 0 (26 of 26 in one run), build 0, budget 0, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0. Journey L red under both mutations.
 - Tree on `d542afea7`: `0700617bfad1de9c87c2f377b40f9cc6b06c6435`. There: ledger 0, lint 0, build 0, budget 0, build:firebase 0, six related test files 0 (79 of 79). The full suite and the journeys were not run again on this main.
 - First load: 0 bytes added on all three paths.
-- **The lead's audit: TAKE, once the owner says yes** (26 of 26 journeys in one run, before and after). **Not shown by anyone: a save that goes through** with this version. In the harness this lesson's review cannot be rebuilt; on the emulators I saved one only with an earlier form of the fix.
+- **The lead's audit: TAKE, once the owner says yes** (26 of 26 journeys in one run, before and after). The audit had not seen a save go through, because the harness cannot rebuild this lesson's review. It was shown on the emulators in the sixth pass.
 - Do not use the first version (`629bbb7`) or the second (`8c2a434`): each made platform tests fail. No test was changed to pass.
 
 ### `slice-patches/open-administration-for-a-teacher.patch` (finding 3)
