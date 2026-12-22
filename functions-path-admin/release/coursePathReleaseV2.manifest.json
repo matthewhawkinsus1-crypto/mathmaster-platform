@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-6a642c17ec9b456b",
-  "contentHash": "6a642c17ec9b456b0a89a37f82fcc06f7a09886deec046c781b81ff8c1435248",
+  "releaseId": "course-path-v2-07aebaf9bc3874c9",
+  "contentHash": "07aebaf9bc3874c953ba0de8cbe320261e081284dcf22b9473de282562124e22",
   "questionCount": 1175,
   "courses": [
     "grade6",
@@ -24,8 +24,8 @@
     {
       "courseId": "grade6",
       "file": "grade6_pathQuestionBank_seed.json",
-      "sha256": "c9b1b4ca1c4340255fe659193fd920f21a0a646e767c3c8b72adfdf837669c54",
-      "bytes": 482595
+      "sha256": "fe52ab2e7fe9a478437459906b2b8064303640806cb9059cf60e112a342f3641",
+      "bytes": 484253
     },
     {
       "courseId": "grade7",
@@ -36,8 +36,8 @@
     {
       "courseId": "grade8",
       "file": "grade8_pathQuestionBank_seed.json",
-      "sha256": "0781954eaa79f55a650a5b96248b4b793dcd273ac2d4c5f4c85394a8a9df6c6a",
-      "bytes": 502048
+      "sha256": "03b74981f83684315cf676183e7cdc8f1b549ad80850bf92b056b74fab435ef8",
+      "bytes": 502120
     },
     {
       "courseId": "algebra1",
@@ -4761,7 +4761,7 @@
       "id": "mm_gen_6_6_7A_prime-factors-only",
       "familyId": "mathmaster:6.7A:gen-prime-factors-only",
       "courseId": "grade6",
-      "contentHash": "831290d8b8784931cd53f86dacc07ca30f73ff1d2433a04ac20da6cb841b3d8b",
+      "contentHash": "54093bd26557187b6c888ec03636346a1d98f9779b5cc10b671be8804f33c657",
       "samples": 12
     },
     {
@@ -7050,7 +7050,7 @@
       "id": "mm_gen_8_8_12D_which-account-wins",
       "familyId": "mathmaster:8.12D:gen-which-account-wins",
       "courseId": "grade8",
-      "contentHash": "c9d10f74deb26d662b57012d3620b06cf987f80b8ac88a8654815d971dd6d084",
+      "contentHash": "f80bd32107ebc39529cef9636ec3c995cf8f663624283620439607436da9a345",
       "samples": 12
     },
     {
@@ -7400,7 +7400,7 @@
       "id": "mm_gen_8_8_4B_compare-graph-and-words",
       "familyId": "mathmaster:8.4B:gen-compare-graph-and-words",
       "courseId": "grade8",
-      "contentHash": "de4b80003072a7e3271c15c69860aed26d7928fba06bfe0485c2913167b23a21",
+      "contentHash": "075458831abbe89171c93f2680b4a9f2d2a67a9a4a7cb4a15f3b48526d976d56",
       "samples": 12
     },
     {
@@ -7435,7 +7435,7 @@
       "id": "mm_gen_8_8_4B_slope-means-rate",
       "familyId": "mathmaster:8.4B:gen-slope-means-rate",
       "courseId": "grade8",
-      "contentHash": "906f221ff7b22d1c9f718f4c43adffb75ac3c71a6540fbcda8bd83850448179d",
+      "contentHash": "fd2d6a78d79c4dfc36b04a524ac286ce4f2da982102b445a9fc4509787982722",
       "samples": 12
     },
     {
@@ -8280,10 +8280,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-22T15:25:41.925Z",
+    "builtAt": "2026-12-22T15:54:09.565Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "efd0812de39ed1cc466adbeeb4e745c1ed4e60d0",
+    "gitCommit": "f79217355050242975a9c5fa0105b7563478d6b2",
     "nodeVersion": "v22.24.0",
-    "certificationMs": 1061
+    "certificationMs": 1664
   }
 }
