@@ -26,7 +26,7 @@ index 000000000..548735686
 +{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 8cbd18f42..0c8a2a71f 100644
+index 8cbd18f42..bfa37178b 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 @@ -1,5 +1,12 @@
@@ -35,7 +35,7 @@ index 8cbd18f42..0c8a2a71f 100644
 +{"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
 +{"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
 +{"key":"3ef961d8b94c25fc","at":"+779,2","box":"a","what":"NEEDS THE OWNER'S YES. F10: the result card is spoken by the status line, which is on the page before it"},
-+{"key":"56a291128495e734","at":"+594,16","box":"a","what":"NEEDS THE OWNER'S YES. F10: the words for time up, the result and the points, once each, the same words as before"},
++{"key":"47075a3d4b4f6a9d","at":"+594,16","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
 +{"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
  {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
  {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
@@ -82,7 +82,7 @@ index d6e731f67..504e2129f 100644
            <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
              {/* A podium finish gets the trophy (silver and bronze below first). */}
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index 2ed299f10..0d38bcb6b 100644
+index 2ed299f10..da4d2f391 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -30,7 +30,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
@@ -101,9 +101,9 @@ index 2ed299f10..0d38bcb6b 100644
 +  // WHAT A SCREEN READER IS TOLD OF THE ROUND, in one region that is on the page from the start: a region that arrives
 +  // with its words already in it is not reliably read. The clock is said once, as the last ten seconds start (the graph
 +  // games' useTimeAnnouncements), and not to a student who has answered.
-+  const timeUpWords = !expired || answerRecorded ? '' : !liveShell
-+    ? 'Time is up. Wait for your teacher to start the next round.'
-+    : lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.';
++  const timeUpWords = !expired || answerRecorded ? '' : liveShell
++    ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
++    : 'Time is up. Wait for your teacher to start the next round.';
 +  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
 +  const pointsWords = !result ? '' : perRoundScoring
 +    // A championship strategy ranks the round first; the points above

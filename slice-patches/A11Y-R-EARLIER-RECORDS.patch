@@ -1,0 +1,272 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-earlier-records.md b/docs/plans/switch-ledger/notes/accessibility-earlier-records.md
+new file mode 100644
+index 000000000..b861b14bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-earlier-records.md
+@@ -0,0 +1,12 @@
++# Accessibility R: What earlier records of three supports say
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++Teachers' support records and reports: a record of larger text, high contrast or decluttered interface made before these patches carries the owner's sentence on what it gave. Added when it is read; no stored record is changed. A new record of high contrast carries a version, as the other two do. Nothing graded changes.
++
++- `src/components/teacher/SupportEvidenceReportView.jsx`
++- `src/components/teacher/caseReview/CaseSupportTab.jsx`
++- `src/platform/supportEvidence/studentSupportTelemetry.js`
++- `src/platform/supportEvidence/supportEvidenceReport.js`
++
++Held by `tests/browser/accessibilityFixes/cases/earlier-records.mjs` and `tests/platform/studentSupportTelemetry.test.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+new file mode 100644
+index 000000000..e43638638
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d82c7d3ef676117f","at":"+325","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json
+new file mode 100644
+index 000000000..6bbc8c352
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5e368592de584940","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
+index d9523bff9..9a68091b3 100644
+--- a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
++++ b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"4514337d0a81b958","at":"+129,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+-{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+-{"key":"f39030989a83f589","at":"+152,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++{"key":"cd38f09aa86dd282","at":"+129,9","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"f39030989a83f589","at":"+152,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"fb817b0d7be0668c","at":"+205,4","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
+new file mode 100644
+index 000000000..67389d2ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"38a2589293b76dfe","at":"+507,2","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"55a0c6999464dfa1","at":"+372","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"5cd6216455bb89eb","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"7e3469c4eb0f09b3","at":"+556","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"ee9f3154e759d522","at":"+66,22","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++]
+diff --git a/src/components/teacher/SupportEvidenceReportView.jsx b/src/components/teacher/SupportEvidenceReportView.jsx
+index 0238f616e..13290fc68 100644
+--- a/src/components/teacher/SupportEvidenceReportView.jsx
++++ b/src/components/teacher/SupportEvidenceReportView.jsx
+@@ -322,7 +322,7 @@ export default function SupportEvidenceReportView({
+                           <td>{support.label}</td>
+                           <td><SupportClassificationTag supportId={support.supportId} classification={support.classification} /></td>
+                           <td>{support.configured ? 'Yes' : 'No'}</td>
+-                          <td>{supportHeadline(support)}</td>
++                          <td>{supportHeadline(support)}{support.earlierNote && <div className="tw-small tw-muted" data-earlier-records>{support.earlierNote}</div>}</td>
+                           <td>{support.tracksUse ? `${support.assignmentsUsed} assignment${support.assignmentsUsed === 1 ? '' : 's'} · ${support.uses} use${support.uses === 1 ? '' : 's'}` : 'n/a'}</td>
+                           <td>{`${support.assignmentsNotApplicable || 0} · ${support.assignmentsUnavailable || 0}`}</td>
+                           <td>{support.staffRecords}</td>
+diff --git a/src/components/teacher/caseReview/CaseSupportTab.jsx b/src/components/teacher/caseReview/CaseSupportTab.jsx
+index e73932c2b..78b299088 100644
+--- a/src/components/teacher/caseReview/CaseSupportTab.jsx
++++ b/src/components/teacher/caseReview/CaseSupportTab.jsx
+@@ -42,7 +42,7 @@ export default function CaseSupportTab({ model, onOpenSupportReport = null }) {
+               <tbody>
+                 {summary.supports.map((support) => (
+                   <tr key={support.supportId}>
+-                    <td>{support.label}</td>
++                    <td>{support.label}{support.earlierNote && <div className="cr-note" data-earlier-records>{support.earlierNote}</div>}</td>
+                     <td><SupportClassificationTag supportId={support.supportId} classification={support.classification} /></td>
+                     <td>{support.configured ? 'Yes' : 'No'}</td>
+                     <td className="cr-num">{support.measurable.includes('available') ? support.assignmentsAvailable : 'n/a'}</td>
+diff --git a/src/platform/supportEvidence/studentSupportTelemetry.js b/src/platform/supportEvidence/studentSupportTelemetry.js
+index 3949f471e..6e01e6e0b 100644
+--- a/src/platform/supportEvidence/studentSupportTelemetry.js
++++ b/src/platform/supportEvidence/studentSupportTelemetry.js
+@@ -127,8 +127,10 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
+ };
+ 
+ // How a presentation support was given, on its own record. Records with no
+-// version were made when it changed only part of the screen; 2 is the whole of it:
+-// larger text (layout/largerText.js), decluttered interface (layout/declutter.js).
++// version were made when it changed only part of the screen
++// (supportEvidenceReport.js EARLIER_PROVIDED_WORDS); 2 is the whole of it:
++// larger text (layout/largerText.js), decluttered interface (layout/declutter.js),
++// high contrast (App.css, edges that can be seen in both themes).
+ // The version is also in the record's id: an assignment opened before the
+ // change gets its true record the next time it is opened.
+ export const PRESENTATION_VERSION = 2;
+@@ -200,7 +202,7 @@ export const launchSupportRecords = ({
+       if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
+       return;
+     }
+-    if ((supportId === 'large-text' && largerTextOn) || (supportId === 'declutter-ui' && declutterOn)) {
++    if (supportId === 'high-contrast' || (supportId === 'large-text' && largerTextOn) || (supportId === 'declutter-ui' && declutterOn)) {
+       add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED, { details: { algorithmVersion: PRESENTATION_VERSION }, variant: `v${PRESENTATION_VERSION}` });
+       return;
+     }
+diff --git a/src/platform/supportEvidence/supportEvidenceReport.js b/src/platform/supportEvidence/supportEvidenceReport.js
+index 3638ce112..994471b5b 100644
+--- a/src/platform/supportEvidence/supportEvidenceReport.js
++++ b/src/platform/supportEvidence/supportEvidenceReport.js
+@@ -63,11 +63,35 @@ export const NOT_RECORDED_IN_ASSIGNMENTS = Object.freeze(new Set(['extra-attempt
+ 
+ const SURFACE_TEXT = Object.freeze({ assignment: 'on a question', path: 'on My Math Path', 'rich-tool': 'in a math tool', enlarged: 'in Work View' });
+ 
++/**
++ * What three supports gave when MathMaster recorded them as provided and only
++ * part of the screen changed. The owner's words (22 December 2026), added when
++ * a record is READ: no stored record is changed. A record made since carries a
++ * version (studentSupportTelemetry.js PRESENTATION_VERSION) and gets none.
++ */
++export const EARLIER_PROVIDED_WORDS = Object.freeze({
++  'large-text': 'Larger text: partly provided. Buttons were larger; the question was not.',
++  'high-contrast': 'Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier.',
++  'declutter-ui': 'Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed.',
++});
++export const earlierProvidedWords = (event) => (
++  event?.eventType === 'provided' && !event.voidsEventId && !isStaffEvent(event) && !(Number(event.details?.algorithmVersion) >= 2)
++    ? EARLIER_PROVIDED_WORDS[event.supportId] || ''
++    : ''
++);
++/** The same words for a whole support, with how many assignments they are about: '' when no record is an earlier one. */
++const earlierNote = (events) => {
++  const assignments = new Set(events.filter((event) => earlierProvidedWords(event)).map((event) => event.assignmentId)).size;
++  return assignments ? `In ${assignments} assignment${assignments === 1 ? '' : 's'}: ${EARLIER_PROVIDED_WORDS[events[0].supportId]}` : '';
++};
++
+ /**
+  * The compact facts a platform record carries, in a teacher's words — never
+  * item text. "" when there is nothing to add.
+  */
+ export const describeEvidenceDetails = (event) => {
++  const earlier = earlierProvidedWords(event);
++  if (earlier) return earlier;
+   const details = event?.details;
+   if (!details || typeof details !== 'object') return '';
+   const parts = [];
+@@ -345,6 +369,7 @@ const timelineEntries = ({ revisions, evidence, serviceLog, supportSignals, titl
+         isStaffEvent(event) && event.actorEmail ? `by ${event.actorEmail}` : '',
+         event.providerRole ? PROVIDER_ROLE_LABEL[event.providerRole] || event.providerRole : '',
+         event.note || '',
++        earlierProvidedWords(event),
+       ].filter(Boolean).join(' · '),
+       withdrawn: voided.has(clean(event.id)) || isCorrection,
+     });
+@@ -479,6 +504,8 @@ export const buildSupportEvidenceReport = ({
+       // Raw counts over the period's records, as before (case review tables).
+       assignmentsAvailable: assignmentsWith(['available']),
+       assignmentsProvided: assignmentsWith(['provided']),
++      // Beside the count, never instead of it: '' unless some are earlier records.
++      earlierNote: earlierNote(events),
+       assignmentsNotApplicable: notApplicableRows.length,
+       assignmentsUnavailable: eligibleRows.filter(({ support }) => support.unavailable > 0).length,
+       // Translation: assignments where some item was only partly translated
+@@ -526,6 +553,7 @@ export const buildSupportEvidenceReport = ({
+   const limitations = [...REPORT_LIMITATIONS];
+   if (recordingStartMs) limitations.push(`Support recording for this student begins ${dateKeyOf(recordingStartMs)}. Earlier work can show scores, attempts and dates, but not support availability or use.`);
+   else limitations.push('No support evidence has been recorded in MathMaster for this student yet; supports, use and active time are shown as Not recorded.');
++  supports.filter((support) => support.earlierNote).forEach((support) => limitations.push(`${support.label}. ${support.earlierNote}`));
+   if (libraryCopiesExcluded) limitations.push(`${libraryCopiesExcluded} unassigned library cop${libraryCopiesExcluded === 1 ? 'y' : 'ies'} with the same title${libraryCopiesExcluded === 1 ? '' : 's'} as reported assignments ${libraryCopiesExcluded === 1 ? 'was' : 'were'} left out: only assignments given to this student are reported.`);
+ 
+   return {
+diff --git a/tests/browser/accessibilityFixes/cases/earlier-records.mjs b/tests/browser/accessibilityFixes/cases/earlier-records.mjs
+new file mode 100644
+index 000000000..b0d9f3ef4
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/earlier-records.mjs
+@@ -0,0 +1,41 @@
++/* The support evidence report, on records of three supports made before each changed all it names: the owner's words. */
++const WORDS = [
++  'Larger text: partly provided. Buttons were larger; the question was not.',
++  'Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier.',
++  'Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed.',
++];
++
++const report = (kit, details) => kit.withPage({ height: 900 }, async (page) => {
++  await page.goto(kit.appUrl(''));
++  await page.locator('nav, aside').getByRole('button', { name: /Students$/ }).first().click();
++  await page.evaluate((extra) => {
++    const from = 'grades/910002/supportEvidence/avail__a-lastweek__rev-2__calculator';
++    const made = window.__mmHarnessStore.get(from);
++    for (const supportId of ['large-text', 'high-contrast', 'declutter-ui']) {
++      window.__mmHarnessStore.set(from.replace('calculator', supportId), { ...made, supportId, eventType: 'provided', details: { ...made.details, ...extra } });
++    }
++  }, details);
++  await page.getByPlaceholder('Search student or class').fill('Garza');
++  await page.getByRole('button', { name: 'Garza, Oakley' }).first().click();
++  const panel = page.locator('[data-student-support-evidence]');
++  await panel.getByRole('button', { name: 'Support evidence report' }).click();
++  const shown = page.locator('[data-support-report]');
++  await shown.getByRole('button', { name: /Generate report/ }).click();
++  await shown.locator('#report-summary').waitFor({ timeout: 30_000 });
++  await shown.getByRole('button', { name: 'Expand all' }).click();
++  const said = (await shown.innerText()).replace(/\s+/g, ' ');
++  return { screen: WORDS.map((words) => said.split(words).length - 1), listed: /high contrast/i.test(said) };
++});
++
++export default [
++  {
++    id: 'Q184', wcag: 'none: what a record says', says: 'a record made before the change says what was given, and a new record does not',
++    run: async (kit) => {
++      const [earlier, now] = [await report(kit, {}), await report(kit, { algorithmVersion: 2 })];
++      return [
++        earlier.listed && now.listed && earlier.screen.every(Boolean) && !now.screen.some(Boolean),
++        `times each sentence is there, earlier record: ${earlier.screen.join(', ')}; new record: ${now.screen.join(', ')}`,
++      ];
++    },
++  },
++];
+diff --git a/tests/platform/studentSupportTelemetry.test.mjs b/tests/platform/studentSupportTelemetry.test.mjs
+index c06bb7f77..4f9011653 100644
+--- a/tests/platform/studentSupportTelemetry.test.mjs
++++ b/tests/platform/studentSupportTelemetry.test.mjs
+@@ -9,7 +9,7 @@ import {
+   launchSupportRecords, modificationsAppliedToQuestion, studentMayRecordSupport, usedRecordKey,
+ } from '../../src/platform/supportEvidence/studentSupportTelemetry.js';
+ import { availabilityEventId, buildStudentEvidenceEvent } from '../../functions/shared/supportEvidenceModel.mjs';
+-import { describeEvidenceDetails } from '../../src/platform/supportEvidence/supportEvidenceReport.js';
++import { EARLIER_PROVIDED_WORDS, buildSupportEvidenceReport, describeEvidenceDetails } from '../../src/platform/supportEvidence/supportEvidenceReport.js';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+ 
+ const NOW = Date.parse('2026-09-30T15:00:00Z');
+@@ -47,6 +47,32 @@ test('a decluttered screen says which way it was given only when the page really
+   assert.deepEqual(launch(true), [{ supportId: 'declutter-ui', eventType: 'provided', details: { algorithmVersion: 2 }, variant: 'v2' }]);
+ });
+ 
++test('a record made when a support changed only part of the screen says so where it is read; the record is not touched', () => {
++  const record = (supportId, assignmentId, extra = {}) => Object.freeze({
++    id: `${supportId}-${assignmentId}`, studentId: 's1', assignmentId, supportId, eventType: 'provided', classification: 'accommodation', actorType: 'system', occurredAtMs: NOW - 1000, ...extra,
++  });
++  const whole = { details: Object.freeze({ algorithmVersion: 2 }) };
++  assert.deepEqual(EARLIER_PROVIDED_WORDS, {
++    'large-text': 'Larger text: partly provided. Buttons were larger; the question was not.',
++    'high-contrast': 'Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier.',
++    'declutter-ui': 'Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed.',
++  }, 'the owner\'s words, as answered');
++  for (const [supportId, words] of Object.entries(EARLIER_PROVIDED_WORDS)) {
++    assert.equal(describeEvidenceDetails(record(supportId, 'a1')), words);
++    assert.equal(describeEvidenceDetails(record(supportId, 'a1', whole)), '', 'a record made since');
++    assert.equal(describeEvidenceDetails(record(supportId, 'a1', { actorType: 'teacher', actorEmail: 'teacher@school.example' })), '', 'what a staff member recorded is theirs');
++    const evidence = [record(supportId, 'a1'), record(supportId, 'a2'), record(supportId, 'a3', { ...whole, id: 'newer' })];
++    const report = buildSupportEvidenceReport({ student: { id: 's1', classId: 'c1', profile: profile([a(supportId)]) }, evidence, nowValue: NOW });
++    const [support] = report.summary.supports.filter((entry) => entry.supportId === supportId);
++    assert.equal(support.assignmentsProvided, 3, 'the count stays as it was');
++    assert.equal(support.earlierNote, `In 2 assignments: ${words}`);
++    assert.ok(report.limitations.includes(`${support.label}. ${support.earlierNote}`));
++    assert.ok(report.timeline.filter((entry) => entry.detail?.includes(words)).length === 2, 'and each earlier record in the timeline');
++  }
++  const mark = (accommodation) => launchSupportRecords({ profile: profile([a(accommodation)]), assignment: {}, roles: ['classwork'], nowValue: NOW, largerTextOn: true, declutterOn: true }).records[0];
++  for (const supportId of Object.keys(EARLIER_PROVIDED_WORDS)) assert.equal(describeEvidenceDetails(mark(supportId)), '', `${supportId}: a new record is not taken for an old one`);
++});
++
+ test('read aloud and the calculator are recorded when a question shows them, not at launch', () => {
+   const result = launchSupportRecords({ profile: profile([a('text-to-speech'), a('calculator')]), assignment: {}, roles: ['classwork'], nowValue: NOW });
+   assert.deepEqual(result.records, []);

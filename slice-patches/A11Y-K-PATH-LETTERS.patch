@@ -1,19 +1,18 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-path-letters.md b/docs/plans/switch-ledger/notes/accessibility-path-letters.md
 new file mode 100644
-index 000000000..c4a1328cf
+index 000000000..6aaeb8c34
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-path-letters.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,9 @@
 +# Accessibility K: My Math Path's letters
 +
-+Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++Box (a) for every hunk: a visible change, and it needs the owner's own yes.
 +
-+The letters A to D on choices not chosen yet were white on white for every student in the light theme and can now be read; and for a student whose plan has high contrast, every word and edge on the question is dark on light (or light on dark) instead of white boxes on a black card. Nothing graded, saved or sent changes.
++The letters A to D on choices not chosen yet were white on white for every student in the light theme, and can now be read. Nothing graded, saved or sent changes.
 +
-+- `src/components/student/PathSupportBar.jsx`
 +- `src/components/student/PathResponseFields.jsx`
 +
-+Held by `tests/browser/accessibilityFixes/cases/path-high-contrast.mjs`, each case red on the code before it.
++Held by `F38-letters` in `tests/browser/accessibilityFixes/cases/path-high-contrast.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
 new file mode 100644
 index 000000000..c103adc3b
@@ -22,15 +21,6 @@ index 000000000..c103adc3b
 @@ -0,0 +1,3 @@
 +[
 +{"key":"00f84267b0d99749","at":"+154,3","box":"a","what":"NEEDS THE OWNER'S YES. F38: the letter of a choice not chosen yet is dark on white, not white on white (WCAG 1.4.3)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
-new file mode 100644
-index 000000000..c88db41d1
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
 +]
 diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
 index a56cd7e0b..4a251290d 100644
@@ -47,34 +37,12 @@ index a56cd7e0b..4a251290d 100644
                    fontWeight: 900,
                    fontSize: 'calc(13 * var(--mm-px))',
                    display: 'grid',
-diff --git a/src/components/student/PathSupportBar.jsx b/src/components/student/PathSupportBar.jsx
-index fd621a4a6..379f76375 100644
---- a/src/components/student/PathSupportBar.jsx
-+++ b/src/components/student/PathSupportBar.jsx
-@@ -47,9 +47,14 @@ export const supportPresentationStyle = (active = []) => {
-     style.lineHeight = 1.7;
-   }
-   if (on.has(SUPPORT.HIGH_CONTRAST)) {
--    style.background = '#000';
--    style.color = '#fff';
--    style.borderColor = '#fff';
-+    // The theme's strongest words and edges, as the assignment's high contrast
-+    // has. The card used to be black with white words while the boxes inside
-+    // it stayed the theme's own, so the letters on the choices were white on
-+    // white (WCAG 1.4.3). Set on the names those boxes read, each one follows.
-+    style.background = 'var(--mm-surface)';
-+    style.color = 'var(--mm-text-strong)';
-+    style.borderColor = 'var(--mm-text-strong)';
-+    for (const name of ['--mm-text', '--mm-text-muted', '--mm-border', '--mm-tint-border', '--mm-primary-border', '--mm-control-border']) style[name] = 'var(--mm-text-strong)';
-   }
-   return style;
- };
 diff --git a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
 new file mode 100644
-index 000000000..877f24955
+index 000000000..43513cacc
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,31 @@
 +/* The words on a My Math Path question, light and dark: the choices' letters for every student, then every word with high contrast. */
 +/* eslint-disable no-undef */
 +const wordsOn = (kit, theme, query) => kit.withPage({ theme }, async (page) => {
@@ -103,13 +71,6 @@ index 000000000..877f24955
 +      const all = await both(kit, '');
 +      const found = Object.fromEntries(Object.entries(all).map(([theme, words]) => [theme, words.filter(([text]) => /^[A-D]$/.test(text))]));
 +      return [Object.values(found).every((letters) => letters.length === 4 && letters[0][1] >= 4.5), say(found)];
-+    },
-+  },
-+  {
-+    id: 'F38', wcag: '1.4.3', says: 'with "High contrast", every word on the question is 7:1 or more',
-+    run: async (kit) => {
-+      const found = await both(kit, '?support=highContrast');
-+      return [Object.values(found).every((words) => words.length >= 8 && words[0][1] >= 7), say(found)];
 +    },
 +  },
 +];

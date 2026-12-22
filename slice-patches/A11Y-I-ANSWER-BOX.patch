@@ -1,56 +1,45 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-contrast.md b/docs/plans/switch-ledger/notes/accessibility-contrast.md
 new file mode 100644
-index 000000000..446e365fe
+index 000000000..423f1f398
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-contrast.md
-@@ -0,0 +1,11 @@
-+# Accessibility I: Colours
+@@ -0,0 +1,10 @@
++# Accessibility I: The answer box and a miss
 +
 +Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
 +
-+The math answer box has a ring that can be seen, the edges of text boxes and lists are darker, and "Not quite" is a readable red. Nothing graded, saved or sent changes.
++The math answer box has a ring that can be seen, and "Not quite" is a readable red. Nothing graded, saved or sent changes.
 +
 +- `src/index.css`
-+- `src/theme/tokens.css`
 +- `src/QuestionEngine.jsx`
 +
 +Held by `tests/browser/accessibilityFixes/cases/contrast.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-new file mode 100644
-index 000000000..4a4203e6a
---- /dev/null
+index abb21f7f4..c89b2f9aa 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"}
-+]
+@@ -1,5 +1,6 @@
+ [
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
 new file mode 100644
-index 000000000..2842228bf
+index 000000000..50df5e306
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,4 @@
 +[
 +{"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
-+{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
-+{"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
-+{"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
-+{"key":"dc451a2b001e1943","at":"+347","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
-+]
-diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
-new file mode 100644
-index 000000000..3e427f2f6
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"}
++{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 8982b8dd3..a8da57ca1 100644
+index 361b41612..62157ddc0 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3622,7 +3622,7 @@ function QuestionEngineBody({
+@@ -3652,7 +3652,7 @@ function QuestionEngineBody({
            it instead (`outcomeInTool`, PQ-022): one place, one announcement.
            A closed question says it once, in the closed card below (RUN-6). */}
        {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
@@ -60,35 +49,10 @@ index 8982b8dd3..a8da57ca1 100644
                check of the Thanksgiving packets, 2026-11-21): the miss's own
                message, then the generic "Not quite. You can try again…". */}
 diff --git a/src/index.css b/src/index.css
-index 50fc460a4..981254be5 100644
+index 50fc460a4..cf4b08b98 100644
 --- a/src/index.css
 +++ b/src/index.css
-@@ -144,7 +144,14 @@ code {
-   color: var(--mm-input-text);
-   -webkit-text-fill-color: var(--mm-input-text);
-   background-color: var(--mm-input-bg);
--  border-color: var(--mm-border);
-+  border-color: var(--mm-control-border);
-+}
-+
-+/* The same edge where a box carries a faint one of its own in a style attribute, which outweighs the rule above: a box's
-+   edge is what marks it (WCAG 1.4.11). An edge that means something (a wrong answer's red) names another colour and
-+   keeps it. */
-+#root :is(input, select, textarea):is([style*='var(--mm-border)'], [style*='var(--mm-border-strong)'], [style*='var(--mm-tint-border)'], [style*='var(--mm-primary-border)']) {
-+  border-color: var(--mm-control-border) !important;
- }
- 
- #root input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color'])::placeholder,
-@@ -197,7 +204,7 @@ math-field {
-   --text-highlight-background-color: transparent;
-   color: var(--mm-input-text);
-   background: var(--mm-input-bg);
--  border-color: var(--mm-border);
-+  border-color: var(--mm-control-border);
- }
- 
- /* A MATH BOX'S PLACEHOLDER ("Type your answer", an example) IS READABLE (AX17).
-@@ -265,10 +272,18 @@ html[data-mm-pinch-zoomed="true"] * {
+@@ -265,10 +265,18 @@ html[data-mm-pinch-zoomed="true"] * {
  }
  
  math-field:focus-within {
@@ -108,34 +72,12 @@ index 50fc460a4..981254be5 100644
  #root :is(input, select, textarea, button, math-field):focus-visible {
    outline: 3px solid var(--mm-focus);
    outline-offset: 2px;
-@@ -337,7 +352,7 @@ body :is(
-   background: var(--mm-input-bg) !important;
-   color: var(--mm-input-text) !important;
-   -webkit-text-fill-color: var(--mm-input-text) !important;
--  border-color: var(--mm-border) !important;
-+  border-color: var(--mm-control-border) !important;
- }
- :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
-   background: var(--mm-surface) !important;
-diff --git a/src/theme/tokens.css b/src/theme/tokens.css
-index 9d17e04c0..7f1b024b1 100644
---- a/src/theme/tokens.css
-+++ b/src/theme/tokens.css
-@@ -75,7 +75,7 @@
-   --mm-border-soft: #e8eaed;
-   --mm-border: #dadce0;
-   --mm-border-strong: #9aa0a6;
--  --mm-control-border: #dadce0;
-+  --mm-control-border: #80868b;
-   --mm-divider: #e5e7eb;
- 
-   /* ----- Primary / selection ----- */
 diff --git a/tests/browser/accessibilityFixes/cases/contrast.mjs b/tests/browser/accessibilityFixes/cases/contrast.mjs
 new file mode 100644
-index 000000000..82189e4e7
+index 000000000..861bbe875
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/contrast.mjs
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,62 @@
 +/* What a person has to see to use a box or read a result, computed from the painted colours, light and dark. */
 +/* eslint-disable no-undef */
 +const both = async (read) => { const [light, dark] = [await read('light'), await read('dark')]; return [light, dark]; };
@@ -181,24 +123,6 @@ index 000000000..82189e4e7
 +      const [light, dark] = await both(read);
 +      const say = ([[box, boxSides], [button, buttonSides]]) => `box ${box}:1 with ${boxSides} of 4 sides, button ${button}:1 with ${buttonSides}`;
 +      return [[...light, ...dark].every(([ratio, sides]) => ratio >= 3 && sides === 4), `light: ${say(light)}; dark: ${say(dark)}`];
-+    },
-+  },
-+  {
-+    id: 'F2', wcag: '1.4.11', says: 'the edge of every text box and list is 3:1 or more',
-+    run: async (kit) => {
-+      const edges = (page) => page.locator('#root :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea):visible').evaluateAll((boxes) => boxes.map((box) => [box.getAttribute('aria-label') || box.labels?.[0]?.innerText.split('\n')[0] || box.placeholder || box.type, window.a11y.edge(box)]));
-+      const read = await both((theme) => kit.withPage({ theme }, async (page) => {
-+        await page.goto(kit.appUrl('&signedOut=1'));
-+        await page.locator('input[name="studentId"]').waitFor({ timeout: 60_000 });
-+        const found = await edges(page);
-+        await kit.openScene(page, 'student-assignments');
-+        found.push(...await edges(page));
-+        await kit.openScene(page, 'teacher-gradebook', 'table');
-+        found.push(...await edges(page));
-+        return found;
-+      }));
-+      const worst = read.map((found) => [...found].sort((a, b) => a[1] - b[1])[0]);
-+      return [read.every((found) => found.length > 2) && worst.every(([, ratio]) => ratio >= 3), `light: ${read[0].length} boxes, the faintest ${worst[0][1]}:1 ("${worst[0][0]}"); dark: ${read[1].length}, ${worst[1][1]}:1 ("${worst[1][0]}")`];
 +    },
 +  },
 +  {

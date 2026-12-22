@@ -1,0 +1,70 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-high-contrast.md b/docs/plans/switch-ledger/notes/accessibility-high-contrast.md
+new file mode 100644
+index 000000000..c705cf87d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-high-contrast.md
+@@ -0,0 +1,9 @@
++# Accessibility O: High contrast in the dark theme
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++For a student whose plan has high contrast (inclusion turns it on too), the edges of buttons and boxes are near white in the dark theme, where they were black on a dark page. In the light theme they go from black to the theme's near-black. Nothing graded changes.
++
++- `src/App.css`
++
++Held by `tests/browser/accessibilityFixes/cases/high-contrast.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index 994e6efc2..c97f12708 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"01995a28be7580db","at":"+363,5","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
+ {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"}
+ ]
+diff --git a/src/App.css b/src/App.css
+index 680749e2e..8ef327773 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -360,7 +360,11 @@
+ .mathmaster-support-high-contrast select,
+ .mathmaster-support-high-contrast textarea {
+   border-width: 2px !important;
+-  border-color: #000 !important;
++  /* The strongest edge of the theme that is on: black in the dark theme could not be seen. The names are set too,
++     for the dark theme's own rules (index.css), which are stronger than this one and read them. */
++  border-color: var(--mm-text-strong) !important;
++  --mm-border: var(--mm-text-strong);
++  --mm-control-border: var(--mm-text-strong);
+ }
+ 
+ /* ------------------------------------------------- Responsive dashboard pass
+diff --git a/tests/browser/accessibilityFixes/cases/high-contrast.mjs b/tests/browser/accessibilityFixes/cases/high-contrast.mjs
+new file mode 100644
+index 000000000..85324d1a7
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/high-contrast.mjs
+@@ -0,0 +1,22 @@
++/* "High contrast", the accommodation, on a lesson question: the edge of every button and box, in both themes. */
++export default [
++  {
++    id: 'F39', wcag: '1.4.11', says: 'with "High contrast", the edge of every button and box on a question is 7:1 or more, light and dark',
++    run: async (kit) => {
++      const read = [];
++      for (const theme of ['light', 'dark']) {
++        read.push(await kit.withPage({ theme }, async (page) => {
++          await kit.openScene(page, 'student-assignments', 'completed-section');
++          await page.evaluate(() => window.__mmHarnessStore.update('grades/910002', { profile: { inclusionStatus: false, accommodations: ['high-contrast'], modifications: [], translationLanguage: null } }));
++          await page.locator('.mathmaster-assignment-screen.mathmaster-support-high-contrast').waitFor({ timeout: 15_000 });
++          await page.waitForTimeout(600);
++          const edges = await page.locator('.mathmaster-support-high-contrast :is(button, input, select, textarea):visible:enabled').evaluateAll((controls) => controls
++            .filter((control) => parseFloat(getComputedStyle(control).borderTopWidth))
++            .map((control) => [window.a11y.edge(control), (control.getAttribute('aria-label') || control.innerText || control.type).trim().replace(/\s+/g, ' ').slice(0, 24)]));
++          return { theme, count: edges.length, faintest: edges.sort((a, b) => a[0] - b[0])[0] };
++        }));
++      }
++      return [read.every(({ count, faintest }) => count > 5 && faintest[0] >= 7), read.map(({ theme, count, faintest }) => `${theme}: ${count} edges, the faintest ${faintest[0]}:1 ("${faintest[1]}")`).join('; ')];
++    },
++  },
++];

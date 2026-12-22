@@ -27,17 +27,20 @@ index 000000000..603993be1
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 new file mode 100644
-index 000000000..d53b0a226
+index 000000000..aeb20101a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,12 @@
 +[
-+{"key":"229251f1ba80794d","at":"+649","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
 +{"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
++{"key":"656cd118317ca3ee","at":"+647,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
++{"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"9916619111849b2a","at":"+1029","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"a1be6424a71dbf8c","at":"+746","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
 +{"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
++{"key":"d044e0c1f1b9877e","at":"+989","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
 +{"key":"d802986c86a33933","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
 +{"key":"dbd31e8e8dadfc3a","at":"+995","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped"},
-+{"key":"f46f0a7ae720bea1","at":"+636","box":"a","what":"NEEDS THE OWNER'S YES. F23: every other tab change is wrapped"},
 +{"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json b/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
@@ -51,12 +54,12 @@ index 000000000..071e32172
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json b/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json
 new file mode 100644
-index 000000000..2bf062b25
+index 000000000..b9fc50b51
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"aa25da9f593361c5","at":"+210,11","box":"a","what":"NEEDS THE OWNER'S YES. F23: the notice, drawn only after 300 ms; and a press while a screen opens does not land on the screen before it"}
++{"key":"00b74fda4f13992a","at":"+210,13","box":"a","what":"NEEDS THE OWNER'S YES. F23: the notice, drawn only after 300 ms; and a press while a screen opens does not land on the screen before it"}
 +]
 diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
 index 017e7ed55..3e1a3620b 100644
@@ -72,7 +75,7 @@ index 017e7ed55..3e1a3620b 100644
              );
            })}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 0b373d957..c399b87ba 100644
+index 0b373d957..4844344a6 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -41,6 +41,7 @@ import { useOnDemandCode } from './onDemandCode.js';
@@ -92,25 +95,40 @@ index 0b373d957..c399b87ba 100644
    // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
    // the authoring code, while the browser is idle once the workspace has drawn.
    useEffect(() => prefetchTeacherPanels(), []);
-@@ -627,7 +630,7 @@ export default function TeacherWorkspace({
-   // does on a click (its onSelectTab below).
-   // `onClass`: the class the screen opens on. A caller that has just chosen one (a card or a row on Home
-   // that is about a class) hands it in: `activeClass` here is still the class of the last draw.
--  const selectTeacherTab = (tab, view = null, onClass = activeClass) => {
-+  const selectTeacherTab = (tab, view = null, onClass = activeClass) => openScreen(() => {
-     const viewOnly = keepsScope({ fromTab: teacherTab, fromView: newView.viewOf(teacherTab), toTab: tab, toView: view });
-     setTeacherTab(tab);
-     newView.setView(tab, view);
-@@ -640,7 +643,7 @@ export default function TeacherWorkspace({
-     if (tab === 'gradeTransfer') {
+@@ -641,6 +644,8 @@ export default function TeacherWorkspace({
        setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
      }
--  };
-+  });
+   };
++  // The same, beside the navigation while the screen's code arrives.
++  const openTeacherTab = (...chosen) => openScreen(() => selectTeacherTab(...chosen));
    // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
    // filter, which a new scope sets (as opening it from the navigation does).
    const selectClassInTopBar = (classContext) => {
-@@ -986,7 +989,7 @@ export default function TeacherWorkspace({
+@@ -738,7 +743,7 @@ export default function TeacherWorkspace({
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+-    teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
++    teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
+     classes, classesById, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+@@ -828,7 +833,7 @@ export default function TeacherWorkspace({
+         onClose={() => setQuickSearchOpen(false)}
+         findScreens={newView.on}
+         onSelect={(result) => {
+-          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId, result.payload.view || null); return; }
++          if (result.kind === 'screen') { openTeacherTab(result.payload.tabId, result.payload.view || null); return; }
+           if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
+           if (result.kind === 'class') {
+             setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
+@@ -981,12 +986,12 @@ export default function TeacherWorkspace({
+ 
+       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+         {newView.on ? (
+-          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
++          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={openTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
          <TeacherSidebar
            activeTab={teacherTab}
            actionCount={teacherActionOpenCount}
@@ -119,7 +137,7 @@ index 0b373d957..c399b87ba 100644
              setTeacherTab(tab);
              // The Gradebook inherits the workspace class rather than starting
              // blank. Clearing it here was the last place a tab change threw
-@@ -1011,7 +1014,7 @@ export default function TeacherWorkspace({
+@@ -1011,7 +1016,7 @@ export default function TeacherWorkspace({
              }
              // Full academic records are loaded by the tab-scoped subscription
              // only on screens that actually need them.
@@ -128,7 +146,16 @@ index 0b373d957..c399b87ba 100644
            collapsed={sidebarCollapsed}
            onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
          />
-@@ -1121,6 +1124,7 @@ export default function TeacherWorkspace({
+@@ -1021,7 +1026,7 @@ export default function TeacherWorkspace({
+             <TeacherTopBar
+               activeTab={teacherTab}
+               activeView={newView.viewOf(teacherTab)}
+-              onSelectTab={selectTeacherTab}
++              onSelectTab={openTeacherTab}
+               classes={classes}
+               activeClassId={activeClass.classId}
+               onSelectClass={selectClassInTopBar}
+@@ -1121,6 +1126,7 @@ export default function TeacherWorkspace({
              />
            </Suspense>
          )}
@@ -163,10 +190,10 @@ index 000000000..1c3bc1a5c
 +  };
 +}
 diff --git a/src/components/teacher/teacherWorkspace.css b/src/components/teacher/teacherWorkspace.css
-index 0f31bd4f1..ae2e94f7b 100644
+index 0f31bd4f1..a90690dd9 100644
 --- a/src/components/teacher/teacherWorkspace.css
 +++ b/src/components/teacher/teacherWorkspace.css
-@@ -207,6 +207,17 @@ button.tw-stat[aria-pressed='true'] { border-color: var(--mm-focus); box-shadow:
+@@ -207,6 +207,19 @@ button.tw-stat[aria-pressed='true'] { border-color: var(--mm-focus); box-shadow:
  .tw-gradebook-bar label { display: grid; gap: 4px; min-width: 0; font-size: calc(12 * var(--mm-px)); font-weight: 900; color: var(--mm-text-muted); }
  .tw-gradebook-bar select { min-height: 40px; width: 100%; max-width: 100%; text-overflow: ellipsis; }
  
@@ -180,16 +207,18 @@ index 0f31bd4f1..ae2e94f7b 100644
 +  font-weight: 700; animation: tw-opening 1ms 300ms backwards;
 +}
 +@keyframes tw-opening { from { opacity: 0; } }
++/* It never moves; for reduced motion it does not fade either, and still waits. */
++@media (prefers-reduced-motion: reduce) { .tw-opening { animation-duration: 0s; } }
 +
  @media (max-width: 900px) {
    .tw-export-row { grid-template-columns: auto minmax(0, 1fr); }
    .tw-export-row__actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
 diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
 new file mode 100644
-index 000000000..8835d88e3
+index 000000000..0935c9daf
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,80 @@
 +/* The teacher's navigation: it stays, and keeps the keyboard, while a screen opens; and its names are whole. */
 +const NAV = 'nav[aria-label="Teacher dashboard navigation"]';
 +
@@ -222,6 +251,25 @@ index 000000000..8835d88e3
 +        read.every((entry) => entry.kept && entry.focus.startsWith('button') && entry.focus.includes(entry.name) && entry.heard.includes('Opening the screen…') && entry.heard.at(-1) === 'The screen is open.'),
 +        read.map((entry) => `${entry.name}: the navigation ${entry.kept ? 'stayed' : 'went away'}, focus on ${entry.focus}, heard ${entry.heard.length ? `"${entry.heard.join('", "')}"` : 'nothing'}`).join('; '),
 +      ];
++    }),
++  },
++  {
++    id: 'F23-new', wcag: '2.4.3', says: 'the same in the new teacher view',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await slowly(page);
++      await kit.listen(page);
++      const rail = page.locator('nav[aria-label="Teacher places"]');
++      const place = rail.locator('[data-place="grading"]').first();
++      await place.focus();
++      await page.keyboard.press('Enter');
++      let kept = true;
++      const screens = page.locator('nav[aria-label="Grading screens"]');
++      for (let wait = 0; wait < 200 && !await screens.isVisible(); wait += 1) { kept = kept && await rail.first().isVisible(); await page.waitForTimeout(50); }
++      await screens.waitFor({ timeout: 60_000 });
++      await page.waitForTimeout(600);
++      const [focus, heard] = [await kit.focused(page), await kit.heard(page)];
++      return [kept && focus.includes('Grading') && heard.includes('The screen is open.'), `the navigation ${kept ? 'stayed' : 'went away'}, focus on ${focus}, heard ${heard.length ? `"${heard.join('", "')}"` : 'nothing'}`];
 +    }),
 +  },
 +  {

@@ -1,8 +1,10 @@
 # Lane: accessibility fixes
 
-**Where it stands:** fifteen patches and one of tests are cut on `main` `53cb8403cfd7`, and the last gates are running. **Do not use the patches on this branch yet:** they are the
-cut before, and its B, D and E had faults that the full suite and the browser journeys found. The new cut replaces them when its gates end. Nothing is applied to main.
-Each patch needs the owner's own yes. The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
+**Where it stands:** nineteen patches and one of tests, on `main` `4d3a1e29f206`, are in `slice-patches/`, with their gates and pictures in
+[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). **The full platform suite and the browser drivers are still running on this cut: use it to check against, not to merge yet.** Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
+The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
+
+**The owner has answered** (22 December 2026): Q183 yes, patch P; Q184 yes, the three sentences, patch R; Q191 yes, the recommended list, patch Q. None of these is a yes to a merge.
 
 Branch `claude/lane-accessibility-fixes`, base `main` `d542afea7b2f`. The accessibility review
 (`claude/lane-review-accessibility`, `docs/handoffs/lanes/review-accessibility.md`) finds; this lane fixes.
@@ -57,13 +59,13 @@ at `student-view-frame` `b199454be`, `-screens` `d73d6f775`, `-question-frame` `
 Raised by the question-frame lane as true in **both** student views, and not in the review; taken here too:
 
 - G1. A question in steps, after "Next step": the keyboard focus is nowhere (2.4.3).
-- G2. Graph a line and step by step: focus starts on Hint, not on the work (no criterion failed).
+- G2. Graph a line and step by step: focus starts on Hint, not on the work (no criterion failed). The owner's Q183: patch P.
 
 ## Added after the check: the review's seventh part (22 December 2026, 16:13 UTC)
 
-- **F38** (My Math Path, high contrast): nobody holds it. Fixed here, patch K. The letters A to D turned out to be lost for **every** student in the light theme.
+- **F38** (My Math Path, high contrast): nobody holds it. Fixed here, patches K and S. The letters A to D turned out to be lost for **every** student in the light theme.
 - **F37** ("Larger text" enlarges the buttons but not the question, and the support report still says it was provided): given to this lane by the integrator.
-  Patch M makes the page's root 20% larger for that student, once. Patch N lets a new record say so. The words for old records are the owner's (Q184), and nothing here changes the report.
+  Patch M makes the page's root 20% larger for that student, once. Patch N lets a new record say so. The words for old records are the owner's (Q184): patch R.
 
 ### What the three presentation supports record, against what a student gets (F37's question, asked of the others)
 
@@ -75,7 +77,7 @@ All three are written "provided" when an assignment is opened, from the student'
 | High contrast | Light theme: edges of buttons and boxes 1.3:1 to 20:1, the question's words 10.5:1 to 16.1:1; small grey and coloured words unchanged (lowest 4.4:1). **Dark theme: fainter edges than without it**, 1.26:1 against 1.46:1, because they are fixed black: patch O makes them 14.9:1 or more. Home: no change in either |
 | Declutter | Nothing when an assignment opens. The "tries left" strip is hidden, once a try is used or the question closes. My Math Path records it and no code there changes anything for it |
 
-### Q191: what "Decluttered interface" could hide
+### Q191: what "Decluttered interface" could hide (answered: the recommended list, patch Q)
 
 - **A question:** the lesson's header (dates, grade so far), points, section tabs, the number buttons beside the question list, Language tools, Work View, all toolbar buttons but Calculator and Hint.
 - **Home:** points, the grade so far, Finished, the class line.
@@ -84,8 +86,9 @@ All three are written "provided" when an assignment is opened, from the student'
 **Recommended:** on a question, the lesson's header, points and number buttons, with the toolbar folded to Calculator, Hint and More; on Home, points and Finished; on My Math Path, the reason
 lines and the topics. Always kept: the task, Submit, tries left, save status, due times, any other support.
 
-### Q184: draft words for records already made
+### Q184: words for records already made (answered: as written, patch R)
 
+- **Larger text:** "Larger text: partly provided. Buttons were larger; the question was not."
 - **High contrast:** "Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier."
 - **Decluttered interface:** "Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed."
 
@@ -111,15 +114,36 @@ the question-frame lane.
 | H | F13, F25, G1 |
 | I | F1, F29 |
 | J | F6, the cut word only |
-| K | F38 |
+| K | F38's letters, which are F49: every student, light theme |
+| S | F38, high contrast on My Math Path |
 | L | F2, on its own because the owner will see it on nearly every screen |
 | M, N | F37: the size, and what a new record says |
 | O | High contrast in the dark theme: edges of buttons and boxes |
-| Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 and G2 (no criterion failed; below) |
+| P | G2 (Q183) |
+| Q | "Decluttered interface" (Q191) |
+| R | What earlier records of the three supports say (Q184) |
+| Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 (no criterion failed; below) |
+
+## Found while fixing, and where it went
+
+| Finding | Where |
+| --- | --- |
+| The support evidence report prints blank (the polish walk's item 82): the rule that hides the page is stronger than the one that shows the report | polish-fixes has built it: SUPPORT-REPORT-PRINTS |
+| **At 200% and 250% zoom an assignment has no main heading for a screen reader** (683 by 384, 546 by 307), in both student views, on main too | This lane, next. The header that holds it is not drawn in a short window |
+| Large-text rules in the new student view double patch M: two in the question frame (x1.53, x1.46; without them exactly x1.2), five in `studentNext.css` (x1.46, x1.43), more in 1c, six in `studentNextScreens.css` | All agreed: question frame in 05-G, with M or after it; frame in 1c; screens in its next patch after M is on main. **All must be out, and M in, before that view's switch goes on** |
+| In the question frame the tools came before the work by keyboard | question-frame, fixed in its 05-F |
+| F53, the time left still told to a student whose plan hides countdowns | polish-fixes, fixed in TIMED-NOTICES-CLOSE. F52 is the same notice, in its queue |
+| In the new question frame with larger text, "Open Work View" covers the end of a heading; the due date is only inside More | question-frame: the heading in 05-F; the due date is a departure for the owner, since Q191 says due times are always kept |
+| Answers on My Math Path keep a list of the supports in effect with no version, so old and new cannot be told apart there | the lead; no patch |
+
+## What the new student view's lanes hold for "Decluttered interface"
+
+Mark the part with `data-clutter="hide"`; it does nothing for any other student. Home and Assignments: points, Finished. My Path: the reason lines, the topics. Question frame: the lesson's header but its due
+times, the number buttons, the tools folded into More. **The tries left must stay.** On main's new frame, and on 05-A, 05-C and 05-E, patch Q already hides these.
 
 ## Polish notes (raised only)
 
-- F31, STAAR on a sideways phone: layers in the wrong order. G2, "Graph a line" and step by step: the keyboard starts on Hint, not on the work.
+- F31, STAAR on a sideways phone: layers in the wrong order.
 - In the classic view, a card on Home that opens a teacher's screen still shows the full-page wait the first time. Patch E covers the navigation, not those.
 - Text boxes in a dialog drawn outside the page's root are not reached by the rule for box edges (patch I). They were not measured.
 - With larger text on a phone (390 wide), the section tabs stand in four rows above the question.
@@ -127,3 +151,6 @@ the question-frame lane.
 - The ring that the math box's wrapper cut off (F1) was found by looking at a picture: the first measurement had passed it. Other controls inside a box that cuts
   off what leaves it were not swept for the same fault.
 - In the last seconds of a Live Challenge round the clock pulses for up to 10 seconds. Reduced motion stops it.
+- "High contrast" still leaves small grey words as they were, and Home unchanged. A new record of it is marked version 2 because its edges can now be seen in both themes, not because everything on the screen changed.
+- With "Decluttered interface" the points go from every student screen, a little wider than the owner's list (a question and Home): one bar draws them.
+- On a question the page opens scrolled a little, so the lesson's due date can stand just above the window, with or without this support. Main does the same.

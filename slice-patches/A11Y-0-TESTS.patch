@@ -117,7 +117,7 @@ index 000000000..868eaa4be
 +];
 diff --git a/tests/browser/accessibilityFixes/kit.mjs b/tests/browser/accessibilityFixes/kit.mjs
 new file mode 100644
-index 000000000..dbc366011
+index 000000000..ecd87588b
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/kit.mjs
 @@ -0,0 +1,127 @@
@@ -131,7 +131,7 @@ index 000000000..dbc366011
 + */
 +import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
 +import { SCREENS } from '../accessibilityCertification.mjs';
-+import { TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
++import { NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
 +
 +/* eslint-disable no-undef */
 +const installReaders = () => {
@@ -203,7 +203,7 @@ index 000000000..dbc366011
 +  };
 +  /** The certification's own scene, reached as a person reaches it. */
 +  const openScene = async (page, screenId, sceneId = null) => {
-+    const screen = [...SCREENS, ...TEACHER_SCREENS].find((entry) => entry.id === screenId);
++    const screen = [...SCREENS, ...TEACHER_SCREENS, ...NEW_TEACHER_VIEW_SCREENS].find((entry) => entry.id === screenId);
 +    if (screen.open) await screen.open(page, origins);
 +    let first = true;
 +    for (const scene of screen.scenes) {

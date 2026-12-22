@@ -16,32 +16,32 @@ index 000000000..7f5eefa32
 +Held by `tests/browser/accessibilityFixes/cases/question-chooser.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
 new file mode 100644
-index 000000000..af42cf386
+index 000000000..e5c547566
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fdc8e80c481f6235","at":"+1,50 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
++{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
-index 000000000..a46d403aa
+index 000000000..1a89b8245
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
-+{"key":"6a6db92e83030db5","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the second chooser is the shared one"},
-+{"key":"dc0207b3a74b6587","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the first chooser is the shared one"},
++{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
 +{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
 +]
 diff --git a/src/app/student/QuestionChooser.jsx b/src/app/student/QuestionChooser.jsx
 new file mode 100644
-index 000000000..17b1efae7
+index 000000000..2f4abc4cf
 --- /dev/null
 +++ b/src/app/student/QuestionChooser.jsx
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,52 @@
 +/*
 + * "CHOOSE A QUESTION", BY KEYBOARD (WCAG 3.2.2, On Input).
 + *
@@ -57,21 +57,23 @@ index 000000000..17b1efae7
 +import { useId, useRef, useState } from 'react';
 +import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 +
-+// Under the list and over the page, so nothing moves when it shows.
++// Under the row of controls and over the page, so nothing moves when it shows. The list and its two notes stand
++// in that row (a grid) with nothing around them: on a phone the row hides its list, and a wrapper would keep a place.
 +const ENTER_NOTE_STYLE = {
-+  position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 3, padding: '3px 8px', borderRadius: 6, whiteSpace: 'nowrap',
++  position: 'absolute', justifySelf: 'center', alignSelf: 'end', transform: 'translateY(calc(100% + 4px))', zIndex: 3, padding: '3px 8px', borderRadius: 6, whiteSpace: 'nowrap',
 +  background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800,
 +};
 +
-+export default function QuestionChooser({ 'aria-label': label, value, onChoose, children }) {
++// `onChange` is a list's own, called when a question is chosen, not when one is only looked at.
++export default function QuestionChooser({ 'aria-label': label, value, onChange, children }) {
 +  const [looking, setLooking] = useState(null);
 +  // True from a key that moves through the closed list until something else happens.
 +  const steppingRef = useRef(false);
 +  const hintId = useId();
 +  const waiting = looking !== null && looking !== String(value);
-+  const go = (next) => { steppingRef.current = false; setLooking(null); onChoose(next); };
++  const go = (next) => { steppingRef.current = false; setLooking(null); onChange({ target: { value: next } }); };
 +  return (
-+    <span style={{ position: 'relative', display: 'block', minWidth: 0 }}>
++    <>
 +      <select
 +        aria-label={label}
 +        aria-describedby={hintId}
@@ -89,11 +91,11 @@ index 000000000..17b1efae7
 +      </select>
 +      <span id={hintId} style={SR_ONLY_STYLE}>Use the arrow keys to look through the questions, then press Enter to open one.</span>
 +      {waiting && <span aria-hidden="true" style={ENTER_NOTE_STYLE}>Press Enter to go</span>}
-+    </span>
++    </>
 +  );
 +}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1b..45692bf2b 100644
+index a8365ef1b..f1634d5c7 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -49,6 +49,7 @@ import {
@@ -113,7 +115,7 @@ index a8365ef1b..45692bf2b 100644
 -                      value={currentQuestionIndex}
 -                      onChange={(event) => chooseNavigatorOption(event.target.value)}
 -                    >
-+                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChoose={chooseNavigatorOption}>
++                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
                        {visibleQuestionEntries.map((entry) => (
                          <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                        ))}
@@ -134,7 +136,7 @@ index a8365ef1b..45692bf2b 100644
 -                  value={currentQuestionIndex}
 -                  onChange={(event) => chooseNavigatorOption(event.target.value)}
 -                >
-+                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChoose={chooseNavigatorOption}>
++                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
                    {visibleQuestionEntries.map((entry) => (
                      <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                    ))}
