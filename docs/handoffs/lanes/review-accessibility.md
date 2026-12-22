@@ -233,7 +233,14 @@ all nine: readable, but not the choice the student made.
 
 ## Two patches, neither applied
 
-Both are cut against main `89f122214128a06d3b49b8eff931e8a13355f97d`; the second goes on top of the first.
+**Both change what a student sees, both need the owner's yes, and neither has it yet.** Both are ledger box **a**
+(owner-approved visible change); the first was first filed as box d, a fix, which was wrong to rely on.
+
+Cut again 22 December 2026, 12:34 UTC against main `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`; the second goes on top of the
+first. Run again there: both platform and both browser tests, the ledger and lint, all exit 0; without the change, 2 of the
+first patch's 3 platform tests fail. The build comparison, budget and long test lists below were run at
+`89f122214128a06d3b49b8eff931e8a13355f97d`; between the two, `src/` is the same and only `functions/accountsFunctions.js`,
+its test and its ledger entry differ.
 
 **1. `slice-patches/STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` (F21).** One hunk in `StaarShell.css`: six tokens, not
 the two I first proposed. **The two alone must not ship.** They fail 25 of the test's 90 readings, where today's code
@@ -256,7 +263,7 @@ so its ledger row is box **a** and it waits for the owner. The bars at the top k
 | --- | --- | --- |
 | Platform test, without / with | 2 of 3 fail / pass; also red with any one of the six tokens removed | 2 of 2 fail / pass |
 | Browser test, without / with | exit 1 (10 of 90) / exit 0 | exit 1 (68 places) / exit 0 (1,674 words) |
-| `node scripts/switch-ledger.mjs` | **exit 1 without a row, exit 0 with it**: a CSS-only change under `src/` does need one. Box d | exit 0 |
+| `node scripts/switch-ledger.mjs` | **exit 1 without a row, exit 0 with it**: a CSS-only change under `src/` does need one. Box a | exit 0 |
 | `npm run lint` | exit 0 | exit 0 |
 | `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
 | First-load budget | exit 0 | exit 0 |

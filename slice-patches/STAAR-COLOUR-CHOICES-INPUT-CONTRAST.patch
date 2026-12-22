@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices.md b/docs/plans/switch-ledger/notes/staar-colour-choices.md
 new file mode 100644
-index 000000000..ae48b3bff
+index 000000000..68886024a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-colour-choices.md
 @@ -0,0 +1,19 @@
 +# The STAAR screen's colour choices reach the answer box (lane: accessibility review, F21)
 +
-+One hunk in `src/components/staar/StaarShell.css`, box **d (a fix)**.
++One hunk in `src/components/staar/StaarShell.css`, box **a (owner-approved visible change)**. **It needs the owner's yes and does not have it yet.** It mends a contrast fault, but a student with a colour choice picked sees the answer box change, and there is no switch.
 +
 +A student who picks one of the nine colour choices in System Settings got the question's surfaces and text in the choice's two colours, but not what the answer box is read by. In the light theme the typed answer stayed `#202124`: 1.01:1 on Yellow on Blue, 1.3:1 on White on Black, 1.61:1 on White on Red.
 +
@@ -25,12 +25,12 @@ index 000000000..ae48b3bff
 +Tests: `tests/platform/staarColourChoiceAnswerBox.test.mjs` (red without the change; red with any one of the six taken out) and the hand-run `tests/browser/staarColourChoiceAnswerBox.mjs` (90 readings: 10 misses before, 0 after).
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 new file mode 100644
-index 000000000..7aa073879
+index 000000000..5a4a34f0f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"304ce30a2d1c08f9","at":"+85,10","box":"d","what":"The STAAR screen's colour choices reach the answer box (accessibility review, F21): its text, surface, placeholder, caret and marked tints take the choice's own two colours. Acts only on the STAAR screen with a colour choice picked; notes/staar-colour-choices.md"}
++{"key":"304ce30a2d1c08f9","at":"+85,10","box":"a","what":"The STAAR screen's colour choices reach the answer box (accessibility review, F21): its text, surface, placeholder, caret and marked tints take the choice's own two colours. Acts only on the STAAR screen with a colour choice picked. Visible to a student there, no switch; waits for the owner's yes; notes/staar-colour-choices.md"}
 +]
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
 index 15beac01e..55b3a86cd 100644
