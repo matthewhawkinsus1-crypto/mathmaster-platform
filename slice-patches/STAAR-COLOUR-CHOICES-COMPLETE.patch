@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 new file mode 100644
-index 000000000..259d8ae35
+index 000000000..4a84a1c3d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 @@ -0,0 +1,20 @@
@@ -21,7 +21,7 @@ index 000000000..259d8ae35
 +- Light theme: "Not quite" and the keypad's C are a darker red (they were 4.05:1).
 +- Both: the edges of boxes a student types in are the grey of the test's own controls (they were 1.37:1 and 1.6:1); the small lines on Next Question are not faded; the 0 at a graph's origin is the label's colour, not the axis's magenta; the ring on a title bar's Close can be seen.
 +
-+**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes, copied from the released test (F28, lowest 1.42:1); and, in Default, a used tile's fade to 35%, copied too (lowest 1.62:1).
++**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes (F28, lowest 1.42:1), which are known to match the released test on its white page only: how it draws a graph in its colour choices was not recorded; and, in Default, a used tile's fade (F36, lowest 1.62:1): the released test fades a used tile, by how much was not recorded, and the 35% is our own number. Computed from the colours, not drawn by the test: a system's second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default's dark theme, White on Black, White on Red and Yellow on Blue.
 +
 +`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 34 surfaces, in all ten choices and both themes: on main 3,451 of 22,361 fail; with the three patches none of 22,362 does but the 25 left. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
@@ -230,7 +230,7 @@ index 55020d77e..7badb3130 100644
  /* ------------------------------------------------------------------ phone */
 diff --git a/tests/browser/staarColourChoicesComplete.mjs b/tests/browser/staarColourChoicesComplete.mjs
 new file mode 100644
-index 000000000..055f2b686
+index 000000000..b2b27c560
 --- /dev/null
 +++ b/tests/browser/staarColourChoicesComplete.mjs
 @@ -0,0 +1,407 @@
@@ -278,9 +278,9 @@ index 000000000..055f2b686
 +/* What still fails, on purpose. `choice`: 'default', 'choices' (the nine) or 'any'. */
 +const LEFT = [
 +  { id: 'F28, the graph\'s own colours', choice: 'any', kind: 'graph', surface: /^graph /,
-+    why: 'A student\'s line and points are the STAAR test\'s teal (#1e6264) and its axes magenta (#e41674), copied from the released test in every choice. Readable colours would no longer look like the test: the owner\'s call.' },
++    why: 'A student\'s line and points are teal (#1e6264) and the axes magenta (#e41674) on every page. They are known to match the released test on its white page only; how it draws a graph in its colour choices was not recorded. Whether to change them on the dark pages is the owner\'s call. Computed, not drawn here: a system\'s second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default\'s dark theme, White on Black, White on Red and Yellow on Blue.' },
 +  { id: 'F36, a used tile', choice: 'default', kind: 'text', surface: /^tiles/,
-+    why: 'A tile already placed is faded to 35%, as on the released test, though it can still be picked up. In a colour choice it has a dashed edge and full-strength words instead; whether Default should differ from the test is the owner\'s call.' },
++    why: 'A tile already placed is faded to 35%, though it can still be picked up. The released test fades a used tile too, by how much was not recorded: the 35% is our own number. In a colour choice it has a dashed edge and full-strength words instead; how far to fade it in Default is the owner\'s call.' },
 +  { id: 'F36, a used tile\'s focus ring', choice: 'default', kind: 'ring', surface: /^tiles/, words: /, used$/,
 +    why: 'The same fade takes the ring with it.' },
 +];

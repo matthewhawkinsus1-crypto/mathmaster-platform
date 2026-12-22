@@ -27,12 +27,17 @@ applies as is, with no hand step.** Nothing is applied to main. Patches 1 to 3 (
 | --- | --- | --- | --- | --- |
 | 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `e01251b68db05d7d77f57503a5bd6b32f4ead6a8` |
 | 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `8aaae42140c6dc28b9443a55c18e155918df7833` |
-| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `06126709e102fb1697641595470c3b40eb49bc4616f4899902127d9b38730c78` | `32f633bd27471a70b640387fdaccb195b328816a` |
-| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `2dfa689313f55245c231c349d55f816d3d1d127b` |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `8f96b92fd93817f47af2397a52f75cc31b7b81a2bee7ca17932609387f132ce0` | `74e228a48b8a43c0b43b43f7d3f6ae4cf5082f67` |
+| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `0286464355fcc99963d093554cd02d551bd18e2e` |
 
 At each of the four steps there: ledger with `--base` its parent, lint, `audit:theme-colors`, build and first-load budget, **exit 0
 each**; and the ledger for the whole set against main, exit 0. Patch 4 now carries its own ledger row inside the record patches 1 to 3
 make, so it goes on after them and no longer on main alone. Main has no such record, so no row of main's is touched.
+
+**Patch 3 was cut again, words only** (22 December 2026, 14:22 UTC): its ledger note and two sentences in its browser test now say what is known about the
+released test and no more. No code and no assertion changed; patch 4 is the same file and still applies as is. On the new final tree: ledger (3
+and 4 against their parents, and the set against main), lint, the 44 STAAR platform tests and the complete colour test (22,361 pairs, 0
+failing, 25 left) all exit 0. Theme audit, build and budget are from before the words changed.
 
 Full `npm run test:platform`, all four together on `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`: **exit 0 on all
 four shards** (reported 22 December 2026, 14:11 UTC).
@@ -443,7 +448,7 @@ The owner's sheet, with pictures: `review-accessibility/owner-sheet.md`.
 | # | What | Lowest | The decision |
 | --- | --- | --- | --- |
 | F28 | A graph's teal line and points and its magenta axes | 1.42:1 | They copy the released STAAR test's light page. Readable on a dark page, or the same teal everywhere? A system's second line, purple, fails there too (1.24 to 2.61:1, worked out, not drawn by the test) |
-| F36 (new, MINOR) | In Default, a tile already placed is faded to 35%, its focus ring too | 1.62:1 | The notes on the released test say a used tile fades, not by how much: **the 35% is ours**. I first said it was copied; the test's own list in patch 3 still says so. In a colour choice the patch gives it a dashed edge instead |
+| F36 (new, MINOR) | In Default, a tile already placed is faded to 35%, its focus ring too | 1.62:1 | The notes on the released test say a used tile fades, not by how much: **the 35% is ours**. I first said it was copied. In a colour choice the patch gives it a dashed edge instead |
 
 **Corrections to what I said before.** F32 was overstated: I had changed the choice with the calculator open and did not say so. And
 the second patch, as first published, **failed `npm run audit:theme-colors`** over one redundant line; I had not run that
