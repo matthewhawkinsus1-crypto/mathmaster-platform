@@ -13,6 +13,34 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 | --- | --- | --- | --- |
 | Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." | It is written for the teacher but shown to the student, who cannot replace a round | Students. Main's own draws never reach it from the bank; a safeguard is part of the Live Challenge patch |
 
+## A worked example can state a number the question accepts
+
+Raised 2026-12-22 20:53 UTC. Nothing here is changed yet; it gets a small patch of its own after the current queue.
+
+**The finding.** A worked example beside a regression question must not state a number that question accepts. For a line with no intercept setting of its own, the guard and the marking use different defaults:
+
+| | File and line, main `53cb8403c` | Intercept allowed when the question sets none |
+| --- | --- | --- |
+| The guard that picks the example | `src/platform/supports/families/dataAndModels.js`, line 676 | 0.8 |
+| The server's marking | `functions/shared/pathDataModelingGrading.mjs`, line 342 | 0.8 or 8% of the intercept, whichever is larger |
+
+So when the intercept is above 10, an example can state a number that is up to 8% away and still marked right.
+
+**How often, on main.** I built 5 examples beside 60 draws of each of the 31 data families in the two Path banks, and read every number in each example's answer against the marking's own ranges: 9,170 examples in all, counting two sample questions.
+
+| Question | Examples | With an accepted number, always the intercept |
+| --- | --- | --- |
+| Four Algebra I line families (noisy, interpolation, context-extrapolation, error-two-points) | 1,180 | 82 |
+| The clean line family | 270 | 0 |
+| One sample question, `SAMPLE_BATCH_A_DEEP_DIVE.json` | 5 | 2 |
+| Everything else: correlation, quadratic, exponential, square root, Algebra II | 7,715 | 0 |
+
+Other draws gave 95 of 1,180 for the four families; the regression patch closes those by giving them settings of their own. **After it, only the clean family (0 found) and the sample question still use the default.**
+
+**Lessons: none has such a question.** No file in `teacher-import-jsons` or `extensions` uses the data-modeling lab. A teacher's own lesson can.
+
+**Who sees it.** A student who opens a worked example in Classwork or Practice. My Math Path shows none.
+
 ## For the options-shuffle lane
 
 **The finding.** A question can carry one shared list of options, or give each of its boxes its own list. The server shuffles the shared list. It never shuffles a box's own list. Nothing here is changed.
@@ -58,6 +86,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 **A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
 
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-22 20:53 UTC: the lead accepts the reason for 40 to 20.** The regression patch goes to the audit with SIMILAR-PROBLEM once both suites are clean. The gap on main is written up above, "A worked example can state a number the question accepts", with lessons measured: none has such a question.
 
 - **2026-12-22 20:51 UTC: Live Challenge is ready, and the unit patch has the audit's second change.**
   - **LIVE-CHALLENGE-LEVEL-NOT-ASKED (`d96e5056…`):** full suite 22,095 tests, 0 fail, 2 skipped. Every gate is finished. It still needs the owner's yes.
