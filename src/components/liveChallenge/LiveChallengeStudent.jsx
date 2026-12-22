@@ -1562,8 +1562,8 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             studentProfile={studentProfile}
             persistResult
             liveShell
-            onResult={(grading) => playSound(cueForGrading(grading))}
             onOwnAnswer={keepAnswerHere}
+            onResult={(grading) => playSound(cueForGrading(grading))}
             timeMultiplier={timeMultiplier}
             readAloud={readAloud}
             beforeQuestion={lateJoinNote}

@@ -52,6 +52,7 @@ test('the teacher\'s screen plays nothing for anything a student does', async ()
   see({ status: 'finished' }, rows(['a', 1, 200], ['b', 2, 100]));
   director.setMix({ muted: true });
   director.setMix({ muted: false });
+  director.dispose(); // ends the fade timers: the fake clock never does
   assert.deepEqual(played, []);
 });
 
