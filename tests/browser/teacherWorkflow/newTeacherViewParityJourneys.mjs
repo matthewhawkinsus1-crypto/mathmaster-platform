@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -26,6 +27,7 @@ const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/t
 const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
 const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
 // Twenty minutes into class, with a class of 30.
+const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
 const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 mkdirSync(ARTIFACTS, { recursive: true });
@@ -168,6 +170,38 @@ const JOURNEYS = [
       }
     }
   }],
+  ['routes', 'Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved', async (page, done) => {
+    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+    await place(page, 'teams');
+    await chooseClass(page, classId);
+    const link = page.locator(`[data-teams-sync-class="${classId}"]`);
+    await link.locator('input').first().fill(GRADE_EXPORT_SCALE.teamsSections[classId].join(', '));
+    await link.getByRole('button', { name: /save|link/i }).first().click();
+    await link.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
+    await tab(page, 'Routes & make-ups');
+    const lines = page.locator('.tn-routes > li');
+    await lines.nth(5).waitFor({ timeout: WAIT });
+    const total = Number(/\((\d+)\)/.exec(await page.locator('.tn-filters select option').first().innerText())[1]);
+    if (total <= 30 || await lines.count() !== 30) throw new Error(`${await lines.count()} lines drawn of ${total}`);
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+    if (screens > (page.viewportSize().width < 500 ? 4.5 : 3)) throw new Error(`${screens.toFixed(1)} screens`);
+    await done('routes');
+    const name = (await lines.nth(3).locator('.tn-routes__name').innerText()).trim();
+    await page.getByLabel('Find a lesson').fill(name);
+    const line = lines.first();
+    await page.waitForFunction((count) => document.querySelectorAll('.tn-routes > li').length < count, 30);
+    await line.locator('.tn-routes__line').click();
+    await line.getByLabel(`How ${name} goes to TEAMS`).selectOption('none');
+    await page.getByText(`${name}`, { exact: false }).first().waitFor();
+    await page.locator('[data-routing-notice]', { hasText: /^Saved/ }).waitFor({ timeout: WAIT });
+    if (!/Not sent/.test(await line.locator('.tn-routes__facts').innerText())) throw new Error('the line does not say Not sent');
+    await done('routes-open');
+    await page.getByLabel('Find a lesson').fill('');
+    await page.locator('.tn-filters select').selectOption('notSent');
+    if (await lines.count() !== 1 || !(await lines.first().innerText()).includes(name)) throw new Error('"Not sent" does not list it alone');
+    const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
+    if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
+  }, AT_SCALE],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

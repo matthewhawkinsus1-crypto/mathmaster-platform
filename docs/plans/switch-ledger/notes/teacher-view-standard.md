@@ -65,3 +65,11 @@ Rules in `teacherNext.css` only, each under `html[data-teacher-view='new']`,
 which the classic view never sets. No component changes. On a phone every
 button, chooser and fold is at least 32 px high; the lesson strip draws the
 same rows and buttons with lines in place of boxes.
+
+## Patch 6: TEAMS → Routes & make-ups, one line a lesson
+
+`TeamsRoutingScreen.jsx` takes `byLine`, which its card sets only on the new
+view's Routes & make-ups tab (`focus === 'routes'`; Grade Export's is null).
+The lines, the controls and every save are the ones it had; the new
+`RoutesList.jsx` finds and folds them. Tests: `newTeacherViewRoutes.test.mjs`
+and the journey `routes`.

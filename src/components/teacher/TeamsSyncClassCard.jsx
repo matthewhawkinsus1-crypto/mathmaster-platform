@@ -440,7 +440,7 @@ function TeamsSyncClassCard({
           {asked.routing && !routingOpen && <div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}
           {routingOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}>
-              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} state={state} onSaved={load} />
+              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} byLine={focus === 'routes'} state={state} onSaved={load} />
             </Suspense>
           )}
         </details>
