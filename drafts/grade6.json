@@ -8617,46 +8617,81 @@
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.7A",
       "taskType": "comparison",
-      "representation": "symbolic",
+      "representation": "table",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 5
       },
-      "prompt": "All of these products equal {{N}}. Which one uses only prime factors?",
+      "prompt": "Each student wrote ${{N}}$ as a product. Which student used only prime numbers?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Student",
+            "Product"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Student 1",
+                "${{p1}}{{e1|pow}}\\times{{q1}}\\times{{s1}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 2",
+                "${{p2}}{{e2|pow}}\\times{{q2}}\\times{{s2}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 3",
+                "${{p3}}{{e3|pow}}\\times{{q3}}\\times{{s3}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 4",
+                "${{p4}}{{e4|pow}}\\times{{q4}}\\times{{s4}}$"
+              ]
+            }
+          ]
+        }
+      },
       "choices": [
         {
           "id": "prime",
-          "label": "$2^2\\times3\\times{{r}}$"
+          "label": "Student {{w}}"
         },
         {
           "id": "four",
-          "label": "${{sq}}\\times3\\times{{r}}$"
+          "label": "Student {{o1}}"
         },
         {
           "id": "six",
-          "label": "$2\\times{{six}}\\times{{r}}$"
+          "label": "Student {{o2}}"
         },
         {
           "id": "big",
-          "label": "$2^2\\times{{tr}}$"
+          "label": "Student {{o3}}"
         }
       ],
       "responseFields": [
         {
           "id": "answer",
-          "label": "Choose the prime factorization",
+          "label": "Who used only prime numbers?",
           "inputProfile": "choice",
           "expected": "prime"
         }
       ],
       "solutionReview": {
-        "headline": "Every factor must be prime.",
+        "headline": "Every number in the product must be prime.",
         "reasoning": [
           "A prime number has exactly two factors, 1 and itself.",
-          "2, 3 and {{r}} are prime. {{sq}}, {{six}} and {{tr}} are not prime.",
-          "So ${{N}}=2^2\\times3\\times{{r}}$ uses only prime factors."
+          "2, 3 and {{r}} are prime. 4, 6 and {{tr}} are not prime.",
+          "So ${{N}}=2^2\\times3\\times{{r}}$ uses only prime numbers."
         ],
-        "answerSummary": "$2^2\\times3\\times{{r}}$"
+        "answerSummary": "Student {{w}}: ${{N}}=2^2\\times3\\times{{r}}$"
       },
       "attemptFeedback": [
         "Look at each factor in your choice. Can any of them be split into smaller factors?"
@@ -8681,13 +8716,39 @@
               31,
               37
             ]
+          },
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 4
           }
         },
         "derived": {
           "N": "12*r",
-          "sq": "2*2",
-          "six": "2*3",
-          "tr": "3*r"
+          "tr": "3*r",
+          "o1": "(w+1-1)%4+1",
+          "o2": "(w+2-1)%4+1",
+          "o3": "(w+3-1)%4+1",
+          "k1": "(1-w+4)%4",
+          "k2": "(2-w+4)%4",
+          "k3": "(3-w+4)%4",
+          "k4": "(4-w+4)%4",
+          "p1": "2+2*(k1==1)",
+          "p2": "2+2*(k2==1)",
+          "p3": "2+2*(k3==1)",
+          "p4": "2+2*(k4==1)",
+          "e1": "1+(k1==0)",
+          "e2": "1+(k2==0)",
+          "e3": "1+(k3==0)",
+          "e4": "1+(k4==0)",
+          "q1": "3*(k1<=1)+6*(k1==2)+2*(k1==3)",
+          "q2": "3*(k2<=1)+6*(k2==2)+2*(k2==3)",
+          "q3": "3*(k3<=1)+6*(k3==2)+2*(k3==3)",
+          "q4": "3*(k4<=1)+6*(k4==2)+2*(k4==3)",
+          "s1": "r+2*r*(k1==3)",
+          "s2": "r+2*r*(k2==3)",
+          "s3": "r+2*r*(k3==3)",
+          "s4": "r+2*r*(k4==3)"
         }
       }
     },

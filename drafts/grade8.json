@@ -3499,7 +3499,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 5
       },
-      "prompt": "The graph shows the cost of nuts by weight. What is the slope of the line? What does the slope tell you?",
+      "prompt": "The graph shows the cost of nuts by weight. What does the slope of the line tell you? What is the slope?",
       "stimulus": {
         "kind": "graph",
         "title": "Cost of nuts",
@@ -3540,33 +3540,33 @@
       "choices": [
         {
           "id": "perPound",
-          "label": "Each pound costs {{k}} dollars."
+          "label": "The cost of 1 pound"
         },
         {
           "id": "perDollar",
-          "label": "Each dollar buys {{k}} pounds."
+          "label": "The pounds you get for 1 dollar"
         },
         {
           "id": "start",
-          "label": "The cost starts at {{k}} dollars."
+          "label": "The cost of 0 pounds"
         },
         {
           "id": "total",
-          "label": "All the nuts cost {{k}} dollars."
+          "label": "The cost of all the nuts"
         }
       ],
       "responseFields": [
-        {
-          "id": "slope",
-          "label": "Slope of the line",
-          "inputProfile": "number",
-          "expected": "{{k}}"
-        },
         {
           "id": "meaning",
           "label": "What the slope tells you",
           "inputProfile": "choice",
           "expected": "perPound"
+        },
+        {
+          "id": "slope",
+          "label": "Slope of the line",
+          "inputProfile": "number",
+          "expected": "{{k}}"
         }
       ],
       "solutionReview": {
@@ -3630,10 +3630,10 @@
         "source": "MathMaster generative Path authoring",
         "kit": 5
       },
-      "prompt": "The graph shows how fast Robot A moves. Robot B moves {{nb}} feet in {{tb}} seconds at a constant rate. Which robot is faster? How many more feet does it move each second?",
+      "prompt": "The graph shows how fast Robot 1 moves. Robot 2 moves {{nb}} feet in {{tb}} seconds at a constant rate. Which robot is faster? How many more feet does it move each second?",
       "stimulus": {
         "kind": "graph",
-        "title": "Robot A",
+        "title": "Robot 1",
         "graph": {
           "xMin": 0,
           "xMax": 10,
@@ -3643,7 +3643,7 @@
           "yTickStep": "{{ka}}",
           "xAxisLabel": "Seconds",
           "yAxisLabel": "Feet",
-          "ariaLabel": "Robot A. A straight line from (0, 0) through the marked point ({{x}}, {{y}}). Across is seconds. Up is feet.",
+          "ariaLabel": "Robot 1. A straight line from (0, 0) through the marked point ({{x}}, {{y}}). Across is seconds. Up is feet.",
           "points": [
             {
               "x": "{{x}}",
@@ -3652,7 +3652,7 @@
           ],
           "lines": [
             {
-              "label": "Robot A",
+              "label": "Robot 1",
               "boundaryStyle": "solid",
               "points": [
                 {
@@ -3670,12 +3670,12 @@
       },
       "choices": [
         {
-          "id": "1",
-          "label": "Robot A"
+          "id": "greater",
+          "label": "Robot {{win}}"
         },
         {
-          "id": "2",
-          "label": "Robot B"
+          "id": "other",
+          "label": "Robot {{loser}}"
         }
       ],
       "responseFields": [
@@ -3683,7 +3683,7 @@
           "id": "faster",
           "label": "Faster robot",
           "inputProfile": "choice",
-          "expected": "{{win}}"
+          "expected": "greater"
         },
         {
           "id": "gap",
@@ -3695,8 +3695,8 @@
       "solutionReview": {
         "headline": "Find both unit rates, then compare.",
         "reasoning": [
-          "Robot A goes through $({{x}},{{y}})$. Its rate is ${{y}}\\div{{x}}={{ka}}$ feet each second.",
-          "Robot B's rate is ${{nb}}\\div{{tb}}={{kb}}$ feet each second.",
+          "Robot 1 goes through $({{x}},{{y}})$. Its rate is ${{y}}\\div{{x}}={{ka}}$ feet each second.",
+          "Robot 2's rate is ${{nb}}\\div{{tb}}={{kb}}$ feet each second.",
           "The rates differ by {{gap}} feet each second."
         ],
         "answerSummary": "The rates are {{ka}} and {{kb}} feet each second. They differ by {{gap}}."
@@ -3705,7 +3705,7 @@
         "Find the feet for one second for each robot. Then compare."
       ],
       "supportHints": [
-        "Use the marked point to find the rate of Robot A.",
+        "Use the marked point to find the rate of Robot 1.",
         "Divide feet by seconds for each robot."
       ],
       "generator": {
@@ -3736,7 +3736,8 @@
           "nb": "kb*tb",
           "gap": "abs(ka-kb)",
           "win": "1+(kb>ka)",
-          "yMax": "10*ka"
+          "yMax": "10*ka",
+          "loser": "3-win"
         },
         "constraints": [
           "ka!=kb"
@@ -16069,15 +16070,15 @@
         "source": "MathMaster generative Path authoring",
         "kit": 5
       },
-      "prompt": "You save {{P}} dollars for {{t}} years. Account A earns {{rs}}% simple interest each year. Account B earns {{rc}}% each year, compounded once each year. Which account has more at the end? How much more? Round only your last answer, to the nearest cent.",
+      "prompt": "You save {{P}} dollars for {{t}} years. Account 1 earns {{rs}}% simple interest each year. Account 2 earns {{rc}}% each year, compounded once each year. Which account has more at the end? How much more? Round only your last answer, to the nearest cent.",
       "choices": [
         {
-          "id": "1",
-          "label": "Account A"
+          "id": "greater",
+          "label": "Account {{win}}"
         },
         {
-          "id": "2",
-          "label": "Account B"
+          "id": "other",
+          "label": "Account {{loser}}"
         }
       ],
       "responseFields": [
@@ -16085,7 +16086,7 @@
           "id": "more",
           "label": "Account with more money",
           "inputProfile": "choice",
-          "expected": "{{win}}"
+          "expected": "greater"
         },
         {
           "id": "gap",
@@ -16097,11 +16098,11 @@
       "solutionReview": {
         "headline": "A higher simple rate can win early. Compounding catches up later.",
         "reasoning": [
-          "Account A ends with ${{P}}+{{P}}\\times{{rsd}}\\times{{t}}={{simple}}$ dollars.",
-          "Account B ends with ${{P}}\\times{{g}}^{{{t}}}$, which is {{comp}} dollars to the nearest cent.",
+          "Account 1 ends with ${{P}}+{{P}}\\times{{rsd}}\\times{{t}}={{simple}}$ dollars.",
+          "Account 2 ends with ${{P}}\\times{{g}}^{{{t}}}$, which is {{comp}} dollars to the nearest cent.",
           "The two balances differ by {{gap}} dollars."
         ],
-        "answerSummary": "Account A: {{simple}} dollars. Account B: {{comp}} dollars. The difference is {{gap}} dollars."
+        "answerSummary": "Account 1: {{simple}} dollars. Account 2: {{comp}} dollars. The difference is {{gap}} dollars."
       },
       "attemptFeedback": [
         "Do not choose by the rate alone. Find both final balances.",
@@ -16109,7 +16110,7 @@
       ],
       "supportHints": [
         "Find the final balance of each account first.",
-        "For Account B, multiply by the same number once for every year."
+        "For Account 2, multiply by the same number once for every year."
       ],
       "generator": {
         "parameters": {
@@ -16142,7 +16143,8 @@
           "simple": "round(100*P+P*rs*t)/100",
           "comp": "round(P*(1+rc/100)^t*100)/100",
           "gap": "round(abs(comp*100-simple*100))/100",
-          "win": "1+(comp>simple)"
+          "win": "1+(comp>simple)",
+          "loser": "3-win"
         },
         "constraints": [
           "gap>5",

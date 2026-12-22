@@ -106,8 +106,12 @@ const CASES = {
   'mm_gen_6_6_7A_prime-factors-only': { version: 1, solve: (q) => {
     const total = numbers(q.prompt)[0];
     const field = fieldOf(q, 'answer');
-    field.choices.forEach((choice) => assert.equal(valueOf(choice.label), total, 'every option equals the number, as the prompt says'));
-    const right = onlyChoice(field, (label) => label.replaceAll('$', '').split('\\times').every((factor) => primesOf(Number(factor.split('^')[0])).length === 1));
+    const products = q.stimulus.table.rows.map(({ cells }) => cells);
+    products.forEach(([, product]) => assert.equal(valueOf(product), total, 'every product equals the number'));
+    assert.deepEqual(field.choices.map((choice) => choice.label).sort(), products.map(([student]) => student).sort());
+    const prime = products.filter(([, product]) => product.replaceAll('$', '').split('\\times').every((factor) => primesOf(Number(factor.split('^')[0])).length === 1));
+    assert.equal(prime.length, 1);
+    const right = onlyChoice(field, (label) => label === prime[0][0]);
     return { right: [{ answer: right }], wrong: others(field, right).map((answer) => ({ answer })) };
   } },
   'mm_gen_6_6_7A_power-is-not-times': { version: 1, solve: (q) => {
@@ -144,15 +148,15 @@ const CASES = {
   'mm_gen_8_8_4B_slope-means-rate': { version: 1, solve: (q) => {
     const slope = visibleRate(q);
     assert.deepEqual([q.stimulus.graph.xAxisLabel, q.stimulus.graph.yAxisLabel], ['Pounds', 'Cost in dollars']);
-    const meaning = onlyChoice(fieldOf(q, 'meaning'), (label) => label === `Each pound costs ${slope} dollars.`);
+    const meaning = onlyChoice(fieldOf(q, 'meaning'), (label) => label === 'The cost of 1 pound');
     return { right: [{ slope, meaning }], wrong: [...others(fieldOf(q, 'meaning'), meaning).map((other) => ({ slope, meaning: other })), { slope: slope + 1, meaning }, { slope: 1 / slope, meaning }] };
   } },
   'mm_gen_8_8_4B_compare-graph-and-words': { version: 1, solve: (q) => {
     const a = visibleRate(q);
-    const [feet, seconds] = numbers(q.prompt);
+    const [feet, seconds] = numbers(q.prompt.replace(/Robot \d/g, 'Robot'));
     const b = feet / seconds;
     assert.notEqual(a, b);
-    const faster = onlyChoice(fieldOf(q, 'faster'), (label) => label === (a > b ? 'Robot A' : 'Robot B'));
+    const faster = onlyChoice(fieldOf(q, 'faster'), (label) => label === (a > b ? 'Robot 1' : 'Robot 2'));
     const gap = Math.abs(a - b);
     return { right: [{ faster, gap }], wrong: [...others(fieldOf(q, 'faster'), faster).map((other) => ({ faster: other, gap })), { faster, gap: gap + 1 }, { faster, gap: a + b }, { faster, gap: -gap }] };
   } },
@@ -171,10 +175,10 @@ const CASES = {
     return { right: [{ first: 0, later }], wrong: [{ first: later, later: 0 }, { first: 0, later: gapAfter(years - 1) }, { first: (principal * rate) / 100, later }, { first: 0, later: compound(principal, rate, years) }] };
   } },
   'mm_gen_8_8_12D_which-account-wins': { version: 1, solve: (q) => {
-    const [principal, years, simpleRate, compoundRate] = numbers(q.prompt);
+    const [principal, years, simpleRate, compoundRate] = numbers(q.prompt.replace(/Account \d/g, 'Account'));
     const a = cents(principal + (principal * simpleRate * years) / 100);
     const b = compound(principal, compoundRate, years);
-    const more = onlyChoice(fieldOf(q, 'more'), (label) => label === (a > b ? 'Account A' : 'Account B'));
+    const more = onlyChoice(fieldOf(q, 'more'), (label) => label === (a > b ? 'Account 1' : 'Account 2'));
     const gap = cents(Math.abs(a - b));
     return { right: [{ more, gap }], wrong: [...others(fieldOf(q, 'more'), more).map((other) => ({ more: other, gap })), { more, gap: cents(gap + 1) }, { more, gap: a }, { more, gap: b }] };
   } },
@@ -225,7 +229,6 @@ test('the right option is not always in the same place', () => {
   assert.equal(picking.length, 8);
   for (const id of picking) {
     const { expected } = template(id).responseFields.find((field) => field.inputProfile === 'choice');
-    if (expected.includes('{{')) continue; // the right account or robot already changes with the numbers
     const places = new Set(samplePathInstances(template(id), DRAWS).map(({ question }) => question.choices.findIndex((choice) => choice.id === expected)));
     assert.equal(places.size, template(id).choices.length, id);
   }
