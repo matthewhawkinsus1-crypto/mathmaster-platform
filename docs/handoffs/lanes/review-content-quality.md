@@ -53,7 +53,7 @@
 
 ### What goes wrong, shown with my own questions
 
-I wrote new questions with other numbers and other wrong names than the audit lane used (`misnamed_probe.mjs`). Each went through the real import, Pre-Flight and grader. I opened rows D1 to D9 and D11 in the real question screen (`misnamed_browser.mjs`). In the eight rows where I graded both answers (D1 to D6, D8 and D9), the right answer is marked wrong and the sample's answer right.
+I wrote new questions with other numbers and other wrong names than the audit lane used (`misnamed_probe.mjs`). Each went through the real import, Pre-Flight and grader. I opened rows D1 to D9 and D11 in the real question screen (`misnamed_browser.mjs`). In rows D1 to D10 I graded both answers: the right answer is marked wrong and the sample's answer right. In D11 I graded only the right answer, which is marked wrong.
 
 **Who is hit today:** nobody in the content reviewed here. It is open for any new lesson, pasted or written by the AI, and on an exit ticket it would cost the grade.
 
@@ -65,17 +65,46 @@ I wrote new questions with other numbers and other wrong names than the audit la
 | D4 | BLOCKER, SHOWN | Modulus and conjugate of 5 + 12i | `complexNumber` | z = 3 − 4i | 13, 5 − 12i → **wrong** | 5, 3 + 4i → **right** |
 | D5 | BLOCKER, SHOWN | 7, 11, 15, 19, …: the change and the 10th term | inside `sequence`: `firstTerm`, `d`; and `n` | 1, 2, 3, 4, 5, 6, 7, and it asks for a₈ | 4, 43 → **wrong** | 1, 8 → **right** |
 | D6 | BLOCKER, SHOWN | Row reduce x + y = 5, x − y = 1 | `augmentedMatrix` | 2 1 7 / 1 −1 2 | (3, 2) → **wrong** | (3, 1) → **right** |
-| D7 | BLOCKER, screen SHOWN, not graded | Inverse of f(x) = 5x − 10 | `functionRule` | f(x) = 2x + 3 | not run | not run |
+| D7 | BLOCKER, SHOWN | Inverse of f(x) = 5x − 10 | `functionRule` | f(x) = 2x + 3, f(2) = 7, and it asks for f⁻¹(7) | 17/5 → **wrong** | 2 → **right** |
 | D8 | BLOCKER, SHOWN (no screen opened) | Read a, h and k for g(x) = 2\|x − 3\| + 1 | inside `function`: `horizontalShift`, `verticalShift` | The names are dropped, so h and k are 0 | 2, 3, 1 → **wrong** | 2, 0, 0 → **right** |
 | D9 | BLOCKER, SHOWN | Graph x ≤ 4 on a number line. **Not one of the 19** | inside `intervals`: `maxInclusive: true` | An empty number line, so nothing looks wrong | Closed circle at 4 → **wrong** | Open circle at 4 → **right** |
-| D10 | BLOCKER, screen SHOWN, not graded | Graph y > x − 4 and y < −x + 2 | `constraints` | y ≥ x + 1 and y ≤ −0.5x + 6 | not run | not run |
+| D10 | BLOCKER, SHOWN | Graph y > x − 4 and y < −x + 2 | `constraints` | y ≥ x + 1 and y ≤ −0.5x + 6, and it asks about (2, 4) and a point of your own | "No", and (0, 0) → **wrong** | "Yes", and (0, 3) → **right** |
 | D11 | BLOCKER, SHOWN | What is ⅓ + ¼? | `fraction` | A **random** sum, a new one for each student: 4/5 + 2/5, 6/8 + 1/2 | 7/12 → **wrong** | not run |
 
 **D9 is the one to worry about.** The other screens show different numbers, so a teacher who previews the question can see the fault. The number line shows nothing until the student is marked wrong. The number line reads `minClosed` and `maxClosed`; other parts of the platform read `minInclusive` and `maxInclusive`, so an author can easily mix them.
 
 **One tool already fails safely.** "Solve 4x + 7 = 31" with a wrong name shows "This question could not be loaded … your grade is not affected". That is the behavior to copy. A teacher still gets no warning before assigning it.
 
-**How wide it is.** I took one real lesson question for each of 50 tools and modes and misnamed one data field at a time (`rename_sweep.mjs`). Of 226 such mistakes, 106 were caught, 1 gave a warning, and **119 passed silently and changed the question**. Some of the 119 only change a display setting or a tolerance. I did not grade each one. The list is in `data/rename-sweep.out.txt`.
+**The graph story (`writeGraphStory`) is graded, but it has no sample** (`misnamed_grade2.mjs`, added 2026-12-22 15:50 UTC).
+
+- It gives credit for filling in every part, not for being right. That is how it was built. With the graph present, nonsense in every box is marked right.
+- With the graph under a wrong name, the graph is not shown and the tool asks for a sketch instead. A full story with no sketch is marked wrong. Any scribble makes it right.
+- Pre-Flight stops this one when the prompt mentions a graph ("refers to a graph in its prompt, but the question contains none"). A prompt that does not mention one still passes with no data.
+
+### How big the grading part is
+
+I took one real lesson question for each of 50 tools and modes and misnamed one data field at a time (`rename_sweep.mjs`). Of 226 such mistakes, 106 were caught, 1 gave a warning, and 119 passed silently and changed the question. I then sorted the 119 by what they do to the grade (`rename_grading.mjs`, added 2026-12-22 15:50 UTC).
+
+**89 of the 119 change grading. 30 do not.**
+
+| What changes | Count | Tool and field |
+|---|---|---|
+| **The right answer is marked wrong, or the answer key is changed or lost** | **73** | `sequenceExplorer` fullBridge: sequence, sequence.kind, sequence.first, sequence.difference, displayCount. `transformationsLab` plotTransform and pointMap: transformation, transformation.mode, function.a, function.h, function.k (each); describe: the same five and function.b; identify: function.a, function.h, function.k; match: target.a, target.b, target.h, target.k. `inverseCompositionLab` inverse: function, function.m, function.b; composition: f, f.m, f.b, g, g.b. `graphAnalysis`: function.m, function.b, function.domain. `functionGraph`: function.m, function.b, table, table.rows, answerModel, answerModel.domain, answerModel.range, answerModel.continuity. `relationshipModel`: answerModel, answerModel.domain, answerModel.continuity. `contextInterpretation`: point, responseMode, quantities, quantities.x, quantities.y. `matrixLab` operate: matrices.Nov, matrices.Dec, operation, left, right; locate: matrices.A, matrix, askDimensions. `polynomialWorkshop` synthetic: polynomial.ask; factorZero: mode. `signSolutionAnalyzer` radicalSolve: radicalEquation.outside; radicalCheck: signChart.mode. `systemsWorkspace` algebraic: requireVerification; inequalities: testPoint.x, testPoint.y. `linearTableWorkbench` constantRate and deriveEquation: requiredComparisons (each). `graphing2` standardForm: constructionPolicy.requiredAnchor |
+| **Other parts are asked and graded than the author wrote** | **9** | `linearTableWorkbench` deriveEquation: mode. `dataModelingLab` lineFit: predictionX. `systemsWorkspace` linear: interaction; inequalities: studentBuild, reasoning.classifyRegion, reasoning.vertices, testPoint. `graphing2` standardForm: constructionPolicy. `matrixLab` locate: targets |
+| **The rule changes: a wrong or unfinished answer passes, or partial credit is lost** | **7** | `systemsWorkspace` inequalities: studentBuild.rewrite, studentBuild.boundary, studentBuild.lineStyle, studentBuild.shading. `openSortBoard` controlled: requireRationale. `responseFormats` matchTable: partialCredit. **Tolerance only:** `dataModelingLab` lineFit: predictionTolerance |
+| Display only: window, labels, starting position, order or choices shown | 26 | `intervalNumberLine`: inequality, min, max, step, autoViewport. `transformationsLab` match: initial and its a, b, h, k; pointMap: transformation.showTransformedGraph. `representationBridge` linearMultipleRepresentations: interactionMode, feedbackTiming. `openSortBoard`: minGroups, maxGroups. `systemsWorkspace` algebraic: method; inequalities: sourceConstraints, reasoning, reasoning.testPoint. `responseFormats` matchTable: rowHeader. `contextInterpretation`: quantityChoices. `matrixLab` solve: showEquations; operate: resultName. `inverseCompositionLab` inverse and composition: x (each). `signSolutionAnalyzer` radicalSolve: radicalEquation.variable |
+| Not used by this question, but it would matter where the quantities are asked | 3 | `relationshipModel`: quantities, correctIndependentId, correctDependentId |
+| Fails safely: "could not be loaded" | 1 | `stepAlgebra`: equation |
+
+**How each was decided.** For each tool I wrote one fully right piece of work, checked that it is marked right, and graded it again with the field misnamed.
+
+- 41 of the 73 failed at once.
+- 21 of the 73 failed only when I used another value, because the lesson's own value happens to be the tool's default (a = 1, for example). In a real lesson such a mistake hides until someone picks another number.
+- 11 of the 73 belong to multi-step questions, where I compared the answer keys and did not grade work.
+- For rules that loosen, I graded unfinished or slightly wrong work.
+- For the two `representationBridge` fields I compared only the list of graded parts, and it is the same. `interactionMode` does change how the student works through the board.
+
+These counts are for one question per tool. They show which fields are open, not how often an author would make the mistake. All of it is in `data/rename-grading.out.txt`.
 
 ### The content already reviewed
 
@@ -105,7 +134,7 @@ The three questions, by id:
 - Lessons already assigned in production, and anything a teacher has pasted or edited. No one can say from the repository whether a live lesson has this fault.
 - Path screens in a browser. For Path, ways 1 and 2 only.
 - Way 3 opened one version of each question, and covered the types that have a tool grader. The 1,031 other questions (answer boxes, figure matching, graph choices, function characteristics, tables) have no sample that I found in their code.
-- `writeGraphStory` and an ordered pair with no answer at all: they pass with no data, but I did not look at how they are graded.
+- An ordered pair with no answer at all passes with no data. I did not look at how it is graded.
 
 ## Findings
 
@@ -1070,8 +1099,9 @@ python3 scratch/review-content-quality/secure_keys.py                         # 
 node scratch/review-content-quality/secure_probe2.mjs                         # factored numerators on the unit test
 node scratch/review-content-quality/sample_fallback.mjs 6                    # does any question miss data a tool replaces with a sample
 node scratch/review-content-quality/unread_data.mjs                           # data no grader reads
-node scratch/review-content-quality/misnamed_probe.mjs                        # rows D1 to D11 (screens: misnamed_browser.mjs, misnamed_grade.mjs)
+node scratch/review-content-quality/misnamed_probe.mjs                        # rows D1 to D11 (screens: misnamed_browser.mjs, misnamed_grade.mjs; also misnamed_grade2.mjs)
 node scratch/review-content-quality/rename_sweep.mjs                          # one wrong name at a time
+node scratch/review-content-quality/rename_grading.mjs                        # which of those change grading
 node scratch/review-content-quality/snap_browser.mjs                          # graph snapping, needs the Vite dev server (see the file)
 ```
 

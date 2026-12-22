@@ -1,0 +1,18 @@
+
+inverse | inverseCompositionLab inverse | errors 0 warnings 0 | graph kept false
+   x = 2, f^-1(7) by the prompt: 17/5 -> wrong [["inverse",false]]
+   f^-1(7) by the sample 2x + 3: 2 -> RIGHT [["inverse",true]]
+
+inequalities | systemsWorkspace inequalities | errors 0 warnings 0 | graph kept false
+   purple point (2,4) no; own point (0,0) -> wrong [["test-point",false],["candidate-point",false]]
+   purple point (2,4) yes; own point (0,3) -> RIGHT [["test-point",true],["candidate-point",true]]
+
+story, no data | graphStory  | errors 1 warnings 0 | graph kept false
+   a full story, no sketch -> wrong [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["graph-sketch",false],["explanation",true]]
+   the same with any scribble -> RIGHT [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["graph-sketch",true],["explanation",true]]
+   nonsense in every box, no sketch -> wrong [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["graph-sketch",false],["explanation",true]]
+
+story, graph present | graphStory  | errors 0 warnings 0 | graph kept true
+   a full story, no sketch -> RIGHT [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["explanation",true]]
+   the same with any scribble -> RIGHT [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["explanation",true]]
+   nonsense in every box, no sketch -> RIGHT [["scenario",true],["independent",true],["dependent",true],["axis-labels",true],["explanation",true]]

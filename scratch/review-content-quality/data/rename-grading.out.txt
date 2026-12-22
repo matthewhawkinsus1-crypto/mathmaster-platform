@@ -1,0 +1,184 @@
+
+## relationshipModel/- q_section-2_2_2 District_DOL1_Technology_Gra right work graded RIGHT
+quantities | SAME | 
+correctIndependentId | SAME | 
+correctDependentId | SAME | 
+answerModel | GRADING: answer key changed (keys compared) | {"continuity":"discrete","domainDiscrete":"{0, 1, 2, ..., 48}"} -> {}
+answerModel.domain | GRADING: answer key changed (keys compared) | {"continuity":"discrete","domainDiscrete":"{0, 1, 2, ..., 48}"} -> {"continuity":"discrete"}
+answerModel.continuity | GRADING: answer key changed (keys compared) | {"continuity":"discrete","domainDiscrete":"{0, 1, 2, ..., 48}"} -> {}
+
+## linearTableWorkbench/deriveEquation dol3-review-q03 Algebra1_DOL3_Review.json right work graded RIGHT
+mode | GRADING: different parts asked | evidenceCount evidenceAccuracy classification
+requiredComparisons | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+
+## representationBridge/linearMultipleRepresentations dol3-review-q04 Algebra1_DOL3_Review.json right work none written
+interactionMode | NO WORK | key unchanged
+feedbackTiming | NO WORK | key unchanged
+
+## linearTableWorkbench/constantRate dol3-review-q05 Algebra1_DOL3_Review.json right work graded RIGHT
+requiredComparisons | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+
+## openSortBoard/- dol3-review-q10 Algebra1_DOL3_Review.json right work graded RIGHT
+minGroups | SAME | 
+maxGroups | SAME | 
+
+## dataModelingLab/lineFit dol3-review-q11 Algebra1_DOL3_Review.json right work graded RIGHT
+predictionX | GRADING: different parts asked | fit
+predictionTolerance | GRADING: rule changed | unfinished or near work: false 0.5 -> true 1
+
+## sequenceExplorer/fullBridge dol3-review-q13 Algebra1_DOL3_Review.json right work graded RIGHT
+sequence | GRADING: right answer marked wrong | 
+sequence.kind | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+sequence.first | GRADING: right answer marked wrong | 
+sequence.difference | GRADING: right answer marked wrong | 
+displayCount | GRADING: right answer marked wrong | 
+
+## systemsWorkspace/linear dol5-review-q12 Algebra1_DOL5_Review.json right work graded RIGHT
+interaction | GRADING: different parts asked | classification solution
+
+## systemsWorkspace/algebraic dol5-honors-q10 Algebra1_DOL5_Review_Honors. right work graded RIGHT
+method | SAME | 
+requireVerification | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+
+## responseFormats/matchTable dol5-staar-q05 Algebra1_DOL5_STAAR_Format_P right work graded RIGHT
+partialCredit | GRADING: rule changed | unfinished or near work: false 0.8 -> false 0
+rowHeader | SAME | 
+
+## transformationsLab/plotTransform l2-cw-1 L2_Vertical_and_Horizontal_T right work graded RIGHT
+transformation | GRADING: right answer marked wrong | 
+transformation.mode | GRADING: right answer marked wrong | 
+function.a | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+function.h | GRADING: right answer marked wrong | 
+function.k | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+
+## transformationsLab/pointMap l2-pr-10 L2_Vertical_and_Horizontal_T right work graded RIGHT
+transformation | GRADING: right answer marked wrong | 
+transformation.mode | GRADING: right answer marked wrong | 
+transformation.showTransformedGraph | SAME | 
+function.a | GRADING: right answer marked wrong | 
+function.h | GRADING: right answer marked wrong | 
+function.k | GRADING: right answer marked wrong | 
+
+## stepAlgebra/- m3l1-cw-3 T1_L1_Solving_Linear_Equatio right work none written
+equation | NO WORK | key unchanged
+
+## intervalNumberLine/- m3l3-cw-5 T1_L3_Modeling_and_Solving_L right work graded RIGHT
+inequality | SAME | 
+min | SAME | 
+max | SAME | 
+step | SAME | 
+autoViewport | SAME | 
+
+## graphing2/standardForm m3t2l1-cw-3 T2_L1_Solving_Systems_by_Gra right work graded RIGHT
+constructionPolicy | GRADING: different parts asked | point-1 point-2 line
+constructionPolicy.requiredAnchor | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+
+## contextInterpretation/- m3t2l1-cw-8 T2_L1_Solving_Systems_by_Gra right work graded RIGHT
+point | GRADING: right answer marked wrong | 
+responseMode | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+quantityChoices | SAME | 
+quantities | GRADING: right answer marked wrong | 
+quantities.x | GRADING: right answer marked wrong | 
+quantities.y | GRADING: right answer marked wrong | 
+
+## systemsWorkspace/inequalities m3t2l4-cw-6 T2_L4_Graphing_Inequalities_ right work graded RIGHT
+sourceConstraints | SAME | 
+studentBuild | GRADING: different parts asked | teacher-point-inequalities teacher-point-system
+studentBuild.rewrite | GRADING: rule changed (with another value) | with another value: false -> true
+studentBuild.boundary | GRADING: rule changed | unfinished or near work: false 0.6666666666666666 -> true 1
+studentBuild.lineStyle | GRADING: rule changed | unfinished or near work: false 0.6666666666666666 -> true 1
+studentBuild.shading | GRADING: rule changed | unfinished or near work: false 0.6666666666666666 -> true 1
+reasoning | SAME | 
+reasoning.testPoint | SAME | 
+reasoning.classifyRegion | GRADING: different parts asked (with another value) | with another value: true -> true | constraint-1 region-classification teacher-point-inequalities teacher-point-system -> constraint-1 teacher-point-inequalities teacher-point-system
+reasoning.vertices | GRADING: different parts asked (with another value) | with another value: true -> true | constraint-1 teacher-point-inequalities teacher-point-system vertices -> constraint-1 teacher-point-inequalities teacher-point-system
+testPoint | GRADING: different parts asked | constraint-1
+testPoint.x | GRADING: right answer marked wrong | 
+testPoint.y | GRADING: right answer marked wrong | 
+
+## transformationsLab/describe dol2r-cw-4 District_DOL2_Absolute_Value right work graded RIGHT
+transformation | GRADING: right answer marked wrong | 
+transformation.mode | GRADING: right answer marked wrong | 
+function.a | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+function.b | GRADING: right answer marked wrong | 
+function.h | GRADING: right answer marked wrong | 
+function.k | GRADING: right answer marked wrong | 
+
+## matrixLab/solve dol2r-cw-9 District_DOL2_Absolute_Value right work graded RIGHT
+showEquations | SAME | 
+
+## transformationsLab/identify dol2r-pr-3 District_DOL2_Absolute_Value right work graded RIGHT
+function.a | GRADING: right answer marked wrong | 
+function.h | GRADING: right answer marked wrong | 
+function.k | GRADING: right answer marked wrong | 
+
+## transformationsLab/match dol2r-pr-4 District_DOL2_Absolute_Value right work graded RIGHT
+target.a | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+target.b | GRADING: right answer marked wrong | 
+target.h | GRADING: right answer marked wrong | 
+target.k | GRADING: right answer marked wrong | 
+initial | SAME | 
+initial.a | SAME | 
+initial.b | SAME | 
+initial.h | SAME | 
+initial.k | SAME | 
+
+## graphAnalysis/- q_classwork-2_2_3 L1_Day1_Interval_Domain_Rang right work graded RIGHT
+function.m | GRADING: right answer marked wrong | 
+function.b | GRADING: right answer marked wrong | 
+function.domain | GRADING: right answer marked wrong | 
+
+## functionGraph/- q_classwork-2_2_5 L1_Day2_Function_Attributes_ right work none written
+function.m | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":-1,"1:y":1,"2:y":3,"3:y":5}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"}
+function.b | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":-1,"1:y":0,"2:y":1,"3:y":2}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"}
+table | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"}
+table.rows | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"}
+answerModel | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"graph":{"consistentWith":"table","useStageVerdict":true}}
+answerModel.domain | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"rangeDiscrete":"{0, 1, 2, 3}"}
+answerModel.range | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}"}
+answerModel.continuity | GRADING: answer key changed (keys compared) | {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"continuity":"discrete","graph":{"consistentWith":"table","useStageVerdict":true},"domainDiscrete":"{−2, 0, 2, 4}","rangeDiscrete":"{0, 1, 2, 3}"} -> {"table":{"values":{"0:y":0,"1:y":1,"2:y":2,"3:y":3}},"graph":{"consistentWith":"table","useStageVerdict":true}}
+
+## inverseCompositionLab/inverse q_classwork-2_2_5 L3_Inverse_Linear_Functions. right work graded RIGHT
+function | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+function.m | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+function.b | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+x | SAME | 
+
+## inverseCompositionLab/composition q_classwork-2_2_5 L4_Operations_on_Functions_C right work graded RIGHT
+f | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+f.m | GRADING: right answer marked wrong | 
+f.b | GRADING: right answer marked wrong | 
+g | GRADING: right answer marked wrong | 
+g.b | GRADING: right answer marked wrong | 
+x | SAME | with another value: true -> true
+
+## matrixLab/operate l3m-wu-2 T2_L3_Solving_Systems_with_M right work graded RIGHT
+matrices.Nov | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+matrices.Dec | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+operation | GRADING: right answer marked wrong | 
+left | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+right | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+resultName | SAME | 
+
+## matrixLab/locate l3m-cw-1 T2_L3_Solving_Systems_with_M right work graded RIGHT
+matrices.A | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+matrix | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+askDimensions | GRADING: right answer marked wrong (with another value) | with another value: true -> false
+targets | GRADING: different parts asked | dimensions
+
+## openSortBoard/controlled a2r1-cw-2 L1_nth_Roots.json right work graded RIGHT
+requireRationale | GRADING: rule changed | unfinished or near work: false 1 -> true 1
+
+## polynomialWorkshop/synthetic rf-cw-1 2_Remainder_and_Factor_Theor right work graded RIGHT
+polynomial.ask | GRADING: right answer marked wrong | 
+
+## polynomialWorkshop/factorZero rf-p-3 2_Remainder_and_Factor_Theor right work graded RIGHT
+mode | GRADING: right answer marked wrong | 
+
+## signSolutionAnalyzer/radicalSolve sr-cw-1 5_Solving_Radical_Equations. right work graded RIGHT
+radicalEquation.variable | SAME | 
+radicalEquation.outside | GRADING: right answer marked wrong | 
+
+## signSolutionAnalyzer/radicalCheck sr-p-7 5_Solving_Radical_Equations. right work graded RIGHT
+signChart.mode | GRADING: right answer marked wrong | 
+{"SAME":27,"GRADING: answer key changed (keys compared)":11,"GRADING: different parts asked":7,"GRADING: right answer marked wrong (with another value)":21,"NO WORK":3,"GRADING: rule changed":6,"GRADING: right answer marked wrong":41,"GRADING: rule changed (with another value)":1,"GRADING: different parts asked (with another value)":2}
