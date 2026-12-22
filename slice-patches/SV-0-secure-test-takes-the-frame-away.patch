@@ -1,4 +1,4 @@
-From 89ccac03d1ff607602e6de815e15d1c1a5bc597d Mon Sep 17 00:00:00 2001
+From e75a63da234572a99556d6e26399da254166306b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:41:49 +0000
 Subject: [PATCH] New student view: a running secure Test takes the frame away
@@ -49,7 +49,7 @@ index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..4ec78c60b32a6bf4c41f2a754d255aff
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..035cab211a83699e68bac348d6f57731fac6714d 100644
+index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..3e649825bc0b0611c3bb71b9f3a7f6d2a276a021 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
 @@ -104,3 +104,9 @@ imports).
@@ -59,7 +59,7 @@ index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..035cab211a83699e68bac348d6f57731
 +- **A running secure Test takes the frame away (SV-1b-secure-test, the
 +  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
 +  which is not emitted while the switch is off: box (b). The off build is
-+  `main` `53cb8403c`'s by `diff -r`. The rest of the slice is tests: a browser
++  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
 +  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
 +  and an open Test for the harness's Test Cycle card.
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
