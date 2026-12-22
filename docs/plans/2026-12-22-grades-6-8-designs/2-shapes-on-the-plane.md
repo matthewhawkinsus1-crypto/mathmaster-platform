@@ -33,7 +33,7 @@ A shape and a move appear, such as "reflect over the y-axis." The student places
 ## What it takes
 
 1. **A My Math Path entry that keeps the answer on the server.** Built by the new courses lane (`GEOMETRY-A2-ISSUED-AND-STANDARDS` on its branch). It is being audited and is not on main. The browser gets the figure and the moves in words, never the answer's corners. I have read its note, not run it.
-   It sits behind the `NEW_COURSES` switch, which is off. That one switch also turns on Geometry and Precalculus. So grade 8 questions can be written now, but students cannot get them until that switch is on, or grade 8 gets a switch of its own.
+   It sits behind the `NEW_COURSES` switch, which is off. That one switch also turns on Geometry and Precalculus. So grade 8 questions can be written now, but students cannot get them until that switch is on, or grade 8 gets a switch of its own. The new courses lane says a switch for the tool alone is a small change, in about 15 files, and most of the work is proof. It would not bring in the 106 new standards, which are most of what makes the first load too large with `NEW_COURSES` on. Its size on its own has not been measured. That lane gives its own time as about two hours from a yes, after the four pieces it has queued.
 2. A check with a screen reader. Nobody has done one yet. That lane says the rest works: every step by keyboard, corners by name, turns about the origin, fraction dilations, and the written rule.
 3. Ten questions for 8.10C, then dilations for 8.3B and 8.3C.
 
