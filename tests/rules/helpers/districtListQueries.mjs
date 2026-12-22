@@ -1,7 +1,7 @@
 // EVERY LIST QUERY THE BROWSER SENDS TO A DISTRICT-CHECKED COLLECTION, as
 // the app builds it today (src/ at the time of writing; the switches lane's
-// inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, and
-// rows 41-43, which the detector below found), and
+// inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, rows
+// 41-43, which the detector below found, and row 44, added since), and
 // what the draft rules (firestore.rules.district-draft) ask of it once the
 // district switch is on:
 //
@@ -96,6 +96,9 @@ export const LIST_QUERIES = Object.freeze([
   q({ row: 41, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'support events waiting on the teacher', collection: 'studentSupportEvents', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['kind', 'in', ['integrityReview', 'signalDismissed', 'resolved', 'academicIntegrityIncident', 'parentFollowUp']]] }),
   q({ row: 42, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'parent contacts with a follow-up date', collection: 'parentContactLogs', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['followUpDate', '>', '']] }),
   q({ row: 43, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'parent follow-ups resolved', collection: 'parentContactLogs', asker: 'teacher', asksByDistrict: false, where: (who) => [['authorizedTeacherEmails', 'array-contains', who.email], ['recordType', '==', 'followUpResolution']] }),
+
+  // ---- added with FIRST-REVIEW-READ: asked only when the read by id is refused ----
+  q({ row: 44, site: 'src/platform/preflight/assignmentQuestionReviewStore.js', what: 'a teacher\'s own review of one assignment', collection: 'assignmentQuestionReviews', asker: 'teacher', asksByDistrict: false, where: (who) => [['ownerUid', '==', who.uid], ['assignmentId', '==', ASSIGNMENT_A]] }),
 ]);
 
 /**
