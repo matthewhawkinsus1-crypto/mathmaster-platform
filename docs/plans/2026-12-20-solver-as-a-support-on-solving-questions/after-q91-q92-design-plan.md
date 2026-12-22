@@ -91,6 +91,41 @@ Read from the built-in lessons on main `d65260fb`, each instanced by the platfor
 - I would build it in a scratch tree and measure before cutting anything. If the export growth shows, handing in the very bindings QuestionEngine's chunks already export removes it.
 - **The cost of the plan:** slices 1 and 2 (both TAKE) are reopened for a refactor with no change in behaviour, and both go back to the audit.
 
+### Measured (scratch only, 22 Dec, 04:54 UTC; the lead's ruling of 17:02: a number for the owner, not a go)
+
+**How it was built, in a scratch tree only:**
+- The parked slice 5 (fix 1 included) was placed on the final stack head `204575e6` (main `d65260fb` + slices 0–4 + 1b). The one conflict, `supportUsage` in `QuestionEngine.jsx` (where #866 adds answer-choice evidence), was joined: #866's object first, then the solver flag.
+- `solverSupportPolicy.js` and `setupCheck.js` each became a core with no imports, plus today's module binding the real imports. The audited tests import today's module unchanged; the cores have their shared modules handed in.
+- The entry, panel and item import only the cores. QuestionEngine hands in what they need when the entry loads.
+- The scratch diff over the parked slice 5 is kept at `slice-patches/wip/SMALLER-ALWAYS-LOADED-PART.SCRATCH-MEASUREMENT-NOT-FOR-AUDIT.diff`. Nothing is cut.
+
+All numbers are byte-exact, raw / gzip, against the stack head's own build.
+
+| Variant | signIn | studentHome | teacherHome | First-load files whose content changes | New first-load files | QuestionEngine chunk (lazy, every question) | Fetched only after the cheap checks pass |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **f: every shared module handed in** | +0 / +2 | **−15** / −15 | **−15** / −29 | App (way D's −22); `testCyclePreflight` +7 (one more export: `QUESTION_RUNTIME_MODES`); export letters renamed in five more | 0 | +2,414 / +803 | entry 21,315 / 8,442; `assignmentAiService` +36 / +12 |
+| **g: as f, with `PRACTICE` handed in as `resolveQuestionRuntimePolicy('practice').mode`** | **+0 / −2** | **−22 / −56** | **−22 / −92** | **App only** (way D's −22) | **0** | +2,450 / +812 | the same |
+
+**Plainly: yes.**
+- Variant g reaches **raw below 0 on all three pages with 0 new first-load files**, and the only first-load file whose content changes is way D's App (−22).
+- Variant f is also raw ≤ 0 everywhere (−15), but `testCyclePreflight` grows by one export because QuestionEngine imports `QUESTION_RUNTIME_MODES`, which no chunk exported before.
+- Getting exactly the floor (g) needs that one constant written as the literal `'practice'` in QuestionEngine. That is a duplicated value, small but real.
+
+**Every chunk whose content changes anywhere in the build (variant g):**
+- App (way D);
+- QuestionEngine;
+- `assignmentAiService` (+36, the flag's export);
+- `StepByStepAlgebraCore` (+8, one more export);
+- export letters renamed with no change in raw size, in AssignmentAiHealth, AssignmentQuestionEditor, MultiRelationAlgebraCore, SystemsWorkspace and LessonPreflightModal, plus AssignmentIntake (−5);
+- the new `solverSupportEntry` chunk.
+
+Every other chunk is byte-identical.
+
+**What it costs, measured or not:**
+- **Tests.** In the scratch tree, slice 1's and slice 2's behaviour tests pass unchanged against the bound modules. Their importer pins (which file may import the resolver or the set-up check) and two source-text tests fail, as expected: those pins would be rewritten to name the cores. The panel tests that call the entry need it bound first.
+- **No browser timing or driver run** was done on the scratch tree.
+- **This reopens slices 1 and 2 (both TAKE) and slice 5**, and needs the integrator's page first, as the lead ruled.
+
 ## 3. The marker (Q92): slices, in order
 
 The marker is `studentTask: "errorAnalysis"` on a V5 question. The owner's answer took the recommendations, so it is **option B**: unmarked means "not known", and the teacher confirms each question in Pre-Flight.

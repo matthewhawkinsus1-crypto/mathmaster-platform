@@ -1,0 +1,1742 @@
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 29e1acd4..ea9a4db3 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -87,6 +87,15 @@ import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShow
+ import { useRuleCourse } from './platform/policies/courseRuleContext.js';
+ import { assignmentCalculatorModeFrom } from './platform/policies/assignmentToolPolicy.js';
+ import { solverSupportCandidate } from './platform/algebra/solverSupport/solverSupportCandidate.js';
++// SCRATCH MEASUREMENT ONLY: the shared modules the solver support's entry is handed (all already in this chunk's graph).
++import { resolveCalculatorPolicy as solverSupportCalculatorPolicy } from './platform/policies/calculatorPolicy.js';
++import { resolveQuestionRuntimePolicy as solverSupportRuntimePolicy } from '../functions/shared/questionRuntimePolicy.mjs';
++import { normalizeActivityRole as solverSupportActivityRole } from '../functions/shared/activityPolicies.mjs';
++import { COURSES as SOLVER_SUPPORT_COURSES } from '../functions/shared/classModel.mjs';
++import { latexToExpression as solverSupportLatex } from '../functions/shared/algebra/latexToExpression.mjs';
++import { parse as solverSupportParse } from '../functions/shared/algebra/safeMath.mjs';
++import { usesRelationWorkspace as solverSupportRelationRoute } from '../functions/shared/serverGrading/stepAlgebraRouting.mjs';
++import { typedSideReadable as solverSupportSideReadable, unreadableSidesMessage as solverSupportUnreadable } from './platform/algebra/typedSide.js';
+ import { getToolDefinition } from './tools/toolRegistry';
+ import { buildRawPathResponse } from './platform/path/pathToolResponses';
+ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
+@@ -1383,7 +1392,13 @@ function QuestionEngineBody({
+   useEffect(() => {
+     if (!solverSupportMaybe || solverSupportEntry) return undefined;
+     let live = true;
+-    import('./platform/algebra/solverSupport/solverSupportEntry.js').then((entry) => { if (live) setSolverSupportEntry(entry); }, () => {});
++    import('./platform/algebra/solverSupport/solverSupportEntry.js').then((entry) => {
++      entry.bindSolverSupportModules({
++        policy: { resolveCalculatorPolicy: solverSupportCalculatorPolicy, QUESTION_RUNTIME_MODES: Object.freeze({ PRACTICE: solverSupportRuntimePolicy('practice').mode }), resolveQuestionRuntimePolicy: solverSupportRuntimePolicy, normalizeActivityRole: solverSupportActivityRole, COURSES: SOLVER_SUPPORT_COURSES },
++        setupCheck: { latexToExpression: solverSupportLatex, parse: solverSupportParse, usesRelationWorkspace: solverSupportRelationRoute, typedSideReadable: solverSupportSideReadable, unreadableSidesMessage: solverSupportUnreadable },
++      });
++      if (live) setSolverSupportEntry(entry);
++    }, () => {});
+     return () => { live = false; };
+   }, [solverSupportMaybe, solverSupportEntry]);
+   const solverSupportOffered = Boolean(solverSupportMaybe && solverSupportEntry?.solverSupportOfferFor({
+diff --git a/src/platform/algebra/solverSupport/SolverSupportPanel.jsx b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+index f1a84939..72470af2 100644
+--- a/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
++++ b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+@@ -33,7 +33,7 @@
+  * Imports no answer, grading or record module (a test holds it).
+  */
+ import React, { useCallback, useMemo, useRef, useState } from 'react';
+-import { SETUP_STATUS, checkSolverSetup } from './setupCheck.js';
++import { SETUP_STATUS, checkSolverSetup } from './setupCheckCore.js';
+ 
+ export const SOLVER_SUPPORT_TEXT = Object.freeze({
+   button: 'Solve it step by step',
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+index 45717602..f9211a50 100644
+--- a/src/platform/algebra/solverSupport/setupCheck.js
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -1,330 +1,8 @@
+-/*
+- * THE SOLVER AS A SUPPORT: CAN THE SOLVER CARRY THE EQUATION THE STUDENT WROTE?
+- *
+- * Design: docs/plans/2026-12-20-solver-on-any-question-design.md, section
+- * 4(b) and 4(c), and docs/plans/2026-12-20-solver-as-a-support-on-solving-
+- * questions.md (branch claude/lane-solver-anywhere-design; owner Q65). Slice 2
+- * of the build plan: pure, and nothing imports it yet.
+- *
+- * The student types an equation and picks the letter to solve for. Before the
+- * solver opens, this says one of four things, and never that the equation is
+- * right or wrong for the question (it is not given the question):
+- *
+- *   unreadable  "I can't read this yet": an entry the step solver could not
+- *               read, told in the step solver's own words (typedSide.js, the
+- *               same reader as the #841 guard). Not a mistake: no shake.
+- *   refused     readable, but the solver cannot carry it, with a named reason
+- *               and what to do instead. Never a dead end after the board
+- *               opens. Not a mistake: no shake.
+- *   choose      readable and carried, but there are several letters and the
+- *               student has not chosen one. None is chosen for them.
+- *   ready       the solver can carry it: `equation` is what the board opens on.
+- *
+- * It reads the engine (latexToExpression, the hardened parser, the router)
+- * and changes none of it. An equation with no letter is never evaluated: the
+- * panel must not become a calculator.
+- */
+ import { latexToExpression } from '../../../../functions/shared/algebra/latexToExpression.mjs';
+ import { parse } from '../../../../functions/shared/algebra/safeMath.mjs';
+ import { usesRelationWorkspace } from '../../../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
+ import { typedSideReadable, unreadableSidesMessage } from '../typedSide.js';
++import { bindSetupCheck } from './setupCheckCore.js';
+ 
+-export const SETUP_STATUS = Object.freeze({
+-  UNREADABLE: 'unreadable',
+-  REFUSED: 'refused',
+-  CHOOSE: 'choose',
+-  READY: 'ready',
+-});
+-
+-export const SETUP_REASONS = Object.freeze({
+-  EMPTY: 'empty',
+-  UNREADABLE: 'unreadable',
+-  NO_EQUALS: 'noEquals',
+-  INEQUALITY: 'inequality',
+-  ABSOLUTE_VALUE: 'absoluteValue',
+-  NO_LETTER: 'noLetter',
+-  LETTER_MISSING: 'letterMissing',
+-  CHOOSE_LETTER: 'chooseLetter',
+-  SQUARED: 'squared',
+-  HIGHER_POWER: 'higherPower',
+-  UNDER_ROOT: 'underRoot',
+-  IN_EXPONENT: 'inExponent',
+-  IN_FUNCTION: 'inFunction',
+-  FUNCTION_NOTATION: 'functionNotation',
+-  IN_DENOMINATOR: 'inDenominator',
+-  TIMES_ITSELF: 'timesItself',
+-  NOT_LINEAR: 'notLinear',
+-  READY: 'ready',
+-});
+-
+-const R = SETUP_REASONS;
+-const CONSTANTS = new Set(['pi', 'e']);
+-const ROOT_FUNCTIONS = new Set(['sqrt', 'cbrt', 'nthRoot', 'nthroot']);
+-const SAMPLE_VALUES = [1.7, 2.3, 3.1, 4.9, 5.3, 6.7, 7.1, 8.3, 9.7, 1.1, 2.9, 3.7];
+-
+-/** The sentence a student reads for each reason. `v` is the letter. */
+-export const setupMessage = (reason, v = '', sides = [], run = '') => {
+-  switch (reason) {
+-    case R.EMPTY: return 'Type an equation with one = sign. Then choose the letter to solve for.';
+-    case R.UNREADABLE: return unreadableSidesMessage(sides);
+-    case R.NO_EQUALS: return 'Write an equation with one = sign.';
+-    case R.INEQUALITY: return 'The solver here takes an equation with one = sign. It does not take an inequality yet.';
+-    case R.ABSOLUTE_VALUE: return 'The solver here does not take an absolute value yet.';
+-    case R.NO_LETTER: return 'Your equation needs a letter to solve for.';
+-    case R.LETTER_MISSING: return `${v} is not in your equation. Choose one of its letters.`;
+-    case R.CHOOSE_LETTER: return 'Choose the letter to solve for.';
+-    case R.SQUARED: return `The solver can't take the square root of ${v} yet.`;
+-    case R.HIGHER_POWER: return `The solver can't undo a power of ${v}, such as a cube.`;
+-    case R.UNDER_ROOT: return `The solver can't solve when ${v} is under a root.`;
+-    case R.IN_EXPONENT: return `The solver can't solve when ${v} is in an exponent.`;
+-    case R.IN_FUNCTION: {
+-      if (v) return `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`;
+-      const sentence = "The solver can't solve an equation with a function such as sin or log in it yet.";
+-      // A bare run of letters (no backslash, no bracket) may be a product.
+-      return run ? `${sentence} If ${run} means letters multiplied, put * between them: ${[...run].join('*')}.` : sentence;
+-    }
+-    case R.FUNCTION_NOTATION: {
+-      // v is `f(x)`: the applied letter, then what the bracket holds.
+-      const name = v.slice(0, 1);
+-      const inside = v.slice(2, -1);
+-      return `If you mean ${name} times ${inside}, write ${name}*${inside}. If ${v} is function notation, write the expression it stands for in place of ${v}: the solver can't read function notation.`;
+-    }
+-    case R.IN_DENOMINATOR: return `The solver can't solve when ${v} is in a denominator yet.`;
+-    case R.TIMES_ITSELF: return `The solver can't solve when ${v} is multiplied by itself.`;
+-    case R.NOT_LINEAR: return `The solver can't solve this equation for ${v} yet.`;
+-    case R.READY: return `Ready: solve for ${v}.`;
+-    default: return '';
+-  }
+-};
+-
+-const result = (status, reason, extra = {}) => Object.freeze({
+-  status,
+-  reason,
+-  message: setupMessage(reason, extra.letter || '', extra.sides || [], extra.run || ''),
+-  letters: Object.freeze([...(extra.letters || [])]),
+-  letter: extra.letter || null,
+-  equation: extra.equation ? Object.freeze({ ...extra.equation }) : null,
+-  workspace: extra.workspace || null,
+-});
+-
+-// `\le`, `\geq`, `<`, `≥` and their like: an inequality, refused by name.
+-const INEQUALITY = /\\(?:le|ge|leq|geq|lt|gt|neq|ne|leqslant|geqslant|nless|ngtr)(?![A-Za-z])|[<>≤≥≠⩽⩾≦≧]/;
+-// Bars, `\lvert`, `\left|`: an absolute value, refused by name.
+-const ABSOLUTE = /\||\\[lr]vert|\\mid/;
+-// A function name MathLive writes as a command (`\sin`, `\log`): read as the name.
+-const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
+-/*
+- * A function written as a function, with or without brackets: the command
+- * (`\sin x`, `\log(x)`, MathLive's way) or the bare name standing before a
+- * space, a letter, a digit, a brace or a bracket (`sin x`, `ln2`). Read
+- * BEFORE the letters are split, so `\sin x` is never s·i·n·x. A product
+- * written with signs (`s·i·n·x`) is letters, not a function.
+- */
+-const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{([\\]|$)/;
+-/*
+- * A root or an absolute value written as a bare name run into what follows
+- * (`sqrtx`, `abs x`, `cbrt2`): refused, never read as s·q·r·t·x. The command
+- * (`\sqrt{x}`) and the call (`sqrt(x)`) are read as a root, as before.
+- */
+-const BARE_ROOT_WORD = /(?<![A-Za-z\\])(?:sqrt|cbrt|abs)(?=[\sA-Za-z0-9]|$)/;
+-/*
+- * The function's name when it stands bare: no backslash before it and no
+- * bracket after it (`sinx`, `ln 2`, `sqrtx`). Then the letters may have been
+- * meant multiplied, and the sentence says how to write that, with the whole
+- * run of letters typed.
+- */
+-const bareFunctionRun = (text) => {
+-  const match = text.match(FUNCTION_WORD) || text.match(BARE_ROOT_WORD);
+-  if (!match) return null;
+-  if (match[0].startsWith('\\')) return '';
+-  const next = text[match.index + match[0].length] || '';
+-  if (/[{([\\]/.test(next)) return '';
+-  // The whole run of letters the student typed, `sinx` and not `sin`.
+-  return text.slice(match.index).match(/^[A-Za-z]+/)[0];
+-};
+-/*
+- * Function notation: f, g or h applied directly to a bracket that holds only
+- * one letter or one number (`f(x)`, `g(2)`, and `2f(x)`: a coefficient before
+- * it is most likely two times f at x, the lanes lead's slice 5 ruling), and not
+- * run on from a letter, a point, a bracket or a backslash. Refused by name: read as a
+- * product it would open the board on f times x. Every other letter before a
+- * bracket is a product, as middle-school students write it: `l(w)`, `r(t)`,
+- * `m(x)`, `a(2)`, `2(x)`, `a(x + 1)`, `(x)(3)`.
+- */
+-const FUNCTION_NOTATION = /(?<![A-Za-z.\\)])([fgh])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
+-// The middle dot a student may type for times, read as * in this reader only.
+-const MIDDLE_DOT = /\u00B7/g;
+-
+-/*
+- * The student's own letters, each a single letter: in written algebra `bh`
+- * is b times h, and a letter before a bracket multiplies it, `a(b + 1)`.
+- * Names that are never split (pi, sqrt, sin, …) stay whole.
+- */
+-const NEVER_SPLIT = /^(?:pi|sqrt|cbrt|abs|exp|log|ln|sin|cos|tan|sec|csc|cot|nthRoot|nthroot)$/;
+-const asSingleLetters = (text) => String(text)
+-  .replace(/(?<![A-Za-z_\\])[A-Za-z]{2,}(?![A-Za-z0-9_])/g, (run, offset, whole) => {
+-    if (NEVER_SPLIT.test(run) && whole[offset + run.length] === '(') return run;
+-    if (run === 'pi') return run;
+-    return [...run].join(' ');
+-  })
+-  .replace(/(?<![A-Za-z_\\])([A-Za-z]|pi)\s*\(/g, (match, letter) => `${letter}*(`)
+-  .replace(/\)\s*\(/g, ')*(');
+-
+-// The letters: symbols that are not the name of a call (`sqrt` in sqrt(x)).
+-const symbolNames = (node) => node.filter((child, path) => child.isSymbolNode && path !== 'fn').map((child) => child.name);
+-const isConstantName = (name) => CONSTANTS.has(name);
+-
+-// A subtree with no letter in it, as a number (`2`, `-1`, `1/2`); null otherwise.
+-const numericConstant = (node) => {
+-  if (!node || node.filter((child) => child.isSymbolNode).length) return null;
+-  try {
+-    const value = Number(node.compile().evaluate());
+-    return Number.isFinite(value) ? value : null;
+-  } catch {
+-    return null;
+-  }
+-};
+-
+-const contains = (node, v) => node.filter((child) => child.isSymbolNode && child.name === v).length > 0;
+-
+-/*
+- * Where the letter stands, from the parse tree (never from the text). The
+- * first structural reason found is returned; null when every occurrence is
+- * one the solver can work with.
+- */
+-const structuralReason = (node, v) => {
+-  if (!contains(node, v)) return null;
+-  if (node.type === 'ParenthesisNode') return structuralReason(node.content, v);
+-  if (node.type === 'FunctionNode') {
+-    const name = node.fn?.name || String(node.name || '');
+-    if (ROOT_FUNCTIONS.has(name)) return R.UNDER_ROOT;
+-    return R.IN_FUNCTION;
+-  }
+-  if (node.type === 'OperatorNode') {
+-    if (node.fn === 'pow') {
+-      const [base, exponent] = node.args;
+-      if (contains(exponent, v)) return R.IN_EXPONENT;
+-      const power = numericConstant(exponent);
+-      if (power === 2) return R.SQUARED;
+-      if (power !== null && Number.isInteger(power) && power >= 3) return R.HIGHER_POWER;
+-      if (power !== null && power < 0) return R.IN_DENOMINATOR;
+-      if (power !== null && power > 0 && power < 1) return R.UNDER_ROOT;
+-      // Any other power (1, 2 − 1, a letter, 1.5): the base is looked at, and
+-      // the linear test below decides.
+-      return structuralReason(base, v);
+-    }
+-    if (node.fn === 'divide') {
+-      const [numerator, denominator] = node.args;
+-      if (contains(denominator, v)) return R.IN_DENOMINATOR;
+-      return structuralReason(numerator, v);
+-    }
+-    if (node.fn === 'multiply') {
+-      const holding = node.args.filter((arg) => contains(arg, v));
+-      if (holding.length > 1) return R.TIMES_ITSELF;
+-    }
+-    for (const arg of node.args) {
+-      const reason = structuralReason(arg, v);
+-      if (reason) return reason;
+-    }
+-    return null;
+-  }
+-  return null;
+-};
+-
+-/*
+- * Linear in v, every other letter held at a fixed sample value: the second
+- * and third differences of (left − right) at v = 0, 1, 2, 3 vanish. A last
+- * net under the structural reasons, never the first word.
+- */
+-const linearIn = (left, right, v, others) => {
+-  const scope = Object.fromEntries(others.map((name, index) => [name, SAMPLE_VALUES[index % SAMPLE_VALUES.length]]));
+-  try {
+-    const leftCode = left.compile();
+-    const rightCode = right.compile();
+-    const g = (value) => Number(leftCode.evaluate({ ...scope, [v]: value })) - Number(rightCode.evaluate({ ...scope, [v]: value }));
+-    const values = [0, 1, 2, 3].map(g);
+-    if (!values.every(Number.isFinite)) return false;
+-    const scale = Math.max(1, ...values.map(Math.abs));
+-    const second = values[2] - 2 * values[1] + values[0];
+-    const third = values[3] - 3 * values[2] + 3 * values[1] - values[0];
+-    return Math.abs(second) <= 1e-9 * scale && Math.abs(third) <= 1e-9 * scale;
+-  } catch {
+-    return false;
+-  }
+-};
+-
+-/**
+- * Check what the student typed (MathInput's LaTeX, or plain text) and the
+- * letter they chose (or none yet).
+- */
+-export const checkSolverSetup = (typed, chosenLetter = null) => {
+-  const raw = String(typed ?? '').trim().replace(MIDDLE_DOT, '*');
+-  if (!raw) return result(SETUP_STATUS.UNREADABLE, R.EMPTY);
+-  if (INEQUALITY.test(raw)) return result(SETUP_STATUS.REFUSED, R.INEQUALITY);
+-  if (ABSOLUTE.test(raw)) return result(SETUP_STATUS.REFUSED, R.ABSOLUTE_VALUE);
+-  // Found before any letter is read, so the sentence names no letter.
+-  const run = bareFunctionRun(raw);
+-  if (run !== null) return result(SETUP_STATUS.REFUSED, R.IN_FUNCTION, { run });
+-
+-  const pieces = raw.split('=');
+-  if (pieces.length !== 2) {
+-    if (pieces.length === 1 || pieces.length > 2) return result(SETUP_STATUS.REFUSED, R.NO_EQUALS);
+-  }
+-  const SIDES = ['left', 'right'];
+-  const unreadableSides = (names) => result(SETUP_STATUS.UNREADABLE, R.UNREADABLE, { sides: names.map((side) => `${side} side`) });
+-  const blank = SIDES.filter((side, index) => !pieces[index].trim());
+-  if (blank.length) return unreadableSides(blank);
+-
+-  // Read each side as the board will hold it: LaTeX converted (once per
+-  // side: the notation check below reads the same text), single letters, a
+-  // product written out before a bracket.
+-  const converted = pieces.map((piece) => {
+-    try {
+-      return latexToExpression(piece.replace(COMMAND_FUNCTIONS, '$1'));
+-    } catch {
+-      return null;
+-    }
+-  });
+-  const texts = converted.map((text) => (text === null ? null : asSingleLetters(text)));
+-  const trees = texts.map((text) => {
+-    if (text === null) return null;
+-    try {
+-      return parse(text);
+-    } catch {
+-      return null;
+-    }
+-  });
+-  const unparsed = SIDES.filter((side, index) => !trees[index]);
+-  if (unparsed.length) return unreadableSides(unparsed);
+-  for (const text of converted) {
+-    const notation = text.match(FUNCTION_NOTATION);
+-    if (notation) return result(SETUP_STATUS.REFUSED, R.FUNCTION_NOTATION, { letter: `${notation[1]}(${notation[2]})` });
+-  }
+-  const [leftText, rightText] = texts;
+-  const [left, right] = trees;
+-
+-  const letters = [...new Set([...symbolNames(left), ...symbolNames(right)])].filter((name) => !isConstantName(name)).sort();
+-  if (!letters.length) return result(SETUP_STATUS.REFUSED, R.NO_LETTER);
+-
+-  const asked = String(chosenLetter ?? '').trim();
+-  let letter = asked;
+-  if (!letter) {
+-    if (letters.length > 1) return result(SETUP_STATUS.CHOOSE, R.CHOOSE_LETTER, { letters });
+-    [letter] = letters;
+-  }
+-  if (!letters.includes(letter)) return result(SETUP_STATUS.REFUSED, R.LETTER_MISSING, { letters, letter });
+-
+-  const reason = structuralReason(left, letter) || structuralReason(right, letter);
+-  if (reason) return result(SETUP_STATUS.REFUSED, reason, { letters, letter });
+-  const others = letters.filter((name) => name !== letter);
+-  if (!linearIn(left, right, letter, others)) return result(SETUP_STATUS.REFUSED, R.NOT_LINEAR, { letters, letter });
+-
+-  // Last, the step solver's own reader (typedSide.js, the #841 guard): a side
+-  // it could not hold is unreadable, never a mistake.
+-  const unheld = SIDES.filter((side, index) => !typedSideReadable(texts[index]));
+-  if (unheld.length) return unreadableSides(unheld);
+-
+-  const equation = { left: leftText, right: rightText };
+-  const workspace = usesRelationWorkspace({ equation: `${leftText}=${rightText}` }) ? 'relation' : 'step';
+-  return result(SETUP_STATUS.READY, R.READY, { letters, letter, equation, workspace });
+-};
++bindSetupCheck({ latexToExpression, parse, usesRelationWorkspace, typedSideReadable, unreadableSidesMessage });
++export * from './setupCheckCore.js';
+diff --git a/src/platform/algebra/solverSupport/setupCheckCore.js b/src/platform/algebra/solverSupport/setupCheckCore.js
+new file mode 100644
+index 00000000..0fbadd39
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/setupCheckCore.js
+@@ -0,0 +1,331 @@
++// SCRATCH MEASUREMENT ONLY (not for audit): setupCheck.js with its shared modules handed in.
++let latexToExpression; let parse; let usesRelationWorkspace; let typedSideReadable; let unreadableSidesMessage;
++export const bindSetupCheck = (deps) => {
++  ({ latexToExpression, parse, usesRelationWorkspace, typedSideReadable, unreadableSidesMessage } = deps);
++};
++/*
++ * THE SOLVER AS A SUPPORT: CAN THE SOLVER CARRY THE EQUATION THE STUDENT WROTE?
++ *
++ * Design: docs/plans/2026-12-20-solver-on-any-question-design.md, section
++ * 4(b) and 4(c), and docs/plans/2026-12-20-solver-as-a-support-on-solving-
++ * questions.md (branch claude/lane-solver-anywhere-design; owner Q65). Slice 2
++ * of the build plan: pure, and nothing imports it yet.
++ *
++ * The student types an equation and picks the letter to solve for. Before the
++ * solver opens, this says one of four things, and never that the equation is
++ * right or wrong for the question (it is not given the question):
++ *
++ *   unreadable  "I can't read this yet": an entry the step solver could not
++ *               read, told in the step solver's own words (typedSide.js, the
++ *               same reader as the #841 guard). Not a mistake: no shake.
++ *   refused     readable, but the solver cannot carry it, with a named reason
++ *               and what to do instead. Never a dead end after the board
++ *               opens. Not a mistake: no shake.
++ *   choose      readable and carried, but there are several letters and the
++ *               student has not chosen one. None is chosen for them.
++ *   ready       the solver can carry it: `equation` is what the board opens on.
++ *
++ * It reads the engine (latexToExpression, the hardened parser, the router)
++ * and changes none of it. An equation with no letter is never evaluated: the
++ * panel must not become a calculator.
++ */
++
++export const SETUP_STATUS = Object.freeze({
++  UNREADABLE: 'unreadable',
++  REFUSED: 'refused',
++  CHOOSE: 'choose',
++  READY: 'ready',
++});
++
++export const SETUP_REASONS = Object.freeze({
++  EMPTY: 'empty',
++  UNREADABLE: 'unreadable',
++  NO_EQUALS: 'noEquals',
++  INEQUALITY: 'inequality',
++  ABSOLUTE_VALUE: 'absoluteValue',
++  NO_LETTER: 'noLetter',
++  LETTER_MISSING: 'letterMissing',
++  CHOOSE_LETTER: 'chooseLetter',
++  SQUARED: 'squared',
++  HIGHER_POWER: 'higherPower',
++  UNDER_ROOT: 'underRoot',
++  IN_EXPONENT: 'inExponent',
++  IN_FUNCTION: 'inFunction',
++  FUNCTION_NOTATION: 'functionNotation',
++  IN_DENOMINATOR: 'inDenominator',
++  TIMES_ITSELF: 'timesItself',
++  NOT_LINEAR: 'notLinear',
++  READY: 'ready',
++});
++
++const R = SETUP_REASONS;
++const CONSTANTS = new Set(['pi', 'e']);
++const ROOT_FUNCTIONS = new Set(['sqrt', 'cbrt', 'nthRoot', 'nthroot']);
++const SAMPLE_VALUES = [1.7, 2.3, 3.1, 4.9, 5.3, 6.7, 7.1, 8.3, 9.7, 1.1, 2.9, 3.7];
++
++/** The sentence a student reads for each reason. `v` is the letter. */
++export const setupMessage = (reason, v = '', sides = [], run = '') => {
++  switch (reason) {
++    case R.EMPTY: return 'Type an equation with one = sign. Then choose the letter to solve for.';
++    case R.UNREADABLE: return unreadableSidesMessage(sides);
++    case R.NO_EQUALS: return 'Write an equation with one = sign.';
++    case R.INEQUALITY: return 'The solver here takes an equation with one = sign. It does not take an inequality yet.';
++    case R.ABSOLUTE_VALUE: return 'The solver here does not take an absolute value yet.';
++    case R.NO_LETTER: return 'Your equation needs a letter to solve for.';
++    case R.LETTER_MISSING: return `${v} is not in your equation. Choose one of its letters.`;
++    case R.CHOOSE_LETTER: return 'Choose the letter to solve for.';
++    case R.SQUARED: return `The solver can't take the square root of ${v} yet.`;
++    case R.HIGHER_POWER: return `The solver can't undo a power of ${v}, such as a cube.`;
++    case R.UNDER_ROOT: return `The solver can't solve when ${v} is under a root.`;
++    case R.IN_EXPONENT: return `The solver can't solve when ${v} is in an exponent.`;
++    case R.IN_FUNCTION: {
++      if (v) return `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`;
++      const sentence = "The solver can't solve an equation with a function such as sin or log in it yet.";
++      // A bare run of letters (no backslash, no bracket) may be a product.
++      return run ? `${sentence} If ${run} means letters multiplied, put * between them: ${[...run].join('*')}.` : sentence;
++    }
++    case R.FUNCTION_NOTATION: {
++      // v is `f(x)`: the applied letter, then what the bracket holds.
++      const name = v.slice(0, 1);
++      const inside = v.slice(2, -1);
++      return `If you mean ${name} times ${inside}, write ${name}*${inside}. If ${v} is function notation, write the expression it stands for in place of ${v}: the solver can't read function notation.`;
++    }
++    case R.IN_DENOMINATOR: return `The solver can't solve when ${v} is in a denominator yet.`;
++    case R.TIMES_ITSELF: return `The solver can't solve when ${v} is multiplied by itself.`;
++    case R.NOT_LINEAR: return `The solver can't solve this equation for ${v} yet.`;
++    case R.READY: return `Ready: solve for ${v}.`;
++    default: return '';
++  }
++};
++
++const result = (status, reason, extra = {}) => Object.freeze({
++  status,
++  reason,
++  message: setupMessage(reason, extra.letter || '', extra.sides || [], extra.run || ''),
++  letters: Object.freeze([...(extra.letters || [])]),
++  letter: extra.letter || null,
++  equation: extra.equation ? Object.freeze({ ...extra.equation }) : null,
++  workspace: extra.workspace || null,
++});
++
++// `\le`, `\geq`, `<`, `≥` and their like: an inequality, refused by name.
++const INEQUALITY = /\\(?:le|ge|leq|geq|lt|gt|neq|ne|leqslant|geqslant|nless|ngtr)(?![A-Za-z])|[<>≤≥≠⩽⩾≦≧]/;
++// Bars, `\lvert`, `\left|`: an absolute value, refused by name.
++const ABSOLUTE = /\||\\[lr]vert|\\mid/;
++// A function name MathLive writes as a command (`\sin`, `\log`): read as the name.
++const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
++/*
++ * A function written as a function, with or without brackets: the command
++ * (`\sin x`, `\log(x)`, MathLive's way) or the bare name standing before a
++ * space, a letter, a digit, a brace or a bracket (`sin x`, `ln2`). Read
++ * BEFORE the letters are split, so `\sin x` is never s·i·n·x. A product
++ * written with signs (`s·i·n·x`) is letters, not a function.
++ */
++const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{([\\]|$)/;
++/*
++ * A root or an absolute value written as a bare name run into what follows
++ * (`sqrtx`, `abs x`, `cbrt2`): refused, never read as s·q·r·t·x. The command
++ * (`\sqrt{x}`) and the call (`sqrt(x)`) are read as a root, as before.
++ */
++const BARE_ROOT_WORD = /(?<![A-Za-z\\])(?:sqrt|cbrt|abs)(?=[\sA-Za-z0-9]|$)/;
++/*
++ * The function's name when it stands bare: no backslash before it and no
++ * bracket after it (`sinx`, `ln 2`, `sqrtx`). Then the letters may have been
++ * meant multiplied, and the sentence says how to write that, with the whole
++ * run of letters typed.
++ */
++const bareFunctionRun = (text) => {
++  const match = text.match(FUNCTION_WORD) || text.match(BARE_ROOT_WORD);
++  if (!match) return null;
++  if (match[0].startsWith('\\')) return '';
++  const next = text[match.index + match[0].length] || '';
++  if (/[{([\\]/.test(next)) return '';
++  // The whole run of letters the student typed, `sinx` and not `sin`.
++  return text.slice(match.index).match(/^[A-Za-z]+/)[0];
++};
++/*
++ * Function notation: f, g or h applied directly to a bracket that holds only
++ * one letter or one number (`f(x)`, `g(2)`, and `2f(x)`: a coefficient before
++ * it is most likely two times f at x, the lanes lead's slice 5 ruling), and not
++ * run on from a letter, a point, a bracket or a backslash. Refused by name: read as a
++ * product it would open the board on f times x. Every other letter before a
++ * bracket is a product, as middle-school students write it: `l(w)`, `r(t)`,
++ * `m(x)`, `a(2)`, `2(x)`, `a(x + 1)`, `(x)(3)`.
++ */
++const FUNCTION_NOTATION = /(?<![A-Za-z.\\)])([fgh])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
++// The middle dot a student may type for times, read as * in this reader only.
++const MIDDLE_DOT = /\u00B7/g;
++
++/*
++ * The student's own letters, each a single letter: in written algebra `bh`
++ * is b times h, and a letter before a bracket multiplies it, `a(b + 1)`.
++ * Names that are never split (pi, sqrt, sin, …) stay whole.
++ */
++const NEVER_SPLIT = /^(?:pi|sqrt|cbrt|abs|exp|log|ln|sin|cos|tan|sec|csc|cot|nthRoot|nthroot)$/;
++const asSingleLetters = (text) => String(text)
++  .replace(/(?<![A-Za-z_\\])[A-Za-z]{2,}(?![A-Za-z0-9_])/g, (run, offset, whole) => {
++    if (NEVER_SPLIT.test(run) && whole[offset + run.length] === '(') return run;
++    if (run === 'pi') return run;
++    return [...run].join(' ');
++  })
++  .replace(/(?<![A-Za-z_\\])([A-Za-z]|pi)\s*\(/g, (match, letter) => `${letter}*(`)
++  .replace(/\)\s*\(/g, ')*(');
++
++// The letters: symbols that are not the name of a call (`sqrt` in sqrt(x)).
++const symbolNames = (node) => node.filter((child, path) => child.isSymbolNode && path !== 'fn').map((child) => child.name);
++const isConstantName = (name) => CONSTANTS.has(name);
++
++// A subtree with no letter in it, as a number (`2`, `-1`, `1/2`); null otherwise.
++const numericConstant = (node) => {
++  if (!node || node.filter((child) => child.isSymbolNode).length) return null;
++  try {
++    const value = Number(node.compile().evaluate());
++    return Number.isFinite(value) ? value : null;
++  } catch {
++    return null;
++  }
++};
++
++const contains = (node, v) => node.filter((child) => child.isSymbolNode && child.name === v).length > 0;
++
++/*
++ * Where the letter stands, from the parse tree (never from the text). The
++ * first structural reason found is returned; null when every occurrence is
++ * one the solver can work with.
++ */
++const structuralReason = (node, v) => {
++  if (!contains(node, v)) return null;
++  if (node.type === 'ParenthesisNode') return structuralReason(node.content, v);
++  if (node.type === 'FunctionNode') {
++    const name = node.fn?.name || String(node.name || '');
++    if (ROOT_FUNCTIONS.has(name)) return R.UNDER_ROOT;
++    return R.IN_FUNCTION;
++  }
++  if (node.type === 'OperatorNode') {
++    if (node.fn === 'pow') {
++      const [base, exponent] = node.args;
++      if (contains(exponent, v)) return R.IN_EXPONENT;
++      const power = numericConstant(exponent);
++      if (power === 2) return R.SQUARED;
++      if (power !== null && Number.isInteger(power) && power >= 3) return R.HIGHER_POWER;
++      if (power !== null && power < 0) return R.IN_DENOMINATOR;
++      if (power !== null && power > 0 && power < 1) return R.UNDER_ROOT;
++      // Any other power (1, 2 − 1, a letter, 1.5): the base is looked at, and
++      // the linear test below decides.
++      return structuralReason(base, v);
++    }
++    if (node.fn === 'divide') {
++      const [numerator, denominator] = node.args;
++      if (contains(denominator, v)) return R.IN_DENOMINATOR;
++      return structuralReason(numerator, v);
++    }
++    if (node.fn === 'multiply') {
++      const holding = node.args.filter((arg) => contains(arg, v));
++      if (holding.length > 1) return R.TIMES_ITSELF;
++    }
++    for (const arg of node.args) {
++      const reason = structuralReason(arg, v);
++      if (reason) return reason;
++    }
++    return null;
++  }
++  return null;
++};
++
++/*
++ * Linear in v, every other letter held at a fixed sample value: the second
++ * and third differences of (left − right) at v = 0, 1, 2, 3 vanish. A last
++ * net under the structural reasons, never the first word.
++ */
++const linearIn = (left, right, v, others) => {
++  const scope = Object.fromEntries(others.map((name, index) => [name, SAMPLE_VALUES[index % SAMPLE_VALUES.length]]));
++  try {
++    const leftCode = left.compile();
++    const rightCode = right.compile();
++    const g = (value) => Number(leftCode.evaluate({ ...scope, [v]: value })) - Number(rightCode.evaluate({ ...scope, [v]: value }));
++    const values = [0, 1, 2, 3].map(g);
++    if (!values.every(Number.isFinite)) return false;
++    const scale = Math.max(1, ...values.map(Math.abs));
++    const second = values[2] - 2 * values[1] + values[0];
++    const third = values[3] - 3 * values[2] + 3 * values[1] - values[0];
++    return Math.abs(second) <= 1e-9 * scale && Math.abs(third) <= 1e-9 * scale;
++  } catch {
++    return false;
++  }
++};
++
++/**
++ * Check what the student typed (MathInput's LaTeX, or plain text) and the
++ * letter they chose (or none yet).
++ */
++export const checkSolverSetup = (typed, chosenLetter = null) => {
++  const raw = String(typed ?? '').trim().replace(MIDDLE_DOT, '*');
++  if (!raw) return result(SETUP_STATUS.UNREADABLE, R.EMPTY);
++  if (INEQUALITY.test(raw)) return result(SETUP_STATUS.REFUSED, R.INEQUALITY);
++  if (ABSOLUTE.test(raw)) return result(SETUP_STATUS.REFUSED, R.ABSOLUTE_VALUE);
++  // Found before any letter is read, so the sentence names no letter.
++  const run = bareFunctionRun(raw);
++  if (run !== null) return result(SETUP_STATUS.REFUSED, R.IN_FUNCTION, { run });
++
++  const pieces = raw.split('=');
++  if (pieces.length !== 2) {
++    if (pieces.length === 1 || pieces.length > 2) return result(SETUP_STATUS.REFUSED, R.NO_EQUALS);
++  }
++  const SIDES = ['left', 'right'];
++  const unreadableSides = (names) => result(SETUP_STATUS.UNREADABLE, R.UNREADABLE, { sides: names.map((side) => `${side} side`) });
++  const blank = SIDES.filter((side, index) => !pieces[index].trim());
++  if (blank.length) return unreadableSides(blank);
++
++  // Read each side as the board will hold it: LaTeX converted (once per
++  // side: the notation check below reads the same text), single letters, a
++  // product written out before a bracket.
++  const converted = pieces.map((piece) => {
++    try {
++      return latexToExpression(piece.replace(COMMAND_FUNCTIONS, '$1'));
++    } catch {
++      return null;
++    }
++  });
++  const texts = converted.map((text) => (text === null ? null : asSingleLetters(text)));
++  const trees = texts.map((text) => {
++    if (text === null) return null;
++    try {
++      return parse(text);
++    } catch {
++      return null;
++    }
++  });
++  const unparsed = SIDES.filter((side, index) => !trees[index]);
++  if (unparsed.length) return unreadableSides(unparsed);
++  for (const text of converted) {
++    const notation = text.match(FUNCTION_NOTATION);
++    if (notation) return result(SETUP_STATUS.REFUSED, R.FUNCTION_NOTATION, { letter: `${notation[1]}(${notation[2]})` });
++  }
++  const [leftText, rightText] = texts;
++  const [left, right] = trees;
++
++  const letters = [...new Set([...symbolNames(left), ...symbolNames(right)])].filter((name) => !isConstantName(name)).sort();
++  if (!letters.length) return result(SETUP_STATUS.REFUSED, R.NO_LETTER);
++
++  const asked = String(chosenLetter ?? '').trim();
++  let letter = asked;
++  if (!letter) {
++    if (letters.length > 1) return result(SETUP_STATUS.CHOOSE, R.CHOOSE_LETTER, { letters });
++    [letter] = letters;
++  }
++  if (!letters.includes(letter)) return result(SETUP_STATUS.REFUSED, R.LETTER_MISSING, { letters, letter });
++
++  const reason = structuralReason(left, letter) || structuralReason(right, letter);
++  if (reason) return result(SETUP_STATUS.REFUSED, reason, { letters, letter });
++  const others = letters.filter((name) => name !== letter);
++  if (!linearIn(left, right, letter, others)) return result(SETUP_STATUS.REFUSED, R.NOT_LINEAR, { letters, letter });
++
++  // Last, the step solver's own reader (typedSide.js, the #841 guard): a side
++  // it could not hold is unreadable, never a mistake.
++  const unheld = SIDES.filter((side, index) => !typedSideReadable(texts[index]));
++  if (unheld.length) return unreadableSides(unheld);
++
++  const equation = { left: leftText, right: rightText };
++  const workspace = usesRelationWorkspace({ equation: `${leftText}=${rightText}` }) ? 'relation' : 'step';
++  return result(SETUP_STATUS.READY, R.READY, { letters, letter, equation, workspace });
++};
+diff --git a/src/platform/algebra/solverSupport/solverSupportEntry.js b/src/platform/algebra/solverSupport/solverSupportEntry.js
+index b1a2055c..937a701f 100644
+--- a/src/platform/algebra/solverSupport/solverSupportEntry.js
++++ b/src/platform/algebra/solverSupport/solverSupportEntry.js
+@@ -6,8 +6,16 @@
+  * for an assignment with the setting off.
+  */
+ import { SOLVER_SUPPORT_STUDENT_OFFERED } from '../../../services/assignmentAiService.js';
+-import { solverSupportOffer } from '../../policies/solverSupportPolicy.js';
+-import { QUESTION_RUNTIME_MODES } from '../../../../functions/shared/questionRuntimePolicy.mjs';
++import { solverSupportOffer, bindSolverSupportPolicy } from '../../policies/solverSupportPolicyCore.js';
++import { bindSetupCheck } from './setupCheckCore.js';
++
++// The host hands in the shared modules it already holds (scratch measurement).
++let QUESTION_RUNTIME_MODES;
++export const bindSolverSupportModules = ({ policy, setupCheck }) => {
++  bindSolverSupportPolicy(policy);
++  bindSetupCheck(setupCheck);
++  ({ QUESTION_RUNTIME_MODES } = policy);
++};
+ import { solverSupportItemSetsUp } from './solverSupportItem.js';
+ 
+ export { default as SolverSupportPanel } from './SolverSupportPanel.jsx';
+diff --git a/src/platform/algebra/solverSupport/solverSupportItem.js b/src/platform/algebra/solverSupport/solverSupportItem.js
+index 5a5ef203..88de3dc0 100644
+--- a/src/platform/algebra/solverSupport/solverSupportItem.js
++++ b/src/platform/algebra/solverSupport/solverSupportItem.js
+@@ -1,6 +1,6 @@
+ // The solver as a support (slice 5): does the question's own item set up?
+ // Fetched with solverSupportEntry.js only; imported by nothing a first load holds.
+-import { SETUP_STATUS, checkSolverSetup } from './setupCheck.js';
++import { SETUP_STATUS, checkSolverSetup } from './setupCheckCore.js';
+ 
+ /*
+  * THE ITEM MUST SET UP (the lanes lead's ruling on slice 1b, item 3). The
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index db759e62..b98f34c8 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -1,483 +1,8 @@
+-/*
+- * THE SOLVER AS A SUPPORT ON SOLVING QUESTIONS: WHERE IT MAY BE OFFERED.
+- *
+- * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
+- * (branch claude/lane-solver-anywhere-design), accepted by the owner (Q44,
+- * Q65: T1 to T7 and T9). A teacher may turn the step solver on, per
+- * assignment, as a support on questions that MEASURE solving, in Classwork
+- * and Independent Practice only, never on tests. The student still writes the
+- * equation and makes every move; the solver refuses a wrong one.
+- *
+- * This module only answers "may the button be offered here?", and answers it
+- * by an allow-list: every condition below must hold, and anything missing,
+- * unknown or unreadable means NO. It is pure, and nothing imports it yet
+- * (slice 1 of the build plan): with nothing calling it, no screen changes.
+- *
+- * The rules it does not own are called, not copied:
+- *   - the calculator rule (resolveCalculatorPolicy): the solver is offered
+- *     only where the calculator is available to this student on this question
+- *     (accepted rule S1), which also carries the course rule for grades 6 and
+- *     7 and the calculator accommodation;
+- *   - the runtime mode (resolveQuestionRuntimePolicy): only the practice mode;
+- *     an unknown or missing mode resolves to a secure test there, so it is
+- *     refused here.
+- */
+ import { resolveCalculatorPolicy } from './calculatorPolicy.js';
+ import { QUESTION_RUNTIME_MODES, resolveQuestionRuntimePolicy } from '../../../functions/shared/questionRuntimePolicy.mjs';
+ import { normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
+ import { COURSES } from '../../../functions/shared/classModel.mjs';
++import { bindSolverSupportPolicy } from './solverSupportPolicyCore.js';
+ 
+-/** The assignment section roles that may carry it (T1). Every other role may not. */
+-export const SOLVER_SUPPORT_ROLES = Object.freeze(['classwork', 'practice']);
+-
+-/** The one host it may appear in: an assignment. Never Live Challenge, an exam simulation, a secure exam, Recovery or My Math Path (T1). */
+-export const SOLVER_SUPPORT_HOSTS = Object.freeze(['assignment']);
+-
+-/**
+- * The standards that measure solving (T5). One list, changed only with the
+- * owner's yes. Left off on purpose: 6.10B and 7.11B ("does this value make it
+- * true?"), where the measured skill is substituting and checking.
+- */
+-export const SOLVING_SUPPORT_STANDARDS = Object.freeze([
+-  '6.10A', '7.11A', '7.11C', '8.8C',
+-  'A.3F', 'A.5A', 'A.5B', 'A.5C', 'A.7B', 'A.8A', 'A.12E',
+-]);
+-
+-/**
+- * Never offered, whatever the standard (T5): an item that asks the student to
+- * correct a named error, or to classify by a property the solver's own moves
+- * would reveal (how many solutions, which sign, whether ± belongs).
+- */
+-export const SOLVER_SUPPORT_EXCLUDED_FAMILIES = Object.freeze([
+-  'mathmaster:A.8A:v2-error-missing-plus-minus',
+-  'mathmaster:A.5B:v2-error-negative-division',
+-  'mathmaster:A.7B:v2-check-factor',
+-  'mathmaster:A.3F:v2-classify-parallel',
+-  'mathmaster:8.8C:gen-special-case',
+-  'mathmaster:8.8C:gen-find-the-flawed-step',
+-]);
+-
+-/**
+- * Not offered YET: items the solver cannot carry to their answer today, so a
+- * button there would only lead to a refused set-up (design section 5). They
+- * are not excluded by rule; each comes off this list when the solver can
+- * carry it, with its own test.
+- *   - the zero-product property and the quadratic methods (A.7B, A.8A): the
+- *     panel does not offer them, and a product of letters is refused;
+- *   - A.8A square-root property: waits for the square-root fix
+- *     (LATEX-EXPONENT); until then squared set-ups are refused (S11);
+- *   - 8.8C table-check: a reading item the solver does not help.
+- * Inequality items wait for T6 by another rule: an `inequality` field is not
+- * a typed response the support takes yet (TYPED_PROFILES).
+- */
+-export const SOLVER_SUPPORT_NOT_CARRIED_YET = Object.freeze([
+-  'mathmaster:A.7B:v2-zeros-from-factors',
+-  'mathmaster:A.7B:v2-context-roots',
+-  'mathmaster:A.7B:v2-factor-from-zeros',
+-  'mathmaster:A.8A:v2-solve-by-factoring',
+-  'mathmaster:A.8A:v2-solve-completing-square',
+-  'mathmaster:A.8A:v2-solve-quadratic-formula',
+-  'mathmaster:A.8A:v2-solve-square-root-property',
+-  'mathmaster:8.8C:gen-table-check',
+-]);
+-
+-/** The reasons, each a stable code a test and a screen can name. */
+-export const SOLVER_SUPPORT_REASONS = Object.freeze({
+-  OFFERED: 'offered',
+-  DISTRICT_OFF: 'districtOff',
+-  ASSIGNMENT_OFF: 'assignmentOff',
+-  HOST: 'host',
+-  ROLE: 'role',
+-  RUNTIME_MODE: 'runtimeMode',
+-  VERDICTS_WITHHELD: 'verdictsWithheld',
+-  NOT_A_SOLVING_STANDARD: 'notASolvingStandard',
+-  EXCLUDED_ITEM: 'excludedItem',
+-  NOT_CARRIED_YET: 'notCarriedYet',
+-  NOT_A_TYPED_RESPONSE: 'notATypedResponse',
+-  CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
+-  COURSE_UNKNOWN: 'courseUnknown',
+-  ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
+-  // Slice 1b, structural refusals of an assignment question (V5).
+-  LABEL_HOLDS_EQUATION: 'labelHoldsEquation',
+-  CARRIES_TABLE: 'carriesTable',
+-  // Slice 1b, second audit delta.
+-  FIELD_TEXT_NOT_TEXT: 'fieldTextNotText',
+-  CARRIES_STIMULUS: 'carriesStimulus',
+-  CARRIES_MATH_DISPLAY: 'carriesMathDisplay',
+-  // Slice 1b, third audit delta.
+-  DRAWN_TEXT_HOLDS_EQUATION: 'drawnTextHoldsEquation',
+-  DRAWN_TEXT_NOT_TEXT: 'drawnTextNotText',
+-  FIELD_DRAWS_MORE: 'fieldDrawsMore',
+-  // Reading the question threw (a throwing getter, a hostile proxy): unknown means no.
+-  UNREADABLE: 'unreadable',
+-});
+-
+-/*
+- * THE CLASS'S COURSE MUST BE KNOWN. The calculator resolver reads a missing
+- * course as "no course, no rule" (calculatorPolicy.js), which would open
+- * grades 6 and 7. Here a missing, empty or unknown course refuses: only an id
+- * on the platform's own course list (classModel.mjs COURSES) passes, exactly
+- * as spelled. A student with no class gets no solver.
+- */
+-const KNOWN_COURSE_IDS = new Set(COURSES.map((course) => course.id));
+-export const solverSupportCourseKnown = (course) => typeof course === 'string' && KNOWN_COURSE_IDS.has(course);
+-
+-/*
+- * A role read the way the platform reads one (activityPolicies.mjs
+- * normalizeActivityRole: trimmed, lower case), but with no fallback: an
+- * unknown role is not quietly made Classwork here.
+- */
+-const roleOf = (value) => normalizeActivityRole(value, null);
+-
+-// Family ids compared trimmed and in any case, so a respelt id is still excluded.
+-const familyKey = (value) => clean(value).toLowerCase();
+-const EXCLUDED_KEYS = new Set();
+-const NOT_CARRIED_KEYS = new Set();
+-
+-const clean = (value) => String(value ?? '').trim();
+-const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+-
+-/** The item's TEKS code as the banks store it (`A.5A`), from `assessedConstruct` or a `texas:` alignment key. */
+-export const solvingStandardOf = (question = {}) => {
+-  const construct = clean(question?.assessedConstruct);
+-  if (SOLVING_SUPPORT_STANDARDS.includes(construct)) return construct;
+-  const keys = Array.isArray(question?.alignmentKeys) ? question.alignmentKeys : [];
+-  const fromKey = keys.map((key) => clean(key).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code));
+-  return fromKey || null;
+-};
+-
+-/*
+- * A plain typed-response question, and nothing else: no tool of its own (a
+- * question that already is a solver, a systems workspace, a number line, a
+- * data lab: anything with a `type`), not multiple choice, and at least one
+- * response field the student types into, of a kind the support takes.
+- * Choice-only items are left off; so, for now, are inequality answers (T6).
+- */
+-// `inequality` is left out until T6 (inequalities, a later slice).
+-const TYPED_PROFILES = Object.freeze(['number', 'expression', 'equation', 'set', 'orderedPair']);
+-export const isTypedResponseQuestion = (question = {}) => {
+-  if (!isObject(question)) return false;
+-  const type = clean(question.type);
+-  if (type && type !== 'response') return false;
+-  if (clean(question.questionType) === 'multipleChoice') return false;
+-  const fields = Array.isArray(question.responseFields) ? question.responseFields : [];
+-  return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
+-};
+-
+-/*
+- * SLICE 1b: THE ASSIGNMENT'S OWN QUESTION SHAPE (Assignment V5).
+- *
+- * The reading above is the path bank's item shape (`assessedConstruct`,
+- * `alignmentKeys`, `responseFields`). QuestionEngine holds an assignment's
+- * questions in the V5 shape instead: the standard in `standard` and
+- * `alignments`, and a `type` (`multiAnswer` with `answerFields`,
+- * `stepAlgebra`, `systemsWorkspace`, …). Read on the 57 built-in lessons, the
+- * bank reading found 3 solving standards and no typed question, so the button
+- * could never be offered on an assignment (the lanes lead's ruling (b),
+- * 2026-12-21). This reads the V5 shape too, failing closed: a V5 question
+- * is offered only if EVERY condition holds, and anything not named is refused.
+- *   - a solving standard from `standard` or `alignments`, from the same list;
+- *   - type `multiAnswer`, with answer fields that are ALL of an allowed
+- *     input profile. Only `number` is allowed: "What value of w makes the
+- *     equation 3(w + 3) = 2(w - 8) true?" (the profiles left out, and why,
+- *     are in the slice's notes). Every other type is refused, including
+- *     every solver or workspace type, until someone rules otherwise;
+- *   - not secure, and its own role (when it states one) Classwork or Practice;
+- *   - its family, when it names one, not on the excluded or not-yet lists,
+- *     the same lists as the bank's.
+- */
+-export const SOLVER_SUPPORT_V5_TYPES = Object.freeze(['multiAnswer']);
+-export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
+-
+-/*
+- * Built-in assignment questions refused by name (the lanes lead's ruling,
+- * 2026-12-21). V5 items carry no family id or tag to key an exclusion on, and
+- * the lesson files carry no lesson id, so each is keyed by the one
+- * lesson-specific identity the question itself holds, its section id, with
+- * its question id. A tripwire test (solverSupportPolicyV5.test.mjs) runs the
+- * resolver over every built-in lesson and fails if an admitted question reads
+- * like error analysis and is not here. The durable fix is an authoring marker
+- * (proposed in the slice's notes).
+- */
+-export const SOLVER_SUPPORT_V5_REFUSED = Object.freeze([
+-  Object.freeze({ sectionId: 'dol5-review-practice', questionId: 'dol5-review-q21', reason: 'Error analysis: "Kai made one error". The solver would hand over the correct working the student is asked to find the flaw in (Algebra1_DOL5_Review.json).' }),
+-  Object.freeze({ sectionId: 'dol5-honors-review-practice', questionId: 'dol5-review-q21', reason: 'The same item in the Honors copy (Algebra1_DOL5_Review_Honors.json).' }),
+-  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-9', reason: '"Parameters": the equations are in the answer-field labels ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
+-  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-10', reason: '"Build an equation": the equations are in the answer-field labels, with a blank for the student to choose ("3(x + 4) − x = ___x + 1 has no solution when the blank is"), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
+-]);
+-const V5_REFUSED_KEYS = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
+-
+-/** A question in the assignment's V5 shape: a `type`, and not the bank's `response`. */
+-export const isAssignmentV5Question = (question = {}) => isObject(question) && clean(question.type) !== '' && clean(question.type) !== 'response';
+-
+-/** The TEKS code an assignment question names (`standard`, or an alignment's `code`), if it is a solving standard. */
+-export const v5SolvingStandardOf = (question = {}) => {
+-  const alignments = Array.isArray(question?.alignments) ? question.alignments : [];
+-  const codes = [question?.standard, ...alignments.map((alignment) => (isObject(alignment) ? alignment.code : alignment))];
+-  return codes.map((code) => clean(code).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code)) || null;
+-};
+-
+-const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
+-
+-/*
+- * A text the student screen draws that itself holds an equation or a
+- * relation, not a bare target. A relation sign with expression content (a
+- * letter or a digit, in any script) on BOTH sides of it: "4(2x − k) = 8x − 12
+- * has … when k =" holds one; "w =", "x =", "The value of x + y" and "JK
+- * (units)" do not.
+- *
+- * Read as the screen shows it: HTML entities decoded (named, decimal, hex, and
+- * &amp; to any depth), then Unicode NFKC (＝ ﹦ ＜ ﹤ become = and <).
+- *
+- * The signs: = < > ∝; every relation in U+2241–U+2277 (≁ … ≷: ≃ ≅ ≈ ≔ ≠ ≡ ≤ ≥
+- * ≦ ≧ ≮ ≲ …), ∼ ∽, ⋚ ⋛ ⋜ ⋝, ⩵ ⩶ ⩽ ⩾ and ꞊; and the TeX relation commands
+- * (\le \leq \leqslant \leqq \ne \neq \doteq \sim \simeq \cong \approx \equiv
+- * \coloneqq \ll \lesssim and their kin), each only as a whole command:
+- * `\left`, `\leftarrow` and `\neg` are not signs, so "3\left(x+1\right)" is a
+- * pure expression. A run of signs ("==", "= =", "<=") is one sign.
+- *
+- * Fail closed: a side condition ("w (w > 0)", "a ≠ 0", "units = cm") refuses
+- * too; those are known over-refusals (docs/plans/switch-ledger/notes/
+- * solver-support-slice1b.md).
+- */
+-const TEX_RELATIONS = [
+-  'le', 'leq', 'leqq', 'leqslant', 'ge', 'geq', 'geqq', 'geqslant', 'lt', 'gt', 'ne', 'neq', 'not',
+-  'nless', 'ngtr', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'lneq', 'gneq', 'lneqq', 'gneqq',
+-  'll', 'gg', 'lll', 'ggg', 'lessgtr', 'gtrless', 'lesssim', 'gtrsim', 'lessapprox', 'gtrapprox', 'lessdot', 'gtrdot',
+-  'eqslantless', 'eqslantgtr', 'approx', 'approxeq', 'thickapprox', 'sim', 'nsim', 'simeq', 'thicksim', 'backsim', 'backsimeq',
+-  'eqsim', 'cong', 'ncong', 'equiv', 'doteq', 'doteqdot', 'Doteq', 'risingdotseq', 'fallingdotseq', 'eqcirc', 'circeq',
+-  'triangleq', 'bumpeq', 'Bumpeq', 'asymp', 'coloneqq', 'Coloneqq', 'coloneq', 'eqqcolon', 'eqcolon', 'vcentcolon',
+-  'prec', 'succ', 'preceq', 'succeq', 'propto',
+-];
+-const ONE_SIGN = `[=<>\\u221D\\u2241-\\u2277\\u223C\\u223D\\u22DA-\\u22DD\\u2A75\\u2A76\\u2A7D\\u2A7E\\uA78A]|\\\\(?:${TEX_RELATIONS.join('|')})(?![A-Za-z])`;
+-// A run of signs is one sign: "==" (NFKC's ⩵), "= =", "<=", "\\le=".
+-const RELATION_SIGN = new RegExp(`(?:${ONE_SIGN})(?:\\s*(?:${ONE_SIGN}))*`, 'u');
+-const CONTENT = /[\p{L}\p{N}]/u;
+-// HTML named entities for relations (their case kept loose: fail closed).
+-const ENTITY_RELATIONS = [
+-  'lt', 'gt', 'le', 'ge', 'leq', 'geq', 'ne', 'equals', 'les', 'ges', 'leqslant', 'geqslant', 'lE', 'gE', 'leqq', 'geqq',
+-  'nlt', 'ngt', 'nle', 'nge', 'nles', 'nges', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'nlE', 'ngE',
+-  'lne', 'gne', 'lnE', 'gnE', 'lneq', 'gneq', 'lneqq', 'gneqq', 'lsim', 'gsim', 'lap', 'gap', 'lessapprox', 'gtrapprox',
+-  'lesssim', 'gtrsim', 'lessgtr', 'gtrless', 'lg', 'gl', 'll', 'gg', 'Lt', 'Gt', 'sim', 'nsim', 'simeq', 'sime', 'nsime',
+-  'cong', 'ncong', 'approx', 'ap', 'nap', 'ape', 'apE', 'approxeq', 'asymp', 'equiv', 'nequiv', 'Congruent', 'NotEqual',
+-  'NotLess', 'NotGreater', 'LessEqual', 'GreaterEqual', 'LessSlantEqual', 'GreaterSlantEqual', 'LessTilde', 'GreaterTilde',
+-  'LessLess', 'GreaterGreater', 'Equal', 'EqualTilde', 'Tilde', 'TildeEqual', 'TildeFullEqual', 'NotTilde', 'colone',
+-  'coloneq', 'Colone', 'ecolon', 'eqcolon', 'doteq', 'esdot', 'DotEqual', 'bump', 'bumpe', 'Bumpeq', 'eqsim',
+-  'eqslantless', 'eqslantgtr', 'els', 'egs', 'el', 'eg', 'pr', 'sc', 'pre', 'sce', 'prec', 'succ', 'preceq', 'succeq', 'prop', 'propto',
+-].sort((one, two) => two.length - one.length);
+-const ENTITY_RELATION = new RegExp(`&(?:${ENTITY_RELATIONS.join('|')})(?![A-Za-z]);?`, 'gi');
+-const codePoint = (value) => {
+-  try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
+-};
+-const decodeEntities = (text) => {
+-  let decoded = text;
+-  // &amp;amp;lt; → &amp;lt; → &lt;, as deep as it is escaped.
+-  for (let previous = ''; previous !== decoded;) {
+-    previous = decoded;
+-    decoded = decoded.replace(/&amp;/gi, '&');
+-  }
+-  return decoded
+-    .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
+-    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
+-    .replace(ENTITY_RELATION, '=');
+-};
+-/** Absent (null, undefined) holds nothing; a text is read; anything else is unknown, and unknown means yes. */
+-export const labelHoldsEquation = (label) => {
+-  if (label === null || label === undefined) return false;
+-  if (typeof label !== 'string') return true;
+-  // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are dropped first, so "=\u200B=" is one run.
+-  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, '').split(RELATION_SIGN);
+-  if (parts.length < 2) return false;
+-  for (let index = 0; index < parts.length - 1; index += 1) {
+-    if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
+-  }
+-  return false;
+-};
+-
+-/*
+- * What the multiAnswer student screen draws of a field, each read when
+- * present (a present value that is not a string refuses):
+- *   - `label || id` on the box (MultiAnswerGrader.jsx:57, :63);
+- *   - `prompt`, where a label is read elsewhere (MultiAnswerGrader.jsx:180);
+- *   - `placeholder`, word for word in the box (answerFormatHints.js:261-262,
+- *     drawn at MultiAnswerGrader.jsx:500 and :522).
+- * A field that draws more than text refuses: `options` or `choices` (choice
+- * buttons, choiceOptions.js) and `checkpoint` (a step done in the workspace
+- * before the box opens, ShowTheStep).
+- */
+-export const SOLVER_SUPPORT_FIELD_TEXTS = Object.freeze(['label', 'prompt', 'id', 'placeholder']);
+-export const SOLVER_SUPPORT_FIELD_DRAWS_MORE = Object.freeze(['options', 'choices', 'checkpoint']);
+-const present = (value) => value !== null && value !== undefined;
+-const fieldTextRefusal = (field) => {
+-  const R = SOLVER_SUPPORT_REASONS;
+-  if (!isObject(field)) return R.FIELD_TEXT_NOT_TEXT;
+-  for (const key of SOLVER_SUPPORT_FIELD_TEXTS) {
+-    if (present(field[key]) && typeof field[key] !== 'string') return R.FIELD_TEXT_NOT_TEXT;
+-  }
+-  if (SOLVER_SUPPORT_FIELD_TEXTS.some((key) => labelHoldsEquation(field[key]))) return R.LABEL_HOLDS_EQUATION;
+-  if (SOLVER_SUPPORT_FIELD_DRAWS_MORE.some((key) => field[key])) return R.FIELD_DRAWS_MORE;
+-  return null;
+-};
+-
+-/*
+- * Every authored string inside a drawn graph or figure, wherever it sits:
+- * GraphDisplay draws a graph's caption, curve labels, point labels, axis
+- * labels and units, its equation and its highlight label, and speaks its
+- * description; the figure model draws vertex, angle and ray labels. Reading
+- * every string leaf (numbers and booleans are coordinates and flags) closes
+- * the class instead of naming keys. Depth and size are bounded: past them,
+- * unknown means no.
+- */
+-const LEAF_LIMIT = 5000;
+-const DEPTH_LIMIT = 12;
+-const drawnStringsHoldEquation = (value) => {
+-  let seen = 0;
+-  const walk = (node, depth) => {
+-    seen += 1;
+-    if (seen > LEAF_LIMIT || depth > DEPTH_LIMIT) return true;
+-    if (typeof node === 'string') return labelHoldsEquation(node);
+-    if (Array.isArray(node)) return node.some((child) => walk(child, depth + 1));
+-    if (isObject(node)) return Object.values(node).some((child) => walk(child, depth + 1));
+-    return false;
+-  };
+-  return walk(value, 0);
+-};
+-
+-/*
+- * The question-level texts the multiAnswer screen draws, besides the prompt
+- * (the item itself, which slice 5's item gate reads): `heading`, the screen's
+- * h2, word for word (MultiAnswerGrader.jsx:547); the graphs (`graph`, a
+- * `visual` of type graph, each of `candidateGraphs` with its `label`, and
+- * `graphTitle`: QuestionVisual.jsx:27, MultiAnswerGrader.jsx:587-594); and
+- * the `figure` (QuestionVisual.jsx:38).
+- */
+-const drawnQuestionTextRefusal = (question) => {
+-  const R = SOLVER_SUPPORT_REASONS;
+-  for (const key of ['heading', 'graphTitle']) {
+-    if (present(question[key]) && typeof question[key] !== 'string') return R.DRAWN_TEXT_NOT_TEXT;
+-    if (labelHoldsEquation(question[key])) return R.DRAWN_TEXT_HOLDS_EQUATION;
+-  }
+-  const drawn = [question.graph, question.visual, question.figure, question.candidateGraphs].filter(present);
+-  if (drawn.some(drawnStringsHoldEquation)) return R.DRAWN_TEXT_HOLDS_EQUATION;
+-  return null;
+-};
+-
+-const v5QuestionRefusalReading = (question = {}) => {
+-  const R = SOLVER_SUPPORT_REASONS;
+-  // The standard as V5 states it, or as the bank does (a typed item may carry either).
+-  if (!isObject(question) || !(v5SolvingStandardOf(question) || solvingStandardOf(question))) return R.NOT_A_SOLVING_STANDARD;
+-  if (V5_REFUSED_KEYS.has(`${clean(question.sectionId)}|${clean(question.questionId)}`)) return R.EXCLUDED_ITEM;
+-  const family = v5FamilyKey(question);
+-  if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
+-  if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
+-  // Any truthy `secure` refuses, not only `true`.
+-  if (question.secure) return R.RUNTIME_MODE;
+-  if (clean(question.activityRole) && !SOLVER_SUPPORT_ROLES.includes(roleOf(question.activityRole))) return R.ROLE;
+-  // The type exactly as named: a string, untrimmed, no array.
+-  if (typeof question.type !== 'string' || !SOLVER_SUPPORT_V5_TYPES.includes(question.type)) return R.NOT_A_TYPED_RESPONSE;
+-  const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
+-  if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
+-  // Structural refusals: an equation in what a field shows (the solver would
+-  // give the answer it asks for), and anything else the multiAnswer screen
+-  // draws beside the prompt that the set-up check never reads:
+-  //   - stimulus: another student's work to find the error in
+-  //     (MultiAnswerGrader.jsx:559, PathQuestionStimulus);
+-  //   - table and matrices (QuestionVisual.jsx:32 and :36);
+-  //   - mathDisplay or supportingMath (QuestionVisual.jsx:31).
+-  for (const field of fields) {
+-    const refusal = fieldTextRefusal(field);
+-    if (refusal) return refusal;
+-  }
+-  const drawnRefusal = drawnQuestionTextRefusal(question);
+-  if (drawnRefusal) return drawnRefusal;
+-  if (question.stimulus) return R.CARRIES_STIMULUS;
+-  if (question.table || question.matrices) return R.CARRIES_TABLE;
+-  if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;
+-  return null;
+-};
+-
+-/**
+- * The reason a V5 question is refused, or null when its shape may be offered.
+- * Anything that throws while the question is read refuses: unknown means no.
+- */
+-export const v5QuestionRefusal = (question = {}) => {
+-  try {
+-    return v5QuestionRefusalReading(question);
+-  } catch {
+-    return SOLVER_SUPPORT_REASONS.UNREADABLE;
+-  }
+-};
+-
+-const no = (reason) => Object.freeze({ offered: false, reason });
+-
+-/**
+- * May "Solve it step by step" be offered on this question, here?
+- *
+- * Every input defaults to the answer that refuses. `districtFeatureOn` is
+- * the district switch (slice 0 supplies it; until then nothing passes true).
+- * `calculator` is exactly what resolveCalculatorPolicy takes for this student
+- * and this question.
+- */
+-const offerReading = ({
+-  districtFeatureOn = false,
+-  toolPolicy = null,
+-  host = null,
+-  activityRole = null,
+-  runtimeMode = null,
+-  verdictsWithheld = true,
+-  question = null,
+-  calculator = null,
+-} = {}) => {
+-  const R = SOLVER_SUPPORT_REASONS;
+-  if (districtFeatureOn !== true) return no(R.DISTRICT_OFF);
+-  if (toolPolicy?.solverSupport !== true) return no(R.ASSIGNMENT_OFF);
+-  if (!SOLVER_SUPPORT_HOSTS.includes(clean(host))) return no(R.HOST);
+-  if (!SOLVER_SUPPORT_ROLES.includes(roleOf(activityRole))) return no(R.ROLE);
+-  const runtime = resolveQuestionRuntimePolicy(runtimeMode);
+-  if (runtime.secure === true || runtime.mode !== QUESTION_RUNTIME_MODES.PRACTICE) return no(R.RUNTIME_MODE);
+-  if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
+-  if (isAssignmentV5Question(question)) {
+-    // Slice 1b: an assignment's own question (V5), read in its own shape.
+-    const refusal = v5QuestionRefusal(question);
+-    if (refusal) return no(refusal);
+-  } else {
+-    if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
+-    if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
+-    if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
+-    if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
+-  }
+-  if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
+-  // A second, independent gate: the activity policy the calculator is asked
+-  // with must itself be Classwork or Independent Practice and not secure, so
+-  // a test's policy refuses even when the role and mode given above say practice.
+-  const activity = calculator.activityPolicy;
+-  if (!isObject(activity) || activity.secure === true || !SOLVER_SUPPORT_ROLES.includes(roleOf(activity.role))) return no(R.ACTIVITY_NOT_ALLOWED);
+-  if (!solverSupportCourseKnown(calculator.course)) return no(R.COURSE_UNKNOWN);
+-  // The class's course goes through by name: the grade 6 and 7 rule reads it
+-  // (courseCalculatorRule.mjs), and a resolver call without it is refused by
+-  // tests/platform/courseCalculatorRule.test.mjs.
+-  const calculatorPolicy = resolveCalculatorPolicy({
+-    ...calculator,
+-    questionSpec: calculator.questionSpec ?? question,
+-    course: calculator.course,
+-  });
+-  if (calculatorPolicy?.available !== true) return no(R.CALCULATOR_UNAVAILABLE);
+-  return Object.freeze({ offered: true, reason: R.OFFERED });
+-};
+-
+-/**
+- * May "Solve it step by step" be offered on this question, here? (The rules
+- * are offerReading's, above.) Anything that throws while the inputs are read
+- * (a throwing getter, a hostile proxy, in the question, the policy or the
+- * calculator's inputs) refuses instead of throwing out: unknown means no.
+- */
+-export const solverSupportOffer = (inputs) => {
+-  try {
+-    return offerReading(inputs);
+-  } catch {
+-    return no(SOLVER_SUPPORT_REASONS.UNREADABLE);
+-  }
+-};
+-
+-SOLVER_SUPPORT_EXCLUDED_FAMILIES.forEach((id) => EXCLUDED_KEYS.add(familyKey(id)));
+-SOLVER_SUPPORT_NOT_CARRIED_YET.forEach((id) => NOT_CARRIED_KEYS.add(familyKey(id)));
++bindSolverSupportPolicy({ resolveCalculatorPolicy, QUESTION_RUNTIME_MODES, resolveQuestionRuntimePolicy, normalizeActivityRole, COURSES });
++export * from './solverSupportPolicyCore.js';
+diff --git a/src/platform/policies/solverSupportPolicyCore.js b/src/platform/policies/solverSupportPolicyCore.js
+new file mode 100644
+index 00000000..982b9117
+--- /dev/null
++++ b/src/platform/policies/solverSupportPolicyCore.js
+@@ -0,0 +1,487 @@
++// SCRATCH MEASUREMENT ONLY (not for audit): solverSupportPolicy.js with its shared modules handed in.
++let resolveCalculatorPolicy; let QUESTION_RUNTIME_MODES; let resolveQuestionRuntimePolicy; let normalizeActivityRole; let COURSES;
++export const bindSolverSupportPolicy = (deps) => {
++  ({ resolveCalculatorPolicy, QUESTION_RUNTIME_MODES, resolveQuestionRuntimePolicy, normalizeActivityRole, COURSES } = deps);
++};
++/*
++ * THE SOLVER AS A SUPPORT ON SOLVING QUESTIONS: WHERE IT MAY BE OFFERED.
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++ * (branch claude/lane-solver-anywhere-design), accepted by the owner (Q44,
++ * Q65: T1 to T7 and T9). A teacher may turn the step solver on, per
++ * assignment, as a support on questions that MEASURE solving, in Classwork
++ * and Independent Practice only, never on tests. The student still writes the
++ * equation and makes every move; the solver refuses a wrong one.
++ *
++ * This module only answers "may the button be offered here?", and answers it
++ * by an allow-list: every condition below must hold, and anything missing,
++ * unknown or unreadable means NO. It is pure, and nothing imports it yet
++ * (slice 1 of the build plan): with nothing calling it, no screen changes.
++ *
++ * The rules it does not own are called, not copied:
++ *   - the calculator rule (resolveCalculatorPolicy): the solver is offered
++ *     only where the calculator is available to this student on this question
++ *     (accepted rule S1), which also carries the course rule for grades 6 and
++ *     7 and the calculator accommodation;
++ *   - the runtime mode (resolveQuestionRuntimePolicy): only the practice mode;
++ *     an unknown or missing mode resolves to a secure test there, so it is
++ *     refused here.
++ */
++
++/** The assignment section roles that may carry it (T1). Every other role may not. */
++export const SOLVER_SUPPORT_ROLES = Object.freeze(['classwork', 'practice']);
++
++/** The one host it may appear in: an assignment. Never Live Challenge, an exam simulation, a secure exam, Recovery or My Math Path (T1). */
++export const SOLVER_SUPPORT_HOSTS = Object.freeze(['assignment']);
++
++/**
++ * The standards that measure solving (T5). One list, changed only with the
++ * owner's yes. Left off on purpose: 6.10B and 7.11B ("does this value make it
++ * true?"), where the measured skill is substituting and checking.
++ */
++export const SOLVING_SUPPORT_STANDARDS = Object.freeze([
++  '6.10A', '7.11A', '7.11C', '8.8C',
++  'A.3F', 'A.5A', 'A.5B', 'A.5C', 'A.7B', 'A.8A', 'A.12E',
++]);
++
++/**
++ * Never offered, whatever the standard (T5): an item that asks the student to
++ * correct a named error, or to classify by a property the solver's own moves
++ * would reveal (how many solutions, which sign, whether ± belongs).
++ */
++export const SOLVER_SUPPORT_EXCLUDED_FAMILIES = Object.freeze([
++  'mathmaster:A.8A:v2-error-missing-plus-minus',
++  'mathmaster:A.5B:v2-error-negative-division',
++  'mathmaster:A.7B:v2-check-factor',
++  'mathmaster:A.3F:v2-classify-parallel',
++  'mathmaster:8.8C:gen-special-case',
++  'mathmaster:8.8C:gen-find-the-flawed-step',
++]);
++
++/**
++ * Not offered YET: items the solver cannot carry to their answer today, so a
++ * button there would only lead to a refused set-up (design section 5). They
++ * are not excluded by rule; each comes off this list when the solver can
++ * carry it, with its own test.
++ *   - the zero-product property and the quadratic methods (A.7B, A.8A): the
++ *     panel does not offer them, and a product of letters is refused;
++ *   - A.8A square-root property: waits for the square-root fix
++ *     (LATEX-EXPONENT); until then squared set-ups are refused (S11);
++ *   - 8.8C table-check: a reading item the solver does not help.
++ * Inequality items wait for T6 by another rule: an `inequality` field is not
++ * a typed response the support takes yet (TYPED_PROFILES).
++ */
++export const SOLVER_SUPPORT_NOT_CARRIED_YET = Object.freeze([
++  'mathmaster:A.7B:v2-zeros-from-factors',
++  'mathmaster:A.7B:v2-context-roots',
++  'mathmaster:A.7B:v2-factor-from-zeros',
++  'mathmaster:A.8A:v2-solve-by-factoring',
++  'mathmaster:A.8A:v2-solve-completing-square',
++  'mathmaster:A.8A:v2-solve-quadratic-formula',
++  'mathmaster:A.8A:v2-solve-square-root-property',
++  'mathmaster:8.8C:gen-table-check',
++]);
++
++/** The reasons, each a stable code a test and a screen can name. */
++export const SOLVER_SUPPORT_REASONS = Object.freeze({
++  OFFERED: 'offered',
++  DISTRICT_OFF: 'districtOff',
++  ASSIGNMENT_OFF: 'assignmentOff',
++  HOST: 'host',
++  ROLE: 'role',
++  RUNTIME_MODE: 'runtimeMode',
++  VERDICTS_WITHHELD: 'verdictsWithheld',
++  NOT_A_SOLVING_STANDARD: 'notASolvingStandard',
++  EXCLUDED_ITEM: 'excludedItem',
++  NOT_CARRIED_YET: 'notCarriedYet',
++  NOT_A_TYPED_RESPONSE: 'notATypedResponse',
++  CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
++  COURSE_UNKNOWN: 'courseUnknown',
++  ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
++  // Slice 1b, structural refusals of an assignment question (V5).
++  LABEL_HOLDS_EQUATION: 'labelHoldsEquation',
++  CARRIES_TABLE: 'carriesTable',
++  // Slice 1b, second audit delta.
++  FIELD_TEXT_NOT_TEXT: 'fieldTextNotText',
++  CARRIES_STIMULUS: 'carriesStimulus',
++  CARRIES_MATH_DISPLAY: 'carriesMathDisplay',
++  // Slice 1b, third audit delta.
++  DRAWN_TEXT_HOLDS_EQUATION: 'drawnTextHoldsEquation',
++  DRAWN_TEXT_NOT_TEXT: 'drawnTextNotText',
++  FIELD_DRAWS_MORE: 'fieldDrawsMore',
++  // Reading the question threw (a throwing getter, a hostile proxy): unknown means no.
++  UNREADABLE: 'unreadable',
++});
++
++/*
++ * THE CLASS'S COURSE MUST BE KNOWN. The calculator resolver reads a missing
++ * course as "no course, no rule" (calculatorPolicy.js), which would open
++ * grades 6 and 7. Here a missing, empty or unknown course refuses: only an id
++ * on the platform's own course list (classModel.mjs COURSES) passes, exactly
++ * as spelled. A student with no class gets no solver.
++ */
++let knownCourseIds = null;
++export const solverSupportCourseKnown = (course) => {
++  knownCourseIds = knownCourseIds || new Set(COURSES.map((entry) => entry.id));
++  return typeof course === 'string' && knownCourseIds.has(course);
++};
++
++/*
++ * A role read the way the platform reads one (activityPolicies.mjs
++ * normalizeActivityRole: trimmed, lower case), but with no fallback: an
++ * unknown role is not quietly made Classwork here.
++ */
++const roleOf = (value) => normalizeActivityRole(value, null);
++
++// Family ids compared trimmed and in any case, so a respelt id is still excluded.
++const familyKey = (value) => clean(value).toLowerCase();
++const EXCLUDED_KEYS = new Set();
++const NOT_CARRIED_KEYS = new Set();
++
++const clean = (value) => String(value ?? '').trim();
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++/** The item's TEKS code as the banks store it (`A.5A`), from `assessedConstruct` or a `texas:` alignment key. */
++export const solvingStandardOf = (question = {}) => {
++  const construct = clean(question?.assessedConstruct);
++  if (SOLVING_SUPPORT_STANDARDS.includes(construct)) return construct;
++  const keys = Array.isArray(question?.alignmentKeys) ? question.alignmentKeys : [];
++  const fromKey = keys.map((key) => clean(key).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code));
++  return fromKey || null;
++};
++
++/*
++ * A plain typed-response question, and nothing else: no tool of its own (a
++ * question that already is a solver, a systems workspace, a number line, a
++ * data lab: anything with a `type`), not multiple choice, and at least one
++ * response field the student types into, of a kind the support takes.
++ * Choice-only items are left off; so, for now, are inequality answers (T6).
++ */
++// `inequality` is left out until T6 (inequalities, a later slice).
++const TYPED_PROFILES = Object.freeze(['number', 'expression', 'equation', 'set', 'orderedPair']);
++export const isTypedResponseQuestion = (question = {}) => {
++  if (!isObject(question)) return false;
++  const type = clean(question.type);
++  if (type && type !== 'response') return false;
++  if (clean(question.questionType) === 'multipleChoice') return false;
++  const fields = Array.isArray(question.responseFields) ? question.responseFields : [];
++  return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
++};
++
++/*
++ * SLICE 1b: THE ASSIGNMENT'S OWN QUESTION SHAPE (Assignment V5).
++ *
++ * The reading above is the path bank's item shape (`assessedConstruct`,
++ * `alignmentKeys`, `responseFields`). QuestionEngine holds an assignment's
++ * questions in the V5 shape instead: the standard in `standard` and
++ * `alignments`, and a `type` (`multiAnswer` with `answerFields`,
++ * `stepAlgebra`, `systemsWorkspace`, …). Read on the 57 built-in lessons, the
++ * bank reading found 3 solving standards and no typed question, so the button
++ * could never be offered on an assignment (the lanes lead's ruling (b),
++ * 2026-12-21). This reads the V5 shape too, failing closed: a V5 question
++ * is offered only if EVERY condition holds, and anything not named is refused.
++ *   - a solving standard from `standard` or `alignments`, from the same list;
++ *   - type `multiAnswer`, with answer fields that are ALL of an allowed
++ *     input profile. Only `number` is allowed: "What value of w makes the
++ *     equation 3(w + 3) = 2(w - 8) true?" (the profiles left out, and why,
++ *     are in the slice's notes). Every other type is refused, including
++ *     every solver or workspace type, until someone rules otherwise;
++ *   - not secure, and its own role (when it states one) Classwork or Practice;
++ *   - its family, when it names one, not on the excluded or not-yet lists,
++ *     the same lists as the bank's.
++ */
++export const SOLVER_SUPPORT_V5_TYPES = Object.freeze(['multiAnswer']);
++export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
++
++/*
++ * Built-in assignment questions refused by name (the lanes lead's ruling,
++ * 2026-12-21). V5 items carry no family id or tag to key an exclusion on, and
++ * the lesson files carry no lesson id, so each is keyed by the one
++ * lesson-specific identity the question itself holds, its section id, with
++ * its question id. A tripwire test (solverSupportPolicyV5.test.mjs) runs the
++ * resolver over every built-in lesson and fails if an admitted question reads
++ * like error analysis and is not here. The durable fix is an authoring marker
++ * (proposed in the slice's notes).
++ */
++export const SOLVER_SUPPORT_V5_REFUSED = Object.freeze([
++  Object.freeze({ sectionId: 'dol5-review-practice', questionId: 'dol5-review-q21', reason: 'Error analysis: "Kai made one error". The solver would hand over the correct working the student is asked to find the flaw in (Algebra1_DOL5_Review.json).' }),
++  Object.freeze({ sectionId: 'dol5-honors-review-practice', questionId: 'dol5-review-q21', reason: 'The same item in the Honors copy (Algebra1_DOL5_Review_Honors.json).' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-9', reason: '"Parameters": the equations are in the answer-field labels ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-10', reason: '"Build an equation": the equations are in the answer-field labels, with a blank for the student to choose ("3(x + 4) − x = ___x + 1 has no solution when the blank is"), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
++]);
++const V5_REFUSED_KEYS = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
++
++/** A question in the assignment's V5 shape: a `type`, and not the bank's `response`. */
++export const isAssignmentV5Question = (question = {}) => isObject(question) && clean(question.type) !== '' && clean(question.type) !== 'response';
++
++/** The TEKS code an assignment question names (`standard`, or an alignment's `code`), if it is a solving standard. */
++export const v5SolvingStandardOf = (question = {}) => {
++  const alignments = Array.isArray(question?.alignments) ? question.alignments : [];
++  const codes = [question?.standard, ...alignments.map((alignment) => (isObject(alignment) ? alignment.code : alignment))];
++  return codes.map((code) => clean(code).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code)) || null;
++};
++
++const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
++
++/*
++ * A text the student screen draws that itself holds an equation or a
++ * relation, not a bare target. A relation sign with expression content (a
++ * letter or a digit, in any script) on BOTH sides of it: "4(2x − k) = 8x − 12
++ * has … when k =" holds one; "w =", "x =", "The value of x + y" and "JK
++ * (units)" do not.
++ *
++ * Read as the screen shows it: HTML entities decoded (named, decimal, hex, and
++ * &amp; to any depth), then Unicode NFKC (＝ ﹦ ＜ ﹤ become = and <).
++ *
++ * The signs: = < > ∝; every relation in U+2241–U+2277 (≁ … ≷: ≃ ≅ ≈ ≔ ≠ ≡ ≤ ≥
++ * ≦ ≧ ≮ ≲ …), ∼ ∽, ⋚ ⋛ ⋜ ⋝, ⩵ ⩶ ⩽ ⩾ and ꞊; and the TeX relation commands
++ * (\le \leq \leqslant \leqq \ne \neq \doteq \sim \simeq \cong \approx \equiv
++ * \coloneqq \ll \lesssim and their kin), each only as a whole command:
++ * `\left`, `\leftarrow` and `\neg` are not signs, so "3\left(x+1\right)" is a
++ * pure expression. A run of signs ("==", "= =", "<=") is one sign.
++ *
++ * Fail closed: a side condition ("w (w > 0)", "a ≠ 0", "units = cm") refuses
++ * too; those are known over-refusals (docs/plans/switch-ledger/notes/
++ * solver-support-slice1b.md).
++ */
++const TEX_RELATIONS = [
++  'le', 'leq', 'leqq', 'leqslant', 'ge', 'geq', 'geqq', 'geqslant', 'lt', 'gt', 'ne', 'neq', 'not',
++  'nless', 'ngtr', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'lneq', 'gneq', 'lneqq', 'gneqq',
++  'll', 'gg', 'lll', 'ggg', 'lessgtr', 'gtrless', 'lesssim', 'gtrsim', 'lessapprox', 'gtrapprox', 'lessdot', 'gtrdot',
++  'eqslantless', 'eqslantgtr', 'approx', 'approxeq', 'thickapprox', 'sim', 'nsim', 'simeq', 'thicksim', 'backsim', 'backsimeq',
++  'eqsim', 'cong', 'ncong', 'equiv', 'doteq', 'doteqdot', 'Doteq', 'risingdotseq', 'fallingdotseq', 'eqcirc', 'circeq',
++  'triangleq', 'bumpeq', 'Bumpeq', 'asymp', 'coloneqq', 'Coloneqq', 'coloneq', 'eqqcolon', 'eqcolon', 'vcentcolon',
++  'prec', 'succ', 'preceq', 'succeq', 'propto',
++];
++const ONE_SIGN = `[=<>\\u221D\\u2241-\\u2277\\u223C\\u223D\\u22DA-\\u22DD\\u2A75\\u2A76\\u2A7D\\u2A7E\\uA78A]|\\\\(?:${TEX_RELATIONS.join('|')})(?![A-Za-z])`;
++// A run of signs is one sign: "==" (NFKC's ⩵), "= =", "<=", "\\le=".
++const RELATION_SIGN = new RegExp(`(?:${ONE_SIGN})(?:\\s*(?:${ONE_SIGN}))*`, 'u');
++const CONTENT = /[\p{L}\p{N}]/u;
++// HTML named entities for relations (their case kept loose: fail closed).
++const ENTITY_RELATIONS = [
++  'lt', 'gt', 'le', 'ge', 'leq', 'geq', 'ne', 'equals', 'les', 'ges', 'leqslant', 'geqslant', 'lE', 'gE', 'leqq', 'geqq',
++  'nlt', 'ngt', 'nle', 'nge', 'nles', 'nges', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'nlE', 'ngE',
++  'lne', 'gne', 'lnE', 'gnE', 'lneq', 'gneq', 'lneqq', 'gneqq', 'lsim', 'gsim', 'lap', 'gap', 'lessapprox', 'gtrapprox',
++  'lesssim', 'gtrsim', 'lessgtr', 'gtrless', 'lg', 'gl', 'll', 'gg', 'Lt', 'Gt', 'sim', 'nsim', 'simeq', 'sime', 'nsime',
++  'cong', 'ncong', 'approx', 'ap', 'nap', 'ape', 'apE', 'approxeq', 'asymp', 'equiv', 'nequiv', 'Congruent', 'NotEqual',
++  'NotLess', 'NotGreater', 'LessEqual', 'GreaterEqual', 'LessSlantEqual', 'GreaterSlantEqual', 'LessTilde', 'GreaterTilde',
++  'LessLess', 'GreaterGreater', 'Equal', 'EqualTilde', 'Tilde', 'TildeEqual', 'TildeFullEqual', 'NotTilde', 'colone',
++  'coloneq', 'Colone', 'ecolon', 'eqcolon', 'doteq', 'esdot', 'DotEqual', 'bump', 'bumpe', 'Bumpeq', 'eqsim',
++  'eqslantless', 'eqslantgtr', 'els', 'egs', 'el', 'eg', 'pr', 'sc', 'pre', 'sce', 'prec', 'succ', 'preceq', 'succeq', 'prop', 'propto',
++].sort((one, two) => two.length - one.length);
++const ENTITY_RELATION = new RegExp(`&(?:${ENTITY_RELATIONS.join('|')})(?![A-Za-z]);?`, 'gi');
++const codePoint = (value) => {
++  try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
++};
++const decodeEntities = (text) => {
++  let decoded = text;
++  // &amp;amp;lt; → &amp;lt; → &lt;, as deep as it is escaped.
++  for (let previous = ''; previous !== decoded;) {
++    previous = decoded;
++    decoded = decoded.replace(/&amp;/gi, '&');
++  }
++  return decoded
++    .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
++    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
++    .replace(ENTITY_RELATION, '=');
++};
++/** Absent (null, undefined) holds nothing; a text is read; anything else is unknown, and unknown means yes. */
++export const labelHoldsEquation = (label) => {
++  if (label === null || label === undefined) return false;
++  if (typeof label !== 'string') return true;
++  // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are dropped first, so "=\u200B=" is one run.
++  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, '').split(RELATION_SIGN);
++  if (parts.length < 2) return false;
++  for (let index = 0; index < parts.length - 1; index += 1) {
++    if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
++  }
++  return false;
++};
++
++/*
++ * What the multiAnswer student screen draws of a field, each read when
++ * present (a present value that is not a string refuses):
++ *   - `label || id` on the box (MultiAnswerGrader.jsx:57, :63);
++ *   - `prompt`, where a label is read elsewhere (MultiAnswerGrader.jsx:180);
++ *   - `placeholder`, word for word in the box (answerFormatHints.js:261-262,
++ *     drawn at MultiAnswerGrader.jsx:500 and :522).
++ * A field that draws more than text refuses: `options` or `choices` (choice
++ * buttons, choiceOptions.js) and `checkpoint` (a step done in the workspace
++ * before the box opens, ShowTheStep).
++ */
++export const SOLVER_SUPPORT_FIELD_TEXTS = Object.freeze(['label', 'prompt', 'id', 'placeholder']);
++export const SOLVER_SUPPORT_FIELD_DRAWS_MORE = Object.freeze(['options', 'choices', 'checkpoint']);
++const present = (value) => value !== null && value !== undefined;
++const fieldTextRefusal = (field) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  if (!isObject(field)) return R.FIELD_TEXT_NOT_TEXT;
++  for (const key of SOLVER_SUPPORT_FIELD_TEXTS) {
++    if (present(field[key]) && typeof field[key] !== 'string') return R.FIELD_TEXT_NOT_TEXT;
++  }
++  if (SOLVER_SUPPORT_FIELD_TEXTS.some((key) => labelHoldsEquation(field[key]))) return R.LABEL_HOLDS_EQUATION;
++  if (SOLVER_SUPPORT_FIELD_DRAWS_MORE.some((key) => field[key])) return R.FIELD_DRAWS_MORE;
++  return null;
++};
++
++/*
++ * Every authored string inside a drawn graph or figure, wherever it sits:
++ * GraphDisplay draws a graph's caption, curve labels, point labels, axis
++ * labels and units, its equation and its highlight label, and speaks its
++ * description; the figure model draws vertex, angle and ray labels. Reading
++ * every string leaf (numbers and booleans are coordinates and flags) closes
++ * the class instead of naming keys. Depth and size are bounded: past them,
++ * unknown means no.
++ */
++const LEAF_LIMIT = 5000;
++const DEPTH_LIMIT = 12;
++const drawnStringsHoldEquation = (value) => {
++  let seen = 0;
++  const walk = (node, depth) => {
++    seen += 1;
++    if (seen > LEAF_LIMIT || depth > DEPTH_LIMIT) return true;
++    if (typeof node === 'string') return labelHoldsEquation(node);
++    if (Array.isArray(node)) return node.some((child) => walk(child, depth + 1));
++    if (isObject(node)) return Object.values(node).some((child) => walk(child, depth + 1));
++    return false;
++  };
++  return walk(value, 0);
++};
++
++/*
++ * The question-level texts the multiAnswer screen draws, besides the prompt
++ * (the item itself, which slice 5's item gate reads): `heading`, the screen's
++ * h2, word for word (MultiAnswerGrader.jsx:547); the graphs (`graph`, a
++ * `visual` of type graph, each of `candidateGraphs` with its `label`, and
++ * `graphTitle`: QuestionVisual.jsx:27, MultiAnswerGrader.jsx:587-594); and
++ * the `figure` (QuestionVisual.jsx:38).
++ */
++const drawnQuestionTextRefusal = (question) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  for (const key of ['heading', 'graphTitle']) {
++    if (present(question[key]) && typeof question[key] !== 'string') return R.DRAWN_TEXT_NOT_TEXT;
++    if (labelHoldsEquation(question[key])) return R.DRAWN_TEXT_HOLDS_EQUATION;
++  }
++  const drawn = [question.graph, question.visual, question.figure, question.candidateGraphs].filter(present);
++  if (drawn.some(drawnStringsHoldEquation)) return R.DRAWN_TEXT_HOLDS_EQUATION;
++  return null;
++};
++
++const v5QuestionRefusalReading = (question = {}) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  // The standard as V5 states it, or as the bank does (a typed item may carry either).
++  if (!isObject(question) || !(v5SolvingStandardOf(question) || solvingStandardOf(question))) return R.NOT_A_SOLVING_STANDARD;
++  if (V5_REFUSED_KEYS.has(`${clean(question.sectionId)}|${clean(question.questionId)}`)) return R.EXCLUDED_ITEM;
++  const family = v5FamilyKey(question);
++  if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
++  if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
++  // Any truthy `secure` refuses, not only `true`.
++  if (question.secure) return R.RUNTIME_MODE;
++  if (clean(question.activityRole) && !SOLVER_SUPPORT_ROLES.includes(roleOf(question.activityRole))) return R.ROLE;
++  // The type exactly as named: a string, untrimmed, no array.
++  if (typeof question.type !== 'string' || !SOLVER_SUPPORT_V5_TYPES.includes(question.type)) return R.NOT_A_TYPED_RESPONSE;
++  const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
++  if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
++  // Structural refusals: an equation in what a field shows (the solver would
++  // give the answer it asks for), and anything else the multiAnswer screen
++  // draws beside the prompt that the set-up check never reads:
++  //   - stimulus: another student's work to find the error in
++  //     (MultiAnswerGrader.jsx:559, PathQuestionStimulus);
++  //   - table and matrices (QuestionVisual.jsx:32 and :36);
++  //   - mathDisplay or supportingMath (QuestionVisual.jsx:31).
++  for (const field of fields) {
++    const refusal = fieldTextRefusal(field);
++    if (refusal) return refusal;
++  }
++  const drawnRefusal = drawnQuestionTextRefusal(question);
++  if (drawnRefusal) return drawnRefusal;
++  if (question.stimulus) return R.CARRIES_STIMULUS;
++  if (question.table || question.matrices) return R.CARRIES_TABLE;
++  if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;
++  return null;
++};
++
++/**
++ * The reason a V5 question is refused, or null when its shape may be offered.
++ * Anything that throws while the question is read refuses: unknown means no.
++ */
++export const v5QuestionRefusal = (question = {}) => {
++  try {
++    return v5QuestionRefusalReading(question);
++  } catch {
++    return SOLVER_SUPPORT_REASONS.UNREADABLE;
++  }
++};
++
++const no = (reason) => Object.freeze({ offered: false, reason });
++
++/**
++ * May "Solve it step by step" be offered on this question, here?
++ *
++ * Every input defaults to the answer that refuses. `districtFeatureOn` is
++ * the district switch (slice 0 supplies it; until then nothing passes true).
++ * `calculator` is exactly what resolveCalculatorPolicy takes for this student
++ * and this question.
++ */
++const offerReading = ({
++  districtFeatureOn = false,
++  toolPolicy = null,
++  host = null,
++  activityRole = null,
++  runtimeMode = null,
++  verdictsWithheld = true,
++  question = null,
++  calculator = null,
++} = {}) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  if (districtFeatureOn !== true) return no(R.DISTRICT_OFF);
++  if (toolPolicy?.solverSupport !== true) return no(R.ASSIGNMENT_OFF);
++  if (!SOLVER_SUPPORT_HOSTS.includes(clean(host))) return no(R.HOST);
++  if (!SOLVER_SUPPORT_ROLES.includes(roleOf(activityRole))) return no(R.ROLE);
++  const runtime = resolveQuestionRuntimePolicy(runtimeMode);
++  if (runtime.secure === true || runtime.mode !== QUESTION_RUNTIME_MODES.PRACTICE) return no(R.RUNTIME_MODE);
++  if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
++  if (isAssignmentV5Question(question)) {
++    // Slice 1b: an assignment's own question (V5), read in its own shape.
++    const refusal = v5QuestionRefusal(question);
++    if (refusal) return no(refusal);
++  } else {
++    if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
++    if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
++    if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
++    if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  }
++  if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
++  // A second, independent gate: the activity policy the calculator is asked
++  // with must itself be Classwork or Independent Practice and not secure, so
++  // a test's policy refuses even when the role and mode given above say practice.
++  const activity = calculator.activityPolicy;
++  if (!isObject(activity) || activity.secure === true || !SOLVER_SUPPORT_ROLES.includes(roleOf(activity.role))) return no(R.ACTIVITY_NOT_ALLOWED);
++  if (!solverSupportCourseKnown(calculator.course)) return no(R.COURSE_UNKNOWN);
++  // The class's course goes through by name: the grade 6 and 7 rule reads it
++  // (courseCalculatorRule.mjs), and a resolver call without it is refused by
++  // tests/platform/courseCalculatorRule.test.mjs.
++  const calculatorPolicy = resolveCalculatorPolicy({
++    ...calculator,
++    questionSpec: calculator.questionSpec ?? question,
++    course: calculator.course,
++  });
++  if (calculatorPolicy?.available !== true) return no(R.CALCULATOR_UNAVAILABLE);
++  return Object.freeze({ offered: true, reason: R.OFFERED });
++};
++
++/**
++ * May "Solve it step by step" be offered on this question, here? (The rules
++ * are offerReading's, above.) Anything that throws while the inputs are read
++ * (a throwing getter, a hostile proxy, in the question, the policy or the
++ * calculator's inputs) refuses instead of throwing out: unknown means no.
++ */
++export const solverSupportOffer = (inputs) => {
++  try {
++    return offerReading(inputs);
++  } catch {
++    return no(SOLVER_SUPPORT_REASONS.UNREADABLE);
++  }
++};
++
++SOLVER_SUPPORT_EXCLUDED_FAMILIES.forEach((id) => EXCLUDED_KEYS.add(familyKey(id)));
++SOLVER_SUPPORT_NOT_CARRIED_YET.forEach((id) => NOT_CARRIED_KEYS.add(familyKey(id)));
