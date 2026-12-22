@@ -12,11 +12,22 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | --- | --- | --- | --- | --- |
 | 05-A question frame and Tools sheet | `6148989e975355ee32b4b2a3d8198d36cc83b85e4a095d60bb5bf1a2cbcbd3d2` | main `53cb8403c` | `e055086f6b57` (matches the lane's) | **TAKE WITH CHANGES** (four, below) |
 | 05-C the Up place | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | 05-A | `d57eb847afab` (matches) | **TAKE WITH CHANGES** (one test), with 05-A |
-| 05-A-on-SV-4 | `83cf6c7172848b96083aea110ff477e0d5c91a4536357525b4c3a1146edfccbc` | SV-3 and SV-4 | not rebuilt | No verdict: see "Not checked" |
-| 05-D, 05-E, 05-F, 05-G | | | | Not audited: the lane calls them not final |
+| 05-A, cut again (second round, below) | `bca72b7b2e98f84f587e8866511f53689d2c87211892334aa149f57dfdaaad0f` | main `32a5b9bb4` | `42f9589e562c` (matches) | **TAKE**, with 05-C; what was owed is done |
+| 05-C, cut again | `7ad6706bbf647e8f0515d74932f88419f05f9a6c2d0f14846600ad6da2518d8f` | that 05-A | `5ebb5aebdc51` (matches) | **TAKE**, with 05-A; the test owed is there and goes red |
+| 05-A-on-SV-4, 05-C-on-SV-4, SV-1c-on-05-C | `44420841e744`, `45e53d65a418`, `0213e3480fe8` | the landing base `1494b09497d0` | `f4ac63df48fd`, `f33b635b4839`, `67efa528a2f0` (all match) | Rebuilt as the base for E and F; same lines as the cuts above |
+| 05-D | `66bbe350fa56` | SV-1c | `5860ba17b64d` (matches) | Audit seven's; rebuilt here only as a base |
+| 05-E short window | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | 05-D | `a7670bf209a7` (matches) | **TAKE**, with 05-D; two small tests owed |
+| 05-F follow-ups | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | 05-E | `11412b4f3f46` (matches) | **TAKE**; one test owed, one limit to know |
+| 05-G larger text once | `8cf91b5470fc3d78d7c0afd78393da2dbadab815e98ca3c287d264b49720d186` | 05-F and A11Y-M | not rebuilt | **NOT YET**: nobody has put A11Y-M under this stack |
+| SV-6-1 places | `985cffa650cc9532724c93e11bbf0e02523cda9f2918a77c5533bd95a5d3626d` | combined copy, row 22 (`6a4dc8242e88`) | `f1c008b32d4a` (matches) | **TAKE WITH CHANGES** (three, below), only together with SV-6-2 |
+| SV-6-2 mount | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | SV-6-1 | `1f27785897d8` (matches) | **TAKE WITH CHANGES**, the same three |
+| SV-6-3 first-load check | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | the lane's SV-4-3 copy (`4a7f6e4a752c`) | `14c8008c84b4` (matches) | **TAKE** |
+| SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: built and counted, not read hunk by hunk |
 | LC-19 step 1, the careful clock | `5df6767481e006675767b5c7c8d8f5bb617773a0c9c92b05f866f2459877e753` | main `32a5b9bb4` | `253bf8adaeb2` (matches) | **TAKE WITH CHANGES** (two, below), switch off |
 
-**First load: 0 bytes added by any patch here.** With its switch off, each builds to main's own files.
+**First load: 0 bytes added by any patch here with its switch off.** Each builds to the same files as the tree under it.
+With the new student view's switch ON (nobody has it on), the counts are in "Second round" below: the owner's yes by number
+is needed before that switch is turned on, not before these land.
 
 ## 05-A
 
@@ -102,6 +113,153 @@ Read only, not driven: nothing in 05-A or 05-C draws outside an ordinary assignm
 - The keypad calculator by hand (only the graphing one).
 - The full suite on main `32a5b9bb4`: the patch does not apply there.
 
+## Second round, 22 December: 05-A and 05-C again, 05-E, 05-F, 05-G, and slice 6
+
+Every patch was fetched from its lane's branch, its sha256 checked, and the whole landing order rebuilt here from main
+`32a5b9bb4`: all 26 trees match the lanes' numbers. Two stacks were built: the question frame lane's own (landing base, A, C,
+SV-1c, D, E, F) and the places lane's combined copy (rows 1 to 26).
+
+**One thing the integrator should know first.** With every switch off, the landing base does not build to main's files:
+`App` differs by 5 characters. That is TV-1 (`!secureExamActive &&`, today's places hidden over a practice test), a change to
+today's view and not a fault of any patch read here. Every tree above it builds to exactly the landing base's files (783
+files, `diff -r` 0, fixed build stamp), so each patch below adds nothing with the switch off. Also: one test,
+`switchLedger.test.mjs` ("key order"), fails on the landing base and on A-on-SV-4 and C-on-SV-4, and passes from SV-1c
+on. The question frame lane says the same.
+
+### 05-A and 05-C, cut again
+
+What changed since the cuts read above, by diffing the patch files: one style rule (Hide task), its browser check, the
+"Daily classwork" test, the ledger record that #900 also makes, C's test, and then the order of two ledger lines. Nothing else.
+
+| Owed | Now |
+| --- | --- |
+| Cut again on current main | Applies on `32a5b9bb4`; trees `42f9589e562c` and `5ebb5aebdc51` |
+| "Hide task" lay under Submit beside an open calculator | Fixed. Put back, the browser check goes red ("Hide task is on the task and nothing is over it") |
+| No test for "Daily classwork" on a lesson with none | There. Put back, 1 of 15 fails |
+| No test that the top bar's way out is the question's own (C) | There. Put back, 1 of 16 fails |
+| The strip at 200% zoom | Moved to 05-E, below |
+| Tab reached the tools before the work | Moved to 05-F, below |
+
+Run on the cut before the ledger lines were reordered (`bdbfc623`, tree `0d5b69cc`): switch ledger exit 0, lint exit 0,
+first load within baseline, and A and then A with C both build to main's own files (783, `diff -r` 0). The newest cut
+differs from that one only in two lines of one ledger file, so the builds were not run a third time; `switchLedger.test.mjs`
+passes on it (14 of 14).
+
+**Verdict: TAKE both, together.** The lane says its own full suites are still running and it will call the cuts final when
+they end; these verdicts are for the checksums in the table and no others.
+
+### 05-E, the short window
+
+Read: every hunk (one `<span>` in `StudentQuestionFrame.jsx`, 31 lines of style, the browser checks).
+
+| Check | Result |
+| --- | --- |
+| Tree | `a7670bf209a7` on D (matches) |
+| Switch-off build | The same files as D's and as the landing base's |
+| Switch ledger | Exit 0 against main. Against its parent alone it exits 1: a new file's record is counted from main, so the ledger can only be run over the whole stack |
+| Lint | Exit 0 |
+| The frame's platform tests | 16 of 16 |
+| The lane's browser check (run on F) | 263 of 263 |
+| `newStudentViewSecureTest.mjs` (run on F) | 193 of 193 |
+
+Driven by keyboard at 683 x 384 (a 1366 x 768 Chromebook at 200%) and 546 x 307 (250%): no places and no top bar over the
+work, one way out, every button of the strip inside the window, no sideways scroll, More opens and Log Out is reached by
+Tab and seen. This is the fault found on 05-A; it is fixed. Tab order and headings there are the same as today's view at
+that size (checked side by side).
+
+Faults put back: the places and top bar left on in a short window, red; the References column rule, red; **the strip's
+full-screen button given its words back, green; More's minimum width, green**. Two small checks owed; neither blocks.
+
+**Verdict: TAKE, with 05-D** (the lane and audit seven say D alone fails one check at 683 x 384 until E).
+
+### 05-F, the follow-ups
+
+Read: every hunk. One word in `assignmentWorkspaceView.jsx` (`late`, inside the fold), 5 lines in the frame, 11 of style.
+
+Trees, build, ledger, lint, tests and browser checks as for E (tree `11412b4f3f46`).
+
+Driven: the due time is on the screen at 1366, 683, 546 and 390 wide. Tab going task, work, tools at 1366 x 768, and
+nothing said with no due date, rest on the lane's checks, each of which went red below.
+
+Faults put back: Tab order, red; `late` not handed over, red; "No due date" said, red; a long heading under Open Work
+View, red; the due line not wrapping, red; **the rule that leaves one main heading for a screen reader, green** (no check
+reads it; four other checks timed out in that run from load).
+
+**One limit to know.** The Tab order is set by the style `reading-flow`, which only Chrome 137 and later obey. With that
+rule taken out the order is tools first. So on an older Chrome, and on any Safari or Firefox, Tab still reaches the tools
+before the work. Chromebooks that update are fine. Not tested here on any browser but this Chromium.
+
+**Verdict: TAKE.** One test owed (one main heading).
+
+### 05-G
+
+Read only. It removes two larger-text rules that A11Y-M is meant to make unnecessary. Its base is F with A11Y-M under it;
+the lane has not built that and neither has this audit. **NOT YET**: it needs the accessibility lane's M in the landing
+order first, then a look at the tools column and the phone's dock at larger text.
+
+### Slice 6: SV-6-1, SV-6-2, SV-6-3 (My Path, Recovery, the Test Cycle, Tests, Rewards)
+
+Read: every hunk of product code in all three; the tests were read where a fault was planted.
+
+| Check | Result |
+| --- | --- |
+| Trees | `f1c008b32d4a`, `1f27785897d8`, `14c8008c84b4` (match) |
+| Switch-off build | SV-6-1, SV-6-2 and SV-6-3 each build to the same 783 files as the tree under them |
+| Switch ledger against main | **SV-6-1 alone exits 1 (5 hunks with no box)**; exit 0 from SV-6-2 on. They must land together |
+| Lint | Exit 0 on each |
+| The eight test files the patches touch | 125 of 125 |
+| The lane's browser driver, 1366 x 768 and 390 wide, light and dark | 405 of 405 on a quiet machine. A first run beside the full suite had 6 timeouts, all at "Start Corrections" |
+| `newStudentViewSecureTest.mjs` | 193 of 193 |
+| Full platform suite, `npm run test:platform`, on tree `14c8008c84b4` (so with E and F in it) | 22,242 tests, 22,239 pass, 1 fail, 2 skipped. The one is `testsAffected.test.mjs`, which fails on plain main in this shallow copy |
+
+**First load, exact, gzip bytes, counted by SV-6-3's own check.** A student's Home:
+
+| Build | Bytes |
+| --- | --- |
+| Switch off, main | 707,552 |
+| Switch off, after SV-6-3 | 707,528 |
+| Switch ON, before slice 6 | 751,678 |
+| Switch ON, after SV-6-2 | 751,849: **slice 6 adds 171** (58 to a teacher's Home) |
+| Switch ON, after the lane's SV-4-3 copy and SV-6-3 | 737,779: **30,251 more than today**, all slices together |
+
+With the switch on, the first-load check then fails (35.5 KB over its baseline), as it should: the owner's yes by number
+is needed at that point. The lane's page says 736,145; this count is 1,634 higher and the difference was not traced.
+
+Driven by keyboard alone at 1366 x 768 and 390 x 844: My Path, Tests, Rewards, the Test Cycle page, Corrections and
+back, a Recovery question and back. Focus is always on something seen, with a ring; one way out everywhere; no sideways
+scroll; no page error.
+
+**Changes owed (none is seen with the switch off):**
+
+1. **A Recovery question in full screen has no button to leave it.** At 1366 x 768, Tab to "Full screen" in the top
+   bar, Enter: the top bar goes, and nothing on the screen says "Exit full screen". Esc is the only way out. An
+   assignment question has the button in its strip; a place's question has no strip. By the code's own note the choice is remembered on the
+   device, so a later press takes the student back there (read, not driven).
+2. **Focus is lost on that press.** After Enter on "Full screen" the focus is on the page, on nothing.
+3. **A screen reader hears two main headings in a Recovery question** (the frame's own, and today's "Exit ticket
+   Recovery"). Today's view has one. The driver's "a heading" check does not count them.
+
+**Faults put back:** 12 of 12 red in the node tests (a box with no frame, the screen drawn afresh, a style outside the
+frame, a style outside the box, a box that fails taking the screen with it, the way out pressing the wrong button, the
+box in the first load, a fold dropped, a mark outside a fold, the new Home not counted, a teacher counted with the
+student's Home, the grade-words rule). In the browser: a grade not masked, red; a way out not marked, red; two ways out,
+red; **Recovery's Previous not handed to the phone's dock, green in the node tests and in the driver**. One test owed.
+
+**Verdict: SV-6-1 and SV-6-2, TAKE WITH CHANGES** (the three above, and the one test), landed together.
+**SV-6-3: TAKE.**
+
+### Not checked in this round
+
+- The full suite on the question frame lane's own shorter stack, or on the newest A with C on main: it was run once, on
+  the combined order after SV-6-3.
+- SV-4-3 hunk by hunk; SV-6-4 and SV-6-5 (Live Challenge's way out).
+- A real Chromebook, a screen reader's own speech, Safari, Firefox, a touch screen.
+- A switched-on build with a student who has not opted in, against a switched-off build: the lane compares against
+  "today's view" inside a switched-on build.
+- A teacher's preview of a Test Cycle after the same page has shown a student's place.
+- Grades 6 and 7 without a calculator in a Path session: the lane's driver passes it; not driven by hand.
+- Nothing was written to any real data; every run used the made-up school.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -113,3 +271,8 @@ Raised only; none holds a patch.
 | A question with a calculator docked (05-A) | A sliver of "Hide task" shows above the tools column | See change 2 |
 | A question at 200% zoom (05-A) | The strip's section name is hidden under "Previous", and "More" is squeezed to "M" | See change 3 |
 | Live Challenge setup, careful clock on (LC-19) | "Time per round: 45 seconds" above a line saying each question gets the time it needs | The choice names seconds no round runs |
+| A question, laptop (05-D with 05-A) | Two "Full screen" buttons at once, one in the top bar and one in the strip under it | The same control twice, a row apart |
+| A question at 250% zoom (05-E) | More's panel runs 32 pixels below the window until it is scrolled | The last line looks cut off |
+| A Recovery question, full screen (slice 6) | No "Exit full screen" anywhere | See slice 6, change 1 |
+| The Test Cycle page, laptop (slice 6) | A narrow card in the middle of a wide page; My Path beside it fills the width | Two places of one app at two widths |
+| A Recovery, phone, opened or left (today's view too) | Focus is on the page, not on the heading | Not this slice's; the same today |
