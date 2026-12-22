@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-22, 22:25 UTC: cut 1 is with the audit and applies on main `870b3d781`; cuts 2 to 4 wait
+
+- **Cut 1** applies unchanged on main `870b3d781` (tree `64b45191617c`). Tree after: `9ba865a6ba15f2f2e95d0303f58b41d36b2ad5fe`. Switch ledger, `--base 870b3d781`: exit 0. Its platform test there: 12 pass. Nothing else ran on that main.
+- **Order for `src/app/teacher/gradebookTabView.jsx`** (the integrator's page, 22:05 UTC, relayed by the lanes lead): the integrator's A11Y-D-GRADEBOOK first, then cuts 2 to 4, then the teacher-data polish lane's rows. I re-cut 2 to 4 on main plus that patch once I have its hash and branch. Until then they stay as they are.
+
+**What cuts 2 and 4 touch in that file.** Line numbers are main's, before the patches. Cut 3 does not touch it.
+
+| Cut | Line | Edit |
+|---|---|---|
+| 2 | after 37 | import of `gradebookQuestionRows` |
+| 2 | 246 (one long line, the Details view) | four edits: `const questionRows = ...` after `const activity = ...`; the note paragraphs after the reduced-workload line; `studentGrades[index]` becomes `questionRows.tracker[index]` in `const record = ...`, and again before the "Inspect Response / Override Grade" button |
+| 4 | after 22 | import from `gradebookClosedWords.js` |
+| 4 | 24 | `explainGrade` leaves the import |
+| 4 | after 140 | one prop on `GradebookAssignmentBar`: `closed={...}` |
+| 4 | 213 (one long line, the class table) | one edit: `explainGrade(gradeSplit)` becomes `gradeSentence(gradeSplit, ...)` in `const gradeExplanation = ...` |
+
 ## 2026-12-22, 21:58 UTC: all four cuts delivered on main `3c11bfcef`
 
 **Base of every patch: `3c11bfcef` (tree `ea6e56bc51e6`).** Checked by applying each patch file to that commit. **The owner's yes on the words is not given.** Every visible change is in ledger box (a), marked as asked for.
@@ -47,7 +63,7 @@ All on base `3c11bfcef`.
 | 12 emulator test files that touch grading, cut 1's own included | cut 1 | 0 | 139 pass |
 | `test:district-jobs:emulator` | cut 1 | 0 | 15 pass |
 | `test:rules`, with the new test that a student cannot change the row | cut 1 | 0 | 442 pass |
-| `callable-isolation`, `warmup-reopen`, `callable-boundaries` | cut 1 | running | no result yet on this base |
+| `callable-isolation`, `warmup-reopen`, `callable-boundaries` emulator suites | cut 1 | 0, 0, 0 | 5, 1 and 101 pass |
 | `npm run lint`, build, first-load budget | all four | 0, 0, 0 | |
 | Switch ledger, `--base 3c11bfcef` (cut 4: on cut 2) | each cut, and all four | 0 | |
 
@@ -222,7 +238,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
-| Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | not looked up | invented school, tests/browser/teacherWorkflow fixture |
+| Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | invented school, tests/browser/teacherWorkflow fixture |
 | Grades, class table, Overall column, laptop | "1/6 ANSWERED" and "100% ON THOSE" break over two lines inside tall ovals, so a row fills a third of the window | yes | teacher | `src/app/teacher/gradebookTabView.jsx` | invented school, tests/browser/teacherWorkflow fixture |
 | Student: Grades, See results, Continue, a finished Recovery; phone, large text | "Original", "Recovery" and "Final" run into each other | no | student | `src/components/student/SectionRecoveryRunner.jsx:758` | invented school, tests/browser/teacherWorkflow fixture |
 | Student: the same page, when time ran out (only once cut 1 is live) | "Nice work finishing your Recovery." above "Time ended, so your saved answers were turned in." | no | student | `src/components/student/SectionRecoveryRunner.jsx:755` | invented school, tests/browser/teacherWorkflow fixture |
