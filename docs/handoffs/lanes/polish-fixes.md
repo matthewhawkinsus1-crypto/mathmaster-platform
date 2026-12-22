@@ -1,8 +1,8 @@
 # Polish fixes
 
-- **State (2026-12-22):** twenty-two patches made, none merged; every one needs the owner's own yes. Fourteen are in one file for the lead to open. Seven more, batch three, are with audit eight. One is held.
+- **State (2026-12-22):** twenty-nine patches made, none merged; every one needs the owner's own yes. Fourteen are in one file for the lead to open. Seven more, batch three, are with audit eight. Seven more, batch four, are in their full test run. One is held.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
-- **Next:** down list 1 of the polish walk, from its fourth row.
+- **Next:** down list 1 of the polish walk, rows 12, 26 and 27, then the older rows.
 
 ## Running table
 
@@ -32,8 +32,31 @@
 | List 1, 1 | PLANES-FIT | With audit eight. The new planes question will replace it later |
 | List 1, 2 | VIEW-STUDENT-WORK | With audit eight |
 | List 1, 3 | PROJECTOR-EQUATION | With audit eight |
+| List 1, 7 | SCREEN-NAMES | Built, full run going |
+| List 1, 13 | EMPTY-ANSWER-BOX | Built, full run going |
+| List 1, 15, 16, 29 | REVIEW-FILLED-EXAMPLE | Built, full run going. Goes in after COMBINED-FOURTEEN |
+| List 1, 23 | NO-STAMP-OVER-ANSWER | Built, full run going |
+| 45 | PLAIN-HOME-WORDS | Built, full run going |
+| 49 | LIVE-TILE-MATH | Built, full run going |
+| 196 | WEEKLY-PATH-WEEK | Built, full run going |
+| List 1, 4 | TEKS & Mastery's course | Dropped: the teacher data lane has it |
+| List 1, 8 | The district's name in lesson files | Dropped: the content fixes lane has it |
+| List 1, 28 | The red box on a practice lesson | Dropped: the assignments lane has it |
+| List 1, 14 | "6x + 0 = 1x + 15" | Not built: the content fixes lane fixed it in the questions. 19 leftovers sent to them |
+| List 1, 10 | The penalty box, first in a student's grade details | Waiting for the owner (Q240) |
 
 ## For the lead to decide or pass on
+
+### New sentences for the owner to read before they ship
+
+| Where | The new words | Patch |
+| --- | --- | --- |
+| Home, foot of the page | "Needs your attention. No alerts right now. Students who are falling behind are not checked on Home: open Students to see them." | PLAIN-HOME-WORDS |
+| The class page | "Class right now. This page shows who is here now. For grades, gaps and past work, open the full Gradebook." | PLAIN-HOME-WORDS |
+| Weekly Path, Engagement column | "Not started yet", "In progress", "On Track" (once the week's sessions are done) | WEEKLY-PATH-WEEK |
+| Weekly Path, when the week cannot be read | "This week's Path sessions could not be read just now, so what each student completed is not shown." | WEEKLY-PATH-WEEK |
+| Weekly Path, above the table | "The weekly grade is 80% completion and 20% quality by default. Academic profile stands apart: a student can be above level and still not be doing the sessions." | WEEKLY-PATH-WEEK |
+| Live Challenge, the final podium when places are left empty | "Not every place is shown here. Your own final place is on your device." | A proposal only; nothing is built. The rule that keeps those places private stays |
 
 ### Pages that do not exist
 
