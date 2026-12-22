@@ -577,7 +577,22 @@ so this rests on that reasoning and that file, not on a test.
 2. **The hunt** (scratch only): sequential Graph the Line launch runs on the combined tree, with the
    simulator running the screen's repair. A natural #867 shape would show as a screen with
    `{"asked":1,"read":1,"applied":1,"lostFinals":0}` in the new "needed the final standings repair"
-   assertion. At the time of writing: 4 runs, all green, no repair needed.
+   assertion.
+   - **Final count (23:22–00:39 UTC):** 45 runs, 44 green. No screen needed the repair in any run, so there
+     was **no #867 sighting**: B1 was never exercised by a natural case. The evidence the lead asked for
+     does not exist yet.
+   - **Run 29 failed:** Sprint and the report failed; Classic and Rush passed.
+     - The cause was the known transport fault: `RESOURCE_EXHAUSTED: Received message larger than max
+       (3370884544 vs 17825792)` on one Listen stream at 00:10:53, 3.2 s into Sprint.
+     - The named fault from the second patch was raised, but it was **masked**. `closeScenario`'s
+       `finally` then failed its own assertion, "every listener a device opened was closed" (4 !== 0), and
+       that error replaced the named one.
+     - The two earlier faults struck 8 s and 18 s into their scenarios, with every listener closed, so their
+       named message survived.
+     - Which 4 listeners stayed open is not logged. Why is not established. The likely cause, not shown, is a
+       device still loading when the fault hit, opening its listeners after shutdown. The slice's simulator
+       changes pass the SDK's own unsubscribe through, and apply nothing to a closed device.
+     - A test-only follow-up would keep the named fault when `closeScenario` also fails. It is not made here.
 3. **B1 still rides the watch path;** only B3 avoids it. This is said in the record, with B3 sized there:
    about 75 lines with tests, plus a functions deploy, with no rules change, no new callable and nothing on
    the first load.
