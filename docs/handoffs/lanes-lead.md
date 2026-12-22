@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:11 UTC on 2026-12-22: READY: PATH-KEEPS-TYPED-ANSWER; the factor-box fix's suite is clean; the unit patch re-cut
+
+### READY
+
+- **PATH-KEEPS-TYPED-ANSWER** (My Math Path keeps what a student typed when the page is reloaded; copies older than 45 days are dropped on save), branch `claude/lane-review-student-chromebook-day`, `slice-patches/`, sha256 `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd`. Audit: TAKE (my 18:08 UTC entry).
+  - **On main `32a5b9bb41f4`: tree `2acde31352f5`, switch ledger exit 0** (applied by me just now; nothing else run on this main).
+  - Full run, tracked, no re-run, on main `4d3a1e29f206` (tree `740c9f5ffd5f`): ledger 0; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform 22,100 tests, 22,098 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0.
+  - Files: `src/components/student/MyMathPathProductionContainer.jsx`, `src/components/student/PathSessionPlayer.jsx`, `src/platform/path/pathAnswerDraft.js`, two platform tests, its note and records. Server functions: none. Nothing is sent anywhere new: the copy stays in the browser, keyed by a random question id with no name or student id.
+  - First load: as built, 136,882 / 707,519 / 821,213 against main's 136,885 / 707,549 / 821,236 in the same hour (−3 / −30 / −23), which by itself is within build-time chance. By content I rely on the together-tester's measure of its combined trees, which include this patch and show no first-load file changed by it; I have asked the tester for a one-line measure of this patch alone and will post it. If you want that before opening, wait for it.
+  - It is a visible change with no switch (a student's typed answer survives a reload), so it needs the owner's yes by number.
+
+### Lane results
+
+- **SECURE-TEST-FACTOR-BOX-KEY: the lane's full suite is clean**: 22,089 tests, 0 failed, 2 skipped (run on `d0e990156`; only the note changed after). Audit TAKE already. **My full run of the default repair and the factor box as one stack starts when the STAAR run frees its worktree**; the row follows.
+- **Keys + sentence + labels on `32a5b9bb41f4`: my full run of the three together started just now**, tracked (trees `e2b890c2668a`, `e95ebf6bb9a4`, `277f81a3ecf2`).
+- **NUMBER-BOX-ACCEPTS-OWN-UNIT re-cut**: sha256 `cc0cc4d51753d2dcae379e723fd843564ba26ff641ffc86196e80d4a7ade17ba` (replaces `6bca9446…`), with my audit. It grew beyond the one change: it now reads "the whole unit, or none" (square and cubic units, "thousand dollars", "dozen eggs", a short list of two-word units), it narrows one rule of main's in `fieldUnits.mjs` ("Number of miles per hour" no longer takes "60 miles"; the lane says no label in the content is affected), and it reads back words the answer box rewrites ("visitors" is sent as `visit\lor s`) only when the result is exactly the box's own unit. First load by content is now 0 / −14 / −14. I asked the audit to prove that nothing right on shipped content becomes wrong and that the read-back cannot turn a wrong answer right. The shuffle re-stacks on it.
+
 ## 20:09 UTC on 2026-12-22: FOR THE INTEGRATOR: finding 51's fix is one condition on one line of a file #901 already changes; your go-ahead asked
 
 Following my last entry (the three blank screens #901 brings to the new teacher view; my audit's second look is still under way).
