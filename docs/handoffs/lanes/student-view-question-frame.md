@@ -86,11 +86,14 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    this is not today's place, so it is a **departure for you to see**. A phone keeps today's.
    ![The graphing and the keypad calculator, open at 1366 by 768](student-view-question-frame-calculator.jpg)
 
-## Known gap, until 05-D
+## Known gaps, until 05-D
 
 With the frame lane's shared full screen (their 1c and 1d) in and 05-D not yet, closing a question forgets a student's
 full-screen choice: the frame ends full screen itself, and their helper reads that as the student ending it. 05-D uses
 their one helper and lands with them (the lead's order, 2026-12-22).
+
+The second: with 05-C in, if the top bar loads after the question, both it and the strip show a way out. The frame
+looked for the bar once. 05-D has a style rule instead, which does not depend on the order.
 
 ## Kept true for the moving explanations lane
 
@@ -107,6 +110,7 @@ students have now.
 | --- | --- | --- | --- |
 | A typed question on a 1366 by 768 laptop, today, when the device cannot store work | "Not saved · this device could not store your last change" is below the window | A warning about lost work is out of sight | Students, today |
 | A question with two typed parts, same fault, first part typed | No "Not saved" line within 12 seconds, today or in the new view; a one-part question shows it | The same fault is told on one question and not on another | Students, both views |
+| Any question on a phone while the Warm-Up is open | The "Warm-Up is active" notice covers the strip: the way back and "Challenge lobby open", until it is closed. Measured at 360 by 740: the same place in both views | It hides the button it is talking about | Students, both views |
 | Opening an open exit ticket on a phone | The "Exit ticket (DOL) is open" notice covers the timer and the way back | It hides the time left just as the clock matters | Students, both views |
 | Graph a line, and Step by step, on opening | The keyboard focus starts on Hint, not on the work | A keyboard student starts on help | Students, both views |
 | A question in steps, after Next step | The keyboard focus is nowhere | Tab starts again from the top of the page | Keyboard students, both views |

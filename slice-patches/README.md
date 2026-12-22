@@ -8,7 +8,7 @@ replaces every earlier one (the last was e3c67fb75, where a laptop's calculator 
 | --- | --- | --- | --- |
 | `05-A-question-frame-and-tools-sheet.patch` | `c9d6fd2197684c4beb88607f204ebbe66e1860ddc97183ad8507e1c3c18ac6bf` | commit `c874fbe1d87f` | `28d33c46a1db251fb30d7e6629d4cc27c7238068` |
 | `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `ec8067cf7f6f6893a3b11428f447eb7a136dc45d` |
-| `05-D-one-full-screen.patch` | `46fdb3ef43aa858e4f0c74b7e63d0814056373be0f80d91524f411c3d67d3fa9` | the frame lane's SV-1c (`8595e767…`) and SV-1d (`82521744…`), then A, tree `931a20b4b7e6d1ddfd74caee29423baa69a59c0d` | `8458a6f248c5a581b6cf9a7b2184e8ac4b2ecb05` |
+| `05-D-one-full-screen.patch` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | main `53cb8403c`, then the frame lane's stack up to its SV-1c (their page, 776ada462), tree `3568beb5c94a4625a20f65b7d0007b731f31c86b` | `296e43211d9169760122f8da2f0ebc335797cd04` |
 
 - **A** is the frame's shell and its tools sheet (the planned A and B): they share one file and one stylesheet, and both
   work. It has the demo lesson, `tests/browser/teacherWorkflow/questionFormatsLesson.js`.
@@ -16,9 +16,9 @@ replaces every earlier one (the last was e3c67fb75, where a laptop's calculator 
   question's way out is always the strip's; `newStudentViewQuestion.mjs` then fails its one check that the top bar has it.
 
   It passes to the frame lane (the lead, 2026-12-22), which cuts it again on its own header.
-- **D** has the question use the frame lane's one full screen (`studentFullScreen.js`), and lands with it. WORKING, NOT
-  GATED: no full platform run on it. A on 1c and 1d clashes in `student-runtime-browser-gates.yml` and `ciAreas.mjs`
-  only: keep both sides' lines, theirs first. The browser check's frame part is 58 of 59 there: the one that fails is C's.
-- **Known gap in A**, until D: with SV-1c and SV-1d in, closing a question forgets a student's full-screen choice.
+- **D** has the question use the frame lane's one full screen (`studentFullScreen.js`) and its pinned top bar, and lands
+  with SV-1c. WORKING, NOT GATED: no full platform run on it. The browser check's frame part is 59 of 59 on that stack.
+- **Known gaps in A and C, until D** (switch off, nobody sees them): with SV-1c in, closing a question forgets a
+  student's full-screen choice; and when the top bar loads after the question, both it and the strip show a way out.
 
 Apply in order with `git apply --index`; `git write-tree` then gives the resulting tree.

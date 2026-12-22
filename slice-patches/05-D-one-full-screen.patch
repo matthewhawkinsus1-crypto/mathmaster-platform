@@ -10,13 +10,22 @@ index 797c26074..50281958d 100644
 +{"key":"c7d36f0319f6e455","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
-index f95a5c941..b87de719b 100644
+index f95a5c941..c7d529b59 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"62df0ff3fe058798","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"57223ec71a5800e2","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"46e1a41c9b6df569","at":"+1,274 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 824aac192..936e6445f 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e78b2441f373d5d7","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"b792af1dbc929894","at":"+1,186 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
 index a3a80a1cc..2efad97af 100644
@@ -32,7 +41,7 @@ index a3a80a1cc..2efad97af 100644
          statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
          classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
-index a707b79c4..7b589750b 100644
+index a707b79c4..7422c4ca1 100644
 --- a/src/app/student/next/StudentQuestionFrame.jsx
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
 @@ -18,6 +18,7 @@
@@ -104,8 +113,45 @@ index a707b79c4..7b589750b 100644
    const { on, toggle } = full;
    const latest = useRef(host);
    useLayoutEffect(() => { latest.current = host; });
+@@ -255,20 +255,6 @@ export default function StudentQuestionFrame({ host }) {
+   const [strip, setStrip] = useState(null);
+   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+ 
+-  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
+-  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
+-  useEffect(() => {
+-    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
+-    if (!top || typeof IntersectionObserver !== 'function') return undefined;
+-    const { dataset } = document.documentElement;
+-    const observer = new IntersectionObserver((entries) => {
+-      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
+-      else delete dataset.questionWayOut;
+-    }, { threshold: [0, 0.95, 1] });
+-    observer.observe(top);
+-    return () => { observer.disconnect(); delete dataset.questionWayOut; };
+-  }, [layout]);
+-
+   return (
+     <>
+       {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index da76b8885..563828f72 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -28,8 +28,9 @@ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assi
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
+-/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
+-html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
++/* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
++   not a script, so it does not matter which of the two arrives first. */
++html[data-question-layout='columns']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
+ 
+ /* ------------------------------------------------------------ Columns (mock-up 04) */
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 850b510f3..37748991b 100644
+index 850b510f3..52e7b71e8 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -406,6 +406,33 @@ const frame = () => [
@@ -142,3 +188,12 @@ index 850b510f3..37748991b 100644
    ['frame: the question opens in view', async () => {
      await Promise.all([3, 7, 8].map(async (number) => {
        const { page, close } = await openQuestion(`classwork/${number}`);
+@@ -425,7 +452,7 @@ const frame = () => [
+     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
+     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
+     ways = await visibleWaysOut(page);
+-    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
++    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
+     // Round the whole page with Tab and back: what has focus is never under the strip.
+     const hidden = [];
+     for (const key of ['Tab', 'Shift+Tab']) {
