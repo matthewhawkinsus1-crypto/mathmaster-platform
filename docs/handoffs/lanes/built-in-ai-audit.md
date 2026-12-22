@@ -271,7 +271,7 @@ Results go to `mathmaster-ai-writing` in the home folder; it refuses a folder in
 
 **What a real run needs:** the company key; the provider's price page open, for X and Y; a teacher for an hour or two to mark the sheet; and a decision about which provider. A plan to move both to one other provider is on record as not built (`docs/commercial/cost-per-district-measurement.md:37`, same branch as the legal pages). If the company account is with a provider the product does not use yet, `--requests` saves the 20 texts so any AI's answers can be scored with `--score`.
 
-**Checks on the patch:** it applies cleanly to main; its 10 tests pass; lint passes; the 60 test files that read the scripts folder pass once the functions' packages are installed. The full suite was still running when this was written. It has never been run against a provider.
+**Checks on the patch:** it applies cleanly to main; its 10 tests pass; lint passes; the 60 test files that read the scripts folder pass once the functions' packages are installed. The full suite, on main with the patch: 22,089 pass, 0 fail, 2 skipped. It has never been run against a provider.
 
 **Not covered:** question repair, Honors depth and notes; one answer per request, so luck is not separated from skill; and lessons of 8 questions, where the button's default is 19.
 
