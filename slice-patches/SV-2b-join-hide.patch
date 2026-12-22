@@ -1,6 +1,6 @@
-From 055c30486dc4c21a50f9d164cb9df12427b57a2a Mon Sep 17 00:00:00 2001
+From 39aa1dc068c7f526c38efc95eb4e7a6b2220e78d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:26:41 +0000
+Date: Tue, 22 Dec 2026 18:45:45 +0000
 Subject: [PATCH] Student view: a grade hidden once is hidden on Home,
  Assignments and the assignment page (with slice 2b)
 
@@ -35,13 +35,13 @@ index 0b2ec8636..32a7e8ad4 100644
 +`studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
 +grade. No hunk is in a shared file, and there is no new read.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-index 0317ee496..531aa8d0e 100644
+index 7b2f30445..16bf5902d 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"f341aac86b5bb975","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
-+{"key":"8d4f3f38bc2db6b4","at":"+1,323 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+-{"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"f63ee6a44cfde1fd","at":"+1,323 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index a7bc64074..831de9e4d 100644
@@ -53,13 +53,13 @@ index a7bc64074..831de9e4d 100644
 +{"key":"ce47fb48cd327ea3","at":"+1,165 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
-index 38368c001..cffa32b7f 100644
+index c76726e3a..da70964bd 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
-+{"key":"d007b04a6c222250","at":"+1,291 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+-{"key":"d7e95bb3106ac076","at":"+1,294 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"801285dd13034480","at":"+1,292 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 index 91cdc9cb1..4f245f563 100644
@@ -71,7 +71,7 @@ index 91cdc9cb1..4f245f563 100644
 +{"key":"42dd67888301a871","at":"+1,188 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
-index e9e30ed8c..39dfcb986 100644
+index 684f76cd8..ccc987af4 100644
 --- a/src/components/student/next/StudentNextAssignment.jsx
 +++ b/src/components/student/next/StudentNextAssignment.jsx
 @@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -113,7 +113,7 @@ index 858103194..cc1e8aa1d 100644
    // As the student left them, when they come Back (assignmentsCenterMemory.js).
    const [remembered] = useState(() => readAssignmentsView(studentId));
 diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
-index aa5ad8f3b..5b8e2b393 100644
+index 72daec64c..da9e6a1b5 100644
 --- a/src/components/student/next/StudentNextHome.jsx
 +++ b/src/components/student/next/StudentNextHome.jsx
 @@ -4,6 +4,7 @@ import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectio
@@ -141,9 +141,9 @@ index aa5ad8f3b..5b8e2b393 100644
 -    <button type="button" className="svn-button" aria-pressed={hidden} onClick={() => next.onToggleGradesHidden()}>Hide grade</button>
 -  );
    const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
+   // It says "estimate" wherever the number is: a phone has no room for the sentence a laptop has under it.
    const projected = grade?.projected && (
-     <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected · TEAMS</span></span>
-@@ -140,10 +138,10 @@ export default function StudentNextHome({
+@@ -141,10 +139,10 @@ export default function StudentNextHome({
          {grade && (
            <section className="svn-card svn-card--flush svn-glance" aria-label="My grade">
              <button type="button" className="svn-prow" onClick={go(STUDENT_DESTINATION.GRADES)}>
@@ -156,7 +156,7 @@ index aa5ad8f3b..5b8e2b393 100644
            </section>
          )}
          {glance}
-@@ -259,7 +257,7 @@ export default function StudentNextHome({
+@@ -260,7 +258,7 @@ export default function StudentNextHome({
                {numbers}
                {grade.missing && <p className="svn-warn">{grade.missing}</p>}
                {grade.projected?.disclaimer && !hidden && <p className="svn-muted">{grade.projected.disclaimer}</p>}
@@ -185,10 +185,10 @@ index bd943d146..6e54cca1f 100644
  .svn-live .svn-muted { color: var(--mm-warning-text); }
  .svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 974887d9e..5b66e75a6 100644
+index 005b83254..10ebfde97 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -233,8 +233,29 @@ const homeAfterPaint = async () => {
+@@ -245,8 +245,29 @@ const estimate = async () => {
    await context.close();
  };
  
@@ -214,13 +214,13 @@ index 974887d9e..5b66e75a6 100644
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['late pass', latePass]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['late pass', latePass]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
-index 7c40e55b7..a547e6d11 100644
+index 4ec5e2db5..ec0278cf2 100644
 --- a/tests/platform/studentNextHome.test.mjs
 +++ b/tests/platform/studentNextHome.test.mjs
 @@ -237,13 +237,17 @@ test('hidden grades are hidden on Home, held ones are words, and the goal has a
@@ -268,7 +268,7 @@ index 7c40e55b7..a547e6d11 100644
    await drawn({ whatChangedUnseenCount: 2, whatChangedPanel: React.createElement('h2', { id: 'mm-what-changed-heading', tabIndex: -1 }, 'What changed') }, async ({ container, press }) => {
      const [button] = find(container, 'data-next-updates');
 diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
-index 5c8e667b5..d451307af 100644
+index 419b658ea..50c746d9f 100644
 --- a/tests/platform/studentNextScreens.test.mjs
 +++ b/tests/platform/studentNextScreens.test.mjs
 @@ -55,6 +55,11 @@ const mounted = async (run, { phone = false } = {}) => {
@@ -332,7 +332,7 @@ index 5c8e667b5..d451307af 100644
      }
    }
 
-base-commit: 986ff18eb5343ed521b950b65a8bde3d3b096d85
+base-commit: fa0b76afa17d89e1e6d8d99e8a76537e808f1726
 -- 
 2.43.0
 
