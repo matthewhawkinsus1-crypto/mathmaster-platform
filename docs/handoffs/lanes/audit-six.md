@@ -3,8 +3,23 @@
 Independent audit lane for the integrator, beside audit four. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue: 1. teacher-boundary fixes: 1a, 1b, 1c and 2 below; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
-3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, second cut below; 5. the moving-explanations and guided-notes slices: the first is below.
+Queue, in the integrator's order: teacher-boundary 1c and 1b re-cuts, then 1a and 2; the mastery fix (`claude/lane-mastered-needs-right`) when it comes; LIVE-CHALLENGE-SOUND; WRITING-STANDARD; the twelve rules-reads fixes;
+then the student-view and teacher-view slices as they arrive. The operations re-cut and the moving-explanations slices are still open too.
+
+Main is `7410a50b033d` since #893. Each teacher-boundary patch and LIVE-CHALLENGE-SOUND still applies there alone, and so do TIPS-RENAME, WRITING-STANDARD and the ten main patches of the twelve together. My runs below are on the main each row names.
+
+## Polish notes
+
+Raised only; none of these holds a patch unless its row says so.
+
+| Screen | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- |
+| Test Cycle results of a Test shared by two teachers | "Only the teacher of record for every assigned class may publish this lesson's generated resources." | They were opening results, not publishing anything; no next step is offered | Either teacher of a shared Test |
+| Release feedback, lesson shared with a colleague (after 1c) | "Kx9fQ2LmZ7: not one of your classes, so its students could not be checked" | A class shown by its internal id | The teachers of a shared lesson |
+| Release feedback, same lesson (today) | "Every assigned student has finished." | Untrue: the colleague's class was never checked | The same teachers; 1c corrects it |
+| Assignments, a marking period set for a selection (after 1a) | "Bulk update failed" with the database's own error text | Does not say which lesson stopped it; nothing in the selection is changed | A teacher who ticks one lesson of a class they do not teach |
+| Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
+| Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
 ## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once my browser drivers and a full suite pass
 
@@ -41,6 +56,7 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 **1c, TEACHER-SEES-OWN-CLASSES (browser; owner's yes): TAKE WITH CHANGES.** sha256 `685018cf4944`; tree `4f5797f8eb24` on `dc3ce3280282` (matches) and `cbe106c9f653` on main `c874fbe1d87f`. Ledger and lint are clean.
 - **Owed: keep the order of a lesson's classes.** In the setup editor, any tick puts the other teacher's classes first: on a lesson of [mine, theirs], "Select all" gives [theirs, mine, my second]. With 1a in, that hands the class list to the colleague. A test must hold the order.
 - **Owed: keep a warning.** A teacher's student with no class record, in a period a colleague also teaches, was named on the class bar as "not on any class roster". With the short list they appear on the teacher's roster and the warning is gone, but the student still gets no lessons. That check needs every class of the school.
+- **Owed, small:** in "Release feedback" on a shared lesson, the colleague's class is now named by its internal id (`feedbackReleaseHold.js:115`). Use the class's name from the whole list. The new warning itself is right: today that dialog says every student has finished without checking the colleague's class.
 - **For the owner before release:** a live class with no teacher of record disappears from every teacher's screens. Look for one in Administration first.
 - The lane's own question, the Library's controls with the short list: harmless, I agree. Pacing and weekly goals keep colleagues' entries.
 - **Merging:** this patch and TIPS-RENAME both add `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`; the second to land keeps both sets of entries.
