@@ -1,30 +1,58 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+new file mode 100644
+index 000000000..052204c65
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json
+new file mode 100644
+index 000000000..42d3b7ca8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cd621392f5f37d16","at":"+1,53 (added)","box":"a","what":"The owner (Q154, 2026-12-22): what a label asks how many of, and the unit words the editor rewrites, read only where answers are marked."}
++]
 diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
 new file mode 100644
-index 000000000..083f7fc3d
+index 000000000..3f83e6b99
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"01a2452bf626f8c5","at":"+125,21","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
 +{"key":"1844d0b358caf81a","at":"+247","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"4b4054470cd9e019","at":"+103,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"5a199ed6b57f299a","at":"+22,9","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
-+{"key":"6337f7b3661215b6","at":"+79,2","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"68ae9f28b928d71a","at":"+164,4","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
++{"key":"7007921253fead47","at":"+55,46","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"731edd779ca09c0f","at":"+171","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
-+{"key":"b13eb763a02b9fd6","at":"+35,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
-+{"key":"b257303388914108","at":"+245","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"ade27665f70f86f1","at":"+132,5","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"bee73ed42d97f584","at":"+165,5","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
-+{"key":"ca43aaf093775a92","at":"+173,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
-+{"key":"dbbb80d6a98b8f79","at":"+208,16","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."}
++{"key":"e2697791231805d9","at":"+35,13","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
++{"key":"f92b023b3b16a2ba","at":"+218","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/formSpecificFieldGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/formSpecificFieldGrading.mjs.json
+new file mode 100644
+index 000000000..6cfcd2f12
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/formSpecificFieldGrading.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9e78c42d1064256d","at":"+12,3","box":"a","what":"Loads the longer unit readings (Q154) wherever a field is marked."},
++{"key":"e06c921469f7463c","at":"+17","box":"a","what":"Loads the longer unit readings (Q154) wherever a field is marked."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
 new file mode 100644
-index 000000000..3512291c7
+index 000000000..f609f4079
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,63 @@
 +# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
 +
-+The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** One product file changes, `functions/shared/fieldUnits.mjs`, box **(a)**. It is grading code; the integrator gave the go-ahead in writing.
++The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** The rule changes in `functions/shared/fieldUnits.mjs` and the new `functions/shared/fieldUnitReading.mjs`, box **(a)**. Three files only load the new one. It is grading code; the integrator gave the go-ahead in writing.
 +
 +## What people will see
 +
@@ -47,6 +75,22 @@ index 000000000..3512291c7
 +
 +I read the units of all 29,671 labelled answer boxes in the lessons, the banks and their drafts, before and after. 59 labels change, each one from no unit to one unit. None loses a unit.
 +
++## The first load gets smaller
++
++The first cut of this patch added 491 bytes to the student's and the teacher's first load. The owner's rule is that nothing is added, so it was cut again. Measured on two builds with file names, commit and build time held still, against main `53cb8403c`:
++
++| First load | Main | This patch | Difference |
++| --- | --- | --- | --- |
++| Sign-in | 135,255 | 135,255 | 0 |
++| Student home | 697,259 | 697,205 | 54 fewer |
++| Teacher home | 807,413 | 807,359 | 54 fewer |
++
++- **Moved:** two readings are needed only when an answer is marked: what a label asks how many of, and the editor's spellings. They live in `fieldUnitReading.mjs`, which loads with the form comparators (`formSpecificFieldGrading.mjs`): the question screen, the server's marking and the editor's check. My Math Path and the teacher's simulation load it themselves.
++- **Shortened:** the table of units is written one line a unit, without the regular singulars. It reads the same spellings as before, and one more: "cubic centimeter".
++- **If a screen ever forgets to load it,** a box takes the units it took before, never more. A test starts each marking surface alone and fails if one does.
++
++The two cuts were compared on 9,793 different labels and 1,869 typed answers: no difference.
++
 +## Still wrong, and pinned
 +
 +Another unit; a unit with no number; two units; the unit written twice; a wrong number with the right unit; a unit in a box whose label asks for none ("How many solutions …?").
@@ -59,7 +103,7 @@ index 000000000..3512291c7
 +| --- | --- | --- |
 +| GRADER-FUNCTION-NAME-FORMS (sha256 `42347b47…`) | A function name written another way: `\sin x` for `sin(x)`. Read only when the key and the answer both hold a function with its argument | `functionNameForms.mjs` (new), `answerEquivalence.mjs` |
 +| GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146…`), on top of it | `2sin(x)` is not `sin(2x)`: the polynomial reader takes a function and its argument as one thing | `algebraicForm.mjs`, `factoredPolynomialExpressionEquivalence.mjs` |
-+| This one | A unit word after a number: `1.57\sec onds` is 1.57 seconds. Read only when the key is a plain number and the box shows that unit | `fieldUnits.mjs` |
++| This one | A unit word after a number: `1.57\sec onds` is 1.57 seconds. Read only when the key is a plain number and the box shows that unit | `fieldUnits.mjs`, `fieldUnitReading.mjs` |
 +
 +**The rewriting is not repaired twice.** A key is either a plain number or holds a function, never both, so no answer reaches both repairs. No file is changed by two of them.
 +
@@ -69,51 +113,49 @@ index 000000000..3512291c7
 +
 +- Deploy the functions and the site together: the same file marks lessons in the browser and answers on the server.
 +- Lessons use the new rule at once. My Math Path, secure tests and Live Challenge store or draw the unit with the question: an item already issued in My Math Path or a test keeps its old marking.
-diff --git a/functions/shared/fieldUnits.mjs b/functions/shared/fieldUnits.mjs
-index 999dafc1c..cb81ae56c 100644
---- a/functions/shared/fieldUnits.mjs
-+++ b/functions/shared/fieldUnits.mjs
-@@ -19,12 +19,25 @@
-  *   - an authored `unit` on the field;
-  *   - a bracket in the label: "(feet)", "(feet, nearest thousandth)",
-  *     "(cubic units)", "(in dollars)";
-- *   - "in <unit>" at the end of the label, or before its bracket:
-- *     "Speed, in miles per hour" ("in terms of k" names no unit);
-+ *     "($)";
-+ *   - "in <unit>" at the end of the label, or before its bracket, or between
-+ *     commas: "Speed, in miles per hour", "How much, in dollars?", "Total
-+ *     sales, in dollars, for that many boxes" ("in terms of k" names no unit);
-+ *   - where none of those names a unit, the thing the label ASKS how many of:
-+ *     "How many boxes …?", "The least whole number of minutes after which …".
-+ *     "The cost at that number of hours" asks for a cost, not hours, and a
-+ *     label with two unit words has one unit: "the cost at that number of
-+ *     hours, in dollars" takes dollars and never hours;
-  *   - the thing counted, at the start of the label: "Bacteria after 5 hours",
-  *     "Number of students" — for the counted nouns listed below, or any noun
-  *     after "Number of".
-  *
-+ * THE EDITOR REWRITES SOME UNIT WORDS as they are typed, because they start with
-+ * a maths name: "seconds" arrives as \sec onds, "minutes" as
-+ * \operatorname{\mathrm{mi}}\nu tes, "degrees" as \degree rees. Those are
-+ * read back here (wordsAsTyped), only in what follows the number in a box
-+ * that takes a unit. No other answer is touched.
-+ *
-  * Read by the assignment field matcher (answerUtils.matchesFieldAnswer) from
-  * the field itself, and stored as `units` in a Path, test or Live Challenge
-  * private grading at issue (withFieldUnitGrading, as lineFormPolicy stores its
-@@ -63,6 +76,8 @@ const UNITS = Object.freeze({
-   liters: ['l', 'liter', 'liters', 'litre', 'litres'],
-   grams: ['g', 'gram', 'grams'],
-   kilograms: ['kg', 'kilogram', 'kilograms'],
-+  units: ['unit', 'units'],
-+  joules: ['joule', 'joules'],
-   'square units': ['square units', 'sq units', 'sq. units', 'units^2', 'units^{2}', 'units²', 'square unit'],
-   'cubic units': ['cubic units', 'cu units', 'units^3', 'units^{3}', 'units³', 'cubic unit'],
-   'square feet': ['square feet', 'sq ft', 'sq. ft.', 'sq. ft', 'ft^2', 'ft^{2}', 'ft²', 'square foot'],
-@@ -107,6 +122,27 @@ const spellingsOf = (unit) => {
-   return counted || [unit, ...(UNITS[unit] || [])];
- };
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+new file mode 100644
+index 000000000..2b4c2b030
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."}
++]
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 76443bbdf..f04d9f1fa 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -123,7 +123,7 @@ async function lineFormPolicy() {
+ // (fieldUnits.mjs): `60 mph` in "Speed, in miles per hour" is 60.
+ let fieldUnitsModule = null;
+ async function fieldUnitPolicy() {
+-  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnits.mjs');
++  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnitReading.mjs');
+   return fieldUnitsModule;
+ }
  
+diff --git a/functions/shared/fieldUnitReading.mjs b/functions/shared/fieldUnitReading.mjs
+new file mode 100644
+index 000000000..e307d19ad
+--- /dev/null
++++ b/functions/shared/fieldUnitReading.mjs
+@@ -0,0 +1,53 @@
++/*
++ * THE LONGER READINGS OF A BOX'S UNIT, LOADED WHERE ANSWERS ARE MARKED.
++ *
++ * The rule is fieldUnits.mjs, which rides in every student's first load. The
++ * two readings below are only needed to mark an answer, so they live here and
++ * register themselves with it: the thing a label asks how many of, and the
++ * words the maths editor rewrites as they are typed. formSpecificFieldGrading.mjs
++ * loads this for every surface that marks a field. My Math Path (the server's
++ * and the teacher's simulation) reads the rule through this module
++ * (tests/platform/numberBoxOwnUnit.test.mjs pins each).
++ */
++import { registerFieldUnitReading, unitNamed } from './fieldUnits.mjs';
++
++export * from './fieldUnits.mjs';
++
 +// What a label asks how many of. The words before "number of" are only the
 +// ones that lead to the thing asked ("m, the least whole number of …"), so
 +// "at that number of hours" and "for that many boxes" are not read.
@@ -135,10 +177,186 @@ index 999dafc1c..cb81ae56c 100644
 +  return word && !NOT_COUNTED.has(word) ? unitNamed(word) || word : null;
 +};
 +
++/**
++ * What follows the number, as it was typed. The editor turns a maths name into
++ * a command wherever it meets one, so a word that starts with one arrives in
++ * pieces. Only the end of the answer, after its last digit, is read back.
++ */
++const wordsAsTyped = (text) => {
++  const [, number, end] = /^([\s\S]*\d[}%.]*)(\D*)$/.exec(text) || [];
++  if (!end || !end.includes('\\')) return text;
++  return number + end
++    .replace(/\\operatorname\{\\mathrm\{([A-Za-z]+)\}\}/g, '$1')
++    .replace(/\\(?:operatorname|mathrm)\{([A-Za-z]+)\}/g, '$1')
++    .replace(/\\degree\s*(?=[A-Za-z])/g, 'deg')
++    .replace(/\\degree(?![A-Za-z])/g, '°')
++    .replace(/\\([A-Za-z]+) ?/g, '$1');
++};
++
++registerFieldUnitReading({ thingAsked, wordsAsTyped });
+diff --git a/functions/shared/fieldUnits.mjs b/functions/shared/fieldUnits.mjs
+index 999dafc1c..86f5be1c8 100644
+--- a/functions/shared/fieldUnits.mjs
++++ b/functions/shared/fieldUnits.mjs
+@@ -19,12 +19,32 @@
+  *   - an authored `unit` on the field;
+  *   - a bracket in the label: "(feet)", "(feet, nearest thousandth)",
+  *     "(cubic units)", "(in dollars)";
+- *   - "in <unit>" at the end of the label, or before its bracket:
+- *     "Speed, in miles per hour" ("in terms of k" names no unit);
++ *     "($)";
++ *   - "in <unit>" at the end of the label, or before its bracket, or between
++ *     commas: "Speed, in miles per hour", "How much, in dollars?", "Total
++ *     sales, in dollars, for that many boxes" ("in terms of k" names no unit);
++ *   - where none of those names a unit, the thing the label ASKS how many of:
++ *     "How many boxes …?", "The least whole number of minutes after which …".
++ *     "The cost at that number of hours" asks for a cost, not hours, and a
++ *     label with two unit words has one unit: "the cost at that number of
++ *     hours, in dollars" takes dollars and never hours;
+  *   - the thing counted, at the start of the label: "Bacteria after 5 hours",
+  *     "Number of students" — for the counted nouns listed below, or any noun
+  *     after "Number of".
+  *
++ * THE EDITOR REWRITES SOME UNIT WORDS as they are typed, because they start with
++ * a maths name: "seconds" arrives as \sec onds, "minutes" as
++ * \operatorname{\mathrm{mi}}\nu tes, "degrees" as \degree rees. Those are
++ * read back (wordsAsTyped), only in what follows the number in a box that takes
++ * a unit. No other answer is touched.
++ *
++ * TWO OF THESE READINGS LIVE IN fieldUnitReading.mjs: what a label asks how many
++ * of, and the editor's spellings. This module rides in every student's first
++ * load, and they are not needed until an answer is marked, so they register
++ * themselves here from there. Every surface that marks a field loads them with
++ * the form comparators (formSpecificFieldGrading.mjs). Without them a box takes
++ * the units it took before, never more.
++ *
+  * Read by the assignment field matcher (answerUtils.matchesFieldAnswer) from
+  * the field itself, and stored as `units` in a Path, test or Live Challenge
+  * private grading at issue (withFieldUnitGrading, as lineFormPolicy stores its
+@@ -32,58 +52,60 @@
+  * with.
+  */
+ 
+-// Each unit, with the spellings a student plausibly types for it. A spelling
+-// is compared without case, spaces or the editor's text wrappers.
+-const UNITS = Object.freeze({
+-  feet: ['ft', 'foot', 'feet', 'ft.'],
+-  inches: ['in', 'inch', 'inches', 'in.'],
+-  yards: ['yd', 'yard', 'yards', 'yds'],
+-  miles: ['mi', 'mile', 'miles'],
+-  meters: ['m', 'meter', 'meters', 'metre', 'metres'],
+-  centimeters: ['cm', 'centimeter', 'centimeters', 'centimetre', 'centimetres'],
+-  millimeters: ['mm', 'millimeter', 'millimeters'],
+-  kilometers: ['km', 'kilometer', 'kilometers', 'kilometre', 'kilometres'],
+-  'miles per hour': ['mph', 'mi/h', 'mi/hr', 'miles per hour', 'mile per hour', 'miles/hour', 'miles/hr', 'miles an hour'],
+-  'kilometers per hour': ['km/h', 'kph', 'km/hr', 'kilometers per hour', 'kilometres per hour'],
+-  'feet per second': ['ft/s', 'ft/sec', 'fps', 'feet per second', 'foot per second', 'feet/second'],
+-  'meters per second': ['m/s', 'm/sec', 'meters per second', 'metres per second', 'meters/second'],
+-  seconds: ['s', 'sec', 'secs', 'second', 'seconds'],
+-  minutes: ['min', 'mins', 'minute', 'minutes'],
+-  hours: ['h', 'hr', 'hrs', 'hour', 'hours'],
+-  days: ['day', 'days'],
+-  weeks: ['wk', 'wks', 'week', 'weeks'],
+-  months: ['mo', 'month', 'months'],
+-  years: ['yr', 'yrs', 'year', 'years'],
+-  dollars: ['dollar', 'dollars', 'usd'],
+-  cents: ['¢', 'cent', 'cents'],
+-  degrees: ['°', 'deg', 'degree', 'degrees'],
+-  pounds: ['lb', 'lbs', 'pound', 'pounds'],
+-  ounces: ['oz', 'ounce', 'ounces'],
+-  gallons: ['gal', 'gallon', 'gallons'],
+-  liters: ['l', 'liter', 'liters', 'litre', 'litres'],
+-  grams: ['g', 'gram', 'grams'],
+-  kilograms: ['kg', 'kilogram', 'kilograms'],
+-  'square units': ['square units', 'sq units', 'sq. units', 'units^2', 'units^{2}', 'units²', 'square unit'],
+-  'cubic units': ['cubic units', 'cu units', 'units^3', 'units^{3}', 'units³', 'cubic unit'],
+-  'square feet': ['square feet', 'sq ft', 'sq. ft.', 'sq. ft', 'ft^2', 'ft^{2}', 'ft²', 'square foot'],
+-  'cubic feet': ['cubic feet', 'cu ft', 'ft^3', 'ft^{3}', 'ft³', 'cubic foot'],
+-  'square meters': ['square meters', 'sq m', 'm^2', 'm^{2}', 'm²', 'square meter'],
+-  'square inches': ['square inches', 'sq in', 'in^2', 'in^{2}', 'in²', 'square inch'],
+-  'cubic centimeters': ['cubic centimeters', 'cm^3', 'cm^{3}', 'cm³', 'cc'],
+-});
++// Each unit, with the spellings a student plausibly types for it, apart from
++// its own name. A spelling is compared without case, spaces or the editor's
++// text wrappers. One line a unit, `name: spelling, spelling`; for a regular
++// plural (`miles`) the singular is read without being listed.
++const UNITS = Object.fromEntries(`
++feet: ft, foot, ft.
++inches: in, inch, in.
++yards: yd, yds
++miles: mi
++meters: m, metre, metres
++centimeters: cm, centimetre, centimetres
++millimeters: mm
++kilometers: km, kilometre, kilometres
++miles per hour: mph, mi/h, mi/hr, mile per hour, miles/hour, miles/hr, miles an hour
++kilometers per hour: km/h, kph, km/hr, kilometres per hour
++feet per second: ft/s, ft/sec, fps, foot per second, feet/second
++meters per second: m/s, m/sec, metres per second, meters/second
++seconds: s, sec, secs
++minutes: min, mins
++hours: h, hr, hrs
++days:
++weeks: wk, wks
++months: mo
++years: yr, yrs
++dollars: usd
++cents: ¢
++degrees: °, deg
++pounds: lb, lbs
++ounces: oz
++gallons: gal
++liters: l, litre, litres
++grams: g
++kilograms: kg
++units:
++joules:
++square units: sq units, sq. units, units^2, units^{2}, units²
++cubic units: cu units, units^3, units^{3}, units³
++square feet: sq ft, sq. ft., sq. ft, ft^2, ft^{2}, ft², square foot
++cubic feet: cu ft, ft^3, ft^{3}, ft³, cubic foot
++square meters: sq m, m^2, m^{2}, m²
++square inches: sq in, in^2, in^{2}, in², square inch
++cubic centimeters: cm^3, cm^{3}, cm³, cc`.trim().split('\n').map((line) => {
++  const [unit, spellings] = line.split(':');
++  // "miles per hour" and "feet" are no regular plurals; their singulars are listed.
++  return [unit, [...(/(?<!he)s$/.test(unit) ? [unit.slice(0, -1)] : []), ...spellings.split(',').map((spelling) => spelling.trim()).filter(Boolean)]];
++}));
+ 
+ // Things a label counts at its start ("Bacteria after 5 hours"). A count is
+-// its own unit: `960 bacteria`. Kept to nouns, singular and plural.
+-const COUNTED = Object.freeze([
+-  ['bacteria', 'bacterium'], ['people', 'person'], ['students', 'student'], ['cells', 'cell'],
+-  ['rabbits', 'rabbit'], ['fish'], ['bees', 'bee'], ['trees', 'tree'], ['birds', 'bird'],
+-  ['insects', 'insect'], ['animals', 'animal'], ['plants', 'plant'], ['tickets', 'ticket'],
+-  ['visitors', 'visitor'], ['members', 'member'], ['users', 'user'], ['followers', 'follower'],
+-  ['subscribers', 'subscriber'], ['downloads', 'download'], ['views', 'view'], ['pages', 'page'],
+-  ['books', 'book'], ['cars', 'car'], ['games', 'game'], ['songs', 'song'], ['coins', 'coin'],
+-  ['cookies', 'cookie'], ['shirts', 'shirt'], ['seats', 'seat'], ['bricks', 'brick'],
+-  ['tiles', 'tile'], ['squares', 'square'], ['dots', 'dot'], ['handshakes', 'handshake'],
+-]);
++// its own unit: `960 bacteria`. The irregular plurals carry their singular.
++const COUNTED = 'bacteria/bacterium people/person fish students cells rabbits bees trees birds insects animals plants tickets visitors members users followers subscribers downloads views pages books cars games songs coins cookies shirts seats bricks tiles squares dots handshakes'
++  .split(' ').map((word) => {
++    const [plural, singular = plural.replace(/s$/, '')] = word.split('/');
++    return singular === plural ? [plural] : [plural, singular];
++  });
+ 
+ const SPELLING_TO_UNIT = new Map();
+ const squash = (text) => String(text ?? '').toLowerCase().replace(/[\s.]+/g, '');
+@@ -107,6 +129,11 @@ const spellingsOf = (unit) => {
+   return counted || [unit, ...(UNITS[unit] || [])];
+ };
+ 
++// The longer readings (what a label asks how many of, and the editor's spelling
++// of a unit word), registered by fieldUnitReading.mjs where answers are marked.
++let reading = null;
++export const registerFieldUnitReading = (functions) => { reading = functions; };
++
  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
  
  /**
-@@ -126,12 +162,20 @@ export const fieldUnits = (field = {}) => {
+@@ -126,12 +153,18 @@ export const fieldUnits = (field = {}) => {
    // A part marker, "(a) …", is not a unit: "(g)" is not grams.
    const label = typeof field.label === 'string' ? field.label.replace(/[’']/g, '\'').replace(/^\s*\([a-z]\)\s*/i, '') : '';
    if (label) {
@@ -156,53 +374,58 @@ index 999dafc1c..cb81ae56c 100644
      if (tail) add(tail[1]);
 +    for (const [, inside] of before.matchAll(/,\s*in\s+([a-z²³^{}/ .]+?)\s*(?=,)/gi)) add(inside);
 +    // "How many boxes …?", "The least whole number of minutes …", when no unit is shown above.
-+    if (!found.size) {
-+      const asked = thingAsked(before);
-+      if (asked) found.add(asked);
-+    }
++    const asked = !found.size && reading?.thingAsked(before);
++    if (asked) found.add(asked);
      // "Bacteria after 5 hours", "Number of students".
      const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
      if (counted) {
-@@ -161,6 +205,22 @@ const spellingPattern = (spelling) => spelling
-   .map((word) => escape(word).replace(/\\\^\\\{(\d)\\\}|\\\^(\d)/g, (_, braced, bare) => `\\^(?:\\{${braced || bare}\\}|${braced || bare})`))
-   .join(GAP);
- 
-+/**
-+ * What follows the number, as it was typed. The editor turns a maths name into
-+ * a command wherever it meets one, so a word that starts with one arrives in
-+ * pieces. Only the end of the answer, after its last digit, is read back.
-+ */
-+const wordsAsTyped = (text) => {
-+  const [, number, end] = /^([\s\S]*\d[}%.]*)(\D*)$/.exec(text) || [];
-+  if (!end || !end.includes('\\')) return text;
-+  return number + end
-+    .replace(/\\operatorname\{\\mathrm\{([A-Za-z]+)\}\}/g, '$1')
-+    .replace(/\\(?:operatorname|mathrm)\{([A-Za-z]+)\}/g, '$1')
-+    .replace(/\\degree\s*(?=[A-Za-z])/g, 'deg')
-+    .replace(/\\degree(?![A-Za-z])/g, '°')
-+    .replace(/\\([A-Za-z]+) ?/g, '$1');
-+};
-+
- const unitSuffix = (unit) => new RegExp(
-   `^([\\s\\S]*?[0-9}%.])${GAP}(?:\\\\(?:text|mathrm|operatorname|mbox|textrm)\\{${GAP})?\\\\?(?:${spellingsOf(unit)
-     .slice()
-@@ -182,8 +242,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
+@@ -182,8 +215,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
    if (!units.length) return null;
    const keys = (candidates.length ? candidates : [field.answer, field.expected]).filter((key) => key !== undefined && key !== null);
    if (!keys.length || !keys.every(isPlainNumberKey)) return null;
-+  const typed = wordsAsTyped(text);
++  const typed = reading ? reading.wordsAsTyped(text) : text;
    for (const unit of units) {
 -    const match = unitSuffix(unit).exec(text);
 +    const match = unitSuffix(unit).exec(text) || (typed === text ? null : unitSuffix(unit).exec(typed));
      if (match && match[1].trim()) return match[1].trim();
    }
    return null;
+diff --git a/functions/shared/formSpecificFieldGrading.mjs b/functions/shared/formSpecificFieldGrading.mjs
+index b83adc8b0..bf4af7be1 100644
+--- a/functions/shared/formSpecificFieldGrading.mjs
++++ b/functions/shared/formSpecificFieldGrading.mjs
+@@ -9,8 +9,12 @@
+  * ingestion, the deadline finalizer, Recovery and the response inspector all
+  * use) and Pre-Flight's grading contract — and by nothing on the student's
+  * first load.
++ *
++ * With them come the longer readings of a number box's own unit
++ * (fieldUnitReading.mjs), for the same reason.
+  */
+ import { registerFormSpecificComparator } from './answerUtils.mjs';
++import './fieldUnitReading.mjs';
+ import { sameFactoredPolynomialExpression } from './factoredPolynomialExpressionEquivalence.mjs';
+ import { sameSimplestRadicalForm } from './simplestRadicalFormEquivalence.mjs';
+ 
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 2e6df32d3..2021a6ca8 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -31,7 +31,7 @@ import {
+ import { buildFieldGradingDefinition, hasFieldGradableDefinition } from '../../../functions/shared/legacyFieldGrading.mjs';
+ import { followThroughKeys, publicFollowThrough } from '../../../functions/shared/followThrough.mjs';
+ import { withLineFormGrading } from '../../../functions/shared/lineFormPolicy.mjs';
+-import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnits.mjs';
++import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnitReading.mjs';
+ import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
+ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
 diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
 new file mode 100644
-index 000000000..a8e40e21a
+index 000000000..779ecccff
 --- /dev/null
 +++ b/tests/platform/numberBoxOwnUnit.test.mjs
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,143 @@
 +/*
 + * A NUMBER BOX TAKES THE NUMBER FOLLOWED BY ITS OWN UNIT, AND NO OTHER (the
 + * owner, Q154, 2026-12-22).
@@ -218,8 +441,10 @@ index 000000000..a8e40e21a
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
 +import { createRequire } from 'node:module';
-+import { fieldUnits, answerWithoutFieldUnit } from '../../functions/shared/fieldUnits.mjs';
++import { fieldUnits, answerWithoutFieldUnit } from '../../functions/shared/fieldUnitReading.mjs';
 +import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
 +
 +const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
@@ -310,3 +535,50 @@ index 000000000..a8e40e21a
 +  assert.equal(answerWithoutFieldUnit('3\\sec onds', { label: 'Time (seconds)', answer: '3\\sec x', inputProfile: 'expression' }), null);
 +  assert.equal(matchesFieldAnswer('3\\sec x', { label: 'y (seconds)', answer: '3', inputProfile: 'number' }), false);
 +});
++
++/*
++ * The longer readings stay out of a student's first load (fieldUnitReading.mjs),
++ * so every surface that marks a field has to load them itself. Each runs in a
++ * fresh process, so one surface's import cannot cover for another's.
++ */
++const ROOT = new URL('../../', import.meta.url);
++const alone = (load) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  ${load}
++  const { matchesFieldAnswer } = await import('./functions/shared/answerUtils.mjs');
++  const marks = (typed, label, answer) => matchesFieldAnswer(typed, { label, answer, inputProfile: 'number' });
++  process.stdout.write(JSON.stringify([
++    marks('180 boxes', 'How many boxes?', '180'), marks(String.raw${'`1.57\\sec onds`'}, 'T (seconds)', '1.57'),
++    marks('375 dollars', 'Money ($)', '375'), marks('180 hours', 'How many boxes?', '180'),
++  ]));`], { cwd: ROOT, encoding: 'utf8' }));
++
++test('every surface that marks a field loads the longer readings on its own', () => {
++  for (const surface of ['functions/shared/serverGrading/serverResponseGrading.mjs', 'functions/shared/serverGrading/questionResponseGrading.mjs', 'functions/shared/responseInspector.mjs', 'src/platform/grading/gradingContract.js', 'src/platform/simulation/teacherPathRuntime.js']) {
++    assert.deepEqual(alone(`await import('./${surface}');`), [true, true, true, false], surface);
++  }
++  assert.deepEqual(alone(''), [false, false, true, false], 'without them a box takes no more than its shown unit, plainly typed');
++  // The server's My Math Path marking, alone.
++  const graded = JSON.parse(execFileSync(process.execPath, ['-e', `
++    const path = require('./functions/lib/mathPath.js');
++    (async () => {
++      const plan = await path.buildIssuePlan({ id: 'q', prompt: 'Work it out.', questionType: 'response', responseFields: [{ id: 'answer', label: 'How many minutes?', expected: '116', inputProfile: 'number' }] });
++      const graded = await path.gradeResponse(plan.privateGrading, { responses: { answer: String.raw${'`116\\operatorname{\\mathrm{mi}}\\nu tes`'} } });
++      process.stdout.write(JSON.stringify([plan.issuable, graded.isCorrect]));
++    })();`], { cwd: ROOT, encoding: 'utf8' }));
++  assert.deepEqual(graded, [true, true]);
++  // The question screen is JSX (node cannot import it): its import is pinned by
++  // formSpecificFieldGrading.test.mjs, and that module loads these readings.
++  assert.match(readFileSync(new URL('functions/shared/formSpecificFieldGrading.mjs', ROOT), 'utf8'), /^import '\.\/fieldUnitReading\.mjs';$/m);
++});
+diff --git a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
+index 882303f28..a0eaf635f 100644
+--- a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
++++ b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
+@@ -44,6 +44,8 @@ const HEAVY = [
+   'functions/shared/factoredPolynomialExpressionEquivalence.mjs',
+   'functions/shared/simplestRadicalFormEquivalence.mjs',
+   'functions/shared/formSpecificFieldGrading.mjs',
++  // The longer readings of a number box's own unit, registered the same way.
++  'functions/shared/fieldUnitReading.mjs',
+ ];
+ 
+ const RESOLVE_EXTENSIONS = ['', '.js', '.jsx', '.mjs', '/index.js', '/index.jsx'];

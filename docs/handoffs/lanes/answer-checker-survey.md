@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 18:31 UTC: Live Challenge is ready for audit, and the unit patch no longer adds to the first load.**
+  - LIVE-CHALLENGE-LEVEL-NOT-ASKED: 22,094 tests, 0 fail, 2 skipped; first load 0 bytes on all three paths. It still needs the owner's yes.
+  - NUMBER-BOX-ACCEPTS-OWN-UNIT is cut again. The first cut added 491 bytes to the student and teacher homes. This one takes 54 off each. The full suite has to run again, so it is not ready.
+  - The labels patch and the secure test's factor box are still in their full suites.
+
 - **2026-12-22 18:16 UTC: NUMBER-BOX-ACCEPTS-OWN-UNIT is ready for audit.** Full suite 22,086 tests, 0 fail, 2 skipped; three emulator suites pass; first load grows by 0.5 KB, within the baseline.
   - Live Challenge is on its last shard. The labels patch's gates have started.
 

@@ -6,9 +6,9 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **READY FOR AUDIT, every gate finished** | main `53cb8403c` | `504d4425e` | `c7ac6ba01` | `6b4ce12fb2fd633a028b4f8da4203dfe044d75c3bb44e6a893a09d2829e33bb6` |
+| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY. Cut again so the first load does not grow (it shrinks by 54 bytes); every gate to run again.** Replaces `6b4ce12f…` | main `53cb8403c` | `4cdffa9bd` | `d07ef4339` | `6bca9446406de12d35063cdb61ddf31b598bbee61e22dd2c0501b08078f7c8df` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **NOT READY, full suite to run** | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
-| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **NOT READY, full suite running.** Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `5f996f957` | `8dd771c57` | `53d3fc3fde02b89f252d74c02efc9f9ef2d909f3ef097b90378fd7c1887e0e8d` |
+| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **READY FOR AUDIT, every gate finished.** Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `5f996f957` | `8dd771c57` | `53d3fc3fde02b89f252d74c02efc9f9ef2d909f3ef097b90378fd7c1887e0e8d` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
@@ -98,17 +98,31 @@ The patch's own page has the owner's part, the two questions left out of rounds,
 - **The lines in `functions/testCycleFunctions.js`:** one call on main's line 644, inside `buildSimulationExamItem` (from line 623), becomes lines 644 to 649. It has no ownership check. The nearest ones are in the callable that uses it, `issueSecureExamQuestion`: `requireStudent` at main's line 684 and `assertStudentExamSession` at line 691. This patch does not touch them.
 - **Tests:** `tests/platform/liveChallengeVersionDraw.test.mjs` (7) and, through the four callables on the emulator, `tests/integration/liveChallengeVersionDraw.test.mjs` (4). On main's code the emulator file's first test and two of the seven platform tests are red. Seven mutations, all caught.
 - **My Math Path:** 600 draws with a level are pinned to main's by hash. "With no level" does not arise there: a test shows it always names one.
-- **Gates so far:** ledger exit 0; the Live Challenge emulator suites 198 of 198. Lint, build, first load and the full suite are still to run.
+- **Gates, on `74329df32`:** exit 0 for lint, build, first load, the five bank and release checks and the ASVAB audit. The full platform suite in four shards: 5,508, 5,547, 5,438 and 5,601 tests, **22,094 in all, 0 fail**, 2 skipped. On the emulator: `liveChallengeVersionDraw` 4 of 4 on this stack, and all the Live Challenge suites, 198 of 198, on the first cut. After that head only the note changed, to say how this meets the game design.
+- **First load, exact bytes against the labels patch's build:** sign-in 0, student home 0, teacher home 0.
+- 0 tool questions changed.
 
 ## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
 
-One product file, `functions/shared/fieldUnits.mjs`, with the integrator's written go-ahead. The note in the patch, `docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md`, says what the rule reads, what stays wrong, and where the new-courses lane's GRADER-FUNCTION-NAME-FORMS begins.
+Grading code, with the integrator's written go-ahead. The rule is in `functions/shared/fieldUnits.mjs`; its two longer readings are in the new `functions/shared/fieldUnitReading.mjs`. The note in the patch, `docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md`, says what the rule reads, what stays wrong, and where the new-courses lane's GRADER-FUNCTION-NAME-FORMS begins.
 
-- **In the real editor:** all 125 lesson boxes whose label names a unit take it, on screen and by the server (`content-quality-findings-check/unit-box-list.with-patch.out.txt`). On main, 38 do.
-- **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 5 tests, through the lesson matcher and the server's grading. On main 3 of 5 are red; the other two are what must stay wrong. Nine mutations, all caught.
-- **Ledger** on `53cb8403c`: exit 0, 10 hunks, all box (a). The answer-acceptance audit passes.
-- **Gates, on `addf4e9e9`:** exit 0 for lint, build and first load. The full platform suite in four shards: 5,554, 5,472, 5,530 and 5,530 tests, **22,086 in all, 0 fail**, 2 skipped. Emulator suites, one at a time: My Math Path journey 12 of 12, secure exam navigation 26 of 26, test-cycle certification 41 of 41. After that head only the note changed, to say how this meets the two function-name patches; ledger exit 0.
-- **First load:** a student's and a teacher's each grow by 0.5 KB, within the baseline (691.0 to 691.5 KB and 802.1 to 802.6 KB). The rule is in `answerUtils`, which the home screens already load.
+**First load, exact bytes** (file names, commit and build time held still), against main `53cb8403c`:
+
+| Cut | Sign-in | Student home | Teacher home |
+| --- | --- | --- | --- |
+| Main | 135,255 | 697,259 | 807,413 |
+| First cut, `6b4ce12f…`, withdrawn | 0 | 491 more | 491 more |
+| The unit table shortened, nothing moved | 0 | 310 more | 310 more |
+| **This cut: table shortened, two readings moved** | **0** | **54 fewer** | **54 fewer** |
+
+- **Where the readings load:** with the form comparators, through `formSpecificFieldGrading.mjs`, which every marking surface already loads: the question screen, the server and the editor's check. `functions/lib/mathPath.js` and the teacher's simulation change the one path they load the rule from.
+- **If a surface forgets to load them,** a box takes the units it took before, never more. A new test starts each surface alone; taking out any of the three loads turns it red.
+- **Same rule as the first cut:** compared on 9,793 different labels and 1,869 typed answers, no difference. One spelling is added: "cubic centimeter".
+- **The 125 lesson boxes** whose label names a unit: each marked alone, with its unit as plain text, with its unit as the editor sends it, and with two wrong words, by the lesson matcher and by the server. 625 of 625 as they should be. The editor's spellings are the ones recorded in the real answer box for the first cut; I did not type them again.
+- **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 6 tests.
+- **Ledger** on `53cb8403c`: exit 0, 15 hunks, all box (a). Lint and build exit 0.
+- **Beside the two function-name patches:** all apply together with no conflict and their tests pass, 60 of 60.
+- **Still to run on this cut:** the full suite and the three emulator suites. The first cut passed them (22,086 tests, 0 fail).
 - 0 tool questions touched.
 
 ## The stack after the keys patch, in order
