@@ -36,9 +36,7 @@ import { CHECKPOINT_STATUS } from '../../functions/shared/responseCheckpointSche
 import { buildResponseCheckpointAction } from '../../src/platform/performance/responseCheckpoint.js';
 import { PATH_CONTRACT_TOOL_IDS } from '../../functions/shared/pathToolIds.mjs';
 import { isPathEligible } from '../../functions/shared/pathToolContracts.mjs';
-import { countLines, gatherToolDataGaps } from '../../scripts/lib/toolDataGapsReport.mjs';
 import { TOOL_ACTION_DATA } from './fixtures/toolActionData.mjs';
-import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { openToolUndoRenderer } from './helpers/toolUndoRender.mjs';
 
@@ -133,7 +131,7 @@ for (const action of AUTHORING_INTENT_V5_ACTIONS) {
 
 test('the finding itself: coeffs for coefficients is refused in plain words, on import and in Pre-Flight', () => {
   const { refused, preflightErrors, warnings } = author('factorPolynomial', { coeffs: [1, -3, -4] });
-  const sentence = 'This question has no numbers for the tool to use: `coefficients` is missing. The tool would show its own example instead of this question.';
+  const sentence = 'This question has no numbers for the tool to use: `coefficients` is missing. Students would not get this question as you wrote it.';
   assert.ok(refused.includes(sentence), refused);
   assert.ok(preflightErrors.some((error) => error.includes(sentence)), 'Pre-Flight blocks it');
   assert.ok(warnings.some((warning) => warning.includes(`${sentence} The field \`coeffs\` is not read.`)), 'and the field that holds the numbers is named beside it');
@@ -420,30 +418,4 @@ test('a teacher\'s preview keeps the example, labelled; seen as a student it is 
   const asStudent = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true }, props: { executionScope: 'teacherPreview', viewAsStudent: true } });
   assert.match(asStudent.text, new RegExp(NOT_READY));
   assert.doesNotMatch(asStudent.text, /Example only/);
-});
-
-/* --------------------------------------------- the count an operator runs */
-
-test('the count reads two collections by mask, writes nothing, and prints only numbers', async () => {
-  const lesson = (...questions) => ({ sections: [{ questions }] });
-  const { db, attempts, masks } = readOnlyStore(new Map([
-    ['assignments/one', { ...lesson(SAMPLE, SOUND), title: 'SECRET', district: 'north', assignedClassIds: ['SECRET'] }],
-    ['assignments/two', { ...lesson(SAMPLE), questions: [SAMPLE], district: 'north', assignedClassIds: ['SECRET'], archived: true }],
-    ['assignments/three', { questions: [{ ...SOUND, variants: [{ coefficients: null }] }] }],
-    ['assignmentAuthoringDrafts/four', { district: 'south', authoringDraft: { canonicalJson: JSON.stringify(lesson(SAMPLE)) } }],
-    ['assignmentAuthoringDrafts/five', { district: 'south' }],
-  ]));
-  const counted = await gatherToolDataGaps({ db, documentIdField: '__name__', pageSize: 2 });
-  assert.deepEqual(attempts, []);
-  assert.deepEqual([...new Set(masks.map(([collection]) => collection))].sort(), ['assignmentAuthoringDrafts', 'assignments']);
-  assert.ok(masks.every(([, fields]) => !fields.some((field) => /title|student|owner|email/i.test(field))));
-  const { north, south } = counted.districts;
-  assert.equal(north.assignments.questionsWithGaps, 2, 'a flat copy of the sections is not counted twice');
-  assert.equal(north.assignments.assignedQuestionsWithGaps, 1, 'an archived lesson is not assigned');
-  assert.equal(south.drafts.questionsWithGaps, 1);
-  assert.equal(south.drafts.unreadable, 1);
-  const printed = countLines(counted).join('\n');
-  assert.doesNotMatch(printed, /SECRET|x\^2|\bone\b/);
-  const source = executableSource(read('scripts/report-tool-data-gaps.mjs')) + executableSource(read('scripts/lib/toolDataGapsReport.mjs'));
-  assert.doesNotMatch(source, /\.(set|update|delete|create|add|batch|runTransaction|bulkWriter)\(\s*(?:db|\{|ref)/);
 });

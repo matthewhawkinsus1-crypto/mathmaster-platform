@@ -6,7 +6,7 @@
  * When a question's numbers are missing, or sit in a field the tool does not
  * read, the tool shows and marks its built-in example instead. This counts the
  * questions stored that way, and three neighbours, each by itself:
- *   WRONG    the tool shows and marks its own example;
+ *   WRONG    the tool does not get the question's numbers;
  *   WRONG    a number line drawn over the author's numbers;
  *   LOOK AT  one number left out, so the tool uses its agreed value (h = 0).
  *            Most are meant that way. These are not known to be wrong;

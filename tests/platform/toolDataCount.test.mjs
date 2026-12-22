@@ -3,10 +3,13 @@
 // tests/integration/toolDataGapsReport.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { questionToolData } from '../../scripts/lib/toolDataGapsReport.mjs';
+import { readFileSync } from 'node:fs';
+import { countLines, gatherToolDataGaps, questionToolData } from '../../scripts/lib/toolDataGapsReport.mjs';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
 import { generateQuestion } from '../../src/problemGenerator.js';
+import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 const judged = (question) => {
   const { gaps, agreed, filled, drawnOver, unbuilt } = questionToolData({ prompt: 'P', questionId: 'q', ...question });
@@ -94,4 +97,32 @@ test('a right answer is marked wrong when the number left out was one the author
   const both = { x: '6', fogAnswer: '33', gofAnswer: '47' };
   assert.equal(marked(composed, both), true);
   assert.equal(marked({ ...composed, f: { ...composed.f, k: 0 } }, both), false);
+});
+
+const SAMPLE = { type: 'polynomialWorkshop', mode: 'factorQuadratic', prompt: 'Factor x^2 - 3x - 4.', questionId: 'q1', coeffs: [1, -3, -4] };
+const SOUND = { type: 'polynomialWorkshop', mode: 'factorQuadratic', prompt: 'Factor x^2 - 3x - 4.', questionId: 'q1', coefficients: [1, -3, -4] };
+
+test('the count reads two collections by mask, writes nothing, and prints only numbers', async () => {
+  const lesson = (...questions) => ({ sections: [{ questions }] });
+  const { db, attempts, masks } = readOnlyStore(new Map([
+    ['assignments/lesson-one', { ...lesson(SAMPLE, SOUND), title: 'SECRET', district: 'north', assignedClassIds: ['SECRET'] }],
+    ['assignments/two', { ...lesson(SAMPLE), questions: [SAMPLE], district: 'north', assignedClassIds: ['SECRET'], archived: true }],
+    ['assignments/three', { questions: [{ ...SOUND, variants: [{ coefficients: null }] }] }],
+    ['assignmentAuthoringDrafts/four', { district: 'south', authoringDraft: { canonicalJson: JSON.stringify(lesson(SAMPLE)) } }],
+    ['assignmentAuthoringDrafts/five', { district: 'south' }],
+  ]));
+  const counted = await gatherToolDataGaps({ db, documentIdField: '__name__', pageSize: 2 });
+  assert.deepEqual(attempts, []);
+  assert.deepEqual([...new Set(masks.map(([collection]) => collection))].sort(), ['assignmentAuthoringDrafts', 'assignments']);
+  assert.ok(masks.every(([, fields]) => !fields.some((field) => /title|student|owner|email/i.test(field))));
+  const { north, south } = counted.districts;
+  assert.equal(north.assignments.gaps.questions, 2, 'a flat copy of the sections is not counted twice');
+  assert.equal(north.assignments.gaps.assignedQuestions, 1, 'an archived lesson is not assigned');
+  assert.equal(south.drafts.gaps.questions, 1);
+  assert.equal(south.drafts.unreadable, 1);
+  const printed = countLines(counted).join('\n');
+  assert.doesNotMatch(printed, /SECRET|x\^2|lesson-one/);
+  const source = ['scripts/report-tool-data-gaps.mjs', 'scripts/lib/toolDataGapsReport.mjs', 'scripts/lib/toolDataAgreedValues.mjs']
+    .map((path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'))).join('\n');
+  assert.doesNotMatch(source, /\.(set|update|delete|create|add|batch|runTransaction|bulkWriter)\(\s*(?:db|\{|ref)/);
 });

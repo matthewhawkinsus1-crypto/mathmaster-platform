@@ -69,7 +69,7 @@ test('the command counts by district, prints no name, id or question, and change
   // The numbers printed under one heading, for the lessons and then the drafts.
   const under = (district, heading) => block(district).split(new RegExp(`^ +${heading}`, 'm')).slice(1)
     .map((text) => [...text.split(/^ +(?:WRONG|LOOK AT|CANNOT TELL):|^ {4}(?=questions with|drafts whose)/m)[0].matchAll(/ (\d+)$/gm)].map((match) => Number(match[1])));
-  const example = 'WRONG: the tool shows and marks its own example';
+  const example = "WRONG: the tool does not get the question's numbers";
   const numberLine = "WRONG: a number line drawn over the author's numbers";
   const agreed = 'LOOK AT: one number left out, and the tool uses its agreed value';
 

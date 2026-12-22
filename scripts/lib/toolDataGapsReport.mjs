@@ -2,7 +2,8 @@
  * WHAT report-tool-data-gaps COUNTS (scripts/report-tool-data-gaps.mjs).
  *
  * Four counts, each of its own kind (never added together):
- *   gaps       the tool shows and marks its own example
+ *   gaps       the tool does not get the question's numbers, and shows and
+ *              marks its own example, or a drawing with nothing on it
  *              (functions/shared/toolQuestionData.mjs)
  *   drawnOver  a number line drawn over the author's numbers
  *   agreed     one number left out, and the tool uses the agreed value: right
@@ -158,7 +159,7 @@ export const gatherToolDataGaps = async ({ db, documentIdField = '__name__', pag
 
 const line = (label, value) => `  ${label.padEnd(66)} ${value}`;
 const HEADINGS = Object.freeze({
-  gaps: "WRONG: the tool shows and marks its own example",
+  gaps: "WRONG: the tool does not get the question's numbers",
   drawnOver: "WRONG: a number line drawn over the author's numbers",
   agreed: 'LOOK AT: one number left out, and the tool uses its agreed value',
   filled: 'CANNOT TELL: a line with slope 1 or intercept 0, maybe filled in',
@@ -189,7 +190,7 @@ export const countLines = ({ districts, fields }) => [
     '',
   ]),
   ...(Object.keys(districts).length ? [] : ['No stored lesson was found.', '']),
-  "Left to the tool's own example, over every district (tool: field, and how many questions):",
+  "Numbers the tool does not get, over every district (tool: field, and how many questions):",
   ...fieldLines(fields.gaps),
   '',
   'Left to an agreed value, over every district (tool: field, and how many questions):',
