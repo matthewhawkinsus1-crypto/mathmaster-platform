@@ -18,6 +18,8 @@ colour choice. It adds F32 to F35; **the first two colour patches do not finish 
 Sixth part added 22 December 2026, 13:36 UTC: a third colour patch that does, and one test that reads every pair in every choice. F32 is
 less than I said; F36 is new.
 
+Ninth part added 22 December 2026, 16:49 UTC: the new student view, Live Challenge, grades and reports. It adds F44 to F48, all MINOR.
+
 ## Delivery: four patches (22 December 2026, 15:50 UTC)
 
 **The lanes lead's audit:** patch 4 **TAKE**. Patches 1, 2 and 3 **TAKE once the owner says yes** to how they look. It rebuilt every tree and ran
@@ -117,6 +119,14 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 | P26 | Create and Assign, step 1 | "NO CODE REQUIRED", "one complete AI build request", "CCMR fidelity requirements" | Talks about how it is made, not what the teacher gets | A teacher building a first lesson |
 | P27 | New teacher view, Plan, the first screen | Making a new lesson is a closed grey row, "Create and Assign", with no button | The main job of the page is easy to miss | A visitor building a first lesson |
 | P28 | New teacher view, a lesson's "More actions" | Sixteen choices in one list, "Delete" last after "Archive" | Long, ungrouped | Teachers |
+| P29 | New student view, the places | The rail says "My Path", "Rewards", "Tests"; the coloured buttons and the page titles say "My Math Path", "My Rewards", "Tests & Exams" | The same place under two names on one screen | Every student |
+| P30 | New student view, Home | "All work saved" twice, in the top bar and under the coloured buttons | Repeated | Every student |
+| P31 | New student view, browser text at 200% | The top of the "M" mark is cut off | Clipped logo | Students who enlarge text |
+| P32 | New student view, after choosing Assignments or Grades by the rail; the current view's first hint | A black box is drawn round the page heading, or round the hint | It is the browser's own focus outline, not the product's blue ring; it looks like a mistake | Every student |
+| P33 | Student question, window at 200% zoom | "More" in the question bar is cut to "M…" or "Mo" | A button with half a word | Students who zoom |
+| P34 | Live Challenge projector, text at 150% | The title is cut: "Period 3 Warm-Up C…" with room below it | Cut in front of the class | Teachers who enlarge text |
+| P35 | New teacher view, Families, Contact | Labels centred over left-aligned boxes; the follow-up date box is square and runs past the card's edge | Unstyled beside its neighbours | Teachers |
+| P36 | New teacher view, Grading, Readiness | Row names and explanations are centred under left-aligned headings; the page has no "Readiness" title as the other tabs do; two students are "Name unavailable" (this may be the harness's data) | Reads like an older screen | Coordinators, who will look here |
 
 ## The answer first
 
@@ -128,7 +138,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Thirteen SERIOUS findings, 27 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Thirteen SERIOUS findings, 32 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -593,7 +603,41 @@ after "Back" it lands above the table, not at the student's row, so F7 stands fo
 200% zoom. F14: "Use email and password instead" loses focus.
 
 **Not covered:** a lesson built by the AI, or pasted or uploaded, and its review on the new view (the harness has no AI; Pre-Flight itself was read in the first part); the
-teacher's wrong-password message (the harness accepts any); reading order beyond Home and Create and Assign; phones; the new student view, which waits for the lead's word.
+teacher's wrong-password message (the harness accepts any); reading order beyond Home and Create and Assign; phones; the new student view (now in the ninth part).
+
+# Ninth part: the new student view, a first Live Challenge, grades and reports (22 December 2026, 16:49 UTC)
+
+Main `53cb8403cfd7`, emulated data, Chromium, no screen reader.
+
+**The new student view** was opened behind its switch and compared with the current view where a fault showed: the rail, Home, Assignments, Grades, My Path, Rewards, Tests,
+a fraction question with its hint, scratchpad, calculator, More, Overview, Show progress and Work View, a wrong and a right answer, and a result page.
+
+**It holds up well.** No text falls under its floor in light or dark except what is already listed (F29, F35). Every Tab stop on every place has a name and is in view.
+Choosing a place on the rail with Enter **moves focus to the new page's heading, changes the page title and marks the place**, on the first visit too: better than the new teacher view (F23).
+Wrong and right answers are announced, and focus stays on Submit or goes to "Next question". Scratchpad, Calculator and More give focus back when closed with Esc. A half-written
+answer survives "Show progress". Two known points from another lane are not repeated here (the open rail in a secure Test; two navigations on Home).
+
+**A first Live Challenge** (teacher: set-up, lobby, round, projector, round results, game over; student: lobby, round), **grades and reports** (gradebook, grade export with its review
+and district IDs, a student's six detail tabs, analytics; in the new teacher view every tab of Grading, TEAMS and Families), and **Student Access and Administration** (its
+Classes tab holds "Student privacy on assignments"): no text fails, every Tab stop is named and in view, nothing scrolls sideways at 200% text. Box edges are F2 throughout.
+
+**Help, district and privacy pages: there are none to test in the product.** I searched `src/` and the repository's HTML pages. Help is the student's Hint and "Ask my teacher", and "How this works" on
+the teacher's screens; district is the ID editor; the privacy texts are drafts under `docs/commercial/`. If a visitor will be shown such pages elsewhere, someone must say where.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F44 | MINOR, new view | 2.4.1 | **SHOWN.** "Skip to main content" is the seventh Tab stop, after the six places on the rail, so it skips only "Log Out". On a lesson the student passes the whole rail on every page load. Landmarks and headings are there for a screen reader; a keyboard-only student has no such way round. The conformance report draft says every signed-in screen **starts** with this link; in the new student view that is not so | Keyboard-only students | Put the skip link before the rail in the page |
+| F45 | MINOR | 1.4.10, 2.4.7 | **SHOWN.** The question bar does not wrap in a short, narrow window. "Show progress" ends 28 px past a 683 px window (**200% zoom, new view only**: the rail takes the room; the current view fits). At 250% zoom **both views** cut it by half; at 300% it is wholly off the page and "Overview" is cut. The page does not scroll sideways and Tab does not bring it in, so focus goes off the screen. The question chooser, Previous and Next stay. At 200% in the new view, "Open Work View" covers the end of "Your answer", and the rail's last place, Tests, is cut through its name because the rail does not scroll | Students who zoom | Let the bar wrap, as it does with progress showing; let the rail scroll |
+| F46 | MINOR | 1.4.4, 1.4.10 | **SHOWN.** Projector during a round, browser text at 200%: the question is cut after its first line and the clock and standings are out of sight, in a 250 px strip that holds 993 px and must be scrolled. The strip is not a Tab stop itself. At 150% the question and clock fit | A class whose teacher enlarges text, as they watch the screen | Shorten the lower bar's sentence at large text, and keep the clock with the question |
+| F47 | MINOR | 1.4.11 | **SHOWN.** Student pages, light theme: the focus ring on "Log Out" is `#1a73e8` on the navy bar `#17365d`, **2.71:1**. Dark passes. In both student views. Administration's two view buttons measure 2.32:1 against the black bar, but the ring stands beside a white button there and is easy to see, so I do not count them | Low-vision keyboard students | The light ring colour on the navy bar |
+| F48 | MINOR | 2.4.6 | **SHOWN.** TEAMS, Sync: "Send now", "Save sections", "Details and TEAMS sections" and the box "TEAMS section(s)" repeat for each class with no class in the name. Sending one class's grades and another's sound the same. Same kind as F16, F18, F42. New teacher view | Screen-reader and voice-control teachers | Add the class to each name |
+
+**Smaller, both student views:** opening Hint announces nothing and the next Tab goes to "Read", though the hint panel is above; the button does say it is expanded. After "Show a hint" focus goes to
+the hint, which is right, and the line under it is announced twice.
+
+**Not covered:** other question types in the new student view; its large-text and high-contrast supports; phones in it (above 200% zoom it turns into a bar at the bottom with four places, the
+other two under More on Home); a full Live Challenge pressed through from Create Lobby (each stage was staged in the harness's store, so what is said between stages was not judged); whether
+a sync, a notice or an export succeeds and how that is announced; four Setup tabs, where the scene script stopped after a reload (the eighth part read them). At 200% text the bars on a question leave about 230 of 768 px; I did not compare that with the current view.
 
 # Comparison, all parts
 
