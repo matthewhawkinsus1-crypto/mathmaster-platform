@@ -52,6 +52,21 @@ STATE (2026-12-21, 08:45 UTC). **R5 is RE-CUT and GATED, with the base's one kno
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. The owner, 20 December 2026: "Start lanes on the rules promotion and last three switches". This lane cuts three release patches, one switch each, and the two fixes R5 needed beneath it. Nothing here is merged, deployed or run against any Firebase project. Emulators only. No pull request.
 
+## Polish notes
+
+Raised only; nothing here is fixed or widened by this lane. Each is something seen while cutting, reading or testing that falls short of a commercial product in function or appearance. This lane has not yet run a browser driver, so there is nothing here on appearance; that is added after the driver run.
+
+1. **A refused sign-in says only "This account is not assigned to a district."** (`functions/lib/districtStamp.js:87`, and the same sentence from the request guard). With `claimRequired` on, a teacher or student whose record names no district sees that sentence and no next step: not who to tell, not that it is the school's to fix. Seen in the journeys emulator test's output and in R5's tests.
+2. **No readiness line says whether the seven scoped-walk indexes are built in the project.** The operator checks them by hand with Google's own command before R6 (`docs/plans/2026-12-14-january-switch-order.md:48`); `scripts/lib/districtReadiness.mjs` has no line for it. A missing one fails a nightly job with FAILED_PRECONDITION in the logs only.
+3. **A scheduled job that fails for a missing index tells nobody.** The failure is in the function's log; no page, report or message shows an administrator that last night's finalize or expiry did not run.
+4. **The repo does not record which release first deployed each index.** R6's steps have to say "not known from the repo".
+5. **Two of R6's first-run checks have no command on `main`.** The Sunday 10 January readings (the owner's Q145 option a) are by-hand console readings; an operator has nothing to copy.
+6. **The district-jobs emulator suite runs 14 of the 16 scheduled jobs.** `reduceStudentAnswerHistory` and `purgeExpiredLessonImports` are held by other tests (R6-T, the lesson-import suite), not by the suite whose name says it covers the jobs.
+7. **`studentAnswerHistory` is not in the guard's list of walked collections** (`JOB_WALKED_COLLECTIONS`), so readiness lines 9 and 11 do not watch it though R6 scopes its job; line 3 counts it. Audit four noted it, not owed.
+8. **The full platform workflow does not run every emulator-backed test.** `tests/platform/retroactiveAccommodationEmulator.test.mjs` is skipped in `test:platform` and run only by the journeys workflow, which is how a red test sat outside every lane's gate until 22 December.
+9. **The app's calendar and the owner's calendar page disagreed on the first school day** (`functions/shared/schoolYearCalendar.mjs:77-78` has 4 and 5 January as non-instruction days; the page said Tuesday 5). The owner settled it as Wednesday 6 January; the page and the code are still two sources.
+10. **The root administrator can be locked out by R5 with no in-product warning.** The protection is an operator's hand check of `INITIAL_TEACHER_EMAILS` and two readiness lines; nothing in the product stops the release or tells the administrator beforehand.
+
 ## What to read
 
 - `slice-patches/README.md`: where each patch stands; for R5 the base, tree, sha256, how to rebuild, what a person sees change, the gate with numbers, what is NOT RUN, the mutations and the operator's steps; the questions.
