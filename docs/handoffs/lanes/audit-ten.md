@@ -21,6 +21,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
+| GRADES-6-8-4-shapes-8-10C-drafts `f555d59b421e…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. One hint to reword before they go in the bank |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
@@ -226,6 +227,19 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
+
+## GRADES-6-8-4-shapes-8-10C-drafts (sha256 `f555d59b421e…`, on GEOMETRY-A2, tree `35a3041179cf`): TAKE
+
+Ten grade 8 drafts for 8.10C and their test. They are in neither bank, and with the switch off, as shipped, none can be issued.
+
+- **Keys:** 300 draws of each question, 3,000 in all. My own solver read only what the browser is sent and worked out each answer. Every one is marked right by My Math Path and by the classroom's grader.
+- **Wrong answers:** 5,700 tried (moved the wrong way, turned the wrong way, the wrong axis, x and y traded). 33 are marked right, all on slides. The ones I looked at move the same distance both ways, so trading the two numbers changes nothing: the mark is correct. Asking for two different numbers would let those questions catch that mistake.
+- **The browser** was sent no moves, solution, feedback or generator numbers in any of the 3,000.
+- **Explanations:** I checked 9,000 statements in them (coordinates, turns, axes, slides) and in the prompts against my own working. None is wrong.
+- **Before they go in the bank, one hint:** `place-reflection` asks "Which vertex is closest to it?" In 215 of 300 draws two vertices tie, so there is no one answer. "How far is each vertex from it?" would always work.
+- **The gap the lane names is real,** and belongs to the tool's own patch: the quality check calls all ten "missing-grading". The test filters that one code only, and says why.
+- **Planted faults:** 9. 4 red. 5 green, all in words the test does not read: a wrong A or a wrong change in an explanation, a headline naming the wrong direction, a hint that gives the axis, and a prompt that states A wrongly on `name-the-move`. The words are right today. Worth a check before the bank, the prompt first.
+- **Gates here:** ledger 0 against main, lint 0, 13 of 13. **Not run by me:** the full suite (the lane reports 22,137 passed, 0 failed, 2 skipped) and the screens.
 
 ## PLANE-SPACE-1-SWITCH (sha256 `ac8ac5406d41…`, on main `32a5b9bb4`, tree `e8efa1fd451f`), grading half: TAKE
 
