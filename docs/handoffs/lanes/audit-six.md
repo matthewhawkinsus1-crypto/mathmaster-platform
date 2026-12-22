@@ -19,7 +19,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Release feedback, same lesson (today) | "Every assigned student has finished." | Untrue: the colleague's class was never checked | The same teachers; 1c corrects it |
 | Assignments, a marking period set for a selection (after 1a) | "Bulk update failed" with the database's own error text | Does not say which lesson stopped it; nothing in the selection is changed | A teacher who ticks one lesson of a class they do not teach |
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
+| Worked example that moves, phone (switch off today) | Next drops to a second row, alone at the right | The three buttons do not fit one row until MOVING-GRAPHS | Students on phones |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
+
+## MOVING-EQUATIONS (`claude/lane-design-moving-explanations` at `f65fa38da10f`): nothing owed for a merge with the switch off; TAKE after WRITING-STANDARD, once a full suite passes
+
+sha256 `14074ed43b92`; tree `9899221991a0` on WRITING-STANDARD on main `73f7c5aeb75b`: both match. On main `7410a50b033d`, after WRITING-STANDARD, it applies with no conflict: tree `67525252f93f`.
+- **With the switch off, does anything change? No.** I built with and without it and compared all 783 files. The example player gains two empty values (10 bytes), four files carry the build's own time and commit, and nothing else differs. None of the moving code is in the build.
+- **Added to the first load? Nothing:** student home 691.0 KB and teacher home 802.0 KB, before and after.
+- **With the switch on:** the picture shows the same lines as the still board. I tried eleven equations: the five the tool plays land the right tile and cross out the right pair, and the other six get no replay, as today. It moves only when asked, stops at "Why this step?" and at the end, and is still with reduced motion. The lane's driver passes, 28 checks, laptop and phone.
+- **Before the switch is turned on (not for this merge):**
+  1. Pressing Back while Play is running is undone: about two seconds later it goes forward again by itself. Back should stop Play.
+  2. No workflow runs `tests/browser/stepAlgebraReplayMoving.mjs`, and only that driver holds "it does not play by itself" and "reduced motion is respected".
+- **Planted faults:** in the unit tests, four red (shipped on, the wrong sign landing, the picture read aloud, drawn while off). Three stay green there: playing by itself and ignoring reduced motion, which the driver catches, and the sign check when crossing out, which I could not make show a wrong picture.
+- As the lane says, Play pushes Next to a second row on a phone in this slice alone.
+- **Ran:** ledger, lint (warnings only), both builds, first load, 141 example and replay tests, the driver. **Not run by me yet:** the full platform suite (the lane reports 22,049 pass). I will run it once on the whole stack of moving slices.
 
 ## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once a full suite passes
 
