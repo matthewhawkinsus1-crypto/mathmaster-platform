@@ -1,8 +1,145 @@
 # Lane: blank submit
 
-Branch `claude/lane-blank-submit`, base `53cb8403cfd7`.
+**Two of these patches change what a student sees with every switch as shipped, so each needs the
+owner's own yes before it merges: Submit is closed until something is entered
+(BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
+(TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
 
-## Part (a): what happens today when Submit is pressed with nothing entered
+| | Before | After |
+| --- | --- | --- |
+| Submit on an untouched exit ticket or classwork tool | ![One press with nothing entered: the only try is gone](blank-submit/submit-before.png) | ![Submit says to enter an answer first, and does nothing](blank-submit/submit-after.png) |
+| The inverse lab with the number box empty and the wrong side chosen | ![It says the arithmetic is right](blank-submit/words-before.png) | ![It says the number box is still empty](blank-submit/words-after.png) |
+
+Branch `claude/lane-blank-submit`, base `53cb8403cfd7`. The same work as four patches, in the order
+they apply, is in "Delivery" below.
+
+## What is delivered
+
+1. **TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE** (box a). No mark, score or try changes.
+2. **BLANK-SUBMIT-SPENDS-NO-TRY** (box a).
+   - *The most serious row first.* Step Algebra's "rewrite this line", submitted untouched, was
+     recorded as 75% credit. It now records nothing. Its own test: "Step Algebra: a rewrite submitted
+     untouched records nothing, where it used to earn 75%".
+     **Stored results can already hold that credit.** Nothing here repairs one; patch 3 counts them.
+   - One rule in every tool's grading declaration (`blank`, read by
+     `functions/shared/serverGrading/blankWork.mjs`) says what the screen fills by itself.
+     `declareTool` refuses a tool without it, and a generated test opens every tool in every mode.
+   - The screen: the button stays reachable by keyboard, reads "Submit — enter an answer first", does
+     nothing, and answers a press aloud. The words are 5.4 : 1 on the button in light, 5.6 : 1 in dark.
+     The Work View rail and Enter follow the same rule. It holds in today's student view, in the new
+     one (`?studentView=new`) and in the teacher's "View as student".
+   - The server refuses an empty response from any device: no try, grade or evidence. That is the
+     assignment grader, My Math Path, Corrections, Live Challenge and Recovery Practice, each run
+     through its real callable on the emulator (Recovery through its action).
+   - Two answers that could not be told from "nothing" are now choices: "No interval works" in the
+     sign chart, "None of these is a solution" in the radical check.
+   - Work that is right as it stands is never refused.
+3. **BLANK-ATTEMPTS-COUNT** (a read-only tool, no switch). For the owner's own terminal:
+   `node scripts/count-blank-attempts.mjs --project <id> --confirm-project <id>`. It prints counts by
+   district and kind of activity, and the untouched rewrites with credit; no name or id. Every number
+   is a floor: only the last counted attempt is stored, My Math Path keeps typed answers only, and Live
+   Challenge and Corrections keep nothing to count.
+4. **TEST-BLANK-IS-UNANSWERED** (box b, `TEST_BLANK_ANSWER_SWITCHES.useToolRule`, off as shipped).
+   See "A secure Test" below.
+
+### An older Live Challenge screen that meets the refusal
+
+It shows the server's sentence, "Nothing was entered, so no try was used. Enter an answer first.", and
+keeps the empty answer locked. Pressing Retry clears it with "That round has closed", and the student
+can answer again while the round runs. No try or points are spent. Read in the old screen's code, not
+run on an old build. The screen in this patch simply unlocks.
+
+### A secure Test
+
+With the switch on, a tool the student never touched is "unanswered" by the tool's own rule. **No score
+moves**, by test for every tool a Test can carry and through the callables with two students: 0 before,
+0 after. Work that earns any credit is an answer whatever the rule says. **Going forward only**: no
+stored label, count or evidence is rewritten or removed.
+
+- Of the 27 tools, six can be on a Test. Three were called answered while untouched: the data modeling
+  lab, the systems workspace and the mapping diagram (when it asks analysis fields). The question
+  engine's own two Test screens (function graph, step solver) save nothing until a student acts, and
+  are left as they are.
+- Where the label or the count is read, and what changes there:
+
+| Place | What it reads | Changes a grade or an entitlement? |
+| --- | --- | --- |
+| Review before submitting, question list, exam bar | "no answer yet", answered count | No |
+| Teacher's live table and Test rows | "in progress, 3 of 25" | No |
+| Released review (student and teacher) | left blank, or wrong | No: both are 0 |
+| Teacher's question analysis | "left blank" instead of a wrong answer | No |
+| Test record `answeredQuestions` | the count | No: score, pass and retest rules read the score |
+| Corrections plan | which skills were missed | No: the same plan off and on, by test |
+| Mastery evidence at release | an unanswered item writes none | It is no grade; an untouched tool stops counting against the skill |
+
+### Tool feedback: the survey
+
+Fixed: Inverse and Composition Lab (every combination of parts), Data Modeling Lab ("Everything else is
+right" when nothing else was asked), Function Investigation (an empty asymptote box), Systems Workspace
+(an empty coordinate or point), and the elimination steps (after a reload or Undo, a wrong combination
+was told "The y term is correct").
+
+Listed, not fixed:
+
+- Number line, "The graph is right but…": it can be said where no graph was asked. The grades 6 to 8
+  lane holds `IntervalNumberLine.jsx`.
+- Systems Workspace, older inequality questions: "Neither part is right yet" when one part was asked.
+  It praises nothing.
+
+The other tools' messages were read and claim a part is right only after checking it.
+
+## Files shared with other lanes
+
+- Tool-sample lane: keeps its lines in `QuestionEngine`, `submissionIngestion`, `gradingFunctions` and
+  the Recovery actions. The Recovery refusal here sits just below the grading statement.
+- Question-frame lane: the button's name still starts with "Submit".
+- Grades 6 to 8 lane: a new mode needs a question in `tests/platform/fixtures/blankOpeningScenes.mjs`.
+- Accessibility-fixes lane: holds one line of `QuestionEngine.jsx` (the outcome's colour), untouched here.
+
+## Delivery
+
+The patches are in `docs/handoffs/lanes/blank-submit/`, stated base `53cb8403cfd7`. They apply in this
+order with `git apply --index`; patch 2's browser checks read patch 1's words. After all four the tree
+is this branch's, apart from this page and its folder.
+
+| Patch | Files | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| `0001-TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE.patch` | 18 | `2e0be22b9f932fcb5186738f31ec118114796898439ca4d223f150e42b996921` | `34f0577f5b1b` |
+| `0002-BLANK-SUBMIT-SPENDS-NO-TRY.patch` | 154 | `4ba689755f228789225ef716cc026546524e6602a48ada2ca8485351de7cf962` | `1e1a2eeeb1ce` |
+| `0003-BLANK-ATTEMPTS-COUNT.patch` | 8 | `057fd609a7f34c8e2be5ea61e0959d5b02a9262d1ae68a65367cd2530e1790c7` | `fa1e52b06f5b` |
+| `0004-TEST-BLANK-IS-UNANSWERED.patch` | 12 | `304cab1081fe77a16d7b01561774da56c108c759a0b44d7cde8bd5f6d6866448` | `0f677c595727` |
+
+**Merging onto today's main (`32a5b9bb4`):** one conflict, in the ledger record
+`docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json`. Keep both sides'
+lines, then run `node scripts/switch-ledger.mjs --base origin/main --head HEAD --write-pending` to put
+them in order. Tried in a throwaway merge: the ledger and its 14 tests pass, and so do the Live
+Challenge and blank-answer tests.
+
+### Gates
+
+- Full platform suite: 22,098 tests, 22,095 pass, 2 skipped, 1 failed. The failure is a time limit
+  (the answer-only inventory, 90 s against 60 s while browsers ran); alone it passes, in 7.8 s.
+  Run at `f0a500a06`; the one later change outside this page is a test in `tests/tools`.
+- `tests/tools`: 2,032 of 2,032, after patch 1 alone and after all four.
+- Emulator: 60 of 60 for the callables (assignment, Path, Corrections, Live Challenge, Recovery, secure
+  Test, graph rush, line graph), My Math Path journey 12 of 12, count tool 2 of 2.
+- Switch ledger exits 0 after each of the four patches. Lint exits 0. The build passes.
+- First load, bytes as written / as downloaded:
+
+| | Base | This branch |
+| --- | --- | --- |
+| Sign in | 431,517 / 136,908 | 431,517 / 136,914 |
+| Student home | 2,173,760 / 707,610 | 2,176,917 / 709,054 |
+| Teacher home | 2,520,352 / 821,342 | 2,523,509 / 822,764 |
+
+- Browser: `tests/browser/blankSubmit.mjs` is keyboard only at 1366x768, in today's view, the new view
+  and the teacher's "View as student". The drivers that touch these tools pass, among them the secure
+  rich tool run (490 checks) and the Test lifecycle run (81).
+- **One browser driver still fails here**: `secureExamNavigation`, "backtrackJourney", on a window
+  resize the browser refuses. It fails the same way on the untouched base in this container.
+- Planted faults turned the tests red for each patch.
+
+## Part (a): what happens on the base, before these patches, when Submit is pressed with nothing entered
 
 How it was checked: 151 question scenes in the real question frame at 1366 x 768 as an exit
 ticket (Submit read, pressed, and Enter pressed in the first empty box); the captured work of
@@ -35,6 +172,7 @@ server ingestion on.
 
 | Tool | Submit when untouched | What is sent |
 | --- | --- | --- |
+| **stepAlgebra2** | live | **the rewrite view sends the opening equation and scores 75%**; the others send 0 steps |
 | complexPlaneLab | live | empty boxes |
 | exponentialLogBridge | live | empty boxes |
 | functionInvestigation2 | live | empty boxes or choices |
@@ -49,7 +187,6 @@ server ingestion on.
 | representationMatch | live (context view); grey (graph view) | empty choices |
 | sequenceExplorer | live | empty boxes, no points |
 | signSolutionAnalyzer | live | nothing selected |
-| stepAlgebra2 | live | 0 steps; the rewrite view sends the opening equation and scores 75% |
 | systemsWorkspace | live (inequality builder); grey or no button in the other views | empty build with counters at 0 |
 | transformationsLab | live (match); grey (identify) | the default graph, a = 1, h = 0, k = 0 |
 | constraintFunctionBuilder, dataModelingLab, expressionMeaning, graphing2, linearTableWorkbench, matrixLab, openSortBoard, radicalWorkshop, responseFormats | grey | nothing |
@@ -75,9 +212,9 @@ complete and can be sent blank. It was seen in a test scene, not in a lesson.
 | Corrections | same grader as the Path, so the same tools spend one of the three tries | counted and wrong |
 | Live Challenge | same grader as the Path: the round is locked as answered wrong. The end-of-round send skips empty work | the lock button is grey until answered |
 | Recovery Practice | recorded incorrect and the item is used up | refused, not recorded |
+| A teacher's "View as student" | marked wrong on screen; nothing is recorded | the button is grey |
 
-My Math Path, Corrections, Live Challenge and Recovery were read and run at the grading function,
-not yet through their callables.
+At this first look they were run at the grading function. The fix is proven through the callables.
 
 ### What a secure Test does today (nothing here is changed)
 
@@ -91,8 +228,7 @@ not yet through their callables.
 The ordered-pair system grader also reads two blank boxes as (0, 0), so a blank sent to it would be
 **correct** on a question whose answer is the origin. Today's screen keeps Submit grey there.
 
-**Question for the lead:** should a Test use the same per-tool rule for "unanswered"? This lane
-leaves it alone until answered.
+The lead answered on 2026-12-22: use the same rule, as its own patch behind a new switch (above).
 
 ## Polish notes
 
@@ -104,3 +240,5 @@ Raised only.
   ("Check function reasoning"), greyed.
 - After a miss the inverse lab shows "Not yet" with the same sentence twice (the second copy may be
   for screen readers; not checked).
+- On a phone, the regression calculator's number pad stays open after Submit and covers the result until
+  the student presses Done.

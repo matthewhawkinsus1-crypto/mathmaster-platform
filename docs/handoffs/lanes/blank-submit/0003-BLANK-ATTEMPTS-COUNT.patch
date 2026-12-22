@@ -1,0 +1,411 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 8d2f43f7e1be4e17dda13e8fcad90c16d85fe0b1..60a30126a2789734664a029c0822e84d6354184e 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -226,6 +226,13 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:unverified-teacher-sign-ins:emulator
+ 
++      # The empty-attempt count (read only) against Firestore: what is counted,
++      # by district and activity; no id, name or answer on the screen; nothing written.
++      - name: Certify the empty-attempt count against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:blank-attempts-count:emulator
++
+   # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
+   firestore-certifications-isolation:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}
+diff --git a/package.json b/package.json
+index 8f983135a706681b0e875c857d0f12e2987f0491..0454045f54b6ff6c7295f6b247663c5c787abb85 100644
+--- a/package.json
++++ b/package.json
+@@ -74,6 +74,7 @@
+     "test:district-backfill:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-backfill --config tests/integration/districtBackfill/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtBackfill/*.test.mjs\"",
+     "test:district-settings-copy:emulator": "firebase emulators:exec --only firestore --project demo-district-settings-copy --config tests/integration/districtSettingsCopy/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtSettingsCopy/*.test.mjs\"",
+     "test:district-readiness:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-readiness --config tests/integration/districtReadiness/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtReadiness/*.test.mjs\"",
++    "test:blank-attempts-count:emulator": "firebase emulators:exec --only firestore --project demo-blank-attempts-count --config tests/integration/blankAttemptsCount/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/blankAttemptsCount/*.test.mjs\"",
+     "test:unverified-teacher-sign-ins:emulator": "firebase emulators:exec --only firestore,auth --project demo-unverified-teacher-sign-ins --config tests/integration/unverifiedTeacherSignIns/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/unverifiedTeacherSignIns/*.test.mjs\"",
+     "test:outside-ids:emulator": "firebase emulators:exec --only firestore,auth --project demo-outside-ids --config tests/integration/outsideIds/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/outsideIds/*.test.mjs\"",
+     "test:teacher-tokens:emulator": "firebase emulators:exec --only firestore --project demo-teacher-tokens --config tests/integration/teacherTokens/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/teacherTokens/*.test.mjs\"",
+diff --git a/scripts/count-blank-attempts.mjs b/scripts/count-blank-attempts.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a82a0a3e2a596d812b5d339cca285916166c423
+--- /dev/null
++++ b/scripts/count-blank-attempts.mjs
+@@ -0,0 +1,60 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE STORED ATTEMPTS THAT ARE AN EMPTY RESPONSE MARKED WRONG. READ ONLY.
++ * (scripts/lib/blankAttemptsCount.mjs; docs/handoffs/lanes/blank-submit.md)
++ *
++ *   node scripts/count-blank-attempts.mjs --project <project-id> --confirm-project <project-id>
++ *       # Prints COUNTS ONLY, by district and by kind of activity:
++ *       #   - attempts read;
++ *       #   - empty responses that were marked wrong;
++ *       #   - empty responses that were given some credit;
++ *       #   - of those, Step Algebra rewrites submitted untouched (75%).
++ *       # No name, student, class or assignment is printed.
++ *
++ *   [--page-size <n>]   records read at a time (default 300, at most 500)
++ *
++ * Every number is a floor: only the last counted attempt of a question is
++ * stored (the library says what each activity keeps). It writes nothing, to the
++ * database or to a file, and there is no --execute. Nothing is repaired or
++ * marked again: what to do with the numbers is the owner's decision.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, countBlankAttempts, countLines } from './lib/blankAttemptsCount.mjs';
++
++const HELP = 'See the top of scripts/count-blank-attempts.mjs. It only reads, and prints counts.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every stored attempt of it.');
++let pageSize = DEFAULT_PAGE_SIZE;
++if (args.values['--page-size'] !== undefined) {
++  pageSize = Number(args.values['--page-size']);
++  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 500) problems.push('--page-size must be a whole number from 1 to 500.');
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  const counted = await countBlankAttempts({ db, pageSize });
++  console.log(`READ ONLY. Stored attempts of project "${project}". Nothing was written.\n`);
++  countLines(counted).forEach((line) => console.log(line));
++  console.log('\nEach number is a floor: only the last counted attempt of a question is stored.');
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written. No count above, if any, is complete.');
++  process.exit(1);
++}
+diff --git a/scripts/lib/blankAttemptsCount.mjs b/scripts/lib/blankAttemptsCount.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7a473657fd53ecdea511827d20a7ac1cb98183a
+--- /dev/null
++++ b/scripts/lib/blankAttemptsCount.mjs
+@@ -0,0 +1,151 @@
++/*
++ * HOW MANY STORED ATTEMPTS ARE AN EMPTY RESPONSE MARKED WRONG. COUNTS ONLY.
++ * (scripts/count-blank-attempts.mjs; docs/handoffs/lanes/blank-submit.md)
++ *
++ * Until BLANK-SUBMIT-SPENDS-NO-TRY a student could press Submit with nothing
++ * entered; it was marked and a try was spent. This counts the ones still
++ * stored, by district and by kind of activity, with the very rule the server
++ * now refuses them by (blankWork.mjs and each tool's declaration).
++ *
++ * WHAT IS STORED, and so what can be counted (every number is a floor):
++ *   assignments    grades/{student}/responseInspectionEvidence: the response
++ *                  of the LAST counted attempt of each question. An empty
++ *                  first try followed by a real answer is not kept.
++ *   My Math Path   pathSubmissions.recapJson, only on the attempt that closed
++ *                  a question, and only typed answers: tool work is not kept.
++ *   Live Challenge and Corrections keep no response that shows it.
++ *   A secure Test  left a blank item unanswered and spent no try.
++ *
++ * It reads and returns numbers. No name, id, class or answer is in the result.
++ */
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { toolWorkIsBlank } from '../../functions/shared/serverGrading/toolGraderDefinition.mjs';
++import { isToolResponse, readToolWork } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { serverResponseIsBlank } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { isActivityRole } from '../../functions/shared/activityPolicies.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
++import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++
++export const DEFAULT_PAGE_SIZE = 300;
++export const NO_DISTRICT = '(no district on the record)';
++export const PATH_ACTIVITY = 'my math path (typed answers)';
++export const UNKNOWN_ACTIVITY = '(assignment no longer readable)';
++const EVIDENCE_FIELDS = Object.freeze([DISTRICT_FIELD, 'assignmentId', 'questionIndex', 'evidence.submittedResponse', 'evidence.automaticResult', 'evidence.automaticScore']);
++const PATH_FIELDS = Object.freeze([DISTRICT_FIELD, 'recapJson']);
++const ASSIGNMENT_FIELDS = Object.freeze(['schemaVersion', 'sections']);
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++async function* paged(query, pageSize) {
++  let last = null;
++  for (;;) {
++    let page = query.limit(pageSize);
++    if (last) page = page.startAfter(last);
++    // eslint-disable-next-line no-await-in-loop
++    const { docs } = await page.get();
++    yield docs;
++    if (docs.length < pageSize) return;
++    last = docs.at(-1);
++  }
++}
++
++/** Is this stored response one the server would now refuse as empty? */
++export const storedResponseIsBlank = ({ question = null, response, grading = null } = {}) => {
++  if (isToolResponse(response)) {
++    const declaration = TOOL_GRADING_DECLARATIONS[response.toolId];
++    const read = readToolWork(response);
++    if (!declaration || !read.ok || grading?.isCorrect === true) return false;
++    // The question tells where a tool opened (a match graph's start). One that
++    // has been replaced since is not used: the tool's own defaults are.
++    const same = question?.type === response.toolId ? question : { type: response.toolId, ...(response.mode ? { mode: response.mode } : {}) };
++    return toolWorkIsBlank(declaration, same, read.work);
++  }
++  return isObject(response) && isObject(question) && serverResponseIsBlank({ question, response, grading });
++};
++
++/** Step Algebra's rewrite with no step taken: 3 of its 4 parts read true of the printed line, so it earned 75%. */
++export const isUntouchedRewrite = (response) => {
++  if (!isToolResponse(response) || response.toolId !== 'stepAlgebra2') return false;
++  const read = readToolWork(response);
++  return read.ok && response.mode === 'rewriteLinearForm' && Array.isArray(read.work.steps) && read.work.steps.length === 0;
++};
++
++const newRow = () => ({ attemptsRead: 0, emptyMarkedWrong: 0, emptyWithCredit: 0, untouchedRewriteWithCredit: 0 });
++
++/** `db` is a Firestore; only collection, collectionGroup, orderBy, select, limit, startAfter, get, doc and getAll are used. */
++export const countBlankAttempts = async ({ db, pageSize = DEFAULT_PAGE_SIZE, documentIdField = '__name__' } = {}) => {
++  const districts = {};
++  const totals = newRow();
++  let unreadable = 0;
++  const tally = (district, activity, found) => {
++    const byActivity = (districts[district || NO_DISTRICT] ??= {});
++    const row = (byActivity[activity] ??= newRow());
++    for (const target of [row, totals]) {
++      target.attemptsRead += 1;
++      for (const [name, yes] of Object.entries(found)) if (yes) target[name] += 1;
++    }
++  };
++
++  const questionsOf = new Map();
++  const loadAssignments = async (ids) => {
++    const missing = [...new Set(ids)].filter((id) => id && !questionsOf.has(id));
++    if (!missing.length) return;
++    const snapshots = await db.getAll(...missing.map((id) => db.collection('assignments').doc(id)), { fieldMask: [...ASSIGNMENT_FIELDS] });
++    snapshots.forEach((snapshot, index) => {
++      let questions = [];
++      try { questions = snapshot.exists ? getStoredAssignmentQuestions(snapshot.data()) : []; } catch { questions = []; }
++      questionsOf.set(missing[index], questions);
++    });
++  };
++
++  // No orderBy: an unfiltered collection-group query already runs in document
++  // order and needs no index.
++  for await (const docs of paged(db.collectionGroup('responseInspectionEvidence').select(...EVIDENCE_FIELDS), pageSize)) {
++    const rows = docs.map((doc) => doc.data() || {});
++    // eslint-disable-next-line no-await-in-loop
++    await loadAssignments(rows.map((row) => String(row.assignmentId || '')));
++    for (const row of rows) {
++      const { submittedResponse: response, automaticResult: grading, automaticScore } = row.evidence || {};
++      if (!isObject(response)) { unreadable += 1; continue; }
++      const question = questionsOf.get(String(row.assignmentId || ''))?.[Number(row.questionIndex)] || null;
++      const role = String(question?.activityRole || '').toLowerCase();
++      const blank = storedResponseIsBlank({ question, response, grading });
++      const credit = Number(automaticScore ?? 0) > 0;
++      // An empty typed answer was refused by the grader by name, and the try
++      // the device claimed was counted all the same.
++      const marked = grading?.graded !== false || grading?.reason === 'blank-response';
++      tally(row[DISTRICT_FIELD], isActivityRole(role) ? role : UNKNOWN_ACTIVITY, {
++        emptyMarkedWrong: blank && marked && grading?.isCorrect === false && !credit,
++        emptyWithCredit: blank && credit,
++        untouchedRewriteWithCredit: credit && grading?.isCorrect !== true && isUntouchedRewrite(response),
++      });
++    }
++  }
++  for await (const docs of paged(db.collection('pathSubmissions').orderBy(documentIdField).select(...PATH_FIELDS), pageSize)) {
++    for (const doc of docs) {
++      const row = doc.data() || {};
++      if (!row.recapJson) continue;
++      let recap = null;
++      try { recap = JSON.parse(row.recapJson); } catch { /* counted below */ }
++      if (!isObject(recap?.response)) { unreadable += 1; continue; }
++      if (recap.response.kind === 'tool') continue;
++      tally(row[DISTRICT_FIELD], PATH_ACTIVITY, { emptyMarkedWrong: recap.response.kind === 'none' && recap.grading?.isCorrect === false });
++    }
++  }
++  return { districts, totals, unreadable };
++};
++
++const COLUMNS = Object.freeze([['attemptsRead', 'read'], ['emptyMarkedWrong', 'empty, marked wrong'], ['emptyWithCredit', 'empty, given credit'], ['untouchedRewriteWithCredit', 'untouched rewrite with credit']]);
++
++/** The lines the terminal shows: a district's id, a kind of activity, and numbers. */
++export const countLines = ({ districts, totals, unreadable }) => {
++  const cells = (row) => COLUMNS.map(([key, label]) => `${label} ${row[key]}`).join(' · ');
++  return [
++    ...Object.keys(districts).sort().flatMap((district) => [
++      `District ${district}`,
++      ...Object.keys(districts[district]).sort().map((activity) => `  ${activity}: ${cells(districts[district][activity])}`),
++    ]),
++    `All districts: ${cells(totals)}`,
++    `Records with no readable response: ${unreadable}`,
++  ];
++};
+diff --git a/tests/integration/blankAttemptsCount/blankAttemptsCount.test.mjs b/tests/integration/blankAttemptsCount/blankAttemptsCount.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f12758a7418e4d3edfc18e5f5cd08d1b70df391
+--- /dev/null
++++ b/tests/integration/blankAttemptsCount/blankAttemptsCount.test.mjs
+@@ -0,0 +1,110 @@
++// THE EMPTY-ATTEMPT COUNT, IN THE EMULATOR (scripts/count-blank-attempts.mjs).
++//
++// The real command, as an operator types it, on made-up records of two
++// districts: what is counted and what is not, that the screen holds counts and
++// no id, name or answer, that every page is read, and that IT WRITES NOTHING.
++//
++//   npm run test:blank-attempts-count:emulator
++//
++// EMULATOR ONLY: refuses anything but the emulator and a demo- project.
++import test, { before } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++import { buildToolResponse } from '../../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-blank-attempts-count';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the emulator (npm run test:blank-attempts-count:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const db = functionsRequire('firebase-admin/firestore').getFirestore(functionsRequire('firebase-admin/app').initializeApp({ projectId: PROJECT }, 'blank-attempts-count-test'));
++
++const REWRITE = { type: 'stepAlgebra2', mode: 'rewriteLinearForm', targetForm: 'factoredLinear', equation: 'y = 15x - 45', questionId: 'rewrite', prompt: 'Rewrite it.' };
++const INVERSE = { type: 'inverseCompositionLab', mode: 'inverse', f: { type: 'linear', m: 2, b: 1 }, x: 3, questionId: 'inverse', prompt: 'Undo it.' };
++const TYPED = { type: 'literal', solveFor: 'y', acceptedAnswers: ['4'], questionId: 'typed', prompt: 'Solve.' };
++const ASSIGNMENT = { schemaVersion: 5, title: 'SECRET-TITLE', sections: [
++  { id: 'dol', role: 'dol', title: 'Exit', questions: [REWRITE, INVERSE] },
++  { id: 'pr', role: 'practice', title: 'Practice', questions: [TYPED] },
++] };
++const rewrite = (work) => [REWRITE, buildToolResponse({ toolId: 'stepAlgebra2', mode: 'rewriteLinearForm', work })];
++const inverse = (inverseAnswer) => [INVERSE, buildToolResponse({ toolId: 'inverseCompositionLab', mode: 'inverse', work: { x: 3, fogAnswer: '', gofAnswer: '', inverseAnswer, restrictionChoice: '' } })];
++const typed = (value) => [TYPED, { kind: 'scalar', type: 'literal', value, fields: [] }];
++
++const seed = async () => {
++  await db.doc('assignments/SECRET-assignment').set(ASSIGNMENT);
++  const rows = [
++    ['north', 'SECRET-s1', 0, rewrite({ equation: { left: 'y', right: '15x - 45' }, steps: [] })], // 75% for nothing
++    ['north', 'SECRET-s1', 1, inverse('')], // empty, wrong
++    ['north', 'SECRET-s1', 2, typed('')], // empty, wrong
++    ['north', 'SECRET-s2', 1, inverse('9')], // a wrong answer is not empty
++    ['north', 'SECRET-s2', 2, typed('0')], // nor is a zero
++    ['south', 'SECRET-s3', 1, inverse('')], // empty, wrong
++    ['south', 'SECRET-s3', 0, rewrite({ equation: { left: 'y', right: '15(x - 3)' }, steps: [{ kind: 'factor' }] })],
++    [null, 'SECRET-s4', 1, inverse('3')], // right, on a record with no district
++  ];
++  for (const [district, student, questionIndex, [question, response]] of rows) {
++    const grading = JSON.parse(JSON.stringify(gradeServerResponse({ question, response })));
++    // What was stored before the fix carried no `blank`.
++    delete grading.blank;
++    // eslint-disable-next-line no-await-in-loop
++    await db.doc(`grades/${student}/responseInspectionEvidence/SECRET-assignment__q${questionIndex}`).set({
++      ...(district ? { district } : {}), assignmentId: 'SECRET-assignment', questionIndex,
++      evidence: { submittedResponse: response, automaticResult: grading, automaticScore: Math.round((grading.score ?? 0) * 100) },
++    });
++  }
++  const recap = (kind, isCorrect) => JSON.stringify({ response: { kind, entries: [] }, grading: { isCorrect } });
++  await db.doc('pathSubmissions/SECRET-p1').set({ district: 'north', studentId: 'SECRET-s1', recapJson: recap('none', false) });
++  await db.doc('pathSubmissions/SECRET-p2').set({ district: 'north', studentId: 'SECRET-s1', recapJson: recap('fields', false) });
++  await db.doc('pathSubmissions/SECRET-p3').set({ district: 'north', studentId: 'SECRET-s1', recapJson: recap('tool', false) });
++  await db.doc('pathSubmissions/SECRET-p4').set({ district: 'north', studentId: 'SECRET-s1' });
++};
++
++const world = async () => {
++  const found = {};
++  for (const query of [db.collection('assignments'), db.collection('pathSubmissions'), db.collectionGroup('responseInspectionEvidence')]) {
++    // eslint-disable-next-line no-await-in-loop
++    (await query.get()).docs.forEach((doc) => { found[doc.ref.path] = [doc.updateTime.toMillis(), doc.data()]; });
++  }
++  return found;
++};
++const run = (args) => spawnSync(process.execPath, ['scripts/count-blank-attempts.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++
++before(seed);
++
++test('counts by district and activity, reads every page, names nobody and writes nothing', async () => {
++  const start = await world();
++  assert.equal(Object.keys(start).length, 13);
++  const outputs = [[], ['--page-size', '2']].map((extra) => run(['--project', PROJECT, '--confirm-project', PROJECT, ...extra]));
++  for (const { status, stdout, stderr } of outputs) {
++    assert.equal(status, 0, stderr);
++    assert.deepEqual(stdout.split('\n').filter((line) => /^(District|All| {2}|Records)/.test(line)), [
++      'District (no district on the record)',
++      '  dol: read 1 · empty, marked wrong 0 · empty, given credit 0 · untouched rewrite with credit 0',
++      'District north',
++      '  dol: read 3 · empty, marked wrong 1 · empty, given credit 1 · untouched rewrite with credit 1',
++      '  my math path (typed answers): read 2 · empty, marked wrong 1 · empty, given credit 0 · untouched rewrite with credit 0',
++      '  practice: read 2 · empty, marked wrong 1 · empty, given credit 0 · untouched rewrite with credit 0',
++      'District south',
++      '  dol: read 2 · empty, marked wrong 1 · empty, given credit 0 · untouched rewrite with credit 0',
++      'All districts: read 10 · empty, marked wrong 4 · empty, given credit 1 · untouched rewrite with credit 1',
++      'Records with no readable response: 0',
++    ]);
++    assert.doesNotMatch(`${stdout}${stderr}`, /SECRET/, 'no id, title or student is printed');
++  }
++  assert.deepEqual(await world(), start, 'nothing was written');
++});
++
++test('it refuses without the project typed twice, and has no writing form', () => {
++  for (const args of [[], ['--project', PROJECT], ['--project', PROJECT, '--confirm-project', 'other'], ['--project', PROJECT, '--confirm-project', PROJECT, '--execute'], ['--project', PROJECT, '--confirm-project', PROJECT, '--page-size', '0']]) {
++    const { status, stdout, stderr } = run(args);
++    assert.equal(status, 2, args.join(' '));
++    assert.equal(stdout, '');
++    assert.match(stderr, /Nothing was read or written/);
++  }
++});
+diff --git a/tests/integration/blankAttemptsCount/firebase.json b/tests/integration/blankAttemptsCount/firebase.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d5bd09b1859607a6468ebe30d56834e27a0a133
+--- /dev/null
++++ b/tests/integration/blankAttemptsCount/firebase.json
+@@ -0,0 +1,11 @@
++{
++  "emulators": {
++    "firestore": {
++      "port": 8231
++    },
++    "ui": {
++      "enabled": false
++    },
++    "singleProjectMode": true
++  }
++}
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index 76f1af6c5b5db27872994929981480e95c3d81f5..e666a9bf1d1ebbd4f1231b7f46d409380f31086e 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -68,6 +68,8 @@ const ADDED_SINCE = [
+   // Create from my lesson (switched off) and the Storage rules, added with the lesson-import slice.
+   ['test:lesson-import:emulator', 10],
+   ['test:storage-rules:emulator', 10],
++  // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
++  ['test:blank-attempts-count:emulator', 10],
+ ];
+ const PINNED = [...BEFORE, ...ADDED_SINCE];
+ 
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8c3cb08ff3200872bfb67f85101ca7aa7c094cbc..9d867823868516e3d0385eaf794e596ddbe9e537 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -40,6 +40,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/backfill-mastery-scoring.mjs': 'refuses',
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
++  'scripts/count-blank-attempts.mjs': 'refuses',
+   'scripts/district-readiness.mjs': 'refuses',
+   'scripts/export-district-data.mjs': 'refuses',
+   'scripts/grant-late-passes.mjs': 'refuses',
