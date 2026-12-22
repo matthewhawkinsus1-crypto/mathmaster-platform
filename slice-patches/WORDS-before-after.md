@@ -1,12 +1,10 @@
 # Wording changes for the owner: today's words and the proposed ones
 
-**Each one waits for the owner's yes.** Twelve patches, one per screen or part of one, each on main `870b3d781`. They change words only. Yes or no can be given to each by its letter.
+**Each one waits for the owner's yes.** Eleven patches, B to L, one per screen or part of one, each on main `870b3d781`. They change words only. Yes or no can be given to each by its letter.
 
-## A. Grades (row 9)
+## A. Withdrawn
 
-| Today | Proposed |
-| --- | --- |
-| Gradebook and Evidence | Grades |
+The title of the Grades page (row 9). Row 9 stays with the integrator's polish fixes lane, and page names with its teacher view lane. Its patch is removed; the other letters keep their places.
 
 ## B. TEKS & Mastery (row 4 and 38, and one from the goal setting lane)
 
@@ -114,7 +112,6 @@ Only the screen changes. The saved reason stays as it is, because the server com
 
 | | Patch | sha256 | Tree on `870b3d781` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
-| A | `GRADES-TITLE-WORDS` | `f42fadabfb8e9012ce0cc0eeb10462851d84ccec50ebb50ec7b1d2737a55c456` | `3571a32a7724a94ae6ba84e48bf926c0959d437a` | none |
 | B | `TEKS-WORDS` | `b9009c4f816c9ccccc7e35801b83edafcbc834ab5c82b368552bf18676ad8818` | `42d94184ce9d6312aa72606305c324507d25f173` | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
 | C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `87a7f27230c43485dee76e372ac450eceba011a0` | none |
 | D | `NOT-ENOUGH-WORK-YET-WORDS` | `61cfb043664979dba67278e77ff4086cb31a04c14670616ad2839006bbdf62d2` | `ffdd0c2c325f142898a9b45fc450a7b79b9b9ce4` | none |
@@ -134,10 +131,10 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | Check | Result |
 | --- | --- |
 | Each patch's own tests | Pass, and red with the words put back |
-| The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in A, D, I, J and K |
+| The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in D, I, J and K |
 | Switch ledger | Exit 0 for each, and for all eleven together |
 | Build and first-load check, all eleven together | Exit 0 |
-| Full platform suite on A to K together | Running |
+| Full platform suite on A to K together (A was withdrawn while it ran; its change is one title) | Running |
 | L, cut later | Its own test and the 53 that read its file pass. It is not in that suite, nor in the first-load table |
 | Pictures | Not taken yet |
 

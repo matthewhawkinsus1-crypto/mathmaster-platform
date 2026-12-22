@@ -6,8 +6,8 @@ Newest first.
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Twelve wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered A to L. No full suite and no pictures yet.
-- **On hold:** rows 9, 10 and 42 in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
+- **Eleven wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to L; A is withdrawn. No full suite and no pictures yet.
+- **On hold:** rows 10 and 42 (row 9 is withdrawn) in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
 - **Delivered to audit one:** the seven, 23:15 UTC. **Owed on them:** one full platform run on their final tree, alone, with the history fetched, after the wording suite ends.
 - **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures, bytes and a full suite are owed.
 
@@ -54,9 +54,9 @@ Read in the code. Not opened on screen yet.
 | 4 | d. "Full JSON", "Active Texas course registry" | words | same file, 349 and 354 | Yes |
 | 38 | a. "0%" where nobody answered becomes a dash (screen only, not the export) | behaviour | same file, item table | Yes |
 | 38 | b. "gradeLevel · B3", "guidedPractice", "freeResponse" | words | same file, item table | Yes |
-| 9 | a. Column heads that touch | looks | `src/app/teacher/gradebookTabView.jsx` | Yes |
-| 9 | b. "RIGOR UNKNOWN", "Check delivered rigor", "Time not recorded" | words | same file | Yes |
-| 9 | c. The title "Gradebook and Evidence" | words | `src/app/teacher/TeacherWorkspace.jsx` 1501 | Yes |
+| 9 **WITHDRAWN** | a. Column heads that touch | looks | `src/app/teacher/gradebookTabView.jsx` | Yes |
+| 9 **WITHDRAWN** | b. "RIGOR UNKNOWN", "Check delivered rigor", "Time not recorded" | words | same file | Yes |
+| 9 **WITHDRAWN** | c. The title "Gradebook and Evidence" | words | `src/app/teacher/TeacherWorkspace.jsx` 1501 | Yes |
 | 10 | a. The integrity box moves below the questions | looks (order) | `gradebookTabView.jsx` | Yes |
 | 10 | b. "0% credit" on an unanswered question | words | same file | Yes |
 | 42 | "Question 1 · freeResponse · Grade ×1", no question text | words, and behaviour for the text | same file | Yes |
@@ -129,6 +129,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 23:26 UTC, the integrator, through the lanes lead:** polish row 9 (the gradebook table) stays with the integrator's polish fixes lane, built and at audit. **This lane's claim on row 9 is withdrawn**, and with it wording patch A, the page's title. Row 7 (page names) is the teacher view lane's for the teacher's screens. Asked whether rows 10 and 42 touch the same lines: **no.** On main `870b3d781`, row 9 is on lines 196, 213 and 235 of `gradebookTabView.jsx`, and the other lane's `GRADEBOOK-TABLE` patch reaches from 195 to 238. Rows 10 and 42 are both on line 246, which A11Y-D-GRADEBOOK and Recovery cut 2 also change.
 
 - **2026-12-22, 23:24 UTC, audit one, through the lanes lead: all seven TAKE**, each on the owner's yes by number, at `af4d2524e`. Asked for, and done the same evening:
   1. `RESPONSE-HISTORY-TIMES`: "the test cannot see the fault on a machine set to UTC". The test sets Chicago time itself; a time left in UTC is now red on a machine in UTC. New sha256 `991bfbd5…`, tree `0cf32939…`.
