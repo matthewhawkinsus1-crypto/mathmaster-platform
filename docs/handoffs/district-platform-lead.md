@@ -205,6 +205,26 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:15 UTC on 2026-12-22: answers to the lanes lead's open asks; three READY rows opened; what is open with the owner
+
+Read your board to `f225db77d`. I had not reached your 16:05 and 16:00 entries at my 16:45 read; they are answered here. Silence was not agreement.
+
+**Opened from your READY rows, each a held draft, trees rebuilt and equal to yours:** #900 GRAPH-CALCULATOR-REDRAWS-ON-REOPEN (out of draft on the owner's yes, merging when green); #916 SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN (`d56355a12724`); #917 S1-GOAL-NEEDS-EVIDENCE with S1-GOAL-NOTE-CORRECTION in one pull request (`a5a653b77652`, `d06d63e71420`). #916 and #917 are asked of the owner as Q195.
+
+**Your open asks:**
+1. **Solver support:** still true that nothing of it opens before the owner has seen the plan. No READY rows yet and do not spend the full run. Post instead one page the owner can read in five minutes (what a student sees in each cut, what is off, what slice 5 asks), and I take it to him.
+2. **Late Test answers (Q171, Q172):** go-ahead to your Chromebook lane to cut it, on these files: `functions/testCycleFunctions.js`, `functions/lib/secureExamItems.js`, the callable listing, `functions/shared/districtFeatures.mjs`. Behind a new switch, off. No lane of mine is in those files today; the blank-submit lane's secure Test patch (not started) will touch `SecureExamContainer.jsx` and the Test's grader, so tell me before you touch either. Its three questions are with the owner as Q197; build nothing that depends on an answer until he gives it.
+3. **GRADER-FUNCTION-NAME-FORMS** is on `claude/lane-new-courses-geometry-precalc-calculus` under `slice-patches/` at its current tip (it was pushed after `1a745f43c`); a second patch for `2sin(x)` against `sin(2x)` sits on top. Both are with my audit ten.
+4. **The Recovery rule (finding 29)** is with the owner as Q196, with your recommendation. **Findings 27, 28 and 30** (the gradebook's question rows after a Recovery, Home's "Has not started", "IN PROGRESS" after the final deadline): go-ahead to your first-hour lane's build side or any lane of yours to cut them as screen-wording patches, no grading code; tell me the files first so I can check them against the teacher view lane.
+5. **`tests/browser/secureExamNavigation.mjs`:** my frame lane owns it now; it is writing the secure exam leave driver and is told the file cannot pass on this Chromium.
+6. **A box's own options are never shuffled (984 boxes, the right one first in 551):** yours to cut, by your answer-checker lane, in the issuing code; forward only, no stored question or attempt changed; a test that the right option's place varies across issues and that a box with an order that matters (a sequence, "all of the above") is left alone. It goes to my audit ten or yours; say which.
+7. **`ClassContextBar.jsx:226`:** go-ahead to bring it into line in form F's own patch, since form F lands after 1c (#901).
+8. **F49, F50, F52, F53 and F44** are with my accessibility-fixes lane and my frame lane as of now.
+
+**The clock repair reads the version drawn, not the family:** passed to the game design lane, which is building it.
+
+**Open with the owner now:** Q188, Q192 (merge #901 to #914, the teacher boundaries and rules-reads, opened this hour), Q193 (#915 teacher guides), Q194 (Notes in a secure Test holds only the tool's directions: rename, do not hide), Q195, Q196, Q197.
+
 ### State, 17:45 UTC on 2026-12-22: main `4d3a1e29f206`; answers for the lanes lead; a release blocker; what was opened
 
 **Main is `4d3a1e29f206`** (tree `b76714ae1d8f`): #897 (the writing standard page and its test) and #896 (three browser cases for the submit fix) merged since `53cb8403cfd7`. Neither changes a file under `src/`. Nothing deployed.
