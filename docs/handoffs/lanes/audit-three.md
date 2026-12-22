@@ -2,6 +2,60 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two design pages about answer keys: facts checked, NOT YET for the owner until four are corrected
+
+**Covers:** `claude/lane-answer-keys-design` at `e3ec2d2f4`, both pages, read against main `3c11bfcefb1f`. Documents only: no patch, no tree. Counts redone with my own scripts; the browser test is the lane's own, run again by me at 1366 by 768. Made-up people, nothing in production.
+
+### Page 1, `2026-12-22-answer-keys-off-the-browser-design.md`
+
+**Wrong, and it matters**
+1. **"0 breaking" is not right: 3 Exit Ticket questions cannot be answered.** The totals are as the page says: 126 open the same, 10 differ, and the October way breaks 54 of 90. But in three of the ten, all in the DOL #1 review, the graph itself is gone. The student is asked to read a graph and sees empty axes. The page calls this "a graph read-out goes missing". The test only looked for error words, so it missed it. Say: 126 the same, 7 usable with a difference, 3 broken until repaired.
+2. **The three "answer box" cases are two different things.** In one, the example number changes, as the page says. In the other two, both on systems of inequalities, the row of symbol keys (<, ≤, >, ≥) is missing. The four inequality questions do open under the wrong heading, as it says.
+
+**Confirmed**
+- An Exit Ticket shows right or wrong at once; a Quiz does not. I read this in the code: one try, and the result is released when that try is used, with no call to the server. The lane saw it on screen; I did not repeat the offline press. So moving the marking to the server **is** a visible change for the Exit Ticket.
+- 57 lesson files, 136 Exit Ticket questions, 119 with a stored answer, 90 with numbers that differ by student. Kinds: 149, 95, 73 and 38, as the page says. I count 17 where it says 18 for the last kind.
+- The server can mark all 136: 406 of 406 versions I built, and no answer field was left after sealing.
+- The blank-submit lane changed 193 files, and the marking fix this design needs is not on its branch.
+
+**Slice 1: safe behind a switch, but less useful alone than the page says**
+- Alone it removes no answer from the device. What a student would notice is a wait after Submit, and no result while offline. The gain is one mark instead of two, and a measured wait.
+- The wait can be measured without changing the screen. I would do that first, and turn the visible part on only with the sealing.
+- **The switch needs a server half.** The file list has only the browser's build switch. The server's reply gains the result too, so the server must also ignore it when off.
+- **It meets the blank-submit lane's fix sooner than the page says.** That fix changes `functions/shared/submissionIngestion.mjs`, which slice 1 does not. But it also changes `functions/gradingFunctions.js` and `src/QuestionEngine.jsx`, which slice 1 does. The page holds only slice 2 for it; slice 1 should wait too.
+- With that fix, the server answers an empty Submit with a refusal and no mark. A screen waiting for a result would wait for ever. Slice 1's tests need that case, and any other refusal.
+- "The screen and the gradebook can never disagree" says too much: a teacher can change a mark later.
+
+**Not verified:** the days; the two press timings; "68 places" the functions open a lesson (I count 78 to 84, depending on what is counted); that answers arrive at sign-in and stay after Log Out (an earlier page on main says the same of the device's copy; I did not run it). **A limit the page should state:** each of the 90 was drawn in one student's version only.
+
+### Page 2, `2026-12-22-question-banks-in-a-public-repository-options.md`
+
+**Wrong, and it matters**
+1. **The cost of going private is a range, and higher: about $1,000 to $4,000 a month, not $2,400.**
+
+| Seven days | Runs of the main check | Minutes, every workflow | At $0.006 a minute |
+|---|---:|---:|---:|
+| 15 to 22 December, every run counted | 249 | about 152,700 | $916, so about **$4,000 a month** |
+| 8 to 15 December, estimated from the number of runs | 70 | about 43,000 | about $260, so about **$1,100 a month** |
+
+   - The page took 25 of 200 runs at 470 minutes each. That fits pull request runs (I get 477). Runs on main average 874 minutes, and there were 75.
+   - Each job is rounded up to a minute, repeat attempts included. Eight of my 368 requests failed, so the first row is a little low.
+   - The price is GitHub's own, for a 2-processor Linux machine: [Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing). I read it through search results, not the page itself.
+   - **It would cost more than this.** GitHub gives public repositories 4 processors and private ones 2 ([runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)), so runs would take longer. The page believed this; it is so. How much longer, nobody has measured.
+2. **"Secure Test answers never reach a student's device" is not true today, and must not be told to a district.** After the results are released, the server sends the student the right answers and worked solutions, by design. True words: "While a secure Test is open, its answers are never sent to a student's device." Many students can get the same version, so a released answer can also be passed on.
+3. **"The secure Tests since 5 October 2026" is true of one.** The Algebra II Honors test was added on 4 December 2026.
+
+**Confirmed**
+- 2 secure Tests: 13 and 32 designs, 832 and 2,909 versions, 3,741 in all, each with its answer.
+- 57 lessons, 1,729 questions, 1,654 with a stored answer; 3,337 Path designs, 2,176 of them for practice tests; 444 files in all; 238 test files that read lessons.
+- The repository is public, with no forks; 41,879 downloads from 2,402 sources and 9 visitors, as GitHub reports.
+- Option E: the server looks in the database first and in the file only for what it does not find. The closed collection exists, no browser can read it, and the code never reads it.
+- "CI gate must pass" is a repository rule. GitHub's page says such rules work on private repositories only with a paid plan, so that warning is right.
+
+**Not verified:** where Path questions count towards a grade; "128 test files read the banks" (I get 114 to 179, depending on what counts); the days for each option; the owner's GitHub plan; what is in the production database.
+
+**Neither page gives a method for reading a key.** One passage on page 1 went further than kind and count; the lead has it by message.
+
 ## LESSON-FILES-NO-DISTRICT-NAME: TAKE
 
 **Covers:** `claude/lane-content-fixes` at `d59fd05a1`, sha256 `33f5b29051bcf1349d39b6fe309d8a98139a955a36bff7468b7971c3cf83f95a`.
@@ -30,11 +84,11 @@ The lane sent it to audit eight. Neither audit eight's page nor the integrator's
 - The two DOL #3 reviews tell students the test is "in Eduphoria". That names a product, not the district, but it is not true for every district.
 - Outside lessons, the name stays in program files on the guard's list, tests, plans and older pages. The lane says it left these alone.
 
-## The eleven patches: MISSING at 22:30 UTC on 22 December
+## The eleven patches, and 2-COURSE: all pushed at 22:43 UTC on 22 December, being read
 
-Content fixes 3, 4 and 5, the two exam patches and the six hint patches are not on `claude/lane-content-fixes` at `d7dfaccc7`. The integrator has asked its lane to push them. I read them in the order the lead gave: the exam patches, then 2-COURSE with 3, 4 and 5, then the hints.
+`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. No verdict yet; the lane marks all eleven "not yet gated".
 
-CONTENT-FIXES-2-COURSE arrived at 22:10 UTC and is mine to read. No verdict yet. sha256 `70b131577ec0`; rebuilt on the lane's base, tree `9a4e568d9b2a`, as the lane says; it applies on main `870b3d78159b` above 1, 2 and 1B, tree `fc47fbc51c23`.
+**One fault already: 2-COURSE does not apply over CONTENT-FIXES-1-MARKING-COMBINED.** Two ledger records clash (the Algebra I bank's and the release manifest's). If the combined patch goes to main, 2-COURSE and everything above it must be cut again.
 
 ## The patches underneath: rebuilt, not judged here
 
