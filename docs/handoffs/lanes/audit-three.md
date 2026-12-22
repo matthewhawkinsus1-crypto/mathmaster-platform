@@ -2,6 +2,61 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The six hint patches, grades 6 to 8: all 649 hints read. Seven fail
+
+**Covers:** `claude/lane-content-fixes` at `c0db0c5ee`. Each tree on the lane's base is the lane's. The last column is on main `870b3d78159b`, over every content patch before them.
+
+| Patch | sha256 | Tree, lane's base | Tree on main | Hints | Fail | Verdict |
+|---|---|---|---|---:|---:|---|
+| 1 | `00d4858859ae` | `f18f6d013c1c` | `6f7f4ce72a44` | 110 | 1 | **TAKE WITH CHANGES** |
+| 2 | `08c66bc24026` | `cdf6d680a16c` | `27f2fcb4d9af` | 110 | 1 | **TAKE WITH CHANGES** |
+| 3 | `bf83e5865e2a` | `c8f2a9a76597` | `d00be18fd6d0` | 110 | 0 | **TAKE** |
+| 4 | `234b86aaeca4` | `33fdd660bb43` | `c615a99b5aef` | 110 | 2 | **TAKE WITH CHANGES** |
+| 5 | `b86b23788f20` | `c553676e7098` | `029f5f562f5a` | 110 | 2 | **TAKE WITH CHANGES** |
+| 6 | `9a4c09dbaa7b` | `c1f0cc4a69c3` | `b0b22348b41b` | 99 | 1 | **TAKE WITH CHANGES** |
+
+All six verdicts are on the words. The lane will cut the patches again after the grades 6 to 8 lane's three land, and has not run its full gate on them. Each new cut needs its own check. All six also need the owner's yes to the words.
+
+### A wrong question that students can get today
+`mm_gen_6_6_7D_identity-inverse`, grade 6, on main now. It asks "which statement shows the **multiplicative** inverse property?" The answer marked right is `20+(-20)=0`, which is the **additive** inverse. No option shows the multiplicative one. Every version is wrong, and no patch in this set corrects it. In all three grade files, change "multiplicative" to "additive" in the question.
+
+### The seven that fail
+In every row the new words are ones I put into the banks in scratch. All ten new hints below pass the lane's hint test, which checks the limits and that no hint holds the answer.
+
+| Patch | Question | The hint | Why it fails | Words I tried |
+|---|---|---|---|---|
+| 1 | `6_6_3C_elevator-subtraction` | "Start at the first floor on a number line. Count down one floor at a time, past the ground floor." | "First floor" reads as floor 1. In 29% of versions the lift never goes below ground. | "Mark the starting floor on a number line. Count down one floor for each floor it moves." |
+| 2 | `6_6_7D_identity-inverse` | "Multiplicative tells you the operation. An inverse brings you back to 1." | True of the question's words, but it fits none of the options. | With the question corrected: "Additive tells you the operation. Look for a number and its opposite." |
+| 4 | `7_7_10B_equation-point` | "Undo the addition first. Then undo the multiplication." | In 48% of versions it is a subtraction: 7x − 4 = 45. | "Undo the number without x first. Then undo the multiplication." |
+| 4 | `7_7_10A_reverse-total` | "What happens to the number next to the x-term?" | Other hints use "the number next to x" for the multiplier. Here it means the number subtracted. | "Do the same thing to both sides. What happens to the number that was subtracted?" |
+| 5 | `8_8_2B_pi-comparison` | "Write both numbers as decimals with two places. Then compare the hundredths." | For 3.60 and 3.14 the hundredths digits are 0 and 4, which points to the wrong answer. 38% of versions. | "Write both numbers as decimals with two places. Compare one place at a time, from the left." |
+| 5 | `8_8_5I_reverse-rate` | "Undo the addition first, then the multiplication." | In 48% of versions it is a subtraction: y = mx − 15. | "Put the point into the equation. Undo the number without m first, then the multiplication." |
+| 6 | `8_8_7D_straight-line-vs-grid-path` | "The two walks are legs of a right triangle." | The two walks in the question are the grid walk and the straight one. The straight one is the longest side. | "The walks east and north are legs of a right triangle. Which side is the straight route?" |
+
+**None of the 649 gives the answer away.** My script flagged two, `6_6_6A_input-output` and `8_8_5B_interpret-the-constant`. I read both and they are sound. Apart from the seven above, I found no hint that contradicts its solution.
+
+### Could be plainer, not owed
+- `8_8_8A_verbal-match`: "Which number is multiplied by the number?" Tried: "What is the unknown number multiplied by?"
+- `8_8_10C_rotation-table`: "Take that number from the point" leaves out the opposite sign, and "take from" can mean subtract. Tried: "Look at what the rule puts first, and its sign. Then find that number in the point."
+- `8_8_10C_translation-rule`: "Does it go up or down?" in a question about moving up. Tried: "Does that number get bigger or smaller?"
+- `7_7_7_predict-y` and `7_7_11B_does-the-value-fit` say "add" where about half the versions subtract.
+
+### 649 and not 676: the 27 left out
+The lane's page names them, and the count is right.
+- **11 already have a hint of their own:** `6_6_2B_opposite`, `6_6_3B_improper-fraction-effect`, `6_6_3B_compare-multipliers`, `6_6_4B_compare-unit-rates`, `6_6_4F_one-percent`, `6_6_4F_ten-percent`, `6_6_4F_twenty-five-percent`, `6_6_4F_seventy-five-percent`, `6_6_12D_percent-bar-largest`, `7_7_4A_graph-point`, `7_7_7_graph-point`.
+- **7 get one in CONTENT-FIXES-5-TAGS**, which I have read: `8_8_3B_coordinate-image`, `8_8_3B_table-coordinate`, `8_8_3B_reverse-factor`, `8_8_10A_translate-point`, `8_8_10A_rotation-table`, `8_8_10A_reverse-translation`, `8_8_11A_trend-predict`.
+- **9 are the grades 6 to 8 lane's**, hint included. I have not read those: `6_6_7A_prime-factor-power`, `6_6_7A_equivalent-expression-value`, `6_6_10A_solve-addition`, `6_6_10A_solve-subtraction`, `6_6_10A_solve-multiplication`, `8_8_3C_write-image-x`, `8_8_3C_context-vertex`, `8_8_8C_break-even`, `8_8_8C_table-check`. Until that lane lands, these keep the old general sentences.
+
+### What I ran
+- **Read:** every hint beside its question, key, number ranges and solution. No hint has a changing number in it.
+- **Nothing else moves:** in all 649 questions only the hint and the version number change.
+- **A secure Test never sends a hint:** all 676 questions issued as a secure Test and as a retest, 1,352 in all. No hint and no solution was in what the browser gets.
+- **Tests:** the lane's hint test, the writing standard, version and release tests, 23 of 23. The long-text list loses two lines and gains none. The ledger passes on patch 6; I did not run it on 1 to 5.
+- **Planted faults:** the answer put in a hint, and an old general sentence put back. Both red. No test can see a hint that is untrue, so these need a reader.
+- **First load:** the only browser file touched is the release stamp, 1,151 bytes before and after. I did not build or measure it.
+
+**Not run by me:** the full platform suite, a build, a browser.
+
 ## CONTENT-FIXES-3, 4 and 5 (wording, explanations, tags)
 
 **Covers:** `claude/lane-content-fixes` at `c0db0c5ee`. All three stand on 2-COURSE.
@@ -242,7 +297,7 @@ The lane sent it to audit eight. Neither audit eight's page nor the integrator's
 
 ## The eleven patches, and 2-COURSE: all pushed at 22:43 UTC on 22 December, being read
 
-`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. The two exam patches, 2-COURSE and 3, 4 and 5 have their verdicts above. The six hint patches are being read.
+`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. The two exam patches, 2-COURSE and 3, 4 and 5 have their verdicts above. So have the six hint patches.
 
 **One fault already: 2-COURSE does not apply over CONTENT-FIXES-1-MARKING-COMBINED.** Two ledger records clash (the Algebra I bank's and the release manifest's). If the combined patch goes to main, 2-COURSE and everything above it must be cut again.
 
