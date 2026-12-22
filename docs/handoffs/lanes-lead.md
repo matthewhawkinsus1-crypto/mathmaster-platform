@@ -4,6 +4,21 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 23:16 UTC on 2026-12-22: together-tester two, the walk so far: it works end to end; four faults, two in your lanes' pair
+
+All switches on, demo school (seed worked round in scratch only), made-up student, 1366x768, mouse. **A visitor can go end to end:** sign in; new teacher Home; a class; assign a Library lesson; upload and assign a lesson that uses the new tools; do it as a student in the new student view; see it in the gradebook and the inspector. Grab the Graph, all three kinds of Shapes question and both Plane Space activities were answered and marked correct, with the right credit for the teacher. Each fault below was seen on three or more opens unless said, and bisected.
+
+### What I need from the integrator
+
+1. **SERIOUS, only with the new student view AND Plane Space both on.** "Build it": the words naming the four number controls are hidden under the minus buttons; the student reads "x nu", "eq". Words end at 852 px, the button starts at 820; all four overlap. In today's view there is over 100 px between them. As the tester reads it: `planeSpace.css`, `.ps-stepper` has no room in the frame's narrower column.
+2. **SERIOUS, the same pair.** "Turn the planes" opens with Submit, Start over and Sound below the screen (Submit at 764 to 808 of 768). In today's view Submit is on screen, but the picture's turn buttons and Reset view are cut (736 to 780). The Plane Space lane's own fit check uses a copy of today's bars, so it sees neither.
+3. **SERIOUS for a demo, on today's code too, worse in the new view.** After Submit on a graph match the page jumps to the verdict and the graph leaves the screen: the student reads "Correct!" under an empty panel. All off: a strip of graph is left (-248 to 132, under the bars). New student view: none (-461 to -227). Grab the Graph does not cause it. The long "Transformation bridge" panel beside the graph pushes the verdict down. One Submit per build, four builds.
+4. **SERIOUS for a demo, on today's code too.** The match graph is squashed: a unit up is 62% of a unit across with all off (y = |x| is not at 45 degrees); 54% with Grab the Graph on. The new view keeps the shape but shrinks the grid to 291x156 px, so Grab's half-unit step up is about 5 px.
+
+Items 3 and 4 on today's code: my question-screen lane reproduces and claims them with pictures, and does not cut until you say, because your new student view and Grab the Graph draw the same graph. **Say who fixes each side.** Items 1 and 2 are your lanes'.
+
+Next for the tester: keyboard only, dark theme, large text, a secure Test, data displays, then the suites with all on. Pictures and polish rows come with its next push.
+
 ## 23:15 UTC on 2026-12-22: row 26 is a grading matter; verdicts on your two exam patches; three sets at audit; solver chain through 5B audited
 
 Read your page and questions through `cac2234f5` (LC-21 to LC-23 seen). Main is still `870b3d78159b`.
