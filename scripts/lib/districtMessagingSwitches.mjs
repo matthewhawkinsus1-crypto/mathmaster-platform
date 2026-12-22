@@ -292,12 +292,18 @@ export const applyPlan = async ({ db, plan, libraries, serverTime, outDir, opera
   };
   writeJson(path.join(outDir, RECEIPT_FILE), pending);
   if (plan.route === 'current') {
-    for (const write of plan.writes) {
-      // eslint-disable-next-line no-await-in-loop
-      if (write.name === 'familyMessaging') await libraries.familyOutbox.saveMessagingSettings({ db, input: { mode: write.value.mode, testDistrictIds: write.value.testDistrictIds }, byEmail: plan.operatorEmail, nowMs });
-      // eslint-disable-next-line no-await-in-loop
-      else await libraries.noticeOutbox.setTeamsNoticeSwitch({ db, mode: write.value.mode, byEmail: plan.operatorEmail, nowMs });
-    }
+    // The library's writers stamp as a writer handed no caller does: inside a district's run, with that district;
+    // outside one, with the current district until claimRequired is on, and a refusal after. So the run is
+    // started for the district it names (R5-PRE4), as a scheduled job's pass for one district is
+    // (libraries.runInDistrict: functions/lib/districtRequest.js withEachDistrict, as scripts/purge-students.mjs).
+    await libraries.runInDistrict(plan.district, async () => {
+      for (const write of plan.writes) {
+        // eslint-disable-next-line no-await-in-loop
+        if (write.name === 'familyMessaging') await libraries.familyOutbox.saveMessagingSettings({ db, input: { mode: write.value.mode, testDistrictIds: write.value.testDistrictIds }, byEmail: plan.operatorEmail, nowMs });
+        // eslint-disable-next-line no-await-in-loop
+        else await libraries.noticeOutbox.setTeamsNoticeSwitch({ db, mode: write.value.mode, byEmail: plan.operatorEmail, nowMs });
+      }
+    });
     await auditRef.set({ ...plan.audit, createdAt: serverTime });
   } else {
     const batch = db.batch();
@@ -433,6 +439,9 @@ export const runMessagingSwitches = async ({
   const plan = buildPlan({ project, request, facts, switches, currentDistrict, values, operatorEmail });
   const report = dryRunReport({ plan, facts, switches });
   if (!execute) return { written: false, plan, report };
+  // The current district's run writes through the library, inside a run of that district: a run handed no
+  // district helper is refused here, before the receipt's folder is made or anything is written.
+  if (plan.route === 'current' && typeof libraries?.runInDistrict !== 'function') throw new MessagingSwitchesRefused(['No district helper was handed in (libraries.runInDistrict). Nothing was written.']);
   if (planGiven !== plan.fingerprint) throw new MessagingSwitchesRefused(['--plan does not match the plan made now: the request, the project, the switches or what is stored changed since the dry run. Run the dry run again and read it.']);
   const receipt = await applyPlan({ db, plan, libraries, serverTime, outDir, operator, tool, nowMs });
   return { written: true, plan, report, receipt };

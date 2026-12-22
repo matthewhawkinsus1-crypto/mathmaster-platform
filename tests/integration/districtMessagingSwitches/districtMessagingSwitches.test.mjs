@@ -43,7 +43,11 @@ const {
 } = await import('../../../scripts/lib/districtMessagingSwitches.mjs');
 const familyOutbox = require(path.join(repo, 'functions/lib/familyMessageOutbox.js'));
 const noticeOutbox = require(path.join(repo, 'functions/lib/teamsNoticeOutbox.js'));
-const libraries = { familyOutbox, noticeOutbox };
+// The district helper the command line hands in (scripts/set-district-messaging-switches.mjs): the current
+// district's writes go through the libraries inside a run of the district named (R5-PRE4).
+const { withEachDistrict } = require(path.join(repo, 'functions/lib/districtRequest.js'));
+const runInDistrict = (district, work) => withEachDistrict('set-district-messaging-switches', async () => [district], () => work())();
+const libraries = { familyOutbox, noticeOutbox, runInDistrict };
 
 const A = resolveDistrictProfile().id;
 const B = 'district-b';
@@ -403,5 +407,70 @@ test('the way back refuses a route that does not fit the district (the first aud
     const result = await execute(requestOf({ district: B, teams: 'off' }));
     assert.match(await refusalOf(back({ receipt: { ...result.receipt, district: A, targets: { teamsNotices: [`districts/${A}/status/teamsNotices`] } } })), /does not fit/);
     assert.match(await refusalOf(back({ receipt: { ...result.receipt, route: 'current' } })), /does not fit/);
+  });
+});
+
+// R5-PRE4. The libraries' writers stamp as a writer handed no caller does: with claimRequired on (release R5), a
+// refusal outside any district's run. So the current district's run is started for the district it names.
+const R2_ON = Object.freeze({ ...BOTH, stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+const R5_ON = Object.freeze({ ...R2_ON, claimRequired: true });
+const auditLines = async () => (await db.collection(AUDIT_COLLECTION).get()).size;
+
+test('R5-PRE4: with claimRequired on, the current district\'s run is started for the district it names, and writes exactly what it writes with claimRequired off', async () => {
+  const written = async (switches) => withSwitches(switches, async () => {
+    await reset();
+    const before = await dump();
+    const outDir = path.join(tmp('claim'), 'run');
+    const result = await execute(requestOf({ district: A, family: 'test', testStudents: '600001', teams: 'off' }), { outDir });
+    assert.equal(result.receipt.state, 'written');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, 'messaging-switches-receipt.json'), 'utf8')).state, 'written');
+    const after = await dump();
+    return Object.fromEntries(changes(before, after).filter((where) => !where.startsWith(`${AUDIT_COLLECTION}/`)).map((where) => [where, after[where]]));
+  });
+  const withClaim = await written(R5_ON);
+  assert.equal(JSON.parse(withClaim['disciplineStatus/familyMessaging']).mode, 'test');
+  assert.equal(JSON.parse(withClaim['disciplineStatus/teamsNotices']).mode, 'off');
+  assert.equal(JSON.parse(withClaim[`districts/${A}/status/familyMessaging`])[DISTRICT_FIELD], A, 'A\'s copy carries A');
+  assert.equal(await auditLines(), 1, 'one audit line');
+  assert.deepEqual(withClaim, await written(R2_ON), 'the same documents, byte for byte, with claimRequired off');
+});
+
+test('R5-PRE4: a run started for no district is refused by the library before any database write once claimRequired is on; its receipt stays pending and the way back refuses it', async () => {
+  await withSwitches(R5_ON, async () => {
+    const outDir = path.join(tmp('no-district'), 'run');
+    const request = requestOf({ district: A, family: 'test', testStudents: '600001', teams: 'off' });
+    const dry = await run(request);
+    const before = await dump();
+    // What the command did before R5-PRE4: the libraries' writers called outside any district's run.
+    const outside = { familyOutbox, noticeOutbox, runInDistrict: (district, work) => work() };
+    await assert.rejects(
+      run(request, { libraries: outside, execute: true, planGiven: dry.plan.fingerprint, outDir }),
+      (error) => error?.code === 'permission-denied' && error.message === 'This account is not assigned to a district.',
+    );
+    assert.deepEqual(await dump(), before, 'nothing was written: no setting, no copy, no audit line');
+    const receipt = JSON.parse(fs.readFileSync(path.join(outDir, 'messaging-switches-receipt.json'), 'utf8'));
+    assert.match(receipt.state, /^pending/);
+    assert.match(await refusalOf(back({ receipt })), /did not finish/);
+  });
+  // With claimRequired off the same run, outside any district's run, writes as it always did.
+  await withSwitches(R2_ON, async () => {
+    const outside = { familyOutbox, noticeOutbox, runInDistrict: (district, work) => work() };
+    const result = await execute(requestOf({ district: A, teams: 'off' }), { libraries: outside });
+    assert.equal(result.receipt.state, 'written');
+  });
+});
+
+test('R5-PRE4: the current district\'s run handed no district helper is refused before the receipt\'s folder is made or anything is written; another district\'s run needs none', async () => {
+  await withSwitches(BOTH, async () => {
+    const outDir = path.join(tmp('no-helper'), 'run');
+    const request = requestOf({ district: A, teams: 'off' });
+    const dry = await run(request);
+    const before = await dump();
+    assert.match(await refusalOf(run(request, { libraries: { familyOutbox, noticeOutbox }, execute: true, planGiven: dry.plan.fingerprint, outDir })), /No district helper was handed in/);
+    assert.equal(fs.existsSync(outDir), false);
+    assert.deepEqual(await dump(), before);
+    // A dry run needs none, and neither does another district's run (it writes its copies itself, each carrying the district).
+    assert.equal((await run(request, { libraries: { familyOutbox, noticeOutbox } })).written, false);
+    assert.equal((await execute(requestOf({ district: B, teams: 'off' }), { libraries: { familyOutbox, noticeOutbox } })).receipt.state, 'written');
   });
 });
