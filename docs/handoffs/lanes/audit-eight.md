@@ -45,7 +45,7 @@ On main `32a5b9bb4`, plain diffs, from `claude/lane-content-fixes` (`d59fd05a1`)
 
 From `claude/lane-accessibility-fixes` (`cb5a31137`), on main `32a5b9bb4`, plain diffs. Group 1 `b40feb248622`, group 2 `ec142de0728d`, group 3 `0abfbafa1759`. All 23 patches and the three groups give the trees the lane states (last tree `a458a7adaa5f`); ledger 0 after each one, lint 0. The groups also apply on the newest main (`3c11bfcef`), with the content and STAAR wording patches after them.
 
-**All TAKE, with the owner's yes.** My full run on the last tree is clean: 22,103 pass, 0 fail, 2 skipped. N and R change what a support's record says, so their verdict is audit six's; I checked only that they apply and that their browser cases pass.
+**All TAKE, with the owner's yes.** My full run on the last tree is clean: 22,103 pass, 0 fail, 2 skipped. Group 3 was then cut again (`3b8f8619434a`, last tree `d6df4a8a4fcf`) for one comment in `src/index.css` and its ledger row; I compared the trees and nothing else differs. All six of its trees match and each ledger exits 0. N and R change what a support's record says, so their verdict is audit six's; I checked only that they apply and that their browser cases pass.
 
 | Group | Patches | Verdict | What is owed |
 | --- | --- | --- | --- |
@@ -88,6 +88,20 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 - My own reading at 1366 and 390: the letters on choices not picked are 16.1:1 in light (1:1 on main) and 15.28:1 in dark. The picked letter is white on blue as before, 4.51:1.
 - Its browser check passes, and goes red when I put the white back. 818 of 818 in the platform test files that read this screen or the accessibility checks.
 - Not run: my own full suite on K alone. The lane's, on all its patches together, has 22,094 pass, 0 fail, 2 skipped.
+
+### Geometry: diagrams (`NEW_COURSES`, off)
+
+`GEOMETRY-C-DRAWINGS` (`0d6834dfb957`), on the Proof Builder. **TAKE WITH CHANGES.** It is a picture only; nothing marked changes.
+
+- sha256 and tree (`d3e06851cab7`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as main. Related tests 220 of 220. The lane's keyboard run passes at both sizes, authored and issued.
+- **The drawings:** I looked at all 15 (nine shapes from the tests, six proofs). Every letter is clear of the lines, and every mark agrees with what is given.
+- **What the lane had not looked at:** dark, 150% and 200% text, a contrast theme, 320 to 1366 wide: clear, nothing sideways, no page errors. A typed-answer question with a diagram imports, assigns and shows to a student. A diagram whose marks disagree with it is stopped, with the reason. On a printed worksheet the picture is clean.
+- **Owed 1: in a short window the pinned picture hides its own words.** At 1024x560 the bottom of the picture, "Given" and "Prove" sit under the bottom toolbar until the last lines of the proof. At 1280x585 "Prove" does. From 1366x625 up all is well. It should be pinned only when it fits.
+- **Owed 2: a proof prints with nothing to work on** (this belongs to the Proof Builder patch). "Put the lines of this proof in an order" prints the picture and an empty box: no lines, no Given or Prove, and no answer on the teacher's copy. The print check gives no error or warning. Print the lines, or have the check say so.
+- **Owed 3, words:** proof 2's description leaves out its matching marks and right angle, and says line PM crosses AB, where the picture stops at M. The patch's own rule asks for every mark.
+- **Planted faults:** 6 of 9 red. Green: lengths 20% apart accepted as matching (the rule is 4%); a side's label with no room not reported; a line that stops short of its last named point. Tests owed for the first two.
+- Raised, not owed here: a figure's letters do not grow with the student's text size, as with today's figures.
+- Not run: my own full suite. The lane's: 22,152 pass, 0 fail, 2 skipped.
 
 ### Geometry: the Proof Builder (`NEW_COURSES`, off)
 
@@ -209,7 +223,9 @@ Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen re
 
 `GRADES-6-8-5-circle-graphs` (`ed29b266ca7d`), on main `d542afea7b2f` with patches 1 to 3. **TAKE WITH CHANGES.** The answer keys and the server's part are audit ten's.
 
-- A second cut (`9b67e65d3d2f`) changes only the drafts' numbers and the tests; the drawing is the same code, so all of this stands.
+- **The recut (`1907600ffb59`, tree `27b3d8623c2c`): TAKE WITH CHANGES, one line, once the lane's full suite is clean.** The three points below are fixed: the words are the size the student asked for (14 px, 21 px at 150%), titles wrap, and 9% is refused. Ledger 0, lint 0, off build 783 of 783 the same, 38 of 38 tests, 5 of 5 new planted faults red. I drew 100 cases, 320 to 1366 wide, up to 200% text.
+- **Still owed:** where the names are listed under the circle, a part with a ten-letter name (the most allowed) loses the start of its line, such as "A: Basketball, 20%", at 390 with 200% text and at 360 with 150%. The list's left edge goes below zero; keep it at 4 or more. No draft question reaches this.
+- What follows is about the first cut.
 - sha256 and tree of the first cut (`235e268e4f25`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as patch 3's. Its test file: 36 of 36.
 - **What reads well:** at normal text on a laptop and at 390 wide, light, dark and in a contrast theme. I measured every part's arc in the drawing, for the five questions and five harder graphs of my own: each matches its number. No name touches another or the circle. A screen reader's table has the same numbers.
 - **Owed 1: on a phone, larger text makes the graph's words smaller.** In `circle-part` and `circle-two-parts` at 390 wide they are 13.3 px at normal text, 12.5 at 150% and 12.0 at 200%. In the bar graph, histogram, dot plot and box plot they go from 13 to 19.5 and 23.4. At normal text they are 10.3 px at 360 wide and 6.3 at 320, too small to read.
