@@ -223,11 +223,17 @@ could draw what it has while the rest is worked out, as today's does.
 
 ## With the accessibility fixes
 
-- **"Decluttered interface" on My Path (answer 191, their `A11Y-Q`):** this lane does not redraw My Path's parts, it restyles today's.
-  Their `data-clutter="hide"` therefore reaches the new view with their patch, and nothing here sets how those parts are displayed.
-  Class points: this lane draws none of its own. **To check when `A11Y-Q` is pushed:** the new view with that support on.
-- **Larger text (`A11Y-M`):** every text size in `studentPlaces.css` uses `--mm-px`; there is no large-text rule in it.
-- `A11Y-C`, `H`, `I`, `J` and `K` apply on the combined copy with no clash in the code.
+Tried on 22 December: all their patches (`A11Y-0` to `A11Y-S`, c57558e38, in their order) on the combined copy of bc4302155.
+
+- **"Decluttered interface" on My Path (answer 191, their `A11Y-Q`): holds in the new view**, at 1366 and 390 wide. Gone: the class
+  points, the reason lines, the count of skills mastered, "Also open to you" and "Coming up next". Kept: the four sessions with Start, days
+  left, "Browse all topics", which opens the whole list from the keyboard. Support off again: all back. This lane adds nothing for it.
+  Checked by hand with a temporary script; it becomes a part of this lane's browser driver once `A11Y-Q` is in the copy.
+- **One sentence is then untrue**, on today's screen too: "MathMaster picked these for you and says why", with the why hidden.
+  `WeeklyPathGoalPanel.jsx`; raised with the accessibility fixes lane.
+- **Larger text (`A11Y-M`):** every text size in `studentPlaces.css` uses `--mm-px`; there is no large-text rule in it. Not tried on screen.
+- **Landing together:** the code goes in without a clash. What clashes: one passage of a browser test, `newStudentViewBarText.mjs`
+  (`A11Y-M`; keep its text size and the frame lane's "five places"), and ledger records from `A11Y-B` on. Whichever lands second is cut again.
 
 ## Departures from the approved design
 
