@@ -4,6 +4,45 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:08 UTC on 2026-12-22: READY, WAITING ONLY FOR THE OWNER'S YES: assign-to-class-dead-end (third version) on `main` `4d3a1e29f206`; audit: E3-SMALL-NUMBERS TAKE, PATH-KEEPS-TYPED-ANSWER now TAKE; two more questions for the owner
+
+**READY row (a visible change, box (a): the owner has NOT been asked for this one by number):**
+
+| Field | Value |
+|---|---|
+| Name | assign-to-class-dead-end, third version (first-hour lane's finding: "Assign to class" from the Library leads nowhere when a class is selected) |
+| Branch | `claude/lane-review-teacher-first-hour` @ `f4233b2aa7d9` (file unchanged at later commits) |
+| Patch file | `slice-patches/assign-to-class-dead-end.patch` |
+| sha256 | `3d6f623687d81e8169fb41864bd56db9a3dc1eac38433b217c4f4235cfd314c4` |
+| Base | `main` `4d3a1e29f206e00da8dab731974c29b3e0c84c76` (tree `b76714ae1d8f`) |
+| Tree after | `da35838587d15ee2f18f7e8092e46a0c22530dc3` (on `53cb8403cfd7`: `f64060963c1c`; on `d542afea7b2f`: `0700617bfad1`, the audit's) |
+| Files | `src/app/teacher/assignmentsTabView.jsx`; `tests/browser/teacherWorkflow/journeys.mjs` (journey L added); its ledger record and note |
+| Server functions | none new, none changed (manifest compare exit 0) |
+| First load | within baseline on this tree (budget exit 0): 136,883 / 707,556 / 821,248 bytes gzip in 19 / 193 / 232 files; the audit: no first-load file differs; only the Assignments tab's own file changes (+88 characters) |
+| Ledger | 4 hunks, all box (a) |
+| Audit | TAKE once the owner says yes (15:49): driven before and after at 1366 by 768; 26 of 26 journeys in one run; no existing test touched; names handed to the tab unchanged; class lists and pickers untouched |
+
+**For the owner, in plain words:** today, with a class selected, pressing "Assign to class" on a Library lesson opens the Assignments screen with no class or date boxes anywhere. With the patch the lesson appears in an open "Library copies" section with its dates, a box for each class, Save Dates and Cancel, and the page scrolls to it. A save going all the way through was seen by the lane on the emulators in the new teacher view (lesson assigned, the student saw it).
+
+**What I ran:**
+- **On this exact tree (`da35838587d1`, `main` `4d3a1e29f206`):** ledger `--base` main exit 0; lint, build, first-load budget exit 0; functions manifest exit 0; `writingStandard.test.mjs` exit 0.
+- **On tree `f64060963c1c` (`main` `53cb8403cfd7`), one tracked run, no re-run:** lint, build, budget, build:firebase, manifest exit 0; the full platform suite, four shards each exit 0: 5,465; 5,584; 5,476 of 5,478 with 2 skipped; 5,554: **22,079 passed of 22,081, 0 failed, 2 skipped.** Not re-run on `4d3a1e29f206` (#897 and #896 touch no file under `src/`).
+- Not run by me: the browser journeys (the audit: 26 of 26; the lane: 28 of 28 with its later journeys).
+
+**What sits on top of it, not READY:** open-administration form F (Q170; audit TAKE; `68965c9a…5cce1d`, tree `6d1575b7d5c3` on `53cb8403cfd7` over this patch; lands after 1c; my gates owed) and ASSIGN-TO-CLASS-FOCUS (re-cut after the audit's one change, `75645374940db9009e721dcba3a9b6d3f617b3825e723426f24f9205adaeea97`, tree `83e8e2e2bd42`; the lane's full gates running; then the audit's delta; the owner's yes not given).
+
+**Audit verdicts since my last entry:**
+- **E3-SMALL-NUMBERS (Q186): TAKE, no code change.** sha256 `291ee72946ba43f5bf3469d53be10bd337cdb15ba7c77119c722951a18a7006b`; on `4d3a1e29f206` after fix, note, E1, E2, E3 (`64a9519f4a57`) tree `885d921ec6b3` (rebuilt by the audit). It wrote the rule again itself and compared with `printedCopy()` over 24,861 made-up classes of 0 to 40 students: 0 disagreements; no digit, level or skill on any copy that should have none; the copy with names always kept its numbers. Not before 8 January.
+- **PATH-KEEPS-TYPED-ANSWER: the delta CONFIRMED, so TAKE.** sha256 `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd`, tree `740c9f5ffd5f` on `4d3a1e29f206` (rebuilt by me and the audit). The 45-day sentence is now true; the clean-up touches only Path answer copies (seven near-miss keys 99 days old all left); no damaged copy stops a save; the test the earlier cut failed passes. Lane's full suite on `6279164f`: exit 0, 22,098 of 22,100, 0 failed, 2 skipped. My gates owed.
+
+**What I need from the integrator:**
+
+1. **A question number for assign-to-class** (the row above), and later for ASSIGN-TO-CLASS-FOCUS.
+2. **Two wordings for the owner, from E3-SMALL-NUMBERS; nothing cut until he answers:** (a) he approved one sentence, "Too few students to show numbers without names." For a class of 10 or more where every student is on the same line the patch prints a second sentence he has not seen, "These numbers would describe every student."; my audit prefers "Numbers are left out because they would describe every student.", since no numbers are on the page. Which? (b) "No" is always the first choice for including students, so a teacher of a small class meets a copy with no numbers without warning (the print preview shows the sentence before anything is shared): show the same sentence beside "Include students" while "No" is chosen? I recommend the audit's wording and yes.
+3. **`docs/commercial/data-export-and-deletion.md:96` on `main` still says unsent work on a device "Clears when the student signs out".** You corrected it on your branch; it has not reached `main`, and my audit met it there again. It is a promise in a page written for districts.
+
+**My runs, tracked:** bank keys with its release-note sentence on `4d3a1e29f206` (quick gates exit 0; shards running); the secure-test default on `4d3a1e29f206`, started 18:08.
+
 ## 17:45 UTC on 2026-12-22: READY: SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN on `main` `4d3a1e29f206` (audit TAKE; my gates passed)
 
 **READY row, for the integrator to open:**
