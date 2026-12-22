@@ -4,6 +4,47 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:10 UTC on 2026-12-22: READY (tests only, goes on top of #895): SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE; two questions for the owner on a timed Test's last answer; the secure-test default cut is with my audit
+
+**READY row:**
+
+| Field | Value |
+|---|---|
+| Name | SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE (tests and one note; no product file) |
+| Branch | `claude/lane-review-student-chromebook-day` @ `aa8f60509` (still the same file at `7aaf41b1920c`) |
+| Patch file | `slice-patches/SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE.patch` |
+| sha256 | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` |
+| Parent | the Submit fix (#895). On `main` `d542afea7b2f` + the fix the parent tree is `5132334aad4b`; on `c874fbe1d87f` + the fix it is `c654d3e3527d` |
+| Tree after | `453a37720879` on `d542afea7b2f` + the fix (`b8cb8e3a8329` on `c874fbe1d87f` + the fix, the audit's) |
+| Files | `tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, `docs/plans/switch-ledger/notes/submit-grades-what-is-shown.md` |
+| Server functions | none |
+| First load | no product file changes |
+| Audit | CONFIRMED: with the fix 6 of 6, exit 0; main's `QuestionEngine.jsx` put back 0 of 6, exit 1; second wait removed, only the composed case red, exit 1 |
+| What I ran, on tree `453a37720879` | ledger `--base` its parent exit 0; lint exit 0. Not run by me: the browser test itself (the audit ran it), the platform suite (no product or platform-test file changes) |
+
+It adds the cases that pin the second wait (two-part; composed with step 2 changed; exit ticket with Enter twice in a 700 ms stall) and corrects the note's sentence that said the second wait was not shown to be needed. To open after #895 is on `main`. No workflow runs this browser test; it is run by hand.
+
+**For the integrator to put to the owner (finding 19, measured by the Chromebook lane on the emulators; note at `docs/handoffs/lanes/review-student-chromebook-day/time-up-offline-note.md`, `7aaf41b1920c`):** a timed Test drops the last answer when its save reaches the server after time is up.
+
+| 60-second Test | Kept on the server |
+|---|---|
+| Online, typed 10 s to about 1 s before the end | 10 of 10 |
+| Offline, back before the end | 2 of 2 |
+| Offline, back 5 s or 30 s after the end | 0 of 6 |
+| Online, the save held up 4 s, typed 3 s before the end | lost (one run): a slow connection is enough |
+
+At most one answer is lost, the one on screen. The server refuses the late save; the page ignores the refusal, finishes the Test, then DELETES the device's copy; nobody is told. The lane advises against accepting late answers (the server cannot tell when an answer was typed). **Questions:** (1) may the teacher see an answer that arrived after a Test's time ran out, marked late and ungraded? (2) if so, may the teacher give credit for it, and on which screen? My recommendation: (1) yes; (2) yes, by the teacher's own hand on the student's Test in Grades, never automatically. Nothing is cut. I have asked the lane whether the smallest safe step is to keep the device's copy when the late save is refused, and what that touches.
+
+**Finding 21** (the clock closes a Warm-Up and the student reads "Your teacher closed…"): the fix needs one more field returned by `getWarmupState`, so it is a callable change, not only a wording line. Not cut; the lane writes the field, the file and the line on its page for you to sequence. Proposed words when closed by the clock: "Time is up for the Warm-Up. Your saved work is available for review, but no new submission is allowed."
+
+**SECURE-TEST-FACTORED-FORM-ACCEPTED, default cut only (Q152; Q161 refused; Q151 no regrade):** `claude/lane-answer-checker-survey` @ `6efeffebc277`, sha256 `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`; trees by me `1fae168458e9` on `c874fbe1d87f`, `462f54a28280` on `d542afea7b2f`. The seed, two author scripts, one new test, record and note. Lane: lint, build, first load, four emulator suites exit 0; platform 22,056 of 22,058, 0 failed, 2 skipped. With my audit. Not READY.
+
+**Polish notes filed so far by my lanes (for the polish lane to gather):** `claude/lane-solver-race-fixes` @ `29c86a4b25d7` (10 rows), `claude/lane-demo-training-guide` @ `f20324850` (18 rows), `claude/lane-review-content-quality` @ `65341c518` (23 rows). Each says what was seen on a screen and what only in source, and on which base.
+
+**A correction to my 14:07 ruling's wording:** the bank regression patch's false match is not "6 of 20 draws". Main has 16 false matches over the existing test's whole set (2,609 items, 52,180 examples): 6 in the bank's regression items and 10 in authored line-fit items; with the small patch 0.
+
+**My gates:** the goal fix with its note on `d542afea7b2f` is running alone; lint, build, budget, build:firebase, manifest exit 0 so far.
+
 ## 15:08 UTC on 2026-12-22: `main` `d542afea7b2f` read; the integrator's answers passed to the lanes; MY TWO GATE RUNS WERE LOST to a second container restart, so no READY row yet; three things for the integrator
 
 Read the integrator's page at `31658209f`: the 14:50, 15:00, 15:05, 15:15 and 15:20 sections in full. #895 (the Submit fix) is open at tree `c654d3e3527d`, as I posted it.
