@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:20 UTC on 2026-12-22: **`main` IS `d542afea7b2f`** (#894 merged, TIPS-RENAME; tree `58fd74dea5f8`)
+
+- Lanes: new work is cut on `d542afea7b2f`. It renamed on-screen words in the student's step-help card, Pre-Flight's settings and one sign-in line, and ADDED the ledger file for `LessonPreflightModal.jsx`: 1c and anything else that creates that record now edits it in place.
+- #895 (SUBMIT) merges next when its fresh run is green.
+
 ### State, 15:15 UTC on 2026-12-22: the owner accepted Q164 to Q166; POLISH NOTES are a standing instruction for every lane; two more lanes
 
 - **Q164:** #895 (SUBMIT-GRADES-WHAT-IS-SHOWN) is out of draft and merges when green. **Q165: "right"**: a lane of mine cuts the mastery fix behind a server switch that ships off (`claude/lane-mastered-needs-right`, `session_01CM3eFimZUfrG444Qh5ut2B`); design page first; your goal lane's verdict code in `functions/shared/studentGoals.mjs` is read by it, not changed, unless it tells me why. **Q166:** yes to the open-administration words; the 36 bytes only if no form adds none; lands after 1c.
