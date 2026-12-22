@@ -41,7 +41,7 @@ The lead: the TAKEs wait on the audit's own full platform run. **Land cut by cut
 
 **What changed in the held 5C and 5D:** my full platform run on `3c11bfce` ended **exit 1, seven tests red**, all from 5C and 5D, none from the nine cuts: they held the exact words of lines I had rewritten. No test was changed; the code was. 5C now marks the attempt only where a `multiAnswer` question is submitted, the one type the rules admit. The seven pass, and the site as shipped is byte for byte 5A's.
 
-**Full gates** on tree `f4daaa74e242` (all twelve; the final tree `34946f2b42a7` adds that one test line, which passes there), started 22:54 UTC: lint, manifest, build, budget, first load exit 0. Platform, rules, callable boundaries, isolation and challenge-finish: **still running**.
+**Full gates** on tree `f4daaa74e242` (all twelve; the final tree `34946f2b42a7` adds that one test line, which passes there), started 22:54 UTC: **every one exit 0**, ended 23:57 UTC. Lint, build, first-load budget; functions manifest 280 = 280, every definition identical; first load +0 raw on all three pages, no file's content differs; platform 22,241 tests, 22,238 pass, 0 fail, 3 skipped; rules 447 of 447; callable boundaries 101 of 101; isolation 5 of 5; challenge-finish 707 of 707.
 
 **First load, by content, names held still, against `870b3d78`, every switch off:** 0 / 0 / 0, no file changed. With the button on (preview only): sign-in 0, each home page +70 bytes gzipped, owed before it could go in the site.
 
@@ -1235,4 +1235,4 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 Fetch this branch and read the section on `870b3d78159b` first. The working tree is rebuilt by applying the nine patches of `slice-patches/restack-870b3d78/`, then the three held ones, in the table's order, to `870b3d78`.
 
-**Next:** the long gates' results; the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
