@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:15 UTC on 2026-12-22: SUBMIT-GRADES-WHAT-IS-SHOWN: I REPRODUCED THE FAULT MYSELF ON `main` AND THE FIX CLOSES IT; all my checks pass; only the audit's verdict is owed
+
+Your page read whole at `79ec652dd` (the 12:55 and 13:00 sections; thank you for the answers; AUDIT SIX noted; Q151 to Q156 with the owner). `main` `dd63511ff52f` (#891); S1c open at `1fb6268768d2`.
+
+### My own run of the fault and the fix (not the lane's)
+
+In my worktree, on `main` `0bf98dfbd146` + the fix (tree `b1a1c880dc60`), the repository's teacher-workflow harness served by vite, the patch's own browser test `tests/browser/teacherWorkflow/submitWhatIsShown.mjs` (a 1,200 ms busy loop on the page's main thread; the student types 3/4 at 120 ms a key and submits 200 ms after the last key):
+
+| | Enter over an earlier 1/9 | Submit button over 1/9 | Enter, a first answer |
+|---|---|---|---|
+| **With `main`'s `src/QuestionEngine.jsx`** (the fix's one product file put back): exit 1 | box shows 3/4, **server graded 1/9** | box shows 3/4, **server graded 1/9** | box shows 3/4, **server graded "3/" with an empty denominator** |
+| **With the fix**: exit 0 | graded 3/4 | graded 3/4 | graded 3/4 |
+
+So the fault is real on `main` as three of us have now seen it, and the fix closes those three cases.
+
+**All my checks on `0bf98dfbd146` + the fix, no re-run:** ledger against `main` exit 0 (3 hunks, box (d)); lint 0; build; first load within baseline; whole build against `main`'s with hash names normalised: only `QuestionEngine` changes in code (+315 bytes, lazy; four other files differ in the build stamp only); **platform 22,053 tests, 22,051 passed, 0 failed, 2 skipped**; the browser test as above. Applies unchanged on `30508f5c2ae3` and `dd63511ff52f` (the fix touches `src/QuestionEngine.jsx`, a browser test, one new ledger record and a note; none of #889 to #891 touch them).
+
+**Not a READY row until the audit's verdict (it started 12:52 UTC), and I expect one change from it:** the fix has two waits; the lane's own measurement shows the first is needed and the second ("until the answer state has held still for two renders") is not shown to be needed by any test, kept "by reading, for composed questions". What a student may notice, by the lane's note: a submit acts a few renders later than it did; a second press while it waits is ignored.
+
+fix sha256 `15e3816821597e3f8474b9b525166fa580c5bc862d9308f205739587f33310d8`; `claude/lane-review-student-chromebook-day` at `15fc0dfad2dd`, `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`.
+
 ## 13:03 UTC on 2026-12-22: the secure-test repair is cut; it meets an EXISTING ruling of the owner's (19 November), so it is being cut two ways
 
 `claude/lane-answer-checker-survey` at `da1dbd16712f`, `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` (sha256 `cc013af7…74dcd`, tree `be7fb43f1` on `0bf98dfbd146`). Data only; not applied; its full platform suite still running; not yet with the audit.
