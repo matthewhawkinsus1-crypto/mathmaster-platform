@@ -10,7 +10,7 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. The same on the second batch of polish fixes (combined tree `793299b273bd`): exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on grades 6 to 8, all three patches (tree `a44f8d60ff90`): exit 0, 22,163 tests, 22,161 pass, 0 fail, 2 skipped. **My full runs on the accessibility fixes and the second Geometry patch are not finished**, so each of those verdicts stands only if its run passes. The lesson content patches run after them. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. The same on the second batch of polish fixes (combined tree `793299b273bd`): exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on grades 6 to 8, all three patches (tree `a44f8d60ff90`): exit 0, 22,163 tests, 22,161 pass, 0 fail, 2 skipped. The same on the three accessibility groups (tree `a458a7adaa5f`): exit 0, 22,105 tests, 22,103 pass, 0 fail, 2 skipped. **My full run on the second Geometry patch is not finished**, so that verdict stands only if it passes. The lesson content patches run after it. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
@@ -45,13 +45,13 @@ On main `32a5b9bb4`, plain diffs, from `claude/lane-content-fixes` (`d59fd05a1`)
 
 From `claude/lane-accessibility-fixes` (`cb5a31137`), on main `32a5b9bb4`, plain diffs. Group 1 `b40feb248622`, group 2 `ec142de0728d`, group 3 `0abfbafa1759`. All 23 patches and the three groups give the trees the lane states (last tree `a458a7adaa5f`); ledger 0 after each one, lint 0. The groups also apply on the newest main (`3c11bfcef`), with the content and STAAR wording patches after them.
 
-**All TAKE, with the owner's yes, once my full run on the last tree is clean.** N and R change what a support's record says, so their verdict is audit six's; I checked only that they apply and that their browser cases pass.
+**All TAKE, with the owner's yes.** My full run on the last tree is clean: 22,103 pass, 0 fail, 2 skipped. N and R change what a support's record says, so their verdict is audit six's; I checked only that they apply and that their browser cases pass.
 
 | Group | Patches | Verdict | What is owed |
 | --- | --- | --- | --- |
-| 1, teachers and sign-in | tests, K, E, D, F, A | TAKE, once my run is clean | Nothing. D was TAKE WITH CHANGES for one untrue sentence; put right. |
-| 2, student screens | B, C, G, H, I, J, L, P, S, T, U | TAKE, once my run is clean | Nothing. G was TAKE WITH CHANGES: "Comeback!" and "Second chance" were no longer read aloud. They are now. |
-| 3, supports in a student's plan | M, O, Q, V (N and R: audit six) | TAKE, once my run is clean | Nothing. O was TAKE WITH CHANGES: the math answer box had been left out. It is in now. |
+| 1, teachers and sign-in | tests, K, E, D, F, A | TAKE, with the owner's yes | Nothing. D was TAKE WITH CHANGES for one untrue sentence; put right. |
+| 2, student screens | B, C, G, H, I, J, L, P, S, T, U | TAKE, with the owner's yes | Nothing. G was TAKE WITH CHANGES: "Comeback!" and "Second chance" were no longer read aloud. They are now. |
+| 3, supports in a student's plan | M, O, Q, V (N and R: audit six) | TAKE, with the owner's yes | Nothing. O was TAKE WITH CHANGES: the math answer box had been left out. It is in now. |
 
 - **For the owner:** inclusion turns on larger text, high contrast and decluttered interface. So M, O and Q change the screens of every inclusion student.
 - **The lane's browser cases, run by me on the last tree: 51 of 51.**
@@ -88,6 +88,21 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 - My own reading at 1366 and 390: the letters on choices not picked are 16.1:1 in light (1:1 on main) and 15.28:1 in dark. The picked letter is white on blue as before, 4.51:1.
 - Its browser check passes, and goes red when I put the white back. 818 of 818 in the platform test files that read this screen or the accessibility checks.
 - Not run: my own full suite on K alone. The lane's, on all its patches together, has 22,094 pass, 0 fail, 2 skipped.
+
+### Geometry: the Proof Builder (`NEW_COURSES`, off)
+
+`GEOMETRY-B-PROOF-BUILDER` (`0db07ae4ef65`), on the second Geometry patch. **TAKE WITH CHANGES,** for its screens. What is marked right is the grading audit's.
+
+- sha256 and tree (`43408d81afad`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as main. Seven related test files: 83 of 83. The lane's keyboard run passes at both sizes, authored and issued.
+- **The six example proofs:** I checked every step, and each follows from the lines it names. They still need a teacher's check of the names of the reasons.
+- **My own walk, which the lane had not done:** mouse at 1366 and touch at 390, light and dark, normal and 150% text, and a 200% zoom window. All three screens work, nothing scrolls sideways, no page errors. A chosen line is plain in a contrast theme.
+- **The teacher's side:** the six proofs import and assign. A file with a broken step is stopped, with the question and the step named. I answered three as a student at 390; a wrong line was named on the screen, and mending it was marked right. The gradebook shows each line's mark, with its statement, reason and the lines it uses.
+- **Owed 1: in "write it", pressing ↑ twice puts the line back where it was.** The keyboard stays on the place, not on the line it moved. "Put it in order" does this right.
+- **Owed 2: the keyboard loses its place** when the last line is removed, and when "Add a line" goes because every line is used. It lands on the page itself.
+- **Owed 3, a test:** when a line moves above one it uses, that use is dropped. With this taken out every test stays green, and a student could be marked wrong for a use the screen no longer shows.
+- **Small:** one used line reads "(lines 2)" to the teacher; it should be "(line 2)".
+- **Planted faults:** 7 of 9 red. The two that stay green: owed 3, and one line that keeps the keyboard on a moved card, whose loss changes nothing today.
+- Not run: my own full suite. The lane's: 22,145 pass, 0 fail, 2 skipped.
 
 ### Geometry: shapes issued by the server, and the standards (`NEW_COURSES`, off)
 
@@ -194,7 +209,8 @@ Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen re
 
 `GRADES-6-8-5-circle-graphs` (`ed29b266ca7d`), on main `d542afea7b2f` with patches 1 to 3. **TAKE WITH CHANGES.** The answer keys and the server's part are audit ten's.
 
-- sha256 and tree (`235e268e4f25`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as patch 3's. Its test file: 36 of 36.
+- A second cut (`9b67e65d3d2f`) changes only the drafts' numbers and the tests; the drawing is the same code, so all of this stands.
+- sha256 and tree of the first cut (`235e268e4f25`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as patch 3's. Its test file: 36 of 36.
 - **What reads well:** at normal text on a laptop and at 390 wide, light, dark and in a contrast theme. I measured every part's arc in the drawing, for the five questions and five harder graphs of my own: each matches its number. No name touches another or the circle. A screen reader's table has the same numbers.
 - **Owed 1: on a phone, larger text makes the graph's words smaller.** In `circle-part` and `circle-two-parts` at 390 wide they are 13.3 px at normal text, 12.5 at 150% and 12.0 at 200%. In the bar graph, histogram, dot plot and box plot they go from 13 to 19.5 and 23.4. At normal text they are 10.3 px at 360 wide and 6.3 at 320, too small to read.
 - **Owed 2: a title is cut off.** "How students get to school" runs off both sides of the picture at 150% and 200% on a 390 phone, and at 150% on a 360 one.
