@@ -34,11 +34,12 @@ export const DEMO_SCHOOL_NAME = 'Bluebonnet Ridge High School';
  * demo's scans (tests/platform/demoSchoolFixture.test.mjs,
  * demoSchoolJourneys.mjs). "Test" alone is the product's own word on screen
  * (a Unit Test, the Tests tab, Secure Exams' test window), so only "test"
- * naming a test person or test data is forbidden; and "example" alone is the
+ * naming a test person or test data is forbidden; "synthetic division" and
+ * "synthetic substitution" are Algebra II's own words; and "example" alone is the
  * product's too (worked examples), so only the fixture's made-up names and
  * example domains are.
  */
-export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic|name unavailable)\b/i;
+export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic(?! (division|substitution))|name unavailable)\b/i;
 
 /** Today's schedule as the teacher reads it: an ordinary school day. */
 export const DEMO_SCHEDULE_LABEL = 'Regular schedule';
@@ -78,14 +79,24 @@ export const DEMO_ASSIGNMENTS = Object.freeze({
   staar: 'Hc9sZ2rFq6WnT4yJm8Ue',
   practice: 'Lx3dP7gN1vYb5RkC9tAw',
   threeBy3: 'Tz8kM2hW6qRj4NcV1sPe',
+  solving: 'Wd6gY3nK8tQx5HrM2vZa',
+  remainder: 'Ne4pJ9cS1wBf7XmG6uTk',
 });
 export const DEMO_ALGEBRA1_CLASS = 'c-alg1-p1';
+export const DEMO_ALGEBRA1_AFTERNOON_CLASS = 'c-alg1-p5';
 export const DEMO_ALGEBRA2_CLASS = 'c-alg2-p3';
 
 const DAY = 86_400_000;
 
+/** The last school day at least `days` days before `now`. */
+export const schoolDayBefore = (now, days) => {
+  let day = now - days * DAY;
+  while ([0, 6].includes(new Date(day).getDay())) day -= DAY;
+  return day;
+};
+
 /**
- * The demo school's four assignments, for fixture.js to add under `&demo=1`
+ * The demo school's six assignments, for fixture.js to add under `&demo=1`
  * with its own assignment builder. Their sections are filled in by
  * addDemoSchoolScenario, from the compiled lessons.
  */
@@ -94,6 +105,9 @@ export const demoAssignmentShells = (now) => [
   { id: DEMO_ASSIGNMENTS.staar, title: 'Linear Equations and Functions — STAAR Review', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + 4 * DAY, lateMs: now + 7 * DAY, instructionMs: null, folder: 'Algebra I', toolPolicy: { calculator: 'graphing' } },
   { id: DEMO_ASSIGNMENTS.practice, title: 'Two-Step Equations — Practice', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra I', library: true },
   { id: DEMO_ASSIGNMENTS.threeBy3, title: '3×3 Systems: Planes & Elimination', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
+  { id: DEMO_ASSIGNMENTS.solving, title: 'Solving Linear Equations', classIds: [DEMO_ALGEBRA1_AFTERNOON_CLASS], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' },
+  // Last week's, closed for late work too, so its grades have been exported (demoSchoolAlgebraTwo.js).
+  { id: DEMO_ASSIGNMENTS.remainder, title: 'Remainder & Factor Theorems', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: schoolDayBefore(now, 9), dueMs: schoolDayBefore(now, 6), lateMs: schoolDayBefore(now, 2), instructionMs: schoolDayBefore(now, 9), folder: 'Algebra II' },
 ];
 
 /** A student at work now, moved to today's true Algebra II lesson (13 questions; its Warm-Up is 1 and 2, its Classwork 3 to 5). */

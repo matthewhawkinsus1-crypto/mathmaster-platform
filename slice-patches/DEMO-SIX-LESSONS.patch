@@ -1,0 +1,905 @@
+diff --git a/docs/plans/2026-12-13-demo-district-design.md b/docs/plans/2026-12-13-demo-district-design.md
+index c8da8c112..525f34cd8 100644
+--- a/docs/plans/2026-12-13-demo-district-design.md
++++ b/docs/plans/2026-12-13-demo-district-design.md
+@@ -21,7 +21,7 @@
+ 
+ **Today.** The demo school's content lives in two places:
+ - `fixture.js` makes the teacher, the classes and the students. The names come from its `FIRST` and `LAST` lists, the ids are 910000 upwards, and the classes are `c-alg1-p1`, `c-alg2-p3` and so on.
+-- `demoSchool.js`, `demoSchoolLessons.js` and `demoSchoolSeed.js` add the four assignments and the Algebra I class's work.
++- `demoSchool.js`, `demoSchoolLessons.js` and `demoSchoolSeed.js` add the six assignments and the class work (`demoSchoolAlgebraTwo.js`: the Algebra II class's; the seeder replays only the Algebra I class's).
+ 
+ The class's work is already a list of moves on the balance board (`CLASS_WORK`). Each move is played through the board's own functions (`playOnBoard`) and credited by the server's own verifier and grader.
+ 
+diff --git a/tests/browser/teacherWorkflow/demoSchool.js b/tests/browser/teacherWorkflow/demoSchool.js
+index 49982576f..3ba3c25fe 100644
+--- a/tests/browser/teacherWorkflow/demoSchool.js
++++ b/tests/browser/teacherWorkflow/demoSchool.js
+@@ -34,11 +34,12 @@ export const DEMO_SCHOOL_NAME = 'Bluebonnet Ridge High School';
+  * demo's scans (tests/platform/demoSchoolFixture.test.mjs,
+  * demoSchoolJourneys.mjs). "Test" alone is the product's own word on screen
+  * (a Unit Test, the Tests tab, Secure Exams' test window), so only "test"
+- * naming a test person or test data is forbidden; and "example" alone is the
++ * naming a test person or test data is forbidden; "synthetic division" and
++ * "synthetic substitution" are Algebra II's own words; and "example" alone is the
+  * product's too (worked examples), so only the fixture's made-up names and
+  * example domains are.
+  */
+-export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic|name unavailable)\b/i;
++export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic(?! (division|substitution))|name unavailable)\b/i;
+ 
+ /** Today's schedule as the teacher reads it: an ordinary school day. */
+ export const DEMO_SCHEDULE_LABEL = 'Regular schedule';
+@@ -78,14 +79,24 @@ export const DEMO_ASSIGNMENTS = Object.freeze({
+   staar: 'Hc9sZ2rFq6WnT4yJm8Ue',
+   practice: 'Lx3dP7gN1vYb5RkC9tAw',
+   threeBy3: 'Tz8kM2hW6qRj4NcV1sPe',
++  solving: 'Wd6gY3nK8tQx5HrM2vZa',
++  remainder: 'Ne4pJ9cS1wBf7XmG6uTk',
+ });
+ export const DEMO_ALGEBRA1_CLASS = 'c-alg1-p1';
++export const DEMO_ALGEBRA1_AFTERNOON_CLASS = 'c-alg1-p5';
+ export const DEMO_ALGEBRA2_CLASS = 'c-alg2-p3';
+ 
+ const DAY = 86_400_000;
+ 
++/** The last school day at least `days` days before `now`. */
++export const schoolDayBefore = (now, days) => {
++  let day = now - days * DAY;
++  while ([0, 6].includes(new Date(day).getDay())) day -= DAY;
++  return day;
++};
++
+ /**
+- * The demo school's four assignments, for fixture.js to add under `&demo=1`
++ * The demo school's six assignments, for fixture.js to add under `&demo=1`
+  * with its own assignment builder. Their sections are filled in by
+  * addDemoSchoolScenario, from the compiled lessons.
+  */
+@@ -94,6 +105,9 @@ export const demoAssignmentShells = (now) => [
+   { id: DEMO_ASSIGNMENTS.staar, title: 'Linear Equations and Functions — STAAR Review', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + 4 * DAY, lateMs: now + 7 * DAY, instructionMs: null, folder: 'Algebra I', toolPolicy: { calculator: 'graphing' } },
+   { id: DEMO_ASSIGNMENTS.practice, title: 'Two-Step Equations — Practice', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra I', library: true },
+   { id: DEMO_ASSIGNMENTS.threeBy3, title: '3×3 Systems: Planes & Elimination', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
++  { id: DEMO_ASSIGNMENTS.solving, title: 'Solving Linear Equations', classIds: [DEMO_ALGEBRA1_AFTERNOON_CLASS], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' },
++  // Last week's, closed for late work too, so its grades have been exported (demoSchoolAlgebraTwo.js).
++  { id: DEMO_ASSIGNMENTS.remainder, title: 'Remainder & Factor Theorems', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: schoolDayBefore(now, 9), dueMs: schoolDayBefore(now, 6), lateMs: schoolDayBefore(now, 2), instructionMs: schoolDayBefore(now, 9), folder: 'Algebra II' },
+ ];
+ 
+ /** A student at work now, moved to today's true Algebra II lesson (13 questions; its Warm-Up is 1 and 2, its Classwork 3 to 5). */
+diff --git a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+new file mode 100644
+index 000000000..ee10517a5
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+@@ -0,0 +1,427 @@
++/*
++ * THE DEMO SCHOOL'S ALGEBRA II CLASS HAS DONE ITS WORK (`&demo=1`).
++ *
++ * Two real lessons, Algebra II Period 3:
++ *
++ *   remainder  Remainder & Factor Theorems, last week's, closed now: most of
++ *              the class finished, some stopped part way, three finished
++ *              late, one earned a better exit ticket grade through Recovery.
++ *              Its grades were exported the morning after
++ *              late work closed (Grade Export has none to give before then).
++ *   threeBy3   3×3 Systems, today: the students at work now have done what
++ *              the live room says they have.
++ *
++ * NO GRADE HERE IS WRITTEN BY HAND. A student's work is what they answered,
++ * and when. Each answer goes the way the student's page and the server send it:
++ *
++ *   - the question the student is dealt (their seat, the family engine, a
++ *     delivery pin) and the page's own envelope (buildSubmissionEnvelope);
++ *   - the server's decision to accept it (decideSubmissionIngestion) and its
++ *     whole attempt (buildIngestedAttempt: it grades the raw answer, counts the
++ *     try, writes the evidence and the Classwork grade), kept in the documents
++ *     gradingFunctions.js ingestOneSubmission writes;
++ *   - the Recovery through the server's own actions (runSectionRecoveryAction:
++ *     Practice to mastery, Start, Submit);
++ *   - the export through Grade Export's own projection and snapshot.
++ *
++ * An answer the server does not accept, or grades other than the plan says,
++ * stops the seed: the demo can never show work a student could not have done.
++ *
++ * Node and browser. All invented. Nothing here reaches a Firebase project.
++ */
++import { buildSubmissionEnvelope, captureSectionAccessProof } from '../../../functions/shared/submissionEnvelope.mjs';
++import { buildIngestedAttempt, decideSubmissionIngestion, dolSectionProjection } from '../../../functions/shared/submissionIngestion.mjs';
++import { getQuestionCredit } from '../../../functions/shared/attemptPolicy.mjs';
++import { buildToolResponse } from '../../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
++import { reproduceFamilyQuestionFromPin, resolveFamilyQuestionInstance } from '../../../functions/shared/questionFamilyInstance.mjs';
++import { planSeatAdditions, resolveGenerationAllocation, resolveLearnerSeat } from '../../../functions/shared/questionGenerationIdentity.mjs';
++import { evaluateEquationSides } from '../../../functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs';
++import {
++  integerFactorPairForMonicQuadratic, syntheticAsks, syntheticDivision, syntheticRemainderDivisor,
++} from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
++import { RECOVERY_ACTION, RECOVERY_STATE, nextRecoveryPracticeItem } from '../../../functions/shared/sectionRecoveryService.mjs';
++import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
++import { buildStudentEvidenceEvent } from '../../../functions/shared/supportEvidenceModel.mjs';
++import { zonedTimeOnDate } from '../../../functions/shared/instructionalCalendar.mjs';
++import { SCHOOL_TIME_ZONE, assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
++import { getSectionAccessState, recordAssignmentActivity } from '../../../src/assignmentLifecycle.js';
++import { weightedQuestionTotals } from '../../../src/platform/grading/questionWeights.js';
++import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/gradeTransferProjection.js';
++import { createExportSnapshot, transferSnapshotId } from '../../../src/platform/gradeTransfer/gradeTransferModel.js';
++import { recoveryContextFor } from './recoveryFixture.js';
++import { DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS, DEMO_TEACHER, schoolDayBefore } from './demoSchool.js';
++
++const MINUTE = 60_000;
++const DAY = 86_400_000;
++const REMAINDER = DEMO_ASSIGNMENTS.remainder;
++const THREE_BY_3 = DEMO_ASSIGNMENTS.threeBy3;
++
++const fail = (message) => { throw new Error(`Demo school seed (Algebra II): ${message}`); };
++const questionsOf = (assignment) => (assignment.sections || []).flatMap((section) => (section.questions || []).map((question) => ({ question, role: section.role })));
++const at = (day, time) => zonedTimeOnDate(day, time, SCHOOL_TIME_ZONE);
++
++// ------------------------------------------------------------------ the answers
++// The right answer to a question as it was dealt, and a wrong one a student
++// really gives: the sign of the zero (x − r read as −r), a pair with its signs
++// changed, a list with a candidate left out.
++const swapSigns = (text) => text.replace(/[+-]/g, (sign) => (sign === '+' ? '-' : '+'));
++const slipOn = (field) => {
++  const answer = String(field.answer);
++  if (field.type === 'choice') return field.options.find((option) => option !== answer);
++  if (/^\{.*,.*\}$/.test(answer)) return answer.includes('±') ? answer.replace(/,[^,]*\}$/, '}') : `{${answer.slice(1, -1).split(',').map((value) => String(-Number(value))).join(', ')}}`;
++  if (/^-?\d+(\/\d+)?$/.test(answer)) return answer.startsWith('-') ? answer.slice(1) : answer === '0' ? '1' : `-${answer}`;
++  return swapSigns(answer);
++};
++const polynomialText = (coefficients) => coefficients.map((value, index) => {
++  const power = coefficients.length - 1 - index;
++  return value ? `${value < 0 ? '-' : '+'}${Math.abs(value) === 1 && power ? '' : Math.abs(value)}${power ? 'x' : ''}${power > 1 ? `^${power}` : ''}` : '';
++}).join('').replace(/^\+/, '') || '0';
++
++const workshopWork = (question, right) => {
++  if (question.mode === 'factorQuadratic') {
++    const [p, q] = integerFactorPairForMonicQuadratic(question.coefficients).map((value) => String(right ? value : -value));
++    return { p, q };
++  }
++  if (question.mode === 'factorZero') {
++    const root = Number(question.candidateRoot);
++    const value = syntheticDivision(question.coefficients, right ? root : -root).remainder;
++    return { value: String(value), factorChoice: Math.abs(value) < 1e-9 ? 'yes' : 'no' };
++  }
++  if (question.mode !== 'synthetic') fail(`no way to answer the workshop's ${question.mode} view`);
++  // The slip is the common one: the box holds −r, and the rest follows from it.
++  const { root } = syntheticRemainderDivisor(question);
++  const table = syntheticDivision(question.dividend, right ? root : -root);
++  const asks = syntheticAsks(question);
++  return {
++    root: String(table.root),
++    top: table.top.map(String),
++    middle: table.middle.map(String),
++    bottom: table.bottom.map(String),
++    ...(asks.includes('value') ? { value: String(table.remainder) } : {}),
++    ...(asks.includes('quotient') ? { quotient: polynomialText(table.quotient) } : {}),
++    ...(asks.includes('factor') ? { factorChoice: table.remainder === 0 ? 'yes' : 'no' } : {}),
++  };
++};
++
++// The solutions of today's systems (the server's grader checks every one).
++const SOLUTIONS = Object.freeze({
++  '3x3-d1-wu-1': { x: -3, y: -4 },
++  '3x3-d1-wu-2': { x: 5, y: -3 },
++  '3x3-d1-cw-2': { x: 3, y: 1, z: 5 },
++});
++const systemsWork = (question, right) => {
++  if (question.mode === 'spatial') return { responses: question.answerFields.map((field) => ({ id: field.id, value: right ? field.answer : slipOn(field) })) };
++  const solution = SOLUTIONS[question.questionId] || fail(`no solution for ${question.questionId}`);
++  const values = right ? solution : { ...solution, x: -solution.x };
++  return {
++    dimension: question.variables.length,
++    method: 'elimination',
++    values,
++    verification: Object.fromEntries(question.equations.map((equation, index) => {
++      const sides = evaluateEquationSides(equation, values);
++      return [`E${index + 1}`, { left: String(sides.left), right: String(sides.right) }];
++    })),
++    ...(question.variables.length === 2 ? { reducedStatement: null, specialCase: { statementTruth: '', solutionCount: '', classification: '' } } : {}),
++  };
++};
++
++/** A student's response to the question they were dealt, as its page sends it. */
++export const demoResponse = (question, right) => {
++  if (question.type === 'multiAnswer') {
++    return {
++      kind: 'fields', type: 'multiAnswer', value: '',
++      fields: question.answerFields.map((field) => ({ id: field.id, value: right ? String(field.answer) : slipOn(field), isComplete: true })),
++    };
++  }
++  if (question.type === 'polynomialWorkshop') return buildToolResponse({ question, toolId: 'polynomialWorkshop', mode: question.mode, work: workshopWork(question, right) });
++  if (question.type === 'systemsWorkspace') return buildToolResponse({ question, toolId: 'systemsWorkspace', mode: question.mode, work: systemsWork(question, right) });
++  return fail(`no way to answer a ${question.type} question`);
++};
++
++// ------------------------------------------------------------- one submission
++const dealt = ({ assignment, question, questionIndex, student }) => {
++  if (!isFamilyBackedQuestion(question)) return { question: deliveredQuestionForGrading(question), pin: null };
++  const seatInfo = resolveLearnerSeat({ assignment, studentId: student.id, classId: student.classId });
++  const instance = resolveFamilyQuestionInstance({
++    question, assignmentId: assignment.id, storageIndex: questionIndex, allocation: resolveGenerationAllocation({ seatInfo }),
++  });
++  if (instance.error) fail(`${question.questionId} could not be dealt (${instance.error})`);
++  return { question: deliveredQuestionForGrading(instance.question), pin: instance.delivery };
++};
++
++/**
++ * One answer, from the student's page to the documents the server writes. The
++ * record on the student's grade document is always kept; the two documents
++ * beside it (the inspector's snapshot of the answer, the evidence event) only
++ * for `keepEvidence`: the browser stores the whole school in 5 MB, and these
++ * for thirty students are most of that.
++ */
++const submit = ({ fixture, assignment, entries, student, questionIndex, right, when, seconds, keepEvidence }) => {
++  const gradePath = `grades/${student.id}`;
++  const grade = fixture[gradePath];
++  const { question, role } = entries[questionIndex];
++  const record = grade.gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
++  const delivered = dealt({ assignment, question, questionIndex, student });
++  const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: student.classId, classPeriod: grade.classPeriod, nowValue: when, studentId: student.id });
++  const envelope = buildSubmissionEnvelope({
++    actionId: `demo-${student.id}-${assignment.id}-${questionIndex}-${Number(record?.totalAttempts) || 0}`,
++    kind: 'ordinarySubmission',
++    studentId: student.id,
++    assignmentId: assignment.id,
++    questionIndex,
++    questionId: question.questionId,
++    activityRole: role,
++    capturedAt: when,
++    previousTotalAttempts: Number(record?.totalAttempts) || 0,
++    record,
++    response: demoResponse(delivered.question, right),
++    capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: when }),
++    timeSpentSeconds: seconds,
++    familyDelivery: delivered.pin,
++  });
++  const named = `${student.id}, ${question.questionId}`;
++  const decision = decideSubmissionIngestion({
++    envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true,
++    assignmentClosedAtCapture: when > assignmentFinalCloseAt(assignment, SCHOOL_TIME_ZONE, student.id, grade.profile),
++    question, canonicalRecord: record, now: when + 1000,
++  });
++  if (decision.disposition !== 'accepted') fail(`the server would not accept ${named} (${decision.reason})`);
++  const indicesOf = (name) => entries.flatMap((entry, index) => (entry.role === name ? [index] : []));
++  const built = buildIngestedAttempt({
++    envelope, assignment, question, canonicalRecord: record, gradeDocument: grade,
++    classworkIndices: indicesOf('classwork'), dolIndices: indicesOf('dol'), occurredAt: when, ingestedAt: when + 1000,
++  });
++  if (built.blocked || built.final || built.gradedBy !== 'server') fail(`the server would not grade ${named} (${built.reason})`);
++  if ((built.record.status === 'correct') !== right) fail(`the server graded ${named} ${built.record.status}, and the plan says ${right ? 'right' : 'wrong'}`);
++  const put = (field, value) => { grade[field] = { ...grade[field], [assignment.id]: value }; };
++  put('gradesByAssignment', { ...grade.gradesByAssignment?.[assignment.id], [questionIndex]: built.record });
++  put('supportUsageByAssignment', built.supportUsage);
++  if (built.classworkGrade) put('classworkGradesByAssignment', built.classworkGrade);
++  if (role === 'dol') {
++    const indices = indicesOf('dol');
++    const totals = weightedQuestionTotals({ tracker: built.assignmentTracker, questions: entries.map((entry) => entry.question), indices, creditForRecord: (entry) => getQuestionCredit(entry) });
++    const existing = grade.dolGradesByAssignment?.[assignment.id] || null;
++    put('dolGradesByAssignment', {
++      ...existing,
++      [built.dolDateKey]: dolSectionProjection({ existing, dateKey: built.dolDateKey, score: totals.score ?? 0, questionIndices: indices, recordedAt: new Date(when).toISOString(), finalize: false, correctionReason: 'server-ingestion' }),
++    });
++  }
++  // The student's time on the lesson, on time or late, as their page counts it.
++  put('assignmentActivity', recordAssignmentActivity({ activity: grade.assignmentActivity?.[assignment.id], assignment, seconds, nowValue: when, studentId: student.id }));
++  if (!keepEvidence) return;
++  fixture[`${gradePath}/responseInspectionEvidence/${built.gradingEvidenceDocumentId}`] = {
++    schemaVersion: Number(built.gradingEvidence.schemaVersion) || 1,
++    assignmentId: assignment.id, questionIndex, questionId: question.questionId,
++    submissionId: built.record.lastSubmissionId, variantIndex: Number(built.record.variantIndex ?? 0), totalAttempts: built.record.totalAttempts,
++    evidence: built.gradingEvidence, source: 'server-ingestion',
++  };
++  if (built.evidenceEvent?.eventKey) fixture[`${gradePath}/evidenceEvents/${built.evidenceEvent.eventKey}`] = built.evidenceEvent;
++};
++
++// -------------------------------------------------- what each student answered
++// Remainder & Factor Theorems by storage index: the Warm-Up 0–2, the Classwork
++// 3–13, the Practice 14–26, the exit ticket 27–28. A question is right the
++// first time unless it is named: `retry` right on the second try, `missed`
++// wrong until the tries run out (one on the exit ticket). `practiceLate`: the
++// Practice done that many days after the due date.
++const FULL = Object.freeze({ warmup: 3, classwork: 11, practice: 13, dol: 2 });
++export const REMAINDER_WORK = Object.freeze([
++  { retry: [4], missed: [24] }, // the class's first student
++  { retry: [7, 11], missed: [10, 20] }, // the student with support records
++  { retry: [5, 16], missed: [2, 6, 8, 9, 10, 13, 18, 20, 21, 22, 23, 24, 28] },
++  { retry: [18] },
++  { retry: [9], missed: [8, 13, 19, 21, 24, 26, 28], practiceLate: 1 },
++  { retry: [4, 12], missed: [6, 10], practice: 5 }, // stopped part way through the Practice
++  { classwork: 7, practice: 0, dol: 0, retry: [6], missed: [8] },
++  { classwork: 0, practice: 0, dol: 0, missed: [1] }, // left after the Warm-Up
++  { retry: [2, 13], missed: [20, 23] },
++  { retry: [10], missed: [8, 18, 27, 28], recovers: true },
++  { retry: [10], missed: [6, 9, 13, 20, 22, 23, 28] },
++  { missed: [1, 6, 9, 10, 18], practice: 9 },
++  { retry: [18], missed: [8, 23] },
++  { retry: [4, 15], missed: [0, 2, 6, 8, 9, 10, 13, 19, 20, 21, 23, 24, 26, 28] },
++  { classwork: 4, practice: 0, dol: 2, missed: [0, 27], retry: [3] },
++  { retry: [8, 17], missed: [10, 21, 23] },
++  { missed: [6, 8, 13, 21, 26], practiceLate: 1 },
++  { retry: [] },
++  { retry: [5, 6, 21], missed: [9, 13, 22, 24, 27] },
++  { retry: [11], missed: [23] },
++  { missed: [0, 6, 8, 9], practice: 0 },
++  { retry: [14, 25], missed: [10, 20] },
++  { retry: [9], missed: [2, 6, 8, 10, 13, 19, 21, 22, 23, 24, 27, 28] },
++  { retry: [16], missed: [18, 23] },
++  { retry: [7], missed: [8, 9, 20, 23, 26], practiceLate: 2 },
++  { retry: [], missed: [24] },
++  { retry: [4, 19], missed: [6, 13, 20, 21, 28] },
++  { retry: [12], missed: [10] },
++  { classwork: 9, practice: 0, dol: 2, missed: [8, 28] },
++  { retry: [2, 24], missed: [9, 23] },
++]);
++export const RECOVERY_PLACE = REMAINDER_WORK.findIndex((plan) => plan.recovers);
++
++const remainderSubmissions = ({ place, plan, days }) => {
++  const counts = { ...FULL, ...Object.fromEntries(Object.entries(plan).filter(([key]) => key in FULL)) };
++  const starts = {
++    warmup: at(days.taught, '10:14'),
++    classwork: at(days.taught, '10:32'),
++    dol: at(days.taught, '12:21'),
++    practice: at(plan.practiceLate ? days.due + plan.practiceLate * DAY : days.taught + DAY, '17:05'),
++  };
++  const pace = { warmup: 2, classwork: 7, practice: 4, dol: 3 };
++  let first = 0;
++  return Object.keys(FULL).flatMap((role) => {
++    const from = first;
++    first += FULL[role];
++    return Array.from({ length: counts[role] }, (_, index) => {
++      const questionIndex = from + index;
++      const tries = plan.missed?.includes(questionIndex) ? Array(role === 'dol' ? 1 : 3).fill(false) : plan.retry?.includes(questionIndex) ? [false, true] : [true];
++      return tries.map((right, attempt) => ({
++        questionIndex, right,
++        when: starts[role] + (index * pace[role] + attempt) * MINUTE + (place * 7 % 40) * 1000,
++        seconds: 45 + ((place * 13 + questionIndex * 29) % 70),
++      }));
++    }).flat();
++  });
++};
++
++// Today's 3×3 lesson: the Warm-Up 0–1, the Classwork 2–4. How far each student
++// at work now has got; a third of them are on a second or third try.
++const threeBy3Submissions = ({ place, now }) => {
++  const done = 2 + (place % 3);
++  const answers = Array.from({ length: done }, (_, index) => ({ questionIndex: index, right: true }));
++  // The 3×3 elimination: two wrong tries and still on it.
++  if (place % 4 === 2) answers.splice(3, answers.length, { questionIndex: 2, right: true }, { questionIndex: 3, right: false }, { questionIndex: 3, right: false });
++  const unique = answers.filter((answer, index) => answer.right === false || answers.findIndex((other) => other.questionIndex === answer.questionIndex) === index);
++  return unique.map((answer, index) => ({ ...answer, when: now - (unique.length - index) * MINUTE - (place % 20) * 1000, seconds: 50 + ((place * 17 + index * 23) % 45) }));
++};
++
++// ------------------------------------------------------------------ Recovery
++/** The exit ticket's second try, through the server's Recovery: Practice to mastery, Start, Submit. */
++const recoverExitTicket = ({ fixture, assignment, student, from }) => {
++  const grade = fixture[`grades/${student.id}`];
++  let when = from;
++  const context = () => recoveryContextFor({ assignment, gradeData: grade, studentId: student.id, nowValue: when });
++  const answerTo = (item) => {
++    const { error, question } = reproduceFamilyQuestionFromPin({ question: questionsOf(assignment)[item.storageIndex].question, assignmentId: assignment.id, storageIndex: item.storageIndex, pin: item.pin });
++    if (error) fail(`a Recovery question could not be dealt (${error})`);
++    return demoResponse(question, true);
++  };
++  const act = (action, payload = {}) => {
++    const { record } = runSectionRecoveryAction({ context: context(), action, payload, at: when });
++    grade.sectionRecoveryByAssignment = { ...grade.sectionRecoveryByAssignment, [assignment.id]: { ...grade.sectionRecoveryByAssignment?.[assignment.id], dol: record } };
++    when += 2 * MINUTE;
++    return record;
++  };
++  for (let practice = 0; practice < 24; practice += 1) {
++    const now = context();
++    if (now.eligibility.state !== RECOVERY_STATE.LOCKED) break;
++    const item = nextRecoveryPracticeItem(now);
++    act(RECOVERY_ACTION.PRACTICE, { pin: item.pin, practiceIndex: item.practiceIndex, response: answerTo(item) });
++  }
++  const { plan } = act(RECOVERY_ACTION.START);
++  when += 6 * MINUTE;
++  const done = act(RECOVERY_ACTION.SUBMIT, { responses: Object.fromEntries(plan.items.map((item) => [item.itemId, answerTo(item)])) });
++  if (done.status !== 'completed') fail(`the Recovery is ${done.status}, not completed`);
++};
++
++// -------------------------------------------------------------------- export
++const documentsOf = (fixture, collection) => Object.entries(fixture)
++  .filter(([path]) => path.startsWith(`${collection}/`) && path.split('/').length === 2)
++  .map(([path, data]) => [path.split('/')[1], data]);
++
++/** The class's grades as Grade Export wrote them that morning. */
++const exportGrades = ({ fixture, when, Timestamp }) => {
++  const unit = projectGradeTransferUnits({
++    classes: documentsOf(fixture, 'classes').map(([classId, data]) => ({ ...data, classId })),
++    assignments: documentsOf(fixture, 'assignments').map(([id, data]) => ({ ...data, id })),
++    students: documentsOf(fixture, 'grades').map(([id, data]) => ({ ...data, id })),
++    teacherEmail: DEMO_TEACHER.email,
++    snapshots: [],
++    now: when,
++  }).units.find((entry) => entry.classId === DEMO_ALGEBRA2_CLASS && entry.assignmentId === REMAINDER);
++  const parts = (unit?.sectionUnits?.length ? unit.sectionUnits : [unit]).filter((part) => part?.rows?.length);
++  if (!parts.length) fail('Grade Export has no grades to export for Remainder & Factor Theorems');
++  parts.forEach((part) => {
++    const snapshot = createExportSnapshot({ unit: part, transferId: transferSnapshotId(part), teacherUid: 'demo-teacher', teacherEmail: DEMO_TEACHER.email, packageId: `package_${when}` });
++    fixture[`gradeTransferSnapshots/${snapshot.transferId}`] = {
++      ...snapshot,
++      sectionKey: snapshot.sectionKey || null,
++      createdAt: Timestamp.fromMillis(when),
++      uploadConfirmedAt: Timestamp.fromMillis(when + 4 * MINUTE),
++      uploadConfirmedByEmail: DEMO_TEACHER.email,
++    };
++  });
++};
++
++// ----------------------------------------------------------------- live room
++/** What the live room says of a student at work now, read from what they have done. */
++const liveFrom = (live, assignment, grade) => {
++  const entries = questionsOf(assignment);
++  const tracker = grade.gradesByAssignment?.[assignment.id] || {};
++  const states = entries.map((_, index) => ({ correct: 'c', expired: 'x', attempted: 'a' })[tracker[index]?.status] || '.').join('');
++  const questionIndex = states.search(/[a.]/);
++  const role = entries[questionIndex].role;
++  const section = entries.flatMap((entry, index) => (entry.role === role ? [index] : []));
++  const correct = states.split('c').length - 1;
++  const answered = correct + states.split('x').length - 1;
++  Object.assign(live, {
++    activityRole: role, questionIndex, questionCount: entries.length,
++    sectionQuestionIndex: section.indexOf(questionIndex), sectionQuestionCount: section.length,
++    questionStates: states, currentAttempts: Number(tracker[questionIndex]?.attemptCount) || 0,
++    answeredCount: answered, correctCount: correct, accuracy: answered ? Math.round((100 * correct) / answered) : null,
++  });
++};
++
++/** The students whose every answer keeps its evidence: finished, part done, late and recovered are all among them. */
++export const EVIDENCE_KEPT_FOR = 10;
++
++/** The student of shot 4 and of the harness's student view: today's lesson is theirs to start. */
++const STARTS_TODAY = '910002';
++
++/** The Algebra II class's work, its export and its live room, on a demo fixture whose lessons are filled in. */
++export const addAlgebraTwoWork = ({ fixture, now, Timestamp }) => {
++  const students = documentsOf(fixture, 'grades').filter(([, data]) => data.classId === DEMO_ALGEBRA2_CLASS).map(([id, data], place) => ({ id, classId: data.classId, keepEvidence: place < EVIDENCE_KEPT_FOR }));
++  const lesson = (id) => {
++    const path = `assignments/${id}`;
++    // Every student has a seat, so no two are dealt one set of numbers, as a teacher's roster gives them.
++    const assignment = { ...fixture[path], id };
++    fixture[path] = { ...fixture[path], generationSeats: { version: 1, byClassId: { [DEMO_ALGEBRA2_CLASS]: planSeatAdditions({ assignment, classId: DEMO_ALGEBRA2_CLASS, studentIds: students.map((student) => student.id) }) } } };
++    return { ...fixture[path], id };
++  };
++  students.forEach(({ id }) => { fixture[`grades/${id}`] = { ...fixture[`grades/${id}`] }; });
++
++  const remainder = lesson(REMAINDER);
++  const entries = questionsOf(remainder);
++  Object.entries(FULL).forEach(([role, count]) => {
++    if (entries.filter((entry) => entry.role === role).length !== count) fail(`Remainder & Factor Theorems no longer has ${count} ${role} questions`);
++  });
++  const days = { taught: Date.parse(remainder.releaseAt) + DAY / 2, due: Date.parse(remainder.dueAt) - DAY / 2, closed: Date.parse(remainder.lateDueAt) - DAY / 2 };
++  const work = students.flatMap((student, place) => remainderSubmissions({ place, plan: REMAINDER_WORK[place % REMAINDER_WORK.length], days })
++    .map((answer) => ({ ...answer, student })))
++    .sort((left, right) => left.when - right.when);
++  const send = (assignment, list, answers) => answers.forEach((answer) => submit({ fixture, assignment, entries: list, keepEvidence: answer.student.keepEvidence, ...answer }));
++  send(remainder, entries, work);
++  if (students[RECOVERY_PLACE]) recoverExitTicket({ fixture, assignment: remainder, student: students[RECOVERY_PLACE], from: at(days.due + DAY, '20:40') });
++  exportGrades({ fixture, when: at(days.closed + DAY, '07:50'), Timestamp });
++
++  // One support, used in that lesson and recorded as the student's page records it.
++  const supported = fixture[`grades/${STARTS_TODAY}`];
++  const { payload, errors } = buildStudentEvidenceEvent({
++    studentId: STARTS_TODAY, classId: supported.classId, assignmentId: REMAINDER, activityRole: 'classwork', questionIndex: 4,
++    supportId: 'text-to-speech', profileRevisionId: 'rev-2', assignedTeacherEmail: supported.assignedTeacherEmail, durationSeconds: 24,
++  });
++  if (errors.length) fail(errors.join(' '));
++  fixture[`grades/${STARTS_TODAY}/supportEvidence/ev-remainder-read-aloud`] = { ...payload, occurredAt: Timestamp.fromMillis(at(days.taught, '10:38')) };
++
++  const threeBy3 = lesson(THREE_BY_3);
++  const today = questionsOf(threeBy3);
++  students.forEach((student, place) => {
++    const live = fixture[`presence/${student.id}`];
++    if (live?.assignmentId !== THREE_BY_3) return;
++    if (student.id !== STARTS_TODAY) send(threeBy3, today, threeBy3Submissions({ place, now }).map((answer) => ({ ...answer, student })));
++    liveFrom(live, threeBy3, fixture[`grades/${student.id}`]);
++  });
++  return fixture;
++};
+diff --git a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
+index b837d2aa1..2bab86411 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
++++ b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
+@@ -26,7 +26,8 @@
+ //
+ // Then the tour of the owner's demo video, at 1280x720, with `&demo=1`: the new
+ // teacher view's Home, a class's Live view, Grading, a student with work, an
+-// assignment, Families, the classic Grade Export and Weekly Path, and the
++// assignment, Families, the classic Algebra II gradebook, Grade Export (last
++// week's lesson, exported) and Weekly Path, and the
+ // student's own My Math Path and a lesson. On each, the rendered text is scanned: none of
+ // demoSchool.js's forbidden words (harness, sample, sandbox, in-memory, mock,
+ // fake, example, a test student…), not the real district's name or the
+@@ -334,7 +335,23 @@ await session.page.close();
+ // The classic view's Grade Export and Weekly Path.
+ session = await open();
+ const classic = (label) => session.page.locator('nav button, aside button').filter({ hasText: new RegExp(`^\\W*${label}\\s*$`) }).first().click({ timeout: 10000 });
+-await step(session, 'Grade Export', async () => classic('Grade Export'));
++await step(session, 'The Algebra II gradebook', async () => {
++  const { page } = session;
++  await classic('Grades');
++  await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click({ timeout: 10000 });
++  const chooser = page.getByLabel('Gradebook assignment');
++  await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
++  await settle(page, 1500);
++  const text = await bodyText(page);
++  expect('The Algebra II gradebook', /30 STUDENTS 23 COMPLETE 7 IN PROGRESS/i.test(text), 'last week\'s lesson does not show 23 finished and 7 part done of 30');
++  expect('The Algebra II gradebook', /90% ?R/.test(text), 'no exit ticket grade shows its Recovery');
++});
++await step(session, 'Grade Export', async () => {
++  await classic('Grade Export');
++  await settle(session.page, 1500);
++  const text = await bodyText(session.page);
++  expect('Grade Export', text.includes('Remainder & Factor Theorems') && /exported 1 time/i.test(text), 'last week\'s lesson and its export are not listed');
++});
+ await step(session, 'Weekly Path', async () => classic('Weekly Path'));
+ await session.page.close();
+ 
+diff --git a/tests/browser/teacherWorkflow/demoSchoolPage.js b/tests/browser/teacherWorkflow/demoSchoolPage.js
+index c99fbe4b4..ba157cbd2 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolPage.js
++++ b/tests/browser/teacherWorkflow/demoSchoolPage.js
+@@ -1,12 +1,14 @@
+ /*
+  * THE DEMO SCHOOL, IN THE PAGE (`&demo=1`): loaded by fakeFirestore.js only
+  * then, since it pulls in the lesson compiler and the graders. It compiles the
+- * demo's four lessons (demoSchoolLessons.js; the real Algebra II Day 1 lesson
+- * read here as text, as lessonFixtures.js reads its lessons) and hands them to
+- * demoSchoolSeed.js, which fills in the demo's assignments and the Algebra I
+- * class's work. tests/platform/demoSchoolSeed.test.mjs does the same in node.
++ * demo's six lessons (demoSchoolLessons.js; the three real lesson files read
++ * here as text, as lessonFixtures.js reads its lessons) and hands them to
++ * demoSchoolSeed.js, which fills in the demo's assignments and the
++ * classes' work. tests/platform/demoSchoolSeed.test.mjs does the same in node.
+  */
+ import THREE_BY_3_TEXT from '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json?raw';
++import SOLVING_TEXT from '../../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json?raw';
++import REMAINDER_TEXT from '../../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json?raw';
+ import { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } from './demoSchoolLessons.js';
+ import { lessonSectionsFor as staarLessonSections } from './staarLesson.js';
+ import { addDemoSchoolScenario } from './demoSchoolSeed.js';
+@@ -16,7 +18,9 @@ export const demoSchoolSections = () => ({
+   staar: staarLessonSections(),
+   practice: compileLesson(TWO_STEP_PRACTICE),
+   threeBy3: compileLesson(THREE_BY_3_TEXT),
++  solving: compileLesson(SOLVING_TEXT),
++  remainder: compileLesson(REMAINDER_TEXT),
+ });
+ 
+ /** Fill in the demo school of a fixture fixture.js built under `&demo=1`. */
+-export const addDemoSchool = ({ fixture, now = Date.now() }) => addDemoSchoolScenario({ fixture, now, sections: demoSchoolSections() });
++export const addDemoSchool = ({ fixture, now = Date.now(), Timestamp }) => addDemoSchoolScenario({ fixture, now, Timestamp, sections: demoSchoolSections() });
+diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+index 6e5d03430..22e74feaa 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
++++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+@@ -12,6 +12,11 @@
+  *              no class: the teacher assigns it on camera (shot 3).
+  *   threeBy3   The real Algebra II Day 1 lesson, 3×3 Systems: Planes &
+  *              Elimination, Algebra II Period 3, today (shot 4).
++ *   solving    The real Algebra I lesson Solving Linear Equations, Algebra I
++ *              Period 5, today.
++ *   remainder  The real Algebra II lesson Remainder & Factor Theorems,
++ *              Algebra II Period 3, last week. That class's work on it, and
++ *              on today's, is demoSchoolAlgebraTwo.js's.
+  *
+  * (Their ids are demoSchool.js's DEMO_ASSIGNMENTS.)
+  *
+@@ -49,6 +54,7 @@ import { recordQuestionAttempt, recordQuestionStep } from '../../../functions/sh
+ import { WORKSPACE_DRAFT_SCHEMA_VERSION, workspaceDraftDocumentId } from '../../../functions/shared/workspaceDraftSchema.mjs';
+ import { captureAutomaticGradingEvidence, responseInspectionEvidenceDocumentId } from '../../../functions/shared/responseInspector.mjs';
+ import { DEMO_ALGEBRA1_CLASS, DEMO_ASSIGNMENTS } from './demoSchool.js';
++import { addAlgebraTwoWork } from './demoSchoolAlgebraTwo.js';
+ 
+ const MAXIMUM_ATTEMPTS = 3;
+ 
+@@ -224,10 +230,11 @@ export const demoShotStudents = (fixture) => {
+ 
+ /**
+  * Fill in a built demo fixture: each demo assignment's compiled sections
+- * (`sections`: { balance, staar, practice, threeBy3 }) and the Algebra I
+- * class's work on the balance lesson.
++ * (`sections`, by DEMO_ASSIGNMENTS name), the Algebra I class's work on the
++ * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
++ * stored timestamps; node's callers need none.
+  */
+-export const addDemoSchoolScenario = ({ fixture, now, sections }) => {
++export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
+   Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
+     const path = `assignments/${id}`;
+     if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
+@@ -286,5 +293,5 @@ export const addDemoSchoolScenario = ({ fixture, now, sections }) => {
+       updatedAt: new Date(Math.max(...entries.map((entry) => entry.savedAt))).toISOString(),
+     };
+   });
+-  return fixture;
++  return addAlgebraTwoWork({ fixture, now, Timestamp });
+ };
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index 91a1ef36f..a37b3fe07 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -276,7 +276,7 @@ const loadOrSeed = () => {
+   }
+   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
+   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+-  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
++  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now(), Timestamp });
+   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
+   persist();
+ };
+diff --git a/tests/integration/demoDistrictSeed/demoDistrictSeed.test.mjs b/tests/integration/demoDistrictSeed/demoDistrictSeed.test.mjs
+index 75eefeff9..f4d8389c4 100644
+--- a/tests/integration/demoDistrictSeed/demoDistrictSeed.test.mjs
++++ b/tests/integration/demoDistrictSeed/demoDistrictSeed.test.mjs
+@@ -84,7 +84,7 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
+   const dry = await seedDemoDistrict();
+   assert.equal(dry.executed, false);
+   assert.equal(dry.district, DEMO_DISTRICT_ID);
+-  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 51, assignments: 4 });
++  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 51, assignments: 6 });
+   assert.match(dry.fingerprint, /^[0-9a-f]{64}$/);
+   assert.equal((await seedDemoDistrict()).fingerprint, dry.fingerprint, 'the same plan, the same fingerprint');
+   await assert.rejects(seedDemoDistrict({ execute: true }), /not this plan's fingerprint/);
+@@ -93,7 +93,7 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
+   assert.deepEqual(await everything(), before, 'nothing was written');
+ });
+ 
+-test('the roster, the assignments and the class work: the demo school\'s teacher, classes, students, four assignments and the Algebra I class\'s work as the server recorded it, all in the demo district, and no credential', async () => {
++test('the roster, the assignments and the class work: the demo school\'s teacher, classes, students, six assignments and the Algebra I class\'s work as the server recorded it, all in the demo district, and no credential', async () => {
+   const plan = await buildDemoDistrictSeedPlan();
+   const { fingerprint } = await seedDemoDistrict();
+   // The legacy step path retired, as production retires it (settings/serverGrading requireStepWork): a step is
+@@ -131,7 +131,7 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
+   assert.equal(written.filter((key) => key.startsWith('classes/')).length, 4);
+   assert.equal(written.filter((key) => key.startsWith('grades/')).length, 51);
+ 
+-  // Phase 2: the demo school's four assignments, as the teacher wrote them, on the seeded classes.
++  // Phase 2: the demo school's six assignments, as the teacher wrote them, on the seeded classes.
+   for (const entry of plan.assignments) {
+     const saved = after[`assignments/${entry.id}`];
+     assert.ok(saved, `assignment ${entry.id} was written`);
+@@ -140,7 +140,7 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
+     assert.equal(JSON.stringify(saved.sections), entry.sections, 'the compiled lesson, unchanged');
+     assert.equal(saved[DISTRICT_FIELD], DEMO_DISTRICT_ID);
+   }
+-  assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 4);
++  assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 6);
+ 
+   // Phase 3: the Algebra I class's work, sent as the students and recorded by the server, is the demo school's:
+   // the same outcome, attempts and step grades (slips kept as rejected steps) the board's own play records.
+@@ -191,7 +191,9 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
+     await deleteApp(app).catch(() => {});
+   }
+   assert.equal(JSON.stringify(after).includes(`"${DISTRICT_FIELD}":"${CURRENT_DISTRICT_ID}"`), false, 'nothing carries the current district');
+-  assert.doesNotMatch(JSON.stringify(Object.fromEntries(written.map((key) => [key, after[key]]))), /pin|passcode|hash|salt/i, 'no PIN, passcode or hash anywhere');
++  // Four words the lessons say have "pin" in them (grouping, dropping, skipping, stopping): only those are set aside.
++  const searched = JSON.stringify(Object.fromEntries(written.map((key) => [key, after[key]]))).replace(/\b(grouping|dropping|skipping|stopping)\b/gi, '');
++  assert.doesNotMatch(searched, /pin|passcode|hash|salt/i, 'no PIN, passcode or hash anywhere');
+ 
+   // A second run is refused and changes nothing.
+   await assert.rejects(seedDemoDistrict({ execute: true, plan: fingerprint }), /Already seeded/);
+diff --git a/tests/integration/demoDistrictSeed/seedPlan.mjs b/tests/integration/demoDistrictSeed/seedPlan.mjs
+index 5dd367058..113a60eb0 100644
+--- a/tests/integration/demoDistrictSeed/seedPlan.mjs
++++ b/tests/integration/demoDistrictSeed/seedPlan.mjs
+@@ -4,7 +4,7 @@
+ // The demo school (tests/browser/teacherWorkflow/demoSchool.js, `&demo=1`) is built here as its page builds
+ // it, and as tests/platform/demoSchoolFixture.test.mjs builds it in node: the browser's address is stood in
+ // for while the fixture loads. From it the plan takes the roster only: the invented teacher, the classes and
+-// the students, and the demo school's own four assignments. Pure: it opens nothing and writes nothing.
++// the students, and the demo school's own six assignments. Pure: it opens nothing and writes nothing.
+ //
+ // No PIN, passcode or credential is in the plan (owner decision 71). A student chooses their own PIN at
+ // first sign-in.
+@@ -37,10 +37,12 @@ class Timestamp {
+ export const DEMO_SCHOOL_QUERY = '?reset=1&fullClass=1&demo=1&questions=systems';
+ 
+ const THREE_BY_3_LESSON = path.join(REPOSITORY, 'docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
++const SOLVING_LESSON = path.join(REPOSITORY, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json');
++const REMAINDER_LESSON = path.join(REPOSITORY, 'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json');
+ 
+ /**
+  * The demo school's fixture, built in node as its page builds it (fakeFirestore.js with demoSchoolPage.js, and
+- * tests/platform/demoSchoolSeed.test.mjs): fixture.js's school, then demoSchoolSeed.js with the four lessons
++ * tests/platform/demoSchoolSeed.test.mjs): fixture.js's school, then demoSchoolSeed.js with the six lessons
+  * compiled by the chain a teacher's publish runs.
+  */
+ export const demoSchoolFixture = async ({ now = PLAN_MOMENT } = {}) => {
+@@ -60,6 +62,8 @@ export const demoSchoolFixture = async ({ now = PLAN_MOMENT } = {}) => {
+       staar: staarLessonSections(),
+       practice: compileLesson(TWO_STEP_PRACTICE),
+       threeBy3: compileLesson(fs.readFileSync(THREE_BY_3_LESSON, 'utf8')),
++      solving: compileLesson(fs.readFileSync(SOLVING_LESSON, 'utf8')),
++      remainder: compileLesson(fs.readFileSync(REMAINDER_LESSON, 'utf8')),
+     };
+     addDemoSchoolScenario({ fixture, now, sections });
+     return { teacher: DEMO_TEACHER, assignmentIds: Object.values(DEMO_ASSIGNMENTS), fixture };
+@@ -91,7 +95,7 @@ export const buildDemoDistrictSeedPlan = async ({ district = DEMO_DISTRICT_ID }
+   for (const entry of classes) {
+     if (fixture[`classes/${entry.id}`].teacherOfRecord !== teacher.email) throw new Error(`A demo class is not the demo teacher's (${entry.id}); nothing was planned.`);
+   }
+-  // The demo school's own four assignments (demoSchool.js DEMO_ASSIGNMENTS), not the harness's others. Their
++  // The demo school's own six assignments (demoSchool.js DEMO_ASSIGNMENTS), not the harness's others. Their
+   // dates are set from the moment the seed runs; the plan holds what does not move.
+   const assignments = assignmentIds.map((id) => {
+     const record = fixture[`assignments/${id}`];
+diff --git a/tests/integration/demoDistrictSeed/seeder.mjs b/tests/integration/demoDistrictSeed/seeder.mjs
+index 4e3830fd5..562a1e5a7 100644
+--- a/tests/integration/demoDistrictSeed/seeder.mjs
++++ b/tests/integration/demoDistrictSeed/seeder.mjs
+@@ -17,7 +17,7 @@
+ //   - the demo teacher's access (setTeacherAccess);
+ //   - the demo school's classes, with that teacher (saveClass);
+ //   - the demo school's students, each in their class (createStudentAccount).
+-//   PHASE 2, THE ASSIGNMENTS, as the teacher: the demo school's four assignments, compiled by the chain a
++//   PHASE 2, THE ASSIGNMENTS, as the teacher: the demo school's six assignments, compiled by the chain a
+ //   teacher's publish runs (seedPlan.mjs), written by the teacher signed in for the demo district through the
+ //   browser's own Firestore client, so the live rules (firestore.rules, which the seeder loads into the emulator first) decide each write.
+ //   Each carries the demo district, as a browser that carries the district writes it, and the server's ids of
+@@ -252,7 +252,8 @@ export const seedDemoDistrict = async ({ district = DEMO_DISTRICT_ID, execute =
+     const teacher = await signInAsTeacher({ email: plan.teacher.email, district, environment });
+     try {
+       for (const entry of plan.assignments) {
+-        const record = plainForFirestore(fixture[`assignments/${entry.id}`]);
++        // Without the demo school's seats, which name its own class ids: the app seats the seeded classes itself.
++        const { generationSeats: _seats, ...record } = plainForFirestore(fixture[`assignments/${entry.id}`]);
+         // eslint-disable-next-line no-await-in-loop -- one assignment at a time, in the plan's order
+         await teacher.setDoc(teacher.doc(teacher.db, 'assignments', entry.id), {
+           ...record,
+diff --git a/tests/platform/demoSchoolSeed.test.mjs b/tests/platform/demoSchoolSeed.test.mjs
+index e6fa050d1..0b6faa1b0 100644
+--- a/tests/platform/demoSchoolSeed.test.mjs
++++ b/tests/platform/demoSchoolSeed.test.mjs
+@@ -2,9 +2,9 @@
+ // (docs/plans/2026-12-12-demo-school.md; tests/browser/teacherWorkflow/demoSchoolSeed.js).
+ //
+ // The demo school (`&demo=1`) is built here in node as the page builds it:
+-// fixture.js's school, then demoSchoolSeed.js with the four lessons compiled
+-// by the chain a teacher's publish runs (the real Algebra II Day 1 lesson read
+-// from docs/assignments, as demoSchoolPage.js reads it with `?raw`). Checked:
++// fixture.js's school, then demoSchoolSeed.js with the six lessons compiled
++// by the chain a teacher's publish runs (the three real lesson files read here,
++// as demoSchoolPage.js reads them with `?raw`). Checked:
+ //   - every demo question carries a primary TEKS the registry knows and a DOK
+ //     level, so the question editor shows its TEKS and no "Metadata incomplete";
+ //   - the Algebra I class is twelve students, and its work on the balance
+@@ -14,7 +14,9 @@
+ //     the step's partial credit; the student who films shot 1 has no work;
+ //   - the board's saved history is the board's own words, and reads back
+ //     through the board's own draft reader;
+-//   - a plan the board would not have accepted stops the seed.
++//   - a plan the board would not have accepted stops the seed;
++//   - the Algebra II class's work on its two real lessons went through the
++//     server's own ingestion, Recovery and Grade Export (demoSchoolAlgebraTwo.js).
+ // The rendered screens are driven by demoSchoolJourneys.mjs.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -23,11 +25,12 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems' } };
+-const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL } = await import('../browser/teacherWorkflow/demoSchool.js');
++const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL, DEMO_TEACHER } = await import('../browser/teacherWorkflow/demoSchool.js');
+ const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
+ const { FEATURED_EQUATION, TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import('../browser/teacherWorkflow/demoSchoolLessons.js');
+ const { lessonSectionsFor: staarLessonSections } = await import('../browser/teacherWorkflow/staarLesson.js');
+ const { CLASS_WORK, addDemoSchoolScenario, demoShotStudents, playOnBoard } = await import('../browser/teacherWorkflow/demoSchoolSeed.js');
++const { projectGradeTransferUnits } = await import('../../src/platform/gradeTransfer/gradeTransferProjection.js');
+ const { getQuestionMetadataIssues, normalizeQuestionInstructionalMetadata } = await import('../../functions/shared/questionMetadata.mjs');
+ const { getSupportPolicy } = await import('../../functions/shared/algebra/algebraSupportLevels.mjs');
+ const { rehydrateAlgebraDraft } = await import('../../src/algebraDraftState.js');
+@@ -36,6 +39,8 @@ const { responseInspectionEvidenceDocumentId } = await import('../../functions/s
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const THREE_BY_3 = fs.readFileSync(path.resolve(here, '../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'), 'utf8');
++const SOLVING = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
++const REMAINDER = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'), 'utf8');
+ 
+ const NOW = Date.parse('2026-12-02T17:00:00Z');
+ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
+@@ -44,6 +49,8 @@ const sections = () => ({
+   staar: staarLessonSections(),
+   practice: compileLesson(TWO_STEP_PRACTICE),
+   threeBy3: compileLesson(THREE_BY_3),
++  solving: compileLesson(SOLVING),
++  remainder: compileLesson(REMAINDER),
+ });
+ const school = () => {
+   const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
+@@ -65,14 +72,14 @@ test('every lesson in the Library is one of the demo\'s own, and no record speak
+   const live = Object.entries(fixture).filter(([key]) => key.startsWith('presence/')).map(([, entry]) => entry);
+   assert.ok(live.length >= 20);
+   const lesson = fixture[`assignments/${DEMO_ASSIGNMENTS.threeBy3}`];
+-  const classwork = lesson.sections.findIndex((section) => section.role === 'classwork');
+-  const before = lesson.sections.slice(0, classwork).flatMap((section) => section.questions).length;
+   live.forEach((entry) => {
+     assert.equal(entry.assignmentId, DEMO_ASSIGNMENTS.threeBy3);
+     assert.equal(entry.assignmentTitle, lesson.title);
+     assert.equal(entry.questionCount, questionsOf(lesson).length);
+     assert.equal(entry.questionStates.length, entry.questionCount);
+-    assert.equal(entry.sectionQuestionCount, lesson.sections[classwork].questions.length);
++    const section = lesson.sections.findIndex((candidate) => candidate.role === entry.activityRole);
++    const before = lesson.sections.slice(0, section).flatMap((candidate) => candidate.questions).length;
++    assert.equal(entry.sectionQuestionCount, lesson.sections[section].questions.length);
+     assert.equal(entry.questionIndex, before + entry.sectionQuestionIndex);
+   });
+ });
+@@ -172,6 +179,74 @@ test('a plan the board would not have accepted stops the seed', () => {
+   assert.throws(play([{ move: 'multiply', operand: '0', side: '0' }]), /zero is not allowed/);
+ });
+ 
++test('the Algebra II gradebook holds finished, part-done, late and recovered work, all graded by the server, and its export', () => {
++  const fixture = school();
++  const { threeBy3, remainder } = DEMO_ASSIGNMENTS;
++  const lesson = { ...fixture[`assignments/${remainder}`], id: remainder };
++  const students = Object.entries(fixture).filter(([key, data]) => /^grades\/[^/]+$/.test(key) && data.classId === 'c-alg2-p3').map(([key, data]) => ({ ...data, id: key.split('/')[1] }));
++  assert.equal(students.length, 30);
++  const work = students.map((student) => Object.values(student.gradesByAssignment[remainder] || {}));
++  work.flat().forEach((record) => {
++    assert.equal(record.gradedBy, 'server');
++    assert.equal(record.submissionOrigin, 'server-ingestion');
++    assert.ok(['correct', 'expired'].includes(record.status));
++  });
++  assert.equal(work.filter((records) => records.length === 29).length, 23, 'finished');
++  assert.equal(work.filter((records) => records.length > 0 && records.length < 29).length, 7, 'part done');
++  assert.ok(work.flat().some((record) => record.status === 'correct' && record.attemptCount === 2), 'right on a second try');
++
++  // Late: after the due date, before late work closed, and counted as late.
++  const late = students.filter((student) => student.assignmentActivity[remainder]?.lateSeconds > 0);
++  assert.equal(late.length, 3);
++  const times = (student) => Object.values(student.gradesByAssignment[remainder]).map((record) => Date.parse(record.academicOccurredAt));
++  late.forEach((student) => assert.ok(times(student).some((when) => when > Date.parse(lesson.dueAt))));
++  students.filter((student) => student.gradesByAssignment[remainder]).forEach((student) => assert.ok(times(student).every((when) => when <= Date.parse(lesson.lateDueAt) && when > Date.parse(lesson.releaseAt))));
++
++  // One Recovery, finished: Practice to mastery and a second exit ticket, the recorded grade the capped one.
++  const recovered = students.filter((student) => student.sectionRecoveryByAssignment);
++  assert.equal(recovered.length, 1);
++  const recovery = recovered[0].sectionRecoveryByAssignment[remainder].dol;
++  assert.equal(recovery.status, 'completed');
++  assert.equal(recovery.masteryEvidence.met, true);
++  const { units } = projectGradeTransferUnits({
++    classes: Object.entries(fixture).filter(([key]) => key.startsWith('classes/')).map(([key, data]) => ({ ...data, classId: key.split('/')[1] })),
++    assignments: [lesson], students, teacherEmail: DEMO_TEACHER.email, now: NOW,
++    snapshots: Object.entries(fixture).filter(([key]) => key.startsWith('gradeTransferSnapshots/')).map(([, data]) => data),
++  });
++  // Its export: a file for each part of the lesson, uploaded, with nothing changed since.
++  const unit = units.find((entry) => entry.assignmentId === remainder);
++  const snapshots = Object.entries(fixture).filter(([key]) => key.startsWith('gradeTransferSnapshots/')).map(([, data]) => data);
++  assert.deepEqual(snapshots.map((snapshot) => snapshot.sectionKey).sort(), ['classwork', 'dol', 'practice', 'warmup']);
++  assert.ok(snapshots.every((snapshot) => snapshot.rows.length === 30 && snapshot.uploadConfirmedAt));
++  assert.equal(snapshots.find((snapshot) => snapshot.sectionKey === 'dol').rows.find((row) => row.studentId === recovered[0].id).grade, 90);
++  assert.ok(new Set(snapshots.find((snapshot) => snapshot.sectionKey === 'practice').rows.map((row) => row.grade)).size > 4, 'grades differ');
++  assert.equal(unit.state, 'UPLOAD_CONFIRMED');
++  assert.equal(unit.changedCount, 0);
++
++  // One support record, on that lesson, by the student it is for.
++  const support = Object.entries(fixture).filter(([key]) => key.includes('/supportEvidence/')).map(([, data]) => data);
++  assert.deepEqual(support.map((entry) => [entry.studentId, entry.assignmentId, entry.supportId, entry.eventType]), [['910002', remainder, 'text-to-speech', 'used']]);
++
++  // Today's lesson: the live room says what each student at work has really done; shot 4's student has not started.
++  const names = { correct: 'c', expired: 'x', attempted: 'a' };
++  students.forEach((student) => {
++    const live = fixture[`presence/${student.id}`];
++    const states = Object.entries(student.gradesByAssignment[threeBy3] || {}).map(([index, record]) => `${index}${names[record.status]}`);
++    assert.deepEqual(states, live ? [...live.questionStates].flatMap((state, index) => (state === '.' ? [] : [`${index}${state}`])) : []);
++  });
++  assert.equal(fixture['grades/910002'].gradesByAssignment[threeBy3], undefined);
++  assert.ok(Object.keys(fixture['grades/910001'].gradesByAssignment[threeBy3]).length > 0);
++});
++
++test('the class\'s work is accepted whatever day the school is opened', () => {
++  const compiled = sections();
++  for (let day = 1; day < 7; day += 1) {
++    const now = NOW + day * 86_400_000;
++    const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(window.location.search) });
++    assert.doesNotThrow(() => addDemoSchoolScenario({ fixture, now, sections: compiled }), new Date(now).toUTCString());
++  }
++});
++
+ test('nothing the demo assignments show says test, sample or the like', () => {
+   const fixture = school();
+   Object.values(DEMO_ASSIGNMENTS).forEach((id) => {

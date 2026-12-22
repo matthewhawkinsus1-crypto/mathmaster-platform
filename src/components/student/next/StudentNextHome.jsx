@@ -115,8 +115,9 @@ export default function StudentNextHome({
     </Suspense>
   );
   const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
+  // It says "estimate" wherever the number is: a phone has no room for the sentence a laptop has under it.
   const projected = grade?.projected && (
-    <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected · TEAMS</span></span>
+    <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected TEAMS · estimate</span></span>
   );
   const numbers = grade && (
     <span className="svn-numbers">

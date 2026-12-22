@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_ALLOWANCE_BYTES,
+  NEW_STUDENT_HOME_KEYS,
   TEACHER_HOME_KEYS,
   baselineFrom,
   compareToBaseline,
@@ -109,6 +110,39 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
   assert.match(workspace, /const classicHome = teacherTab === 'home'(?: \|\| toReview)? \? \(\s*<TeacherHome\b/);
   assert.match(workspace, /\{!newView\.on && classicHome\}/);
   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
+});
+
+test('with the new student view on, Home counts the frame and the new Home, which are fetched after App and before Home draws', () => {
+  const newStudentHomeKeys = ['src/Frame.js', 'src/NextHome.jsx'];
+  const at = (build, newStudentView) => criticalPaths(build, { teacherHomeKeys, newStudentHomeKeys, newStudentView });
+  const off = at(manifest, false);
+  const on = {
+    ...manifest,
+    'src/Frame.js': { file: 'assets/Frame.js', isDynamicEntry: true, imports: ['_react.js', '_layout.js'], css: ['assets/frame.css'] },
+    '_layout.js': { file: 'assets/layout.js' },
+    'src/NextHome.jsx': { file: 'assets/NextHome.js', isDynamicEntry: true, imports: ['_mathjs.js', '_layout.js'], dynamicImports: ['src/Dialog.jsx'] },
+    'src/Dialog.jsx': { file: 'assets/Dialog.js', isDynamicEntry: true },
+  };
+  // Whatever the switch in this checkout says: --dist may name another build.
+  for (const flag of [true, false]) {
+    const paths = at(on, flag);
+    assert.deepEqual(paths.studentHome.filter((file) => !off.studentHome.includes(file)), ['assets/Frame.js', 'assets/NextHome.js', 'assets/frame.css', 'assets/layout.js']);
+    assert.deepEqual([paths.signIn, paths.teacherHome], [off.signIn, off.teacherHome], 'sign-in and a teacher do not fetch them');
+  }
+  // One of them renamed, or both with the switch on: the budget fails, never measures a Home without them.
+  const { 'src/NextHome.jsx': gone, ...without } = on;
+  assert.ok(gone);
+  assert.throws(() => at(without, false), /no chunk for src\/NextHome\.jsx: update NEW_STUDENT_HOME_KEYS/);
+  assert.throws(() => at(manifest, true), /no chunk for src\/Frame\.js, src\/NextHome\.jsx/);
+});
+
+test('NEW_STUDENT_HOME_KEYS are the frame and the Home the app fetches, and the check hands it the build\'s switch', () => {
+  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+  const [frame, home] = NEW_STUDENT_HOME_KEYS;
+  assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
+  assert.match(read('src/app/student/next/studentFrameSlot.js'), new RegExp(`lazy\\(\\(\\) => import\\('\\./${frame.split('/').pop()}'\\)\\)`));
+  assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
+  assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
 });
 
 test('the ratchet fails growth past the allowance and a path with no baseline, and passes a reduction', () => {

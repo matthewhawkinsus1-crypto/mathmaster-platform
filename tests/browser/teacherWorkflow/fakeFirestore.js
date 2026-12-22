@@ -319,7 +319,7 @@ const loadOrSeed = () => {
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
   if (lessonFixtures?.classworkNotes) fixture['assignments/a-today'].classworkNotes = lessonFixtures.classworkNotes;
-  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
+  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now(), Timestamp });
   if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now(), moving: movingLesson });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   // Started fresh: nothing of the school saved before is taken in.

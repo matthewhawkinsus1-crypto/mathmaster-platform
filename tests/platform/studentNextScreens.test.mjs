@@ -188,6 +188,88 @@ test('while the teacher holds the grade no score is on the page, hidden or shown
   }
 });
 
+test('while the teacher holds the grade, neither Classroom\'s number nor a test\'s own scores are shown', async () => {
+  const Page = await load('StudentNextAssignment');
+  const graded = week.gradeEntryOf('actionable');
+  const receipt = { grade: 88, stage: 'released-update', studentVisible: true };
+  const testCycle = { originalTestGrade: 58, rawRetestGrade: 82 };
+  for (const [what, extra, shown] of [
+    ['Classroom\'s number', { classroomReceipt: receipt }, /Google Classroom shows 88%/],
+    ['a test\'s own scores', { isTestCycle: true, testCycle }, /58%[\s\S]*82%/],
+  ]) {
+    for (const phone of [false, true]) {
+      for (const feedbackHeld of [false, true]) {
+        await mounted(async ({ container, draw }) => {
+          await draw(React.createElement(Page, page('actionable', { entry: { ...graded, ...extra, feedbackHeld } })));
+          if (feedbackHeld) assert.doesNotMatch(container.textContent, /88%|58%|82%/, what);
+          else assert.match(container.textContent, shown, what);
+        }, { phone });
+      }
+    }
+  }
+  // Nor a number only the teacher sees in Classroom.
+  await mounted(async ({ container, draw }) => {
+    await draw(React.createElement(Page, page('actionable', { entry: { ...graded, classroomReceipt: { ...receipt, studentVisible: false } } })));
+    assert.doesNotMatch(container.textContent, /88%/);
+  });
+});
+
+test('the grade so far says that unanswered questions count as 0, which is how it is figured, and says it only while there are some', async () => {
+  const Page = await load('StudentNextAssignment');
+  const entry = week.gradeEntryOf('actionable');
+  const { attempted, total, unanswered, creditOnAttempted, score } = entry.overall;
+  assert.deepEqual([attempted, unanswered, creditOnAttempted], [1, 3, 100], 'one question answered, and right');
+  assert.equal(score, Math.round((attempted / total) * creditOnAttempted), 'the other three are in the number, as 0');
+  const words = /Questions you have not answered yet count as 0 for now\./;
+  for (const [id, said] of [['actionable', true], ['finished', false], ['closed', false]]) {
+    await mounted(async ({ container, draw }) => {
+      await draw(React.createElement(Page, page(id)));
+      assert.equal(words.test(container.textContent), said, id);
+      assert.doesNotMatch(container.textContent, /Counts what you have answered/);
+    });
+  }
+});
+
+test('work the teacher paused or took down cannot be continued from its page', async () => {
+  const Page = await load('StudentNextAssignment');
+  const entry = week.gradeEntryOf('actionable');
+  for (const closedByTeacher of ['paused', 'archived']) {
+    await mounted(async ({ container, draw }) => {
+      await draw(React.createElement(Page, page('actionable', { entry: { ...entry, closedByTeacher } })));
+      assert.equal(find(container, (element) => element.localName === 'button' && named(element).startsWith('Continue')).length, 0, closedByTeacher);
+    });
+  }
+});
+
+test('"Try again" on a row opens the no-credit practice, never the graded work', async () => {
+  const List = await load('StudentNextAssignments');
+  await mounted(async ({ container, draw, press }) => {
+    const calls = [];
+    const note = (name) => (...args) => calls.push([name, ...args]);
+    await draw(React.createElement(List, { dashboard: { ...week.dashboard, nowValue: NOW }, gradeCenter: week.gradeCenter, studentId: 'again', next: { ...nextFor(0), latePass: null }, onContinue: note('continue'), onOpenResult: note('open'), onPractice: note('practice') }));
+    await press(find(container, has('role', 'tab')).find((tab) => tab.textContent.startsWith('Done')));
+    await press(find(container, (element) => element.localName === 'button' && named(element).startsWith('Try again'))[0]);
+    assert.deepEqual(calls.map(([name]) => name), ['practice']);
+  });
+});
+
+test('the next student on a shared Chromebook never has the last one\'s Late Pass uses', async () => {
+  const useLatePass = (await server.ssrLoadModule('/src/components/student/next/useStudentNextLatePass.js')).default;
+  const seen = {};
+  const Probe = ({ next }) => { seen.windows = useLatePass(next, NOW).windows.length; return null; };
+  await mounted(async ({ draw }) => {
+    const first = nextFor();
+    const open = { id: 'use', status: 'redeemed', assignmentId: 'past-due', windowEndsAt: new Date(NOW + 36e5).toISOString() };
+    first.latePass.loadUses = async () => [open];
+    await draw(React.createElement(Probe, { next: first }));
+    assert.equal(seen.windows, 1);
+    // The second one's own reads have not answered yet.
+    const waits = () => new Promise(() => {});
+    await draw(React.createElement(Probe, { next: { ...first, student: { ...first.student, id: 'second' }, latePass: { ...first.latePass, loadUses: waits, loadPolicy: waits } } }));
+    assert.equal(seen.windows, 0);
+  });
+});
+
 test('My answers: Review My Work is mounted only when opened, and the answer history draws no element', async () => {
   const Page = await load('StudentNextAssignment');
   const History = await load('StudentNextAnswerHistory');

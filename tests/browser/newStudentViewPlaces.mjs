@@ -128,8 +128,50 @@ const GRADED = [
   { name: 'Test Cycle, the Test\'s score', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Original Test\s*(\d+%|••)/ },
   { name: 'Test Cycle, the recorded grade', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Recorded grade\s*(\d+%|••)/ },
   { name: 'Test Cycle, the Test\'s results', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*(\d+%|••)/i },
-  { name: 'Test Cycle, how the results count', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*[^\s]+\s*(\d+ of \d+|••)/i },
 ];
+// A finished practice test's results, from Tests: the harness's review and its first practice test, made a finished ACT.
+const practiceTestDone = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
+  const response = await route.fetch();
+  let source = await response.text();
+  for (const [was, is] of [
+    [/examType: ["']courseTest["']/, "examType: 'act'"],
+    [/sessions: \[/, "sessions: [{ ...practiceTest({ examSessionId: INNER_SCREENS_TEST_SESSION_ID, examType: 'act', title: 'ACT Math — done', status: 'submitted', answered: 10 }), feedbackReleased: true },"],
+  ]) {
+    if (!was.test(source)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
+    source = source.replace(was, is);
+  }
+  await route.fulfill({ response, body: source });
+});
+const estimateHidden = async (view) => {
+  const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}`, before: practiceTestDone });
+  const menu = (words) => page.locator('.sv-rail, .sv-bar').locator('a, button').filter({ hasText: words, visible: true }).first();
+  const toggle = () => page.locator('[data-hide-grade]').first().click({ timeout: 60000 });
+  const read = async () => {
+    // Tests is in More on a phone. A page still taking its reads closes an open More, so it is opened again.
+    const tests = page.locator('button, a, [role="menuitem"]').filter({ hasText: /^\W*Tests/, visible: true }).first();
+    for (let i = 0; view.phone && i < 5 && !(await tests.isVisible()); i += 1) { await page.waitForTimeout(1500); await menu(/^\W*More\W*$/).click({ timeout: 15000 }); await page.waitForTimeout(500); }
+    await tests.click({ timeout: 15000 });
+    await press(page, 'See your results');
+    await page.waitForSelector('#results-estimate', { timeout: 20000 });
+    await page.waitForTimeout(500);
+    const text = (await page.evaluate(() => document.querySelector('[data-student-place]').innerText)).replace(/\s+/g, ' ').replaceAll('•• grade hidden', '••');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/estimate-${view.phone ? 'phone' : 'laptop'}-${text.includes('••') ? 'hidden' : 'shown'}.png` });
+    await menu(/^\W*Grades/).click({ timeout: 15000 });
+    return { estimate: text.match(/About (\d+–\d+|••) on the/)?.[1], says: / whole range is |is inside that range/.test(text), score: text.match(/Score (\d+%|••)/i)?.[1], count: /\d+ of \d+ questions? correct/.test(text), skills: text.match(/\d+ of \d+ correct/i)?.[0], basis: /Based on/.test(text) };
+  };
+  const before = await read();
+  await toggle();
+  const hidden = await read();
+  await toggle();
+  const after = await read();
+  const seen = JSON.stringify([before, hidden, after]);
+  check(`A practice test's results, ${view.name}: "Hide grade" hides the score, its count, the score estimate and what it says about a benchmark`, /^\d/.test(before.estimate) && before.says && before.count && hidden.estimate === '••' && !hidden.says && !hidden.count && hidden.score === '••', seen);
+  check(`A practice test's results, ${view.name}: the skill counts stay`, Boolean(before.skills) && hidden.skills === before.skills && hidden.basis, seen);
+  check(`A practice test's results, ${view.name}: "Show grade" brings it all back`, JSON.stringify(after) === JSON.stringify(before), seen);
+  check(`A practice test's results, ${view.name}: no error`, !errors.length, errors.join(' | '));
+  await context.close();
+};
+
 const hiddenEverywhere = async (view) => {
   const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}` });
   // By the page's own menu, as a student moves: a reload shows grades again, as today.
@@ -420,7 +462,7 @@ const runs = Object.entries({
     await startAnswers();
     await opensAtItsTop(VIEWS.find((entry) => entry.phone));
     for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
-  hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) await hiddenEverywhere(view); },
+  hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) { await hiddenEverywhere(view); await estimateHidden(view); } },
   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
   'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
   'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },

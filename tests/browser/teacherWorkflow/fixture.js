@@ -253,7 +253,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     : questionSet === 'familyChoice' ? familyChoiceLessonSections
     : questionSet === 'lmr' ? lmrLessonSections
       : questionSet === 'systems' ? systemsLessonSections
-        : ['matrices', 'dividing', 'radicals', 'runtime', 'room', 'formats', 'moving'].includes(questionSet) && compiledSections ? compiledSections
+        : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
+          : ['formats', 'moving'].includes(questionSet) && compiledSections ? compiledSections
           // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
           : questionSet === 'staar' && compiledSections ? compiledSections
           : lessonSections;

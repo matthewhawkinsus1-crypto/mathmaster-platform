@@ -219,7 +219,7 @@ export default function StudentNextAssignment({
       <h2 id={`${panelId}-grade`} className="svn-eyebrow">{frozen ? 'Your grade · closed' : 'Grade so far'}</h2>
       <p className={held ? 'svn-big svn-big--words' : 'svn-big'}><NextGrade grade={grade} hidden={hidden} /></p>
       {held && <p className="svn-muted">Your work is saved. The grade shows here when your teacher releases it. It is not a zero.</p>}
-      {!held && grade.kind === 'number' && !frozen && !entry.isTestCycle && <p className="svn-muted">Counts what you have answered. Unfinished sections count when the assignment closes.</p>}
+      {!held && grade.kind === 'number' && !frozen && !entry.isTestCycle && entry.overall?.unanswered > 0 && <p className="svn-muted">Questions you have not answered yet count as 0 for now.</p>}
       {entry.exclusionText && <p className="svn-muted">{entry.exclusionText}</p>}
       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}

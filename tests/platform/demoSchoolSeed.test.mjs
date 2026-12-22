@@ -2,9 +2,9 @@
 // (docs/plans/2026-12-12-demo-school.md; tests/browser/teacherWorkflow/demoSchoolSeed.js).
 //
 // The demo school (`&demo=1`) is built here in node as the page builds it:
-// fixture.js's school, then demoSchoolSeed.js with the four lessons compiled
-// by the chain a teacher's publish runs (the real Algebra II Day 1 lesson read
-// from docs/assignments, as demoSchoolPage.js reads it with `?raw`). Checked:
+// fixture.js's school, then demoSchoolSeed.js with the six lessons compiled
+// by the chain a teacher's publish runs (the three real lesson files read here,
+// as demoSchoolPage.js reads them with `?raw`). Checked:
 //   - every demo question carries a primary TEKS the registry knows and a DOK
 //     level, so the question editor shows its TEKS and no "Metadata incomplete";
 //   - the Algebra I class is twelve students, and its work on the balance
@@ -14,7 +14,9 @@
 //     the step's partial credit; the student who films shot 1 has no work;
 //   - the board's saved history is the board's own words, and reads back
 //     through the board's own draft reader;
-//   - a plan the board would not have accepted stops the seed.
+//   - a plan the board would not have accepted stops the seed;
+//   - the Algebra II class's work on its two real lessons went through the
+//     server's own ingestion, Recovery and Grade Export (demoSchoolAlgebraTwo.js).
 // The rendered screens are driven by demoSchoolJourneys.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,11 +25,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems' } };
-const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL } = await import('../browser/teacherWorkflow/demoSchool.js');
+const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL, DEMO_TEACHER } = await import('../browser/teacherWorkflow/demoSchool.js');
 const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
 const { FEATURED_EQUATION, TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import('../browser/teacherWorkflow/demoSchoolLessons.js');
 const { lessonSectionsFor: staarLessonSections } = await import('../browser/teacherWorkflow/staarLesson.js');
 const { CLASS_WORK, addDemoSchoolScenario, demoShotStudents, playOnBoard } = await import('../browser/teacherWorkflow/demoSchoolSeed.js');
+const { projectGradeTransferUnits } = await import('../../src/platform/gradeTransfer/gradeTransferProjection.js');
 const { getQuestionMetadataIssues, normalizeQuestionInstructionalMetadata } = await import('../../functions/shared/questionMetadata.mjs');
 const { getSupportPolicy } = await import('../../functions/shared/algebra/algebraSupportLevels.mjs');
 const { rehydrateAlgebraDraft } = await import('../../src/algebraDraftState.js');
@@ -36,6 +39,8 @@ const { responseInspectionEvidenceDocumentId } = await import('../../functions/s
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const THREE_BY_3 = fs.readFileSync(path.resolve(here, '../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'), 'utf8');
+const SOLVING = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
+const REMAINDER = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'), 'utf8');
 
 const NOW = Date.parse('2026-12-02T17:00:00Z');
 const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
@@ -44,6 +49,8 @@ const sections = () => ({
   staar: staarLessonSections(),
   practice: compileLesson(TWO_STEP_PRACTICE),
   threeBy3: compileLesson(THREE_BY_3),
+  solving: compileLesson(SOLVING),
+  remainder: compileLesson(REMAINDER),
 });
 const school = () => {
   const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
@@ -65,14 +72,14 @@ test('every lesson in the Library is one of the demo\'s own, and no record speak
   const live = Object.entries(fixture).filter(([key]) => key.startsWith('presence/')).map(([, entry]) => entry);
   assert.ok(live.length >= 20);
   const lesson = fixture[`assignments/${DEMO_ASSIGNMENTS.threeBy3}`];
-  const classwork = lesson.sections.findIndex((section) => section.role === 'classwork');
-  const before = lesson.sections.slice(0, classwork).flatMap((section) => section.questions).length;
   live.forEach((entry) => {
     assert.equal(entry.assignmentId, DEMO_ASSIGNMENTS.threeBy3);
     assert.equal(entry.assignmentTitle, lesson.title);
     assert.equal(entry.questionCount, questionsOf(lesson).length);
     assert.equal(entry.questionStates.length, entry.questionCount);
-    assert.equal(entry.sectionQuestionCount, lesson.sections[classwork].questions.length);
+    const section = lesson.sections.findIndex((candidate) => candidate.role === entry.activityRole);
+    const before = lesson.sections.slice(0, section).flatMap((candidate) => candidate.questions).length;
+    assert.equal(entry.sectionQuestionCount, lesson.sections[section].questions.length);
     assert.equal(entry.questionIndex, before + entry.sectionQuestionIndex);
   });
 });
@@ -170,6 +177,74 @@ test('a plan the board would not have accepted stops the seed', () => {
   assert.throws(() => playOnBoard({ question: { ...question, type: 'graphing2' }, actions: [{ move: 'subtract', operand: '7', side: '24' }], startAt: NOW }), /would not credit/);
   // The board refuses this move itself (algebraAstEngine applyBalancedOperation).
   assert.throws(play([{ move: 'multiply', operand: '0', side: '0' }]), /zero is not allowed/);
+});
+
+test('the Algebra II gradebook holds finished, part-done, late and recovered work, all graded by the server, and its export', () => {
+  const fixture = school();
+  const { threeBy3, remainder } = DEMO_ASSIGNMENTS;
+  const lesson = { ...fixture[`assignments/${remainder}`], id: remainder };
+  const students = Object.entries(fixture).filter(([key, data]) => /^grades\/[^/]+$/.test(key) && data.classId === 'c-alg2-p3').map(([key, data]) => ({ ...data, id: key.split('/')[1] }));
+  assert.equal(students.length, 30);
+  const work = students.map((student) => Object.values(student.gradesByAssignment[remainder] || {}));
+  work.flat().forEach((record) => {
+    assert.equal(record.gradedBy, 'server');
+    assert.equal(record.submissionOrigin, 'server-ingestion');
+    assert.ok(['correct', 'expired'].includes(record.status));
+  });
+  assert.equal(work.filter((records) => records.length === 29).length, 23, 'finished');
+  assert.equal(work.filter((records) => records.length > 0 && records.length < 29).length, 7, 'part done');
+  assert.ok(work.flat().some((record) => record.status === 'correct' && record.attemptCount === 2), 'right on a second try');
+
+  // Late: after the due date, before late work closed, and counted as late.
+  const late = students.filter((student) => student.assignmentActivity[remainder]?.lateSeconds > 0);
+  assert.equal(late.length, 3);
+  const times = (student) => Object.values(student.gradesByAssignment[remainder]).map((record) => Date.parse(record.academicOccurredAt));
+  late.forEach((student) => assert.ok(times(student).some((when) => when > Date.parse(lesson.dueAt))));
+  students.filter((student) => student.gradesByAssignment[remainder]).forEach((student) => assert.ok(times(student).every((when) => when <= Date.parse(lesson.lateDueAt) && when > Date.parse(lesson.releaseAt))));
+
+  // One Recovery, finished: Practice to mastery and a second exit ticket, the recorded grade the capped one.
+  const recovered = students.filter((student) => student.sectionRecoveryByAssignment);
+  assert.equal(recovered.length, 1);
+  const recovery = recovered[0].sectionRecoveryByAssignment[remainder].dol;
+  assert.equal(recovery.status, 'completed');
+  assert.equal(recovery.masteryEvidence.met, true);
+  const { units } = projectGradeTransferUnits({
+    classes: Object.entries(fixture).filter(([key]) => key.startsWith('classes/')).map(([key, data]) => ({ ...data, classId: key.split('/')[1] })),
+    assignments: [lesson], students, teacherEmail: DEMO_TEACHER.email, now: NOW,
+    snapshots: Object.entries(fixture).filter(([key]) => key.startsWith('gradeTransferSnapshots/')).map(([, data]) => data),
+  });
+  // Its export: a file for each part of the lesson, uploaded, with nothing changed since.
+  const unit = units.find((entry) => entry.assignmentId === remainder);
+  const snapshots = Object.entries(fixture).filter(([key]) => key.startsWith('gradeTransferSnapshots/')).map(([, data]) => data);
+  assert.deepEqual(snapshots.map((snapshot) => snapshot.sectionKey).sort(), ['classwork', 'dol', 'practice', 'warmup']);
+  assert.ok(snapshots.every((snapshot) => snapshot.rows.length === 30 && snapshot.uploadConfirmedAt));
+  assert.equal(snapshots.find((snapshot) => snapshot.sectionKey === 'dol').rows.find((row) => row.studentId === recovered[0].id).grade, 90);
+  assert.ok(new Set(snapshots.find((snapshot) => snapshot.sectionKey === 'practice').rows.map((row) => row.grade)).size > 4, 'grades differ');
+  assert.equal(unit.state, 'UPLOAD_CONFIRMED');
+  assert.equal(unit.changedCount, 0);
+
+  // One support record, on that lesson, by the student it is for.
+  const support = Object.entries(fixture).filter(([key]) => key.includes('/supportEvidence/')).map(([, data]) => data);
+  assert.deepEqual(support.map((entry) => [entry.studentId, entry.assignmentId, entry.supportId, entry.eventType]), [['910002', remainder, 'text-to-speech', 'used']]);
+
+  // Today's lesson: the live room says what each student at work has really done; shot 4's student has not started.
+  const names = { correct: 'c', expired: 'x', attempted: 'a' };
+  students.forEach((student) => {
+    const live = fixture[`presence/${student.id}`];
+    const states = Object.entries(student.gradesByAssignment[threeBy3] || {}).map(([index, record]) => `${index}${names[record.status]}`);
+    assert.deepEqual(states, live ? [...live.questionStates].flatMap((state, index) => (state === '.' ? [] : [`${index}${state}`])) : []);
+  });
+  assert.equal(fixture['grades/910002'].gradesByAssignment[threeBy3], undefined);
+  assert.ok(Object.keys(fixture['grades/910001'].gradesByAssignment[threeBy3]).length > 0);
+});
+
+test('the class\'s work is accepted whatever day the school is opened', () => {
+  const compiled = sections();
+  for (let day = 1; day < 7; day += 1) {
+    const now = NOW + day * 86_400_000;
+    const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(window.location.search) });
+    assert.doesNotThrow(() => addDemoSchoolScenario({ fixture, now, sections: compiled }), new Date(now).toUTCString());
+  }
 });
 
 test('nothing the demo assignments show says test, sample or the like', () => {

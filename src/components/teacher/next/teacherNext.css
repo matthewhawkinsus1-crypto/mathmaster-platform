@@ -452,6 +452,8 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
 /* A screen whose code is still on its way: said only once the wait can be seen. */
 .tn-opening { margin: 0; padding: 14px 0; color: var(--mm-text-muted); font-size: calc(14 * var(--mm-px)); animation: tn-appear 0s linear 500ms backwards; }
 @keyframes tn-appear { from { visibility: hidden; } }
+/* Nothing moves above: it waits, then shows. Asked for no animation, it shows at once. */
+@media (prefers-reduced-motion: reduce) { .tn-opening { animation: none; } }
 
 /* On paper: the screen, without the menus around it. */
 @media print {

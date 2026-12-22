@@ -26,7 +26,8 @@
 //
 // Then the tour of the owner's demo video, at 1280x720, with `&demo=1`: the new
 // teacher view's Home, a class's Live view, Grading, a student with work, an
-// assignment, Families, the classic Grade Export and Weekly Path, and the
+// assignment, Families, the classic Algebra II gradebook, Grade Export (last
+// week's lesson, exported) and Weekly Path, and the
 // student's own My Math Path and a lesson. On each, the rendered text is scanned: none of
 // demoSchool.js's forbidden words (harness, sample, sandbox, in-memory, mock,
 // fake, example, a test student…), not the real district's name or the
@@ -334,7 +335,23 @@ await session.page.close();
 // The classic view's Grade Export and Weekly Path.
 session = await open();
 const classic = (label) => session.page.locator('nav button, aside button').filter({ hasText: new RegExp(`^\\W*${label}\\s*$`) }).first().click({ timeout: 10000 });
-await step(session, 'Grade Export', async () => classic('Grade Export'));
+await step(session, 'The Algebra II gradebook', async () => {
+  const { page } = session;
+  await classic('Grades');
+  await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click({ timeout: 10000 });
+  const chooser = page.getByLabel('Gradebook assignment');
+  await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
+  await settle(page, 1500);
+  const text = await bodyText(page);
+  expect('The Algebra II gradebook', /30 STUDENTS 23 COMPLETE 7 IN PROGRESS/i.test(text), 'last week\'s lesson does not show 23 finished and 7 part done of 30');
+  expect('The Algebra II gradebook', /90% ?R/.test(text), 'no exit ticket grade shows its Recovery');
+});
+await step(session, 'Grade Export', async () => {
+  await classic('Grade Export');
+  await settle(session.page, 1500);
+  const text = await bodyText(session.page);
+  expect('Grade Export', text.includes('Remainder & Factor Theorems') && /exported 1 time/i.test(text), 'last week\'s lesson and its export are not listed');
+});
 await step(session, 'Weekly Path', async () => classic('Weekly Path'));
 await session.page.close();
 

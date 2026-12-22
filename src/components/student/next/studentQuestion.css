@@ -28,8 +28,9 @@ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assi
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
-/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
-html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+/* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
+   not a script, so it does not matter which of the two arrives first. */
+html[data-question-layout='columns']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
 
 /* ------------------------------------------------------------ Columns (mock-up 04) */
@@ -83,7 +84,10 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.s
 /* The learning goal alone gives the work the top of the column. A student whose own plan gives them language tools keeps
    those above the work, a press nearer, as today; the page then opens scrolled past them, and the grid is that much
    taller than the screen, so the tools beside the work do not scroll off with them. */
-html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-rows; }
+/* By keyboard as today: the task, the work, then the tools beside it. */
+html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-columns; }
+/* A question's own heading is centred in a narrower column than today's: it stops short of Open Work View on both sides. */
+html[data-question-layout='columns'] .mathmaster-work-view-surface[data-enlarged='false'] .mathmaster-multipart-heading { padding-inline: var(--mm-work-view-opener-space, 154px); }
 html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
 html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
 html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
@@ -125,6 +129,18 @@ html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*
 html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
+
+/* References opens beside the page and leaves it about 790px of a 1366px laptop: the task is above the work then too, or the
+   work is 280px wide and its Open Work View button is on its own title. A calculator beside the work keeps its column. */
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
+
+/* The due time (or the last day, once that has passed) is never a press away. On a phone it has the strip's second row. */
+.sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
+html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 175px; margin-left: auto; }
+html[data-question-layout='phone'] .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
+html[data-question-layout='phone'] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
 
 /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
 /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the

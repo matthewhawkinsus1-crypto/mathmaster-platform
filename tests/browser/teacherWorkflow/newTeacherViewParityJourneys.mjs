@@ -30,6 +30,7 @@ const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
 // Twenty minutes into class, with a class of 30.
 const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
 const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
+const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 mkdirSync(ARTIFACTS, { recursive: true });
 
@@ -127,6 +128,43 @@ const JOURNEYS = [
     }
     await done('switch-open');
   }],
+  ['teks', 'The lesson review lists each question\'s TEKS once asked, and beside the question previewed; in the classic view it has neither', async (page, done) => {
+    const review = page.locator('[aria-label="Lesson pre-flight review"]');
+    // A lesson of this repository, through the creator's file button: the review opens on it.
+    const openReview = async () => {
+      const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
+      await creator.waitFor({ timeout: WAIT });
+      if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.evaluate((summary) => summary.click());
+      await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles(TEKS_LESSON);
+      await review.waitFor({ timeout: 60_000 });
+      if (page.viewportSize().width < 600) await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).evaluate((button) => button.click());
+    };
+    const openPreview = async () => {
+      await review.getByRole('button', { name: /Open the student preview/ }).click();
+      const line = review.getByText(/^Question 1 of \d+/);
+      await line.waitFor({ timeout: 60_000 });
+      return line.innerText();
+    };
+    await place(page, 'plan');
+    await tab(page, 'Assignments');
+    await openReview();
+    const list = review.locator('[data-lesson-teks]');
+    if (await list.evaluate((node) => node.open)) throw new Error('the list is open before it is asked for');
+    const [, tagged, all] = /(\d+) of (\d+) questions have a TEKS/.exec(await list.locator('summary').innerText());
+    await list.locator('summary').click();
+    if (tagged !== '13' || all !== '13' || await list.locator('li').count() !== 13) throw new Error(`${tagged} of ${all}, and ${await list.locator('li').count()} rows`);
+    if (!/Question 1 .*\n?\s*[A-Z]\d?\.\d+[A-Z] [A-Z]\w+/.test(await list.locator('li').first().innerText())) throw new Error(await list.locator('li').first().innerText());
+    await list.locator('summary').evaluate((node) => node.scrollIntoView({ block: 'start' }));
+    await done('teks');
+    const beside = await openPreview();
+    if (!/^Question 1 of \d+ · TEKS [A-Z0-9]/.test(beside)) throw new Error(beside);
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().evaluate((button) => button.click());
+    await openReview();
+    if (/TEKS/.test(await openPreview()) || await list.count()) throw new Error('the classic view changed');
+  }],
   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
     await place(page, 'setup');
     await tab(page, 'Math Tools');
@@ -140,20 +178,33 @@ const JOURNEYS = [
   ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
     await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
     const home = await page.locator('main').innerText();
-    if (/to check on|No more classes|meet today/.test(home)) throw new Error(home);
+    if (/to check on|No more classes|meet today/.test(home) || await page.locator('.tn-job').count()) throw new Error(home);
     await done('newcomer-home');
     await place(page, 'grading');
     await tab(page, 'Class grid');
-    await page.getByText('No classes yet. Only an administrator can create one.').waitFor({ timeout: WAIT });
+    await page.getByText('No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.').waitFor({ timeout: WAIT });
     await place(page, 'teams');
     for (const name of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
       await tab(page, name);
       await page.getByRole('heading', { name, exact: true }).waitFor({ timeout: WAIT });
-      await page.getByText('No classes yet. This screen starts once you have one.').waitFor({ timeout: WAIT });
+      await page.getByText('No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.').waitFor({ timeout: WAIT });
     }
     if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
     await done('newcomer-teams');
   }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
+  ['heldHome', 'With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits', async (page, done) => {
+    await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
+    await done('held-home');
+  }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+  ['openWork', 'Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour', async (page, done) => {
+    await chooseClass(page, 'c-alg2-p3');
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.locator('.tn-grid__cell[data-tone]').first().waitFor({ timeout: WAIT });
+    const tones = await page.locator('.tn-grid__cell').evaluateAll((cells) => cells.map((cell) => [cell.getAttribute('data-tone'), /not due yet/.test(cell.getAttribute('aria-label') || cell.querySelector('[aria-label]')?.getAttribute('aria-label') || '')]));
+    if (!tones.some(([tone]) => tone === 'open') || !tones.some(([tone]) => tone === 'ok' || tone === 'low') || tones.some(([tone, said]) => (tone === 'open') !== said)) throw new Error(JSON.stringify(tones.slice(0, 20)));
+    await done('open-work');
+  }, AT_SCALE],
   ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
     const card = page.getByRole('region', { name: 'Classes with no bell times' });
     await card.getByRole('button', { name: 'Algebra I — Period 5' }).waitFor({ timeout: WAIT });
@@ -391,7 +442,7 @@ const JOURNEYS = [
     await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
     await done('held-open');
   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
-  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
+  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups', async (page, done) => {
     const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
     const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
     await place(page, 'teams');
@@ -431,6 +482,13 @@ const JOURNEYS = [
     if (await row.count() !== 1 || !(await row.innerText()).includes(title) || /Not exported/.test(await row.innerText())) throw new Error(await row.first().innerText());
     if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
     await done('files');
+    // The classic Grade Export keeps its own groups, though the sync has the same lesson.
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    await page.locator('nav, aside').getByRole('button', { name: /Grade Export$/ }).first().evaluate((button) => button.click());
+    await page.getByRole('button', { name: /^To export\s*[1-9]/ }).waitFor({ timeout: WAIT });
+    await page.waitForTimeout(1500);
+    if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
   }, AT_SCALE],
 ];
 

@@ -159,8 +159,8 @@ others.push(run('The first hour', async () => {
   };
   await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
   await go('Plan', 'Library');
-  // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): four of the school's, seven of the preview's.
-  await teacher.getByText('11 lessons', { exact: true }).waitFor();
+  // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): six of the school's, seven of the preview's.
+  await teacher.getByText('13 lessons', { exact: true }).waitFor();
   await look(teacher, 'laptop-first-hour-1a-library');
   await teacher.getByPlaceholder(/Search title/).fill('Practice');
   await teacher.getByRole('button', { name: 'Assign to class' }).click();
@@ -194,6 +194,12 @@ others.push(run('The first hour', async () => {
   await teacher.getByLabel('Gradebook assignment').selectOption({ value: STATES_ASSIGNMENTS.toDo });
   await teacher.getByText(/1\/15 answered/i).first().waitFor();
   await look(teacher, 'laptop-first-hour-4-gradebook');
+  await teacher.locator('header select, select').first().selectOption({ label: 'Algebra II — Period 3' });
+  const lastWeeks = teacher.getByLabel('Gradebook assignment');
+  await lastWeeks.selectOption(await lastWeeks.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
+  await teacher.getByText(/Average 88% for the 23 students who finished/).waitFor();
+  await look(teacher, 'laptop-first-hour-4b-gradebook-algebra-2');
+  await teacher.locator('header select, select').first().selectOption({ label: 'Algebra I — Period 1' });
   await go('Grading', 'Mastery');
   await look(teacher, 'laptop-first-hour-5-mastery');
   await teacher.getByRole('button', { name: 'Goals' }).or(teacher.getByRole('tab', { name: 'Goals' })).filter({ visible: true }).first().click();

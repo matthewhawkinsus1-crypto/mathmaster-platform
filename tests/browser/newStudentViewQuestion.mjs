@@ -78,7 +78,7 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, whileLate = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
   await prepare?.(page);
@@ -116,8 +116,16 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       localStorage.setItem(store, JSON.stringify(records));
     }, { id: assignment, set: settings });
   }
+  // `whileLate`: what happens on the page before the frame's own file has come.
+  let comes; const held = new Promise((resolve) => { comes = resolve; });
+  if (whileLate) await page.route(/next\/StudentQuestionFrame\.jsx/, async (route) => { await held; await route.continue(); });
   await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
+  if (whileLate) {
+    check(await page.evaluate(() => !document.documentElement.dataset.questionLayout), 'frame: the page opens without waiting for the frame');
+    await whileLate(page);
+    comes();
+  }
   if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
   await page.waitForTimeout(1800);
   return { page, errors, close: () => context.close() };
@@ -406,6 +414,99 @@ const frame = () => [
     check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
     await close();
   }],
+  ['frame: a slow connection', async () => {
+    // The frame's file comes after the page has opened at its question. `scrolled`: the student had read on by then.
+    await Promise.all([false, true].map(async (scrolled) => {
+      const { page, close } = await openQuestion('classwork/8', { whileLate: async (target) => {
+        await target.waitForTimeout(2200);
+        if (scrolled) { await target.mouse.move(700, 500); await target.mouse.wheel(0, 400); }
+        await target.waitForTimeout(300);
+      } });
+      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
+      check(scrolled ? work < strip : work >= strip - 1, scrolled ? 'frame: a frame that comes late does not move a student who has scrolled on' : 'frame: a frame that comes late still opens with the first row below the strip', `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
+      await close();
+    }));
+  }],
+  ['frame: full screen is remembered', async () => {
+    // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
+    const { page, errors, close } = await openQuestion('classwork/1');
+    const state = () => page.evaluate(() => ({ full: Boolean(document.fullscreenElement), saved: Object.entries(localStorage).filter(([key]) => key.startsWith('mathmaster:studentView:fullScreen:')).map(([, value]) => value).join() }));
+    const back = () => page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first();
+    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const chosen = await state();
+    await back().click();
+    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
+    await page.waitForTimeout(800);
+    const closed = await state();
+    check(chosen.full && chosen.saved === 'on' && !closed.full && closed.saved === 'on', 'frame: closing a question ends full screen and keeps the choice', JSON.stringify([chosen, closed]));
+    await page.goBack();
+    await page.waitForSelector('html[data-question-layout]');
+    await page.waitForTimeout(1500);
+    const before = await state();
+    await page.locator('.math-tool-workspace').first().click({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(800);
+    const again = await state();
+    check(!before.full && again.full, 'frame: the next question is full screen again from the first press', JSON.stringify([before, again]));
+    await page.locator('[data-question-full-screen="on"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const ended = await state();
+    check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
+    await close();
+  }],
+  ['frame: Tab goes from the task to the work to the tools', async () => {
+    await Promise.all([1, 3].map(async (number) => {
+      const { page, close } = await openQuestion(`classwork/${number}`);
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^(Hide|Show) task/.test(button.innerText) && button.checkVisibility()).focus());
+      const went = [];
+      for (let press_ = 0; press_ < 14; press_ += 1) {
+        await page.keyboard.press('Tab');
+        went.push(await page.evaluate(() => (document.activeElement.closest('.math-tool-workspace') ? 'work' : document.activeElement.closest('.mathmaster-desktop-action-bar') ? 'tools' : 'other')));
+      }
+      check(went.indexOf('work') === 0 && went.indexOf('tools') > went.lastIndexOf('work'), `frame: Classwork ${number}, Tab reaches the work before the tools`, went.join(' '));
+      await close();
+    }));
+  }],
+  ['frame: the due time', async () => {
+    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE]].flatMap(([name, device]) => [true, false].map(async (set) => {
+      const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
+      const seen = await page.evaluate(() => {
+        const due = document.querySelector('[data-question-due]');
+        if (!due) return null;
+        const box = due.getBoundingClientRect();
+        const over = [...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).some((part) => { const other = part.getBoundingClientRect(); return other.right > box.left + 1 && other.left < box.right - 1 && other.bottom > box.top + 1 && other.top < box.bottom - 1; });
+        return { text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
+      });
+      check(set ? /Due: .*11:59/.test(seen?.text) && seen.inside && !seen.over && !seen.sideways : seen === null, `frame: ${set ? 'the due time is on the screen, outside More' : 'with no due date nothing is said'}, on ${name}`, JSON.stringify(seen));
+      check(errors.length === 0, `frame: the due time (${set ? 'set' : 'none'}) on ${name}, no page error`, errors.join('; '));
+      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device === PHONE ? 'phone' : 'laptop'}.png`) });
+      await close();
+    })));
+  }],
+  ['frame: the last day for late work', async () => {
+    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1200, height: 700 } }, settings: { lesson: { dueAt: '2025-01-06T23:59', lateDueAt: '2027-06-01T23:59' }, question: {} } });
+    const seen = await page.evaluate(() => {
+      const due = document.querySelector('[data-question-due]');
+      const row = due?.parentElement;
+      const cut = [...row.querySelectorAll('button')].filter((button) => button.checkVisibility() && [button, ...button.querySelectorAll('*')].some((part) => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).overflowX !== 'visible')).map((button) => button.innerText);
+      return due && { text: due.innerText, inside: due.getBoundingClientRect().right <= window.innerWidth, cut };
+    });
+    check(/Late work accepted until: .*11:59/.test(seen?.text) && seen.inside && seen.cut.length === 0, 'frame: after the due time, the last day for late work is on the screen', JSON.stringify(seen));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
+    await close();
+  }],
+  ['frame: a long heading', async () => {
+    const { page, close } = await openQuestion('classwork/1');
+    const covers = await page.evaluate(() => {
+      const heading = document.querySelector('.mathmaster-multipart-heading');
+      heading.textContent = 'Find the slope and the y-intercept of the line through both points';
+      const words = document.createRange(); words.selectNodeContents(heading);
+      const button = document.querySelector('.mathmaster-work-view-opener').getBoundingClientRect();
+      return [...words.getClientRects()].some((line) => line.right > button.left && line.left < button.right && line.bottom > button.top && line.top < button.bottom);
+    });
+    check(!covers, 'frame: Open Work View does not cover a long heading');
+    await close();
+  }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);
@@ -425,7 +526,7 @@ const frame = () => [
     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
     ways = await visibleWaysOut(page);
-    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
+    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
     // Round the whole page with Tab and back: what has focus is never under the strip.
     const hidden = [];
     for (const key of ['Tab', 'Shift+Tab']) {
@@ -497,6 +598,24 @@ const frame = () => [
     await page.waitForTimeout(1500);
     check(/Q4 of 9/.test(await page.locator('.mathmaster-location-short').textContent()), 'frame: › in the dock goes to the next question');
     check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
+    await close();
+  }],
+  ['frame: References open on a laptop', async () => {
+    const { page, errors, close } = await openQuestion('classwork/1');
+    await press(page, /References$/);
+    await page.waitForTimeout(2000);
+    const seen = await page.evaluate(() => {
+      const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
+      const title = [...document.querySelectorAll('.math-tool-workspace :is(h2, h3)')].find((element) => element.checkVisibility());
+      const words = document.createRange(); words.selectNodeContents(title);
+      const sheet = box(document.querySelector('[data-reference-sheet="drawer"]'));
+      return { title: box(words), opener: box(document.querySelector('.mathmaster-work-view-opener')), sheet, work: box(document.querySelector('.math-tool-workspace')), tools: box(document.querySelector('.mathmaster-desktop-action-bar')) };
+    });
+    const clear = (one, two) => one.right <= two.left || two.right <= one.left || one.bottom <= two.top || two.bottom <= one.top;
+    check(clear(seen.title, seen.opener), 'frame: with References open, Open Work View is not on the title', JSON.stringify(seen));
+    check(seen.work.right - seen.work.left >= 450 && clear(seen.work, seen.tools) && seen.tools.right <= seen.sheet.left, 'frame: with References open, the work has room and nothing is under the sheet', JSON.stringify(seen));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'references-laptop.png') });
+    check(errors.length === 0, 'frame: with References open, no page error', errors.join('; '));
     await close();
   }],
   // A 1366 by 768 laptop at 200% and at 250% zoom, and a phone on its side: the question has the window.

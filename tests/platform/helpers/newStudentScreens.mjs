@@ -32,7 +32,7 @@ export const asShipped = (source) => {
  * It throws when the two copies of today's text differ, or when the switch is left in any other shape.
  */
 const MARK = /\s+\{\.\.\.\(globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.[A-Za-z]+\((?:(?!__NEW_STUDENT_VIEW__)[\s\S])*?\) : null\)\}/g;
-const GRADE = /\{globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.placeGrade(?:Words)?\(([\w.]+)\) \?\? ([\w.]+) : ([\w.]+)\}/g;
+const GRADE = /\{globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.placeGrade(?:Words|Away)?\(([\w.]+)\) \?\? ([\w.]+) : ([\w.]+)\}/g;
 export const screenAsShipped = (source) => {
   const shipped = source.replace(MARK, '').replace(GRADE, (_, masked, without, today) => {
     assert.deepEqual([masked, without], [today, today], 'a grade that can be masked is today\'s, on every side');

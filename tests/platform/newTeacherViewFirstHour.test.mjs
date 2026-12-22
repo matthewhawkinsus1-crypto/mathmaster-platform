@@ -31,7 +31,7 @@ test('a one-class screen offers the teacher\'s own classes in the top bar\'s ord
 
   for (const none of [[], [classes[1]]]) {
     const empty = mount(ChooseClass, { classes: none, onSelectClass: () => {}, children: 'Choose a class.' });
-    assert.match(text(empty.output), /No classes yet\. Only an administrator can create one\./);
+    assert.match(text(empty.output), /No classes to show\. If you should have one, reload this page\./, 'a failed read arrives as no classes: it is not said that none exist');
     assert.equal(findElement(empty.output, (node) => node.type === 'button'), null);
   }
 });

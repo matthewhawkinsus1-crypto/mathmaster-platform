@@ -61,6 +61,7 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
 <section><h2>3. The teacher watches, grades and reports</h2><p>What Devon turned in shows here.</p>
 <ol><li><b>Home</b> → <b>Live room</b>: the class as it works.</li>
 <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
+<li>Choose Algebra II, Period 3 at the top, then <b>Remainder &amp; Factor Theorems</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
 <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
 <li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals a class set. That class is made up and the same whichever class you choose. It does not include Devon, Yael or Oakley, or a goal you set as one of them.</li>
 </ol>
@@ -75,9 +76,8 @@ ${link(studentQuery(PREVIEW_STUDENTS[0].id, 'new'), PREVIEW_STUDENTS[0].name)}
 ${link(studentQuery(PREVIEW_CLASSMATE.id, 'new'), PREVIEW_CLASSMATE.name)}</section>
 <section><h2>Another student</h2><p>${PREVIEW_STUDENTS[1].name}, ${PREVIEW_STUDENTS[1].about}.</p>
 ${studentButtons(PREVIEW_STUDENTS[1])}</section>
-<section><h2>Two things that are not right yet</h2>
-<ul><li>In the new student view, the menu down the left side still works during a secure Test. It should not. It is being fixed.</li>
-<li>The Algebra II class has almost no grades yet: its old lessons held questions that did not match their titles, so they were taken out. Use Algebra I, Period 1 for grades. The live room works in both.</li></ul></section>
+<section><h2>Not right yet</h2>
+<ul><li>In the new student view, the menu down the left side still works during a secure Test. It should not. It is being fixed.</li></ul></section>
 </main>
 <script>
 document.querySelectorAll('[data-teacher-view]').forEach(function (link) {

@@ -200,3 +200,24 @@ the screens draw again. It was set only after they had, so a shared screen
 left open through a switch kept the other view's title, and Math Tools in the
 classic view showed no tool. Also a test that a lesson already exported is not
 relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
+
+## Patch 22: a lesson's TEKS, question by question
+
+The lesson review (Create, Review / Edit Setup, and before a Library lesson is
+assigned) has a closed list of each question's TEKS, first in its Check step,
+and names the TEKS beside the question previewed. Stored ones only; a question
+with none says so. New view only: with it off the review draws as before, and
+the built files of the two trees differ in the review alone.
+
+## Patch 23: no animation where none is wanted
+
+"Opening…" (patch 16) waits half a second before it shows, by an animation.
+With less motion asked for in the system's settings it shows at once.
+
+## Patch 24: no classes, said truly
+
+A read of the classes that failed arrives as an empty list, so Class grid,
+Attendance, Points & passes and the TEAMS tabs no longer say that no class
+exists: they say to reload, then to ask the administrator, as Home does. Checks
+that audit nine asked for: no daily jobs with no class, what Home knows of held
+Recoveries, the grid's not-due-yet numbers, and the classic export's groups.

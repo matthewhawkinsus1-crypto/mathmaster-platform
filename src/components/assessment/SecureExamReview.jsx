@@ -169,11 +169,11 @@ const PracticeEstimate = ({ report }) => (
     <div style={eyebrow}>Practice estimate</div>
     <h2 id="results-estimate" style={{ margin: '4px 0 2px', fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{report.title}</h2>
     <p style={{ margin: 0, color: 'var(--mm-primary-text)', fontSize: 'calc(26 * var(--mm-px))', fontWeight: 950 }}>
-      About {report.rangeText} <span style={{ display: 'inline-block', whiteSpace: 'nowrap', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700 }}>{report.scaleText}</span>
+      About {globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(report.rangeText) ?? report.rangeText : report.rangeText} <span style={{ display: 'inline-block', whiteSpace: 'nowrap', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700 }}>{report.scaleText}</span>
     </p>
     <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.basis}</p>
-    <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.benchmark}</p>
-    {report.alternative && <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.alternative}</p>}
+    <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(report.benchmark) ?? report.benchmark : report.benchmark}</p>
+    {report.alternative && <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(report.alternative) ?? report.alternative : report.alternative}</p>}
     <p style={{ margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{report.disclaimer}</p>
   </section>
 );
@@ -297,7 +297,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
             <div data-results-score="" style={{ flex: '0 1 300px', minWidth: 0 }}>
               <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Score</div>
               <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', fontWeight: 950, lineHeight: 1.15 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(score.percentLabel) ?? score.percentLabel : score.percentLabel}</div>
-              <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(score.detail) ?? score.detail : score.detail}</p>
+              <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(score.detail) ?? score.detail : score.detail}</p>
             </div>
           </div>
           <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Your answers', backLabel) : null)} onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
