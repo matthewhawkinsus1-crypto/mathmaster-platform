@@ -25,6 +25,29 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 5 (`ed29b266ca7d`; circle graphs, off) | TAKE WITH CHANGES | Words that grow with larger text and can be read on a narrow phone, a title that is not cut off, and one test. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Third batch of polish fixes (no switch)
+
+From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. All seven match on sha256 and tree, ledger 0 and lint 0 each, and each also applies to today's main `870b3d781`. All need the owner's yes. **My full suite on the seven together is queued, so each TAKE stands only if it passes.** The lane's: 22,114 pass, 0 fail, 2 skipped.
+
+| Patch | Verdict | Built files that differ from main |
+| --- | --- | --- |
+| `TEACHER-NOT-ADDED-YET` `3102c67cd3c2` | TAKE | the first page's file |
+| `AI-NOT-SET-UP` `f1264da670ec` | TAKE; needs a functions deploy | the content update window, the AI service |
+| `ASSIGNMENT-ROWS` `ce6bf7d3736d` | TAKE WITH CHANGES | the assignments list |
+| `GRADEBOOK-TABLE` `633aae768acb` | TAKE | the gradebook |
+| `PROJECTOR-EQUATION` `1c35a43b4a50` | TAKE WITH CHANGES | the live challenge's teacher file |
+| `VIEW-STUDENT-WORK` `7bf7af2d31ca` | TAKE | nine files of the teacher's side and the shared app file, and one new file |
+| `PLANES-FIT` `2bc69d41f681` | TAKE WITH CHANGES | the systems tool and its styles |
+
+- **Owed on `PROJECTOR-EQUATION`: long equations are cut off.** At 1024x768 the class sees "5(x − 5) − 2 = 2(x +" and no more: 173 px are out of sight. At 1280x800 it is 132 px, at 1366x768 50 px. At 1920x1080 and on phones all fit. The lane's own check fails here, four runs of four, on this fault. The size has to follow the equation's length.
+- **What is right there:** I drew 14,483 different equations from the server's own maker, and every one says the same mathematics on the projector. None of the 36 graph questions in the bank carries an equation, so no answer is given away today.
+- **Owed on `ASSIGNMENT-ROWS`: a paused assignment says "OPEN" beside "PAUSED · HIDDEN FROM STUDENTS".** It should not say OPEN when it is paused or archived. Its check should also cover an assignment in the library: with that rule taken out, it stays green.
+- **Owed on `PLANES-FIT`: the letters in the model get too small.** On a 1366x768 laptop the axis letters go from 11.0 to 8.1 px and the plane names from 9.6 to 7.1; in a 625 px high window the names are 6.0. Keep them at least as large as today. Otherwise it is much better: no plane is cut at ten window sizes, where today all three are, and at 1366x768 the whole model is in view. The planes themselves draw at about half today's width.
+- **Asked on `TEACHER-NOT-ADDED-YET`, not holding it:** a test for the line that remembers which button was pressed. Without that line the check stays green. Only the root administrator can add a teacher, so the new words are right.
+- **What I ran:** the seven browser checks on the seven together (six pass; the projector's fails as above). For six I ran the check on the old product code, and each fails there; the projector's I did not. Sign-in at 320, 390 and 1366, dark, 200% text and keyboard. Five planted faults, three red.
+- **Together:** they meet only in two lists of tests, where each adds its own lines. Keep them all.
+- Raised, not owed: on a phone the result column of "View Student Work" needs a sideways swipe; its table's hidden caption does not mention the "Expected" column. The projector ignores a question's own `showEquation: false`, which would matter if the bank ever held one. At 200% text a long email runs just past the sign-in card.
+
 ### Lesson content fixes (no switch; lesson files only)
 
 On main `32a5b9bb4`, plain diffs, from `claude/lane-content-fixes` (`d59fd05a1`). Both also apply on the newest main (`3c11bfcef`), in either order.
