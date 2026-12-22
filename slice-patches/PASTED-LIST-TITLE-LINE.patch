@@ -1,0 +1,153 @@
+From 50da8e1b4b13e5fe0057008a9bbae78ba19609a8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:24:05 +0000
+Subject: [PATCH 1/2] Pasted list: a misordered header refuses the paste
+ wherever it sits
+
+A title line above the header hid it: the rows under it previewed with first
+and last names swapped. Every line that reads as headings must now name the
+columns in the screen's order. "Stu" is read like "student". (Audit four.)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ src/platform/admin/pastedRosterModel.js   | 18 +++++++++++-------
+ tests/platform/pastedRosterParse.test.mjs | 19 +++++++++++++++++--
+ 2 files changed, 28 insertions(+), 9 deletions(-)
+
+diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
+index ede68bdef..f4cf68ef7 100644
+--- a/src/platform/admin/pastedRosterModel.js
++++ b/src/platform/admin/pastedRosterModel.js
+@@ -53,7 +53,7 @@ export const splitPastedLine = (line) => (String(line).includes('\t') ? String(l
+   .map((cell) => cell.trim());
+ 
+ // What a cell of a header row can name. Case, spaces and punctuation do not
+-// count, nor do the words "student", "legal" and "preferred".
++// count, nor do the words "student" (or "stu"), "legal" and "preferred".
+ const HEADINGS = [
+   ['id', /^(district|sis|local)*(id|idnumber|number|no|num|#)$/],
+   ['first', /^(first|firstname|fname|given|givenname|forename)$/],
+@@ -61,7 +61,7 @@ const HEADINGS = [
+   ['name', /^name$/],
+ ];
+ const headingOf = (cell) => {
+-  const word = String(cell).toLowerCase().replace(/[^a-z#]/g, '').replace(/students?|legal|preferred/g, '');
++  const word = String(cell).toLowerCase().replace(/[^a-z#]/g, '').replace(/students?|stu|legal|preferred/g, '');
+   return HEADINGS.find(([, pattern]) => pattern.test(word))?.[0] || null;
+ };
+ // A row of column headings, not a student: it names the ID column first, or at
+@@ -72,9 +72,10 @@ const COLUMN_ORDER = 'id,first,last';
+ 
+ /**
+  * The paste as rows. Blank lines are skipped. A first line that reads as
+- * column headings is a header (`header` holds it): it must name the ID, first
+- * name and last name in that order, or the whole paste is refused. Any other
+- * first line is a row, so one with a blank or wrong ID is shown and counted,
++ * column headings is a header (`header` holds it). A line that reads as
++ * headings, the header or one lower down (a title can sit above it), must name
++ * the ID, first name and last name in that order, or the whole paste is
++ * refused. Any other first line is a row, so one with a blank or wrong ID is shown and counted,
+  * never dropped. Over
+  * PASTED_ROSTER_MAX_ROWS rows is refused as a whole (`error`), before any
+  * preview. Each row keeps its line number in the paste, so the person can
+@@ -93,8 +94,11 @@ export const parsePastedRoster = (text) => {
+     }
+     rows.push({ key: `line-${index + 1}`, line: index + 1, cells });
+   });
+-  if (header && header.cells.map(headingOf).join() !== COLUMN_ORDER) {
+-    return { rows: [], header, error: `The header row reads "${header.cells.join(' · ')}". The columns must be ${PASTED_ROSTER_COLUMNS.join(', ')}, in that order. Put the columns in that order and paste again, or delete the header row if the rows are already in it.` };
++  const misordered = [...(header ? [header] : []), ...rows]
++    .find(({ cells }) => readsAsHeadings(cells) && cells.map(headingOf).join() !== COLUMN_ORDER);
++  if (misordered) {
++    const where = misordered === header ? '' : ` on line ${misordered.line}`;
++    return { rows: [], header, error: `The header row${where} reads "${misordered.cells.join(' · ')}". The columns must be ${PASTED_ROSTER_COLUMNS.join(', ')}, in that order. Put the columns in that order and paste again, or delete the header row if the rows are already in it.` };
+   }
+   if (!rows.length) return { rows: [], header, error: 'Paste at least one row: District/SIS student ID, first name, last name.' };
+   if (rows.length > PASTED_ROSTER_MAX_ROWS) {
+diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
+index 33c6724f9..1e01bcfa1 100644
+--- a/tests/platform/pastedRosterParse.test.mjs
++++ b/tests/platform/pastedRosterParse.test.mjs
+@@ -54,7 +54,7 @@ test('a first row of column headings is a header, shown and not sent; a numeric
+ });
+ 
+ test('headings are read however a school system words them, when they are in the screen\'s order', () => {
+-  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name']) {
++  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name', 'Stu ID\tStu First Name\tStu Last Name']) {
+     const parsed = parsePastedRoster(`${line}\n1500123\tJordan\tWilliams`);
+     assert.equal(parsed.error, null, line);
+     assert.equal(parsed.header?.line, 1, line);
+@@ -63,13 +63,28 @@ test('headings are read however a school system words them, when they are in the
+ });
+ 
+ test('a header naming the columns in another order refuses the whole paste: swapped names are never previewed as ready', () => {
+-  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name']) {
++  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name', 'Stu ID\tStu Last Name\tStu First Name']) {
+     const parsed = parsePastedRoster(`${line}\n1500123\tWilliams\tJordan`);
+     assert.deepEqual(parsed.rows, [], `no row to preview or send: ${line}`);
+     assert.match(parsed.error, /The header row reads ".+"\. The columns must be District\/SIS student ID, First name, Last name, in that order\./, line);
+   }
+ });
+ 
++test('a header in another order refuses the paste wherever it sits: a title line above it hides nothing', () => {
++  for (const [text, line] of [
++    ['Period 2 roster\nStudent ID\tLast name\tFirst name\n1500123\tWilliams\tJordan', 2],
++    ['Period 2 roster\n\nPrinted 12/21\nID,Last,First\n1500123,Williams,Jordan', 4],
++    ['Algebra I\nLast name\tFirst name\tStudent ID\nWilliams\tJordan\t1500123', 2],
++    ['1500122\tAvery\tLee\nStudent ID\tLast name\tFirst name\n1500123\tWilliams\tJordan', 2],
++  ]) {
++    const parsed = parsePastedRoster(text);
++    assert.deepEqual(parsed.rows, [], `no row to preview or send: ${text}`);
++    assert.ok(parsed.error.startsWith(`The header row on line ${line} reads "`), parsed.error);
++  }
++  // In the right order under a title, nothing is refused: the title and the header are bad rows, the student is ready.
++  assert.deepEqual(preview('Period 2 roster\nStudent ID\tFirst name\tLast name\n1500123\tJordan\tWilliams').map((row) => row.status), ['blocked', 'blocked', 'ready']);
++});
++
+ test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
+   for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
+     const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
+-- 
+2.43.0
+
+
+From 8da37e0fa14286d2ddffae78e26da7a8571a5dcf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:24:15 +0000
+Subject: [PATCH 2/2] Switch ledger: box the title-line fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md  | 4 ++++
+ .../src/platform/admin/pastedRosterModel.js.json            | 6 +++---
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+index f511d12ad..c5e2e7cc1 100644
+--- a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
++++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+@@ -12,3 +12,7 @@ header say the new rule. No file under `functions/` changes.
+ A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
+ language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
+ columns "First name" and "Last name".
++
++**A title above the header (audit four, the same day).** Only the first line was checked, so a title line hid a
++misordered header. Every line that reads as headings is now checked, wherever it sits, and "stu" is read like
++"student". A title above a header in the right order is as before: both are bad rows and the students are ready.
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+index 2c5487cd5..3bb5799cc 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
++{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
++{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
+ {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
+-{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
+-{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
++{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"}
+ ]
+-- 
+2.43.0
+
