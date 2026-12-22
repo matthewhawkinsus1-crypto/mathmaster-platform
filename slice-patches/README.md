@@ -8,7 +8,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | --- | --- | --- | --- | --- |
 | `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY, full suite to run** | main `53cb8403c` | `addf4e9e9` | `92bb5fe8a` | `e33c9f3bed5540a0e50d3b4d4b3f25ba41e0ef99bb8327d4524447b6657da1ff` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **NOT READY, full suite to run** | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
-| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **NOT READY, full suite running.** Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `74329df32` | `e0939dd32` | `d91928e629dc12a9fe519cf3d0d438c139256e02daca60c95bbb6bae8a23ba36` |
+| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **NOT READY, full suite running.** Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `5f996f957` | `8dd771c57` | `53d3fc3fde02b89f252d74c02efc9f9ef2d909f3ef097b90378fd7c1887e0e8d` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
@@ -118,7 +118,7 @@ Each patch on main `53cb8403c`, on top of the one before. The sentence patch cha
 | 1 | Keys (frozen) | `6db1d38cf` |
 | 2 | Release note sentence | `a9e557d23` |
 | 3 | Domain and range labels | `3d5ef83af` |
-| 4 | Live Challenge | `d488e3341` |
+| 4 | Live Challenge | `d488e3341` before its note about the game design was added; the same since, but for that note |
 | 4, the other branch from 3 | SIMILAR-PROBLEM | `bc6c48057` |
 | 5, on SIMILAR-PROBLEM | Regression tolerance | `5f8a38dff` |
 

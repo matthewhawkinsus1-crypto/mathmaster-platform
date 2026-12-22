@@ -41,10 +41,10 @@ index 000000000..652eb2971
 +]
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 new file mode 100644
-index 000000000..92396ff3b
+index 000000000..510948920
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,96 @@
 +# Live Challenge: the boxes of LIVE-CHALLENGE-LEVEL-NOT-ASKED
 +
 +## What was wrong
@@ -64,6 +64,23 @@ index 000000000..92396ff3b
 +- Rounds now vary. The same question family can give an easier or a harder version from one game to the next.
 +- **52 families that were always a DOK 1 or 2 question can now give a DOK 3 one.** A DOK 3 round always runs at least 90 seconds. So a teacher who chose short rounds will see some run longer. No family gives DOK 4.
 +- My Math Path, course Tests, Corrections and the exam simulation do not change.
++
++## How this meets the Live Challenge game design
++
++Read: `docs/plans/2026-12-22-live-challenge-game-design.md` on `claude/lane-live-challenge-game-design`, at `52cbbb24f`. That branch held documents only; the clock and guessing repairs were not there to read.
++
++| This patch | What the design does to it |
++| --- | --- |
++| A DOK 3 round runs at least 90 seconds | **It replaces the reason.** Today that floor is what lengthens a round. With LC-2 the clock is twice an item's careful seconds, so a harder version gets its time from its own length. Until that repair is switched on, the 90 seconds stand |
++| The seed chooses the version | Nothing changes it |
++| The four draws share `drawLiveChallengeQuestion` | Nothing changes it. A repair that needs the drawn question should call it too, never draw by itself |
++
++**What the clock repair must know because of this patch: the clock has to be read from the version drawn, not from the family.** On main the two agree more often, because the easiest version is always the one drawn. With this patch, in 57 of the 141 families that have versions the DOK of the version drawn can differ from the family's own: harder than a DOK 1 or 2 family in 52, easier than a DOK 3 family in 5.
++
++- **When a round opens** (`prepareLiveChallengeRoundOpening`), the drawn question is there to read.
++- **When a game is created** (`loadChallengeCandidates`), only the family is there: no version is drawn until the round opens. A rule that leaves a family out for its length should ask it of the versions that can be drawn.
++
++**The lines do not overlap.** In `functions/liveChallengeFunctions.js` this patch adds `drawLiveChallengeQuestion` just before `buildLiveChallengePublicQuestion` and changes one line in each of the four places that draw. The clock is worked out in `loadChallengeCandidates` and `prepareLiveChallengeRoundOpening`, and in `functions/shared/liveChallenge.mjs` and `liveChallengeDifficulty.mjs`. This patch touches none of those.
 +
 +## Two questions left out of rounds, for the lesson rulings
 +

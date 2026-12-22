@@ -15,6 +15,9 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 17:42 UTC: LIVE-CHALLENGE-LEVEL-NOT-ASKED does not collide with the game design.** Its note now says how the two meet. One thing the clock repair must know: the clock has to be read from the version drawn, not from the family, because in 57 families the two can now differ in DOK.
+  - The unit patch and Live Challenge have each passed 2 of 4 shards.
+
 - **2026-12-22 17:16 UTC: every patch meets the new writing standard.** Main is now `4d3a1e29f`. I applied all eight in order and ran `tests/platform/writingStandard.test.mjs` after each: exit 0, 12 of 12, every time. No text comes on or off its list. Trees with everything before them: keys `e6442fdb5`, sentence `e0b410689`, labels `20e17b11f`, Live Challenge `2d3d0a11b`, SIMILAR-PROBLEM `dbb29e3c5`, regression `2d3d333c5`, secure test `b83a4be4d`, unit patch `e21f00cd4`.
   - The unit patch has passed shard 1 of 4 on its own tree, `92bb5fe8a`.
 
