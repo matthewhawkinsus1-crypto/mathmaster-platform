@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plane Space (prototype)</title>
+<link rel="stylesheet" href="../shared/proto.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1>Plane Space</h1>
+    <span class="tag">Prototype. Made-up data. Not the product.</span>
+    <span class="small">Algebra II · 3×3 systems (A2.3B)</span>
+    <span class="spacer"></span>
+    <a href="../index.html">All prototypes</a>
+  </header>
+  <div class="stage">
+    <div class="view">
+      <canvas id="cv" tabindex="0" role="application"
+        aria-label="Three planes in a box. Arrow keys turn the view. A, B, C choose a plane. Every action is also a button in the panel."></canvas>
+      <div class="keys" id="keys"></div>
+    </div>
+    <aside class="panel" aria-label="Task and controls">
+      <div class="tabs" role="tablist" aria-label="Challenges" id="tabs"></div>
+      <div class="task"><b id="taskKicker"></b><p id="taskText"></p></div>
+      <div id="cards" style="display:grid;gap:6px"></div>
+      <div id="turnBox" class="dial" hidden></div>
+      <ul class="see" id="see" aria-live="polite" aria-label="What the picture shows"></ul>
+      <div class="row">
+        <button class="act" id="check">Check</button>
+        <button class="act alt" id="undo">Undo</button>
+        <button class="act alt" id="reset">Start over</button>
+        <button class="act alt" id="home" title="Turn the view back">Reset view</button>
+      </div>
+      <div class="say" id="say" role="status" aria-live="polite">Build it, then press Check. The checking happens on the server.</div>
+      <ol class="log" id="log" aria-label="Your moves" hidden></ol>
+    </aside>
+  </div>
+</div>
+<script type="module" src="./planes.js"></script>
+</body>
+</html>
