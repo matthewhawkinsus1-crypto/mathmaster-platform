@@ -1,13 +1,13 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 16:18 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 16:20 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
 | --- | --- | --- | --- | --- |
 | SUBMIT-GRADES-WHAT-IS-SHOWN | 1 | **Merged as pull request 895** | `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302` | `c874fbe1`, `c654d3e3527d` |
 | SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE | 1 | **Audit: CONFIRMED.** Opens after 895 | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` | on the fix, `b8cb8e3a8329` |
-| SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | Cut; three secure-exam emulator suites exit 0; **full platform suite running** | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` | `d542afea`, `236aa5918fce` |
+| SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | Cut; three secure-exam emulator suites exit 0; full platform suite on tree `eb1d76eb693f` (this patch less 14 lines of notes): exit 0, 22,081 tests, 22,079 pass, 0 failed, 2 skipped | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` | `d542afea`, `236aa5918fce` |
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite queued** | `dc8be651002d96dbad3c7bbd9ddf6bc66d99aad2919694073b2934a25e4eeba0` | `53cb8403`, `08bebf73c606` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Needs the owner's yes, not given yet;** full suite queued | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE; the change is made (`path-keeps-typed-answer.delta.txt`); **full suite queued** | `e2a61f5387efe07e0718d0b8c68c996e92a1389ec1879062197acb127aae1cb3` | `c874fbe1`, `d4dbfc6ffc93`; on `d542afea`, `7ca6f8ff7024` |
