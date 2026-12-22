@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q173 | Integrator | Merge #897 (the writing standard for short explanations, held by a test; no product file) when its checks are green? | Yes. It must be on `main` before the moving explanations, which are measured by it. | MOVING-EQUATIONS and the patches after it. |
+| Q174 | Integrator | Merge #896 (three more cases in the browser check for the submit fix; tests and one note only) when its checks are green? | Yes. | Nothing else. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
