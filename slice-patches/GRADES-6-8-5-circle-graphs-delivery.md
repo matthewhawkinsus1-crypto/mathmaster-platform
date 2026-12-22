@@ -3,8 +3,8 @@
 Circle graphs, the last part of 7.6G. **Off as shipped**, behind the same switch as the other data displays (`PATH_DATA_DISPLAYS`). It adds no switch.
 
 - **Base:** main `d542afea7b2f` with patches 1, 2 and 3 of this lane. Lands after patch 3.
-- **Head:** `63c32d143df6`; **tree:** `27b3d8623c2c`. `git am` on the base gives the same tree.
-- **sha256:** `1907600ffb59a74eb6b0701992687cb7b81c24407379d50a7c4d23d3383ae35f`.
+- **Head:** `a2bb393912eb`; **tree:** `dc6b31b8e093`. `git am` on the base gives the same tree.
+- **sha256:** `b8d54e3ab7b5609a8cb55a931ae3230e8ebc4231e0c219d5bde9d2d2c3ab8372`.
 
 ## What a student sees, once it is on
 
@@ -27,20 +27,20 @@ A circle graph whose percents do not make 100, with a part under a tenth of the 
 ## What ran
 
 - **Answers:** 24 draws of each question. The test works out the answer from the picture's numbers, as sent to the student, and the My Math Path grader marks it. At least three usual mistakes are marked wrong each time.
-- **The picture:** the test measures each part from its own corners. It must match its number, and no words may touch or leave the picture. It draws the graph at five widths and four text sizes; the words are always the size the student asked for. One case is left out: a drawing 230 pixels wide at the largest text.
+- **The picture:** the test measures each part from its own corners. It must match its number, and no words may touch or leave the picture. It draws the graph at five widths and four text sizes; the words are always the size the student asked for. The longest names allowed are drawn at every one of those sizes too.
 - **The explanation:** every sum and percent in it must be true, and its answer the right one, on 200 draws.
-- **Planted faults:** 35, all caught by the test as it now stands.
-- **In a browser:** 1366, 390, 360 and 320 pixels wide, with text at 100%, 150% and 200% (390 wide) and 150% (360 wide). No words overlap or leave the picture. The words grow when the text size is changed while the question is open. Dark mode and a contrast theme were seen on the first cut. Not checked with a real screen reader.
+- **Planted faults:** 39, all caught by the test as it now stands.
+- **In a browser:** 1366, 390, 360 and 320 pixels wide, with text at 100%; 150% at 360 wide; 200% at 390 and 320 wide. A ten-letter name was also seen at 390, 360 and 320 with large text. No words overlap or leave the picture. The words grow when the text size is changed while the question is open. Dark mode and a contrast theme were seen on the first cut. Not checked with a real screen reader.
 - **Off build:** all 783 files are byte for byte patch 3's.
 - **Lint** and the **switch ledger:** exit 0.
-- **Full platform suite:** 22,168 pass, 0 fail, 2 skipped, on this cut.
+- **Full platform suite:** running on this cut; the result will be added here. The third cut: 22,168 pass, 0 fail, 2 skipped.
 
 ## Audit
 
-This is the third cut (after `ed29b266ca7d` and `9b67e65d3d2f`).
+This is the fourth cut (after `ed29b266ca7d`, `9b67e65d3d2f` and `1907600ffb59`).
 
 - **Audit ten** took the five keys and the server half of the first cut, if its own full run is clean. It asked for two things before the switch goes on. Both are in: a percent copied from the graph is never the right answer, and the test holds the explanation, the limits and the percent signs.
-- **Audit eight** took the first cut with changes. All three are in: on a phone the words no longer shrink as text grows, a long title wraps, and a test holds the limit just under a tenth. Every display now also follows a text size changed while the question is open, which patch 2 did not.
+- **Audit eight** took the first cut with changes. All three are in: on a phone the words no longer shrink as text grows, a long title wraps, and a test holds the limit just under a tenth. On the third cut it asked for one more line: a long listed name lost its first letter. That is fixed, and the same name no longer loses its end at 320 wide. Every display now also follows a text size changed while the question is open, which patch 2 did not.
 
 ## Turning it on
 

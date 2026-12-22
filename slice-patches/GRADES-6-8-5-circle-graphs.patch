@@ -1,7 +1,7 @@
 From 597b2ff8a2f0314076fc76578b168b905dacd3d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:55:24 +0000
-Subject: [PATCH 1/7] Circle graphs for 7.6G, behind the data displays switch,
+Subject: [PATCH 1/9] Circle graphs for 7.6G, behind the data displays switch,
  off
 
 One new kind of display and five drafts: one takes the place of a
@@ -865,7 +865,7 @@ index cbc9a3b1c..0453d9e3b 100644
 From 070842b7f803a0e8fde7f69b676d9bbffa1c1a77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:30 +0000
-Subject: [PATCH 2/7] Circle graphs: a part past half, and the thinnest parts,
+Subject: [PATCH 2/9] Circle graphs: a part past half, and the thinnest parts,
  are held too
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -894,7 +894,7 @@ index 0453d9e3b..fbca2b6b5 100644
 From 8ef5df163cba6b0346146b64ef63057df2e0c75f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:38 +0000
-Subject: [PATCH 3/7] Switch ledger: boxes for the circle graph hunks
+Subject: [PATCH 3/9] Switch ledger: boxes for the circle graph hunks
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -947,7 +947,7 @@ index 19de441e7..808d20305 100644
 From b0301bf713ec2dc18fdb5ba9ccfcb53b8a54519a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:09:46 +0000
-Subject: [PATCH 4/7] Circle graphs: no percent copied from the graph is right,
+Subject: [PATCH 4/9] Circle graphs: no percent copied from the graph is right,
  and the explanation is held to the numbers
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1071,7 +1071,7 @@ index fbca2b6b5..5f112cbc1 100644
 From 4e858faf76818e384657d9d3128b2fcc5a76d699 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:10:37 +0000
-Subject: [PATCH 5/7] Circle graphs: two parts together never make 100 campers
+Subject: [PATCH 5/9] Circle graphs: two parts together never make 100 campers
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1096,7 +1096,7 @@ index 20fc9ecd4..435f87a0b 100644
 From 9f5377ba8d2aec3a71569c58afeda44ce36eb5d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:24:33 +0000
-Subject: [PATCH 6/7] Circle graphs: on a phone or with large text the names go
+Subject: [PATCH 6/9] Circle graphs: on a phone or with large text the names go
  under the circle, never smaller, and a long title wraps
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1272,7 +1272,7 @@ index 5f112cbc1..8062378a5 100644
 From 63c32d143df68b54d45847254e48288349fb31bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:25:06 +0000
-Subject: [PATCH 7/7] Switch ledger: box for the changed circle graph drawing
+Subject: [PATCH 7/9] Switch ledger: box for the changed circle graph drawing
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1287,4 +1287,105 @@ index 808d20305..45ac051cf 100644
  [
 -{"key":"a7ac169b11d4bbf7","at":"+1,287 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +{"key":"6333b5ea04d25f45","at":"+1,317 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+
+From 613d4876a7b1f12b6425f74f8ad58f6c9f798105 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:11:19 +0000
+Subject: [PATCH 8/9] Circle graphs: listed names start inside the picture, and
+ a long one takes another line
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ src/components/student/DataDisplay.jsx   | 12 ++++++++----
+ tests/platform/pathDataDisplays.test.mjs | 12 ++++++++++--
+ 2 files changed, 18 insertions(+), 6 deletions(-)
+
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index 64468880d..be3a274a5 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -231,11 +231,15 @@ export function CircleGraph({ display, room }) {
+     const [x, y] = at(half, listed ? round * 0.68 : round + gap);
+     return { sector, letter: 'ABCDE'[index], start: at(from, round), end: at(turned, round), large: turned - from > 0.5 ? 1 : 0, x, y: listed ? y + size * 0.35 : y - up * size * 0.9, anchor: listed || Math.abs(aside) < 0.2 ? 'middle' : aside > 0 ? 'start' : 'end' };
+   });
+-  const line = ({ sector, letter }) => `${letter}: ${sector.label}, ${said(sector)}`;
+-  const listLeft = (width - Math.max(...parts.map((part) => line(part).length)) * size * wide) / 2;
++  let rows = 0;
++  const list = parts.map(({ sector, letter }) => wrap(`${letter}: ${sector.label}, ${said(sector)}`, most).map((text) => {
++    rows += 1;
++    return { text, row: rows - 1 };
++  }));
++  const listLeft = Math.max(4, (width - Math.max(...list.flat().map(({ text }) => text.length)) * size * wide) / 2);
+   const foot = middle.y + round + (listed ? size * 0.6 : gap + size * 2.2);
+   return {
+-    height: foot + (listed ? size * (1.5 * parts.length + 0.4) : 0),
++    height: foot + (listed ? size * (1.5 * rows + 0.4) : 0),
+     marks: (
+       <>
+         <g style={INK}>
+@@ -250,7 +254,7 @@ export function CircleGraph({ display, room }) {
+               {listed ? (
+                 <>
+                   <Label x={part.x} y={part.y} size={size} bold>{part.letter}</Label>
+-                  <Label x={listLeft} y={foot + size * (1 + 1.5 * index)} size={size} anchor="start">{line(part)}</Label>
++                  {list[index].map(({ text, row }) => <Label key={row} x={listLeft} y={foot + size * (1 + 1.5 * row)} size={size} anchor="start">{text}</Label>)}
+                 </>
+               ) : (
+                 <>
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index 8062378a5..a256aa7e9 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -400,7 +400,9 @@ holdPictureToNumbers.circleGraph = (html, display) => {
+     const printed = [...text.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, said]) => ({ ...attributes(tag), said }));
+     const number = `${value}${display.percent ? '%' : ''}`;
+     const listed = printed[0].said === 'ABCDE'[index];
+-    assert.deepEqual(printed.map(({ said }) => said), listed ? ['ABCDE'[index], `${'ABCDE'[index]}: ${name}, ${number}`] : [name, number]);
++    // A listed name may take more than one line.
++    if (listed) assert.equal(printed.slice(1).map(({ said }) => said).join(' '), `${'ABCDE'[index]}: ${name}, ${number}`);
++    else assert.deepEqual(printed.map(({ said }) => said), [name, number]);
+     return printed.map((line, place) => {
+       const size = Number(line['font-size']); const wide = line.said.length * size * 0.62; const x = Number(line.x); const y = Number(line.y);
+       const left = x - { start: 0, middle: wide / 2, end: wide }[line['text-anchor']];
+@@ -451,13 +453,19 @@ test('the picture: every mark, read against its own axis, is the number sent; a
+     for (const width of [230, 262, 300, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
+       const { height, marks } = CircleGraph({ display, room: { width, unit } });
+       const html = renderToStaticMarkup(createElement('svg', { viewBox: `0 0 ${width} ${height}` }, marks));
+-      if (width < 262 && unit > 1.5) continue;
+       holdPictureToNumbers.circleGraph(html, display);
+       tags(html, 'text').forEach((text) => assert.equal(Number(text['font-size']), 14 * unit));
+       layouts.add(html.includes('>A</text>'));
+     }
+   }
+   assert.equal(layouts.size, 2, 'both layouts were drawn');
++  // The longest name the server takes, at every one of those sizes.
++  const longest = { kind: 'circleGraph', axisLabel: 'Favorite sport', valueLabel: 'Percent', percent: true, sectors: [{ label: 'Basketball', value: 20 }, { label: 'Volleyball', value: 80 }] };
++  assert.equal(dataDisplayFault(longest), null);
++  for (const width of [230, 262, 300, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
++    const { height, marks } = CircleGraph({ display: longest, room: { width, unit } });
++    holdPictureToNumbers.circleGraph(renderToStaticMarkup(createElement('svg', { viewBox: `0 0 ${width} ${height}` }, marks)), longest);
++  }
+   const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
+   for (const question of QUESTIONS) {
+     for (const { question: other } of samplePathInstances(question, 8)) {
+
+From a2bb393912eb8436e4d4d8862107c5d0e39cc36e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:11:24 +0000
+Subject: [PATCH 9/9] Switch ledger: box for the changed circle graph drawing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../switch-ledger/src/components/student/DataDisplay.jsx.json   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index 45ac051cf..308e0e793 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6333b5ea04d25f45","at":"+1,317 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"3e8648a4c6234f28","at":"+1,321 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
  ]
