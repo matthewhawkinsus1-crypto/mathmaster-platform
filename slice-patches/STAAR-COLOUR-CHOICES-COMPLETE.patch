@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 new file mode 100644
-index 000000000..9cdb5ba3a
+index 000000000..4f55870f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 @@ -0,0 +1,20 @@
@@ -23,7 +23,7 @@ index 000000000..9cdb5ba3a
 +
 +**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes (F28, lowest 1.42:1), which are known to match the released test on its white page only: how it draws a graph in its colour choices was not recorded; and, in Default, a used tile's fade (F36, lowest 1.62:1): the released test fades a used tile, by how much was not recorded, and the 35% is our own number. Computed from the colours, not drawn by the test: a system's second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default's dark theme, White on Black, White on Red and Yellow on Blue.
 +
-+`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 33 surfaces, in all ten choices and both themes: on main 3,450 of 22,380 fail; with the three patches none does but the 25 left. The number of pairs on each surface is pinned, and every choice must show the same words, so a pair that is not read is an error. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
++`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 37 surfaces, in all ten choices and both themes: on main 3,530 of 22,960 fail; with the three patches none does but the 31 left. Those 31 are listed one by one, each with its ratio as a floor: a new one, a worse one or a mended one is an error. The number of pairs on each surface is pinned, and every choice must show the same words, so a pair that is not read is an error. Not opened by it: the on-screen maths keyboard, Step Algebra and the other Work View tools, and pop-up messages. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 new file mode 100644
 index 000000000..f5a57c9fb
@@ -230,10 +230,10 @@ index 55020d77e..7badb3130 100644
  /* ------------------------------------------------------------------ phone */
 diff --git a/tests/browser/staarColourChoicesComplete.mjs b/tests/browser/staarColourChoicesComplete.mjs
 new file mode 100644
-index 000000000..a6a4cff29
+index 000000000..45b61ae0e
 --- /dev/null
 +++ b/tests/browser/staarColourChoicesComplete.mjs
-@@ -0,0 +1,472 @@
+@@ -0,0 +1,536 @@
 +/*
 + * EVERY COLOUR CHOICE, IN BOTH THEMES, ON EVERY STAAR SURFACE (accessibility
 + * review, F21, F22, F27, F28, F32 to F35).
@@ -269,9 +269,11 @@ index 000000000..a6a4cff29
 + * is an error and not a smaller count: a pair that is not read cannot fail.
 + * When the screen gains or loses something on purpose, change its number here.
 + *
-+ * LEFT names what still fails and why, for the owner to decide. A named pair
-+ * that no longer fails is an error too, so the list cannot go stale. Exit 0:
-+ * nothing fails but what LEFT names. Hand-run, about five minutes.
++ * LEFT lists what still fails and why, for the owner to decide: each pair by
++ * theme, choice and item, with the ratio it has as its floor. A pair that is
++ * not on the list, one that is worse than its floor, and one on the list that
++ * no longer fails are each an error, so the list can neither hide a new fault
++ * nor go stale. Exit 0: exactly the listed pairs fail, none worse than listed. Hand-run, about five minutes.
 + */
 +import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 +
@@ -281,14 +283,44 @@ index 000000000..a6a4cff29
 +const CHOICES = ['default', 'blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue'];
 +const argument = (name) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1]?.split(',');
 +
-+/* What still fails, on purpose. `choice`: 'default', 'choices' (the nine) or 'any'. */
++/* What still fails, on purpose: [theme, choice, words, floor], one row a pair. */
 +const LEFT = [
-+  { id: 'F28, the graph\'s own colours', choice: 'any', kind: 'graph', surface: /^graph /,
-+    why: 'A student\'s line and points are teal (#1e6264) and the axes magenta (#e41674) on every page. They are known to match the released test on its white page only; how it draws a graph in its colour choices was not recorded. Whether to change them on the dark pages is the owner\'s call. Computed, not drawn here: a system\'s second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default\'s dark theme, White on Black, White on Red and Yellow on Blue.' },
-+  { id: 'F36, a used tile', choice: 'default', kind: 'text', surface: /^tiles/,
-+    why: 'A tile already placed is faded to 35%, though it can still be picked up. The released test fades a used tile too, by how much was not recorded: the 35% is our own number. In a colour choice it has a dashed edge and full-strength words instead; how far to fade it in Default is the owner\'s call.' },
-+  { id: 'F36, a used tile\'s focus ring', choice: 'default', kind: 'ring', surface: /^tiles/, words: /, used$/,
-+    why: 'The same fade takes the ring with it.' },
++  { id: 'F28, the graph\'s own colours', kind: 'graph', surface: 'graph a line',
++    why: 'A student\'s line and points are teal (#1e6264) and the axes magenta (#e41674) on every page. They are known to match the released test on its white page only; how it draws a graph in its colour choices was not recorded. Whether to change them on the dark pages is the owner\'s call. Computed, not drawn here: a system\'s second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default\'s dark theme, White on Black, White on Red and Yellow on Blue.',
++    pairs: [
++      ['light', 'whiteOnBlack', 'line', 2.99], ['light', 'whiteOnBlack', 'point', 2.99], ['light', 'whiteOnBlack', 'point', 2.99],
++      ['light', 'whiteOnRed', 'line', 1.42], ['light', 'whiteOnRed', 'point', 1.42], ['light', 'whiteOnRed', 'point', 1.42],
++      ['light', 'yellowOnBlue', 'line', 2.28], ['light', 'yellowOnBlue', 'point', 2.28], ['light', 'yellowOnBlue', 'point', 2.28],
++      ['dark', 'default', 'line', 2.37], ['dark', 'default', 'point', 2.37], ['dark', 'default', 'point', 2.37],
++      ['dark', 'whiteOnBlack', 'line', 2.99], ['dark', 'whiteOnBlack', 'point', 2.99], ['dark', 'whiteOnBlack', 'point', 2.99],
++      ['dark', 'whiteOnRed', 'line', 1.42], ['dark', 'whiteOnRed', 'point', 1.42], ['dark', 'whiteOnRed', 'point', 1.42],
++      ['dark', 'yellowOnBlue', 'line', 2.28], ['dark', 'yellowOnBlue', 'point', 2.28], ['dark', 'yellowOnBlue', 'point', 2.28],
++    ] },
++  { id: 'F28, the axes: graph a line', kind: 'graph', surface: 'graph a line',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F28, the axes: graph a system', kind: 'graph', surface: 'graph a system',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F28, the axes: graph inequalities', kind: 'graph', surface: 'graph inequalities',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F36, a used tile', kind: 'text', surface: 'tiles: one placed, one held',
++    why: 'A tile already placed is faded to 35%, though it can still be picked up. The released test fades a used tile too, by how much was not recorded: the 35% is our own number. In a colour choice it has a dashed edge and full-strength words instead; how far to fade it in Default is the owner\'s call.',
++    pairs: [
++      ['light', 'default', '0', 2.41], ['dark', 'default', '0', 2.77],
++    ] },
++  { id: 'F36, a used tile\'s focus ring', kind: 'ring', surface: 'tiles: one placed, one held',
++    why: 'The same fade takes the ring with it.',
++    pairs: [
++      ['light', 'default', 'Tile 0, used', 1.62], ['dark', 'default', 'Tile 0, used', 2.36],
++    ] },
 +];
 +
 +/* How many pairs each surface has, the same in every choice and theme. */
@@ -308,8 +340,8 @@ index 000000000..a6a4cff29
 +  'Line Reader': 4,
 +  'Choose a Calculator': 7,
 +  'the keypad calculator': 63,
-+  'the graphing calculator, choice changed while open': 58,
-+  'the graphing calculator, opened in the choice': 39,
++  'the graphing calculator, choice changed while open': 59,
++  'the graphing calculator, opened in the choice': 40,
 +  'Work View': 27,
 +  'Work View, Task': 1,
 +  'Work View, Help': 6,
@@ -321,11 +353,15 @@ index 000000000..a6a4cff29
 +  'a drop-down, chosen': 6,
 +  'tiles: one placed, one held': 42,
 +  'a table, one ticked': 46,
-+  'graph a line': 71,
-+  'graph a system': 64,
-+  'graph inequalities': 81,
++  'graph a line': 72,
++  'graph a system': 65,
++  'graph inequalities': 82,
 +  'the review page': 26,
 +  'the Submit Test confirmation': 6,
++  'Hint, a hint shown and a hand raised': 8,
++  'the More menu': 3,
++  Vocabulary: 8,
++  'Read aloud': 5,
 +};
 +
 +const STAND_INS = `
@@ -374,11 +410,13 @@ index 000000000..a6a4cff29
 +    return surfaces(from).map((under) => { const drawn = over(shown, under); return [ratio(drawn, under), hex(drawn), hex(under)]; }).sort((a, b) => a[0] - b[0])[0];
 +  };
 +  const off = (element) => { for (let node = element; node; node = up(node)) if (node.matches?.(':disabled, [aria-disabled="true"]') || node.querySelector?.(':scope > :disabled') && node.matches('label')) return true; return false; };
-+  const shown = (element) => { const box = element.getBoundingClientRect(); return element.checkVisibility({ visibilityProperty: true }) && box.width > 2 && box.height > 2 && !element.closest?.('.mm-math-spoken, .mm-sr-only, .mm-rf-sr'); };
++  // (A straight line on a graph has a box with no width or no height: it is judged by the other side.)
++  const shown = (element) => { const box = element.getBoundingClientRect(); const straight = element.matches('[data-mm-plane-part]'); return element.checkVisibility({ visibilityProperty: true }) && (straight ? Math.max(box.width, box.height) > 2 : box.width > 2 && box.height > 2) && !element.closest?.('.mm-math-spoken, .mm-sr-only, .mm-rf-sr'); };
 +  const named = (element) => (element.getAttribute?.('aria-label') || element.textContent || element.value || element.tagName).trim().replace(/\s+/g, ' ').slice(0, 32);
 +  const found = [];
 +  const add = (kind, words, [value, ink, page], needed) => found.push([kind, words, value, needed, `${ink} on ${page}`]);
 +  const seen = new Set();
++  const axes = new Map();
 +  const visit = (root) => {
 +    const all = [root, ...root.querySelectorAll('*')].filter((node) => node.nodeType === 1);
 +    for (const element of all) {
@@ -422,7 +460,13 @@ index 000000000..a6a4cff29
 +      }
 +      if (vector && element.matches('[data-mm-plane-part]') && /^(axis|line|point|held|curve)$/.test(element.dataset.mmPlanePart)) {
 +        const paint = parse(/point|held/.test(element.dataset.mmPlanePart) ? style.fill : style.stroke);
-+        if (paint[3] > 0) add('graph', element.dataset.mmPlanePart, against(paint, element, element.closest('svg')), 3);
++        const part = element.dataset.mmPlanePart;
++        const pair = against(paint, element, element.closest('svg'));
++        // The two axes and their many ticks are one pair a graph, for each colour they have.
++        const once = part === 'axis' ? `${pair[1]} axis` : null;
++        const drawn = element.closest('svg');
++        if (paint[3] > 0 && !(once && axes.get(drawn)?.has(once))) add('graph', part, pair, 3);
++        if (once) axes.set(drawn, (axes.get(drawn) || new Set()).add(once));
 +      }
 +      if (element.matches('.ML__caret, .ML__text-caret')) add('caret', 'caret', against(parse(getComputedStyle(element, '::after').borderRightColor), element.getRootNode().host), 3);
 +    }
@@ -538,6 +582,20 @@ index 000000000..a6a4cff29
 +    await drawn(); await page.waitForTimeout(200);
 +    await read('the graphing calculator, opened in the choice', ['[data-graphing-calculator]']);
 +  } },
++  help: { at: 5, once: async (page) => {
++    await page.getByRole('button', { name: /^\W*Hint/ }).first().click(); await page.getByRole('button', { name: 'Show a hint' }).click();
++    await page.getByRole('button', { name: /Ask my teacher/ }).first().click(); await page.locator('[data-ask-teacher-status]').filter({ visible: true }).first().waitFor(); await page.getByRole('button', { name: /^\W*Hint/ }).first().click();
++  }, each: async (page, read) => {
++    for (const [name, surface, root] of [
++      [/^\W*Hint/, 'Hint, a hint shown and a hand raised', '.mathmaster-top-panel-row'], [/^\W*More/, 'the More menu', '[data-work-bar-more-menu]'],
++      [/^\W*Vocabulary/, 'Vocabulary', '.staar-question [role="region"][aria-label="Vocabulary"]'], [/^\W*Read aloud/, 'Read aloud', '.staar-question [role="region"][aria-label="Read a part"]'],
++    ]) {
++      const button = page.locator('.staar-question').getByRole('button', { name }).first();
++      if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
++      await page.locator(root).first().waitFor(); await read(surface, [root], true);
++      if (await button.getAttribute('aria-expanded') === 'true') await button.click();
++    }
++  } },
 +  work: { at: 5, once: async (page) => { await page.getByRole('button', { name: /Open Work View/ }).first().click(); await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor(); }, each: async (page, read) => {
 +    const host = '.mathmaster-work-view-host[data-open="true"]';
 +    await read('Work View', [host], true);
@@ -588,7 +646,7 @@ index 000000000..a6a4cff29
 +  try {
 +    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
 +    await context.route('**/staarLesson.js*', async (route) => {
-+      const served = await route.fetch();
++      const served = await route.fetch({ maxRetries: 3 }); // (a dropped connection to the dev server)
 +      const lesson = await served.text();
 +      const start = lesson.search(/id: ['"]staar-practice['"]/);
 +      const at = lesson.indexOf('questions: [', start);
@@ -669,10 +727,17 @@ index 000000000..a6a4cff29
 +    }
 +  }
 +}
-+const matches = (left, pair) => (left.choice === 'any' || (left.choice === 'default') === (pair.choice === 'default')) && (!left.theme || left.theme === pair.theme)
-+  && left.kind === pair.kind && left.surface.test(pair.surface) && (!left.words || left.words.test(pair.words));
 +const low = pairs.filter((pair) => pair.ratio < pair.needed);
-+low.forEach((pair) => { pair.left = LEFT.find((left) => matches(left, pair)); });
++// Each listed pair answers for one failing pair, the worst first, and only down to its floor.
++for (const left of LEFT) {
++  for (const [theme, choice, words, floor] of left.pairs) {
++    const same = low.filter((pair) => !pair.left && pair.kind === left.kind && pair.surface === left.surface && pair.theme === theme && pair.choice === choice && pair.words === words)
++      .sort((one, two) => one.ratio - two.ratio);
++    const taken = same.find((pair) => pair.ratio >= floor);
++    if (taken) taken.left = left;
++    else if (pairs.some((pair) => pair.surface === left.surface && pair.theme === theme)) broken.push(`LEFT lists ${theme}, ${choice}, ${left.surface}, ${words} at ${floor}:1, and ${same.length ? `it is ${same[0].ratio}:1 now, which is worse` : 'it does not fail any more: take it out'}`);
++  }
++}
 +const surfacesRead = [...new Set(pairs.map((pair) => pair.surface))];
 +for (const theme of themes) {
 +  console.log(`\n${theme} theme: lowest ratio, and how many of the pairs are under their floor (* = only pairs named in LEFT)\n`);
@@ -701,7 +766,6 @@ index 000000000..a6a4cff29
 +for (const left of LEFT) {
 +  const still = low.filter((pair) => pair.left === left);
 +  console.log(`\nLEFT, ${left.id}: ${left.why} ${still.length} pairs${still.length ? `, lowest ${Math.min(...still.map((pair) => pair.ratio))}:1` : ''}`);
-+  if (whole && !still.length) broken.push(`LEFT names ${left.id}, and nothing under that name fails any more: take it out`);
 +}
 +broken.forEach((line) => console.log(`BROKEN ${line}`));
 +console.log(`\n${pairs.length} pairs measured, ${failing.length} failing, ${low.length - failing.length} named in LEFT, ${broken.length} broken`);

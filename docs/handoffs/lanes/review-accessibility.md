@@ -18,21 +18,42 @@ colour choice. It adds F32 to F35; **the first two colour patches do not finish 
 Sixth part added 22 December 2026, 13:36 UTC: a third colour patch that does, and one test that reads every pair in every choice. F32 is
 less than I said; F36 is new.
 
-## Delivery: four patches, for one audit (22 December 2026, 13:45 UTC)
+## Delivery: four patches (22 December 2026, 15:50 UTC)
 
-Applied in this order on main `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b`). **Each
-applies as is, with no hand step.** Nothing is applied to main. Patches 1 to 3 (box a) need the owner's yes and do not have it.
+**The lanes lead's audit:** patch 4 **TAKE**. Patches 1, 2 and 3 **TAKE once the owner says yes** to how they look. It rebuilt every tree and ran
+the colour test itself. It also found that the test's list of allowed failures was not exact; patch 3 is cut again for that (below).
+Nothing is applied to main.
+
+On main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f` (tree `58fd74dea5f81d77a36475875465f2cf422d4ed8`), each applies as is.
 
 | # | `slice-patches/` | Box | sha256 of the file | Tree after it |
 | --- | --- | --- | --- | --- |
-| 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `e01251b68db05d7d77f57503a5bd6b32f4ead6a8` |
-| 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `8aaae42140c6dc28b9443a55c18e155918df7833` |
-| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `b03b72b9a624aa12b75dfb104da34f2882af7e97d8b507940dc5198cc0ef20b2` | `8bb6162809c3d04608ddf315809e1dab9240f3b4` |
-| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `b471d6297eaeff7952f13bc8d7352d1daa31caf1` |
+| 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `bbec59d7a71d66de360ae8d48d86910cf34d4f59` |
+| 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `a2e46ebc79552ca2275ddf75f99b7ea40a627364` |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `8b683ebc7264f3c9fbb3440021a3f43c47a19d640593095966db81703b384e67` | `d182911d5b33642f550822082e97585b4ccae532` |
+| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `8206db6d85615ea7d5f51682a38811d9ab4d6847` |
 
-At each of the four steps there: ledger with `--base` its parent, lint, `audit:theme-colors`, build and first-load budget, **exit 0
-each**; and the ledger for the whole set against main, exit 0. Patch 4 now carries its own ledger row inside the record patches 1 to 3
-make, so it goes on after them and no longer on main alone. Main has no such record, so no row of main's is touched.
+**If `GRAPH-CALCULATOR-REDRAWS-ON-REOPEN` lands first** (another lane's, sha256 `bc2c7d32…25aac489`), patch 3 above does **not** apply: both make
+the same new ledger record. No code collides. Use `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR.patch` in its place (sha256
+`9ef056f20aab76a42aa1b85e3576be6eec3bc87d1926355b494607cb6c9b4616`): the same code and test, with its row put beside the other lane's. Trees in that order: calculator
+`57911b8a8fddd465ba33f73af4cd92c66490b317`, 1 `a0cb7d55b0a8e01706216cb8fbc950c7a4199913`, 2 `8523ed2d7348097ae651658c24942ae1bf4b6996`, 3
+`55f251f08ad7198131a8ba7d8d9b9197fba77b6e`, 4 `1131bebc72d647c00d7258a39cece5735dbd25ac`.
+
+Both ways, on the final tree: the complete colour test (22,960 pairs, 0 failing, 31 left), each ledger against its parent, lint and the STAAR platform
+tests exit 0.
+
+**What changed in the colour test this time** (no product code):
+
+- The allowed failures are listed one by one, by theme, choice and item, each with its ratio as a floor. A new one, a worse one or a
+  mended one fails the test. The audit's own case, a line at 1.02:1 on Black on White, now exits 1; so do a listed line made worse and a listed axis mended.
+- **There are 31, not 25.** Writing them out showed that the test never measured a graph's axes: a straight line has no width, and it skipped
+  anything under 2 px. White on Red's axes are 2.22:1 on three surfaces in both themes. The figure was already in the owner sheet; the test had missed it.
+- Hint, More, Vocabulary, Read aloud and Ask my teacher are opened and read: 37 surfaces now. All pass.
+
+**Not looked at, by this lane or the audit:** the on-screen maths keyboard, Step Algebra and the other Work View tools, and pop-up
+messages, in a colour choice.
+
+**Earlier cuts, for the record.**
 
 **Patch 3 was cut twice more; no product code changed.** First its words, to say no more of the released test than is known.
 Then (22 December 2026, 14:52 UTC) its browser test. The count had moved between runs (22,361 and 22,362) because the test read some
@@ -41,7 +62,7 @@ choices they were **never read**; nor, in Default, were an enabled Undo and the 
 first, pins the number of pairs on each of the 33 surfaces, and fails if any choice shows other words. The newly read pairs pass. Five
 runs, 22,380 pairs each time, exit 0; it exits 1 with the wait taken out, and with one control hidden.
 
-On the final tree above: ledger (each patch against its parent, and the set against main), lint, the 44 STAAR platform
+On the final tree of that cut: ledger (each patch against its parent, and the set against main), lint, the 44 STAAR platform
 tests and the complete colour test, exit 0 each. Theme audit, build and budget are from before these two changes, which touch only a
 note and a hand-run test.
 
@@ -60,11 +81,6 @@ itself on the same commit, before its ledger row was moved: exit 0 on all four. 
 shard 4 exit 1, an environment failure (third part). It is not counted as a pass.
 
 Under `src/`, that run's tree and the one above differ only by main's own `CombineAccountsDialog.jsx`.
-
-**Checked again on main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f`** (tree `58fd74dea5f81d77a36475875465f2cf422d4ed8`), 22 December 2026, 15:12 UTC. The same four files
-apply in order as they are. Trees: `bbec59d7a71d66de360ae8d48d86910cf34d4f59`, `a2e46ebc79552ca2275ddf75f99b7ea40a627364`,
-`123c3686ef174df64256324c23cd2439e4076515`, `0469c5fd8f823575dbcf073ecd324d194c4e5c1e`. Each ledger against its parent, lint, the 44 STAAR platform
-tests and the complete colour test exit 0; its pinned counts hold (22,380 pairs), so nothing was pinned again.
 
 ## Polish notes
 
@@ -460,13 +476,13 @@ into the graphing calculator; the Notepad and drawing tools' own controls; phone
 `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`. **Ledger box a: it needs the owner's yes and does not have it yet.** Not applied.
 
 **The test.** `tests/browser/staarColourChoicesComplete.mjs` picks each of the ten choices in System Settings, in both themes,
-and reads 33 surfaces: every visible word, icon, box edge, focus ring, caret, tick, round button and graph part. It prints a table and
+and reads 37 surfaces: every visible word, icon, box edge, focus ring, caret, tick, round button and graph part. It prints a table and
 every failing pair, and is run by hand (about five minutes).
 
 | | Pairs measured | Failing | Left for the owner | Exit |
 | --- | --- | --- | --- | --- |
-| Main | 22,380 | **3,450** | 25 | 1 |
-| The three colour patches | 22,380 | **0** | 25 | 0 |
+| Main | 22,960 | **3,530** | 31 | 1 |
+| The three colour patches | 22,960 | **0** | 31 | 0 |
 
 The table for main: `review-accessibility/colour-choices-on-main.md`.
 

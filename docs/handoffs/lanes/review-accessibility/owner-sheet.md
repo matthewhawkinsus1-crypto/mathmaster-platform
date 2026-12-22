@@ -2,13 +2,14 @@
 
 22 December 2026, 14:17 UTC. For the owner. Nothing here is live. Full review: `../review-accessibility.md`.
 
-## Three decisions
+## Four decisions
 
 | # | Question | My recommendation |
 | --- | --- | --- |
 | 1 | May the three colour patches go in? They change how the STAAR screen looks, for students, at once (no switch). No other screen changes | **Yes.** Today some students cannot read what they type, or see which boxes they ticked |
 | 2 | F28: on a dark page, may a graph's line and points stop being the test's dark teal? | **Yes, on the four dark looks only.** Keep the test's colours on every light page |
 | 3 | F36: may a tile already used fade less? | **Yes: 65% instead of 35%** |
+| 4 | In a colour choice, the example inside an empty answer box would now look like a typed answer. Change the example? | **Yes: write "Example: -2" in the box, in italics.** Best done before or with the patches |
 
 Contrast is how far words stand out from what is behind them. The standard asks for 4.5:1 for words and 3:1 for lines, edges
 and signs.
@@ -27,7 +28,9 @@ and signs.
 | Dark: the same words | `#f28b82`, 6.32:1 | `#ffb4ab`, 8.89:1 |
 | Light: the 0 where a graph's axes cross | `#e41674`, 4.5:1 | `#3c4043`, 10.47:1 |
 | Dark: the same 0 | `#e41674`, 3.71:1 | `#f1f4f9`, 15.13:1 |
-| Both: small lines on the Next Question button (were see-through white) | `#e4eefc`, 3.85:1 | `#ffffff`, 4.51:1 |
+| Light: small lines on the Next Question button (were see-through white) | `#e4eefc` to `#edf4fd`, 3.85 to 4.06:1 | `#ffffff`, 4.51:1 |
+| Dark: the same lines (were see-through navy) | `#1a2f4d` to `#152946`, 6.38 to 6.93:1 | `#0b1d36`, 8.02:1 |
+| Dark: the arrow on the round grey "scroll down" button | `#ffffff`, 3.36:1 | `#0b1d36`, 5.02:1 |
 | Light: focus ring on a window's title bar | `#1a73e8`, 1.27:1 | `#ffffff`, 5.73:1 |
 | Dark: the same ring | `#a8c7fa`, 2.13:1 | `#0b1d36`, 7.06:1 |
 
@@ -147,6 +150,17 @@ It still looks used, and it can be read, which matters because a student can pic
 it (even at 65% it is 2.57:1 in the light theme). Left today, right a **mock-up**; there is no patch.
 
 ![A used tile at 35% and at 65%](owner-sheet/14-f36-used-tile.png)
+
+## 4. The example inside an empty box
+
+An empty answer box shows an example, such as "-2". Today it is grey. With the patches, in the nine colour choices, it takes the
+**same colour as a typed answer**, because the grey was too faint in some of them (3.31:1 on Yellow on Blue). So an empty box can look
+answered. Default is not affected: the example stays grey there.
+
+![The example today, with the patches, beside a typed -2, and two mock-ups](owner-sheet/15-example-in-an-empty-box.png)
+
+The last two columns are **mock-ups**; there is no patch. Italics alone hardly show on something as short as "-2".
+**I recommend the word:** "Example: -2" cannot be taken for an answer, and it does not depend on colour. It would help in Default too.
 
 ## How the pictures were made
 
