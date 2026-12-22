@@ -5,6 +5,30 @@ Every sentence on the three pages is in the table below with where the repositor
 
 Lane `claude/lane-public-pages`, 22 December 2026, on `main` `32a5b9bb4`. Nothing here is merged or deployed. No pull request is open.
 
+## The blanks, for the owner
+
+There are 15. Each is drawn on its page as `[TO BE DECIDED BY THE OWNER]`. The lane found no source for any of them, so none is filled.
+
+| Id | Page | What is blank |
+| --- | --- | --- |
+| P-15 | Privacy | Sale of student information |
+| P-19 | Privacy | The people who run MathMaster |
+| P-26 | Privacy | Where the records are stored |
+| P-34 | Privacy | The AI companies MathMaster uses |
+| P-38 | Privacy | How long records are kept |
+| T-02 | Terms | The agreement between a school district and the company |
+| T-06 | Terms | Rules for acceptable use |
+| T-15 | Terms | Fees and payment |
+| T-16 | Terms | Warranties and limits of liability |
+| T-17 | Terms | Ending use of MathMaster |
+| T-18 | Terms | The law that governs these terms |
+| T-19 | Terms | How these terms change |
+| T-20 | Terms | The date these terms take effect |
+| C-02 | Contact | Business address |
+| C-03 | Contact | How to contact the company |
+
+C-03, the contact method, is blank on the integrator's instruction: no email address of any person, the company name only.
+
 ## Why
 
 The product has no Privacy, Terms or Contact page, so nothing can link to one. A visiting instructional coordinator or IT director looks for them first, before any account. The polish walk asked for the links and found no page to point at.
@@ -196,6 +220,10 @@ The page itself is two files fetched only when a page is opened: 10,161 bytes of
 - **Grades and Assignments.** The footer links were checked in a browser on a student's Home. Grades and Assignments draw the same component and were not opened.
 - **A build with the switch on, measured against the first-load budget.** On, the links add to the sign-in page's and the student's first load. See "Checks" for what was measured.
 - **CI.** Nothing was pushed as a pull request, so no CI run exists. The browser check is not wired into a CI job; it was run by hand here.
+
+## The change to `src/LoginScreen.jsx`, which other lanes share
+
+Two places and no more: the import on line 6, and the one folded block on lines 504 to 512 (the last child of the sign-in card). Nothing else in the file moved. `LoginScreen.css` is untouched: the links use the class `mm-login__link` that is already there.
 
 ## For the integrator before the switch goes on
 
