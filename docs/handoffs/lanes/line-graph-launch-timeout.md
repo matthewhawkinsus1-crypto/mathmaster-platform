@@ -704,6 +704,46 @@ the report all went red, and the message named each device's room listener with 
 - **The simulator wrappers open nothing.** The guard's simulator wrappers (`withScreenListeners`) return the
   service's own unsubscribe unchanged, so they cannot leave a counted listener open either.
 
+## Audit four's advisory on the guard's test 9 (test-only; the lead's ruling of 01:49)
+
+Audit four took the guard, with nothing owed. Its one green mutation dropped the read's `!disposed` check. Test 9
+says "an answer after it is dropped", but it ends before any read is asked. The guard patch stays byte for
+byte as audited (sha256 `433e997c…5057`). The case is added in a second patch, which applies after the guard:
+
+`slice-patches/GUARD-DISPOSE-IN-FLIGHT.patch`:
+
+- sha256 `0cae2b461f4193bd5bf0906950fe7bf85f34ef55bb8d800e6cd9124aa7cfc5f2`;
+- 2 files, +61/−1: the guard's unit test file and its record;
+- it needs the guard patch first and does not apply without it.
+
+**The order, on main `68a1347a1684`** (#878 and #879 are in it, none of these patches):
+
+1. `FINAL-STANDINGS-GUARD.patch` gives tree `55d950d9164fda08d11fc82d62c36b379672dc11`.
+2. Then `GUARD-DISPOSE-IN-FLIGHT.patch` gives tree `cf3434e6242998d5daa00ff0dc350dd18f0d6b89`.
+3. `LAUNCH-SCENARIO-CLOSE.patch` is independent of both:
+   - alone it gives tree `05498431b9b7fd6ff3c92c3330981423b4b2439d`;
+   - all three give tree `fd1c1f5b7f8ae3f24b24ce86ee477c779d8bc0af`, whether it lands before, between or after.
+
+**The two tests.**
+
+- **Leaving the screen while the read is on its way.** Step 2's read is held pending, the screen leaves, then
+  the read answers with a final. `onFinal` is never called, nothing is read again, and no timer is left.
+  - Red when the read's `!disposed` check is dropped, which is audit four's green mutation.
+- **Leaving the screen while the call is on its way.** The call is held pending, the screen leaves, then the
+  call answers. No wait for a read is started, and nothing is read or applied.
+  - Red when both call-side checks are dropped (the call's `stillWaitingIn`, and `arm`'s `disposed`).
+  - Either check alone still holds it, so dropping just one stays green, by design.
+
+**Gate on `68a1347` with all three patches (tree `fd1c1f5`).** No retries.
+
+- `npm run test:platform`: 22,019 of 22,023 pass, 3 skipped, and 1 failure that is not these patches.
+  - The failure is the shallow-clone `testsAffected` sample, as on every base here.
+- The guard, close, teardown and switchLedger tests: 38 of 38.
+- `npm run test:line-graph-launch:emulator`: 4 of 4.
+- `npm run test:live-challenge-launch:emulator`: 11 of 11.
+- `npm run lint`: exit 0.
+- `ledger:switches`: clean.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local

@@ -1,0 +1,91 @@
+diff --git a/docs/plans/switch-ledger/notes/final-standings-guard.md b/docs/plans/switch-ledger/notes/final-standings-guard.md
+index fb51d3d..b52815d 100644
+--- a/docs/plans/switch-ledger/notes/final-standings-guard.md
++++ b/docs/plans/switch-ledger/notes/final-standings-guard.md
+@@ -98,7 +98,8 @@ is nothing to write. B3 returns what it read, and the screen applies it:
+ 
+ **Tests.**
+ 
+-- `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, 12 tests:
++- `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, 14 tests (12 in the guard patch, 2 added by the
++  follow-up `GUARD-DISPOSE-IN-FLIGHT.patch`):
+   - the two steps with a held clock;
+   - the #867 shape with and without step 2;
+   - at most once;
+@@ -109,6 +110,12 @@ is nothing to write. B3 returns what it read, and the screen applies it:
+   - step 2 removed;
+   - the once-only guard removed;
+   - reading after the final arrived.
++- Added after audit four's advisory, in the follow-up patch:
++  - leaving the screen while the read is on its way: the final it then answers is never handed over (red when
++    the read's `!disposed` check is dropped, the one mutation that audit four found green);
++  - leaving the screen while the call is on its way: its answer starts no read. This is red when both
++    call-side checks are dropped (the call's `stillWaitingIn`, and `arm`'s `disposed`). Either one alone
++    still holds it.
+ - `tests/rules/liveChallengeFinalStandingsReadRules.test.mjs`, 5 tests. Red when the standings rule is narrowed
+   to `get`.
+ - `tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs`: the read is a real round trip with the
+diff --git a/tests/platform/liveChallengeFinalStandingsRepair.test.mjs b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+index ec2c3f2..c4b25f6 100644
+--- a/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
++++ b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+@@ -193,6 +193,59 @@ test('leaving the screen ends every wait, and an answer after it is dropped', as
+   assert.deepEqual(calls, { ensure: [], read: [], onFinal: [] });
+ });
+ 
++/** An answer the test holds back, to settle when it chooses. */
++const heldAnswer = () => {
++  let settle;
++  const promise = new Promise((resolve) => { settle = resolve; });
++  return { promise, settle };
++};
++
++test('leaving the screen while the read is on its way: the final it then answers is dropped, never handed over', async () => {
++  const clock = heldClock();
++  const answer = heldAnswer();
++  const calls = { ensure: [], read: [], onFinal: [] };
++  const repair = createFinalStandingsRepair({
++    ensure: (payload) => { calls.ensure.push(payload); return Promise.resolve({ ensured: true, existing: true }); },
++    readFinal: (room) => { calls.read.push(room); return answer.promise; },
++    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
++    setTimer: clock.setTimer,
++    clearTimer: clock.clearTimer,
++  });
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.deepEqual(calls.read, [ROOM], 'the read was asked and has not answered');
++  assert.deepEqual(calls.onFinal, []);
++  repair.dispose();
++  answer.settle(FINAL);
++  await clock.advance(60_000);
++  assert.deepEqual(calls.onFinal, [], 'a final that answers after the screen has gone is not applied');
++  assert.deepEqual(calls.read, [ROOM], 'and nothing is read again');
++  assert.equal(clock.pending(), 0);
++});
++
++test('leaving the screen while the call is on its way: its answer starts no read', async () => {
++  const clock = heldClock();
++  const answer = heldAnswer();
++  const calls = { ensure: [], read: [], onFinal: [] };
++  const repair = createFinalStandingsRepair({
++    ensure: (payload) => { calls.ensure.push(payload); return answer.promise; },
++    readFinal: (room) => { calls.read.push(room); return Promise.resolve(FINAL); },
++    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
++    setTimer: clock.setTimer,
++    clearTimer: clock.clearTimer,
++  });
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS);
++  assert.deepEqual(calls.ensure, [{ roomId: ROOM }], 'the call was made and has not answered');
++  repair.dispose();
++  answer.settle({ ensured: true, existing: true });
++  await clock.advance(0);
++  assert.equal(clock.pending(), 0, 'its answer started no wait for a read');
++  await clock.advance(60_000);
++  assert.deepEqual(calls.read, []);
++  assert.deepEqual(calls.onFinal, []);
++});
++
+ /* ---------------------- the shape, as the screen sees it ---------------------- */
+ 
+ // The finished view (LiveChallengeStudent.jsx) shows final standings only
