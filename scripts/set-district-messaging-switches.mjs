@@ -113,7 +113,14 @@ try {
   } else {
     // The two libraries, the callables' own, loaded only now that the backend is decided.
     const load = createRequire(import.meta.url);
-    const libraries = { familyOutbox: load('../functions/lib/familyMessageOutbox.js'), noticeOutbox: load('../functions/lib/teamsNoticeOutbox.js') };
+    // runInDistrict: the current district's writes go through the libraries inside a run of the district named, as
+    // one district's pass of a scheduled job does (R5-PRE4; scripts/lib/districtMessagingSwitches.mjs applyPlan).
+    const { withEachDistrict } = load('../functions/lib/districtRequest.js');
+    const libraries = {
+      familyOutbox: load('../functions/lib/familyMessageOutbox.js'),
+      noticeOutbox: load('../functions/lib/teamsNoticeOutbox.js'),
+      runInDistrict: (district, work) => withEachDistrict('set-district-messaging-switches', async () => [district], () => work())(),
+    };
     const result = await runMessagingSwitches({
       db, project, request, switches, currentDistrict: resolveDistrictProfile().id, libraries, operatorEmail,
       execute, planGiven: value('--plan'), outDir: value('--out'), serverTime: FieldValue.serverTimestamp(),
