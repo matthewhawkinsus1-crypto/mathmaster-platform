@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 21:23 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 22:22 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -58,6 +58,22 @@ the page asks twice, so the Test was never finished.
 **A run that does not count:** slice 4's first full suite showed 13 failures: one process killed for memory, and twelve 60-second timeouts,
 on a machine this lane had overloaded by running emulators, browsers and that suite at once. The kill and two of the
 timeouts are in `overloaded-run.txt`; the whole log goes when the session ends. It runs again, whole. One heavy run at a time from here.
+
+**On the newest `main`, `870b3d781` (916 merged, so the slices sit straight on it).** The four slices are in `slice-patches/on-870b3d781/`: every
+code line is the same as the tested set, and only ledger records differ, because `main` now has a record for
+`testCycleFunctions.js` too. Ledger exit 0 after each. The platform files naming the code pass there, 577 of 577; the emulator test
+waits for the full suites. NOT OFFERED YET.
+
+| Patch | sha256 | Tree on `870b3d781` |
+| --- | --- | --- |
+| 1 | `09f18f941a5b0f899ddbf690f5cdb354225b0657cc12e99ca9bb543563cc6526` | `f0d193de254b` |
+| 2, on 1 | `ae6be49586cf5023ac2bb82db1bf28a99e833d1171f36e6a158f1c6cdc7a5ed8` | `42074991340b` |
+| 3, on 2 | `52f8009b78ade3f8651c1ec683668e91c99272fd6a377789810d767f777ec103` | `b20cf10df968` |
+| 4, on 3 | `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435` (unchanged) | `a4aa18f06c4b` |
+| `TEST-TIME-WARNING-WORDS` | `9e09b7f05197bc6c2f09d352d50a5f5b74b87d0afe62efb59463f4cdf229fccb` (unchanged) | `ec8d14fb88cc` |
+
+**Full platform suites on `32a5b9bb`:** slice 4 (all four together), tree `37f4e40f6777`: exit 0, 22,123 tests, 22,121 pass, 0 failed, 2
+skipped. Q215, then slices 1, 3 and 2, are running one at a time.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 
