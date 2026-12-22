@@ -18,7 +18,7 @@
 
 **Walked and found good.** The worked example that opens before a question, on a laptop and a phone: clear steps, a reason for each, and an easy way to skip. The fill-in notes: plain, and kind about blanks left empty. With TEAMS off, the new teacher view does hide the TEAMS, conduct, failure notice and Google Classroom pages.
 
-**Fixed and live in the code since 18:20 UTC.** Graphing calculator lines are drawn again when it is reopened (merged 18:50 UTC; the together tester saw it work every time). That row is gone from the list.
+**Fixed and merged since 18:20 UTC (I have not checked whether it is deployed).** Graphing calculator lines are drawn again when it is reopened (merged 18:50 UTC; the together tester saw it work every time). That row is gone from the list.
 
 **Checked again at 18:20 UTC.** The teacher view lane's 21 patches were applied to a scratch copy, and the preview was opened after it took in the combined copy. Rows seen fixed there are marked and moved to the end of list 2. None of it is merged yet.
 
