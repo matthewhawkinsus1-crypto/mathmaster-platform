@@ -11,6 +11,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 globalThis.__PLANE_SPACE__ = true;
 
@@ -178,6 +179,72 @@ test('Pre-Flight refuses a Plane Space item in an Exit Ticket, a Quiz or a Test:
   const refused = reviewLesson(lesson);
   assert.equal(refused.isValid, false);
   assert.equal(refused.errors.filter((error) => /is a Plane Space item in an Exit Ticket section/.test(error)).length, 2, refused.errors.join(' | '));
+});
+
+/*
+ * THE ONE-TRY RULE CANNOT BE PASSED ROUND (found by the screen auditor, who ran both).
+ */
+const OTHER = { type: 'numeric', prompt: 'What is 2 + 2?', correctAnswer: '4' };
+
+test('a question of another type whose variant is a Plane Space item is read as the question it becomes', () => {
+  // The student's app lays one variant over the question when it opens (selectVariant), so some students get the tool.
+  const hidden = { ...OTHER, variants: [{ prompt: 'What is 3 + 3?', correctAnswer: '6' }, { ...TURN }] };
+  const exit = auditAssignmentPlaneSpace({}, [{ ...BUILD, activityRole: 'classwork' }, { ...hidden, activityRole: 'dol' }]);
+  assert.deepEqual(exit.errors, ['Question 2, variant 2 is a Plane Space item in an Exit Ticket section, where a student has one try. Plane Space says how the planes meet as the student works, so it is given on Warm-Up, Classwork and Practice sections only. Move the question, or use the written question in its place.']);
+  assert.deepEqual(exit.findings.map((finding) => finding.questionNumber), [2]);
+  // The same question in Practice is fine, and a variant that could not be given is named.
+  assert.deepEqual(auditAssignmentPlaneSpace({}, [{ ...hidden, activityRole: 'practice' }]).errors, []);
+  const broken = auditAssignmentPlaneSpace({}, [{ ...OTHER, activityRole: 'practice', variants: [{ ...TURN, system: { A: [1, 1, 1, 1], B: [1, 1, 1, 2], C: [0, 0, 1, 3] } }] }]);
+  assert.deepEqual(broken.errors, ['Question 1, variant 1: planeSpace system must have exactly one solution.']);
+  // A Plane Space question's own variants are read too: one that moves it to a one-try role is caught.
+  const moved = auditAssignmentPlaneSpace({}, [{ ...BUILD, activityRole: 'classwork', variants: [{ activityRole: 'quiz' }] }]);
+  assert.equal(moved.errors.length, 1);
+  assert.match(moved.errors[0], /^Question 1, variant 1 is a Plane Space item in a Quiz section/);
+  // Through the whole of Pre-Flight.
+  const model = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['dol', [hidden]]]));
+  assert.equal(model.isValid, false);
+  assert.ok(model.errors.some((error) => error.startsWith('Question 2, variant 2 is a Plane Space item in an Exit Ticket section')), model.errors.join(' | '));
+});
+
+test('the role is read as the student\'s app reads it: the assignment\'s when the question names none, and an unknown word is refused', async () => {
+  const { resolveQuestionActivityRole } = await import('../../src/platform/policies/activityPolicies.js');
+  // No role on the question: the app gives it the assignment's. A Quiz or Test assignment is one try.
+  // The app works the assignment's type out from its sections' roles (getStoredAssignmentTypeProjection).
+  const ofType = (role) => (role ? { schemaVersion: 5, sections: [{ role }] } : {});
+  for (const [assignmentType, words] of [['quiz', 'a Quiz'], ['test', 'a Test']]) {
+    const assignment = ofType(assignmentType);
+    assert.equal(ACTIVITY_POLICIES[resolveQuestionActivityRole({ question: BUILD, assignment })].attempts, 1, assignmentType);
+    const found = planeSpaceQuestionErrors(BUILD, { assignment });
+    assert.equal(found.length, 1, assignmentType);
+    assert.ok(found[0].startsWith(`Question 1 is a Plane Space item in ${words} section, where a student has one try.`), found[0]);
+  }
+  assert.deepEqual(planeSpaceQuestionErrors({ ...BUILD, isDOL: true }).length, 1, 'a question marked as the exit ticket');
+  assert.deepEqual(planeSpaceQuestionErrors(BUILD, { assignment: ofType('classwork') }), []);
+  // A role word the app does not know: it would be read as something else, so it is refused whatever the assignment is.
+  for (const word of ['exit ticket', 'Exit Ticket', 'DOL ', 'assessment', 'homework']) {
+    for (const assignment of [{}, ofType('classwork'), ofType('quiz')]) {
+      const found = planeSpaceQuestionErrors({ ...TURN, activityRole: word }, { assignment, questionNumber: 5 });
+      assert.deepEqual(found, [`Question 5 is a Plane Space item whose section role, "${word}", is not one the app knows. Plane Space is given on Warm-Up, Classwork and Practice sections only. Give the question one of those roles.`], `${word} in ${JSON.stringify(assignment)}`);
+    }
+  }
+  // Whatever Pre-Flight allows, the app gives more than one try.
+  for (const role of ['warmup', 'classwork', 'practice', 'review', 'corrections', undefined]) {
+    for (const assignmentType of [undefined, 'classwork', 'practice', 'warmup', 'dol', 'quiz', 'test']) {
+      const question = role ? { ...BUILD, activityRole: role } : BUILD;
+      const assignment = ofType(assignmentType);
+      if (planeSpaceQuestionErrors(question, { assignment }).length) continue;
+      const tries = ACTIVITY_POLICIES[resolveQuestionActivityRole({ question, assignment })].attempts;
+      assert.ok(tries > 1, `${role} in ${assignmentType}: allowed with ${tries} tries`);
+    }
+  }
+});
+
+test('the refusal is the tool\'s own declared capability, and something reads it', async () => {
+  const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
+  const { planeSpaceFitForGradedChecks } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+  assert.equal(getToolCapabilities('planeSpace').supportsAssessmentMode, false);
+  assert.equal(planeSpaceFitForGradedChecks(), false);
+  assert.match(readFileSync(new URL('../../src/platform/preflight/planeSpacePreflight.js', import.meta.url), 'utf8'), /getToolCapabilities\(PLANE_SPACE_TOOL\)\.supportsAssessmentMode === true/);
 });
 
 test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {
