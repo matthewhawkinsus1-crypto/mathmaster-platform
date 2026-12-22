@@ -65,10 +65,12 @@ It reads only the box's option labels, with capitals and end punctuation ignored
 
 These shuffle on purpose:
 - "Yes, because…" and "No, because…" sentences: the reason is what is read.
-- Increasing / Decreasing, Up / Down, Right / Left: the bank writes these pairs both ways round, so it relies on no order.
-- Student A / Student B: also written both ways round.
+- Increasing / Decreasing, Left / Right, Valid / Extraneous and Student A / Student B: the bank writes each pair both ways round, so it relies on no order.
+- Down / Up and Downward / Upward: always written in that order, which is not the usual one, and the right option is always first. I read that as the key being written first, not as a convention.
 
-**What this means for the secure tests: with these rules nothing in them moves.** All 672 of their boxes fall under the first four rules. In them the key itself differs between versions for every family but the < ≤ > ≥ one, where it is always ≤.
+**What this means for the secure tests: with these rules nothing in them moves.** All 672 of their boxes fall under the first four rules.
+
+**Shuffling would not cure District DOL 2 in any case.** In all nine of its boxes the answer itself is the same in all 64 versions, not only its place. For example, `mm_district_dol2_q12` is always Function, Not a function, Function. A student who meets the item again can repeat the words. That is a content matter for whoever owns that Test. In the Honors box the key does vary: No in 71 versions, Yes in 25.
 
 ## Files
 
