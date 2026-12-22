@@ -89,6 +89,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 23:01 UTC: the regression patch's full suite is clean, so it and SIMILAR-PROBLEM are both ready for the audit.** PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys (`971f4d84…`, head `ade82201c`): 5,525, 5,613, 5,310 and 5,646 tests, **22,094 in all, 0 fail, 2 skipped**. Lint, build, first load and the six bank and release checks exit 0; content adds 0 bytes to every first load.
+  - Live Challenge on the new main has passed 2 of 4 shards.
+
 - **2026-12-22 22:15 UTC: the unit patch is ready.** NUMBER-BOX-ACCEPTS-OWN-UNIT (`e0b90910…`): full suite 5,554, 5,472, 5,534 and 5,530 tests, **22,090 in all, 0 fail, 2 skipped**; lint, build and first load exit 0. It ran on `1f00198e6`, the same product code; the note and one test line came after.
   - Live Challenge's full suite has started on the new main (tree `2e674dd68`). Regression has passed 1 of 4 shards.
 
