@@ -15,6 +15,8 @@ The design and the prototype it grew from are `docs/plans/2026-12-22-tools-reima
 
 **Where it may be given (the owner, Q226, 22 December).** Warm-Up, Classwork and Practice. It is kept out of exit tickets, and any other graded check with one try, until its screen-reader words describe the picture without saying how the planes meet. Pre-Flight refuses a Plane Space item in any section whose role gives one try (Exit Ticket, Quiz, Test), reading the number of tries from the role's own policy, and tells the teacher to move the question or use the written one. The screen auditor found two ways round the first form of this rule, and both are closed in patch 5: every one of a question's `variants` is checked as the question it becomes (the app lays one over the question when a student opens it), and the role is the one the app's own resolver gives, with an unknown role word refused outright. The refusal reads the tool's declared `supportsAssessmentMode: false`, so that one line is what changes when the tool is fit for graded checks. The repair routes that write questions without Pre-Flight are covered by the server rule in another lane, not here. Reworking the words for graded use is a later patch, to go to audit eleven before the tool is offered there. It is not in these seven.
 
+**Section Recovery counts as one try (the owner, Q237).** A Warm-Up or Exit Ticket a student missed can come back as a Recovery, dealt again from a question family and answered once. An Exit Ticket is refused already. Pre-Flight also refuses a Warm-Up Plane Space item that a Recovery could deal again: one built from a question family (`questionFamily`), or one whose Recovery slot, read with Recovery's own `assessRecoverySlot`, is a Plane Space item. A Warm-Up Plane Space question with fixed numbers stays, because a Recovery does not deal it again: it either leaves that question out or deals the bound family's question, and no question family builds a Plane Space item. What Pre-Flight cannot know, and the server rule must hold: a replacement question a teacher issues inside a held Recovery, and any question written by a route that does not run Pre-Flight.
+
 The owner's decisions of 22 December that this follows: the meeting point is a dot with no numbers, and is never shown in a test; "many right answers" is accepted, and View Student Work shows what the student built; sound yes, off by default; school Chromebooks have no touch screens, so everything works by mouse and by keyboard.
 
 ## The patches
@@ -89,7 +91,7 @@ For every patch, on a clean checkout of the tree it leaves: lint; all of `tests/
 
 The switch ledger: each patch's records are keyed against the patch before it, which is the tree it lands on. Checked with `node scripts/switch-ledger.mjs --base <patch before> --head <this patch>`; every hunk has a box.
 
-Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (97 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
+Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (98 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
 
 In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item mounted through the app's own question engine):
 
