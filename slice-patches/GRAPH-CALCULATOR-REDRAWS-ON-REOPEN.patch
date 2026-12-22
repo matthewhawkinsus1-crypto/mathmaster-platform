@@ -1,0 +1,136 @@
+diff --git a/docs/plans/switch-ledger/notes/graph-calculator-redraws-on-reopen.md b/docs/plans/switch-ledger/notes/graph-calculator-redraws-on-reopen.md
+new file mode 100644
+index 000000000..d7affd529
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/graph-calculator-redraws-on-reopen.md
+@@ -0,0 +1,16 @@
++# Lane review of a student's Chromebook day (finding 20, GRAPH-CALCULATOR-REDRAWS-ON-REOPEN): why the box
++
++One line of code (and why it is there) in `src/components/assessment/GraphingCalculatorPanel.jsx`. Box d: a fix to live
++behaviour, not behind a switch; whether it opens is the integrator's decision.
++
++Closing the panel frees its board but left the graph's state at 'ready'. On reopening, its library is already loaded, so
++'loading' and 'ready' came together, the state never changed, and the step that draws the lines did not run: axes, gray
++points and a description naming every line, and no line until a row was edited. Closing now puts the state back to 'idle'.
++
++No grading code; `SecureExamContainer.jsx` is not touched (it mounts the same panel and gains the same fix).
++
++Proof: a section added to `tests/browser/assignmentGraphingCalculator.mjs`, which `student-runtime-browser-gates.yml`
++already runs: a line, a vertical line and a shaded inequality, closed and reopened by the button and by Escape, at 1366 by
++768 and 390 by 844; each is drawn where it was, and the description names exactly what is drawn. Red on main (0 of 3 lines
++drawn). Mutations, each red: the state left 'ready'; one line of three not drawn; the reopened line drawn one unit
++too high. (Reopening in another window is not a mutation it can see: the panel sets its own window again.)
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+new file mode 100644
+index 000000000..80dc78178
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
++]
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 7b7c77e8f..908ee3672 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -646,6 +646,10 @@ export default function GraphingCalculatorPanel({
+       tracedRef.current = [];
+       regionsRef.current = [];
+       boardRef.current = null;
++      // Not ready any more: the lines are drawn when this turns 'ready'. Left
++      // so, a reopened panel's 'loading' and 'ready' came together (its code
++      // is loaded by then), nothing changed, and its graph had no lines.
++      setGraphState('idle');
+       if (board && library) {
+         try { library.JSXGraph.freeBoard(board); } catch { /* already gone */ }
+       }
+diff --git a/tests/browser/assignmentGraphingCalculator.mjs b/tests/browser/assignmentGraphingCalculator.mjs
+index c05bfb028..bee08371d 100644
+--- a/tests/browser/assignmentGraphingCalculator.mjs
++++ b/tests/browser/assignmentGraphingCalculator.mjs
+@@ -215,6 +215,85 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   console.log(`assignment graphing calculator ${at}: ok`);
+ }
+ 
++/*
++ * CLOSED AND OPENED AGAIN, THE GRAPH IS STILL DRAWN, AND IS WHAT IT SAYS IT IS.
++ *
++ * The rows are kept when the panel closes; the board is freed and made again.
++ * Reopened, it came back with its axes, its gray points and a description
++ * naming every line, and no line until a row was edited (chromebook-day
++ * review, finding 20). A line, a vertical line and a shaded inequality: each
++ * drawn again where it was, and the description names what is drawn, no more
++ * and no less. Twice, by the close button and by Escape.
++ */
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const at = `${width}x${height}`;
++  const { page, errors } = await open({ width, height }, 'calc=graphing');
++  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
++  await opener.click();
++  await page.locator(PANEL).waitFor();
++  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
++  await page.keyboard.type('y=2x+1');
++  for (const [number, text] of [[2, 'x=4'], [3, 'y<-x+3']]) {
++    await page.keyboard.press('Enter');
++    await page.waitForFunction((n) => document.activeElement?.getAttribute('aria-label') === `Line ${n}`, number);
++    await page.keyboard.type(text);
++  }
++  await page.waitForSelector('[data-graphing-board="ready"]');
++  // What is drawn (each line's colour and place, the shaded sides) and what the graph says is drawn.
++  const picture = () => page.evaluate(() => {
++    const board = document.querySelector('[data-graphing-board]');
++    const box = board.getBoundingClientRect();
++    const shown = (part) => [...board.querySelectorAll(`[data-mm-plane-part="${part}"]`)].filter((element) => {
++      const rect = element.getBoundingClientRect();
++      return getComputedStyle(element).display !== 'none' && rect.width + rect.height > 0;
++    });
++    const place = (element) => {
++      const rect = element.getBoundingClientRect();
++      return [rect.left - box.left, rect.top - box.top, rect.width, rect.height].map(Math.round);
++    };
++    const said = board.getAttribute('aria-label');
++    return {
++      lines: shown('line').map((element) => ({ colour: getComputedStyle(element).stroke, place: place(element) })),
++      shaded: shown('shade').length,
++      named: [...said.matchAll(/line (\d+), .*?, in (\w+)/g)].map((match) => `${match[1]} ${match[2]}`),
++    };
++  });
++  // Drawn and still: the same twice, a moment apart.
++  const settled = async () => {
++    let last = await picture();
++    for (let tries = 0; tries < 20; tries += 1) {
++      await page.waitForTimeout(200);
++      const now = await picture();
++      if (JSON.stringify(now) === JSON.stringify(last)) return now;
++      last = now;
++    }
++    return last;
++  };
++  const agrees = (seen, when) => {
++    assert.deepEqual(seen.named.map((entry) => entry.split(' ')[0]), ['1', '2', '3'], `${at}, ${when}: the description names the three lines`);
++    assert.equal(seen.lines.length, seen.named.length, `${at}, ${when}: every line the description names is drawn, and no other`);
++    assert.equal(new Set(seen.lines.map((line) => line.colour)).size, new Set(seen.named.map((entry) => entry.split(' ')[1])).size, `${at}, ${when}: in as many colours as it says`);
++    assert.equal(seen.shaded, 1, `${at}, ${when}: the inequality's side is shaded`);
++  };
++  const before = await settled();
++  agrees(before, 'first opened');
++  for (const [when, close] of [
++    ['reopened after the close button', () => page.locator(PANEL).getByRole('button', { name: /^Close/ }).first().click()],
++    ['reopened after Escape', async () => { await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus(); await page.keyboard.press('Escape'); }],
++  ]) {
++    await close();
++    await page.locator(PANEL).waitFor({ state: 'detached' });
++    await opener.click();
++    await page.waitForSelector('[data-graphing-board="ready"]');
++    const again = await settled();
++    agrees(again, when);
++    assert.deepEqual(again.lines, before.lines, `${at}, ${when}: each line where it was`);
++  }
++  assert.deepEqual(errors, [], `${at}: no page error`);
++  await page.close();
++  console.log(`closed and opened again, ${at}: the graph is drawn, ok`);
++}
++
+ // A slow connection: the calculator's code arrives after the student pressed
+ // the control. It opens with focus in Line 1, and Escape still returns focus.
+ {

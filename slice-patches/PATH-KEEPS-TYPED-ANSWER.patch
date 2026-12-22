@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
 new file mode 100644
-index 000000000..2bc340b5b
+index 000000000..62e495e07
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,47 @@
 +# Lane review of a student's Chromebook day (finding 3, PATH-KEEPS-TYPED-ANSWER): why each box
 +
 +Every box is d (a fix to live behaviour, not behind a switch; whether it opens is the integrator's decision).
@@ -23,6 +23,34 @@ index 000000000..2bc340b5b
 +Proof: `tests/platform/pathAnswerDraft.test.mjs` (nine mutations, each red). Driven on the emulators
 +with the real app, rules and functions, two students taking turns on one browser: seven checks of seven, two of the first
 +two red on main (chromebook-day review, `rig/journeys/pathKeeps.mjs`).
++
++## The edit to an existing test
++
++`tests/platform/pathStudentWorkspace.test.mjs`, "student work is kept per question instance, so a second attempt is not a
++blank box". The same behaviour is asserted: a new value joins what the question already holds, and other questions' work is
++left alone.
++
++Old:
++
++    assert.ok(player.includes('[instanceId]: { ...(current[instanceId] || {}), [fieldId]: value }'),
++      'a new value merges into that question\'s existing work');
++
++New:
++
++    assert.ok(player.includes('const next = { ...(current[instanceId] || keptAnswers), [fieldId]: value };')
++      && player.includes('return { ...current, [instanceId]: next };'),
++      'a new value merges into that question\'s existing work');
++
++Why the old could not stand: it is the text of one source line, in which "existing work" was `current[instanceId] || {}`.
++After a reload the existing work is the copy this device kept, so that `{}` had to become `keptAnswers`; with `{}` left
++there, the first key typed after a reload would drop every other box. The merged value is also saved, so it has a name. The
++new assertion is as strict (it pins both the merge and the write-back by their text) and is no wider.
++
++Broken on purpose, one at a time, each run giving 15 passed, 1 failed:
++
++- `const next = { [fieldId]: value };` (the merge gone): not ok 8 - student work is kept per question instance, so a second
++  attempt is not a blank box; error: "a new value merges into that question's existing work"
++- `return { [instanceId]: next };` (other questions' work dropped): the same test, the same error.
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
 new file mode 100644
 index 000000000..54a637ff6
