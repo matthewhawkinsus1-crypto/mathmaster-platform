@@ -213,11 +213,11 @@ The patch, its sha256, its base, the tree it gives and the full suite's exact co
 
 | Page | `main` | Switch off | Switch on (measured for information; it does not ship) |
 | --- | --- | --- | --- |
-| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,450 (+987 / +308) |
-| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,573 (+1,521 / +552) |
-| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,467 (+1,521 / +546) |
+| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,451 (+987 / +309) |
+| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,617 (+1,521 / +596) |
+| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,511 (+1,521 / +590) |
 
-The page itself is two files fetched only when a page is opened: 10,161 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
+The page itself is two files fetched only when a page is opened: 10,442 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
 
 **Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
 
