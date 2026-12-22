@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 20:51 UTC: Live Challenge is ready, and the unit patch has the audit's second change.**
+  - **LIVE-CHALLENGE-LEVEL-NOT-ASKED (`d96e5056…`):** full suite 22,095 tests, 0 fail, 2 skipped. Every gate is finished. It still needs the owner's yes.
+  - **NUMBER-BOX-ACCEPTS-OWN-UNIT, audit verdict on `cc0cc4d5…`: take with one change.** The cut took away more of main's rule than its note said: "Number of students per bus" no longer took `30 students`. That is put back. New file `1485c3d1…`; its note has a table of every kind of label that is read differently from main. Its full suite has started again.
+  - SIMILAR-PROBLEM's last two shards have started.
+
 - **2026-12-22 20:44 UTC: why the regression patch turned SIMILAR-PROBLEM's test red.** The together-tester found it: the test pins 40 worked examples withheld, and with the regression patch the count is 20.
   - **20 is right.** The guard withholds an example whose answer states a number the question would accept, and it reads the question's own tolerances to know. Four families now have narrower ones, so fewer examples are withheld. The server's marking accepts no number from any of the 1,200 examples shown beside them.
   - The regression patch is cut again (`971f4d84…`): the count moves with its reason in the note, and a new test holds every example to the server's marking. SIMILAR-PROBLEM is unchanged.

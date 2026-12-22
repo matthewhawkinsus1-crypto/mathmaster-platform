@@ -18,13 +18,13 @@ index 000000000..71b0407ca
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
 new file mode 100644
-index 000000000..efbb02188
+index 000000000..ec9fb7e6d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
 @@ -0,0 +1,13 @@
 +[
-+{"key":"085a2f637d785bdb","at":"+169,3","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and a longer unit is never read by its first word; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"1844d0b358caf81a","at":"+247","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"1ce4ff6d82747df3","at":"+170,3","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and a longer unit is never read by one of its words; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"4b4054470cd9e019","at":"+103,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"5a199ed6b57f299a","at":"+22,9","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
 +{"key":"68ae9f28b928d71a","at":"+164,4","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
@@ -47,10 +47,10 @@ index 000000000..6cfcd2f12
 +]
 diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
 new file mode 100644
-index 000000000..b7b1e4787
+index 000000000..4a7655973
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,116 @@
 +# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
 +
 +The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** The rule changes in `functions/shared/fieldUnits.mjs` and the new `functions/shared/fieldUnitReading.mjs`, box **(a)**. Three files only load the new one. It is grading code; the integrator gave the go-ahead in writing.
@@ -88,8 +88,37 @@ index 000000000..b7b1e4787
 +| miles per hour, miles an hour | `60 miles per hour` | `60 miles` |
 +| gallons per minute, pounds per square inch, hours and minutes: not read for sure | the number alone | any unit |
 +
-+- **One narrowing of main's own rule:** "Number of miles per hour" took `60 miles` on main, "Number of units²" took `4 units` and "Number of square feet" took `4 squares`. They no longer do. No label in the content is affected.
++## Every kind of label that is read differently from main
++
++**Takes more than today:**
++
++| Label | Main takes | Now also takes |
++| --- | --- | --- |
++| "Second trip: money ($)" | nothing | `375 dollars` |
++| "How much has he earned, in dollars?" | nothing | `10 dollars` |
++| "Total sales, in dollars, for that many boxes" | nothing | `1101 dollars` |
++| "JK (units)", "k ≈ (joules)" | nothing | `11 units`, `84 joules` |
++| "How many boxes …?", "The least whole number of minutes …" | nothing | `180 boxes`, `116 minutes` |
++| "How many square feet …?", "How many thousand dollars …?" | nothing | `40 square feet`, `5 thousand dollars` |
++| "Number of student tickets" | `30 students` | `30 tickets` |
++| "Number of square tiles" | `30 squares` | `30 tiles` |
++| "Number of tickets ($)" | `30 tickets` | `30 dollars` |
++
++**Takes less than today.** In each, main took part of the unit for the whole of it. No label in the content is one of these.
++
++| Label | Main takes, and now does not | Now takes |
++| --- | --- | --- |
++| "Number of miles per hour", "Number of miles an hour", "Number of meters per second" | `60 miles`, `9 meters` | `60 miles per hour`, `9 meters per second` |
++| "Number of units²", "Number of units³" | `4 units` | `4 square units`, `4 cubic units` |
++| "Number of square feet", "Number of square units" | `4 squares` | `4 square feet`, `4 square units` |
++
++I found these by reading 6,930 made-up labels both ways: 55 things to count, 6 beginnings, 21 endings. **Nothing else takes less than it did.** "Number of students per bus" still takes `30 students`, as do tickets per hour, pages per day, books per shelf, cookies per batch, points per game, seats per row and miles per gallon.
++
++## Limits
++
 +- "square yards" and the others not in the table of units take the full words only, not "sq yd".
++- A describing word before a unit is passed over: "How many metric tons?" takes `4 tons`, "school days" takes `4 days`, "leap years" takes `4 years`.
++- "How many mg?", "How many miles per gallon?" and "How many students per bus?" take the number alone, as on main.
 +
 +## Words the answer box rewrites in the middle
 +
@@ -109,8 +138,8 @@ index 000000000..b7b1e4787
 +| First load | Main | This patch | Difference |
 +| --- | --- | --- | --- |
 +| Sign-in | 135,255 | 135,255 | 0 |
-+| Student home | 697,259 | 697,245 | 14 fewer |
-+| Teacher home | 807,413 | 807,399 | 14 fewer |
++| Student home | 697,259 | 697,227 | 32 fewer |
++| Teacher home | 807,413 | 807,381 | 32 fewer |
 +
 +- **Moved:** two readings are needed only when an answer is marked: what a label asks how many of, and the editor's spellings. They live in `fieldUnitReading.mjs`, which loads with the form comparators (`formSpecificFieldGrading.mjs`): the question screen, the server's marking and the editor's check. My Math Path and the teacher's simulation load it themselves.
 +- **Shortened:** the table of units is written one line a unit, without the regular singulars. It reads the same spellings as before, and one more: "cubic centimeter".
@@ -271,7 +300,7 @@ index 000000000..8d9beec44
 +
 +registerFieldUnitReading({ thingAsked, wordsAsTyped });
 diff --git a/functions/shared/fieldUnits.mjs b/functions/shared/fieldUnits.mjs
-index 999dafc1c..012d47d2f 100644
+index 999dafc1c..77180ba61 100644
 --- a/functions/shared/fieldUnits.mjs
 +++ b/functions/shared/fieldUnits.mjs
 @@ -19,12 +19,32 @@
@@ -432,7 +461,7 @@ index 999dafc1c..012d47d2f 100644
  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
  
  /**
-@@ -126,15 +153,22 @@ export const fieldUnits = (field = {}) => {
+@@ -126,16 +153,23 @@ export const fieldUnits = (field = {}) => {
    // A part marker, "(a) …", is not a unit: "(g)" is not grams.
    const label = typeof field.label === 'string' ? field.label.replace(/[’']/g, '\'').replace(/^\s*\([a-z]\)\s*/i, '') : '';
    if (label) {
@@ -453,14 +482,15 @@ index 999dafc1c..012d47d2f 100644
 +    const asked = !found.size && reading?.thingAsked(before);
 +    if (asked) found.add(asked);
      // "Bacteria after 5 hours", "Number of students".
--    const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
+     const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
 -    if (counted) {
-+    // Never the start of a longer unit: "Number of miles per hour", "Number of square feet".
-+    const counted = /^\s*(?:(number of)\s+(?!square ))?([a-z]+)\b( per| squared| cubed|\^|²|³)?/i.exec(before);
-+    if (counted && !(counted[1] && counted[3])) {
-       const noun = counted[2].toLowerCase();
+-      const noun = counted[2].toLowerCase();
++    const noun = counted?.[2].toLowerCase();
++    // Never part of the longer unit just read: "Number of miles per hour" is not miles.
++    if (counted && !(asked && counted[1] && asked.includes(noun))) {
        const listed = COUNTED.find((forms) => forms.includes(noun));
        if (listed) found.add(listed[0]);
+       else if (counted[1] && noun.endsWith('s') && noun.length > 2) found.add(noun);
 @@ -182,8 +216,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
    if (!units.length) return null;
    const keys = (candidates.length ? candidates : [field.answer, field.expected]).filter((key) => key !== undefined && key !== null);
@@ -504,10 +534,10 @@ index 2e6df32d3..2021a6ca8 100644
  import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
 diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
 new file mode 100644
-index 000000000..5da543c26
+index 000000000..80fde39fe
 --- /dev/null
 +++ b/tests/platform/numberBoxOwnUnit.test.mjs
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,252 @@
 +/*
 + * A NUMBER BOX TAKES THE NUMBER FOLLOWED BY ITS OWN UNIT, AND NO OTHER (the
 + * owner, Q154, 2026-12-22).
@@ -740,6 +770,24 @@ index 000000000..5da543c26
 +    await marks(field, sent, true);
 +    await marks(field, sent.replace('40', '41'), false);
 +    await marks(box('How many boxes?', 40), sent, false);
++  }
++});
++
++test('"Number of … per …" keeps the counted thing, as before, unless a longer unit was read', async () => {
++  for (const [label, unit] of [
++    ['Number of students per bus', 'students'], ['Number of tickets per hour', 'tickets'], ['Number of pages per day', 'pages'],
++    ['Number of books per shelf', 'books'], ['Number of cookies per batch', 'cookies'], ['Number of points per game', 'points'],
++    ['Number of seats per row', 'seats'], ['Number of miles per gallon', 'miles'],
++  ]) {
++    assert.deepEqual(fieldUnits({ label }), [unit], label);
++    await marks(box(label, 30), `30 ${unit}`, true);
++    await marks(box(label, 30), `31 ${unit}`, false);
++    await marks(box(label, 30), `30 ${label.split(' ').at(-1)}`, false);
++  }
++  for (const [label, unit, part] of [['Number of miles an hour', 'miles per hour', 'miles'], ['Number of meters per second', 'meters per second', 'meters'], ['Number of units³', 'cubic units', 'units']]) {
++    assert.deepEqual(fieldUnits({ label }), [unit], label);
++    await marks(box(label, 30), `30 ${unit}`, true);
++    await marks(box(label, 30), `30 ${part}`, false);
 +  }
 +});
 diff --git a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
