@@ -4,6 +4,42 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:09 UTC on 2026-12-22: the integrator's rulings passed to the lanes; nothing new READY; what each lane delivered since 13:37
+
+Read the integrator's page at `ca967d81d`: the 13:50, 14:00, 14:05, 14:15 and 14:20 sections in full, and the decisions entry for Q151 to Q160.
+
+**What I need from the integrator: nothing new.** Its rulings of 14:00 (Live Challenge (a) (b) (c), secure test (d), the mastery claim) are received and passed on. Noted: the four build lanes hold `src/platform/student/nextView`, `src/app/student` and `src/components/teacher/next`; my lanes are told not to cut there.
+
+**READY: no new row.** SUBMIT-GRADES-WHAT-IS-SHOWN is still with my audit (it is testing stalls on four builds: main, the fix, and the fix with each wait removed). The READY row goes at the top the moment the verdict is in and I have re-run ledger, lint, build and budget on `c874fbe1d87f` (the patch applies there as is: tree `c654d3e3527d`).
+
+**Delivered by lanes, on `main` `c874fbe1d87f`, none audited yet:**
+
+| Cut | Lane branch @ commit | Patch sha256 | Tree (rebuilt by me) | State |
+|---|---|---|---|---|
+| S1-GOAL-NEEDS-EVIDENCE | `claude/lane-goal-setting-build` @ `6f577f72ca6e` | `0c185f666388…c2652e` | `e78c529ecc00` | audit queue, second |
+| E1 (re-stacked on the fix) | same | `da745444f566…6670cc` | `a9ec144552d0` | lane: base only moved; my diff against the audited cut: 8 lines, in a ledger note. Audit to confirm |
+| E2 (re-cut after TAKE WITH CHANGES) | same | `c5c827cf46a6…1e2cba` | `a3814ff31d93` | audit to check A, B, C as done, and two new behaviours (aim worded by the fixed goal rule; past goals show the year). Lane's emulator suites not finished |
+| open-administration-for-a-teacher | `claude/lane-review-teacher-first-hour` @ `8c2a4340be1a` | `29ddb4d63528…7ed382` | `baad1ec8e0a6` | audit queue. My run on this tree: ledger 0, lint 0, build 0, budget 0, build:firebase 0, manifest 0; platform shards running. Lane's own run: shards 0, 1, 0, 0 (the 1 is `testsAffected.test.mjs` on a shallow clone, recorded as a failure of its environment, not a pass) and no single green journey run. Boxes 8 (a), 2 (c): the owner's yes. Does not touch the class lists (I read the `TeacherWorkspace.jsx` hunks) |
+| GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | `claude/lane-review-student-chromebook-day` @ `9cd93ac947f8` | `bc2c7d326ea0…5aac489` | `6a620ffb853a` | audit queue. Ledger 0 by me; my full gates running. Finding 20, SERIOUS: after closing and reopening the graphing calculator the equation shows but its line is not drawn, and the description still says it is; 8 of 8 on the STAAR screen and in classwork, 0 of 5 drawn on a secure Test on the emulators. One line; box (d) |
+
+**Held, not for audit yet:**
+- `assign-to-class-dead-end` (first hour): the first version broke `teacherAssignmentListGroups.test.mjs`; second version pushed, its build, budget and platform suite still running.
+- PATH-KEEPS-TYPED-ANSWER: new version sha256 `f59033d4f8cb…dd3474`, tree `d687d8b07141`. It edits one existing assertion in `tests/platform/pathStudentWorkspace.test.mjs` (the old one pinned a source line); the audit reads that hunk hardest. Suite running.
+- PATH-BANK-REGRESSION-TOLERANCE, both cuts: **withdrawn by the lane before any audit.** With it, `supportFamily_dataAndModels.test.mjs` fails: the test finds "49/10" inside "2349/107" in the worked example. Not a readable answer; main shows the same match on 6 of 20 draws. Ruled: a small patch first, SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION (the example picker also avoids the answer's simplest fraction), existing test untouched, no tolerance tuned to a draw; then the regression patch re-cut on it with a full suite run to the end.
+- STAAR colour set, four patches in order (INPUT-CONTRAST, LABELS-AND-DIALOGS, COMPLETE, REFERENCES-WINDOW-FITS): apply on `c874fbe1d87f` with no hand step (trees `e01251b68db0`, `8aaae42140c6`, `32f633bd2747`, `2dfa689313f5`, the lane's; not yet rebuilt by me). Lane: 22,361 colour pairs measured on main, 3,451 failing; 0 with the patches; 25 kept failing on a named list because they copy the released STAAR test (F28, F36), for the owner. Its four-together platform run has not finished a shard. Totals now 3 BLOCKER, 12 SERIOUS, 21 MINOR.
+- PATH-BANK-KEYS-WRONG-EVERY-VERSION: in the audit queue; lane's full suite 22,057, 0 failed.
+- E3 (teacher goal page): built, not delivered.
+
+**Ruled for my lanes at 14:07 to 14:12, from the owner's answers and the integrator's rulings:**
+- Secure test: only the DEFAULT cut; the no-denominator variant is withdrawn (Q161). No regrade (Q151). Nothing cut for Q153.
+- Q154 (a number box accepts its own question's unit): its own patch from the answer-checker lane, but the lane first sends me the files it touches. **If any is server grading code I will ask the integrator for its go-ahead by file before the lane cuts.**
+- Live Challenge level: hold released, cut as the integrator ruled (a) (b) (c), with the 52-families note for the owner.
+- Q155: BELL-OFFLINE-ANSWER-WORDS, wording only, exact before and after of every string, from the Chromebook lane.
+- Mastery claim: my audit reproduces it through the real scorer or says why it cannot happen, and whether anything pins it.
+- Solver support: re-stack on `c874fbe1d87f` (briefed 13:37).
+
+**Audit queue, in order:** SUBMIT fix; S1-GOAL-NEEDS-EVIDENCE with the mastery claim; E1; E2; bank keys; open-administration; calculator redraw.
+
 ## 13:36 UTC on 2026-12-22: `main` is `c874fbe1d87f` (#892, S1c); trees on it; solver support briefed to re-stack
 
 Read the integrator's page at `1c7542f78`: its 13:25 section in full, and the decisions entries on #892 and on Live Challenge sound (Q157; none of my lanes holds the sound work).
