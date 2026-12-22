@@ -1,6 +1,6 @@
 # Geometry, Precalculus and Calculus: what Texas asks, what we have, and what to build
 
-Status: 2026-12-22. Parts 1 to 3 are done, and you have answered: Shapes on the plane goes first, and calculus is AP Calculus AB. Shapes on the plane and the proof builder are written behind a switch that is off. Neither is released, so no teacher or student sees anything new.
+Status: 2026-12-22. Parts 1 to 3 are done, and you have answered: Shapes on the plane goes first, and calculus is AP Calculus AB. Four pieces are written behind a switch that is off: Shapes on the plane (A), the proof builder (B), the first drawings (C) and reading trig, logs and sums (E). They are being checked and audited. None is released, so no teacher or student sees anything new.
 
 ## Part 1. What Texas asks for
 
@@ -257,6 +257,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 > *Two triangles side by side with matching marks. Two parallel lines and a transversal with angles 1 to 8. A triangle with its altitude. A circle with a chord and a tangent. A cone, cut by a plane.*
 
+- **Written so far (2026-12-22):** two triangles with matching marks, parallel lines and a transversal, an altitude, chords and tangents. Not yet: the cone cut by a plane, and the "Mark the Parts" round below.
 - **How it is marked.** Nothing new: the answer is still typed or chosen.
 - **Keyboard.** Nothing to operate. Each drawing needs a written description for a screen reader.
 - **It also improves** G.8B, G.11B, G.11C, G.11D and G.12A, which suit today but describe their shape in words.
@@ -272,6 +273,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 > *"Simplify tan(x) · cos(x)." The student types sin x, sin(x) or 1 · sin(x). All three mean the same.*
 
+- **Written (2026-12-22):** with ten example questions to try. Not yet: a secure Test, and the questions with many right answers (P.2C, P.3B).
 - **How it is marked.** By rewriting both answers into one standard form in whole numbers and fractions, never by decimals. The design is on its own page: [reading trig, logs and sums](2026-12-22-reading-trig-logs-and-sums.md). For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
 - **"All solutions"** (P.5N): the server lists the solutions from both answers across several turns and compares the two lists, so any letter and any starting solution count.
 - **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.

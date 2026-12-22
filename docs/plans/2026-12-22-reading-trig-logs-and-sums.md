@@ -1,6 +1,11 @@
 # Reading trig, logs and sums: the design
 
-Status: 2026-12-22, design only. Nothing here is built. The five decisions below are made: you accepted every recommendation (Q190). It is piece E of [the Geometry, Precalculus and Calculus plan](2026-12-22-geometry-precalculus-calculus.md), and AP Calculus AB needs it too.
+Status: 2026-12-22. The five decisions below are made: you accepted every recommendation (Q190). It is now written, behind a switch that is off, and not released.
+
+**Two parts of this page are not built yet:**
+
+- **On a secure Test.** You chose that an answer MathMaster cannot read is held for the teacher. A secure Test has nowhere to show you one held answer, so these questions are refused on a secure Test until it does. In a lesson the answer is held for you.
+- **"Equal, but not yet simplified".** The teacher sees this line. The student does not yet. It is piece E of [the Geometry, Precalculus and Calculus plan](2026-12-22-geometry-precalculus-calculus.md), and AP Calculus AB needs it too.
 
 It replaces what that plan said about marking piece E. The plan proposed trying both answers at a fixed set of values and asking for nine matching digits. That is a floating-point judgment, and this page does without it.
 

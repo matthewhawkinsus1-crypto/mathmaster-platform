@@ -7,17 +7,23 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - 2026-12-22, Part 1 done: TEA's own files for Chapter 111 Subchapters C and D stored under `docs/reference/teks/`; 49 Geometry and 57 Precalculus expectations copied out by script and compared with Cornell's copy (space by space).
 - 2026-12-22, Parts 2 and 3 done: a verdict for all 42 Geometry and 50 Precalculus content expectations, and eight pieces ranked A, B, C, E, F, G, D, H. Verdicts are about the screens; no question carries a Geometry or Precalculus code.
 - 2026-12-22, answered through the integrator: piece A goes first, then the proof builder, then drawings. Calculus is AP Calculus AB first, with BC marked so nothing blocks it.
-- **Piece A, Shapes on the plane.** Switch `NEW_COURSES`, off. Two patches:
-  - **The tool, and assigning it** (`GEOMETRY-A-SHAPES-ON-THE-PLANE`). The first cut is on hold. This lane found that its questions kept the polygon in `figure`, a field every question already uses, so Pre-Flight refused them and nobody could have assigned one. The second cut renames the field, takes audit eight's three changes, and adds the import route and an example set of ten. Its full suite is running. It goes to audit eight (screen) and audit ten (grader).
-  - **Standards, the answer kept on the server, and made items** (`GEOMETRY-A2-ISSUED-AND-STANDARDS`), on top of it. Written; full suite next. The 106 Geometry and Precalculus standards are known while the switch is on. My Math Path and secure tests can issue the tool without its moves where the moves are the answer. A generator makes items in three tiers with expected seconds, for the Live Challenge lane to use; the seconds are estimates, not measurements.
+- **The patches**, in `slice-patches/`, each on top of the one before, all behind `NEW_COURSES`, off:
+
+| Patch | What | State on 2026-12-22 |
+|---|---|---|
+| `GEOMETRY-A-SHAPES-ON-THE-PLANE`, second cut | place an image, name the moves, write the rule; assigned from an example set of ten | delivered; with audit eight (screen) and audit ten (grader) |
+| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | checked; full suite running |
+| `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | checked; full suite queued |
+| `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | checked; full suite queued |
+| `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | checked; full suite queued |
+
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE, once its own full run is clean.
 - **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with audit ten. The owner's yes is asked at the merge.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
-- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). To be built next after the Geometry pieces that are owed.
+- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. Two parts of the design are not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer, and the student is not told "equal, but not yet simplified" after a try.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **Piece B, the proof builder.** Written on top of the two shapes patches: write a proof, put its lines in order, or say which lines a step uses. It can be assigned, and issued with the answer kept on the server. Full suite next, then audit. It has no picture yet: the platform does not draw a question's figure in a tool, and that is piece C.
-- **Next:** drawings (piece C), then reading trig, logs and sums (piece E).
+- **Next:** audit findings; the student's line for an equal answer in the wrong form; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
 
@@ -39,3 +45,6 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **A wrong answer marked right, on main:** the polynomial reader takes plain `sin(x)` as s·i·n·x, so a typed `2sin(x)` is right for `sin(2x)`, `2log(x)` for `log(2x)`, and `six n` for `sin(x)`. Ruled a fix; see GRADER-READER-KNOWS-FUNCTIONS.
 - `θ` typed as a character and the answer box's `\theta` do not match, and neither do `30°` and `30\degree`, with or without a function around them.
 - `\cos x\sin x` is refused for `sin(x)cos(x)`: factors written side by side are not reordered. `\sqrt{y+x}` is refused for `sqrt(x+y)`: terms under a root are not reordered.
+- An exact-answer box: `sqrt3/2` typed without leaving the root is √(3/2). The box shows it, but a hurried student may not look.
+- Typing a sum: the cursor starts above the ∑, so the top number is typed first. Most students would write the bottom first.
+- The secure Test holds a whole item or nothing: a teacher cannot be shown one answer the checker could not read.
