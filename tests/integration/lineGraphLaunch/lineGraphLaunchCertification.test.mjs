@@ -64,6 +64,7 @@ const { LINE_GRAPH_FORMAT } = await import(path.join(repo, 'functions/shared/lin
 const { normalizeStandingsDisplay } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
 const { applyLinePreset, changeLineSetup, defaultLineSetup, lineCreateRequest, lineSetupProblem } = await import(path.join(repo, 'src/platform/liveChallenge/lineGraphSetupModel.js'));
 const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
+const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { LINE_PLAN } = await import('../support/liveChallengeSimLineRound.mjs');
 const db = admin.firestore();
@@ -89,21 +90,11 @@ const waitUntil = async (label, predicate, timeoutMs = 30_000, pollMs = 200) => 
   }
 };
 const at = (whenMs, fn) => sleep(whenMs - Date.now()).then(fn);
-// Close what a scenario opened: the host console, every device's listeners (and
-// prove they all closed), then the worker farm, WHATEVER failed before it. Its
-// workers are threads, and a thread left running keeps the process alive, so
-// when anything ahead of `farm.close()` threw (a close that failed, a listener
-// left open) the whole certification used to hang instead of reporting it: seen
-// in the launch certification (CI08, A2-138), whose pattern this copies.
-const closeScenario = async ({ host = null, farm, label }) => {
-  try {
-    await host?.close();
-    await farm.shutdown();
-    assert.equal((await farm.listeners()).total, 0, `${label}: every listener a device opened was closed`);
-  } finally {
-    await farm.close();
-  }
-};
+// Close what a scenario opened (../support/launchScenarioClose.mjs): the host
+// console, every device's listeners (proved closed, and named when not), then
+// the worker farm, WHATEVER failed before it. A scenario that already failed
+// keeps its own failure (the named transport fault above all); a close that
+// also fails is attached to it, never put in its place.
 // A scenario runs while the test's own transport holds. When a device's Listen
 // stream dies on a mis-framed gRPC message (isTransportFault in
 // ../support/deviceFarm.mjs: seen in CI on 20 and 21 Dec 2026), that device
@@ -385,6 +376,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
   const [offlineAtZero, reloads] = entry.students.filter((studentId, index) => plans[index] === LINE_PLAN.RIGHT && studentId !== late);
   const farm = await createDeviceFarm({ workers: WORKERS });
   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
+  let failure = null;
   try {
     await whileTransportHolds(farm, 'sprint', async () => {
     await openLobby({ entry, roomId, farm, plans, late });
@@ -430,8 +422,11 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
     });
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    await closeScenario({ host, farm, label: 'sprint' });
+    await closeScenario({ host, farm, label: 'sprint', failure });
   }
 });
 
@@ -448,6 +443,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
   const statesByRound = [];
   const reveals = [];
+  let failure = null;
   try {
     await whileTransportHolds(farm, 'classic', async () => {
     await openLobby({ entry, roomId, farm, plans });
@@ -517,8 +513,11 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
     });
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    await closeScenario({ host, farm, label: 'classic' });
+    await closeScenario({ host, farm, label: 'classic', failure });
   }
 });
 
@@ -531,6 +530,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows, 
   const plans = dealPlans(RUSH_CLASS, { [LINE_PLAN.RIGHT]: 15, [LINE_PLAN.FIX]: 10, [LINE_PLAN.SKIP]: 5 });
   const farm = await createDeviceFarm({ workers: WORKERS });
   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
+  let failure = null;
   try {
     await whileTransportHolds(farm, 'rush', async () => {
     await openLobby({ entry, roomId, farm, plans });
@@ -569,8 +569,11 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows, 
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
     });
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    await closeScenario({ host, farm, label: 'rush' });
+    await closeScenario({ host, farm, label: 'rush', failure });
   }
 });
 

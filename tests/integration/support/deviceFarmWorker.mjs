@@ -30,7 +30,7 @@ const require = createRequire(import.meta.url);
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
-const { createSimStudent, listenerTotal, openListeners } = await import('./liveChallengeSimStudent.mjs');
+const { createSimStudent, listenerTotal, openListenerList, openListeners } = await import('./liveChallengeSimStudent.mjs');
 // What the client SDK itself reported in this worker (its warnings and errors:
 // a Listen stream's error, its backoff, an internal assertion), with when. One
 // handler sees every device of this worker: they share one copy of the SDK.
@@ -119,6 +119,7 @@ const operations = {
   invoke: async ({ studentId, method, args = [] }) => { await devices.get(studentId)[method](...args); },
   views: ({ studentIds = null }) => (studentIds || [...devices.keys()]).filter((id) => devices.has(id)).map((id) => devices.get(id).view()),
   listeners: () => ({ ...openListeners, total: listenerTotal() }),
+  openListenerList: () => openListenerList(),
   heap: () => heapAfterGc(),
   invocations: () => submitInvocations,
   load: () => loadSample(),

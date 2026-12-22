@@ -110,6 +110,13 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
         return sum;
       }, { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0, total: 0 });
     },
+    /**
+     * Every listener still open, named: its kind, device, path, when it was
+     * opened and whether its device had already been shut down by then.
+     */
+    async openListenerList() {
+      return (await everyWorker('openListenerList', {})).flat();
+    },
     /** Heap used across the farm's workers after a forced GC, in MB. */
     async heapMb() {
       const bytes = await everyWorker('heap', {});
