@@ -12,6 +12,9 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| LC-21 | Live Challenge design lane | Should a Live Challenge round stop at five minutes at most? At five, no bank question is cut short at the 45 or 60 second setting and one is cut by 10 seconds at 90; at three minutes 2, 34 and 64 would be. | Yes, five minutes. | LC-19 step 1's switch. |
+| LC-22 | Live Challenge design lane | Should the teacher's setting say pace in words, not seconds, with step 1's switch held until that is built? | Yes. | LC-19 step 3. |
+| LC-23 | Live Challenge design lane | Should the teacher see "About 10 minutes of questions, 19 at most" before starting? | Yes. | LC-19 step 3. |
 | Q240 | Polish fixes lane | In Grades, Details, the first box a teacher is offered is "Academic integrity consequence, Apply 0%". May it move below the student's work, same rule and same button? | Yes: the work first, the consequence after. | One polish patch; every teacher sees it. |
 | Q241 | Polish fixes lane | The third batch of polish fixes (seven) adds to the first load, as downloaded: student 121 bytes, teacher 402 bytes. Yes to those bytes? | Yes. | Opening the third batch as a pull request. |
 | Q239 | Frame lane (new student view) | When a school's device refuses full screen, the new view's top-bar button disappears on the press, and a keyboard student loses their place. May the button stay, keep focus, and say "Full screen is not available here"? | Yes: the button stays and says so. | A small patch after the landing set; to be in before the new student view is switched on. |
