@@ -558,7 +558,7 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       await press(page, /^Notes/);
       const tips = () => shown(page, '[data-notes-sheet]');
       const first = await tips();
-      await press(page, /Next note/);
+      await press(page, /Next (note|tip)/);
       check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
     }),
     row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {
