@@ -114,6 +114,9 @@ short window and in full screen.
 
 With References **and** a calculator open on a laptop, the work is narrow again and Open Work View may cover its title.
 
+Before the switch goes on: the accessibility lane's A11Y-M, or a laptop with larger text cuts the strip's More to "Mo…"; and
+Chrome 137 or newer, or Tab reaches the tools before the work.
+
 ## Kept true for the moving explanations lane
 
 The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
@@ -124,6 +127,9 @@ question; Notes stays among the tools when a question has notes. Both lanes add 
 
 - With the switch on, the slot (under 1 KB as downloaded, by the places lane's measure) is in the first load, though only an open
   question needs it. Off, nothing is there. To settle before the switch is turned on.
+- On a laptop there are two Full screen buttons, the top bar's and the strip's, for one thing (audit eleven).
+- At 250% zoom the strip's More panel runs 32px below the window; it scrolls (audit eleven).
+
 Raised only, not fixed. Seen in the made-up demo school on `main` `c874fbe1d` with this frame. "Today" is the view
 students have now.
 

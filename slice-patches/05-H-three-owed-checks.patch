@@ -1,0 +1,52 @@
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 71c19e161..50fea8001 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -548,6 +548,30 @@ const frame = () => [
+     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
+     await close();
+   }],
++  ['frame: More keeps its word', async () => {
++    // 620 by 384 is where the row is tightest before it takes a second line.
++    await Promise.all([620, 640, 683].map(async (width) => {
++      const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height: 384 } } });
++      const cut = await page.evaluate(() => { const chip = document.querySelector('.mathmaster-assignment-status-chip'); return chip.scrollWidth - chip.clientWidth; });
++      check(cut <= 1, `frame: More is not cut in a window ${width} wide`, String(cut));
++      await close();
++    }));
++  }],
++  ['frame: one main heading', async () => {
++    // The assignment's name, heard only (class mathmaster-assignment-name-heard, the accessibility lane's): not a second
++    // one where this frame has its own, and left alone where it has none.
++    await Promise.all([['a laptop', LAPTOP, false], ['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, true]].map(async ([name, device, heard]) => {
++      const { page, close } = await openQuestion('classwork/1', { device });
++      const seen = await page.evaluate(() => {
++        const own = [...document.querySelectorAll('h1')].filter((heading) => heading.checkVisibility()).length;
++        const heading = document.createElement('h1'); heading.className = 'mathmaster-assignment-name-heard'; heading.textContent = 'Its name';
++        document.querySelector('.mathmaster-assignment-screen').append(heading);
++        return { own, heard: heading.checkVisibility() };
++      });
++      check(seen.heard === heard && (heard || seen.own === 1), `frame: on ${name}, a screen reader has one main heading`, JSON.stringify(seen));
++      await close();
++    }));
++  }],
+   ['frame: a long heading', async () => {
+     const { page, close } = await openQuestion('classwork/1');
+     const covers = await page.evaluate(() => {
+@@ -682,6 +706,8 @@ const frame = () => [
+         bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
+         cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
+         work: innerHeight - strip.getBoundingClientRect().bottom,
++        // The strip's full-screen button is its picture, with its name for a screen reader.
++        picture: (() => { const button = strip.querySelector('.sv-q-full--strip'); return Boolean(button && /Full screen/.test(button.textContent) && button.getBoundingClientRect().width <= 60); })(),
+         more: (({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)(strip.querySelector('.mathmaster-assignment-status-chip')),
+         over: [...strip.querySelectorAll('button, select, strong')].filter((element) => shown(element) && getComputedStyle(element.parentElement).clipPath === 'none').flatMap((element, at, all) => all.slice(at + 1).filter((other) => {
+           const [a, b] = [element.getBoundingClientRect(), other.getBoundingClientRect()];
+@@ -691,6 +717,7 @@ const frame = () => [
+     });
+     check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
+     check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
++    check(seen.picture, `${label}, the strip's full-screen button is its picture, and keeps its name`);
+     check(seen.more <= 1 && seen.over.length === 0, `${label}, More says its whole word and nothing in the strip is over anything else`, JSON.stringify([seen.more, seen.over]));
+     check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
+     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
