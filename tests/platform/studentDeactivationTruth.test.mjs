@@ -15,6 +15,8 @@ import assert from 'node:assert/strict';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { accountStatusMessage } from '../../src/components/admin/accountStatusMessage.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const STUDENT = '734120';
 const KEY = authLib.studentIdKey(STUDENT);
@@ -23,15 +25,23 @@ const EMAIL = 'ines.vantwest@students.example';
 const GOOGLE_UID = 'google-uid-ines';
 const OLD_GOOGLE_UID = 'google-uid-ines-deleted';
 const JOIN_CODE = 'PER5XQ';
+const HERE = resolveDistrictProfile().id;
 
 const admin = (data) => ({ auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data });
 const google = (uid = GOOGLE_UID, extra = {}) => ({ auth: { uid, token: { email: EMAIL, email_verified: true, ...extra } }, data: {} });
 
+// The student's class, stamped with the district as the backfill stamps every class, and taught by the teacher the
+// row names (as the server writes the row: classModel membershipFieldsFor). As shipped (R2) a student's district is
+// their class's, and only when the row's teacher teaches it (functions/lib/districtRequest.js studentRecordFromClass):
+// a row naming no class is refused for that before its status is looked at, which is not what these tests are about.
+const CLASS_ID = 'class-period-5';
+const TEACHER_EMAIL = 'teacher.period5@school.example';
 const seed = ({ status = 'active', directoryUids = [GOOGLE_UID] } = {}) => new FakeFirestore({
-  grades: { [STUDENT]: { studentId: STUDENT, classPeriod: '5', firstName: 'Ines', lastName: 'Vantwest', ...(status === null ? {} : { status }) } },
+  classes: { [CLASS_ID]: { name: 'Algebra 1', period: '5', teacherOfRecord: TEACHER_EMAIL, status: 'active', [DISTRICT_FIELD]: HERE } },
+  grades: { [STUDENT]: { studentId: STUDENT, classId: CLASS_ID, classPeriod: '5', assignedTeacherEmail: TEACHER_EMAIL, firstName: 'Ines', lastName: 'Vantwest', ...(status === null ? {} : { status }) } },
   [authLib.DIRECTORY_COLLECTION]: Object.fromEntries(directoryUids.map((uid, index) => [index === 0 ? EMAIL : `other.${index}@students.example`, { email: EMAIL, studentId: STUDENT, uid }])),
   [authLib.CREDENTIALS_COLLECTION]: { [KEY]: { studentIdKey: KEY, ...authLib.hashPasscode(PIN), resetRequired: false } },
-  [authLib.JOIN_CODE_COLLECTION]: { [JOIN_CODE]: { code: JOIN_CODE, classPeriod: '5', active: true } },
+  [authLib.JOIN_CODE_COLLECTION]: { [JOIN_CODE]: { code: JOIN_CODE, classId: CLASS_ID, classPeriod: '5', active: true, [DISTRICT_FIELD]: HERE } },
 });
 
 /** An Auth stand-in that also disables and revokes, recording each, and fails where told. */
@@ -170,7 +180,8 @@ for (const [label, status] of [['active', 'active'], ['with no status', null]]) 
     const db = seed({ status });
     const auth = fakeAdminAuth();
     assert.deepEqual(await runServerCallable('resolveSignedInRole', { db, auth, request: google() }), { role: 'student', studentId: STUDENT, classPeriod: '5' });
-    assert.deepEqual(auth.claims.get(GOOGLE_UID), { role: 'student', studentId: STUDENT });
+    // As shipped (R2, issueDistrictClaim) the student label also carries the district, their class's.
+    assert.deepEqual(auth.claims.get(GOOGLE_UID), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
     assert.deepEqual(
       await runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { role: 'student', studentId: STUDENT } }, data: {} } }),
       { role: 'student', studentId: STUDENT, classPeriod: '5' },

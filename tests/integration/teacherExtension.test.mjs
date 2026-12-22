@@ -27,6 +27,8 @@ import {
 } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { MAX_TEACHER_EXTENSION_DAYS } from '../../functions/shared/teacherExtension.mjs';
 import { assignmentFinalCloseAt } from '../../functions/shared/sectionDeadline.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const P = 'tex-';
 const TEACHER_A = 'tex.teacher.a@desotoisd.org';
@@ -108,8 +110,9 @@ const teardown = async () => {
 
 before(async () => {
   await teardown();
-  await db.collection('classes').doc(CLASS_A).set({ name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
   for (const [id, classId, teacher] of [[LOCKED, CLASS_A, TEACHER_A], [CLASSMATE, CLASS_A, TEACHER_A], [OTHER, CLASS_B, TEACHER_B]]) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(id).set({

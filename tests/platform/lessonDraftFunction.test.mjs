@@ -27,6 +27,18 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./lessonImportFunctions.js');
 const { standInFilesForTest } = functionsRequire('./lib/lessonImportFiles.js');
+// With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no district label's own record
+// (a teacher's staff record; a student's roster row and its class) through firebase-admin before the handler runs.
+// Here it reads them from this test's database without counting them, as the shared harness does
+// (helpers/wrappedFunctionsHarness.mjs, runOnce). With the switch off it reads nothing and these readers are never asked.
+const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const standInWrapperReaders = (db) => {
+  const restores = [
+    standInAccountRecordReaderForTest(async (place) => db.peek(String(place))),
+    standInRecordAnchorReaderForTest(async (place) => db.peek(String(place))),
+  ];
+  return () => restores.reverse().forEach((restore) => restore());
+};
 const { standInGeneratorForTest } = functionsRequire('./lib/lessonModelClient.js');
 Module._load = loadModule;
 
@@ -83,11 +95,12 @@ const draft = async (importId, { db = makeDb(), auth = teacherAuth, script = [mo
   });
   const restoreFiles = standInFilesForTest(stand);
   const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: switchOn });
+  const restoreReaders = standInWrapperReaders(db);
   try {
     return { answered: await backend.draftAssignmentFromLesson.run({ auth, data: { importId } }), error: null, db };
   } catch (error) {
     return { answered: null, error, db };
-  } finally { restoreModel(); restoreFiles(); restoreSwitch(); }
+  } finally { restoreReaders(); restoreModel(); restoreFiles(); restoreSwitch(); }
 };
 const withImport = (extra = {}, seed = {}) => makeDb({ [`aiLessonImports/${ID(1)}`]: record(1, extra), ...seed });
 const ledger = (db) => db.dump().filter(([docPath]) => docPath.startsWith('aiUsageLedger/')).map(([, line]) => line);
@@ -295,10 +308,11 @@ test('the model is only ever reached through the one injected function: with non
   objects = { [PATH_OF(1)]: makePdf(LESSON) };
   const restoreFiles = standInFilesForTest(stand);
   const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: true });
+  const restoreReaders = standInWrapperReaders(live.db);
   try {
-    await assert.rejects(backend.draftAssignmentFromLesson.run({ auth: teacherAuth, data: { importId: ID(1) } }));
+    await assert.rejects(backend.draftAssignmentFromLesson.run({ auth: teacherAuth, data: { importId: ID(1) } }), (error) => !/account's record/.test(error.message), 'refused past the request wrapper, where the model would be reached');
     assert.equal(net.calls, 0, 'no request left the process');
-  } finally { restoreFiles(); restoreSwitch(); globalThis.fetch = realFetch; https.request = realRequest; }
+  } finally { restoreReaders(); restoreFiles(); restoreSwitch(); globalThis.fetch = realFetch; https.request = realRequest; }
 });
 
 test('nothing made here becomes an assignment: no server path turns a stored draft into one, and nothing that reads an import writes a collection a student reads', () => {

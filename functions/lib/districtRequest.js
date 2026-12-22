@@ -127,6 +127,8 @@ const awaitsItsDistrict = (loaded, name, auth) => FIRST_SIGN_IN_CALLABLES.includ
   && (auth?.token?.[DISTRICT_FIELD] === undefined || auth?.token?.[DISTRICT_FIELD] === null)
   && loaded.accountRecordPathFor(auth) === null;
 
+/** What a caller is told when their own record could not be read for the request's district (a transient error). */
+const ACCOUNT_RECORD_UNAVAILABLE = "Your account's record could not be read just now. Try again.";
 function withCallerDistrict(name, handler) {
   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
   return async function callerDistrictHandler(request, ...rest) {
@@ -137,11 +139,21 @@ function withCallerDistrict(name, handler) {
     if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
       awaitingDistrict = true;
     } else if (request?.auth) {
+      // The caller's own record, in its own step (audit four): with requestDistrictFromAccount off, or a label on
+      // the sign-in, nothing is read (undefined). A refusal of its own (a student's class naming no district, or a
+      // roster row naming another than its class: studentRecordFromClass) reaches the caller as it is; a read that
+      // fails is "unavailable", never "not assigned to a district", and nothing is kept, so the next call reads again.
+      let accountRecord;
+      try {
+        accountRecord = await accountRecordFor(loaded, request.auth);
+      } catch (error) {
+        if (error instanceof HttpsError) throw error;
+        throw new HttpsError("unavailable", ACCOUNT_RECORD_UNAVAILABLE);
+      }
       try {
         // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
-        // With requestDistrictFromAccount off, or a label on the sign-in, nothing is read and
-        // the answer is callerDistrictId(request.auth), as before.
-        const accountRecord = await accountRecordFor(loaded, request.auth);
+        // With requestDistrictFromAccount off, or a label on the sign-in, the answer is
+        // callerDistrictId(request.auth), as before.
         district = loaded.decideRequestDistrict(request.auth, { accountRecord });
       } catch {
         district = null;
@@ -209,7 +221,9 @@ async function accountRecordFor(loaded, auth) {
   if (!path) return null;
   const kept = accountRecords.get(path);
   if (kept && Date.now() < kept.expiresAt) return kept.record;
-  const record = await readAccountRecord(path);
+  const read = await readAccountRecord(path);
+  // A student's roster row decides as its class says (studentRecordFromClass); refused, nothing is kept.
+  const record = path.startsWith("grades/") ? await studentRecordFromClass(read) : read;
   keepAccountRecord(path, record);
   return record;
 }
@@ -451,21 +465,36 @@ let readAccountEmail = async (uid) => {
     throw error;
   }
 };
-async function anchorDistrict(where) {
+/**
+ * What an anchor says, kept a minute: its district, and for a class its teachers' emails (rosterMembership
+ * teachersOfClass: today its teacher of record, trimmed and lower-cased; none for any other anchor). The same
+ * one read gives both, so asking for a class's teachers never reads it a second time.
+ */
+async function anchorEntry(where) {
   const kept = recordAnchors.get(where);
-  if (kept && Date.now() < kept.expiresAt) return kept.district;
+  if (kept && Date.now() < kept.expiresAt) return kept;
   let district;
+  let teachers = [];
   if (where.startsWith(ACCOUNT_ANCHOR)) {
     // A uid: its account's email's staff record, itself an anchor kept a minute.
     const staff = staffRecordPath(await readAccountEmail(where.slice(ACCOUNT_ANCHOR.length)));
     district = staff ? await anchorDistrict(staff) : null;
   } else {
-    const value = (await readRecordAnchor(where))?.[DISTRICT_FIELD];
+    const read = await readRecordAnchor(where);
+    const value = read?.[DISTRICT_FIELD];
     district = typeof value === "string" && value !== "" ? value : null;
+    if (read && where.startsWith("classes/")) {
+      if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
+      teachers = rosterMembership.teachersOfClass(read).map((teacher) => teacher.email);
+    }
   }
   while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
-  recordAnchors.set(where, { district, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS });
-  return district;
+  const entry = { district, teachers, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
+  recordAnchors.set(where, entry);
+  return entry;
+}
+async function anchorDistrict(where) {
+  return (await anchorEntry(where)).district;
 }
 const staffRecordPath = (email) => {
   const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -476,7 +505,7 @@ let assignmentAnchors = null;
 /**
  * The anchors of a grade or an assignment (their paths, possibly none), or undefined for any other
  * record. A grade's are its classes, asked as a list (today at most one). An assignment's are its classes
- * and every teacher it names; in no class, none.
+ * and every teacher it names (in no class, the teachers alone); assignmentAnchorsDistrict judges them.
  */
 async function anchorsOf(where, data) {
   const segments = String(where || "").split("/");
@@ -488,13 +517,45 @@ async function anchorsOf(where, data) {
   if (segments[0] === "assignments") {
     if (!assignmentAnchors) assignmentAnchors = await import("../shared/assignmentAnchors.mjs");
     const classIds = assignmentAnchors.assignmentClassIds(data);
-    if (!classIds.length) return [];
     const teachers = assignmentAnchors.assignmentTeachers(data).map((person) => (person.kind === assignmentAnchors.ASSIGNMENT_PERSON_KIND.STAFF
       ? staffRecordPath(person.value)
       : `${ACCOUNT_ANCHOR}${person.value}`));
     return [...new Set([...classIds.map((classId) => `classes/${classId}`), ...teachers])];
   }
   return undefined;
+}
+/**
+ * AN ASSIGNMENT'S DISTRICT FROM ITS ANCHORS (the lead's ruling of 2026-12-21, on the assignment saved in no
+ * class). Its classes decide: every class must give a district, and the same one. A named teacher is
+ * evidence only against: one giving another district refuses; one giving none (a uid with no Auth email, an
+ * email with no stamped staff record) is no evidence against the classes' district. In no class (a library
+ * item, the server's own content release, an assignment whose classes were all removed), while the server
+ * knows a district only from the program's own list (knownDistrictsFromRecords off) and that list has one
+ * district, it is that district: only one district can be active until the rules enforce (F1), so there is
+ * no other an author could be in. The record's own district, if any, must equal it (the caller checks, as
+ * for every record). With knownDistrictsFromRecords on, in no class it has none and is refused: a document
+ * trigger does not see its writer, and no author field is written by the server on every save path (the
+ * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
+ */
+async function assignmentAnchorsDistrict(anchors, tenancy) {
+  const classes = anchors.filter((anchor) => anchor.startsWith("classes/"));
+  const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
+  let district;
+  if (classes.length) {
+    district = await anchorsDistrict(classes);
+    if (!district) return null;
+  } else {
+    if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
+    const known = await readProgramDistrictIds();
+    if (known.length !== 1) return null;
+    [district] = known;
+  }
+  for (const teacher of teachers) {
+    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
+    const given = await anchorDistrict(teacher);
+    if (given && given !== district) return null;
+  }
+  return district;
 }
 /** The one district every anchor gives, or null when there is none, one is missing, or they disagree. */
 async function anchorsDistrict(anchors) {
@@ -507,6 +568,93 @@ async function anchorsDistrict(anchors) {
     districts.add(district);
   }
   return districts.size === 1 ? [...districts][0] : null;
+}
+
+/*
+ * A STUDENT'S DISTRICT, FROM THEIR CLASS (audit four's R2 verdict; the lead's
+ * ruling of 2026-12-19). A student's roster row (grades/{studentId}) carries
+ * `district`, but the student's teacher can write that field from a browser
+ * (tests/rules/districtStampRules.test.mjs, "KNOWN GAP"); a class only the
+ * server writes (tests/rules/classDistrictServerOnly.test.mjs). So wherever a
+ * student's own record decides a district (the wrapper's read of the caller's
+ * own record, the PIN sign-in, the linked Google sign-in, the Google link),
+ * it is the roster row as its classes say: the same anchors and the same kept
+ * reads as a grade's trigger. Refused, never guessed: a student in no class,
+ * a class missing or with no district, or classes that disagree
+ * (STUDENT_CLASS_HAS_NO_DISTRICT); a class naming no known district, as any
+ * record naming one is ("not assigned to a district", accountDistrictId); or
+ * a roster row naming another district than its class. And a class whose
+ * teacher is not the teacher the row names is "unavailable"
+ * (STUDENT_CLASS_TAUGHT_BY_ANOTHER, below).
+ * With both issueDistrictClaim and requestDistrictFromAccount off, the record
+ * as given and nothing read.
+ */
+const STUDENT_CLASS_HAS_NO_DISTRICT = "This student's class is not assigned to a district yet. Ask your teacher.";
+const STUDENT_ROSTER_DISAGREES = "This student's roster record and class name different districts. Ask your teacher.";
+/*
+ * A ROW'S CLASS IS TRUSTED ONLY WHEN ITS TEACHER IS THE ROW'S (the lead's
+ * ruling, option (b), on audit four's gap). Any teacher can create a roster
+ * row from a browser, and the rule does not check the class it names
+ * (firestore.rules, grades create). So a teacher in one district could name
+ * another district's class, and the student would then be in that district;
+ * resetStudentPasscode accepts the teacher the row names. So the class gives
+ * its district only when the teacher named on the row (`assignedTeacherEmail`,
+ * which the server copies from the class: classModel membershipFieldsFor;
+ * asked through rosterMembership teachersOfStudent) is one of the class's
+ * teachers (rosterMembership teachersOfClass: today its teacher of record).
+ * Emails are compared trimmed and lower-cased, as the server compares them
+ * elsewhere (classPoints, attendanceExtensionAuthorization).
+ * A row naming no teacher, or a class with no teacher, does not agree either.
+ * Answered "unavailable": nothing about the class's district is said, and a
+ * campus administrator can act on it. A row naming no class is not this case:
+ * it is refused as before, STUDENT_CLASS_HAS_NO_DISTRICT.
+ */
+const STUDENT_CLASS_TAUGHT_BY_ANOTHER = "This student's roster record names a class taught by a different teacher, so MathMaster cannot tell which district the student belongs to. A campus administrator must check that the student belongs in that class and correct the roster record before the student can use MathMaster.";
+/** Whether every class the row names is taught by a teacher the row names (rosterMembership teachersOfStudent). */
+async function rowTeacherTeachesItsClasses(record, anchors) {
+  if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
+  const named = rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email);
+  for (const anchor of anchors) {
+    // eslint-disable-next-line no-await-in-loop -- a class or two at most; each already read and kept
+    const { teachers } = await anchorEntry(anchor);
+    if (!named.some((email) => teachers.includes(email))) return false;
+  }
+  return true;
+}
+/**
+ * Whether a student's district is decided from their class (issueDistrictClaim or requestDistrictFromAccount on):
+ * a caller that reads the roster row for it asks first, so that with both off it reads exactly what it did.
+ */
+async function studentDistrictFromClassOn() {
+  const switches = (await loadTenancy()).districtTenancy();
+  return Boolean(switches.issueDistrictClaim || switches.requestDistrictFromAccount);
+}
+async function studentRecordFromClass(record) {
+  const loaded = await loadTenancy();
+  if (!await studentDistrictFromClassOn()) return record;
+  if (record === null || record === undefined) return record;
+  const anchors = await anchorsOf("grades/student", record);
+  const anchored = await anchorsDistrict(anchors);
+  if (!anchored) throw new HttpsError("permission-denied", STUDENT_CLASS_HAS_NO_DISTRICT);
+  // Before anything else is said of the class's district (whether it is active, or known here): a class taught by
+  // another teacher than the row names gives this row no district at all.
+  if (!await rowTeacherTeachesItsClasses(record, anchors)) throw new HttpsError("unavailable", STUDENT_CLASS_TAUGHT_BY_ANOTHER);
+  // Gap 12, in the order signInClaimsFor checks (refuseInactiveSignIn before the unknown district): with
+  // refuseInactiveDistrict on, a class whose district's record says it is not active is refused as such.
+  if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(anchored)) {
+    throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+  }
+  // A class naming a district the platform does not know is refused exactly as a record naming one is
+  // (settleRequestDistrictFromRecord: accountDistrictId's "not assigned to a district"), not as a class with none.
+  try {
+    loaded.accountDistrictId({ [DISTRICT_FIELD]: anchored });
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+  const own = record[DISTRICT_FIELD];
+  if (own !== undefined && own !== null && own !== anchored) throw new HttpsError("permission-denied", STUDENT_ROSTER_DISAGREES);
+  return { ...record, [DISTRICT_FIELD]: anchored };
 }
 
 /*
@@ -592,7 +740,7 @@ function withRecordDistrict(name, handler) {
       const anchors = await anchorsOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
       if (anchors !== undefined) {
         const anchor = anchors.length ? anchors.join(", ") : null;
-        const anchored = await anchorsDistrict(anchors);
+        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded) : await anchorsDistrict(anchors);
         if (!anchored) {
           const none = "no class";
           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
@@ -603,11 +751,11 @@ function withRecordDistrict(name, handler) {
         try {
           loaded.districtProfileOf(anchored);
         } catch {
-          logger.error(`${name}: what the browser cannot write (${anchor}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
+          logger.error(`${name}: what the browser cannot write (${anchor ?? "no class"}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
           return undefined;
         }
         if (found !== undefined && found !== anchored) {
-          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
+          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor ?? "no class"}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
           return undefined;
         }
         district = anchored;
@@ -737,6 +885,7 @@ function withEachDistrict(name, listDistricts, handler) {
 }
 
 module.exports = {
+  ACCOUNT_RECORD_UNAVAILABLE,
   ACCOUNT_RECORD_CACHE_LIMIT,
   ACCOUNT_RECORD_CACHE_MS,
   FIRST_SIGN_IN_CALLABLES,
@@ -756,6 +905,11 @@ module.exports = {
   standInRecordAnchorReaderForTest,
   standInAccountEmailReaderForTest,
   standInStampFromAnchorForTest,
+  STUDENT_CLASS_HAS_NO_DISTRICT,
+  STUDENT_ROSTER_DISAGREES,
+  studentDistrictFromClassOn,
+  studentRecordFromClass,
+  STUDENT_CLASS_TAUGHT_BY_ANOTHER,
   withCallerDistrict,
   withEachDistrict,
   withRecordDistrict,

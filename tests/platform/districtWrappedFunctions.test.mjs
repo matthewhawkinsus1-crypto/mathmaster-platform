@@ -11,15 +11,25 @@
 // request of that function (the unwrapped side as none).
 // tests/platform/helpers/wrappedFunctionsHarness.mjs says how.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, WROTE, compareCase, dumpStore, modulesOf, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
+// What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
+const { ACCOUNT_RECORD_UNAVAILABLE } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = at('09:00');
 
@@ -62,13 +72,14 @@ test('parentNoticeFunctions: the seven TEAMS email callables, wrapped, behave ex
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(PARENT_NOTICE, name, inputs, setup)), expected[name], name);
   }
-  // The switch, as shipped (dualWriteDistrictSettings on): written to the district's own copy too, the same.
+  // The dual write, as shipped (dualWriteDistrictSettings on; R2's switches stood in as off, as in every test here):
+  // written to the district's own copy too, the same.
   const setSwitch = () => runOnce(modulesOf(PARENT_NOTICE).wrapped, 'setTeamsNoticeSwitch', { data: { mode: 'off' }, auth: CALLERS['root administrator'], rawRequest: { headers: {} } }, { makeDb: world, dump: dumpStore, nowMs: NOW });
   const shipped = new Map((await setSwitch()).after);
   assert.ok(shipped.has('disciplineStatus/teamsNotices'), 'the shared document is written');
   assert.deepEqual(shipped.get(`districts/${CURRENT}/status/teamsNotices`), shipped.get('disciplineStatus/teamsNotices'), 'and the district\'s own copy, the same');
   // With the dual write off (a release with it off is the undo): the same proof, and only the shared document.
-  const restore = standInDistrictTenancyForTest({ dualWriteDistrictSettings: false });
+  const restore = standInSwitches({ dualWriteDistrictSettings: false });
   try {
     const [inputs, setup] = cases.setTeamsNoticeSwitch;
     assert.deepEqual(tableOf(inputs, await proveIdentical(PARENT_NOTICE, 'setTeamsNoticeSwitch', inputs, setup)), expected.setTeamsNoticeSwitch, 'setTeamsNoticeSwitch, the dual write off');
@@ -205,4 +216,49 @@ test('platformFunctions: the three scheduled jobs and the presence trigger, wrap
 test('which functions reached a write in this proof, and why the others do not write (the lead, 2026-12-10)', () => {
   // Reads by design: their success path is an answer, which their tables show.
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['listTeamsNotices', 'platformBuildInfo', 'prepareTeamsNotices']);
+});
+
+test('as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district the
+  // answer, database, log and touches are the same. What differs is pinned here, each with what it does now.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'reportClientCrashes a crash, the database down, teacher': ['answer', 'requests', 'touches'],
+    'reportClientCrashes a crash, the database down, another teacher': ['answer', 'requests', 'touches'],
+    'reportClientCrashes a crash, the database down, root administrator': ['answer', 'requests', 'touches'],
+    // #839 (refuseUnissuedDistrict, platformFunctions.js, right after requireRootAdmin): refused up front, before
+    // the health service runs, so it reads and writes nothing and runs as no request. Before #839 the two that write
+    // were refused only at the audit line's stamp, after the setting was written ('requests' did not differ then),
+    // and the status read and the unknown action answered as before.
+    'managePlatformHealthReporting status, root administrator, unknown district': ['answer', 'requests', 'touches'],
+    'managePlatformHealthReporting question detail, root administrator, unknown district': ['answer', 'database', 'requests', 'touches'],
+    'managePlatformHealthReporting purge, root administrator, unknown district': ['answer', 'database', 'requests', 'touches'],
+    'managePlatformHealthReporting an unknown action, root administrator, unknown district': ['answer', 'requests'],
+    'archiveStudentPresenceSession, a session stamped with another district': ['database', 'log', 'requests', 'touches'],
+  });
+  // The database down: the wrapper's own read of the teacher's staff record fails too. That read is its own step
+  // (audit four): the caller is told "unavailable" (try again), before the handler runs, so it reads nothing and
+  // runs as no request; nothing is kept. (Before audit four: a request in no district, the database's own error.)
+  ['teacher', 'another teacher', 'root administrator'].forEach((caller) => {
+    const where = `reportClientCrashes a crash, the database down, ${caller}`;
+    assert.deepEqual(asShippedSummaryOf(where), { answer: ACCOUNT_RECORD_UNAVAILABLE, wrote: false, logged: [], districts: [] }, where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.outcome.failed.code, 'unavailable', where);
+    assert.equal(AS_SHIPPED_RUNS.get(where).shipped.touched.reads, 0, `${where}: the handler never ran`);
+  });
+  // The root administrator with a district the platform does not have: refused with the district's refusal before
+  // anything is read or written (#839). Before, it answered and wrote; before #839, as shipped, it was refused only
+  // after the setting was written ("Wrote.", the audit line missing).
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {});
+  Object.keys(unknownDistrictCasesAsShipped()).forEach((where) => {
+    assert.deepEqual(asShippedSummaryOf(where), { answer: NOT_IN_A_DISTRICT, wrote: false, logged: [], districts: [] }, where);
+    assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.touched, { reads: 0, writes: 0, auth: 0, network: 0 }, `${where}: nothing read or written`);
+  });
+  // A presence session stamped with a district the platform does not have: the trigger is refused and logged.
+  assert.deepEqual(asShippedSummaryOf('archiveStudentPresenceSession, a session stamped with another district'), {
+    answer: 'answered',
+    wrote: false,
+    logged: [['error', 'archiveStudentPresenceSession: the record names "north-district", which is not a known active district; the trigger did not run.']],
+    // The refusal is logged by the wrapper, outside any request: the handler never runs.
+    districts: [null],
+  });
 });

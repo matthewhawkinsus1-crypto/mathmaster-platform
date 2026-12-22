@@ -80,6 +80,13 @@ Module._load = function load(request, ...rest) {
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
 const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
+// As shipped (R2, requestDistrictFromAccount), the request wrapper reads a caller's own record (a teacher's staff
+// record, a student's roster row) when the sign-in carries no district label, through firebase-admin, which it loads
+// only then, after the stand-in above is gone. Here it reads this test's store through this reader instead (as
+// districtFeatureGate.test.mjs does): it is the wrapper's read, outside the callable, so it is recorded on its own
+// (`accountReads`), not among the callable's reads. No staff record is seeded, so a teacher is the current
+// district's (claimRequired is off), as for a record with no district.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
 
 // ---- the world: one Test given to two of Ms Ruiz's classes and one of Mr Vo's ----
 const CURRENT = resolveDistrictProfile().id;
@@ -112,19 +119,30 @@ const seed = () => {
   [false, false, false].forEach((right) => sit('vo-p4', right));
   sit('ruiz-p9', false); // a class outside the Test's audience
   sit('ruiz-p1', false, { feedbackReleased: false }); // not yet released
+  // Every record stamped with the current district, as the backfill stamps them before R2 ships: as shipped (R2,
+  // requestDistrictFromAccount) a teacher's own classes are listed in the request's district only (listingDistrictFor),
+  // so an unstamped class would not be hers here. The district test below hands some to another district.
+  [...store.keys()].forEach((key) => store.set(key, { ...store.get(key), [DISTRICT_FIELD]: CURRENT }));
 };
 
 const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
 const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
   const restoreSwitches = standInDistrictFeaturesForTest(switches);
   const restoreTenancy = standInDistrictTenancyForTest(tenancy);
+  const accountReads = [];
+  // Installed afresh for each call, so nothing a call before kept is used: each call reads as a first one does.
+  const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
+    accountReads.push(place);
+    return store.has(place) ? structuredClone(store.get(place)) : null;
+  });
   log.reads = [];
   log.writes = 0;
   try {
-    return { result: await backend[name].run({ auth, data }), error: null, reads: log.reads, writes: log.writes };
+    return { result: await backend[name].run({ auth, data }), error: null, reads: log.reads, writes: log.writes, accountReads };
   } catch (error) {
-    return { result: null, error, reads: log.reads, writes: log.writes };
+    return { result: null, error, reads: log.reads, writes: log.writes, accountReads };
   } finally {
+    restoreAccountReader();
     restoreTenancy();
     restoreSwitches();
   }
@@ -140,6 +158,8 @@ test('as shipped (recommendations off), every caller is refused before the datab
     assert.equal(off.error?.code, 'failed-precondition');
     assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
     assert.deepEqual(off.reads, []);
+    // The one read before the refusal is the request wrapper's, of the caller's own staff record (R2), not the callable's.
+    assert.deepEqual(off.accountReads, [`teacherDirectory/${auth.token.email}`]);
   }
 });
 

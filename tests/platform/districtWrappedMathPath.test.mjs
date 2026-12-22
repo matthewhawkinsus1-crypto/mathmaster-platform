@@ -6,14 +6,23 @@
 // bank is the real Algebra I seed; a session is started, and a question
 // issued, by the platform itself, and the cases that follow start there.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const require = createRequire(import.meta.url);
 const algebra1 = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json');
@@ -29,7 +38,9 @@ const STUDENTS = {
   'student of the class, unknown district': studentAccount('u-ada', { [DISTRICT_FIELD]: UNKNOWN }),
 };
 const BASE = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1' },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, course: 'algebra1' },
   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
 });
@@ -239,4 +250,38 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
   // its writes are driven in tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs.
   const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
+});
+
+test('mathPathFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is refused, in the class's words, before anything is written.
+  assert.deepEqual(await asShippedWithClassUnstamped(MATH_PATH, 'startMyMathPathSession', { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, STUDENTS['student of the class'], BASE, 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district nothing
+  // differs: the same answer, database, log, requests and touches. What differs: a caller whose sign-in names a
+  // district the platform does not have is now refused with the district's refusal, writing nothing (the two
+  // released-bank refreshes refused them before too, after more reads); and the evidence trigger on a record
+  // stamped with a district the platform does not have no longer runs as that district: it is refused and logged.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'seedPathQuestionBank a dry run, root administrator, unknown district': ['answer'],
+    'startMyMathPathSession practice, student of the class, unknown district': ['answer', 'database', 'touches'],
+    'issueNextQuestion the session, student of the class, unknown district': ['answer', 'database', 'touches'],
+    'submitPathResponse the question, student of the class, unknown district': ['answer', 'database', 'touches'],
+    'refreshBuiltInCoursePathBank algebra1, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'refreshReleasedAsvabPathBank asvab, root administrator, unknown district': ['touches'],
+    'refreshReleasedCcmrPathBanks ccmr, root administrator, unknown district': ['touches'],
+    'rebuildPathCoverage coverage, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'updateMyMathPathMasteryFromEvidence, an event of another district': ['database', 'log', 'requests', 'touches'],
+  });
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {}, `each is refused with "${NOT_IN_A_DISTRICT}" and writes nothing`);
+  assert.deepEqual(Object.keys(Object.fromEntries(AS_SHIPPED_DIFFERENCES)).filter((where) => !isUnknownDistrictCase(where)), ['updateMyMathPathMasteryFromEvidence, an event of another district']);
+  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size - 1);
+  assert.deepEqual(asShippedSummaryOf('updateMyMathPathMasteryFromEvidence, an event of another district'), {
+    answer: 'answered',
+    wrote: false,
+    logged: [['error', 'updateMyMathPathMasteryFromEvidence: the record names "north-district", which is not a known active district; the trigger did not run.']],
+    // The refusal is logged by the wrapper, outside any request: the handler never runs.
+    districts: [null],
+  });
 });

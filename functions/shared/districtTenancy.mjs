@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; the rest are off: no sign-in is given a district, and a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); the rest are off: a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -60,7 +60,7 @@ export const DISTRICT_TENANCY = Object.freeze({
    * on writes to sign-in accounts as people sign in: the owner's go-ahead
    * (docs/plans/2026-12-10-district-claims-design.md).
    */
-  issueDistrictClaim: false,
+  issueDistrictClaim: true,
   /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
   claimRequired: false,
   /**
@@ -72,7 +72,7 @@ export const DISTRICT_TENANCY = Object.freeze({
    * is callerDistrictId(auth), exactly, and the wrapper reads nothing
    * (docs/plans/2026-12-11-callers-district-design.md, rules 2 to 4).
    */
-  requestDistrictFromAccount: false,
+  requestDistrictFromAccount: true,
   /**
    * A district is known when its record is active and valid, as well as when
    * it is in the checked-in list (the design's "known", piece 5). The request

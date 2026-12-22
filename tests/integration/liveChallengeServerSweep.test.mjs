@@ -23,6 +23,8 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -120,7 +122,8 @@ await Promise.all(bank.map((item) => {
 const seedClass = async (tag, studentCount = 2) => {
   const teacher = `sweep-${tag}-teacher@example.com`;
   const classId = `sweep-${tag}-class`;
-  await db.collection('classes').doc(classId).set({ teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
   const students = [];
   for (let index = 0; index < studentCount; index += 1) {
     const studentId = `sweep-${tag}-s${index + 1}`;
@@ -804,7 +807,7 @@ test("a teacher's other class: a student added there is not pulled into this cla
   const klass = await seedClass('late-two-classes');
   const otherClassId = 'sweep-late-two-classes-other';
   // The same teacher's second class, with no game of its own.
-  await db.collection('classes').doc(otherClassId).set({ teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
+  await db.collection('classes').doc(otherClassId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
   const { roomId } = await create(klass);
   const late = await lateStudent('other-class');
   await call('setStudentClass', rootRequest({ studentId: late, classId: otherClassId }));

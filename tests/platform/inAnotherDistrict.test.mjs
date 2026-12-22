@@ -1,12 +1,14 @@
 // THE READER'S DISTRICT CHECK (functions/lib/districtRead.js inAnotherDistrictFor; the Live Challenge
 // series, LC3): whether a stored record belongs to a district other than the request's.
 //
-//   - requestDistrictFromAccount OFF (as shipped): never, for any record, and the request's district is
+//   - requestDistrictFromAccount OFF (as shipped before release R2; stood in as off): never, for any record, and the request's district is
 //     never asked (a sign-in naming no known district is not refused here: the callable is as it was);
 //     `active` is false, so a caller reads nothing only to check it;
 //   - ON, inside a request: a record naming another district, yes; naming the request's own, or naming none
 //     (every record before the backfill), no; a snapshot, a missing snapshot and plain data are read alike;
-//   - ON, a sign-in whose district cannot be worked out is refused as a callable refuses (HttpsError).
+//   - ON, a sign-in whose district cannot be worked out is refused as a callable refuses (HttpsError);
+//   - AS SHIPPED (release R2: the switch on), one district: a record of the request's own district, or of
+//     none, is not another's.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +18,7 @@ import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyF
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 
 const require = createRequire(import.meta.url);
-const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
+const { standInAccountRecordReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
 
 const A = CURRENT_DISTRICT_ID;
@@ -48,14 +50,32 @@ const withSwitches = async (switches, run) => {
   }
 };
 
-test('switch off (as shipped): never another district, whatever the record and the sign-in', async () => {
+// requestDistrictFromAccount off, stood in: on as shipped since release R2.
+const OFF = { requestDistrictFromAccount: false };
+
+test('switch off (stood in; off as shipped before release R2): never another district, whatever the record and the sign-in', async () => {
   const never = { active: false, 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
   for (const district of [undefined, A, B]) {
     // eslint-disable-next-line no-await-in-loop
-    assert.deepEqual(await withSwitches({}, () => answersFor(signedIn(district))), never, `signed in for ${district ?? 'no district'}`);
+    assert.deepEqual(await withSwitches(OFF, () => answersFor(signedIn(district))), never, `signed in for ${district ?? 'no district'}`);
   }
   // A sign-in naming a district the platform does not have is not refused by the check (it asks nothing).
-  assert.deepEqual(await withSwitches({}, () => answersFor(signedIn('no-such-district'))), never);
+  assert.deepEqual(await withSwitches(OFF, () => answersFor(signedIn('no-such-district'))), never);
+});
+
+test('as shipped (release R2, the switch on), one district: a record of the request\'s own district, or of none, is not another\'s', async () => {
+  // A teacher with no label: the wrapper reads their staff record (here, from this reader; it names no district yet).
+  const reads = [];
+  const restore = standInAccountRecordReaderForTest(async (place) => { reads.push(place); return { email: 'teacher@example.org' }; });
+  try {
+    const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+    assert.deepEqual(await answersFor(signedIn(A)), expected, 'labelled A');
+    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the current district, from the staff record');
+  } finally {
+    restore();
+  }
+  assert.deepEqual(reads, ['teacherDirectory/teacher@example.org']);
+  // What changes from off: `active` is true, and a record naming a district other than A is another's.
 });
 
 test('switch on: a record of another district, yes; of the request\'s own, or of none, no', async () => {

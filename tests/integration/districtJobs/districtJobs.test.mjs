@@ -362,18 +362,21 @@ const worldFor = async (nowMs, { oneDistrict = false } = {}) => {
 
 /* --- Running a job ------------------------------------------------------------------------------ */
 
-// The two switches R1 turned on, off: the two-district pins below were measured before R1, and stay
-// that measurement. As shipped, R1 stamps new writes, and stamping with two or more active districts
+// The two switches R1 turned on, and the two R2 turned on, off: the two-district pins below were measured
+// before R1, and stay that measurement. As shipped, R1 stamps new writes, and stamping with two or more active districts
 // while scopeJobWalks is off is not ready (jobWalksReadiness, the readiness rule for scopeJobWalks, R6):
 // every pass walks both districts' records and stamps what it writes as the current district's, so
 // records of B are left stamped A, and A's pass can find nothing left to do. The test of that rule,
 // and each job's one-district pass as shipped, are at the end of this file.
-const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+// R2's two switches off, R1's on: the switches as R1 shipped them.
+const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
 // Every measured run lists the districts from their records (the lister's switch); BEFORE_R1 is every switch off.
 const BEFORE_R1 = R1_OFF;
 const SWITCHES_OFF = { ...R1_OFF, knownDistrictsFromRecords: true };
 const TWO_DISTRICTS = { ...SWITCHES_OFF, requestDistrictFromAccount: true, stampNewWrites: true };
-// Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on).
+// Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+// requestDistrictFromAccount on).
 const AS_SHIPPED = null;
 // The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
 // scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
@@ -636,10 +639,10 @@ const asPinned = (pass) => {
   };
 };
 
-test('what each job\'s pass reads and writes of the other district, counted, with R1\'s switches off', () => {
+test('what each job\'s pass reads and writes of the other district, counted, with R1\'s and R2\'s switches off', () => {
   assert.deepEqual(Object.keys(MEASURED).sort(), Object.keys(JOBS).sort(), 'all fourteen are measured');
   for (const [name, runs] of Object.entries(RESULTS)) {
-    assert.deepEqual(runs.switchesOff.passes.map(asPinned), MEASURED[name].switchesOff, `${name}, with R1's switches off`);
+    assert.deepEqual(runs.switchesOff.passes.map(asPinned), MEASURED[name].switchesOff, `${name}, with R1's and R2's switches off`);
     assert.deepEqual(runs.twoDistricts.passes.map(asPinned), MEASURED[name].twoDistricts, `${name}, with the request's district and stamping on`);
   }
 });
@@ -702,7 +705,7 @@ test('a job said to cross nothing reads no district\'s collection and writes onl
  * WITH scopeJobWalks OFF, EVERY READ AND WRITE IS PINNED (the audit of 2026-12-12, item 7). "Identical when
  * off" was held only to what crossed: a walk filtered by district with the switch off, or a limit dropped,
  * crossed nothing new and went unseen. Each pass's queries (their shape: offPathShapes.mjs) and every record
- * it changed are pinned with R1's switches off, and the run with the request's district and stamping on asks
+ * it changed are pinned with R1's and R2's switches off, and the run with the request's district and stamping on asks
  * no kind of query it does not ask with them off (only the stamp, and how much is left to do, may differ).
  */
 test('with scopeJobWalks off, each pass asks exactly the pinned queries and changes exactly the pinned records', () => {
@@ -716,7 +719,7 @@ test('with scopeJobWalks off, each pass asks exactly the pinned queries and chan
     }
   }
   for (const [name, runs] of Object.entries(RESULTS)) {
-    assert.deepEqual(offPathOf(runs.switchesOff), OFF_PATH[name], `${name}, with R1's switches off: its queries and writes`);
+    assert.deepEqual(offPathOf(runs.switchesOff), OFF_PATH[name], `${name}, with R1's and R2's switches off: its queries and writes`);
     // No kind of query the job does not ask with the switches off. (Which pass asks which, and how often, follows what is
     // left to do: with stamping on, B's pass is refused A's records, so A's pass still finds its own.)
     const shippedKinds = new Set(OFF_PATH[name].flatMap((pass) => pass.queries));
@@ -742,7 +745,7 @@ test('with scopeJobWalks on, the drain lease and the exam sweep cursor are each 
       assert.deepEqual(measured(pass).changedNoOwner, [own[pass.district]], `${name}: ${pass.district}'s pass keeps its own`);
     }
   }
-  // With R1's switches off and scopeJobWalks off, one for the platform: the drain's first pass takes the one lease (the second pass finds
+  // With R1's and R2's switches off and scopeJobWalks off, one for the platform: the drain's first pass takes the one lease (the second pass finds
   // it held and drains nothing); both exam passes move the one cursor.
   assert.deepEqual(RESULTS.drainClassroomPushQueue.switchesOff.passes.map((pass) => measured(pass).changedNoOwner), [['created classroomPushQueueState/drain'], []]);
   assert.deepEqual(RESULTS.finalizeAbandonedSecureExams.switchesOff.passes.map((pass) => measured(pass).changedNoOwner),
@@ -940,13 +943,14 @@ for (const [name, recordOf] of Object.entries(REWRITTEN_WHOLE)) {
 }
 
 /*
- * AS SHIPPED (R1: stampNewWrites and dualWriteDistrictSettings on), the other runs' switches aside.
+ * AS SHIPPED (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+ * requestDistrictFromAccount on), the other runs' switches aside.
  *
  * Two active districts: not ready. The readiness rule for scopeJobWalks (jobWalksReadiness, the jobs
  * design's decision 3; R6) says stamping with two or more active districts needs scopeJobWalks on, and
  * the two-district world above is that case. With one active district the rule raises nothing.
  */
-test('as shipped (R1), two active districts with scopeJobWalks off are not ready (jobWalksReadiness); one is', () => {
+test('as shipped (R2), two active districts with scopeJobWalks off are not ready (jobWalksReadiness); one is', () => {
   assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.scopeJobWalks], [true, false], 'as shipped: stamping on, scopeJobWalks off');
   const two = jobWalksReadiness({ switches: DISTRICT_TENANCY, activeDistricts: 2 });
   assert.equal(two.ready, false);
@@ -956,21 +960,22 @@ test('as shipped (R1), two active districts with scopeJobWalks off are not ready
 
 /*
  * One active district, as production has it: A's records alone (some carry A, some no district), and
- * no record of B. Every job, as shipped, runs one pass, the current district's, and does its work; what
- * it creates or changes in a district's collection carries A; and it asks the same queries and changes
- * the same records as with R1's switches off (only the stamp differs).
+ * no record of B. Every job, as R1 shipped it and as shipped (R2), runs one pass, the current district's, and
+ * does its work; what it creates or changes in a district's collection carries A; and it asks the same queries
+ * and changes the same records as with every switch off (only the stamp differs). With R2 on, a pass's request
+ * is the district the job passes it, A, so nothing changes in one district.
  */
 const onlyA = (run) => ({
   queries: run.passes.flatMap((pass) => pass.queries.map((query) => datesAsDistances(query, run.nowMs))).sort(),
   writes: run.passes.flatMap((pass) => pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`)).sort(),
 });
 
-test('as shipped (R1), one active district: every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with R1\'s switches off', async () => {
-  // The records a pass created carrying A as shipped and no district with R1's switches off: the stamp at work.
+const oneDistrictAsShipped = async (switches) => {
+  // The records a pass created carrying A as shipped and no district with every switch off: the stamp at work.
   const stampedOnlyAsShipped = [];
   for (const name of Object.keys(JOBS)) {
     // eslint-disable-next-line no-await-in-loop
-    const shipped = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true });
+    const shipped = await runJob(name, { switches, oneDistrict: true });
     // eslint-disable-next-line no-await-in-loop
     const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true });
     assert.equal(shipped.outcome, 'done', `${name}: done`);
@@ -980,10 +985,19 @@ test('as shipped (R1), one active district: every job\'s one pass does its work,
     const unstampedWrites = pass.changed.filter((entry) => entry.how !== 'deleted' && placeIsStamped(entry.where) && entry.stampedAfter !== A);
     assert.deepEqual(unstampedWrites.filter((entry) => entry.how === 'created').map((entry) => entry.where), [], `${name}: what it creates carries the current district`);
     assert.deepEqual(pass.changed.filter((entry) => entry.stampedAfter !== null && entry.stampedAfter !== A).map((entry) => entry.where), [], `${name}: nothing is left carrying another district`);
-    assert.deepEqual(onlyA(shipped), onlyA(off), `${name}: the same queries and the same records changed as with R1's switches off`);
+    assert.deepEqual(onlyA(shipped), onlyA(off), `${name}: the same queries and the same records changed as with every switch off`);
     const offCreated = new Map(off.passes[0].changed.filter((entry) => entry.how === 'created').map((entry) => [entry.where, entry.stampedAfter]));
     pass.changed.filter((entry) => entry.how === 'created' && entry.stampedAfter === A && offCreated.get(entry.where) === null)
       .forEach((entry) => stampedOnlyAsShipped.push(`${name}: ${named(entry.where)}`));
   }
-  assert.ok(stampedOnlyAsShipped.length > 0, 'as shipped, the stamp is on: some pass created a record carrying A that it creates with no district with the switches off');
+  assert.ok(stampedOnlyAsShipped.length > 0, 'the stamp is on: some pass created a record carrying A that it creates with no district with the switches off');
+};
+
+test('as R1 shipped it (R2\'s switches stood in as off), one active district: every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+  await oneDistrictAsShipped(AS_R1_SHIPPED);
+});
+
+test('as shipped (R2), one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, false], 'as shipped: stamping and R2 on, scopeJobWalks off');
+  await oneDistrictAsShipped(AS_SHIPPED);
 });

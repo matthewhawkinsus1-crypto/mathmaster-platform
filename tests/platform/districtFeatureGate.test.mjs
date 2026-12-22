@@ -70,6 +70,15 @@ Module._load = function load(request, ...rest) {
 // entry files define or replace included.
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (release R2), the request wrapper reads a caller with no label's own record
+// (a teacher's staff record, a student's roster row) before the handler runs. It reads through firebase-admin,
+// which it loads only then, after the stand-in above is gone. Here it reads through this reader instead: it finds
+// no record, so the caller is the current district's (claimRequired is off), as for a record with no district. It is
+// the wrapper's read, outside the handler, so it is not counted in `touches`.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const accountRecordReads = [];
+const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
+test.after(() => restoreAccountRecordReader());
 
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
@@ -194,6 +203,9 @@ test('with the district\'s own switches, every callable behind one gets past it 
     // (Two are for the root administrator alone, and say so to this teacher.)
     assert.ok(result.touches > 0 || ['invalid-argument', 'permission-denied'].includes(result.error.code), `${name} went on to its own work (${result.error.message})`);
   }
+  // The wrapper asked for the callers' own records (switch on as shipped), through the reader above.
+  assert.ok(accountRecordReads.includes(`teacherDirectory/${TEACHER}`), 'the teacher\'s staff record');
+  assert.ok(accountRecordReads.includes('grades/u-ada'), 'the student\'s roster row');
 });
 
 test('with its switch off, every callable refuses a signed-in caller before the database is touched', async () => {

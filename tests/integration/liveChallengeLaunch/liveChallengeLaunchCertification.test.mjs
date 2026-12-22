@@ -69,6 +69,7 @@ const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { STANDINGS_MIN_PUBLISH_INTERVAL_MS, STANDINGS_TOP_ROWS } = await import(path.join(repo, 'functions/shared/liveChallengeStandingsProjection.mjs'));
 const { classStandingsRows } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
+const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
 const { FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS } = await import(path.join(repo, 'src/platform/liveChallenge/challengeFinalRepair.js'));
 const db = admin.firestore();
 
@@ -167,7 +168,11 @@ const classFor = (key, size) => ({
   students: Array.from({ length: size }, (_, index) => `lc-${key}-s${String(index + 1).padStart(2, '0')}`),
 });
 const seedClass = async (entry) => {
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Launch ${entry.key}` });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Launch ${entry.key}`,
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    district: CURRENT_DISTRICT_ID,
+  });
   const batch = db.batch();
   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: entry.key, firstName: `Cert${index + 1}`, lastName: entry.key,

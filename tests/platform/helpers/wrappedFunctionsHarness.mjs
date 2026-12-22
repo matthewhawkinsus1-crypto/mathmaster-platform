@@ -55,6 +55,10 @@ const IDENTITY_WRAPPERS = Object.freeze({
   // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
   settleFirstSignInFromRecord: async () => null,
   recordOfAnotherDistrict: async () => false,
+  // A student's district from their class (the lead's ruling on R2), behind the same switches: before the
+  // wrapper, the record as read.
+  studentRecordFromClass: async (record) => record,
+  studentDistrictFromClassOn: async () => false,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
@@ -164,6 +168,18 @@ export function loadFunctionsModule(file, { wrapped, realFieldValue = false, sta
   return loaded;
 }
 
+/**
+ * Forget the capture switch the answer-history store keeps a minute per instance
+ * (functions/lib/studentAnswerHistoryStore.js, captureSwitches). gradingFunctions.js and mathPathFunctions.js
+ * require that store only when they first record an answer, inside a run, so every copy of a module loaded for
+ * the same case shares the one instance then in the require cache: the first run would read the switch and the
+ * runs after it would not, whatever the copy. Called before each run of a compared case, so each run reads it as
+ * a fresh copy's first call does.
+ */
+export function forgetKeptCaptureSwitch() {
+  Module._cache[path.join(functionsRoot, 'lib/studentAnswerHistoryStore.js')]?.exports?.resetCaptureSwitchCache?.();
+}
+
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
 /**
  * An http function (onRequest, `(req, res)`) as runOnce runs any other: `adapter[name].run({ query })`
@@ -221,6 +237,17 @@ const keepingTypes = (value) => {
 };
 
 /**
+ * One document of a test's database, or null, read without counting it: documentDb's peek(), or a test's own
+ * database that keeps its documents in a `store` Map by path (helpers/teamsNoticeWorld.mjs).
+ */
+const peekAt = (db, place) => {
+  const docPath = String(place);
+  if (typeof db?.peek === 'function') return db.peek(docPath);
+  if (db?.store instanceof Map) return db.store.has(docPath) ? structuredClone(db.store.get(docPath)) : null;
+  throw new Error('this test\'s database has neither peek() nor a store Map: give it one, as documentDb has');
+};
+
+/**
  * Runs exports[name].run(input) on one side with a fresh database from
  * `makeDb`, the clock fixed at `nowMs`. Returns what it answered or the error
  * it failed with, the database after (via `dump`), the log, and whose
@@ -259,6 +286,7 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     return value;
   };
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
+  let restoreWrapperReaders = () => {};
   try {
     state.db = await makeDb();
     // Where this run's "random" ids start: 0, or (a chain of steps, each its
@@ -268,6 +296,24 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
+    // With requestDistrictFromAccount on (R2), the request wrapper reads before the handler runs, through
+    // firebase-admin: a caller with no district label's own record (staff record or roster row), and, for a
+    // grade's or an assignment's trigger, the records that give its district (its classes, the staff record of
+    // each teacher it names, an Auth account's email). Here each is read from this run's own database and
+    // sign-in accounts, as the real wrapper reads the real ones, and what an earlier run kept is forgotten. These
+    // reads are the wrapper's, outside the handler: they are not counted in the run's reads or sign-in calls, and
+    // open no database (so they are not one of the handler's requests either). A database that fails fails them
+    // too. With the switch off the wrapper reads none of them, and these readers are never asked.
+    const restoreReaders = [
+      shared.standInAccountRecordReaderForTest(async (place) => peekAt(state.db, place)),
+      shared.standInRecordAnchorReaderForTest(async (place) => peekAt(state.db, place)),
+      shared.standInAccountEmailReaderForTest(async (uid) => {
+        const user = state.auth.accounts.get(uid);
+        if (!user || user.disabled) return null;
+        return typeof user.email === 'string' && user.email.trim() !== '' ? user.email : null;
+      }),
+    ];
+    restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
     // The database as the function finds it, to tell whether it wrote anything.
     const before = JSON.stringify(dump(state.db));
     // Counted from here: the function's own run, not the test's setup.
@@ -293,6 +339,7 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     };
     return { outcome, after, touched, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
+    restoreWrapperReaders();
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes, randomInt: real.randomInt });
     Math.random = real.mathRandom;
     Object.assign(console, real.console);
@@ -485,6 +532,9 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       return result;
     },
     touches,
+    // One document, or null, read without counting it (the request wrapper's own read of the caller's record, in
+    // runOnce). It fails as every read does when the database is failing.
+    peek: (docPath) => { fail(); const data = store.get(docPath); return data === undefined ? null : copyOf(data); },
     dump: () => [...store.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([docPath, data]) => [docPath, JSON.parse(JSON.stringify(data))]),
     // The documents as stored, for the next step of a chain to start from: a
     // date stays a date, a timestamp a timestamp (dump writes them as text,

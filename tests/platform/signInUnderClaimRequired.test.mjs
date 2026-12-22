@@ -19,9 +19,11 @@
 //   account with neither stays refused; a record of another district than the
 //   claim a caller carries stays refused; a third callable never awaits.
 //
-// Every switch here but stamping is off as shipped; stamping is on since R1.
-// "Off" below is every switch off, stamping included (SWITCHES_OFF, the undo
-// of R1), pinned so; the first test holds that nothing here changes then.
+// As shipped, stamping is on since R1, and the district claim and the
+// request's district from the account since R2; every other switch here is
+// off. "Off" below is every switch off, those three included (SWITCHES_OFF,
+// the undo of R1 and R2), pinned so; the first test holds that nothing here
+// changes then.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +36,7 @@ import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictProfilesForTest, s
 
 const require = createRequire(import.meta.url);
 const {
-  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, currentDistrictRequest, settleFirstSignInFromRecord,
+  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, STUDENT_CLASS_HAS_NO_DISTRICT, currentDistrictRequest, settleFirstSignInFromRecord,
   standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
@@ -43,8 +45,9 @@ const HERE = CURRENT_DISTRICT_ID;
 const OTHER = 'rehearsal-district-b';
 // Every switch the break plan has on by 19 January.
 const CLAIM_REQUIRED = { issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, stampNewWrites: true };
-// Every switch off: the others are off as shipped, and stamping (on as shipped since R1) is turned off.
-const SWITCHES_OFF = { stampNewWrites: false };
+// Every switch off: the others are off as shipped, and stamping (on as shipped since R1), the district claim and the
+// request's district from the account (on as shipped since R2) are turned off.
+const SWITCHES_OFF = { stampNewWrites: false, issueDistrictClaim: false, requestDistrictFromAccount: false };
 
 // The request wrapper reads a caller's own record (a sign-in with no district) from `db`, as the server does.
 const withSwitches = async (switches, db, run) => {
@@ -64,6 +67,9 @@ const refusal = async (promise) => {
   try { await promise; return null; } catch (error) { return `${error.code}: ${error.message}`; }
 };
 const NOT_ASSIGNED = 'permission-denied: This account is not assigned to a district.';
+// A student whose class names no district (studentRecordFromClass, the lead's ruling on R2: a student's district is
+// their class's, never their roster row's own).
+const CLASS_HAS_NONE = `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`;
 const ANOTHER = 'permission-denied: That record belongs to another district.';
 
 const schoolWithAdmin = (adminRecord) => new FakeFirestore({
@@ -72,7 +78,8 @@ const schoolWithAdmin = (adminRecord) => new FakeFirestore({
 
 test('KG13, every switch off, and as shipped: the administrator\'s sign-in writes what it always wrote', async () => {
   // As shipped, stamping is on with claimRequired off: a staff record naming no district is written as given.
-  for (const [label, switches] of [['switches off', SWITCHES_OFF], ['as shipped', {}]]) {
+  // Since release R2 the claims carry the district as shipped (the record names none: the current district).
+  for (const [label, switches, district] of [['switches off', SWITCHES_OFF, {}], ['as shipped', {}, { [DISTRICT_FIELD]: HERE }]]) {
     for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
       const db = schoolWithAdmin(adminRecord);
       // eslint-disable-next-line no-await-in-loop
@@ -80,7 +87,7 @@ test('KG13, every switch off, and as shipped: the administrator\'s sign-in write
         const auth = fakeAdminAuth();
         const answer = await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
         assert.deepEqual(answer, { role: 'teacher', email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', rootAdmin: true, assignmentRepairer: false });
-        assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true }, 'an administrator is never given assignmentRepairer from their record');
+        assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, ...district }, `an administrator is never given assignmentRepairer from their record, ${label}`);
         const written = db.docsOf('teacherDirectory').get(ROOT_ADMIN_EMAIL);
         assert.equal(written.accessLevel, 'rootAdmin');
         assert.equal(Object.hasOwn(written, DISTRICT_FIELD), false, `no district is written, ${label}`);
@@ -131,7 +138,9 @@ const january = ({ teacherDistrict = HERE, studentDistrict = HERE, classDistrict
     teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, ...mark(teacherDistrict) } },
     classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', ...mark(classDistrict) } },
     classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...mark(classDistrict) } },
-    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', ...mark(studentDistrict) } },
+    // The row names its class's teacher, as the server writes it (classModel membershipFieldsFor): a class taught by
+    // another than the row names gives no district (studentDistrictFromClass.test.mjs).
+    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', assignedTeacherEmail: NEW_TEACHER, status: 'active', ...mark(studentDistrict) } },
   });
 };
 const firstTeacherToken = { email: NEW_TEACHER, email_verified: true };
@@ -143,32 +152,50 @@ const districtsWritten = (db) => db.writes.map((entry) => `${entry.collection}/$
   .map((place) => [place, db.docsOf(place.split('/')[0]).get(place.split('/')[1])?.[DISTRICT_FIELD] ?? null]);
 
 test('KG14, every switch off: a first sign-in of a teacher and of a Google student writes what it always wrote, and reads nothing more', async () => {
-  const firstSignIns = async (db) => {
+  // `district`: what the claims carry besides (nothing with the switches off; as shipped since release R2, the district).
+  // `rosterReads`: how often the link reads the student's roster row outside its transaction (see the as-shipped run below).
+  const firstSignIns = async (db, district = {}, rosterReads = 1) => {
     const auth = fakeAdminAuth();
     await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
-    assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false });
+    assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false, ...district });
     assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
     const readsBefore = db.reads.length;
     await link(db, auth, firstStudentToken);
-    assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
-    // The switch adds no read of the roster row: the one plain read, as before, and the one inside the
-    // transaction that writes the alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student
-    // deleted, or being deleted, since the plain read gets none of them). Not a read of KG14's.
+    assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT, ...district });
+    // The plain reads of the roster row (`rosterReads`), and the one inside the transaction that writes the
+    // alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student deleted, or being deleted, since
+    // the plain read gets none of them). Not a read of KG14's.
     const rowReads = db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).map((entry) => entry.via);
-    assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, 1, 'the link reads the roster row once outside the transaction, as before');
+    assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, rosterReads, 'the link\'s plain reads of the roster row');
     assert.deepEqual(rowReads.filter((via) => String(via).startsWith('transaction.')), ['transaction.getAll'], 'and once in the transaction that writes it');
   };
   const db = january({ teacherDistrict: null, studentDistrict: null });
   await withSwitches(SWITCHES_OFF, () => db, () => firstSignIns(db));
   assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
   // As shipped (stamping on, claimRequired off): the same answers and reads; what the link writes is the
-  // current district's, and the staff record, naming no district, is written as given.
-  const shipped = january({ teacherDistrict: null, studentDistrict: null });
-  await withSwitches({}, () => shipped, () => firstSignIns(shipped));
+  // current district's, and the staff record, naming no district, is written as given. Since release R2 the
+  // claims written carry the current district too, and the link reads the roster row twice: with
+  // requestDistrictFromAccount on, linkGoogleAccount (functions/classroomFunctions.js) first reads the typed id's
+  // row to answer another district's row as an id not on the roster (the audit's SI2: recordOfAnotherDistrict),
+  // then reads it again as before to link it. Both are the handler's own reads; the wrapper's read of a caller's
+  // record goes through the harness's reader, which is not counted.
+  // The student's class names the current district (the backfill's, readiness line 3; the roster row names none):
+  // a student's district is their class's (studentRecordFromClass).
+  const shipped = january({ teacherDistrict: null, studentDistrict: null, classDistrict: HERE });
+  await withSwitches({}, () => shipped, () => firstSignIns(shipped, { [DISTRICT_FIELD]: HERE }, 2));
   assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null), [
     ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
   ]);
   assert.equal(Object.hasOwn(shipped.docsOf('teacherDirectory').get(NEW_TEACHER), DISTRICT_FIELD), false);
+  // As shipped, the same link with the class naming no district is refused, before anything but the guess throttle
+  // is written, and no claims are given.
+  const unstamped = january({ teacherDistrict: null, studentDistrict: null });
+  await withSwitches({}, () => unstamped, async () => {
+    const auth = fakeAdminAuth();
+    assert.equal(await refusal(link(unstamped, auth, firstStudentToken)), CLASS_HAS_NONE);
+    assert.equal(auth.claims.has('google-uid-bo'), false);
+    assert.deepEqual(unstamped.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
+  });
 });
 
 test('KG14: under claim required, a new teacher\'s first sign-in is served, in the district of their staff record', async () => {
@@ -230,12 +257,29 @@ test('KG14: a first sign-in whose record has no district, or one the platform do
     const studentDb = january({ studentDistrict: district, classDistrict: HERE });
     await withSwitches(CLAIM_REQUIRED, () => studentDb, async () => {
       const auth = fakeAdminAuth();
-      // A row naming no district reaches the settle, which refuses it. A row naming a district the platform
-      // does not know, typed with this district's class code, is answered as an id not on the roster, as for a
-      // caller who has a district (the audit's SI2b), and counted.
-      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), district === null ? NOT_ASSIGNED : 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
+      // A row naming a district the platform does not know, typed with this district's class code, is answered as
+      // an id not on the roster, as for a caller who has a district (the audit's SI2b), and counted. A row naming
+      // no district in a class that names one is in the class's district (studentRecordFromClass, the lead's ruling
+      // on R2: before it, the row's own "none" reached the settle, which refused it): linked, in HERE.
+      if (district === null) {
+        assert.equal((await link(studentDb, auth, firstStudentToken)).studentId, NEW_STUDENT, 'student, the row naming none');
+        assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: HERE });
+        return;
+      }
+      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
       assert.equal(auth.claims.size, 0);
       assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
+    });
+    // For a student, the record that decides is the class: one naming no district, or one the platform does not
+    // know, refuses the first sign-in before anything is written (the code carries the same). A class naming none
+    // in studentRecordFromClass's words; one naming a district the platform does not know as any record naming
+    // one is, NOT_ASSIGNED.
+    const classDb = january({ studentDistrict: null, classDistrict: district });
+    await withSwitches(CLAIM_REQUIRED, () => classDb, async () => {
+      const auth = fakeAdminAuth();
+      assert.equal(await refusal(link(classDb, auth, firstStudentToken)), district === null ? CLASS_HAS_NONE : NOT_ASSIGNED, `class ${district}`);
+      assert.equal(auth.claims.size, 0);
+      assert.deepEqual(classDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
     });
   }
 });
@@ -312,7 +356,10 @@ test('KG14: exactly two callables may await their district; no other, and none w
   }
   for (const name of FIRST_SIGN_IN_CALLABLES) {
     assert.equal(await awaited({ ...CLAIM_REQUIRED, requestDistrictFromAccount: false }, name, signedInFirst), false, 'switch off');
-    assert.equal(await awaited({}, name, signedInFirst), false, 'as shipped');
+    assert.equal(await awaited(SWITCHES_OFF, name, signedInFirst), false, 'every switch off');
+    // What release R2 changes: the request's district from the account is on as shipped, so a first sign-in to
+    // these two awaits its district (claimRequired off or on), and the handler settles it from the server's record.
+    assert.equal(await awaited({}, name, signedInFirst), true, 'as shipped (release R2)');
     assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, role: 'teacher' } }), false, 'a role: its own record decides');
     assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, [DISTRICT_FIELD]: HERE } }), false, 'a district on the sign-in decides');
     assert.equal(await awaited(CLAIM_REQUIRED, name, null), false, 'no sign-in');
@@ -404,7 +451,7 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
   const school = () => {
     const db = january({ studentDistrict: OTHER, classDistrict: HERE });
     db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
-    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
+    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5', assignedTeacherEmail: 'teacher.b@district-b.test' });
     db.docsOf('studentDirectory').set('linked.b@students.example', { email: 'linked.b@students.example', studentId: NEW_STUDENT });
     return db;
   };
@@ -466,7 +513,7 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
   };
   const ofB = (db) => {
     db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
-    row(db, { classId: 'class-b', classPeriod: 'Period 5', [DISTRICT_FIELD]: OTHER });
+    row(db, { classId: 'class-b', classPeriod: 'Period 5', assignedTeacherEmail: 'teacher.b@district-b.test', [DISTRICT_FIELD]: OTHER });
   };
   const periodOnly = (db, district) => {
     db.docsOf('classJoinCodes').set(JOIN, { classPeriod: 'Period 2', active: true, ...(district ? { [DISTRICT_FIELD]: district } : {}) });
@@ -487,7 +534,9 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
     ['10 B\'s id, A\'s code', ofB, NEW_STUDENT, { off: [MISMATCH, 1], on: [NOT_ON_ROSTER, 1] }],
     ['11 B\'s id linked elsewhere, A\'s code', (db) => { ofB(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NOT_ON_ROSTER, 1] }],
     ['12 own id, its row knows another Google account', (db) => row(db, { googleEmail: 'someone.else@students.example' }), NEW_STUDENT, { off: [NOT_THEIRS, 1], on: [NOT_THEIRS, 1] }],
-    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
+    // A row in no class has no district to be linked in (studentRecordFromClass, the lead's ruling on R2): refused,
+    // not counted (before the ruling, served with the switch on).
+    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [CLASS_HAS_NONE, 0] }],
     ['14 own id, a period-only code carrying no district', (db) => periodOnly(db, null), NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
     // M5: the awaiting caller is judged by the code's CLASS, not by the code's own stamp: a code stamped A whose
     // class is stamped B, for a row of B in that class, is B's code.
@@ -582,7 +631,8 @@ test('SI4: a link refused for its class code or its Google account settles nothi
 
 test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSignedInRole itself refuses a staff record of another district', async () => {
   const db = january({ teacherDistrict: OTHER });
-  await withSwitches({ issueDistrictClaim: true }, () => db, async () => {
+  // requestDistrictFromAccount is named off: R2 ships it on, and this case is the claim without it.
+  await withSwitches({ issueDistrictClaim: true, requestDistrictFromAccount: false }, () => db, async () => {
     const auth = fakeAdminAuth();
     // The wrapper decides by the claim alone here: the handler's own refusal is the only guard.
     assert.equal(await refusal(resolve(db, auth, 'uid-new-teacher', { ...firstTeacherToken, role: 'teacher', [DISTRICT_FIELD]: HERE })), ANOTHER);

@@ -1,5 +1,6 @@
-// THE DISTRICT ON A SIGN-IN'S CLAIMS, WITH ITS SWITCH OFF (priorities item 9,
-// second half; docs/plans/2026-12-10-district-claims-design.md).
+// THE DISTRICT ON A SIGN-IN'S CLAIMS (priorities item 9, second half;
+// docs/plans/2026-12-10-district-claims-design.md). Its switch is on as
+// shipped since release R2; the cases written for it off stand it in as off.
 //
 // The server and the rules will read whose district a caller is from the
 // sign-in itself: a claim, `district`, only the server can write. Nothing
@@ -25,6 +26,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 import { executableSource } from './helpers/sourceContract.mjs';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
@@ -36,15 +38,25 @@ import {
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HERE = resolveDistrictProfile().id;
-const ISSUING = { issueDistrictClaim: true };
+// requestDistrictFromAccount is named off: R2 ships it on, and these cases are the claim without it.
+const ISSUING = { issueDistrictClaim: true, requestDistrictFromAccount: false };
+/** The two switches release R2 turned on, stood in as off: as shipped before R2. */
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
 };
 
-test('the switch is off as shipped, and off the claims are the very ones given', () => {
-  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, false, 'turning this on writes to sign-in accounts: it is the owner\'s go-ahead, in a change of its own');
+test('the switch is on as shipped (release R2), and off the claims are the very ones given', async () => {
+  // Turning it on writes to sign-in accounts: the owner's go-ahead, release R2 (a change of its own).
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'on as shipped since release R2');
+  // As shipped: the district is added.
+  assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+  await withSwitches(BEFORE_R2, () => claimsAreTheOnesGiven());
+});
+
+const claimsAreTheOnesGiven = () => {
   const shapes = [
     { role: 'student', studentId: 'S1' }, { role: 'teacher', assignmentRepairer: false }, { role: 'teacher', admin: true, rootAdmin: true }, {},
     { role: 'teacher', [DISTRICT_FIELD]: 'some-other-district' },
@@ -53,7 +65,7 @@ test('the switch is off as shipped, and off the claims are the very ones given',
     assert.equal(signInClaims(claims), claims, 'the same object, untouched');
     assert.equal(signInClaims(claims, { [DISTRICT_FIELD]: 'anything-at-all' }), claims, 'whatever the record says');
   });
-});
+};
 
 test('on: the district comes from the account\'s own record, or is the current district while records carry none', async () => {
   await withSwitches(ISSUING, () => {
@@ -185,7 +197,8 @@ test('every caller hands assignClaims the account\'s own record, or clears the a
   // which signInClaims hands back with no district (platformRoles.test.mjs). Exactly one such call, in one file.
   const platform = calls.filter((entry) => /^assignClaims\(uid, roles\.platformAdminClaims\(\), null\)$/.test(entry.call));
   assert.deepEqual(platform.map((entry) => entry.file), ['functions/accountsFunctions.js'], 'the platform administrator\'s one sign-in path');
-  const withRecord = calls.filter((entry) => /, (?:record|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
+  // `decided`: a student's own roster row as its class decides it (studentRecordFromClass, the lead's ruling on R2).
+  const withRecord = calls.filter((entry) => /, (?:record|decided|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
   assert.equal(clearing.length, 2, 'unlinking a Google account, and switching a teacher off');
   assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry) && !platform.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
   assert.equal(count(codeOf('functions/accountsFunctions.js'), /\bmintSignInToken\(uid, claims, record\)/g), 1, 'the PIN token carries what the account was given');
@@ -198,10 +211,12 @@ const STUDENT_EMAIL = 'ada.testerling@students.example';
 const STUDENT = '555001';
 const PIN = '2580';
 
-const school = ({ stamped = false } = {}) => {
+// `classStamped`: the student's class names the district (the backfill's, readiness line 3). A student's district is
+// their class's (studentRecordFromClass, the lead's ruling on R2): with R2 on, a class naming none refuses them.
+const school = ({ stamped = false, classStamped = stamped } = {}) => {
   const mark = stamped ? { [DISTRICT_FIELD]: HERE } : {};
   return new FakeFirestore({
-    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', ...mark } },
+    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', ...(classStamped ? { [DISTRICT_FIELD]: HERE } : {}) } },
     teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, ...mark } },
     grades: { [STUDENT]: { firstName: 'Ada', lastName: 'Testerling', classId: 'class-1', classPeriod: 'Period 2', status: 'active', assignedTeacherEmail: TEACHER, linkedEmail: STUDENT_EMAIL, ...mark } },
     studentDirectory: { [STUDENT_EMAIL]: { email: STUDENT_EMAIL, studentId: STUDENT, uid: 'google-uid-ada' } },
@@ -211,8 +226,12 @@ const school = ({ stamped = false } = {}) => {
 const pinSignIn = (db, auth) => runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
 const tokenClaims = (result) => JSON.parse(result.token.slice(`custom-token:student:${STUDENT}:`.length));
 const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
+const refusal = async (promise) => {
+  try { await promise; return null; } catch (error) { return `${error.code}: ${error.message}`; }
+};
+const { STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
-test('off, as shipped: every sign-in path writes exactly the claims it wrote before', async () => {
+test('off (as shipped before release R2, stood in): every sign-in path writes exactly the claims it wrote before', () => withSwitches(BEFORE_R2, async () => {
   const db = school();
   const auth = fakeAdminAuth();
   const signedIn = await pinSignIn(db, auth);
@@ -230,23 +249,75 @@ test('off, as shipped: every sign-in path writes exactly the claims it wrote bef
   auth.claims.delete('uid-teacher');
   await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
   assert.equal(auth.claims.has('uid-teacher'), false);
+}));
+
+test('as shipped (release R2), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none is refused', async () => {
+  // The lead's ruling on R2: a student's district is their class's (studentRecordFromClass), never the roster row's
+  // own (a teacher's browser can write it). So "records name none yet: the current district" no longer holds for a
+  // student: with their class naming no district, the PIN sign-in and the Google student's resolve are refused,
+  // before any claims are written. (Before the ruling, each was given the current district.) Staff are unchanged.
+  const db = school();
+  const auth = fakeAdminAuth();
+  assert.equal(await refusal(pinSignIn(db, auth)), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+  assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'no claims are written');
+
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+  await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
+  assert.equal(await refusal(resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true })), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+  assert.equal(auth.claims.has('google-uid-ada'), false, 'no claims are written');
+
+  // What R2 changes: a teacher whose claims were right before R2 (no district) is written once, with the district.
+  auth.claims.delete('uid-teacher');
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
+  assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+  // And with the district on the token, not again.
+  auth.claims.delete('uid-teacher');
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+  assert.equal(auth.claims.has('uid-teacher'), false);
+
+  // The class stamped (the roster row still naming none): the student's sign-ins write the claims they wrote
+  // before, plus the class's district.
+  const classStamped = school({ classStamped: true });
+  const stampedAuth = fakeAdminAuth();
+  const signedIn = await pinSignIn(classStamped, stampedAuth);
+  assert.deepEqual(stampedAuth.claims.get(`student:${STUDENT}`), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+  assert.deepEqual(tokenClaims(signedIn), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+  await resolve(classStamped, stampedAuth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+  assert.deepEqual(stampedAuth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
 });
 
 test('on: a PIN sign-in puts the district in the token and on the account, from the student\'s own record', async () => {
   await withSwitches(ISSUING, async () => {
+    // The student's own record as their class decides it (studentRecordFromClass): the class is stamped, as the
+    // backfill leaves it; the roster row names the district too, or none yet.
     for (const stamped of [false, true]) {
       const auth = fakeAdminAuth();
-      const signedIn = await pinSignIn(school({ stamped }), auth);
+      const signedIn = await pinSignIn(school({ stamped, classStamped: true }), auth);
       const expected = { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE };
       assert.deepEqual(auth.claims.get(`student:${STUDENT}`), expected, `stamped: ${stamped}`);
       assert.deepEqual(tokenClaims(signedIn), expected, 'the token wins over the account for the session, so it carries the same');
     }
-    // A roster record that names a district the platform does not have signs nobody in.
+    // A class naming no district signs nobody in, whatever the roster row says.
+    for (const stamped of [false, true]) {
+      const auth = fakeAdminAuth();
+      assert.equal(await refusal(pinSignIn(school({ stamped, classStamped: false }), auth)), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`, `row stamped: ${stamped}`);
+      assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
+    }
+    // A roster record that names a district the platform does not have signs nobody in (its class names none: it
+    // is refused at the class).
     const db = school();
     db.docsOf('grades').get(STUDENT)[DISTRICT_FIELD] = 'no-such-district';
     const auth = fakeAdminAuth();
     await assert.rejects(pinSignIn(db, auth), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
     assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
+    // Nor in a stamped class: the row and the class disagree.
+    const disagreeing = school({ classStamped: true });
+    disagreeing.docsOf('grades').get(STUDENT)[DISTRICT_FIELD] = 'no-such-district';
+    const disagreeingAuth = fakeAdminAuth();
+    assert.equal(await refusal(pinSignIn(disagreeing, disagreeingAuth)), `permission-denied: ${STUDENT_ROSTER_DISAGREES}`);
+    assert.equal(disagreeingAuth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
   });
 });
 

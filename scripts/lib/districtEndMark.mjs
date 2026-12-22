@@ -35,6 +35,7 @@ import path from 'node:path';
 import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
+import { secondActiveDistrictProblem } from './districtSecondActive.mjs';
 
 export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
 /** The commit answered an error, and the record, read again, shows the change: it was written. */
@@ -205,6 +206,10 @@ export const applyPlan = async ({
     ? planEnd({ project, district, found: await readDistrict(db, district), endedAt, today })
     : planUndo({ project, district, found: await readDistrict(db, district), receipt });
   if (read.reasons.length) throw new DistrictEndMarkRefused(read.reasons);
+  // F1 (scripts/lib/districtSecondActive.mjs): an undo that puts a district back to active is refused while another
+  // district's record is active and the rules' flag is not enforced. Marking ended never makes a district active.
+  const second = await secondActiveDistrictProblem({ db, district, status: read.after?.status });
+  if (second) throw new DistrictEndMarkRefused([second]);
   if (read.fingerprint !== fingerprint) {
     throw new DistrictEndMarkRefused([`The plan fingerprint is ${read.fingerprint}, not ${fingerprint}: the record is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
   }

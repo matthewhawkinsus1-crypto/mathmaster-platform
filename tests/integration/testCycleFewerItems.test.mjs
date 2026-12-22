@@ -47,6 +47,8 @@ import { withClassTestDay } from '../../functions/shared/testCycleAvailability.m
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const PREFIX = 'tc15_';
 const CLASS_F = 'tc15-class-f';
@@ -174,6 +176,8 @@ before(async () => {
     [CLASS_F, PERIOD_F],
     [CLASS_W, PERIOD_W],
   ].map(([classId, period]) => db.collection('classes').doc(classId).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: `TC15 ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
   })));
   await Promise.all(Object.values(ROSTER).map(([studentId, classId, period, profile]) => db.collection('grades').doc(studentId).set({

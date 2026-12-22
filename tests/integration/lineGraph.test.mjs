@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 
 import * as Q from '../../functions/shared/graphFeatureRational.mjs';
 import { latticePointsInView, slopeOf, yInterceptOf } from '../../functions/shared/lineGraphMath.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -74,7 +76,7 @@ const publicRow = async (roomId, studentId) => {
 
 for (const entry of Object.values(CLASSES)) {
   // eslint-disable-next-line no-await-in-loop
-  await db.collection('classes').doc(entry.id).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
+  await db.collection('classes').doc(entry.id).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();

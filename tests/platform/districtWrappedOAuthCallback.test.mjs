@@ -1,24 +1,34 @@
 // classroomFunctions.js's oauthCallback UNDER ITS WRAPPER (functions/lib/districtHttpRequest.js;
 // the lead's GO of 2026-12-11): an http function, run as a request whose district is not known
 // until it reads the OAuth state, and settled from that state (piece 3's rule,
-// settleRequestDistrictFromRecord, behind requestDistrictFromAccount, off).
+// settleRequestDistrictFromRecord, behind requestDistrictFromAccount, on since release R2).
 //
-// SWITCHES AS SHIPPED: run wrapped and as it was, on the same seven cases, the whole database,
-// the response, the log, the sign-in service and every call to Google compared, and every
-// database touch made as a request of oauthCallback with district null.
+// R2'S SWITCHES STOOD IN AS OFF (as before R2): run wrapped and as it was, on the same seven
+// cases, the whole database, the response, the log, the sign-in service and every call to Google
+// compared, and every database touch made as a request of oauthCallback with district null.
 //
 // THE SWITCH ON (requestDistrictFromAccount and stampNewWrites, a second district stood in):
 // the teacher's tokens are written in the state's district; a state naming a district the
 // platform does not have is refused before Google is called, the state still used up.
 // Unwrapped, the same district-B state writes district A's stamp: the finding the wrap fixes.
+//
+// AS SHIPPED (R2 on, one district): each of the seven cases also run wrapped with R2's switches as shipped;
+// the last test pins what differs.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { documentDb, httpFunction, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { compareCase } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, compareCase, standInR2SwitchesOff, standInSwitches } from './helpers/wrappedFunctionsProof.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 Object.assign(process.env, {
   GOOGLE_OAUTH_CLIENT_ID: 'test-client-id',
@@ -42,7 +52,8 @@ const STAND_INS = {
   }),
 };
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), unwrapped: load(false) } };
+// `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf).
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), unwrapped: load(false) } };
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({
@@ -62,7 +73,7 @@ const CASES = [
   ['a state with no district', arriving({ code: 'code-7', state: STATE }), withState(state())],
 ];
 
-test('oauthCallback, wrapped, behaves exactly as before with the switches as shipped: seven cases', async () => {
+test('oauthCallback, wrapped, behaves exactly as before with R2\'s switches stood in as off: seven cases', async () => {
   const outcomes = [];
   for (const [label, input, setup] of CASES) {
     google.length = 0;
@@ -94,7 +105,7 @@ test('oauthCallback, wrapped, behaves exactly as before with the switches as shi
 
 /** One run on one side, with the tenancy switches on and a second district known. */
 const runWithSwitchOn = async (wrapped, record) => {
-  const restoreSwitches = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
+  const restoreSwitches = standInSwitches({ requestDistrictFromAccount: true, stampNewWrites: true });
   const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
   google.length = 0;
   try {
@@ -139,4 +150,26 @@ test('with the request\'s district on, a state with no district is the current d
   const ran = await runWithSwitchOn(true, state());
   assert.equal(ran.answered.status, 302);
   assert.equal(ran.integrationDistrict, CURRENT_DISTRICT_ID);
+});
+
+test('oauthCallback as shipped (R2 on), one district: the same seven cases, the district settled from the state', () => {
+  // Each case above was also run wrapped with R2's switches as shipped (requestDistrictFromAccount on), on the
+  // same database, and compared with its wrapped run as before (wrappedFunctionsProof.mjs compareCase).
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'oauthCallback, a good state': ['requests'],
+    'oauthCallback, a state naming a district the platform does not have': ['answer', 'database', 'outside calls', 'requests', 'touches'],
+    'oauthCallback, a state with no district': ['requests'],
+  });
+  // A good state, and one with no district: the same answer, database and calls to Google. The request is of no
+  // district until the state is read, then of the state's district (none: the current district's).
+  ['oauthCallback, a good state', 'oauthCallback, a state with no district'].forEach((where) => {
+    assert.deepEqual(asShippedSummaryOf(where), { answer: 'answered', wrote: true, logged: [], districts: [null, CURRENT_DISTRICT_ID] }, where);
+  });
+  // A state naming a district the platform does not have is refused before Google is called; the state is used
+  // up and no tokens are written. Before R2 the teacher was connected.
+  const refused = AS_SHIPPED_RUNS.get('oauthCallback, a state naming a district the platform does not have');
+  assert.deepEqual(refused.shipped.outcome.answered, { status: 403, body: 'This account is not assigned to a district.' });
+  assert.deepEqual(refused.before.outcome.answered.status, 302);
+  assert.deepEqual(refused.shipped.extra, [], 'no call to Google');
+  assert.deepEqual(refused.documents.map(([docPath, before, now]) => [docPath, before === null, now === null]), [[`teacherIntegrations/${TEACHER_UID}`, false, true]], 'no tokens written; the state is used up on both');
 });

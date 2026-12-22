@@ -19,6 +19,10 @@
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 
 const {
   NOTHING_CHANGED, adminAuth, browser, changesBetween, db, projectSnapshot, refusalOf, repo, shutdown, signedIn,
@@ -26,6 +30,10 @@ const {
 const { installTouchCounter, startCounting, stopCounting } = await import('../callableIsolation/touchCounter.mjs');
 
 installTouchCounter(repo);
+// The request wrapper the hosted functions run through (the same module instance).
+const { standInAccountRecordReaderForTest } = createRequire(path.join(repo, 'functions/package.json'))('./lib/districtRequest.js');
+// The wrapper keeps a caller's record a minute: forgotten, so each measured call reads it afresh.
+const forgetKeptAccountRecords = () => standInAccountRecordReaderForTest(async () => null)();
 
 const EXISTING = 'refused-before-reading-assignment';
 const MISSING = 'refused-before-reading-no-such-assignment';
@@ -65,10 +73,31 @@ after(async () => {
 });
 
 // The refusal, and what the call touched in the database and in Auth before it.
-const refusedAndTouched = async (caller, name, data) => {
-  startCounting({ caller: [caller.uid, caller.email, caller.claims?.studentId] });
-  const refusal = await refusalOf(caller.call(name, data));
-  return { refusal, touched: await stopCounting() };
+//
+// Since release R2 (requestDistrictFromAccount on), before any handler runs the request wrapper reads the caller's
+// own record when the sign-in carries no district label: a student's roster row, grades/{studentId}. That read is
+// the wrapper's, outside the handler, and the same whatever assignment the request names. Here it is answered from
+// this database, read just before the counting starts, so the count is what the handler touched. The last test
+// holds the wrapper's own read as shipped, counted.
+const refusedAndTouched = async (caller, name, data, { wrapperReadCounted = false } = {}) => {
+  const known = new Map();
+  for (const place of [caller.claims?.studentId && `grades/${caller.claims.studentId}`, caller.email && `teacherDirectory/${caller.email.toLowerCase()}`].filter(Boolean)) {
+    // eslint-disable-next-line no-await-in-loop
+    const snapshot = await db.doc(place).get();
+    known.set(place, snapshot.exists ? snapshot.data() : null);
+  }
+  const restoreReader = wrapperReadCounted ? (forgetKeptAccountRecords(), () => forgetKeptAccountRecords())
+    : standInAccountRecordReaderForTest(async (place) => {
+      if (!known.has(place)) throw new Error(`the wrapper asked for ${place}, which this test did not read for it`);
+      return known.get(place);
+    });
+  try {
+    startCounting({ caller: [caller.uid, caller.email, caller.claims?.studentId] });
+    const refusal = await refusalOf(caller.call(name, data));
+    return { refusal, touched: await stopCounting() };
+  } finally {
+    restoreReader();
+  }
 };
 
 for (const [name, request] of Object.entries(CALLABLES)) {
@@ -87,3 +116,22 @@ for (const [name, request] of Object.entries(CALLABLES)) {
     assert.deepEqual(changesBetween(before, await projectSnapshot()), NOTHING_CHANGED);
   });
 }
+
+test('as shipped (R2): the one thing a refused call touches is the wrapper\'s read of a student\'s own record, the same for an assignment that exists and one that does not', async () => {
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'as shipped: the request is its caller\'s own record\'s district');
+  const name = 'previewAssignmentContentUpgrade';
+  const request = CALLABLES[name];
+  const before = await projectSnapshot();
+  for (const [caller, code, wrapperRead] of [
+    [signedOut, 'functions/unauthenticated', { reads: 0, writes: 0, auth: 0, touched: [] }],
+    // A student's sign-in carries no district label: the wrapper reads their roster row, and nothing else is touched.
+    [student, 'functions/permission-denied', { reads: 1, writes: 0, auth: 0, touched: ['get grades/{caller}'] }],
+  ]) {
+    const { refusal: existing, touched: touchedExisting } = await refusedAndTouched(caller, name, request(EXISTING), { wrapperReadCounted: true });
+    const { refusal: missing, touched: touchedMissing } = await refusedAndTouched(caller, name, request(MISSING), { wrapperReadCounted: true });
+    for (const touched of [touchedExisting, touchedMissing]) assert.deepEqual(touched, wrapperRead, `${name}, ${caller.label}`);
+    assert.equal(existing.code, code, `${name}, ${caller.label}: ${existing.message}`);
+    assert.deepEqual(missing, existing, `${name}, ${caller.label}: a missing assignment is answered as an existing one`);
+  }
+  assert.deepEqual(changesBetween(before, await projectSnapshot()), NOTHING_CHANGED);
+});

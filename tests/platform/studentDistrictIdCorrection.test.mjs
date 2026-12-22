@@ -20,6 +20,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 import {
   FakeFirestore,
@@ -32,6 +33,8 @@ import {
 } from './helpers/serverCallableHarness.mjs';
 import * as districtIds from '../../functions/shared/studentDistrictId.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';
 import {
   DISTRICT_ID_COPY,
@@ -48,6 +51,8 @@ const OTHER_TEACHER = 'teacher.okafor@school.example';
 const CO_TEACHER = 'coteacher.lin@school.example';
 const STUDENT_EMAIL = 'marisol.testerling@students.example';
 const ACCOUNT_ID = '111111';
+// The words a student whose class names no district is refused with (studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 const DISTRICT_ID = '222222';
 const CLASSMATE_ID = '444444';
 const OTHER_CLASS_STUDENT_ID = '555555';
@@ -290,13 +295,35 @@ test('6. Grade Export sends 222222,<grade> — never 111111 — in every section
 test('7. she keeps signing in to the same account — PIN and Google — and 222222 is not a sign-in ID', async () => {
   const db = seed();
   await correct(db);
+  // As shipped (R2), a student's district is their class's (studentRecordFromClass, the lead's ruling): her class
+  // is stamped with the current district, as the backfill stamps every class before R2 ships. Unstamped, her
+  // sign-in is refused before anything is written (and so is anyone's in a class naming no district).
+  const unstampedAuth = fakeAdminAuth();
+  await assert.rejects(
+    runServerCallable('studentSignIn', { db, auth: unstampedAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } }),
+    (error) => error.code === 'permission-denied' && error.message === STUDENT_CLASS_HAS_NO_DISTRICT,
+  );
+  assert.equal(unstampedAuth.claims.size, 0);
+  db.docsOf('classes').set('class-alg1', { ...db.docsOf('classes').get('class-alg1'), district: resolveDistrictProfile().id });
 
   // Student ID + PIN, exactly as before: the same account, the same work.
   const auth = fakeAdminAuth();
   const signedIn = await runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });
   assert.equal(signedIn.studentId, ACCOUNT_ID);
   assert.equal(signedIn.firstTimeSetup, false);
-  assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID });
+  // As shipped (R2, issueDistrictClaim on): the sign-in's claims also carry her district, the current one.
+  // The account they name is the same.
+  assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID, district: resolveDistrictProfile().id });
+  // With both R2 switches off (the undo): exactly the claims of before R2.
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  try {
+    const offAuth = fakeAdminAuth();
+    const offSignedIn = await runServerCallable('studentSignIn', { db, auth: offAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });
+    assert.equal(offSignedIn.studentId, ACCOUNT_ID);
+    assert.deepEqual(offAuth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID });
+  } finally {
+    restore();
+  }
 
   // Her linked Google account resolves to the same account.
   const google = await runServerCallable('resolveSignedInRole', {

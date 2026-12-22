@@ -26,8 +26,9 @@
 // process, and the tools' emulator-only environment variables, which they
 // refuse anywhere but the emulators with a demo- project. "Today" is every
 // switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
-// on, so this process stands both in as off until a step turns one on, and
-// the backfill and its undo are told stamping is off where a step says so.
+// on, and release R2 issueDistrictClaim and requestDistrictFromAccount, so
+// this process stands all four in as off until a step turns one on, and the
+// backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
 //
@@ -234,9 +235,10 @@ const browserRead = async (firestore, docPath) => {
 
 /**
  * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
- * laid over today's switches, every one off (null: today's), not over the checkout's: release R1 ships two on.
+ * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
+ * four on.
  */
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
 
@@ -260,8 +262,10 @@ after(async () => {
 /* ---- 1. today ----------------------------------------------------------- */
 
 test('1. today: one district, no district field anywhere; a teacher and a student sign in as they do now', async () => {
-  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings on).
+  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings
+  // on; release R2: issueDistrictClaim and requestDistrictFromAccount on).
   assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true]);
   switches(null);
   assert.deepEqual(Object.entries(districtTenancy()).filter(([, value]) => value === true), [], 'every switch off in this process');
   assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
@@ -431,7 +435,10 @@ test('2c. the backfill: refused with stamping off; then each collection with the
 });
 
 test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims tool gives it to an open session, which sees it at its next refresh', async () => {
-  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  // Release R2: the sign-in claim and the request's district, on together, as this checkout ships them; the
+  // switches after R2 stay off.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.deepEqual([districtTenancy().issueDistrictClaim, districtTenancy().requestDistrictFromAccount], [DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], 'R2\'s two switches as shipped');
   // The student's session from step 1 stays open and does not sign in again.
   assert.equal((await tokenClaims(S.studentA.auth.currentUser))[DISTRICT_FIELD], undefined);
   // A new sign-in, through resolveSignedInRole as the app does after every sign-in.
@@ -452,6 +459,13 @@ test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims to
   assert.equal((await tokenClaims(S.pinA.user))[DISTRICT_FIELD], A, 'an open PIN session carries the district after its next refresh');
   const adminClaims = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims;
   S.adminDistrict = adminClaims[DISTRICT_FIELD] ?? null;
+  // One district, R2 on: the teacher's class list is the one they get with the request's district off.
+  const listedWithR2 = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  const listedWithoutRequest = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.ok(listedWithR2.some((entry) => (entry.id ?? entry.classId) === A_CLASS), 'the teacher\'s own class is listed');
+  assert.deepEqual(listedWithR2, listedWithoutRequest, 'the same class list as with the request\'s district off');
   saw('2d claims', { newSignIn: A, claimsToolCounters: counters, openSessionAfterRefresh: A, openPinSessionAfterRefresh: A, administratorGiven: S.adminDistrict });
 });
 
@@ -481,6 +495,10 @@ test('2e. the reader: the district\'s record read back, listed as active, and al
 /* ---- 3. a second district ----------------------------------------------- */
 
 test('3a. district B\'s record, by the real script from a profile file (gap 4, closed): refused while A is not complete (gap 8), then written', async () => {
+  // Steps 3 to 5 (a second district, and the undo) were measured with stamping and the claim on and the request's
+  // district off, which each step that needs it turns on itself (3d, 4d, piece 3): they stay that measurement. A
+  // second active district is after every release so far.
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
   // The program's own list does not have B, and the built-in route still says so.
   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
   assert.notEqual(builtIn.status, 0);
@@ -518,6 +536,19 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const complete = countAll();
   assert.equal(complete.status, 0, complete.stdout);
   assert.equal(complete.report.withoutDistrict, 0);
+  // Audit four's F1, closed where it starts: with A complete, B is still refused while the rules' flag
+  // (platformFlags/districtTenancy) is not enforced, since the browser rules let a teacher of A name B's class on a
+  // roster row until then (scripts/lib/districtSecondActive.mjs). Nothing is written.
+  assert.equal((await db.doc('platformFlags/districtTenancy').get()).exists, false);
+  const noFlag = writeB(['--completeness', complete.file]);
+  assert.equal(noFlag.status, 1, noFlag.stdout);
+  assert.match(noFlag.stderr, new RegExp(`A second active district is refused while the rules do not keep districts apart: ${A} already has an active record, and platformFlags/districtTenancy does not exist\\.`));
+  assert.equal((await db.doc(`districts/${B}`).get()).exists, false, 'B not written');
+  // The January order's step 6 before a second district: the rules' flag enforced, as the flag tool writes it
+  // (scripts/set-district-rules-flag.mjs; written directly here, since its readiness reports are not this step's).
+  // The rules this rehearsal loads are today's deployed file, which does not read the flag: no rule decision below
+  // changes. It stays on: the steps after this one measure a second district with the flag on, as January has it.
+  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   // With A complete, counted in this project in the last 30 minutes: written, by the script, as the profile file says.
   const written = writeB(['--completeness', complete.file]);
   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
@@ -526,7 +557,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const records = reader();
   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
-  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
+  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
 test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
@@ -633,9 +664,13 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   const after = await everything();
   const written = Object.keys(after).filter((docPath) => TOP_LEVEL(docPath) && JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
   const account = await adminAuth.getUser(`student:${B_STUDENTS[1]}`).then((user) => user.customClaims ?? {}, () => null);
-  // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
+  // MEASURED: before the refusal the server wrote B's student's alias into district A. It makes no sign-in account: a
+  // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass, the lead's ruling
+  // on R2, on with the claim), decided from B's class before the account is looked up, and B's class names a district
+  // the server has no profile for. (Before the ruling the roster row reached the claims, which refused it only after
+  // the account was made: an account with no claims.)
   assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
-  assert.deepEqual(account, {});
+  assert.equal(account, null, 'no sign-in account is made');
   // With the request's district on (piece 3, through the test hook), the PIN sign-in reads the roster record first and
   // refuses B before writing anything: gap 15 closed behind the switch.
   switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
@@ -968,16 +1003,18 @@ test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s ba
   assert.deepEqual(goneUids, [...plannedList.accounts].sort(), 'exactly the reviewed list is deleted');
   assert.ok(goneUids.every((uid) => bBefore.includes(uid)), 'only B\'s accounts');
   const accountsLeft = usersAfter.filter(isB).map((user) => user.uid).sort();
-  // MEASURED: the purge proves none of B's five accounts, so it deletes none. B's people were written by hand here,
+  // MEASURED: the purge proves none of B's four accounts, so it deletes none. B's people were written by hand here,
   // as no server path makes another district's people (gap 6): B's staff record carries no uid, so its teacher's
-  // account is no one's it can prove; an account with an email is never a provable student account; and the PIN
-  // student's account, whose sign-ins were refused (3d, 4c), has no claims naming the student, so it is listed as
-  // unproven, with the session account of 4a that names the student in its claims. The certificate says why.
+  // account is no one's it can prove; an account with an email is never a provable student account; and the session
+  // account of 4b, which names the student in its claims, is listed as unproven. The certificate says why. (The PIN
+  // student has no sign-in account: its sign-ins were refused from its class before one was made, 3d and 4c, the
+  // lead's ruling on R2. Before the ruling one was made with no claims, and listed as unproven too: "Its claims do
+  // not say it is the student".)
   assert.deepEqual([plannedList.accounts, plannedList.files], [[], []], 'nothing of B\'s is provable from its export');
-  assert.deepEqual(accountsLeft, bBefore, 'all five of B\'s sign-in accounts stay');
+  assert.deepEqual(accountsLeft, bBefore, 'all four of B\'s sign-in accounts stay');
+  assert.equal(bBefore.includes(`student:${B_STUDENTS[1]}`), false, 'the refused PIN sign-ins made no account');
   const certificate = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-deletion-certificate.json'), 'utf8'));
   assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.why).sort(), [
-    'Its claims do not say it is the student "2002".',
     `Its claims name the district's student "2002", but it is not that student's sign-in account (student:<ID>).`,
   ]);
   // The record goes last (the record's own undo), and A's backfill now runs to the end.

@@ -27,6 +27,8 @@ import { db, fns, refusal, studentRequest, teacherRequest } from './canonicalPer
 import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
 import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
 import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const P = 'mevrec-';
 const TEACHER = 'mevrec.teacher@desotoisd.org';
@@ -102,7 +104,8 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Misconception evidence — Period 4', period: 'Period 4', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Misconception evidence — Period 4', period: 'Period 4', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignmentDoc());
   for (const studentId of STUDENTS) {
     // eslint-disable-next-line no-await-in-loop

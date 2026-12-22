@@ -7,8 +7,8 @@
 //   managePlatformHealthReporting (set): the setting changed, then the audit line was refused: no line.
 //   migrateStudentAssignmentOverrides (backfill): answered "internal" instead of a permission refusal.
 // Each now refuses first, after its own role check, with the district refusal's own words and no
-// write. Switch off (as shipped): the three answer an unissued district exactly as before (the pinned
-// tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
+// write. Switch off (as before R2, which ships it on): the three answer an unissued district exactly as
+// before (the pinned tables of districtWrapped*.test.mjs hold every other cell). A known district is untouched.
 
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -20,6 +20,8 @@ import { standInDistrictTenancyForTest } from '../../functions/shared/districtTe
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const R2 = { stampNewWrites: true, requestDistrictFromAccount: true };
+// R2's two switches off, the others as shipped: the platform as it was before R2 turned them on.
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 const REFUSAL = 'This account is not assigned to a district.';
 const question = (id, answer) => ({ id, type: 'numeric', prompt: `What is ${answer}?`, answer: String(answer), acceptedAnswers: [String(answer)], solution: 'Add.' });
 const assignment = {
@@ -86,8 +88,8 @@ for (const [name, row] of Object.entries(CALLABLES)) {
     });
   });
 
-  test(`${name}: with request districts off (as shipped) an unissued district is answered exactly as before`, async () => {
-    await withSwitches(null, async () => {
+  test(`${name}: with request districts off (as before R2) an unissued district is answered exactly as before`, async () => {
+    await withSwitches(BEFORE_R2, async () => {
       const result = await run(name, row.callers.at(-1));
       assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
       assert.equal(result.touched.writes, row.known.writes);

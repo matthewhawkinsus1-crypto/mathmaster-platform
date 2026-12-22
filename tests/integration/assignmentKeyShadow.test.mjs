@@ -24,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
 import { ASSIGNMENT_KEYS_COLLECTION, mergeAssignment, splitAssignment } from '../../functions/shared/assignmentKeySplit.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -73,6 +75,9 @@ const rebuilt = async (id) => {
 };
 
 test.before(async () => {
+  // The lessons' class, stamped with the district as the backfill stamps every class: with R2 on, the trigger runs in
+  // the district the assignment's class gives (districtRequest.js withRecordDistrict), and refuses when it gives none.
+  await db.collection('classes').doc('akx-class').set({ name: 'Key shadow class', status: 'active', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   await Promise.all(Object.keys(LESSONS).flatMap((id) => [assignmentRef(id).delete(), keysRef(id).delete()]));
   await Promise.all(['akx-broken', 'akx-gone'].flatMap((id) => [assignmentRef(id).delete(), keysRef(id).delete()]));
 });
@@ -131,7 +136,9 @@ test('a deleted assignment loses its key document; a split that refuses stores i
   await fire('akx-gone');
   assert.equal((await keysRef('akx-gone').get()).exists, false);
 
-  await assignmentRef('akx-broken').set({ schemaVersion: 5, sections: [{ id: 'dol', role: 'dol', questions: [{ type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }] });
+  // Assigned to the lessons' class, as a saved assignment is: with R2 on, an assignment in no class has no district,
+  // and its trigger does not run (districtRequest.js withRecordDistrict).
+  await assignmentRef('akx-broken').set({ schemaVersion: 5, assignedClassIds: ['akx-class'], sections: [{ id: 'dol', role: 'dol', questions: [{ type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }] });
   await fire('akx-broken');
   const keys = (await keysRef('akx-broken').get()).data();
   assert.equal(keys.status, 'unsplittable');

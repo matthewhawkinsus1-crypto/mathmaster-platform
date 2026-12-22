@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -77,7 +79,8 @@ const boardName = async (roomId, studentId) => {
 };
 const codeNameOf = (roomId, slot) => challenge.challengeAlias(slot, parseInt((require('node:crypto')).createHash('sha256').update(roomId).digest('hex').slice(0, 6), 16));
 
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
 for (const [studentId, firstName, lastName] of ROSTER) {
   // eslint-disable-next-line no-await-in-loop
   await db.collection('grades').doc(studentId).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName, lastName });

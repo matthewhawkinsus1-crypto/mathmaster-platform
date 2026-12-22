@@ -25,6 +25,15 @@
 // Writing the current district's own record again is unaffected: with no
 // other district's record there, nothing is asked, and it stays "unchanged".
 //
+// NO SECOND ACTIVE DISTRICT WHILE THE RULES' FLAG IS OFF (audit four's F1;
+// scripts/lib/districtSecondActive.mjs). When it would CREATE an active record
+// while another district's record is active, executing refuses unless
+// platformFlags/districtTenancy says `enforced: true`: the browser rules keep
+// districts apart only then. A record written with another status (set up,
+// suspended, ended) is not refused by this, and neither is the one active
+// district's own record, created or found "unchanged" (this script never
+// updates a record).
+//
 // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
 
 import { createHash } from 'node:crypto';
@@ -34,6 +43,7 @@ import path from 'node:path';
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
+import { secondActiveDistrictProblem } from './districtSecondActive.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
@@ -99,6 +109,9 @@ export const writeDistrictRecord = async ({
   const found = await Promise.all(refs.map((ref) => ref.get()));
   const existing = found.map((snapshot) => (snapshot.exists ? snapshot.data() : null));
   if (existing.every((data) => data === null)) {
+    // F1: a second active district only once the rules keep districts apart.
+    const second = await secondActiveDistrictProblem({ db, district: profile.id, status: writes[0].data.status });
+    if (second) throw new DistrictRecordRefused(second);
     const batch = db.batch();
     // create, not set: if a record appears between the read and the write, the write fails.
     writes.forEach((write, index) => batch.create(refs[index], write.data));

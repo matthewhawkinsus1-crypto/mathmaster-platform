@@ -51,10 +51,10 @@ test('one collection: ask-teacher questions, named by their studentId; the three
   });
 });
 
-test('off (as shipped, with stamping on alone; with neither; or with only one of the two switches): nothing read, nothing written', async () => {
-  // As shipped (null: no stand-in) stamping is on and requestDistrictFromAccount off. Each stand-in sets both
-  // switches, so each case means what it says whatever ships.
-  for (const switches of [null, { requestDistrictFromAccount: false, stampNewWrites: false }, { requestDistrictFromAccount: true, stampNewWrites: false }, { requestDistrictFromAccount: false, stampNewWrites: true }]) {
+test('off (with neither switch, or with only one of the two): nothing read, nothing written', async () => {
+  // Each stand-in sets both switches, so each case means what it says whatever ships. Since release R2 both are on
+  // as shipped (the as-shipped case is the next test); before R2, as shipped was stamping on alone, the last case.
+  for (const switches of [{ requestDistrictFromAccount: false, stampNewWrites: false }, { requestDistrictFromAccount: true, stampNewWrites: false }, { requestDistrictFromAccount: false, stampNewWrites: true }]) {
     const reads = [];
     const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
     const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });
@@ -66,6 +66,19 @@ test('off (as shipped, with stamping on alone; with neither; or with only one of
     }
     assert.deepEqual([reads, db.writes], [[], []]);
   }
+});
+
+test('as shipped (release R2: both switches on, no stand-in): a question is stamped from the student\'s class', async () => {
+  const reads = [];
+  const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
+  const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });
+  try {
+    assert.deepEqual(await stampCreatedRecord({ db, collection: 'askTeacherQuestions', id: 'q1' }), { outcome: 'stamped', district: 'district-a' });
+  } finally {
+    restore();
+  }
+  assert.deepEqual(db.writes, [['askTeacherQuestions/q1', { district: 'district-a' }]]);
+  assert.ok(reads.length > 0, 'the student\'s roster row is read');
 });
 
 test('on: stamped from the student\'s class; kept when it agrees; overwritten (and logged) when the student wrote another; left alone with no anchor', async () => {

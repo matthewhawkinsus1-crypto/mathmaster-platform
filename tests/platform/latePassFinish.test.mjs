@@ -116,16 +116,25 @@ test('off: the store refuses before it reads anything, and writes nothing', asyn
 
 test('off: the callable refuses every caller before anything is read: student, teacher, administrator, nobody', async () => {
   const functions = require('../../functions/rewardsFunctions.js');
-  const callers = [
-    { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } } },
-    { auth: { uid: 't1', token: { role: 'teacher', email: TEACHER, email_verified: true } } },
-    { auth: { uid: 'r1', token: { role: 'teacher', admin: true, email: 'root@school.org', email_verified: true } } },
-    {},
-  ];
-  for (const caller of callers) {
-    // eslint-disable-next-line no-await-in-loop
-    await assert.rejects(functions.finishLatePass.run({ ...caller, data: { assignmentId: 'a1' } }),
-      (error) => error.code === 'failed-precondition' && error.details?.reason === 'switched-off');
+  // With requestDistrictFromAccount on (R2), the request wrapper reads a label-less caller's own record before the
+  // handler runs. There is no store here: the wrapper is handed a reader with no records, so that read is answered
+  // rather than failing (a failed read is refused 'unavailable' at the wrapper). The handler itself reads nothing.
+  const { standInAccountRecordReaderForTest } = require('../../functions/lib/districtRequest.js');
+  const restore = standInAccountRecordReaderForTest(async () => null);
+  try {
+    const callers = [
+      { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } } },
+      { auth: { uid: 't1', token: { role: 'teacher', email: TEACHER, email_verified: true } } },
+      { auth: { uid: 'r1', token: { role: 'teacher', admin: true, email: 'root@school.org', email_verified: true } } },
+      {},
+    ];
+    for (const caller of callers) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(functions.finishLatePass.run({ ...caller, data: { assignmentId: 'a1' } }),
+        (error) => error.code === 'failed-precondition' && error.details?.reason === 'switched-off');
+    }
+  } finally {
+    restore();
   }
 });
 
