@@ -1,4 +1,4 @@
-# The mutation run. From a checkout with the patch applied; its copies go in ../mut/.
+# The mutation run. From a checkout with the patch applied; its copies go in ../mut2/.
 import subprocess,re
 B='functions/shared/boxOptionOrder.mjs'; M='functions/lib/mathPath.js'
 muts=[
@@ -21,11 +21,12 @@ muts=[
 ('reordered before ids',M,"inIssuedOrder(normalizeChoices(field.choices, question,","(normalizeChoices(inIssuedOrder(field.choices, field.choiceOrder), question,"),
 ('order sent to browser',M,"      placeholder: field?.placeholder","      choiceOrder: field?.choiceOrder,\n      placeholder: field?.placeholder"),
 ('drawn items get none',M,"question: withBoxOptionOrder(drawn.question, seedKey) };","question: drawn.question };"),
+('a question with nothing to draw gets none',M,"return { question: withBoxOptionOrder(question, seedKey), parameters: null","return { question, parameters: null"),
 ]
 import os,shutil
 from concurrent.futures import ThreadPoolExecutor
 def one(k):
-    n,f,a,b=muts[k]; d=f'../mut/{k}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d+'/tests/platform')
+    n,f,a,b=muts[k]; d=f'../mut2/{k}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d+'/tests/platform')
     shutil.copytree('functions',d+'/functions',ignore=shutil.ignore_patterns('node_modules')); os.symlink(os.path.abspath('functions/node_modules'),d+'/functions/node_modules')
     shutil.copy('package.json',d); shutil.copy('tests/platform/boxOptionOrder.test.mjs',d+'/tests/platform')
     s=open(f).read(); assert s.count(a)==1,(n,s.count(a)); t=s.replace(a,b)

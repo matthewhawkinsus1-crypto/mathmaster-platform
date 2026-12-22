@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-22 19:45 UTC: the audit says TAKE, no change needed, on `9d24ef47…` (tree `9b6373a08`)
+
+- **What the audit's own script found:** 276 shuffle and 708 keep their order; private grading identical in every version; the option ids are the same set, so a saved answer still points at the same option; the key follows the option the author meant over 12 seeds a box; the order is stable when sent again; every exemption is right; first load 0.
+- **One of its five mutations was not caught:** giving no order to a question with neither versions nor a generator. No box in the banks is in one today. The lanes lead ruled that a test line must hold it. It is written, and it catches that mutation (test 6 red, the control green). It is **not in `9d24ef47…`**; it goes in with the re-cut.
+- **7,314 or 7,313 versions:** I count every version in the seed files. The audit counts active questions; one is not active (`mm_sat_A_3H_challenge_3_intersection-feasible-vertex_v21`). It has no such box. The lane note will say so.
+- **The unit patch under this cut is being cut again,** so this cut will be applied again on the new one, with new trees and a new sha256.
+- **Suites on tree `9b6373a08`:** lint, `release:path:verify`, `test:path-release`, shards 1 and 2 of 4: exit 0. Shards 3 and 4 are running, then the six emulator suites.
+
 ### 2026-12-22 19:20 UTC: CUT, `slice-patches/PATH-BOX-OPTIONS-SHUFFLED.patch`. The long gates are running
 
 - **Go-ahead:** the integrator's, in writing for `functions/lib/mathPath.js`, passed on by the lanes lead at 19:06 UTC. Order: the unit patch first, this cut on it.
