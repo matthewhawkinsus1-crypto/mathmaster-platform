@@ -33,7 +33,7 @@ Turns are about the origin only. The numbers and the quadrant change on each dra
 - **Nine planted faults:** the test caught all nine.
 - **Seen in a browser** at 1366x768: six of the ten, clear, with no page errors. Phone width and a screen reader were not checked.
 - **Lint:** exit 0. **Switch ledger:** exit 0.
-- **Full platform suite:** not run yet. It runs after patch 3's, one run at a time.
+- **Full platform suite:** 22,137 pass, 0 fail, 2 skipped.
 
 ## Before students can get them
 
