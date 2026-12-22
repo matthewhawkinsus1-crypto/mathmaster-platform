@@ -40,7 +40,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 const VIEWPORT = { width: 1366, height: 768 };
 const ROOT = '.mm-plane-space';
 const open = async (query, { media = null, init = null } = {}) => {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...(media || {}) });
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...media });
   const page = await context.newPage();
   if (init) await page.addInitScript(init);
   const errors = [];
