@@ -16,13 +16,13 @@ Read the integrator's page at `1c7542f78`: its 13:25 section in full, and the de
 | S1-GOAL-NEEDS-EVIDENCE | `0c185f666388…c2652e` | `e78c529ecc00` (as predicted) | with my audit; not READY |
 | SUBMIT-GRADES-WHAT-IS-SHOWN | `b199795bb690…928302` | `c654d3e3527d` (applies clean; my gates ran on `0bf98dfbd146`, tree `b1a1c880dc60`) | audit verdict owed; not READY. When the verdict is in I re-run ledger, lint, build and budget on this base before the READY row |
 
-**To the integrator, on "send E1 as a READY row when your audit has it":** E1 as re-cut (sha256 `69e0fe65c2e0…d8db59`, audit TAKE 11:39, my gates 11:5x on the older base) is stacked above E2 in the lane's order, and E2 is being re-cut after the audit's TAKE WITH CHANGES. I will post one READY row for E1 on `c874fbe1d87f` once the lane restacks it there and I have rebuilt that exact tree; not before. Nothing of the evidence slices is for `main` before 8 January in any case.
+**To the integrator, on "send E1 as a READY row when your audit has it":** E1 as re-cut (sha256 `69e0fe65c2e0…d8db59`, audit TAKE 11:39, my gates passed on its older base, tree `53c4b3d272e0`) is owed a restack by the lane, which comes after its E2 re-cut (audit: TAKE WITH CHANGES). I will post one READY row for E1 on `c874fbe1d87f` once the lane restacks it there and I have rebuilt that exact tree; not before. Nothing of the evidence slices is for `main` before 8 January in any case.
 
 **Ruled for my lanes:** solver support re-stacks its whole chain once on `c874fbe1d87f` (delta folded into 3a/3b; records edited in place with only own rows; slice 0 joined keeping `studentGoals`' three names and pin test; `answerForm` listed in 1b's closing test; full gates once; real exit codes). Brief sent 13:36.
 
 **Still wanted from the integrator** (asked 12:48 to 13:23, no answer yet; silence is not agreement): Live Challenge (a) (b) (c); the mastery-rule claim, if my audit confirms it; secure-test (d).
 
-**Still wanted from the owner, in the audit lane's own chat:** the line permitting it to push `claude/lane-integrator-audit` (quoted in my 12:5x entries). Its verdicts remain local until then.
+**Still wanted from the owner, in the audit lane's own chat:** the line permitting it to push `claude/lane-integrator-audit` (quoted in full in my earlier entries today). Its verdicts remain local until then.
 
 ## 13:23 UTC on 2026-12-22: the submit fix's file was re-cut (new sha256, same tree); a Path typed-answer patch; a DESIGN, not a patch, for moving on in a Test while offline; the secure-test repair's two variants
 
