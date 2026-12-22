@@ -7,6 +7,24 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-22T02:06Z: DELIVERED, SERVER-KEY-FORM-CHECK re-cut on LEDGER-FILING-68A1347 (`5ec10f9da`)
+
+- **Recorded:** #879 (the shape guard) merged at 01:20 UTC on 22 Dec; main is `68a1347a1`. The integrator ruled that the next ledger filing merges before this cut.
+- **The base.** `LEDGER-FILING-68A1347.patch` (sha256 `0585c96e…a969`, as given), applied to `68a1347a1` with `git am --committer-date-is-author-date`, gives the same commit, `5ec10f9da`, and tree `34a8fc623`.
+- **The row: `slice-patches/SERVER-KEY-FORM-CHECK.on-5ec10f9da.patch`.**
+  - **Head:** `dbb81291a` (branch `work/server-key-on-5ec10f9da`, 1 commit, not pushed). **Tree:** `fcfc978bbf97b40da11181f53d09a16140b0e351`; the patch gives it in a separate index.
+  - **sha256:** `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d`.
+  - **Size:** 19 files, +6,365/−1.
+- **Against the taken cut (sha256 `90c3140b…8510`), three files differ, all ledger records.** The filing deleted each; each is remade with only this cut's rows, in key order, with the same keys, boxes and text:
+  - `functions/authoringFunctions.js.json`: 7 rows;
+  - `functions/shared/answerFormGrading.mjs.json`: 1 row;
+  - `src/platform/grading/gradingContract.js.json`: 1 row.
+- **Everything outside `docs/plans/switch-ledger/` is byte-identical to the taken cut,** index lines included.
+- **Ledger,** `node scripts/switch-ledger.mjs --base 5ec10f9da`: exit 0, and exit 0 with `--check`. 6 files, 14 hunks, and no "ON THE BASE" notes.
+- **Checks:** lint exit 0; focused platform tests 230 passed, 0 failed; the two server-key emulator files 21 passed, 0 failed.
+- **Main since `09b0271d9`** (#874 to #878) changes Live Challenge screens, Solver Race and student-deletion batching. No file of this cut is among them.
+- **Not run here:** the full gates (builds, the full platform suite, the whole boundaries and isolation suites). The lanes lead runs them.
+
 ### 2026-12-21T22:02Z: DELIVERED, SERVER-KEY-FORM-CHECK recut on main `09b0271d9` + the shape guard; #862 and #866 audited
 
 **Recorded (the lanes lead, 20:41 UTC).** On `ac7449653`, the lead's full run passed for the pair:
