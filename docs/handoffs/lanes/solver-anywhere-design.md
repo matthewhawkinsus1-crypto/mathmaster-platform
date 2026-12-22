@@ -11,6 +11,33 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE RE-STACK ON MAIN `c874fbe1` (the lead's word, 22 Dec 13:40 UTC): the chain to use
+
+Base `c874fbe1d87fd1da27a9a654b16f88f609092950`, tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b` (goal setting S1, S1b, S1c merged, switch off). Patches in `slice-patches/restack-c874fbe1/`, one commit each, each on the previous head, each reproducing its tree from a fresh base. Every earlier chain is superseded.
+
+| Cut | Head | Tree | sha256 of the patch |
+| --- | --- | --- | --- |
+| 0-DISTRICT-SWITCH | `e4709371252e` | `e61a80b5924d7b60854058f957c0745f2ff718b6` | `b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90` |
+| 1-RESOLVER | `d742bac1f413` | `cbe1eac82f59553bfcc1fd0180cd44cacb15eaba` | `79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8` |
+| 2-SETUP-CHECK | `2a1641773fcd` | `5ed2135e8cd52e50fca35e72f99aa0af64fe12de` | `97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87` |
+| 3A-RECORD | `02146d648170` | `7efb483ebf8da322be42d65cf134d5d4c46102c9` | `ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7` |
+| 3B-CALLER | `759cef3710bc` | `c7187a0f2eded358b6845f4af203e55092713f44` | `f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978` |
+| 4-PREFLIGHT-SETTING | `5c5e1cf78abf` | `e65a012c4c4b767cc7a0b1b9f6dcb5d3c4c449ae` | `2109eba9b183f351adb4f3a5cb62bd9d0c844fdf55ea5ed0fe4c1e0035fc875e` |
+| 1B-V5-QUESTIONS | `028c0676f187` | `4003eac620cb1ce9ef2c63fb0d49d3a8575b047c` | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
+
+**What changed from the d65260fb chain:**
+- **0:** joined with goal setting S1. `studentGoals` keeps its three callables and main's ledger row byte for byte; `solverSupport: []` and its row sit beside them. A new pin (`districtLaterScreens.test.mjs`) goes red if the goal list is ever emptied (checked by mutation).
+- **3a:** the delta's code line and its row `cef74509` are folded in.
+- **3b:** the delta's pins are folded in. The role pin goes red when the role is read from the envelope (checked by mutation).
+- **4:** applied as it was; the diff of `src/` and `tests/` has the same patch-id.
+- **1b:** the closing test lists `answerForm`, and also the new module `useAnswerFormRules.js`, which the same test checks. Slice 1's own ledger row is kept, where the earlier cut replaced it. The resolver is unchanged.
+- **Records:** main filed its merged rows to `on-main/`, so the records of `submissionIngestion.mjs` and `gradingFunctions.js` hold only our rows. No row of main is dropped or changed.
+
+**Ledger, real exit codes, each cut against its parent:** 0 for all seven. Against main: 0 for cuts 0 to 4. **1b against main: exit 1** (1 hunk with no box, 6 rows gone): with slice 1 not on main, `solverSupportPolicy.js` is one new file there, not 1b's hunks. So 1b opens after slice 1 is merged; if the chain were opened as ONE pull request, that file would need one row for the whole new file.
+
+**Gates on the finished stack:** started 13:42 UTC; results below when done.
+<!-- RESTACK-GATES -->
+
 ## THE AUDIT ON THE d65260fb CHAIN, AND WHAT IT OWES (lanes lead, 22 Dec, 00:04 to 04:54 UTC; received at 04:58)
 
 **Verdicts:** slices 0, 1, 2, 3a and 4 are TAKE. 3b is TAKE WITH A DELTA. 1b is TAKE WITH ONE CHANGE.
@@ -938,6 +965,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 13:42 UTC: the chain is re-stacked on main `c874fbe1` and published (first section). Full gates are running on the finished stack. To resume: read the gates' results, write them in that section, report to the lead.
 - 2026-12-22 08:30 UTC: the lead's 05:15 and 05:34 items are done. (a) The note is corrected: the check against the delta's parent exits 1, and my loop had printed git's exit code. (b) #866's two rows are restored; how they were dropped is in the audit section, with the rule for the re-stack. The delta is re-cut as NOT A CUT (3 commits, `1ea12728`). The q13 graph rule is in the plan (refuses 2; count 16). HOLDING for the re-stack base.
 - 2026-12-22 08:25 UTC: the d65260fb chain with 3B-DELTA, 4 and 1b is published (0, 1, 2, 3a, 3b unchanged) and every gate on the changed cuts is green; it is superseded by the re-stack, and 3B-DELTA is NOT A CUT (see 08:30) (section at the top). Reported to the lead per cut. Slice 5 is parked; q13 is OPEN. HOLDING: next is the re-stack on the goal-setting S1 base, when the lead sends it.
 - 2026-12-22 05:06 UTC: the audit's 3B-DELTA built and 1b's one change made, with 4 and 1b re-stacked (section above); their gates are running from 05:05. Slice 5 is parked.
