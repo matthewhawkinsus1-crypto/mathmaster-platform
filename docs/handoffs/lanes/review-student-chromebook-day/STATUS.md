@@ -39,7 +39,7 @@ ends, your test is turned in with the answers it has saved."; Q217 YES, the clos
 1,313 bytes as written, 767 to 768 compressed. The lead has put that byte to the integrator; the words are the owner's and stay.
 
 **Late Test answers on the real build, rules and functions** (emulators, the switch on in a scratch copy only, `rig/timeUpLoss.mjs`). Finding 19 as
-first driven: 0 of 6 answers kept when the connection came back after the end. Now, of 16 answers, **none lost:**
+first driven: 0 of 6 answers kept when the connection came back after the end. Now, of 18 answers, **none lost:**
 
 | Typed | Result |
 | --- | --- |
@@ -50,7 +50,7 @@ first driven: 0 of 6 answers kept when the connection came back after the end. N
 | Offline, the tab closed, another device finished the Test first (2) | With the teacher, sent by the Test's card; the card says nothing |
 | Slow line, typed 6 s before | Graded |
 | Slow line, typed 3 s before | With the teacher, late; the student is told |
-| Next pressed 0.3 s before the end (one graded, one late) | Neither lost |
+| Next pressed 0.3 s before the end (3) | Two graded, one with the teacher, late |
 
 Nothing was left on the device in any of them. One more run of the tab-closed case is not counted: the driver pressed Resume once where
 the page asks twice, so the Test was never finished.
