@@ -11,6 +11,33 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## MAIN `d542afea` AND THE NEW STUDENT VIEW (the lead's questions of 22 Dec, 15:07 UTC; answered, nothing re-stacked)
+
+**The seven patches on `d542afea7b2f`** (`git apply --check`, in order): 0, 1, 2, 3a, 3b and 1b exit 0. **4 exits 1**, on one file only: its ledger record `src/components/teacher/LessonPreflightModal.jsx.json`, which #894 now also adds. Its code and tests apply without it, and its text uses none of the renamed words. The join is main's four rows plus our two (`247c3f75`, `e535214e`); tried in scratch: ledger exit 0, tests 17 of 17. To do at the next re-stack.
+
+**What a browser check in the new student view needs.** Read on `d542afea`, then tried in a throwaway tree (the chain + slice 5's source, `?studentView=new`, 390x844 and 1366x768): the button, the panel, Start and the board all work inside the frame, with no page error and no sideways scroll. One prompt, one move-free pass; not a certified check.
+1. **Slice 5.** The seven slices draw nothing for a student; the button and the panel are slice 5, parked. Its source applies unchanged on `d542afea` + the seven.
+2. **One line in `src/app/student/assignmentWorkspaceView.jsx`** (slice 5 passes `assignmentToolPolicy` where the calculator setting is passed). That folder is held by the build lanes, so they must agree to it or make it. Nothing in `nextView` or `src/app/student/next` changes.
+3. **A harness config of ours:** `newStudentView.vite.config.mjs` plus one module swap, the district stand-in for `districtLaterScreens.js` (it exists in slice 5).
+4. **A question the resolver admits:** the fixture has none. Seeded from the driver through `window.__mmHarnessStore`: `toolPolicy.solverSupport: true` and a `multiAnswer` A.5A item in Classwork. No fixture edit needed.
+5. **`fakeServer.js` passes no `solverSupportDistrictOn`**, so there the attempt is never recorded as supported. One argument, if the preview must show that; the emulator suite already proves it.
+6. **What to assert:** the button in Classwork and Practice; none on a DOL, a test or with the setting off; board, Close and Submit reachable above the phone's two bottom bars; the large-text student 910005; both views. Wait a moment after a scripted scroll before a picture.
+7. **The owner must look as a student.** A teacher's preview never draws the new view, and it hands the question no course, which our resolver refuses.
+
+## Polish notes
+
+Raise only; nothing here is fixed by this lane. Seen in the harness on `d542afea`.
+
+| Screen and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- |
+| A question on a laptop, scrolled down (1366x768) | Page text shows faintly at both sides of the pinned "Your task" card ("If you m…", "…toward") | Half-hidden words behind a pinned card look like a drawing fault | Every student who scrolls a long question |
+| A question on a phone in the new view (`?studentView=new`, 390x844) | Two bars stacked at the bottom, tools and Submit over the places bar, about 124 px, with the navy bar and the task pinned above | A little over half the screen is left for the work | Every phone student, once the new view is on |
+| A number answer box (any question) | The placeholder "-7" sits in the box in large type, under a line that already says "For example -7" | It can be taken for an answer already typed | Every student |
+| Pre-Flight, "Tips by section" | "Tips should teach the mathematics, not narrate the interface… tool/workflow-aware tips" | It reads as a note to the builders, not help for a teacher | Every teacher creating an assignment with Classwork or Practice |
+| Ours, not opened: "Solve it step by step" under the answer box (slice 5) | A grey button with the browser's own bevel, beside the platform's rounded blue ones; the equation box has a bevelled edge too | It looks unstyled | Students, once the solver is on |
+| Ours, not opened: the solver's panel just after it opens (slice 5) | Phone: the equation box is at the bottom edge and Start is below it. Laptop: the tools bar covers part of the row with Start | The next step is hidden at the moment it is needed | Students, once the solver is on |
+| Ours, not opened: Pre-Flight, "Tools for this assignment" (slice 4) | One checkbox followed by a paragraph of five sentences | Too much to read for one switch | Teachers, once the solver is on |
+
 ## THE RE-STACK ON MAIN `c874fbe1` (the lead's word, 22 Dec 13:40 UTC): the chain to use
 
 Base `c874fbe1d87fd1da27a9a654b16f88f609092950`, tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b` (goal setting S1, S1b, S1c merged, switch off). Patches in `slice-patches/restack-c874fbe1/`, one commit each, each on the previous head, each reproducing its tree from a fresh base. Every earlier chain is superseded.
@@ -991,6 +1018,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 15:12 UTC: the lead's `d542afea` questions answered (first section); "Polish notes" opened. Next re-stack owes cut 4's record a join. HOLDING; slice 5 parked.
 - 2026-12-22 14:41 UTC: all five delta mutants re-run on `c874fbe1`, 5 of 5 red (first section). HOLDING for the lead's audit; slice 5 parked, nothing opened.
 - 2026-12-22 14:38 UTC: DELIVERED. The re-stack on `c874fbe1` has every gate green (first section) and is reported to the lead. HOLDING: slice 5 parked, nothing opened.
 - 2026-12-22 13:42 UTC: the chain is re-stacked on main `c874fbe1` and published (first section). Full gates are running on the finished stack. To resume: read the gates' results, write them in that section, report to the lead.
