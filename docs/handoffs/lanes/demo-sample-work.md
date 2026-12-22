@@ -31,7 +31,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 
 ## Verdicts and rulings received
 
-None yet.
+- **22 December 2026, 21:46 UTC, the lanes lead (the owner's standing instruction to every lane):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." One table shape; newest rows at the top; push the page with each new row; keep the heading even when empty; fix a row only if it is in this lane's own files; a security weakness goes to the lanes lead by message only, never in anything pushed.
 
 ## Questions for the owner
 
@@ -43,16 +43,24 @@ In the design, section 6. In short, each with the recommendation:
 5. Conduct: empty, or two tardies? Two tardies.
 6. Remove the empty Algebra II Lab class from the preview? Yes.
 
-## Polish notes (raised only, nothing fixed)
+## Polish notes
 
-| Screen and how to reach it | What a person sees | Who |
-| --- | --- | --- |
-| Inspector, on a **correct** answer (a student's work → Inspect Response) | A heading that asks "Why was this marked wrong?" | Teachers |
-| Inspector, the question's text | Raw math code: `$f(x) = 2x^4 - 5x^2 + 8x - 7$` | Teachers |
-| Inspector, first line | The lesson's database id after its title | Teachers |
-| A student's work, each question's title | "polynomialWorkshop · Grade ×2": a program name | Teachers |
-| Today's view, Home → Algebra II | "class average 100%" while 9 students "need a look" | Teachers |
-| Today's view, header | "eight class periods", for a teacher with four classes | Teachers |
-| Weekly Path | "On Track" beside every student with 0 of 4 sessions and 0% | Teachers |
-| Math Tools Lab, today's view | In one scripted run, an enlarged tool covered the menu and later clicks on it failed. Not confirmed by hand | Teachers |
-| Demo Experience, today's view | A second, separate demo with a different teacher and nine other students | Visitors |
+Raised only. Rows marked "in this lane's plan" are in the design and wait for clearance. All seen at 1366 by 768.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grading → Tests, new view; Secure Exams, today's view | Red text from our own test tool: "The teacher harness has no fake for the callable…" | yes | teacher, visitor | `tests/browser/teacherWorkflow/fakeFunctions.js` (the missing answer); shown by `src/components/assessment/ProctorLiveMonitor.jsx:36`. Demo only. In this lane's plan | demo school, preview `11e828a6e` |
+| Families → Failure notices, new view | "Example, Avery", "Sample, Jordan", "Placeholder, Kai", below 70 in TEAMS, for a class that is not linked to TEAMS | yes | teacher, visitor | `tests/browser/teacherWorkflow/fakeAdminScreens.js` (`NOTICE_STUDENTS`). Demo only. In this lane's plan | demo school, preview `11e828a6e` |
+| Mastery → Goals, any class | The same twelve invented students for every class, and "12 students in the class" for a class of 30 | yes | teacher, visitor | `tests/browser/teacherWorkflow/goalFunctions.js` (`MADE_UP_CLASS`). Demo only. In this lane's plan | demo school, preview `11e828a6e` |
+| Class → Attendance, new view, on a school holiday | "This class does not meet", while Home says the class is in session now | yes | teacher, visitor | demo bell times against the real calendar. Demo only. In this lane's plan | demo school, preview `11e828a6e` |
+| Students → a student with supports → Supports, or Support evidence report | "IEP amendment (synthetic)" | yes | teacher, visitor | `tests/browser/teacherWorkflow/fixture.js` (`sourceLabel`). Demo only. In this lane's plan | demo school, preview `11e828a6e` |
+| Students, Readiness, a student's Learning Profile, Mastery → Demand & Complexity | "Establishing Baseline" and "0 of 12" for students who finished a 29-question lesson | yes | teacher, visitor | `src/masteryEngine.js:168`. Decision 69 (B), with the owner | demo school, preview `11e828a6e` |
+| A student's work → Inspect Response, on a **correct** answer | A heading that asks "Why was this marked wrong?" | yes | teacher | `src/components/teacher/StudentResponseInspector.jsx:50` | demo school, preview `11e828a6e` |
+| A student's work → Inspect Response, the question's text | Raw math code: `$f(x) = 2x^4 - 5x^2 + 8x - 7$` | yes | teacher | `src/components/teacher/StudentResponseInspector.jsx:45` | demo school, preview `11e828a6e` |
+| A student's work → Inspect Response, first line | The lesson's database id after its title | yes | teacher | `src/components/teacher/StudentResponseInspector.jsx:45` | demo school, preview `11e828a6e` |
+| Gradebook → a student → each question's title | "polynomialWorkshop · Grade ×2": a program name | yes | teacher | `src/app/teacher/gradebookTabView.jsx:246` | demo school, preview `11e828a6e` |
+| Home → Algebra II, Period 3, today's view | "class average 100%" beside "9 need a look" | yes | teacher | `src/components/teacher/LiveClassMonitor.jsx:1173` | demo school, preview `11e828a6e` |
+| Any screen, today's view, the header | "eight class periods", for a teacher with four classes | no | teacher | `src/app/teacher/TeacherWorkspace.jsx:1042` | demo school, preview `11e828a6e` |
+| Plan → Weekly Path | "On Track" beside every student with 0 of 4 sessions and 0% | yes | teacher | not looked up | demo school, preview `11e828a6e` |
+| Demo Experience, today's view | A second, separate demo with a different teacher and nine other students | no | teacher, visitor | `src/components/demo/DemoExperience.jsx:263` | demo school, preview `11e828a6e` |
+| Math Tools Lab, today's view, then any menu entry | In one scripted run an enlarged tool covered the menu, and clicks on it failed. Not confirmed by hand | yes, if confirmed | teacher | not looked up | demo school, preview `11e828a6e` |
