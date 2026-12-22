@@ -117,11 +117,11 @@ const watchSource = {
 
 /** The plugin for openToolUndoRenderer, and what records one question's reads. */
 export const questionReadsPlugin = watchSource;
-/** Runs `use(watchedQuestion)` and returns Map(path → Set(default expressions)). */
-export const readsOf = async (question, use) => {
+/** Runs `ask(watchedQuestion)` and returns Map(path → Set(default expressions)). */
+export const readsOf = async (question, ask) => {
   const reads = new Map();
   state.reads = reads;
   state.site = null;
-  try { await use(watch(question, '')); } finally { state.reads = null; }
+  try { await ask(watch(question, '')); } finally { state.reads = null; }
   return reads;
 };

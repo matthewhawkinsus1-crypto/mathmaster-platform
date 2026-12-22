@@ -54,7 +54,7 @@ export const toolFieldReads = async () => {
     const { buildToolResponse } = await renderer.load('/functions/shared/serverGrading/toolResponseContract.mjs');
     const { buildToolSolutionReviewModel } = await renderer.load('/src/tools/shared/toolSolutionReview.js');
     // What a tool does with a question it cannot use (throws, refuses) is not judged here.
-    const quietly = (use) => async (question) => { try { await use(question); } catch { /* asked what it asked */ } };
+    const quietly = (ask) => async (question) => { try { await ask(question); } catch { /* asked what it asked */ } };
     const grade = async (question) => {
       for (const work of WORK) {
         keep(question.type, await readsOf(question, quietly((watched) => gradeServerResponse({ question: watched, response: buildToolResponse({ question, toolId: question.type, contractVersion: 1, work }) }))));
