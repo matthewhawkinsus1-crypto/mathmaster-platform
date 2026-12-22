@@ -47,17 +47,32 @@ The new tests fail on main without the change. They also fail when the fold is r
 
 The first full run failed four platform tests and one tools test because of this change, and all five are fixed in the product. The panel moved to its own folder, the handle layer is named for the contrast themes, and the fold goes around the lab's whole panel so its six modes read as on main. One existing test gained a line: `forcedColorsStylesheet.test.mjs` lists every drawing, and the handle layer is now on its list. No test was loosened.
 
+## The teacher's screens, walked
+
+Walked on 2026-12-22 at 1366x768, in the real app over the in-memory school (`tests/browser/teacherWorkflow`), local build only. No request left the machine. Each screen was opened twice, with the switch on and off. One made-up student matched the same graph each time: by the arrow keys with the switch on, by typing with it off.
+
+| Screen | On against off |
+| --- | --- |
+| The student's page in Grades: credit, tries, time | same words |
+| View Student Work | same picture, pixel for pixel. It opens the student's scratchpad, not the tool |
+| Inspect Response | same words |
+| Review assignment (Pre-Flight), with the lesson `L1_Absolute_Value_Transformations_Bridge_20260828.json` | same words |
+| "See it as a student" in that review | the live tool, so the handles show on 2 of its 4 matching questions. The other two are a cubic and one with a b box, and keep today's boxes |
+| View as Student on an assignment | the live tool, so the handles show |
+
+The question editor would not open on the stand-in lesson, on or off: that lesson has no saved source to edit.
+
 ## Not checked
 
 - A real screen reader. The words it is given were read from the page, not heard.
 - A real school Chromebook. The browser was desktop Chromium at 1366x768.
 - Dragging by touch.
-- Teacher review and View Student Work were not opened in a browser. No file of theirs changed, and the answer they read is the same a, h and k. A teacher who previews the live question does see the handles, as the integrator ruled.
-- The rules and emulator suites, and CI's other browser checks. No file they cover changed, apart from the lab behind the switch.
+- The response inspector showing the submitted a, h and k. The in-memory school keeps no snapshot of this answer, so the inspector says it is unavailable, with the switch on or off.
+- The rules and emulator suites, and CI's other browser checks. The second patch's step has not run on GitHub. No file they cover changed, apart from the lab behind the switch.
 
 ## For the integrator
 
-- **CI does not run the browser check.** No workflow names `tests/browser/grabTheGraph.mjs`. As ruled, `scripts/lib/ciAreas.mjs` and the workflows are untouched. The small patch would be one path in the `student-runtime-browser-gates` area and one step after `newStudentViewBarText.mjs` in the same job. The check takes about 25 seconds and starts its own servers.
+- The second patch, `slice-patches/02-grab-the-graph-in-ci.patch`, puts the browser check in CI: one path and one step. It goes on top of the first.
 - Turning it on is one line, `GRAB_THE_GRAPH = true`. `grabTheGraphFold.test.mjs` pins it to false, so that test changes with it.
 - `vite.config.js` will need a re-cut when the other waiting patches land.
 
