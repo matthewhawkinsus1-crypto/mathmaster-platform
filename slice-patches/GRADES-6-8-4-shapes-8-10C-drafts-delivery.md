@@ -31,7 +31,7 @@ Turns are about the origin only. The numbers and the quadrant change on each dra
 - **Usual mistakes are wrong:** letters exchanged, a corner left out, the figure left where it was, the wrong axis, the wrong way around, x and y traded.
 - **The browser is never sent** the moves, the solution or the corners to place.
 - **The words are held to the figures too:** every point, change, turn and axis named in the prompt, the hints and the explanation.
-- **Planted faults:** 17, all caught. Five are ones audit ten found that the first cut missed.
+- **Planted faults:** 19, all caught. Five are ones audit ten found that the first cut missed.
 - **Seen in a browser** at 1366x768: six of the ten, clear, with no page errors. Phone width and a screen reader were not checked.
 - **Lint:** exit 0. **Switch ledger:** exit 0.
 - **Full platform suite:** 22,137 pass, 0 fail, 2 skipped. That was the first cut (sha256 `f555d59b421e`). Since then only the drafts file and its own test changed; that test passes (15 of 15). The full suite was not run again.
