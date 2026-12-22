@@ -63,6 +63,9 @@ with none, and the ledger record #900 also makes. In C, a test that the top bar'
   heading with the accessibility lane's A11Y-T in. The first and last go red when their rule is taken out. The second does
   not: E's least width for More does nothing since the strip takes a second line, so there is no fault for it to find.
 - **F's Tab order** rests on the browser's `reading-flow` (Chrome 137 or newer). An older browser reaches the tools first.
+- **G is not in the first landing set** (the lead, 2026-12-22). A11Y-M does not apply on F as it stands. Once the accessibility
+  lane's group with M is on main, G is cut again on that, as a pair with the frame lane's SV-2e, with a check that measures a
+  tools button and the phone's Tools button for a student with larger text. The G here is for reading only.
 - **G** takes out this frame's two larger-text rules, which the accessibility lane's A11Y-M makes unnecessary. Before M
   they are needed: the tools' labels would be 27px. Measured for a student with larger text, a tool's label is 120% of
   everyone's (13.3 to 16px on a laptop, 14 to 16.8px on a phone); with M and without G it is about 150%.
