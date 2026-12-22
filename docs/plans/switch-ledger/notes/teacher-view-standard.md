@@ -166,3 +166,9 @@ nothing under it. Home now says there are no classes yet, in the words approved
 for the classic alert, and gives a root administrator the button. Class grid,
 Attendance, Points & passes and the TEAMS tabs say it too. A class with no bell
 times is named on Home, with its page and the bell times one press away.
+
+## Patch 18: Math Tools opens on its list
+
+The first tool opened itself full screen over the menu (first-hour review, row
+40). In the new view the page opens on the list of tools; a tool opens once it
+is chosen. The classic view is as it was.

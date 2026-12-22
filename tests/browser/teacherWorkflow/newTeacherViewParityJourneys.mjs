@@ -82,6 +82,16 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
+    await place(page, 'setup');
+    await tab(page, 'Math Tools');
+    await page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT });
+    if (await page.getByRole('button', { name: /Close full screen/ }).count()) throw new Error('a tool covers the window before one is chosen');
+    await page.locator('.tn-tabs').getByRole('button', { name: 'Demo' }).click({ trial: true });
+    await done('math-tools');
+    await page.locator('.mm-tools-lab-list button').nth(2).click();
+    await page.locator('.mm-tools-lab-tool').waitFor({ timeout: WAIT, state: 'attached' });
+  }],
   ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
     await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
     const home = await page.locator('main').innerText();
