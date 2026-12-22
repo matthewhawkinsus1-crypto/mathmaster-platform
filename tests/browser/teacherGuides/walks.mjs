@@ -19,8 +19,8 @@ export const WALKS = {
     async ({ page, ring }) => { await ring(page.getByText(/^MATH\d+$/).first()); },
     async ({ page, scene, press, ring, button }) => { await scene('&signedOut=1&as=student'); await press('login.student'); await ring(button('login.first')); await press('login.first'); void page; },
     async ({ fill, ring, button, page }) => {
-      await fill('login.id', '910014'); await fill('login.code', 'MATH42'); await fill('login.pin', '2580');
-      await ring(page.locator('form').first(), { at: 'top' }); await button('login.set').waitFor();
+      await fill('login.id', '910014'); await fill('login.code', 'MATH42'); await fill('login.pin', '2580'); await fill('login.again', '2580');
+      await ring(page.locator('form').first(), { at: 'bottom' }); await button('login.set').waitFor();
     },
     async ({ go, scene, press, ring, page, button }) => {
       await scene(''); await go('setup', 'access'); await page.getByLabel('Search students').fill('Period 1'); await press('access.refresh');
@@ -116,4 +116,25 @@ export const WALKS = {
     async ({ press, ring, button }) => { await ring(button('teams.send').first()); await press('teams.send'); },
     async ({ page, ring }) => { await ring(page.getByText(/^Sent \d+ lesson sections/).first()); },
   ],
+};
+
+/*
+ * "If it does not work", where the answer has something to press or look for
+ * that no step walks. The key is the guide and the line's number. The audit of
+ * 22 December 2026 found two of these wrong while every step was right.
+ */
+export const TROUBLES = {
+  'bell-times 1': async ({ go, press, page, fillTimes, look }) => {
+    await go('setup', 'classes');
+    // The fixture's school day already has special times; a teacher's does not.
+    await press('bell.special'); await page.getByRole('button', { name: "Remove Today's Special Times" }).click(); await look();
+    if (await page.locator('details[open]').getByLabel('Period 3 start time').count()) throw new Error('there are time boxes before the button is pressed');
+    await press('bell.createSpecial'); await fillTimes('details[open]'); await press('bell.save');
+  },
+  'reset-pin 1': async ({ go, page, look }) => {
+    await go('setup', 'access'); await look();
+    const row = page.getByText('No PIN yet', { exact: true }).last().locator('xpath=ancestor::div[.//button][1]');
+    const reset = row.getByRole('button', { name: 'Reset PIN' }); await reset.waitFor();
+    if (await reset.isEnabled()) throw new Error('the button works on a student with no PIN');
+  },
 };

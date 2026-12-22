@@ -112,4 +112,3 @@ export default function TeacherHelpPanel({ guideId, onGuide, activeTab, activeVi
     </aside>
   );
 }
-

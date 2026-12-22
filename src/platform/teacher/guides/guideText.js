@@ -27,6 +27,9 @@ export const guideName = (token) => {
 };
 
 /** The tokens in a text, in order: "dol.open", "screen.access". */
+/** The places and screens a guide's steps name, as they are called today. The pictures show them, so a renamed one needs new pictures. */
+export const liveNames = (guide) => [...new Set(guide.steps.flatMap((step) => guideTokens(step.text)))].filter((token) => /^(place|screen)\./.test(token)).map(guideName).sort();
+
 export const guideTokens = (text) => [...String(text).matchAll(TOKEN)].map((match) => `${match[1]}.${match[2]}`);
 
 /** The text in pieces, for the panel: `{ text }`, or `{ text, name: true }` for words that are on the screen. */

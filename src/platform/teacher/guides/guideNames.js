@@ -66,6 +66,7 @@ export const GUIDE_NAMES = Object.freeze({
   'login.id': name('Student ID', LOGIN, 'field'),
   'login.code': name('Class code', LOGIN, 'field'),
   'login.pin': name('Choose a PIN', LOGIN, 'field'),
+  'login.again': name('Type your PIN again', LOGIN, 'field'),
   'login.set': name('Set my PIN and sign in', LOGIN),
   'login.google': name('Continue with Google', LOGIN),
 
@@ -80,6 +81,7 @@ export const GUIDE_NAMES = Object.freeze({
   'bell.start': name('Start', SCHEDULE, 'text'),
   'bell.end': name('End', SCHEDULE, 'text'),
   'bell.special': name('Special bell schedule for today (optional)', SCHEDULE),
+  'bell.createSpecial': name("Create Today's Special Times", SCHEDULE),
   'bell.save': name('Save A/B Schedule', SCHEDULE),
 
   // Plan, Library and Assignments

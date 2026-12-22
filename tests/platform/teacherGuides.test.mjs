@@ -11,7 +11,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { GUIDES, guideById } from '../../src/platform/teacher/guides/guides.js';
 import { GUIDE_CHECKS } from '../../src/platform/teacher/guides/guideChecks.js';
 import { guideScreen, guidesForScreen, shownGuides } from '../../src/platform/teacher/guides/guideShelf.js';
-import { guideTokens, guideWords } from '../../src/platform/teacher/guides/guideText.js';
+import { guideTokens, guideWords, liveNames } from '../../src/platform/teacher/guides/guideText.js';
 import { TEACHER_GUIDES } from '../../src/platform/teacher/guides/teacherGuidesSwitch.js';
 import { ALL_TEACHER_PLACES, TEACHER_PLACES, hasScreen } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 
@@ -66,6 +66,10 @@ test('the help is reached only through the folds that leave nothing behind', () 
   assert.deepEqual(others, [], 'nothing else in the app reaches the help');
 });
 
+test('a guide the owner has not checked says so, first thing', () => {
+  assert.match(squash(raw('src/components/teacher/guides/TeacherHelpPanel.jsx')), /<article className="tg-guide" data-guide=\{guide\.id\}> \{!checked && <p className="tg-mark">Draft\. /);
+});
+
 test('every guide has what a teacher in a hurry needs, in short sentences', () => {
   assert.equal(new Set(GUIDES.map((guide) => guide.id)).size, GUIDES.length);
   GUIDES.forEach((guide) => {
@@ -87,6 +91,12 @@ test('one picture for each step, and no picture without a step', () => {
   const pictures = readdirSync(new URL('src/components/teacher/guides/pictures', root)).sort();
   assert.deepEqual(pictures, GUIDES.flatMap((guide) => guide.steps.map((_step, index) => `${guide.id}-${index + 1}.webp`)).sort(),
     'take them again: node tests/browser/teacherGuides/walk.mjs --pictures');
+});
+
+test('the pictures show the places and screens by the names they have today', () => {
+  const taken = JSON.parse(raw('src/platform/teacher/guides/pictureNames.json'));
+  assert.deepEqual(Object.fromEntries(GUIDES.map((guide) => [guide.id, taken[guide.id]])), Object.fromEntries(GUIDES.map((guide) => [guide.id, liveNames(guide)])),
+    'a place or screen was renamed: the guides already say its new name, and their pictures show the old one. Take them again: node tests/browser/teacherGuides/walk.mjs --pictures');
 });
 
 test('a teacher sees only guides the owner has checked, and only for screens the district has', () => {

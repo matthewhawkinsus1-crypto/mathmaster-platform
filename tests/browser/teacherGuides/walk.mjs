@@ -18,8 +18,8 @@ import path from 'node:path';
 import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
 import { GUIDES } from '../../../src/platform/teacher/guides/guides.js';
 import { GUIDE_NAMES } from '../../../src/platform/teacher/guides/guideNames.js';
-import { guideName, guideTokens } from '../../../src/platform/teacher/guides/guideText.js';
-import { WALKS } from './walks.mjs';
+import { guideName, guideTokens, liveNames } from '../../../src/platform/teacher/guides/guideText.js';
+import { TROUBLES, WALKS } from './walks.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const args = process.argv.slice(2);
@@ -33,6 +33,9 @@ const sampleLesson = readFileSync(path.join(root, 'SAMPLE_AUTHORING_INTENT_V5.js
 const USUAL_MENU = { access: 'usual.access', classes: 'usual.schedule', library: 'usual.library', assignments: 'usual.assignments', classesWorkspace: 'usual.classes', grades: 'usual.grades', parentContacts: 'usual.families', gradeTransfer: 'usual.teams' };
 // A picture is a piece of a small laptop's screen, sharp enough to open at full size.
 const PICTURE = { width: 600, height: 360, scale: 1.5 };
+
+const namesFile = path.join(root, 'src/platform/teacher/guides/pictureNames.json');
+const pictureNames = JSON.parse(readFileSync(namesFile, 'utf8'));
 
 const browser = await chromium.launch();
 const failures = [];
@@ -149,6 +152,7 @@ const walkGuide = async (guide) => {
       await page.getByRole('button', { name: /Save to Library/ }).last().click();
       await settle(page);
     },
+    fillTimes: async (within) => { await page.locator(within).getByLabel('Period 3 start time').fill('10:00'); await page.locator(within).getByLabel('Period 3 end time').fill('10:40'); await settle(page); },
     // What the screen says when it is done.
     says: async (words) => { await page.getByText(words).first().waitFor({ timeout: 12000 }); await settle(page); },
     ring: async (target, { at = 'middle' } = {}) => {
@@ -211,6 +215,17 @@ const walkGuide = async (guide) => {
       if (waiting.length) failures.push(`${guide.id}, step ${step + 1}: the screen does not say ${waiting.map((token) => `"${guideName(token)}"`).join(', ')}`);
       if (rang !== 1) failures.push(`${guide.id}, step ${step + 1}: ${rang} pictures, not one`);
     }
+    for (const [key, trouble] of Object.entries(TROUBLES).filter(([id]) => id.startsWith(`${guide.id} `))) {
+      const entry = guide.wrong[Number(key.split(' ')[1]) - 1];
+      /* eslint-disable no-await-in-loop */
+      await scene('');
+      waiting = guideTokens(`${entry.see} ${entry.fix}`).filter((token) => !(USUAL && /^(place|screen|bar)\./.test(token)));
+      await trouble(tools);
+      await look();
+      /* eslint-enable no-await-in-loop */
+      if (waiting.length) failures.push(`${key}, "${entry.see}": the screen does not say ${waiting.map((token) => `"${guideName(token)}"`).join(', ')}`);
+    }
+    if (PICTURES) pictureNames[guide.id] = liveNames(guide);
     console.log(`ok   ${guide.id}: ${walk.length} steps`);
   } catch (error) {
     failures.push(`${guide.id}, step ${step + 1}: ${error.message.split('\n').slice(0, 3).join(' ')}`);
@@ -224,6 +239,7 @@ const queue = GUIDES.filter((guide) => !only.length || only.includes(guide.id));
 const count = queue.length;
 await Promise.all(Array.from({ length: Number(process.env.WALKERS || 3) }, async () => { while (queue.length) await walkGuide(queue.shift()); }));
 await browser.close();
+if (PICTURES) writeFileSync(namesFile, `${JSON.stringify(pictureNames, null, 1)}\n`);
 if (outside.size) failures.push(`asked for something outside this machine: ${[...outside].join('; ')}`);
 failures.forEach((failure) => console.log(`  - ${failure}`));
 console.log(`${count} guides in the ${USUAL ? 'usual' : 'new'} view, ${Object.keys(GUIDE_NAMES).length} names, ${failures.length} problems.`);

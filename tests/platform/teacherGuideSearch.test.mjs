@@ -46,6 +46,11 @@ test('nothing it does not know is answered: no guide, and the nearest are offere
   for (const empty of ['', ' ', 'a', null, undefined, '???', '🙂']) assert.deepEqual(searchGuides(empty), { asked: false, found: [], near: [] });
 });
 
+test('what the audit asked and the search missed', () => {
+  assert.equal(first('absent yesterday needs to take the exit ticket'), 'dol-open-close');
+  assert.equal(first('move a student to another period'), null);
+});
+
 test('it finds only the guides it is given: an unchecked guide is not found and not offered', () => {
   const without = GUIDES.filter((guide) => guide.id !== 'reset-pin');
   const answer = searchGuides('reset a pin', without);
