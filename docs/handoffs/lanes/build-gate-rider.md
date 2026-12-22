@@ -2,13 +2,38 @@
 
 Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## State (22 December 2026)
+
+**Built and tested in scratch. The full platform suite is running. No patch has been delivered: the integrator's go-ahead by file is still to come.** Scratch commit `6f6d1b6e2`, tree `df9e239bfd0bed58d700c262fd5c0a9a36383a67`, on main `3c11bfcef`.
+
+| Check | Result |
+| --- | --- |
+| New tests (`tests/tools`, `tests/platform`) | 51 pass, 0 fail |
+| The real `ingestStudentSubmissions` on the emulator | 6 pass, 0 fail: two different right tracks, a wrong try then a right one, a forged verdict and forged gates ignored, held while off |
+| Browser check, 1366 by 768, mouse and keyboard, no touch | 9 sections, 852 checks, all pass |
+| Mutations | each new test file shown red with its behaviour broken: 30 in the code, 9 in the screen |
+| Off build against main's | byte for byte the same, 783 files |
+| First load, by content, names held still | off: 0 bytes. On: sign-in +11, student +193, teacher +202 |
+| First-load budget, lint, writing, theme colours, switch ledger | pass |
+| Functions | 280 on main and here, every definition identical. No new server function; `ingestStudentSubmissions` marks it |
+| `tests/tools`, whole folder | 2,052 pass, 0 fail, on the commit before the last change; the tool's own files re-run since |
+| Full platform suite | running |
+
+**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool in every section with one try.
+
+**With other lanes.** Merged with Plane Space's branch it conflicts in the shared lists, and with Grab the Graph's only in the switch table. Whichever lands second is re-cut.
+
+**Two choices to know about.** "A factor exactly twice" does not accept three times, because three times crosses the ground instead of turning back; the prototype accepted it. The screen's result appears at once and the cart then plays, so nobody waits for the ride.
+
+**Not checked.** A real screen reader or a real Chromebook. The real signed-in app: the browser check mounts the question through the app's question engine with a copy of the lesson's bars. The teacher's screens in a browser, apart from the tool's own preview note; Pre-Flight and View Student Work were tested as data. Rules tests (no rules file changed). Printing, Spanish wording, `build:firebase`.
+
 ## Step 1: the plan (22 December 2026, before any product file)
 
 **What it is.** The student slides three root pegs along the ground and sets a stretch, and a cubic track reshapes at once, until it passes every gate: "(x + 2) is a factor" puts the track on the ground at −2, and "dividing by (x − 1) leaves 6" puts it through (1, 6). Then they send a cart down it, and the cart stops at the first gate it misses. (Remainder and Factor Theorems. The design gives TEKS A2.7C and A2.7D; the codes are not confirmed.)
 
 **Where it plugs in.** A new registry tool, `gateRider`, in its own file loaded only when such a question opens, the way Plane Space does it. The design suggested a mode of the Polynomial Workshop. A tool of its own leaves today's workshop untouched and folds out of the build whole. A teacher's question carries a `gateRider` block, read only with the switch on. No lesson is changed in this piece.
 
-**How the server marks it.** The browser sends four whole numbers: three roots (−6 to 6) and the stretch in halves (−4 to 4, never 0). The server reads the gates from its own copy of the question and works out the track's height at each gate in whole numbers, one part per gate. Any track that clears every gate is right. No answer is stored anywhere, and Pre-Flight refuses a question no track can solve. A track the student has not touched is blank and spends no try.
+**How the server marks it.** The browser sends four whole numbers: three roots (−6 to 6) and the stretch in halves (−4 to 4, never 0). The server reads the gates from its own copy of the question and works out the track's height at each gate in whole numbers, one part per gate. Any track that clears every gate is right. No answer is stored anywhere, and Pre-Flight refuses a question no track can solve. A track the student has not touched is stopped by the screen and spends no try (sent straight to the server, it is recorded as a wrong try, as for every tool until the blank rule is on main).
 
 **One thing the rule meets.** In an ordinary lesson, `src/QuestionEngine.jsx` runs a tool's grader on the device for instant feedback, and the server then marks the same work again and records its own result. Every registry tool works this way, Plane Space included. See question 1 to the lanes lead.
 
@@ -68,12 +93,23 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 ## Verdicts and rulings received
 
-None yet.
+**22 December 2026, 21:43 UTC, the lanes lead, in full:**
+
+> Lanes lead: plan received and posted on my board for the integrator's go-ahead by file (gradingManifest.mjs, toolGraders.mjs, submissionIngestion.mjs, the two new grading files, and the CI patch as a separate last one). Answers. A: I RULE the existing pattern is allowed: the device may run the shared grader for instant feedback in an ordinary lesson, on three conditions: no answer key is sent to the browser (yours has none: the rule is computed from the question; prove it with a test that searches everything sent), the recorded mark is only ever the server's, and the tool is not offered in Exit Tickets, Quizzes or Tests until the owner says so (the cart stopping at the first gate missed tells the student which gate is wrong: I have put that to the owner). The integrator may overrule; write the ruling in your status file. B: yes, on record: the integrator's decisions page has the owner's "Open all six lanes" (about 19:37 UTC on 22 December) naming the Gate Rider build; it stays off and out of the demo. C: the Balance lane (claude/lane-build-balance) and the integrator's Plane Space touch the same shared files (vite.config.js, src/tools/toolCatalog.js, toolRegistry.js, toolCapabilities.js, toolSchemas.js, toolStatePersistence.js, workViewInventory.js, mobileToolProfiles.js, MathToolsLab.jsx, questionValue.mjs, responseInspectorView.mjs, authoringIntentV5Core.js, assignmentV5PreflightModel.js, the switch table): cut yours on main with your own separate lines; whichever lands second is re-cut. Until the integrator answers: build and test everything that is a NEW non-grading file; the grading files and every existing file stay in scratch.
+
+**22 December 2026, 21:46 UTC, the lanes lead:** the owner's standing instruction to every lane: note anything that lacks commercial polish under "Polish notes", in the table's shape, and do not stop to fix it.
+
+**Still waiting for:** the integrator's go-ahead by file.
 
 ## Questions for the owner
 
-None yet.
+1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add 193 bytes to the student's first load, 202 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
+2. The Exit Ticket question (the cart shows which gate is wrong) is already with the owner through the lanes lead.
 
 ## Polish notes
 
-None yet.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any tool question, scrolled to work on it, 1366 by 768 (local test page with a copy of the lesson's bars) | The pinned task box covers part of the tool's title row and of the "Open Work View" button | no | student, visitor | not traced | made-up question |
+| Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
+| Any tool question answered wrong (same page) | The message says "Not quite. You have 3 tries left." and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
