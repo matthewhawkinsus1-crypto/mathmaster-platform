@@ -27,7 +27,7 @@ They make the same tree as the single patch pushed earlier today, which they rep
 
 - `npm run lint`: exit 0. `node scripts/switch-ledger.mjs --base c874fbe1d87f --head HEAD`: **exit 0**.
 - **Off build against main's exact build: identical, 783 files** (`diff -r`).
-- `npm run test:platform`: **still running**; this line will be filled in with its real result.
+- `npm run test:platform`: **22,107 pass, 0 fail, 2 skipped** of 22,109 (exit 0). The two skipped are in `tests/platform/retroactiveAccommodationEmulator.test.mjs`, which this patch does not touch: they need a Firestore emulator.
 - `tests/browser/newStudentViewScreens.mjs`: exit 0, **45 checks**: nine cases (laptop, tablet, phone, small phone, 200% text, dark, six accommodations), the keyboard and a Late Pass. The accessibility audit finds nothing.
 - Mutations: 13 of 13 caught.
 - `npm run budget:exact`: within baseline.
@@ -49,7 +49,7 @@ Two, both already allowed to a student: the student's own Late Pass uses, and th
 ## Departures from the approved design, all known ones
 
 1. "Ask my teacher" is not on the assignment page: no question is open there (the integrator's ruling).
-2. There is no "Hide grade" button until the frame lane passes one in; grades show until then (the integrator's ruling).
+2. A hidden grade is not hidden here yet: the choice is the frame lane's (slice 2b), and nothing hands it to these screens. Grades show until then (the integrator's ruling). The masking itself is built and tested.
 3. "Can reopen" with no pass in hand still lists the work, with "See results", and says the student does not have a pass right now. Work already at 100% is listed too, because the list is the one the Late Pass step itself offers.
 4. "Review" on a section shows only once the assignment is closed.
 5. The Weekly Math Path row is on Assignments only when this visit has already loaded the week's progress (Home loads it).

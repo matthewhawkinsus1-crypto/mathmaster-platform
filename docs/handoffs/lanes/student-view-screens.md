@@ -4,7 +4,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 | Slice | What | State |
 | --- | --- | --- |
-| 3 | Assignments list, assignment page | Patches cut; full suite still running. Notes: `slice-patches/SV-3-delivery.md` |
+| 3 | Assignments list, assignment page | Gated; with audit seven. Notes: `slice-patches/SV-3-delivery.md` |
 | 4 | Home | Patches cut; full suite still running. Notes: `slice-patches/SV-4-delivery.md` |
 
 ## Settled by the integrator (22 December)
@@ -18,6 +18,12 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 1. The mock-up says missing work "counts as 0 until it is done". MathMaster's own number leaves missing work out, so today's true words are kept: "N missing — your Classroom grade may be lower".
 2. Rewards and Recommended skills are not on the new Home; the design puts them in Rewards and My Path.
 3. A "Can reopen" row with no pass in hand still shows, and says the student does not have one right now.
+
+4. The design (phone Home) puts "Hide" beside the grade. The frame lane's button is on Grades only. Home already draws one when it is handed the toggle; recommended: hand it over once slice 2b is in.
+
+## Owed after the frame lane's slice 2b
+
+Read the hidden-grade choice from its `useGradesHidden(studentId)`, one line in each of the three screens, in place of `next.gradesHidden`. Not done now: that file is not on main or under these patches. Slice 2b also mounts a screen in `src/app/lazyScreens.js`, so the two mounts clash there and in its ledger record; both are needed.
 
 ## Polish notes
 

@@ -52,6 +52,7 @@ The Late Pass line arrives a moment after the rest, so the cards under it move d
 7. The Late Pass line arrives a moment after the rest (the integrator's ruling), and the cards under it move down once. Its height is not reserved: Home does not know who has an open pass until the read answers, so every student without one would keep an empty gap. No bytes either way.
 8. The goal's place draws nothing: no goal is passed in yet.
 9. Two header bars show, the frame's and today's identity bar, until slice 1c.
+10. The phone design has "Hide" beside the grade. It is built, and draws only when handed the toggle; nothing hands it over yet, and a grade hidden on Grades still shows on Home until slice 2b is joined up.
 
 ## Not checked
 
