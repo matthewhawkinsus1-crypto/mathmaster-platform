@@ -16,12 +16,36 @@ Every number below is this lane's own unless it says otherwise. Product code and
 | SV-4-1, 4-2, 4-2b Home | `615ba8089487`, `d0ad905ecb47`, `13806370ef96` | **TAKE**, after SV-3, with 1c |
 | 05-A question frame | `6148989e9753`; for the landing order `83cf6c717284` | **TAKE**, with 05-C, 1c and 05-D |
 | 05-C the Up place | `45c92eba8a83` | **TAKE**, with 05-A |
-| 05-D one full screen | being cut again | The earlier cut did what it says; must land with 1c |
+| 05-A, 05-C, cut again on `32a5b9bb4` | `c0525b2d3c26`, `bcf4b1defd47` | Read and run; nothing owed. Their lane's gate is still running |
+| 05-D one full screen | `66bbe350fa56` | Read and run; land it with 05-E (below). Its lane's gate is still running |
 | 05-E, 05-F, 05-G | | With audit eleven |
-| SV-1c, 2a to 2d, the Hide join | being cut again | Read on the earlier cuts; nothing blocking found |
+| SV-1c frame, top bar, More, full screen | `d1007a094655` | **TAKE**, with 05-D |
+| 2a to 2d, the Hide join | being cut again | Read on the earlier cuts; nothing blocking found |
 | SV-4-3, and the places lane's slice 6 | | With audit eleven |
 
-**One full platform suite is still owed, on the final stack** with 1c to 2d and 05-D, which are being cut again.
+**One full platform suite is still owed, on the final stack** with 05-D, 05-E and 2a to 2d.
+
+## SV-1c, on main `32a5b9bb4`
+
+Under it: SV-0, TV-1, T-1, SV-3, SV-4, 05-A, 05-C. **Nothing owed.**
+
+- Trees `35261e67ff3b` before it and `9d224385d6fd` after, as stated. Ledger and lint exit 0. Switch off, the build is identical to main with SV-0 and TV-1.
+- Full platform suite: 22,183 tests, 22,181 pass, 0 fail, 2 skipped.
+- Browser, switch on: frame 100 of 100, leaving a secure Test 193, the question 193, Assignments and Home 70, bar text 12. In one busy run the frame gave 98 of 100, both in "every place opens at its top". That scene alone then passed three times, and the whole file passed again.
+- **Four of my planted faults are caught by nothing.** The code is right today; these are tests to add, not to wait for:
+  - A phone hides a save problem in the top bar.
+  - Log Out forgets the full-screen choice.
+  - Log Out leaves the page in full screen.
+  - Full screen can be asked for during a secure Test. SV-0 takes the button away then, so this is a second lock.
+
+**Landing slices 3 to 5 on SV-0, TV-1 and T-1.** Plain `git apply` refuses SV-3-2, SV-4-2, 05-A and 05-C there. Only lists clash (`ciAreas.mjs`, the browser-gate workflow, three ledger records). Keep both sides, ours first; that gives `35261e67ff3b`. The frame lane has joined copies in `slice-patches/base-under-1c/`. The ledger's order test is red between SV-3 and 1c.
+
+## 05-A, 05-C and 05-D, cut again
+
+- Trees as stated, to `5860ba17b64d` with 05-D. A and C change one style rule, one browser check and two tests from the cuts I took. With 05-D on top: switch-off build unchanged, ledger and lint 0, 191 related node tests pass, leaving a secure Test 193 of 193, frame 100 of 100.
+- **05-D fixes both gaps** (the forgotten full-screen choice, two ways out). Five faults of mine in it are all caught in the browser.
+- **Land 05-D with 05-E.** On 05-D alone, in a 683 by 384 window, Log Out in the strip's More starts at the bottom edge and must be scrolled to, so 05-D's own browser check fails (82 pass, 1 fail). The account menu in the top bar still has Log Out. With 05-E it is on the screen and the whole part passes.
+- No full platform suite of mine on 05-D yet.
 
 ## Slices 3, 4 and 5 in landing order
 
