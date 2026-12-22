@@ -2,6 +2,22 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 3: main `3c11bfcef`
+
+Adds #903 (Test Cycle records owner), #904 (grade monitor own classes), #907 (mastery teacher list), #909 (Spotlight class group) and #917 (goal needs evidence), on top of round 2.
+
+**No regression found.** The same 3 faults as round 2, same steps, all also on `32a5b9bb4`:
+
+| # | Fault | Steps | Expected fix |
+|---|---|---|---|
+| 1 | Second teacher sees, reads and can write across the class boundary | 14 emulator steps, identical to round 2 | #901, #902 (not merged yet) |
+| 2 | Library "Assign to class" opens no boxes with a class already chosen | T110 | #922 (on hold) |
+| 3 | New view at 390: name bar over the exit-ticket notice's close button (minor) | N205, N206 | none known |
+
+(1) S202 failed once: the step's workspace was still on "Opening Work View…" when the walk began pressing Tab. It then passed 4 of 4 runs on `3c11bfcef` and 4 of 4 on `32a5b9bb4`. The walk now waits for that placeholder to go. Not counted as a fault. A real Chromebook on a slow link was not tried.
+
+**What this round does not show:** the walk has no step aimed at what #903, #907, #909 or #917 changed, and the grade monitor step (#904) only sees the empty state. Passing here means they broke none of the walked steps, not that their fixes were confirmed.
+
 ## Round 2: main `32a5b9bb4`
 
 Contains #899 (Live Challenge sound) and #900 (graphing calculator reopen), on top of round 1.
@@ -56,100 +72,100 @@ Contains up to #897; none of #899 to #917. Faults 1 to 3 above, plus:
 
 T = teacher. S1 = today's student view at 1366, S2 = at 390. N1, N2 = new view at 1366, 390. X1, X2 = secure Test and practice test at 1366, 390.
 
-| Step | What | Round 1 | Round 2 |
-|---|---|---|---|
-| T101 | sign out, then sign in by keyboard | PASS | PASS |
-| T102 | Home shows today and the class in session | PASS | PASS |
-| T103 | open a class by keyboard (Classes, then Algebra I Period 1) | PASS | PASS |
-| T104 | class hub shows 12 students, lessons and roster | PASS | PASS |
-| T105 | class grades (View Full Gradebook, pick the balance lesson) | PASS | PASS |
-| T110 | Library "Assign to class" with a class already chosen shows the class and date boxes | FAULT | FAULT |
-| T106 | assign the saved practice lesson from the Library to Algebra I Period 1 | PASS | PASS |
-| T107 | Review / Edit Setup opens and Cancel leaves it | PASS | PASS |
-| T108 | TEKS and Mastery for Algebra I Period 1, Student Matrix and Item Analysis | PASS | PASS |
-| T109 | a student's page: Finley Flores, work and a question's steps | PASS | PASS |
-| T201 | a student writes on the scratchpad, saves, then submits that question | PASS | PASS |
-| T202 | Spotlight: teacher asks, student accepts, teacher sees the work, teacher stops | PASS | PASS |
-| T203 | teacher opens that student's saved scratchpad | PASS | PASS |
-| T301 | teacher creates a Live Challenge lobby | PASS | PASS |
-| T302 | student joins from their dashboard | PASS | PASS |
-| T303 | teacher starts, the student answers one round, the standings show | PASS | PASS |
-| T304 | teacher ends the game | PASS | PASS |
-| T401 | grade monitor (Google Classroom screen, grade passback monitor) | PASS | PASS |
-| T402 | Test Cycle: Secure Exams screen | PASS | PASS |
-| T403 | Test Cycle: open its details from Assignments | PASS | PASS |
-| B101 | second teacher account on the same school (stand-in: screens only) | PASS | PASS |
-| S101 | Home offers the open Warm-Up | PASS | PASS |
-| S102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
-| S103 | Classwork question opens | PASS | PASS |
-| S104 | Practice question opens | PASS | PASS |
-| S105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
-| S106 | back to Home | PASS | PASS |
-| S107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
-| S108 | My Math Path opens its week | PASS | PASS |
-| S201 | Home offers the open Warm-Up | PASS | PASS |
-| S202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
-| S203 | Classwork question opens | PASS | PASS |
-| S204 | Practice question opens | PASS | PASS |
-| S205 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
-| S206 | back to Home | PASS | PASS |
-| S207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
-| S208 | My Math Path opens its week | PASS | PASS |
-| N101 | Home offers the open Warm-Up | PASS | PASS |
-| N102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
-| N103 | Classwork question opens | PASS | PASS |
-| N104 | Practice question opens | PASS | PASS |
-| N105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
-| N106 | back to Home | PASS | PASS |
-| N107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
-| N108 | My Math Path opens its week | PASS | PASS |
-| N201 | Home offers the open Warm-Up | PASS | PASS |
-| N202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
-| N203 | Classwork question opens | PASS | PASS |
-| N204 | Practice question opens | PASS | PASS |
-| N205 | teacher opens the exit ticket (DOL) now; the student opens it | FAULT | FAULT |
-| N206 | back to Home | FAULT | FAULT |
-| N207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
-| N208 | My Math Path opens its week | PASS | PASS |
-| X101 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS |
-| X102 | practice test: start, choose an answer, Next, Previous | PASS | PASS |
-| X201 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS |
-| X202 | practice test: start, choose an answer, Next, Previous | PASS | PASS |
+| Step | What | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| T101 | sign out, then sign in by keyboard | PASS | PASS | PASS |
+| T102 | Home shows today and the class in session | PASS | PASS | PASS |
+| T103 | open a class by keyboard (Classes, then Algebra I Period 1) | PASS | PASS | PASS |
+| T104 | class hub shows 12 students, lessons and roster | PASS | PASS | PASS |
+| T105 | class grades (View Full Gradebook, pick the balance lesson) | PASS | PASS | PASS |
+| T110 | Library "Assign to class" with a class already chosen shows the class and date boxes | FAULT | FAULT | FAULT |
+| T106 | assign the saved practice lesson from the Library to Algebra I Period 1 | PASS | PASS | PASS |
+| T107 | Review / Edit Setup opens and Cancel leaves it | PASS | PASS | PASS |
+| T108 | TEKS and Mastery for Algebra I Period 1, Student Matrix and Item Analysis | PASS | PASS | PASS |
+| T109 | a student's page: Finley Flores, work and a question's steps | PASS | PASS | PASS |
+| T201 | a student writes on the scratchpad, saves, then submits that question | PASS | PASS | PASS |
+| T202 | Spotlight: teacher asks, student accepts, teacher sees the work, teacher stops | PASS | PASS | PASS |
+| T203 | teacher opens that student's saved scratchpad | PASS | PASS | PASS |
+| T301 | teacher creates a Live Challenge lobby | PASS | PASS | PASS |
+| T302 | student joins from their dashboard | PASS | PASS | PASS |
+| T303 | teacher starts, the student answers one round, the standings show | PASS | PASS | PASS |
+| T304 | teacher ends the game | PASS | PASS | PASS |
+| T401 | grade monitor (Google Classroom screen, grade passback monitor) | PASS | PASS | PASS |
+| T402 | Test Cycle: Secure Exams screen | PASS | PASS | PASS |
+| T403 | Test Cycle: open its details from Assignments | PASS | PASS | PASS |
+| B101 | second teacher account on the same school (stand-in: screens only) | PASS | PASS | PASS |
+| S101 | Home offers the open Warm-Up | PASS | PASS | PASS |
+| S102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS |
+| S103 | Classwork question opens | PASS | PASS | PASS |
+| S104 | Practice question opens | PASS | PASS | PASS |
+| S105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS |
+| S106 | back to Home | PASS | PASS | PASS |
+| S107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS |
+| S108 | My Math Path opens its week | PASS | PASS | PASS |
+| S201 | Home offers the open Warm-Up | PASS | PASS | PASS |
+| S202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS (1) |
+| S203 | Classwork question opens | PASS | PASS | PASS |
+| S204 | Practice question opens | PASS | PASS | PASS |
+| S205 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS |
+| S206 | back to Home | PASS | PASS | PASS |
+| S207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS |
+| S208 | My Math Path opens its week | PASS | PASS | PASS |
+| N101 | Home offers the open Warm-Up | PASS | PASS | PASS |
+| N102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS |
+| N103 | Classwork question opens | PASS | PASS | PASS |
+| N104 | Practice question opens | PASS | PASS | PASS |
+| N105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS |
+| N106 | back to Home | PASS | PASS | PASS |
+| N107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS |
+| N108 | My Math Path opens its week | PASS | PASS | PASS |
+| N201 | Home offers the open Warm-Up | PASS | PASS | PASS |
+| N202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS |
+| N203 | Classwork question opens | PASS | PASS | PASS |
+| N204 | Practice question opens | PASS | PASS | PASS |
+| N205 | teacher opens the exit ticket (DOL) now; the student opens it | FAULT | FAULT | FAULT |
+| N206 | back to Home | FAULT | FAULT | FAULT |
+| N207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS |
+| N208 | My Math Path opens its week | PASS | PASS | PASS |
+| X101 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS |
+| X102 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS |
+| X201 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS |
+| X202 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS |
 
 ## Second teacher on emulators (main's own rules and functions)
 
-| Step | What | Round 1 | Round 2 |
-|---|---|---|---|
-| E-a0 | teacher a signs in | PASS | PASS |
-| E-a1 | teacher a: Home | PASS | PASS |
-| E-a2 | teacher a: Classes | FAULT | FAULT |
-| E-a3 | teacher a: Assignments | FAULT | FAULT |
-| E-a4 | teacher a: Library | FAULT | FAULT |
-| E-a5 | teacher a: Students | PASS | PASS |
-| E-a6 | teacher a: Grades | FAULT | FAULT |
-| E-a7 | teacher a: TEKS & Mastery | PASS | PASS |
-| E-a8 | teacher a: Secure Exams | PASS | PASS |
-| E-a9 | teacher a: Live Challenge | PASS | PASS |
-| E-a10 | teacher a: Google Classroom | PASS | PASS |
-| E-a11 | teacher a: Action Center | FAULT | FAULT |
-| E-b0 | teacher b signs in | PASS | PASS |
-| E-b1 | teacher b: Home | PASS | PASS |
-| E-b2 | teacher b: Classes | FAULT | FAULT |
-| E-b3 | teacher b: Assignments | FAULT | FAULT |
-| E-b4 | teacher b: Library | FAULT | FAULT |
-| E-b5 | teacher b: Students | PASS | PASS |
-| E-b6 | teacher b: Grades | FAULT | FAULT |
-| E-b7 | teacher b: TEKS & Mastery | PASS | PASS |
-| E-b8 | teacher b: Secure Exams | PASS | PASS |
-| E-b9 | teacher b: Live Challenge | PASS | PASS |
-| E-b10 | teacher b: Google Classroom | PASS | PASS |
-| E-b11 | teacher b: Action Center | FAULT | FAULT |
-| R-1 | second teacher is refused: read the other class record | FAULT | FAULT |
-| R-2 | second teacher is refused: read the other teacher's student row | PASS | PASS |
-| R-3 | second teacher is refused: list every class | FAULT | FAULT |
-| R-4 | second teacher is refused: list every student row | PASS | PASS |
-| R-5 | second teacher is refused: read the other teacher's lesson | FAULT | FAULT |
-| R-6 | second teacher is refused: put own lesson on the other teacher's class | FAULT | FAULT |
+| Step | What | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| E-a0 | teacher a signs in | PASS | PASS | PASS |
+| E-a1 | teacher a: Home | PASS | PASS | PASS |
+| E-a2 | teacher a: Classes | FAULT | FAULT | FAULT |
+| E-a3 | teacher a: Assignments | FAULT | FAULT | FAULT |
+| E-a4 | teacher a: Library | FAULT | FAULT | FAULT |
+| E-a5 | teacher a: Students | PASS | PASS | PASS |
+| E-a6 | teacher a: Grades | FAULT | FAULT | FAULT |
+| E-a7 | teacher a: TEKS & Mastery | PASS | PASS | PASS |
+| E-a8 | teacher a: Secure Exams | PASS | PASS | PASS |
+| E-a9 | teacher a: Live Challenge | PASS | PASS | PASS |
+| E-a10 | teacher a: Google Classroom | PASS | PASS | PASS |
+| E-a11 | teacher a: Action Center | FAULT | FAULT | FAULT |
+| E-b0 | teacher b signs in | PASS | PASS | PASS |
+| E-b1 | teacher b: Home | PASS | PASS | PASS |
+| E-b2 | teacher b: Classes | FAULT | FAULT | FAULT |
+| E-b3 | teacher b: Assignments | FAULT | FAULT | FAULT |
+| E-b4 | teacher b: Library | FAULT | FAULT | FAULT |
+| E-b5 | teacher b: Students | PASS | PASS | PASS |
+| E-b6 | teacher b: Grades | FAULT | FAULT | FAULT |
+| E-b7 | teacher b: TEKS & Mastery | PASS | PASS | PASS |
+| E-b8 | teacher b: Secure Exams | PASS | PASS | PASS |
+| E-b9 | teacher b: Live Challenge | PASS | PASS | PASS |
+| E-b10 | teacher b: Google Classroom | PASS | PASS | PASS |
+| E-b11 | teacher b: Action Center | FAULT | FAULT | FAULT |
+| R-1 | second teacher is refused: read the other class record | FAULT | FAULT | FAULT |
+| R-2 | second teacher is refused: read the other teacher's student row | PASS | PASS | PASS |
+| R-3 | second teacher is refused: list every class | FAULT | FAULT | FAULT |
+| R-4 | second teacher is refused: list every student row | PASS | PASS | PASS |
+| R-5 | second teacher is refused: read the other teacher's lesson | FAULT | FAULT | FAULT |
+| R-6 | second teacher is refused: put own lesson on the other teacher's class | FAULT | FAULT | FAULT |
 
 ## What a PASS does not cover
 

@@ -379,6 +379,8 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
   await step(`${prefix}02`, 'Warm-Up opens and a typed step can be taken by keyboard', page, async () => {
     await button(page, /Start Warm-?Up/i).click();
     await see(page, /Systems Workspace|Question 1 of/i, 30000);
+    // The workspace is a lazy chunk; the dev server can take a while to build it the first time.
+    await page.getByText('Opening Work View…').first().waitFor({ state: 'hidden', timeout: 60000 });
     await byKeyboard(page, /Eliminate y/);
     await settle(page, 800);
   });
