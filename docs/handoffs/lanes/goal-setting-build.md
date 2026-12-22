@@ -11,6 +11,76 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 00:36 UTC: whose goals are these? Read from the code at `bc642e1c`, for the owner's ruling
+
+**Relayed by the lanes lead (00:36 UTC):** the stack on `d65260fb` passed the audit and the lanes lead's gates, and
+re-applies clean on `main` `fadc4f06e` (trees `a497389166d1`, `88798c1890d1`, `0040ae1c94b7`). Before it is called READY,
+the owner ruled, in the integrator's chat: "The goal setting will be a core feature. It is something a teacher can use as
+evidence for their TTESS. it should not be dictated by administration." No code change is asked. Q125 asks the owner
+whether an administrator may see goals at all.
+
+**1. Every path that writes a goal**
+
+| Path | Who | What it does |
+| --- | --- | --- |
+| `setMyGoal`, `functions/mathPathFunctions.js:1535` → `setGoal`, `functions/lib/studentGoalStore.js:124` (creates at 144 and 147) | the signed-in STUDENT, for themselves: `goalContext` (1501) calls `requireStudent` (1502), and the id is the token's, never the request's | creates the goal, and the typed words if allowed |
+| `getMyGoal`, `mathPathFunctions.js:1559` → `goalsFor` (160) → `settleEnded` (103, 104); `setMyGoal` settles too | the same student | writes the verdict of a goal whose end has passed; deletes its words |
+| `combineStudentAccounts`, `accountsFunctions.js:3870` (root check 3871) → `goalsAtMerge` (209; writes 222, 223) | ROOT administrator only | ends the retired account's running goals as switched; deletes its words |
+| `permanentlyDeleteStudent`, `accountsFunctions.js:3164` (3165), through `lib/admin.js:21-23` | ROOT administrator only | deletes all of one student's goal records |
+| `resetPreproductionTestData`, `accountsFunctions.js:2469` (2470), through `lib/admin.js:161-163` | ROOT administrator only; refused once the production lock is set | deletes every goal record |
+| operator scripts (student purge, district purge) | whoever holds the project's operator credentials | delete |
+
+`firestore.rules:1277, 1278, 1281` refuse every browser, of every role, for all three collections.
+- **Can an administrator SET, REQUIRE, EDIT or LOCK a goal? No.** No function does any of these for anyone but the
+  student, and no field exists for it. (`GOAL_WRITES_UNLOCKED`, `studentGoals.mjs:33`, is a build constant, not a lock on
+  a goal.) `suggestedBy` is always `'student'` (`studentGoals.mjs:226`). Nobody can edit a goal, the student included.
+- **Can an administrator END or DELETE one? Only the root administrator, and only by combining accounts, deleting the
+  student, or the pre-production reset.** No function targets a single goal. A teacher can do neither.
+- **Indirect:** the root administrator can turn a student's account off (the goal functions then refuse, `mathPathFunctions.js:1510`) or
+  move the student to another class (`setStudentClass`, `accountsFunctions.js:2003`), after which the old class's running
+  goal is no longer shown.
+
+**2. Who can read goals today**
+- **An administrator: no goal's content, through the product.** The root administrator sees COUNTS only: a combine's dry
+  run (how many goals have typed words, `accountsFunctions.js:3909`), the merge record (4010), the delete dry run and the
+  reset preview (documents per collection). There is no district or campus administrator function that touches goals.
+- **Outside the product:** an operator with project credentials can read everything, and `scripts/export-district-data.mjs`
+  exports a district's goals, typed words included, since the inventory lists all three as the district's
+  (`tests/platform/tenancy/tenancyInventory.mjs:178-180`).
+- **A teacher: nothing.** No function and no screen gives a teacher a goal. The record already names the class's teacher
+  (`authorizedTeacherEmails`, `studentGoals.mjs:219`), but nothing reads that field yet.
+
+**3. Wording about evaluation or T-TESS**
+- **In the code of this branch: none.** A search for "T-TESS", "TTESS" and "teacher evaluation" in every file outside
+  `slice-patches/` finds nothing. ("apprais…" occurs only in unrelated ASVAB questions.)
+- **In the DESIGN page, yes** (`docs/plans/2026-12-20-student-goal-setting-design.md`, on the design branch, not on main):
+  section 1.2 quotes the rubric, and section 3.5 describes the teacher's own evidence page, which says it "is not a rating".
+
+**4. Whose goals, and what was planned**
+- **In S1 to S1c they are the STUDENT'S own.** The student picks the skill, the target and the plan. Nothing is the
+  teacher's: no teacher goal, note, reply or evidence page exists.
+- **S2 as planned adds nothing for a teacher or an administrator screen.** It is `checkInMyGoal`, the student's weekly
+  look-back. A look-back can say "I want help from my teacher", but the teacher sees it only in a later slice.
+- **Later slices, not built.** For the TEACHER: `listClassGoals`, `acknowledgeGoalCheckIns`, `updateClassGoal` (end a
+  goal, hide typed words), `suggestClassGoal` (the student still chooses), and `getGoalEvidenceReport` (the evidence page,
+  printed by the teacher). For ADMINISTRATORS: only `getGoalDistrictCounts`, rounded counts with no teacher named,
+  already deferred.
+
+**Three places where the build and the owner's words do not yet meet (for a ruling; nothing changed)**
+1. **The switch is a district's.** `studentGoals` is off for every district and is turned on in a district's record, by an
+   operator script (`scripts/write-district-record.mjs`); no administrator screen sets it. So today a district as a whole
+   can be without goals. If "core" means every teacher has it, that is a decision about the switch. Typed words are a
+   district setting too (`studentGoalOwnWords`), and the refusal says "Your school has not turned on writing your own
+   words." (`studentGoals.mjs:159`).
+2. **After S1 to S1c a teacher has no evidence to use.** The evidence is in the teacher slices. If that is the point of
+   the feature, they could come before anything for administrators. Recommendation: drop `getGoalDistrictCounts` from the
+   plan unless Q125 says otherwise.
+3. **The data map describes teacher fields not built yet** (`scripts/lib/districtDataMapNotes.mjs`, from line 1105: the
+   teacher's acknowledgement and note, hiding words, "the teacher who suggested or ended it"). True of the plan, not of
+   the code. To be made exact in the next cut that touches it.
+
+S2 does not start.
+
 ## 2026-12-22 00:04 UTC: audit TAKE on all three; S1b gains one test; the stack cut on `main` `d65260fb`
 
 **Verdict (relayed by the lanes lead):** the final recut on `09b0271d` is audit **TAKE on all three** (00:01 UTC, 22
