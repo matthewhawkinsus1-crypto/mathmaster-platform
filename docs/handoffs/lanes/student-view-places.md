@@ -8,10 +8,10 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 22 December
 
-**Slice 6 is GATED, Live Challenge with it, on the copy of b46c8e556:** full platform suite 22,241 tests, 22,239 passed, 0 failed, 2 skipped,
-exit 0. The copy has since taken `SV-2f`, `main` `3c11bfcef` and the screens lane's two mounts cut after TV-1. On this newest copy: lint, the
-switch ledger (exit 0), the exact build with the switch off, and all 421 checks of this lane's browser driver, at 1366 x 768 and 390
-wide, light and dark, by keyboard. The full suite is running on it too. It rests on patches of other lanes that are not all gated yet.
+**Slice 6 is GATED, Live Challenge with it, on the copy below** (published at cd2309bbf, `main` `3c11bfcef`): full platform suite 22,247 tests,
+22,245 passed, 0 failed, 2 skipped, exit 0. Also lint, the switch ledger (exit 0), the exact build with the switch off, and all 421 checks
+of this lane's browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. It rests on other lanes' patches; each says on its
+own page whether it is gated alone.
 
 **New: Live Challenge hands its way out to the top bar** (`SV-6-4`, `SV-6-5`). In a lobby and in
 a round the top bar's Up names where today's button goes, and presses it; today's button is not drawn a second time. A full-screen
@@ -104,8 +104,8 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `c884
 
 Rows 1 to 13 are the frame, screens and question frame lanes' own files, and none clashes. A row named `base-` is another lane's patch cut again here.
 
-**Checked on 22 December, on the whole copy:** lint; the switch ledger exits 0; every part of this lane's browser driver, 421 checks. The full
-platform suite is running. The other lanes' browser drivers were not run here.
+**Checked on 22 December, on the whole copy:** lint; the switch ledger exits 0; every part of this lane's browser driver, 421 checks; the full
+platform suite, 0 failed. The other lanes' browser drivers were not run here.
 
 **With the switch off, the copy is `main` + TV-1, byte for byte** (`diff -r`). TV-1 is the owner's yes to Q189: today's navigation is not drawn
 over a running practice test. The one Rewards file that differed before no longer does.
@@ -114,9 +114,10 @@ over a running practice test. The one Rewards file that differed before no longe
 Test Cycle page, a Corrections page and a Recovery (tried here, by keyboard; on a phone the bar is hidden in a Recovery question). The
 first-load sizes and the timings below were measured on an older copy.
 
-**Still to come:** the screens lane's final `SV-4-3-home-on-demand`, with the first draw in it, once they say it is gated. It replaces
-`base-SV-4-3-on-SV-6`; `SV-6-5`'s ledger record is cut again with it, and the first load and the timings below are measured again.
-`SV-2e` and `05-G` wait for `A11Y-M`.
+**Next copy, held:** the lanes' newest cuts in the frame lane's landing order, on `main` `870b3d781`, all 30 rows clean, and with the screens lane's
+final `SV-4-3-home-on-demand` (`598bb429`) in place of `base-SV-4-3-on-SV-6`. Tried here: `SV-6-5` needs one ledger record cut again; lint 0,
+ledger 0, switch off exact, 421 of 421 browser checks. Its full suite is running. It is published once the screens lane says `SV-4-3` is gated;
+then the first load and the timings below are measured again. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
