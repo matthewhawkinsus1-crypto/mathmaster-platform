@@ -82,6 +82,23 @@ counts. The number of students is not known here, because finding it means readi
 All ten main patches apply together, in the table's order. The two rules patches apply in either order. `firestore.rules.district-draft`
 on main is not changed; the `-880` patches carry the same clauses to PR #880's rules, and add a test with the district switch on.
 
+## A later, separate finding: `SIGN-IN-ADDRESS-SERVER-ONLY`
+
+From `review-restore-deletion.md` on `claude/lane-review-restore-deletion`, finding 8. A teacher's browser can write `linkedEmail` on a student's row
+(`firestore.rules`, `serverOwnedIdentityFields`), and permanently deleting that student removes the sign-in account the address names.
+
+**The MINOR rating is right.** The deletion skips an address that belongs to another linked student, a teacher or the root administrator, so it reaches only
+an account linked to nobody, and signing in with Google again makes a new one. No grade or work is under such an account. Two things to add: the address may be anyone's in the
+project, another district's teacher waiting to be added included; and the same field is one the Google Classroom screen matches students by, so a wrong one can also suggest a wrong match.
+
+**A rules change is right, and small:** the field joins the list no browser may write, beside `googleEmail`. **Nothing legitimate breaks:** in `src/` no
+code writes it, and no code saves a whole roster row; every browser write to a row names its own fields. Two functions write it, the first Google sign-in and "unlink"
+(`classroomFunctions.js:447`, `accountsFunctions.js:686`), and rules do not apply to them. The same line goes in `functions/shared/studentIdentity.mjs`, whose list a test keeps
+equal; only tests read that list, so no functions deploy is needed. `firestore.rules.district-draft` on main has it too.
+
+Tests: the student, the teacher of record and the root administrator are each refused changing, adding or removing it, and creating a row that has it; ordinary saves on a row that has it still
+pass. Undone in the rules alone, two of the four tests fail, on both versions. Whole rules suites: STILL RUNNING, so it is not gated yet.
+
 ## Checksums and trees
 
 | Patch | sha256 | Tree |
@@ -99,4 +116,6 @@ on main is not changed; the `-880` patches carry the same clauses to PR #880's r
 | `SCRATCHPAD-READ-FAILED` | `4b7d9740910aeaff125a9eb9ad8b8ad93434f906ad62e7ced2cb13a06cb38d7e` | `73f7c5aeb75b`: `1eed3babd66d33d84b0f79c9d3e0e3c9b5b6b477`<br>`dc3ce3280282`: `c6760fbff62b9f0aafec06e063bae9dd2af17748` |
 | `SCRATCHPAD-REMOVED-PAGE` | `e9cde829850b57f779f5918850a3034a77f410039d6998c93cc8575580bfab17` | `73f7c5aeb75b`: `6cae84e5210b1ce8f700fac3ff5ad5d9b9d6cd5e`<br>`dc3ce3280282`: `8230fb43e699fd7a2b46d17df893bb5461a65ac5` |
 | `MASTERY-TEACHER-LIST-ON-C874FBE1D` | `4733456061944327d033e8f6cbe9b259220788ed1237fda4ee4408ef4374e139` | `c874fbe1d87f`: `f2ff518a1e3473467095585fe669e110bcf1a6bf` |
+| `SIGN-IN-ADDRESS-SERVER-ONLY` | `cfec1ea5e6f9ce1a4f0980ce83e37ad26b1aaee7966e386c3e8795d8125f5850` | `7410a50b033d`: `71a4b9417a8f6521ec196078fe8eb18c2b76a713` |
+| `SIGN-IN-ADDRESS-SERVER-ONLY-880` | `90b649295a95d6e533436679b0d2f64bf22c4e8049c0c3bd53f0341c1f7d7462` | `7f193d5c404e`: `fc3f89d3eca4c47c529bfc8007370f1de4a11c29` |
 
