@@ -1,6 +1,6 @@
 # Polish fixes, teacher data screens
 
-**Not ready for audit yet (2026-12-22, 22:30 UTC):** one full platform suite is running on all of these together, and the accessibility scenes of the four screens before it. Their results go here when they end.
+**Ready for audit (2026-12-22, 23:40 UTC): the seven patches in the first table.** The eleven wording patches are apart, in `WORDS-before-after.md`; they wait for the owner and for their own suite.
 
 **Base: main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85`** (tree `64b45191617c`). The patches were first cut on `3c11bfcef`; that main changed none of their files, so each patch file is unchanged and applies there with `git am`. The trees below are on `870b3d781`.
 
@@ -45,7 +45,14 @@
 
 ## What ran
 
-The full platform suite and the accessibility scenes: running, no result yet.
+All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`):
+
+| Check | Result |
+| --- | --- |
+| Full platform suite | 22,127 run, 22,124 pass, 1 fail, 2 skipped |
+| The one failure | `testsAffected.test.mjs`, "a real sample was checked (38)". It samples past pull requests from git's history, and this container held a short copy. Plain main fails the same way here. With the history fetched, it passes 5 of 5 on the seven together |
+| Accessibility scenes | Action Center, Secure Exams, Students and TEKS & Mastery, 13 scenes on a laptop and a phone: no violation |
+| Lint | No error in the changed files. The whole-repository lint was run on `TEKS-SCREEN-BUTTONS` only |
 
 | Check | Result |
 | --- | --- |

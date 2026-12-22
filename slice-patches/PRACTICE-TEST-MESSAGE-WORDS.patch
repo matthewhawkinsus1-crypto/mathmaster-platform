@@ -1,0 +1,155 @@
+From 673b295fc1893579247c6b943f5a240edb687caa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:17:12 +0000
+Subject: [PATCH 1/2] A new practice test is announced without its code
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/practice-test-message-words.md      | 11 +++++
+ .../assessment/TeacherSecureExamDashboard.jsx |  6 +--
+ tests/browser/accessibilityTeacherScreens.mjs |  3 +-
+ .../practiceTestMessageWords.test.mjs         | 41 +++++++++++++++++++
+ 4 files changed, 57 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/practice-test-message-words.md
+ create mode 100644 tests/platform/practiceTestMessageWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/practice-test-message-words.md b/docs/plans/switch-ledger/notes/practice-test-message-words.md
+new file mode 100644
+index 000000000..7f0aac194
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/practice-test-message-words.md
+@@ -0,0 +1,11 @@
++# A new practice test is announced without its code (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Secure Exams, Create a practice test.
++
++| Today | Proposed |
++| --- | --- |
++| Secure session created for Parker Adler: exam_mock_8f9e1ce7-… | Practice test created for Parker Adler. It is in the monitor below. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/practiceTestMessageWords.test.mjs`.
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index e09a764e3..d6fdcd312 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -62,7 +62,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+     if (!canCreate) return;
+     setCreating(true); setMessage('');
+     try {
+-      const result = await createSecureExamSession({
++      await createSecureExamSession({
+         studentId,
+         examType,
+         accommodationsConfirmed,
+@@ -70,7 +70,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+         releasePolicy: releaseAutomatically ? 'automatic' : 'teacher',
+       });
+       const student = students.find((entry) => String(entry.id) === String(studentId));
+-      setMessage(`Secure session created for ${formatStudentLabel(student || studentId, { lastFirst: false })}: ${result.session.examSessionId}`);
++      setMessage(`Practice test created for ${formatStudentLabel(student || studentId, { lastFirst: false })}. It is in the monitor below.`);
+       setMonitorKey((value) => value + 1);
+     } catch (error) { setMessage(error.message || 'Could not create the secure exam session.'); }
+     finally { setCreating(false); }
+@@ -100,7 +100,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+           <span><strong>Release results automatically when the student submits.</strong> {releaseAutomatically ? 'The student sees their score, answers and worked solutions as soon as they finish.' : 'Results wait until you choose "Release score, answers and solutions" in the monitor below.'}</span>
+         </label>
+         <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 13, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}><input type="checkbox" checked={accommodationsConfirmed} onChange={(event) => setAccommodationsConfirmed(event.target.checked)} /><span><strong>Teacher/proctor confirms documented exam accommodations.</strong> This explicit confirmation is required before MathMaster applies a support-plan calculator that would deviate from the base simulation policy.</span></label>
+-        {message && <p role="status" style={{ color: message.startsWith('Secure session') ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontWeight: 700 }}>{message}</p>}
++        {message && <p role="status" style={{ color: message.startsWith('Practice test created') ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontWeight: 700 }}>{message}</p>}
+       </section>
+       <ProctorLiveMonitor key={monitorKey} students={students} />
+     </div>
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9c..22b74a5be 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -594,7 +594,8 @@ const createPracticeTestSession = async (page) => {
+   const first = await student.locator('option').evaluateAll((options) => options.map((option) => option.value).find(Boolean));
+   await student.selectOption(first);
+   await main.getByRole('button', { name: 'Create session' }).click();
+-  await main.getByRole('status').filter({ hasText: 'Secure session created' }).waitFor({ timeout: 30_000 });
++  // Words for the owner's yes (notes/practice-test-message-words.md); what is checked is the same.
++  await main.getByRole('status').filter({ hasText: 'Practice test created' }).waitFor({ timeout: 30_000 });
+   await main.getByRole('region', { name: 'Live proctor monitor sessions' }).getByRole('button', { name: 'Pause' }).first().waitFor({ timeout: 30_000 });
+   await page.waitForTimeout(900);
+ };
+diff --git a/tests/platform/practiceTestMessageWords.test.mjs b/tests/platform/practiceTestMessageWords.test.mjs
+new file mode 100644
+index 000000000..8e13988b9
+--- /dev/null
++++ b/tests/platform/practiceTestMessageWords.test.mjs
+@@ -0,0 +1,41 @@
++// A NEW PRACTICE TEST IS ANNOUNCED WITHOUT ITS CODE.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "setMessage(`Secure session created for ${formatStudentLabel(student || studentId, { lastFirst: false })}: ${result.session.examSessionId}`);",
++    "setMessage(`Practice test created for ${formatStudentLabel(student || studentId, { lastFirst: false })}. It is in the monitor below.`);"
++  ],
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "const result = await createSecureExamSession({",
++    "await createSecureExamSession({"
++  ],
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "message.startsWith('Secure session')",
++    "message.startsWith('Practice test created')"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
++
++test('the good news is still green: the colour is chosen by how the message starts', () => {
++  const source = executableSource(readFileSync(new URL('../../src/components/assessment/TeacherSecureExamDashboard.jsx', import.meta.url), 'utf8'));
++  const said = source.match(/setMessage\(`([^$`]*)\$\{formatStudentLabel/)[1];
++  const green = source.match(/message\.startsWith\('([^']+)'\) \? 'var\(--mm-success-text\)'/)[1];
++  assert.ok(said.startsWith(green), `"${said}" starts with "${green}"`);
++});
+-- 
+2.43.0
+
+
+From 7489c8f27dd7a511bcdd16fe771fbadaa1ed4826 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:17:13 +0000
+Subject: [PATCH 2/2] Ledger: A new practice test is announced without its code
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../assessment/TeacherSecureExamDashboard.jsx.json           | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+new file mode 100644
+index 000000000..22ba69a37
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"103ae08ed6c6e7e1","at":"+73","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
++{"key":"bc7b9e7d8ded5d83","at":"+65","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
++{"key":"bebfab9c04a981c0","at":"+103","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"}
++]
+-- 
+2.43.0
+

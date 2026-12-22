@@ -1,0 +1,174 @@
+From 311710b06e3cf6018f0bb1a7d576f00525c5d62b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:07:56 +0000
+Subject: [PATCH 1/2] Grade Export says a student has no final grade yet
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/grade-export-reason-words.md        | 12 ++++++
+ .../teacher/GradeTransferCenter.jsx           |  3 +-
+ .../gradeTransfer/transferReasonWords.js      | 14 +++++++
+ .../platform/gradeExportReasonWords.test.mjs  | 37 +++++++++++++++++++
+ .../teacherSurfaceStudentIdentity.test.mjs    |  2 +-
+ 5 files changed, 66 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-reason-words.md
+ create mode 100644 src/platform/gradeTransfer/transferReasonWords.js
+ create mode 100644 tests/platform/gradeExportReasonWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/grade-export-reason-words.md b/docs/plans/switch-ledger/notes/grade-export-reason-words.md
+new file mode 100644
+index 000000000..3389ceed3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-reason-words.md
+@@ -0,0 +1,12 @@
++# Grade Export says a student has no final grade yet (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Grade Export, students left out.
++
++| Today | Proposed |
++| --- | --- |
++| No finalized canonical grade | No final grade yet |
++| Canonical grade needs review | This grade needs your review |
++
++Nothing but the words on the screen changes. Held by `tests/platform/gradeExportReasonWords.test.mjs`.
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7e2734801..ddbac1b7a 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -52,6 +52,7 @@ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelMode
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import useGradeTransferUnits from './useGradeTransferUnits.js';
+ import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
++import { transferReasonWords } from '../../platform/gradeTransfer/transferReasonWords.js';
+ import './teacherWorkspace.css';
+ import './gradeExport.css';
+ 
+@@ -153,7 +154,7 @@ const ExportRow = memo(function ExportRow({
+           <details style={{ marginTop: 4 }}>
+             <summary className="tw-small tw-link" style={{ display: 'inline' }}>Held back, excused or needing review ({people.length})</summary>
+             <ul className="tw-small" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+-              {people.map((item, index) => <li key={`${item.studentId}-${item.reason}`}>{names[index]}: {item.reason}</li>)}
++              {people.map((item, index) => <li key={`${item.studentId}-${item.reason}`}>{names[index]}: {transferReasonWords(item.reason)}</li>)}
+             </ul>
+           </details>
+         )}
+diff --git a/src/platform/gradeTransfer/transferReasonWords.js b/src/platform/gradeTransfer/transferReasonWords.js
+new file mode 100644
+index 000000000..deacf90bc
+--- /dev/null
++++ b/src/platform/gradeTransfer/transferReasonWords.js
+@@ -0,0 +1,14 @@
++/*
++ * WHY A STUDENT IS LEFT OUT OF A GRADE EXPORT, IN A TEACHER'S WORDS.
++ *
++ * The reason itself is not changed: it is saved with the export, and the
++ * server compares it, letter for letter, to decide what a student is shown
++ * (functions/shared/myTeamsGrades.mjs, NO_GRADE_REASON). Only what the
++ * teacher's screen writes is.
++ */
++const WORDS = Object.freeze({
++  'No finalized canonical grade': 'No final grade yet',
++  'Canonical grade needs review': 'This grade needs your review',
++});
++
++export const transferReasonWords = (reason) => WORDS[reason] || reason;
+diff --git a/tests/platform/gradeExportReasonWords.test.mjs b/tests/platform/gradeExportReasonWords.test.mjs
+new file mode 100644
+index 000000000..ecbaa50e6
+--- /dev/null
++++ b/tests/platform/gradeExportReasonWords.test.mjs
+@@ -0,0 +1,37 @@
++// GRADE EXPORT SAYS A STUDENT HAS NO FINAL GRADE YET.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { transferReasonWords } from '../../src/platform/gradeTransfer/transferReasonWords.js';
++import { TEAMS_NO_GRADE_REASON } from '../../functions/shared/teamsMakeupRules.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/GradeTransferCenter.jsx",
++    "{names[index]}: {item.reason}</li>",
++    "{names[index]}: {transferReasonWords(item.reason)}</li>"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
++
++test('the stored reason has plain words, and is itself still the one the server compares', () => {
++  assert.equal(transferReasonWords(TEAMS_NO_GRADE_REASON), 'No final grade yet');
++  assert.equal(transferReasonWords('Canonical grade needs review'), 'This grade needs your review');
++  const model = readFileSync(new URL('../../src/platform/gradeTransfer/gradeTransferModel.js', import.meta.url), 'utf8');
++  assert.ok(model.includes(`reason: '${TEAMS_NO_GRADE_REASON}'`), 'what an export saves is unchanged');
++});
++
++test('a reason that is already in plain words is shown as it is', () => {
++  assert.equal(transferReasonWords('Practice Pass'), 'Practice Pass');
++});
+diff --git a/tests/platform/teacherSurfaceStudentIdentity.test.mjs b/tests/platform/teacherSurfaceStudentIdentity.test.mjs
+index be7c2bf51..2abbf7ba7 100644
+--- a/tests/platform/teacherSurfaceStudentIdentity.test.mjs
++++ b/tests/platform/teacherSurfaceStudentIdentity.test.mjs
+@@ -404,7 +404,7 @@ test('Grade Export names SIS-fix rows and held-back students with labels, from t
+   assert.match(source, /peopleLabels=\{peopleLabelsOf\(unit\)\}/);
+   const row = region(source, 'const ExportRow = memo(function ExportRow(', '\n});', 'one export line');
+   assert.match(row, /const people = unitPeople\(unit\);\s*const names = peopleLabels \? peopleLabels\.split\(NAME_SEPARATOR\) : \[\];/);
+-  assert.match(row, /people\.map\(\(item, index\) => <li key=\{`\$\{item\.studentId\}-\$\{item\.reason\}`\}>\{names\[index\]\}: \{item\.reason\}<\/li>\)/);
++  assert.match(row, /people\.map\(\(item, index\) => <li key=\{`\$\{item\.studentId\}-\$\{item\.reason\}`\}>\{names\[index\]\}: \{transferReasonWords\(item\.reason\)\}<\/li>\)/); // the reason in plain words (transferReasonWords.js)
+   assert.match(source, /plan\.withheld\.map\(personLabel\)/);
+   assertImported(source, ['compareStudentsByName', 'formatStudentLabel', 'studentIdentityIndexFor'], STUDENT_NAME_MODULE, file);
+   assert.ok(importsFrom(source, 'transferStudentLabel', '\\.\\./\\.\\./platform/gradeTransfer/gradeTransferModel\\.js'));
+-- 
+2.43.0
+
+
+From b70277ed9f8ba01eaaf7d7b83fc2e99f6e2b991d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:07:56 +0000
+Subject: [PATCH 2/2] Ledger: Grade Export says a student has no final grade
+ yet
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/GradeTransferCenter.jsx.json       | 4 ++++
+ .../src/platform/gradeTransfer/transferReasonWords.js.json    | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+new file mode 100644
+index 000000000..fcc9b04b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"54ed43809816c463","at":"+157","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
++{"key":"a582fab7866467be","at":"+55","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
+new file mode 100644
+index 000000000..cfc478a8c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bde00d901acc022f","at":"+1,14 (added)","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"}
++]
+-- 
+2.43.0
+

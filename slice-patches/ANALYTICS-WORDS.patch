@@ -1,0 +1,121 @@
+From 3404533477cd953117a0c324f3a24fa11c029548 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:30 +0000
+Subject: [PATCH 1/2] Analytics says how many students a number is about
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/notes/analytics-words.md    | 12 +++++++
+ .../analytics/DistrictAnalyticsView.jsx       |  4 ++-
+ tests/platform/analyticsWords.test.mjs        | 34 +++++++++++++++++++
+ 3 files changed, 49 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/analytics-words.md
+ create mode 100644 tests/platform/analyticsWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/analytics-words.md b/docs/plans/switch-ledger/notes/analytics-words.md
+new file mode 100644
+index 000000000..ecd676600
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/analytics-words.md
+@@ -0,0 +1,12 @@
++# Analytics says how many students a number is about (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Analytics.
++
++| Today | Proposed |
++| --- | --- |
++| n=0 evidence-qualified | 0 students have enough work to count |
++| n=0; Diagnostic Level 6 is an alternate official pathway | 0 students have enough work to count. A Diagnostic Level 6 is another official way to qualify. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/analyticsWords.test.mjs`.
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 07830d4fa..4f7317828 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,10 +2,12 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
++const counted = (n) => `${n} ${n === 1 ? 'student has' : 'students have'} enough work to count`;
++
+ export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness' }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
+-  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
++  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={counted(readiness.digitalSAT.sampleSize)} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={counted(readiness.act.sampleSize)} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/tests/platform/analyticsWords.test.mjs b/tests/platform/analyticsWords.test.mjs
+new file mode 100644
+index 000000000..4e2e1aac2
+--- /dev/null
++++ b/tests/platform/analyticsWords.test.mjs
+@@ -0,0 +1,34 @@
++// ANALYTICS SAYS HOW MANY STUDENTS A NUMBER IS ABOUT.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`}",
++    "note={counted(readiness.digitalSAT.sampleSize)}"
++  ],
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.act.sampleSize} evidence-qualified`}",
++    "note={counted(readiness.act.sampleSize)}"
++  ],
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`}",
++    "note={`${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`}"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+-- 
+2.43.0
+
+
+From adb4f1d0b5de2b65a6f4b86c163abd4a390da19d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:31 +0000
+Subject: [PATCH 2/2] Ledger: Analytics says how many students a number is
+ about
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/analytics/DistrictAnalyticsView.jsx.json   | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+new file mode 100644
+index 000000000..fbd97949a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"20a0e414791be759","at":"+10","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
++{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"}
++]
+-- 
+2.43.0
+

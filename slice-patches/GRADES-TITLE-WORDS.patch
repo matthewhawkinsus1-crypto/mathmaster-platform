@@ -1,0 +1,133 @@
+From 97141ad920adb81f7a95c53d6ddc22a3b9c27350 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:17:16 +0000
+Subject: [PATCH 1/2] The Grades page is titled Grades
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/notes/grades-title-words.md | 11 +++++++++
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ tests/browser/accessibilityTeacherScreens.mjs |  3 ++-
+ .../firstLoadTeacherHeadroom.test.mjs         |  3 ++-
+ tests/platform/gradesTitleWords.test.mjs      | 24 +++++++++++++++++++
+ 5 files changed, 40 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grades-title-words.md
+ create mode 100644 tests/platform/gradesTitleWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/grades-title-words.md b/docs/plans/switch-ledger/notes/grades-title-words.md
+new file mode 100644
+index 000000000..97d48254f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-title-words.md
+@@ -0,0 +1,11 @@
++# The Grades page is titled Grades (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Grades.
++
++| Today | Proposed |
++| --- | --- |
++| Gradebook and Evidence | Grades |
++
++Nothing but the words on the screen changes. Held by `tests/platform/gradesTitleWords.test.mjs`.
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..060939d32 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1498,7 +1498,7 @@ export default function TeacherWorkspace({
+ 
+           {teacherTab === 'grades' && !gradebookGrid && (
+             <div>
+-              <h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>
++              <h2 style={{ marginTop: 0 }}>Grades</h2>
+               {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
+               {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
+ 
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9c..7fbb410f3 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -198,7 +198,8 @@ const openCardMenu = async (page) => {
+ // class is chosen.
+ const openGradebookTable = async (page) => {
+   await goTo(page, 'Grades');
+-  await page.getByRole('heading', { name: 'Gradebook and Evidence' }).waitFor({ timeout: 30_000 });
++  // Words for the owner's yes (notes/grades-title-words.md); what is checked is the same.
++  await page.getByRole('heading', { name: 'Grades', exact: true }).waitFor({ timeout: 30_000 });
+   await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().evaluate((button) => button.click());
+   await page.locator('select[aria-label="Gradebook assignment"]:not([disabled])').selectOption('a-today');
+   await page.locator('table tbody tr').first().waitFor({ timeout: 30_000 });
+diff --git a/tests/platform/firstLoadTeacherHeadroom.test.mjs b/tests/platform/firstLoadTeacherHeadroom.test.mjs
+index 492b675a7..5bdc48db8 100644
+--- a/tests/platform/firstLoadTeacherHeadroom.test.mjs
++++ b/tests/platform/firstLoadTeacherHeadroom.test.mjs
+@@ -106,7 +106,8 @@ test('the Assignments screen waits for its JSX as it waits for the authoring cod
+ test('the gradebook and Administration: busy and named while their code arrives, and a failure reaches AppErrorBoundary', () => {
+   assert.match(workspace, /if \(teacherTab === 'grades' && gradebook\.failure\) throw gradebook\.failure;/);
+   const grades = region(workspace, "{teacherTab === 'grades' && !gradebookGrid && (", "{teacherTab === 'gradeTransfer'", 'the Grades screen');
+-  assert.ok(grades.indexOf('<h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>') < grades.indexOf('gradebook.module ?'), 'the heading stands while the gradebook arrives');
++  // Words for the owner's yes (notes/grades-title-words.md); what is checked is the same.
++  assert.ok(grades.indexOf('<h2 style={{ marginTop: 0 }}>Grades</h2>') < grades.indexOf('gradebook.module ?'), 'the heading stands while the gradebook arrives');
+   assert.match(grades, /\) : \(\s*<div aria-busy="true">\s*<p role="status"[^>]*>[\s\S]*?'Opening the gradebook…'/);
+   const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {", "\n  }\n", 'the administrator screen');
+   assert.match(admin, /^if \(teacherWorkspaceMode === 'administration' && rootAdminUiEligible\) \{\s*if \(administration\.failure\) throw administration\.failure;/);
+diff --git a/tests/platform/gradesTitleWords.test.mjs b/tests/platform/gradesTitleWords.test.mjs
+new file mode 100644
+index 000000000..61c486d3e
+--- /dev/null
++++ b/tests/platform/gradesTitleWords.test.mjs
+@@ -0,0 +1,24 @@
++// THE GRADES PAGE IS TITLED GRADES.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/app/teacher/TeacherWorkspace.jsx",
++    ">Gradebook and Evidence</h2>",
++    ">Grades</h2>"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+-- 
+2.43.0
+
+
+From 9c4c264faac72650b22ec53c1a673cf831273124 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:17:17 +0000
+Subject: [PATCH 2/2] Ledger: The Grades page is titled Grades
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json    | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..2ede56233
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8f579e2e9bc2257d","at":"+1501","box":"a","what":"The Grades page is titled Grades, words for the owner's yes (notes/grades-title-words.md)"}
++]
+-- 
+2.43.0
+

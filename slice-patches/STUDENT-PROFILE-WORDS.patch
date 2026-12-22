@@ -1,0 +1,202 @@
+From df49c0b890ca2d6883ef4ee640ae296399e27886 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:42 +0000
+Subject: [PATCH 1/2] A student's profile reads as a page for a teacher and a
+ parent
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/student-profile-words.md            | 17 ++++++
+ .../teacher/StudentLearningProfileView.jsx    | 14 +++--
+ .../teacher/StudentProfileDrawer.jsx          |  8 +--
+ tests/platform/studentProfileWords.test.mjs   | 54 +++++++++++++++++++
+ 4 files changed, 81 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-profile-words.md
+ create mode 100644 tests/platform/studentProfileWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-profile-words.md b/docs/plans/switch-ledger/notes/student-profile-words.md
+new file mode 100644
+index 000000000..759c90b45
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-profile-words.md
+@@ -0,0 +1,17 @@
++# A student's profile reads as a page for a teacher and a parent (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Students, a student.
++
++| Today | Proposed |
++| --- | --- |
++| Adaptive posture | My Math Path |
++| Skills with evidence | Standards worked on |
++| Classifying evidence | Pieces of work counted |
++| System signals, teacher confirmations, dismissals and actions remain separate in this append-only history. | What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed. |
++| Still establishing a baseline | Not enough work yet to show a level |
++| 0 of 12 usable pieces of evidence, across 0 of 3 standards and 0 of 2 kinds of work. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember. | So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then. |
++| structural complexity, independent of depth | how hard the questions are now, from 1 to 5 |
++
++Nothing but the words on the screen changes. Held by `tests/platform/studentProfileWords.test.mjs`.
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 0d8bf594f..4a2346a39 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -141,14 +141,12 @@ export default function StudentLearningProfileView({
+ 
+       {!established && (
+         <div style={{ ...CARD, background: 'var(--mm-surface-sunken)' }}>
+-          <div style={LABEL}>Still establishing a baseline</div>
++          <div style={LABEL}>Not enough work yet to show a level</div>
+           <p style={{ ...MUTED, marginTop: 6 }}>
+-            {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
+-            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
+-            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
+-            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
+-            what level this student is on — a label formed from four questions is worse than no label,
+-            because it is the one you will remember.
++            So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,
++            on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,
++            from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
++            A level shows here once there is enough. Practice is still suggested until then.
+           </p>
+         </div>
+       )}
+@@ -165,7 +163,7 @@ export default function StudentLearningProfileView({
+         <Stat
+           label="Working difficulty"
+           value={profile.difficultyProfile?.stableBand ? `Band ${profile.difficultyProfile.stableBand}` : '—'}
+-          hint="structural complexity, independent of depth"
++          hint="how hard the questions are now, from 1 to 5"
+         />
+         <Stat
+           label="Retention"
+diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
+index 7f2cae981..4fd390278 100644
+--- a/src/components/teacher/StudentProfileDrawer.jsx
++++ b/src/components/teacher/StudentProfileDrawer.jsx
+@@ -195,9 +195,9 @@ export default function StudentProfileDrawer({
+         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 22px 26px' }}>
+           {page?.sections}
+           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 14, marginBottom: 20 }}>
+-            {fact('Adaptive posture', posture.label)}
+-            {fact('Skills with evidence', profile?.skillsWithEvidence ?? 0)}
+-            {fact('Classifying evidence', profile?.baseline?.events ?? 0)}
++            {fact('My Math Path', posture.label)}
++            {fact('Standards worked on', profile?.skillsWithEvidence ?? 0)}
++            {fact('Pieces of work counted', profile?.baseline?.events ?? 0)}
+           </section>
+ 
+           {studentRecord && assignments.length > 0 && (
+@@ -280,7 +280,7 @@ export default function StudentProfileDrawer({
+           <section style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--mm-border-soft)' }}>
+             <h3 style={{ margin: '0 0 5px', fontSize: 'calc(16 * var(--mm-px))' }}>Support & intervention history</h3>
+             <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+-              System signals, teacher confirmations, dismissals and actions remain separate in this append-only history.
++              What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed.
+             </p>
+             {supportEvents.length ? (
+               <div style={{ display: 'grid', gap: 7 }}>
+diff --git a/tests/platform/studentProfileWords.test.mjs b/tests/platform/studentProfileWords.test.mjs
+new file mode 100644
+index 000000000..a9c584846
+--- /dev/null
++++ b/tests/platform/studentProfileWords.test.mjs
+@@ -0,0 +1,54 @@
++// A STUDENT'S PROFILE READS AS A PAGE FOR A TEACHER AND A PARENT.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Adaptive posture',",
++    "fact('My Math Path',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Skills with evidence',",
++    "fact('Standards worked on',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Classifying evidence',",
++    "fact('Pieces of work counted',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "System signals, teacher confirmations, dismissals and actions remain separate in this append-only history.",
++    "What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed."
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "<div style={LABEL}>Still establishing a baseline</div>",
++    "<div style={LABEL}>Not enough work yet to show a level</div>"
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "{profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,\n            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards\n            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.\n            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you\n            what level this student is on — a label formed from four questions is worse than no label,\n            because it is the one you will remember.",
++    "So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,\n            on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,\n            from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.\n            A level shows here once there is enough. Practice is still suggested until then."
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "hint=\"structural complexity, independent of depth\"",
++    "hint=\"how hard the questions are now, from 1 to 5\""
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+-- 
+2.43.0
+
+
+From ecc74fb5c4ed970a5884e99059da1f8bc2cd22f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:43 +0000
+Subject: [PATCH 2/2] Ledger: A student's profile reads as a page for a teacher
+ and a parent
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../components/teacher/StudentLearningProfileView.jsx.json   | 5 +++++
+ .../src/components/teacher/StudentProfileDrawer.jsx.json     | 4 ++++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+new file mode 100644
+index 000000000..ee82c80a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2c4b655edb3e0ef7","at":"+166","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
++{"key":"3c57d9aa8671bf69","at":"+146,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
++{"key":"eadb228f191c0daf","at":"+144","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+new file mode 100644
+index 000000000..2ac4cc3b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"11f7d127297fed35","at":"+283","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
++{"key":"d0703c1aa734b2fd","at":"+198,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
++]
+-- 
+2.43.0
+

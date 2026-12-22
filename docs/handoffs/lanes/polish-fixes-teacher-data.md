@@ -2,12 +2,36 @@
 
 Newest first.
 
-## 2026-12-22, later: row 4 cut, not delivered yet
+## 2026-12-22, 23:15 UTC: seven patches and eleven wording patches
 
-- **Cut:** seven patches and one that joins row 4's two, base main `870b3d781` (`slice-patches/README.md`). Their own tests, pictures, ledger records and first-load bytes (0 each) are done.
-- **Running:** the accessibility scenes of the four screens, then one full suite on all of them together. The first suite run, on the old main and row 4 only, was stopped part-way, with no failure in the 10,625 tests it had passed; it is not counted.
-- **On hold:** rows 9, 10 and 42 (`gradebookTabView.jsx`), until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both. Row 9c, row 154b's prop and row 147's words now have the integrator's go-ahead.
-- **Owed to the lead:** the table for rows 49, 152, 157, 158 and 160, and the list of made-up data the demo school needs.
+- **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
+- **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
+- **Eleven wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered A to K. No full suite and no pictures yet.
+- **On hold:** rows 9, 10 and 42 in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
+- **Still to cut:** row 147's ticks closed by default; row 154's "Algebra I strand" for an Algebra II class (one prop, go-ahead given); row 169's repeated rows; the Analytics rows centred under left headings.
+
+### The rows left open to this lane: 49, 152, 157, 158 and 160
+
+Read in the code. Not opened on screen yet.
+
+| Row | File(s) | Kind | Who else is in the file | Claimed? |
+| --- | --- | --- | --- | --- |
+| 158, Parent Contacts | `src/components/teacher/ParentContactCenter.jsx` | looks (labels, date boxes, the button inside a sentence); words ("canonical student ID") | No lane's patch found | Yes |
+| 152 and 160, Path content coverage | `src/components/teacher/PathCoverageAudit.jsx` | words, and looks (the red "Needs work") | No lane's patch found | No. It is an administrator's page, not a teacher data screen, and its words touch how supports for students with disabilities are described. It needs an owner of its own |
+| 157, Student Access | `src/SignInAccess.jsx` | looks and words | Pasted list, polish fixes, district admins, teacher view P20 and P25 | No: too many hands |
+| 49, code for maths in the live view | `src/components/teacher/LiveClassMonitor.jsx`; the inspector half in `ResponseInspectorFieldView.jsx`, which already draws maths | behaviour | Slice N, the Spotlight patch, teacher view P14 | No: the live half is held, and the inspector half may already be right. It needs a look on screen |
+
+### Made-up data the demo school needs, for the demo sample work lane
+
+| Row | What is missing | What to add |
+| --- | --- | --- |
+| 4 | The Algebra II class has only Algebra I work, so TEKS & Mastery now reads "0 Algebra II question records" | Graded lessons tagged with Algebra II TEKS, with a DOK level on each question |
+| 38 and the coverage line | No question has a DOK level: "0%" | The same DOK levels |
+| 47, 41 and 154 | Every student is at "Establishing Baseline", and Analytics has 0 evidence points | For some students, 12 pieces of work or more, on 3 standards, from 2 kinds of work |
+| 147 | The Test's checks come without their ticks, and nobody is assigned | A full answer with all ten checks, and a class of students at different stages |
+| 169 | 3 rows; the walk saw about 18 | Several classes with finished lessons not yet exported |
+| Teacher first hour P4 | No response with a history was opened | A response whose grade a teacher changed twice |
+| 150 | Reached after all: creating a practice session in Secure Exams fills the monitor | A session in progress and a locked one, so the monitor is not empty on arrival |
 
 ## 2026-12-22: the claim (step 1). Nothing is cut yet
 
@@ -102,6 +126,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 22:59 UTC, the lanes lead, from the integrator's page (22:58 UTC):** polish walk row 4 was being fixed twice. This lane keeps it; the integrator's lane has dropped its copy.
 
 - **2026-12-22, 22:16 UTC, the lanes lead, bringing the integrator's written answers** (read by this lane in the integrator's page, `docs/handoffs/district-platform-lead.md`, "State, 22:05 UTC", item 5): "Polish claim: agreed. (a) Yes to `TeacherWorkspace.jsx:1501` with one prop, and to the words in `functions/shared/testCyclePreflight.mjs`. (b) Order in `src/app/teacher/gradebookTabView.jsx`: my A11Y-D-GRADEBOOK first, then your Recovery cuts 2 to 4, then polish rows 9, 10 and 42 cut on top of both." Words are still each their own patch waiting for the owner. Row 37 is with the owner as Q234. Cut on main `870b3d78159b` and state the base. The teacher view lane holds rows 7, 20, 22, 46, 48 and the teacher and sign-in half of 33.
 

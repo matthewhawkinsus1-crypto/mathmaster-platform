@@ -1,0 +1,319 @@
+From 8572bd753ea02f0a4f830af1ac577a0ef14ce41e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:44 +0000
+Subject: [PATCH 1/2] "Establishing Baseline" reads "Not enough work yet"
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/not-enough-work-yet-words.md        | 11 +++++
+ .../common/StudentPerformanceBadge.jsx        |  2 +-
+ src/platform/path/weeklyPathGoal.js           |  2 +-
+ .../profile/studentLearningProfile.js         |  4 +-
+ src/platform/rigor/courseRigor.js             |  2 +-
+ src/platform/teacher/instructionalGroups.js   |  2 +-
+ tests/platform/classContext.test.mjs          |  5 +-
+ tests/platform/legacyEvidenceAdapter.test.mjs |  3 +-
+ tests/platform/notEnoughWorkYetWords.test.mjs | 49 +++++++++++++++++++
+ tests/platform/rosterProfileWiring.test.mjs   |  3 +-
+ .../platform/studentLearningProfile.test.mjs  |  3 +-
+ tests/platform/weeklyPathGoal.test.mjs        |  3 +-
+ 12 files changed, 77 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
+ create mode 100644 tests/platform/notEnoughWorkYetWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md b/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
+new file mode 100644
+index 000000000..e43f286c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
+@@ -0,0 +1,11 @@
++# "Establishing Baseline" reads "Not enough work yet" (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Students, Grades, Home, Weekly Path, Analytics, a student.
++
++| Today | Proposed |
++| --- | --- |
++| Establishing Baseline | Not enough work yet |
++
++Nothing but the words on the screen changes. Held by `tests/platform/notEnoughWorkYetWords.test.mjs`.
+diff --git a/src/components/common/StudentPerformanceBadge.jsx b/src/components/common/StudentPerformanceBadge.jsx
+index d03f62d85..9d2db7dcf 100644
+--- a/src/components/common/StudentPerformanceBadge.jsx
++++ b/src/components/common/StudentPerformanceBadge.jsx
+@@ -54,7 +54,7 @@ export default function StudentPerformanceBadge({
+   if (!profile) {
+     return (
+       <span style={chip(BAND_TONE[BASELINE], size)} title="No profile has been built for this student yet.">
+-        Establishing Baseline
++        Not enough work yet
+       </span>
+     );
+   }
+diff --git a/src/platform/path/weeklyPathGoal.js b/src/platform/path/weeklyPathGoal.js
+index 8987d009c..8ae5ff564 100644
+--- a/src/platform/path/weeklyPathGoal.js
++++ b/src/platform/path/weeklyPathGoal.js
+@@ -464,7 +464,7 @@ export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {})
+       complete: grade.progress.completed,
+       academicProfile: profile
+         ? `${profile.instructionalBandLabel} · ${profile.performanceProjectionLabel}`
+-        : 'Establishing Baseline',
++        : 'Not enough work yet',
+       engagement: profile?.engagementLabel || 'On Track',
+       overdue: grade.progress.overdue,
+       grade: grade.grade,
+diff --git a/src/platform/profile/studentLearningProfile.js b/src/platform/profile/studentLearningProfile.js
+index 9db6b0fc0..efdda8de4 100644
+--- a/src/platform/profile/studentLearningProfile.js
++++ b/src/platform/profile/studentLearningProfile.js
+@@ -44,7 +44,7 @@ export const BAND_LABEL = Object.freeze({
+   [INSTRUCTIONAL_BAND.BELOW]: 'Below Level',
+   [INSTRUCTIONAL_BAND.ON]: 'On Level',
+   [INSTRUCTIONAL_BAND.ABOVE]: 'Above Level',
+-  [BASELINE]: 'Establishing Baseline',
++  [BASELINE]: 'Not enough work yet',
+ });
+ 
+ export const PROJECTION_LABEL = Object.freeze({
+@@ -52,7 +52,7 @@ export const PROJECTION_LABEL = Object.freeze({
+   [PERFORMANCE_PROJECTION.APPROACHES]: 'Approaches',
+   [PERFORMANCE_PROJECTION.MEETS]: 'Meets',
+   [PERFORMANCE_PROJECTION.MASTERS]: 'Masters',
+-  [BASELINE]: 'Establishing Baseline',
++  [BASELINE]: 'Not enough work yet',
+ });
+ 
+ /** Completion is an ENGAGEMENT signal and is never mixed into the academic ones. */
+diff --git a/src/platform/rigor/courseRigor.js b/src/platform/rigor/courseRigor.js
+index f9ebed7f0..1659d43b0 100644
+--- a/src/platform/rigor/courseRigor.js
++++ b/src/platform/rigor/courseRigor.js
+@@ -417,5 +417,5 @@ export const resolveAdaptiveRigorFromProfile = ({ courseLevel = 'standard', prof
+   const rigor = resolveAdaptiveRigor({ courseLevel, readiness });
+   return established
+     ? { ...rigor, established: true }
+-    : { mode: 'establishingBaseline', label: 'Establishing baseline', established: false };
++    : { mode: 'establishingBaseline', label: 'Not enough work yet', established: false };
+ };
+diff --git a/src/platform/teacher/instructionalGroups.js b/src/platform/teacher/instructionalGroups.js
+index f4ab04591..fc684e619 100644
+--- a/src/platform/teacher/instructionalGroups.js
++++ b/src/platform/teacher/instructionalGroups.js
+@@ -49,7 +49,7 @@ export const GROUP = Object.freeze({
+ });
+ 
+ export const GROUP_LABEL = Object.freeze({
+-  [GROUP.BASELINE]: 'Establishing baseline',
++  [GROUP.BASELINE]: 'Not enough work yet',
+   [GROUP.CORE]: 'Core instruction',
+   [GROUP.TARGETED]: 'Targeted support',
+   [GROUP.INTENSIVE]: 'Intensive support',
+diff --git a/tests/platform/classContext.test.mjs b/tests/platform/classContext.test.mjs
+index 303a7f25b..c3b0cb5d6 100644
+--- a/tests/platform/classContext.test.mjs
++++ b/tests/platform/classContext.test.mjs
+@@ -132,13 +132,14 @@ test('an unestablished baseline is never reported as "on track"', () => {
+   const unestablished = readinessFromLearningProfile(profileWithBand('establishingBaseline'));
+   assert.equal(unestablished.established, false);
+   const posture = resolveAdaptiveRigorFromProfile({ courseLevel: 'standard', profile: profileWithBand('establishingBaseline') });
+-  assert.equal(posture.label, 'Establishing baseline');
++  // The label's words changed (notes/not-enough-work-yet-words.md); what it means did not.
++  assert.equal(posture.label, 'Not enough work yet');
+   assert.equal(posture.established, false);
+ });
+ 
+ test('a missing profile is treated as no evidence, not as a passing student', () => {
+   assert.equal(resolveAdaptiveRigorFromProfile({ profile: null }).established, false);
+-  assert.equal(resolveAdaptiveRigorFromProfile({}).label, 'Establishing baseline');
++  assert.equal(resolveAdaptiveRigorFromProfile({}).label, 'Not enough work yet');
+ });
+ 
+ test('Honors enrollment is a class fact and survives a weak profile', () => {
+diff --git a/tests/platform/legacyEvidenceAdapter.test.mjs b/tests/platform/legacyEvidenceAdapter.test.mjs
+index 0a8f97e56..973872ccb 100644
+--- a/tests/platform/legacyEvidenceAdapter.test.mjs
++++ b/tests/platform/legacyEvidenceAdapter.test.mjs
+@@ -100,7 +100,8 @@ test('enough legacy rows produce a real, established profile', () => {
+   assert.equal(profile.baseline.established, true, 'the roster can build a real profile with no extra reads');
+   assert.ok(profile.dokProfile['1']?.attempts >= 6);
+   assert.ok(profile.dokProfile['3']?.attempts >= 4);
+-  assert.notEqual(profile.instructionalBandLabel, 'Establishing Baseline');
++  // The label's words changed (notes/not-enough-work-yet-words.md); what it means did not.
++  assert.notEqual(profile.instructionalBandLabel, 'Not enough work yet');
+ });
+ 
+ test('a thin record still refuses to classify', () => {
+diff --git a/tests/platform/notEnoughWorkYetWords.test.mjs b/tests/platform/notEnoughWorkYetWords.test.mjs
+new file mode 100644
+index 000000000..e0a494189
+--- /dev/null
++++ b/tests/platform/notEnoughWorkYetWords.test.mjs
+@@ -0,0 +1,49 @@
++// "ESTABLISHING BASELINE" READS "NOT ENOUGH WORK YET".
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/platform/profile/studentLearningProfile.js",
++    "[INSTRUCTIONAL_BAND.ABOVE]: 'Above Level',\n  [BASELINE]: 'Establishing Baseline',",
++    "[INSTRUCTIONAL_BAND.ABOVE]: 'Above Level',\n  [BASELINE]: 'Not enough work yet',"
++  ],
++  [
++    "src/platform/profile/studentLearningProfile.js",
++    "[PERFORMANCE_PROJECTION.MASTERS]: 'Masters',\n  [BASELINE]: 'Establishing Baseline',",
++    "[PERFORMANCE_PROJECTION.MASTERS]: 'Masters',\n  [BASELINE]: 'Not enough work yet',"
++  ],
++  [
++    "src/components/common/StudentPerformanceBadge.jsx",
++    "Establishing Baseline",
++    "Not enough work yet"
++  ],
++  [
++    "src/platform/path/weeklyPathGoal.js",
++    "'Establishing Baseline'",
++    "'Not enough work yet'"
++  ],
++  [
++    "src/platform/rigor/courseRigor.js",
++    "label: 'Establishing baseline'",
++    "label: 'Not enough work yet'"
++  ],
++  [
++    "src/platform/teacher/instructionalGroups.js",
++    "'Establishing baseline'",
++    "'Not enough work yet'"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+diff --git a/tests/platform/rosterProfileWiring.test.mjs b/tests/platform/rosterProfileWiring.test.mjs
+index 41d8bc98a..ee429b5e2 100644
+--- a/tests/platform/rosterProfileWiring.test.mjs
++++ b/tests/platform/rosterProfileWiring.test.mjs
+@@ -71,7 +71,8 @@ test('a student with no work at all still yields a renderable profile', () => {
+     evidenceEvents: evidenceRowsToEvents(collectStudentEvidence({ student: studentWith({}), assignments: [] })).events,
+   });
+   assert.equal(profile.baseline.established, false);
+-  assert.equal(profile.instructionalBandLabel, 'Establishing Baseline');
++  // The label's words changed (notes/not-enough-work-yet-words.md); what it means did not.
++  assert.equal(profile.instructionalBandLabel, 'Not enough work yet');
+ });
+ 
+ test('a malformed grades document does not take the roster down', () => {
+diff --git a/tests/platform/studentLearningProfile.test.mjs b/tests/platform/studentLearningProfile.test.mjs
+index 3356411aa..d29e45afb 100644
+--- a/tests/platform/studentLearningProfile.test.mjs
++++ b/tests/platform/studentLearningProfile.test.mjs
+@@ -58,7 +58,8 @@ test('a brand-new student is never labelled', () => {
+   const profile = buildStudentLearningProfile({ evidenceEvents: many(4, {}) });
+   assert.equal(profile.instructionalBand, INSTRUCTIONAL_BAND.BASELINE);
+   assert.equal(profile.performanceProjection, PERFORMANCE_PROJECTION.BASELINE);
+-  assert.equal(profile.instructionalBandLabel, 'Establishing Baseline');
++  // The label's words changed (notes/not-enough-work-yet-words.md); what it means did not.
++  assert.equal(profile.instructionalBandLabel, 'Not enough work yet');
+ });
+ 
+ test('baseline needs breadth, not just volume', () => {
+diff --git a/tests/platform/weeklyPathGoal.test.mjs b/tests/platform/weeklyPathGoal.test.mjs
+index f7eb3c339..749a537d5 100644
+--- a/tests/platform/weeklyPathGoal.test.mjs
++++ b/tests/platform/weeklyPathGoal.test.mjs
+@@ -279,7 +279,8 @@ test('the class table reads labels off the profile rather than inventing them',
+ test('a student with no baseline is shown as such, not guessed at', () => {
+   const goal = buildWeeklyGoal({ plan: planOf(session('A.5A')), now: MONDAY });
+   const [row] = buildTeacherWeeklyView([{ studentId: 's2', goal, completions: [] }], { now: MONDAY + DAY });
+-  assert.equal(row.academicProfile, 'Establishing Baseline');
++  // The label's words changed (notes/not-enough-work-yet-words.md); what it means did not.
++  assert.equal(row.academicProfile, 'Not enough work yet');
+ });
+ 
+ test('an overdue student is flagged for follow-up, not silently zero', () => {
+-- 
+2.43.0
+
+
+From 164f7eec78b66e215b6992a5577dfe67c06a2291 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:01:45 +0000
+Subject: [PATCH 2/2] Ledger: "Establishing Baseline" reads "Not enough work
+ yet"
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/common/StudentPerformanceBadge.jsx.json    | 3 +++
+ .../switch-ledger/src/platform/path/weeklyPathGoal.js.json    | 3 +++
+ .../src/platform/profile/studentLearningProfile.js.json       | 4 ++++
+ .../switch-ledger/src/platform/rigor/courseRigor.js.json      | 3 +++
+ .../src/platform/teacher/instructionalGroups.js.json          | 3 +++
+ 5 files changed, 16 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+new file mode 100644
+index 000000000..7686e6f75
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"70827a423a2c29db","at":"+57","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+new file mode 100644
+index 000000000..71e3cdea1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e5d50d1ac5048ea9","at":"+467","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+new file mode 100644
+index 000000000..03539e86e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7438ef1ed3e5576d","at":"+47","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"},
++{"key":"7438ef1ed3e5576d#2","at":"+55","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+new file mode 100644
+index 000000000..7967d2bbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1f04d9b8b099d6e5","at":"+420","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+new file mode 100644
+index 000000000..6ee1a3edd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++]
+-- 
+2.43.0
+
