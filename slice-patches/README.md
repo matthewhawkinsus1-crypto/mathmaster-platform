@@ -2,7 +2,7 @@
 
 Cut on main `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree
 `1fb6268768d277e16d63d7d7aa2ba56172a9791b`). Nothing here is merged or
-deployed. P1 to P21 and the held flip are one stack: apply in order. X1 stands
+deployed. P1 to P22 and the held flip are one stack: apply in order. X1 stands
 alone on main. Checksums: `SHA256SUMS`.
 
 | Patch | What a teacher in the new view sees | Applies on | Tree after |
@@ -28,7 +28,8 @@ alone on main. Checksums: `SHA256SUMS`.
 | `P19-owed` | Four more class settings listed; honest Grading card; "not started" matches its labels; no red for work not due yet | P18 | `8d5a52e306d5` |
 | `P20-titles` | Conduct, Tests, Readiness and Accounts are titled as their tabs | P19 | `9eb5fd59c429` |
 | `P21-switch` | An open screen takes the words, and Math Tools its opening tool, of the view it is switched to | P20 | `0d8d4bcda074` |
-| `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P21 | `00eff97b0c7a` |
+| `P22-teks` | The lesson review lists each question's TEKS, and names it beside the question previewed | P21 | `15a6ac540b05` |
+| `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P22 | `41a82f91db2a` |
 | `T1-tablet` | **Goes first.** An upright iPad: every screen starts at the top (it began 558px down), and the tabs are all in sight | main | `dbe91dc17490` |
 | `X1-extension-names` | The browser extension names each screen as both views do | main | `d62f34e7ea2d` |
 
@@ -38,10 +39,10 @@ changes a screen in Classic.
 
 P3, P4, P5 and the held flip were cut again on 2026-12-22 (a Find word, and two
 lines a test reads); checksums from before that are void. The held flip is always cut on
-the last patch (now P21); every earlier copy is void.
+the last patch (now P22); every earlier copy is void.
 
-The 22 patches were applied in order with `git am` on a clean checkout: every
-tree matches this table. P1 to P21 also merge into main `4d3a1e29f` with no
+The 23 patches were applied in order with `git am` on a clean checkout: every
+tree matches this table. P1 to P22 also merge into main `4d3a1e29f` with no
 conflict. With the reads lane's `TEACHER-SEES-OWN-CLASSES` only the test file
 `tests/browser/teacherWorkflow/fixture.js` overlaps.
 

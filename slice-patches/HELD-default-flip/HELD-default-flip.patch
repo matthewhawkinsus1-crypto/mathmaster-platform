@@ -1,6 +1,6 @@
-From 20e888ed0bb38895ab75ec7b6cff3059ca83e498 Mon Sep 17 00:00:00 2001
+From 9218a66552deb0f775bdaf997b76d90668e14cf8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:07:39 +0000
+Date: Tue, 22 Dec 2026 18:19:29 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -23,13 +23,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index ded04df9c..070b6dafa 100644
+index 6ce119c17..ae9a5656d 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -200,3 +200,19 @@ the screens draw again. It was set only after they had, so a shared screen
- left open through a switch kept the other view's title, and Math Tools in the
- classic view showed no tool. Also a test that a lesson already exported is not
- relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
+@@ -208,3 +208,19 @@ assigned) has a closed list of each question's TEKS, first in its Check step,
+ and names the TEKS beside the question previewed. Stored ones only; a question
+ with none says so. New view only: with it off the review draws as before, and
+ the built files of the two trees differ in the review alone.
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
@@ -252,10 +252,10 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 5fae9f582..70b413c84 100644
+index 73a557c47..5d713189f 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -432,13 +432,29 @@ const JOURNEYS = [
+@@ -470,13 +470,29 @@ const JOURNEYS = [
      if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
      await done('files');
    }, AT_SCALE],

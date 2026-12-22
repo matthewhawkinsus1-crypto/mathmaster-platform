@@ -1,0 +1,264 @@
+From f7cb4306e2bf6a6511bbdb49afe94c0bac20ad94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:19:25 +0000
+Subject: [PATCH] New teacher view: a lesson's TEKS, question by question, in
+ the lesson review
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 ++++
+ .../teacher/LessonPreflightModal.jsx.json     |  6 +++
+ .../teacher/nextView/lessonTeksModel.js.json  |  3 ++
+ .../teacher/LessonPreflightModal.jsx          | 21 ++++++++-
+ .../teacher/nextView/lessonTeksModel.js       | 37 +++++++++++++++
+ .../newTeacherViewParityJourneys.mjs          | 38 ++++++++++++++++
+ tests/platform/newTeacherViewTeks.test.mjs    | 45 +++++++++++++++++++
+ 7 files changed, 157 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
+ create mode 100644 src/platform/teacher/nextView/lessonTeksModel.js
+ create mode 100644 tests/platform/newTeacherViewTeks.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index ded04df9c..6ce119c17 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -200,3 +200,11 @@ the screens draw again. It was set only after they had, so a shared screen
+ left open through a switch kept the other view's title, and Math Tools in the
+ classic view showed no tool. Also a test that a lesson already exported is not
+ relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
++
++## Patch 22: a lesson's TEKS, question by question
++
++The lesson review (Create, Review / Edit Setup, and before a Library lesson is
++assigned) has a closed list of each question's TEKS, first in its Check step,
++and names the TEKS beside the question previewed. Stored ones only; a question
++with none says so. New view only: with it off the review draws as before, and
++the built files of the two trees differ in the review alone.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 000000000..24ab9bf9e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
+new file mode 100644
+index 000000000..85cd84229
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cc882514240f9cf4","at":"+1,37 (added)","box":"a","what":"The new teacher view only: reads the TEKS stored on each question"}
++]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index a25113911..13d2d088f 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -82,6 +82,7 @@ import {
+   describePreflightAction, stepIndex, summarizePreflightReadiness,
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
++import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
+ import { calculatorRuleLineFor } from './calculatorRuleLine.js';
+ import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
+ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
+@@ -390,6 +391,9 @@ export const LessonPreflightModal = ({
+   const hasAuthoredWarmup = activityRoles.includes('warmup');
+   const hasAuthoredDOL = activityRoles.includes('dol');
+   const previewQuestions = preflightModel.questions;
++  // The new teacher view only (<html data-teacher-view="new">): the TEKS of each question, read-only.
++  const showsTeks = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
++  const teks = useMemo(() => (showsTeks ? lessonTeks(previewQuestions) : null), [showsTeks, previewQuestions]);
+   const testCyclePreview = useMemo(() => {
+     if (!isTestCycleAssignment(effectiveAssignmentV5)) return null;
+     const record = { review: { required: true }, test: { examSessionId: 'teacher-preview-secure-test', state: 'assigned' } };
+@@ -2031,7 +2035,7 @@ export const LessonPreflightModal = ({
+               <span style={{ fontSize: 'calc(11 * var(--mm-px))', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '3px 8px', borderRadius: 12, fontWeight: 800 }}>{currentActivity.role.toUpperCase()} MODE</span>
+               <h3 style={{ margin: '4px 0 0', fontSize: 'calc(17 * var(--mm-px))' }}>{currentActivity.title}</h3>
+             </div>
+-            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}</div>
++            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}{showsTeks && questionTeksLine(currentQuestion)}</div>
+           </div>
+           {honorsOnlyLabel && (
+             <div data-preview-honors-only="true" style={{ marginBottom: 12, padding: '7px 10px', borderRadius: 8, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45, overflowWrap: 'anywhere', ...HONORS_TONES.note }}>
+@@ -2117,6 +2121,21 @@ export const LessonPreflightModal = ({
+     <section aria-label="Check">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
+ 
++      {teks && (
++        <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
++          <summary style={{ cursor: 'pointer', minHeight: 24 }}><strong>TEKS, question by question</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{teks.line}</span></summary>
++          <ul style={{ margin: '9px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
++            {teks.rows.map((row) => (
++              <li key={row.number} style={{ marginBottom: 6 }}>
++                <strong>Question {row.number}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{row.section}</span>
++                {row.teks.length === 0 && <div>{NO_TEKS}</div>}
++                {row.teks.map((entry) => <div key={entry.code}><strong>{entry.code}</strong>{entry.words && ` ${entry.words}`}</div>)}
++              </li>
++            ))}
++          </ul>
++        </details>
++      )}
++
+       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
+         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+           <strong style={{ color: 'var(--mm-info-text)' }}>Question versions and Recovery</strong>
+diff --git a/src/platform/teacher/nextView/lessonTeksModel.js b/src/platform/teacher/nextView/lessonTeksModel.js
+new file mode 100644
+index 000000000..b57dc5899
+--- /dev/null
++++ b/src/platform/teacher/nextView/lessonTeksModel.js
+@@ -0,0 +1,37 @@
++/*
++ * A lesson's TEKS, question by question, for the lesson review
++ * (components/teacher/LessonPreflightModal.jsx). Only what is stored on the
++ * question, through the reader mastery uses (contract/alignments.js): a
++ * question with none says so, and none is worked out from its words. A
++ * prerequisite is what a student should know already, not what the question
++ * is about, so it is not listed.
++ *
++ * `questions` are the review's flattened ones, so "Question 5" here is
++ * "Question 5" everywhere else in it.
++ */
++import { normalizeQuestionAlignments } from '../../contract/alignments.js';
++import { V5_SECTION_TITLES } from '../../contract/assignmentSchemaV5.js';
++import { getTexasStandard } from '../../../texasStandards.js';
++
++export const NO_TEKS = 'No TEKS on this question';
++
++// 'teks' is alignments.js's ALIGNMENT_FRAMEWORKS.TEKS, written out: asking that file for one more name
++// added 7 bytes to a student's first load, which shares it.
++/** The TEKS stored on one question, those it is mainly about first: [{ code, words }]. */
++export const questionTeks = (question) => {
++  const stored = normalizeQuestionAlignments(question, { includeCrosswalks: false })
++    .filter((entry) => entry.framework === 'teks' && entry.role !== 'prerequisite');
++  return [...stored.filter((entry) => entry.role === 'primary'), ...stored.filter((entry) => entry.role !== 'primary')]
++    .map(({ code }) => ({ code, words: getTexasStandard(code)?.description || '' }));
++};
++
++/** " · TEKS A.5A, A.1B", or that there is none: beside "Question 3 of 14". */
++export const questionTeksLine = (question) => ` · ${questionTeks(question).map((entry) => entry.code).join(', ').replace(/^(?=.)/, 'TEKS ') || NO_TEKS}`;
++
++/** Null for a lesson with no questions. */
++export const lessonTeks = (questions = []) => {
++  if (!questions.length) return null;
++  const rows = questions.map((question, index) => ({ number: index + 1, section: V5_SECTION_TITLES[question.activityRole] || '', teks: questionTeks(question) }));
++  const tagged = rows.filter((row) => row.teks.length).length;
++  return { rows, tagged, line: `${tagged} of ${rows.length} ${rows.length === 1 ? 'question has' : 'questions have'} a TEKS` };
++};
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 5fae9f582..73a557c47 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -30,6 +30,7 @@ const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
+ // Twenty minutes into class, with a class of 30.
+ const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
+ const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
++const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
+ const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
+ mkdirSync(ARTIFACTS, { recursive: true });
+ 
+@@ -127,6 +128,43 @@ const JOURNEYS = [
+     }
+     await done('switch-open');
+   }],
++  ['teks', 'The lesson review lists each question\'s TEKS once asked, and beside the question previewed; in the classic view it has neither', async (page, done) => {
++    const review = page.locator('[aria-label="Lesson pre-flight review"]');
++    // A lesson of this repository, through the creator's file button: the review opens on it.
++    const openReview = async () => {
++      const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++      await creator.waitFor({ timeout: WAIT });
++      if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.evaluate((summary) => summary.click());
++      await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles(TEKS_LESSON);
++      await review.waitFor({ timeout: 60_000 });
++      if (page.viewportSize().width < 600) await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).evaluate((button) => button.click());
++    };
++    const openPreview = async () => {
++      await review.getByRole('button', { name: /Open the student preview/ }).click();
++      const line = review.getByText(/^Question 1 of \d+/);
++      await line.waitFor({ timeout: 60_000 });
++      return line.innerText();
++    };
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    await openReview();
++    const list = review.locator('[data-lesson-teks]');
++    if (await list.evaluate((node) => node.open)) throw new Error('the list is open before it is asked for');
++    const [, tagged, all] = /(\d+) of (\d+) questions have a TEKS/.exec(await list.locator('summary').innerText());
++    await list.locator('summary').click();
++    if (tagged !== '13' || all !== '13' || await list.locator('li').count() !== 13) throw new Error(`${tagged} of ${all}, and ${await list.locator('li').count()} rows`);
++    if (!/Question 1 .*\n?\s*[A-Z]\d?\.\d+[A-Z] [A-Z]\w+/.test(await list.locator('li').first().innerText())) throw new Error(await list.locator('li').first().innerText());
++    await list.locator('summary').evaluate((node) => node.scrollIntoView({ block: 'start' }));
++    await done('teks');
++    const beside = await openPreview();
++    if (!/^Question 1 of \d+ · TEKS [A-Z0-9]/.test(beside)) throw new Error(beside);
++    await page.reload({ waitUntil: 'load' });
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().evaluate((button) => button.click());
++    await openReview();
++    if (/TEKS/.test(await openPreview()) || await list.count()) throw new Error('the classic view changed');
++  }],
+   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
+     await place(page, 'setup');
+     await tab(page, 'Math Tools');
+diff --git a/tests/platform/newTeacherViewTeks.test.mjs b/tests/platform/newTeacherViewTeks.test.mjs
+new file mode 100644
+index 000000000..833d1b6ad
+--- /dev/null
++++ b/tests/platform/newTeacherViewTeks.test.mjs
+@@ -0,0 +1,45 @@
++// THE NEW TEACHER VIEW: A LESSON'S TEKS, QUESTION BY QUESTION, in the lesson
++// review. Read through the review's own model, as the screen does, from a
++// lesson of this repository: what is stored is shown, and nothing is guessed.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { lessonTeks, questionTeks, questionTeksLine } from '../../src/platform/teacher/nextView/lessonTeksModel.js';
++
++const lesson = () => JSON.parse(readFileSync(new URL('../../teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots.json', import.meta.url), 'utf8'));
++const inReview = (source) => lessonTeks(buildAssignmentV5PreflightModel(source).questions);
++const codes = (question) => questionTeks(question).map((entry) => entry.code);
++
++test('every question of a tagged lesson shows its TEKS in words, numbered through the lesson', () => {
++  const teks = inReview(lesson());
++  assert.equal(teks.line, '19 of 19 questions have a TEKS');
++  assert.deepEqual(teks.rows.map((row) => row.number), Array.from({ length: 19 }, (_, index) => index + 1));
++  assert.equal(teks.rows[0].section, 'Warm-Up');
++  assert.ok(teks.rows.every((row) => row.teks.every((entry) => entry.words)));
++});
++
++test('a question with no TEKS stored says so, and is not counted: none is worked out from its words', () => {
++  const source = lesson();
++  const question = source.sections[1].questions[0];
++  const bare = Object.fromEntries(Object.entries(question).filter(([key]) => !['alignments', 'standard', 'standards'].includes(key)));
++  source.sections[1].questions[0] = bare;
++  const teks = inReview(source);
++  assert.equal(teks.line, '18 of 19 questions have a TEKS');
++  assert.deepEqual(teks.rows.filter((row) => !row.teks.length).map((row) => row.number), [source.sections[0].questions.length + 1]);
++  assert.equal(questionTeksLine(bare), ' · No TEKS on this question');
++});
++
++test('the main TEKS comes first; a prerequisite, and an exam domain, is not a TEKS of the question', () => {
++  const question = { alignments: [
++    { framework: 'teks', code: 'A.3B', role: 'prerequisite' },
++    { framework: 'teks', code: 'A.1D', role: 'secondary' },
++    { framework: 'digitalSAT', domainId: 'algebra', role: 'primary' },
++    { framework: 'teks', code: 'A.5A', role: 'primary' },
++  ] };
++  assert.deepEqual(codes(question), ['A.5A', 'A.1D']);
++  assert.equal(questionTeksLine(question), ' · TEKS A.5A, A.1D');
++  assert.deepEqual(codes({ standard: 'A.5A' }), ['A.5A'], 'the older way of writing it');
++  assert.equal(lessonTeks([{ standard: 'A.5A' }]).line, '1 of 1 question has a TEKS');
++  assert.equal(lessonTeks([]), null, 'a lesson with no questions has no list');
++});
+-- 
+2.43.0
+

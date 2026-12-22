@@ -149,6 +149,7 @@ None of these is something Classic has and the new view lacks.
 - **Patch 16, a teacher's first clicks.** From the polish walks, the rows about the new view that this lane takes: 3 (blank pages with "All classes"), 6 (Home shows another class than the one at the top), 14 (cut titles in Class grid), 46 (blank while loading), 47 ("No classes meet today" to a teacher with no class) and 72 (menus on paper). Row 5 is patch 12; row 152 is T1.
 - **Patches 17 to 20.** From the first-hour review and audit nine. 17: a teacher with no class is told so (rows 37, 38, part of 41) and a class with no bell times is named on Home (44). 18: Math Tools opens on its list (40). 19: four missing rows in Class settings, a Grading card that claims only what Home read, "not started" counted by its label (45), and no red for work not due yet (47). 20: pages titled as their tabs.
 - **Patch 21.** From audit nine: a screen left open while the teacher switches view took the other view's title, and Math Tools in Classic could show no tool. It goes in with 18 and 20. Also the test that an exported lesson keeps its own words.
+- **Patch 22, the TEKS of each question.** Asked for by the lead for a visiting coordinator. A closed list at the top of the review's Check step, and the code beside the question previewed. All 67 lesson files in the repository have a TEKS on every question: [the list](lesson-teks-count.md).
 
 **Asked for and not done here:** the "goals" results in Find, Back skipping Mastery and Mastery not answering while Goals is open. The Goals page is not on main, so these belong on top of the patch that adds it. Help, contact, privacy and terms: their place is the account menu, above Log out, once the pages exist.
 
@@ -188,3 +189,4 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 | Any screen, 1366 wide at 200% zoom | The bars leave 206 of 384 px | Little room to work | Low-vision teachers |
 | Class → Attendance | Keyboard focus is lost after each press (Classic too) | The next press starts from the top | Keyboard users |
 | Live room | A question's unfilled code is printed | Code on the teacher's screen | Every teacher |
+| Lesson review, the student preview | The "Section" menu has no name for a screen reader (Classic too) | Its label is beside it but not tied to it | Blind teachers |
