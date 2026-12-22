@@ -2,6 +2,61 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## CONTENT-FIXES-3, 4 and 5 (wording, explanations, tags)
+
+**Covers:** `claude/lane-content-fixes` at `c0db0c5ee`. All three stand on 2-COURSE.
+
+| Patch | sha256 | Tree on the lane's base | Tree on main `870b3d78159b` | Changed | Verdict |
+|---|---|---|---|---|---|
+| 3-WORDING | `fcf3825ec402` | `bf18bda3c951`, the lane's | `f5dd64d6d54f` | 497 Path questions | **TAKE WITH CHANGES** |
+| 4-EXPLANATIONS | `7080f2d4ed80` | `b7f028ee0777`, the lane's | `f69864a98352` | 221 Path questions, 32 lesson files | **TAKE** once the owner says yes to the words |
+| 5-TAGS | `8adae35af667` | `ba618da9891b`, the lane's | `833e3cfae61d` | 10 Path questions, 13 lesson files | **TAKE** once the owner says yes to the words |
+
+4 and 5 stand on 3, so 3's changes come first. The hint patches, further up the stack, still carry both faults of patch 3.
+
+### Owed in 3-WORDING
+
+**1. A right answer is marked wrong, every time, in 1 version in 7 of one Algebra II question.**
+`mm_A2_2B_v2_restricted-quadratic-inverse`, first version. When k is 0 the stored key comes out as `f^-1(x)=sqrtx+-3`. The server then marks `f^-1(x)=sqrt(x)-3` wrong, and `f^{-1}(x)=\sqrt{x}-3` too. Main marks both right. The key's own broken spelling is still accepted, so the lane's sweep, which types the key back, stays green.
+- **Where:** `drafts/fidelity-v2/algebra2/A2.2B.json:470`
+- **Change:** `"expectedEquation": "f^-1(x)=sqrt(x-({{k}}))+{{h}}"`, as on main. Then rebuild.
+- **Tried:** both spellings are right again.
+- **Add a test** that types `sqrt(x)-3` when k is 0.
+
+**2. Two signs in a row, new in this patch, wherever a coefficient is −1.** Students read "Solve x^2--x=0". On main the page tidied "--1x" into "+ 1x". It does not tidy "--x".
+
+| Question | Seen | How often | File (`drafts/fidelity-v2/`) | Change I tried |
+|---|---|---|---|---|
+| `A_8A solve-by-factoring`, version 2, prompt and solution | `x^2--x=0` | 6% | `algebra1/A.8A.json:75`, `:121` | add `neg_r = -r`; write `x^2{{neg_r\|xterm}}` |
+| `A_10C reverse-quotient`, version 3, prompt | `5x^2+-x^2- 1` | 9% | `algebra1/A.10C.json:441` | `{{a\|coef}}x^2{{b\|xterm}}^2{{c\|term}}` |
+| `A_12D nonconsecutive-terms`, version 2, prompt | `f(n)=-2+-n` | 7% | `algebra1/A.12D.json:433` | `+({{d}})n` |
+| `A2_7B subtraction-sign-error`, versions 1 and 2, the student's steps and solution | `+ 3--x^3` | 7% and 17% | `algebra2/A2.7B.json:698`, `:757` | add `neg_e = -e` in both versions; write `{{neg_e\|xterm}}^3` in the steps, `{{neg_e\|coef}}x^3` in the solution |
+| `A_10B linear-times-quadratic`, solution | `x^3+-x^2` | 7% | `algebra1/A.10B.json:307` | `x^3{{q\|xterm}}^2` |
+| `A2_7F sum-rational`, versions 1 and 2, solution | `+-(x + 3)` | 7% and 10% | `algebra2/A2.7F.json:63`, `:64`, `:165`, `:166` | `+{{B}}` in place of `+{{B\|coef}}` before the brackets |
+
+With all of these in, 150 copies of each question show no double sign that main does not also show, and every key I marked is right.
+
+### What I ran
+- **Read:** every changed place in all three patches, and every change in the 32 and 13 lesson files. For pure sign and coefficient formatting a script did the comparing: 43,340 pieces of text, old against new from the same draw. 96.7% were the same mathematics to the script. I read one example of each of the 177 kinds left over: only a dropped "1", "+ 0" or "0x", or a new draw.
+- **The old key against the new marking, on the server:** 4,180 answers in patch 3, 678 in patch 4. In patch 3, 26 were refused: 1 is the fault above; the others are questions that now draw different numbers. In patch 4, none.
+- **The server's marker, new keys:** 2,288, 1,656 and 80 copies, all right; 1,836, 1,800 and 112 other options, all wrong. This leaves out graphing questions, which the line above covers.
+- **Every regression solution in patch 4** worked again from the data by my own script: r, the line, the parabola, the growth model and the prediction. 10,400 copies, no error. "Strong" and "weak" are true in every one.
+- **Every tag in patch 5** read against its question. All are right.
+- **Tests:** every test file the patches change, with the writing test: all pass. Older tests moved with their questions; none is loosened. Ledger, builder and release checks pass.
+
+### Tests that do not see enough
+I planted a flipped sign in a printed question (3), a wrong regression slope in a solution (4) and a wrong key (5). **All three passed** the tests I ran, the bank sweep included. The release check does notice a bank changed by hand, but not a mistake written in the draft and then built. Not owed; worth one test that works a printed question from its words.
+
+### Raise only
+- **"The first equation" in a solution whose options are shuffled:** `8_5A_compare-representations`, `8_5B_contrast-proportional`, `8_5G_ordered-pair-check`. The student may see that equation second. Name it instead.
+- A 1 is still printed in some prompts patch 3 touched: `y=1(2)^x- 4`, `-1(x + 4)(x - 6)>0`, `-1x^{1/3}`.
+- Two graph labels still say "Plot the generated point" (`8_5B_graph-line`, `8_5I_from-graph`).
+- `fp-cw-6` says "a sum of two squares with no common factor is prime". Not always: x⁴ + 4 is (x² + 2x + 2)(x² − 2x + 2). Say "x² plus a square".
+
+**Not run by me:** the full platform suite (the lane's: 22,269 tests, no failure), a build, first load, a browser. The only browser file touched is the release stamp.
+
+**For the owner:** "My Math Path questions, and some lesson solutions, will read in plainer words. Nothing changes for students until you publish the Path questions. Is that all right?" In patch 5, seven grade 8 questions also ask something new, to fit their Texas standard.
+
 ## CONTENT-FIXES-2-COURSE: TAKE WITH CHANGES
 
 **Covers:** `claude/lane-content-fixes` at `c0db0c5ee`, sha256 `70b131577ec0`. Tree on the lane's base: `9a4e568d9b2a`, the lane's. On main `870b3d78159b`, over 1-LESSON-MARKING, 1-PATH-MARKING and 1B: `fc47fbc51c23`. 39 My Math Path questions and 12 lesson files.
@@ -187,7 +242,7 @@ The lane sent it to audit eight. Neither audit eight's page nor the integrator's
 
 ## The eleven patches, and 2-COURSE: all pushed at 22:43 UTC on 22 December, being read
 
-`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. The two exam patches have their verdict above. The rest are being read; the lane marks all eleven "not yet gated".
+`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. The two exam patches, 2-COURSE and 3, 4 and 5 have their verdicts above. The six hint patches are being read.
 
 **One fault already: 2-COURSE does not apply over CONTENT-FIXES-1-MARKING-COMBINED.** Two ledger records clash (the Algebra I bank's and the release manifest's). If the combined patch goes to main, 2-COURSE and everything above it must be cut again.
 
@@ -221,6 +276,7 @@ I have a reading sheet that prints, for each changed hint: the question, its cho
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| A My Math Path Algebra I question on exponential graphs (read in the bank, not on screen) | "Graph y=1(2)^x- 4": the 1 in front should not be printed | no | student, visitor | `drafts/fidelity-v2/algebra1/`, question `mm_A_9A_v2_growth-graph-domain-range`, prompt | none: the question bank only |
 | The assignment's instructions, in either Algebra I DOL #3 review (read in the lesson file, not on screen) | "which you will take in Eduphoria": another company's test product, which a visiting district may not use | yes | student, teacher, visitor | `teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json:9`, `Algebra1_DOL3_Review_Honors.json:9` | none: the lesson file only |
 
 ---
