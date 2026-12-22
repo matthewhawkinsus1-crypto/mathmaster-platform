@@ -22,6 +22,21 @@
  *     (activityPolicies.mjs), so a role that later becomes one-try is covered;
  *   - it is not on a Test Cycle and carries no assessment context.
  *
+ * Three things keep that rule from being passed round:
+ *   - THE ROLE IS READ AS THE STUDENT'S APP READS IT
+ *     (resolveQuestionActivityRole): a question with no role of its own takes
+ *     the assignment's, so a Plane Space item in a Quiz assignment is refused
+ *     though it names no role. A role word the app does not know is refused
+ *     outright, because the app would read it as something else;
+ *   - EVERY VARIANT IS READ. The app lays one of a question's `variants` over
+ *     it when the student opens it (selectVariant, problemGenerator.js), so a
+ *     question of another type whose variant is a Plane Space item is a Plane
+ *     Space item for some students. Each variant is checked as the question
+ *     it becomes;
+ *   - the refusal is the tool's own declared capability
+ *     (toolCapabilities.js, supportsAssessmentMode: false). When the words
+ *     are reworked for graded use, that one line is what changes.
+ *
  * Nothing here needs an answer key, because the item has none: the server
  * works the verdict out from what the student builds or the moves they make.
  *
@@ -30,28 +45,37 @@
 import { PLANE_SPACE_TOOL, isPlaneSpaceItem } from '../../../functions/shared/learningDesignSwitches.mjs';
 import { planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
-import { ACTIVITY_POLICIES, normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
+import { ACTIVITY_POLICIES, getEffectiveActivityPolicy, isActivityRole } from '../../../functions/shared/activityPolicies.mjs';
+import { resolveQuestionActivityRole } from '../policies/activityPolicies.js';
+import { getToolCapabilities } from '../../tools/toolCapabilities.js';
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** A section role that gives a student one try: a graded check, where Plane Space is not offered. */
 export const isOneTryRole = (role) => ACTIVITY_POLICIES[role]?.attempts === 1;
-const GIVEN_ON = /* @__PURE__ */ Object.freeze(['Warm-Up', 'Classwork', 'Practice']);
+const GIVEN_WORDS = 'Warm-Up, Classwork and Practice';
 const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
 const sectionWords = (role) => SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role]?.name || role}`;
 
+/** Is the tool declared fit for a graded check with one try? (toolCapabilities.js) */
+export const planeSpaceFitForGradedChecks = () => getToolCapabilities(PLANE_SPACE_TOOL).supportsAssessmentMode === true;
+
 /** What stops one Plane Space item from being given, in words a teacher can act on. */
-export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1 } = {}) => {
-  const label = `Question ${questionNumber}`;
+export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1, label = `Question ${questionNumber}` } = {}) => {
   const problems = planeSpaceQuestionProblems(question);
   if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
   const errors = [];
-  const role = normalizeActivityRole(question.activityRole ?? question.role);
+  const named = question.activityRole ?? question.role;
+  // The role the student's app will give this question, by the app's own resolver.
+  const role = resolveQuestionActivityRole({ question, assignment });
+  const oneTry = getEffectiveActivityPolicy(role, assignment).attempts === 1;
   if (isTestCycleAssignment(assignment)) {
     errors.push(`${label} is a Plane Space item on a Test Cycle. Plane Space is never on a secure test.`);
-  } else if (isOneTryRole(role)) {
-    errors.push(`${label} is a Plane Space item in ${sectionWords(role)} section, where a student has one try. Plane Space says how the planes meet as the student works, so it is given on ${GIVEN_ON.join(', ').replace(/, ([^,]+)$/, ' and $1')} sections only. Move the question, or use the written question in its place.`);
+  } else if (named != null && named !== '' && !isActivityRole(named)) {
+    errors.push(`${label} is a Plane Space item whose section role, "${String(named)}", is not one the app knows. Plane Space is given on ${GIVEN_WORDS} sections only. Give the question one of those roles.`);
+  } else if (oneTry && !planeSpaceFitForGradedChecks()) {
+    errors.push(`${label} is a Plane Space item in ${sectionWords(role)} section, where a student has one try. Plane Space says how the planes meet as the student works, so it is given on ${GIVEN_WORDS} sections only. Move the question, or use the written question in its place.`);
   }
   if (isObject(question.assessmentContext)) {
     errors.push(`${label} is a Plane Space item with an assessment context. Plane Space is never on a secure test.`);
@@ -59,14 +83,22 @@ export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, quest
   return errors;
 };
 
+/** A question as each student may be given it: itself, and itself with each of its variants laid over it. */
+const asGiven = (question) => {
+  const { variants, ...base } = question;
+  return [{ item: question, variant: 0 }, ...asArray(variants).filter(isObject).map((variant, index) => ({ item: { ...base, ...variant }, variant: index + 1 }))];
+};
+
 /** { errors, findings: [{ questionNumber, questionId, errors }] } for the delivered Plane Space items of an assignment. */
 export const auditAssignmentPlaneSpace = (assignment = {}, questions = [], { deliveredOnly = true } = {}) => {
   const errors = [];
   const findings = [];
   asArray(questions).forEach((question, index) => {
-    if (!isObject(question) || !isPlaneSpaceItem(question)) return;
+    if (!isObject(question)) return;
     if (deliveredOnly && question.teacherExcluded === true) return;
-    const found = planeSpaceQuestionErrors(question, { assignment, questionNumber: index + 1 });
+    const found = asGiven(question).filter(({ item }) => isPlaneSpaceItem(item)).flatMap(({ item, variant }) => (
+      planeSpaceQuestionErrors(item, { assignment, questionNumber: index + 1, label: variant ? `Question ${index + 1}, variant ${variant}` : `Question ${index + 1}` })
+    ));
     if (!found.length) return;
     findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors: found });
     errors.push(...found);
