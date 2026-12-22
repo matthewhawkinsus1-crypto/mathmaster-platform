@@ -108,6 +108,15 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 | P17 | Pre-Flight, the adaptive preview; the gradebook table | 17 buttons that say only "Why" (F18); eight that say only "Details" (F16) | A wall of identical buttons | Teachers |
 | P18 | Teacher sidebar with wider text spacing | Five names cut with "…" though there is room for a second line (F19) | Names cut in the main menu | Teachers who widen spacing |
 | P19 | Live Challenge lobby | A dot beside "players in" pulses without end (F11) | Movement that means nothing | Students waiting |
+| P20 | New teacher view, Plan and Library, each lesson | Labels "Content V1" and "ONTIME" (in Library, "onTime") | The program's own codes, not a teacher's words | Every teacher, on the first lesson list they see |
+| P21 | New teacher view, Plan, Library | "Library Repair Center" is the first and largest thing, above the lessons | It opens a new product by offering to repair it | A visitor opening the Library |
+| P22 | New teacher view, Plan, Library, "Assign to class" | The page jumps to another tab and scrolls down, then a notice covers part of the form (F39) | Feels like something went wrong | A teacher assigning a first lesson |
+| P23 | The same form | The date boxes are plain, square and in a typewriter font beside rounded, styled controls | Unstyled | The same teacher |
+| P24 | Create and Assign, "Paste AI Assignment" with the browser's clipboard blocked | "Failed to execute 'readText' on 'Clipboard': Read permission denied." | A programmer's message shown to a teacher | Teachers whose browser asks or refuses |
+| P25 | Create and Assign, Build with nothing filled in | "…before copying the AI build request" though Build was pressed (F41) | Another button's words | A teacher building a first lesson |
+| P26 | Create and Assign, step 1 | "NO CODE REQUIRED", "one complete AI build request", "CCMR fidelity requirements" | Talks about how it is made, not what the teacher gets | A teacher building a first lesson |
+| P27 | New teacher view, Plan, the first screen | Making a new lesson is a closed grey row, "Create and Assign", with no button | The main job of the page is easy to miss | A visitor building a first lesson |
+| P28 | New teacher view, a lesson's "More actions" | Sixteen choices in one list, "Delete" last after "Archive" | Long, ungrouped | Teachers |
 
 ## The answer first
 
@@ -119,7 +128,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Fourteen SERIOUS findings, 21 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Fifteen SERIOUS findings, 25 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -536,6 +545,31 @@ Shared by the current and new student views unless their code differs: the quest
 | F38 | SERIOUS | 1.4.3 | **SHOWN**, light theme. My Math Path with "High contrast": the card is painted black and its inherited text white, but its inner boxes stay white. The letters **A, B, C, D on the choices are white on white, 1:1**; the label above the answer is `#3c4043` on black, 2.01:1; "Language tools" 3.47:1. The dark theme has none of these. The supports were given to the page as the server names them, not through the teacher's editor. Picture: `review-accessibility/f38-path-high-contrast-letters-gone.png` | Students whose plan has high contrast, and every student marked inclusion, on My Math Path | Set the colour tokens inside the card, not `background` and `color` alone (`PathSupportBar.jsx:49-53`) |
 
 Not checked: high contrast elsewhere; Live Challenge; phones; other question types.
+
+# Eighth part: what a visiting coordinator or teacher meets first (22 December 2026, 16:22 UTC)
+
+Main `53cb8403cfd7`, in the in-memory harness: sign-in, then the **new teacher view**, every place and tab in it (Home, Class, Grading, TEAMS, Families, Students,
+Plan, Setup). Keyboard only; contrast in light and dark; the browser's text size at 200%; and the accessibility tree of Home and of building a lesson, in
+order. No screen reader was run. Everything below is **new view** unless it says otherwise.
+
+**It holds up well.** In both themes no text falls under its floor. Every Tab stop has a name, is in view, and has a ring of 3:1 or better (the walk stops at
+130 on Pacing). At 200% text nothing scrolls sideways and only Home cuts anything. Home reads in a sensible order: places, class picker, title, today's
+classes, the class in session, daily jobs, what needs you.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F39 | SERIOUS | 2.4.3 | **SHOWN.** Plan, Library, "Assign to class": the page changes to the Assignments tab, scrolls far down to a card and opens a date and class form inside it. Focus is on `body`, so a keyboard user must Tab from the top of the page to reach it. A notice then lies over one of the four class boxes (Algebra I — Period 5) and stays until closed. Picture: `review-accessibility/f39-assign-to-class.png` | Keyboard and screen-reader teachers; anyone assigning to that class | Focus the form's first box; put the notice's words in the form |
+| F40 | MINOR | 1.3.1, 2.4.6 | **SHOWN.** Create and Assign: steps 1 and 4 are headings, steps 2 and 3 are bold text, so a screen reader's heading list jumps from 1 to 4. Six number boxes are all named "Questions" and six lists "Student version", with nothing tying them to Warm-Up, Classwork and so on. Shared with the classic view | Screen-reader teachers | Make 2 and 3 headings; put each section in a named group |
+| F41 | MINOR | 3.3.1, 3.3.3 | **SHOWN.** "Build Assignment in MathMaster" with nothing filled in: a notice in the corner says "Describe the lesson/topic before **copying** the AI build request" (another button's words). The empty box is not marked, focus stays on the button and the box is off screen above. The notice is announced, and it stays after the mistake is mended. Picture: `review-accessibility/f41-build-with-nothing-filled-in.png`. Shared with the classic view (`assignmentCreatorPlan.js:125`) | Every teacher who misses the box | Go to the box, mark it, say it beside it |
+| F42 | MINOR | 2.4.6 | **SHOWN.** Home, the lesson controls: buttons named only "Close", "Details", "Open now", "Open today" and "+1 attempt" repeat for each lesson (four "Details", four "+1 attempt"). A list of buttons does not say which lesson, or that "Close" closes the Warm-Up. "Close Classwork" beside it does say | Screen-reader and voice-control teachers | Add the section and lesson to each name |
+| F43 | MINOR | 1.4.4 | **SHOWN.** Home at 200% text: today's classes are cut to "Algebra II — Perio…" and "Algebra II Lab — P…", so two classes meeting now are told apart by half a name. The conformance report says nothing is cut in the new view | Low-vision teachers | Let the name wrap |
+
+**Seen again, still true here.** F23: the first visit to a place drops focus to `body` with nothing announced. That is 6 of the 8 places and 2 of Plan's 4 tabs; the second visit is
+right. **A visitor's visits are all first visits.** F2: the edges of boxes and lists are 1.3 to 1.8:1 on every screen here with a form. F4: the wrong-PIN message is above the screen at
+200% zoom. F14: "Use email and password instead" loses focus.
+
+**Not covered:** a lesson built by the AI, or pasted or uploaded, and its review on the new view (the harness has no AI; Pre-Flight itself was read in the first part); the
+teacher's wrong-password message (the harness accepts any); reading order beyond Home and Create and Assign; phones; the new student view, which waits for the lead's word.
 
 # Comparison, all parts
 
