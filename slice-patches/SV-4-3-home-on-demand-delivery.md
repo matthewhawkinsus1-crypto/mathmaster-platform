@@ -1,15 +1,15 @@
 # Delivery: Home on demand, and Home in the first draw (SV-4-3)
 
-**SUITE_STATE** Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
+**Not gated yet: the full suite is running on this cut.** Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
 
 With the switch on, Home and its frame appear together, with no "Opening…" first, and today's Home is no longer downloaded. The first assignment comes within about 0.15 s of today's on a slow processor. **On a slow network it is still about 0.2 s later.**
 
 | | |
 | --- | --- |
 | File | `slice-patches/SV-4-3-home-on-demand.patch` |
-| sha256 | `5d9e9f2dc6122e6ded4391980288317f3210a3bc8c48bb4988fecb9b13308c0e` |
+| sha256 | `8410e667a4227c902f1478195d6cf4221e763de90a6bd0aadcb08eb2e3c36f95` |
 | Goes on | tree `d0618dda9b8e`: `main` `3c11bfcef`, then rows 1 to 24 of the places lane's copy `cd2309bbf`, with the new `SV-2b-join-hide` (`96080992`) |
-| Tree after | `3ed736031ded0f5382a7954fdc1ce53bd0ef9ea7` |
+| Tree after | `1e4b6a3f937b4ab0928f697b504d5870634060c4` |
 | Then | `SV-6-3` and `SV-6-4` apply. `SV-6-5` clashes in one ledger record (`lazyScreens.js`), no app code |
 | Shared files | `App.jsx` (five folded lines), `lazyScreens.js`, `vite.config.js`; the frame lane's `studentFrameSlot.js` and `StudentFrameChrome.js` |
 
@@ -55,8 +55,8 @@ Production harness builds, processor slowed four times, nothing cached, medians,
 ## Checks
 
 - Off build: 783 files, none differ from `main` `3c11bfcef` with SV-0 and TV-1. Ledger 0. Lint 0.
-- Browser, this tree: screens 78, frame 110, places PLACES; all exit 0. On an earlier cut, before `SV-2f`: Grades 89, question 263, bar text 12, exit 0.
+- Browser, this tree: screens 78, frame 110, places 474 of 474 (the places lane's own run, on `main` `870b3d781`, with the cut before, which differs by one screenshot option in the screens check); all exit 0. On an earlier cut, before `SV-2f`: Grades 89, question 263, bar text 12, exit 0.
 - **Firestore reads:** the places lane's check compares every read, query, listener and call with today's in eight places: the same. It failed on my first version (five more reads opening My Path by its address, one more opening Tests), which is why steps 2 and 5 are as they are.
 - Planted faults: 16 of 16 caught, and the four for the Class Points message and Live Challenge invite (audit seven's suggested tests, added here).
-- `npm run test:platform`: SUITE_NUMBERS
+- `npm run test:platform`: running on this cut. On the cut before (`5d9e9f2d`): 22,255 tests, 22,252 pass, 1 fail, 2 skipped. The failure was a full-page screenshot in the screens check, now changed; that test passes.
 - Not checked: a real Chromebook, the real server, a screen reader.

@@ -1,6 +1,6 @@
-From e85720166c3093508c01e8bc3b203bbf7f712cd2 Mon Sep 17 00:00:00 2001
+From 0121a5f7ec071bf73da4830de05aad34683fdbbd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:51:31 +0000
+Date: Tue, 22 Dec 2026 23:42:25 +0000
 Subject: [PATCH] Student view slice 4: with the switch on, Home loads on
  demand, and the first draw holds the frame and Home
 
@@ -494,7 +494,7 @@ index 927308ee8..f57359261 100644
 +  }
 +};
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index e2d767148..d2a7aa44b 100644
+index e2d767148..a6d4a81e3 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -266,8 +266,54 @@ const hideEverywhere = async () => {
@@ -543,7 +543,7 @@ index e2d767148..d2a7aa44b 100644
 +  const bad = await start((page) => page.route(/StudentFrameChrome/, (route) => route.abort()));
 +  await bad.page.getByRole('heading', { name: /^Welcome,/ }).waitFor({ timeout: 90000 });
 +  check('a frame that cannot be fetched leaves today\'s Home and its way around', await bad.page.locator('[data-student-next]').count() === 0 && await bad.page.getByRole('button', { name: 'Continue' }).count() === 1 && await bad.page.getByRole('button', { name: 'Tests & Exams' }).count() + await bad.page.getByRole('link', { name: 'Tests & Exams' }).count() === 1);
-+  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png`, fullPage: true });
++  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png` });
 +  await bad.context.close();
 +};
 +
