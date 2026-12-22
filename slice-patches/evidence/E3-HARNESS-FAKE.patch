@@ -1,0 +1,156 @@
+diff --git a/tests/browser/goalEvidenceNewTeacherView.mjs b/tests/browser/goalEvidenceNewTeacherView.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf827a16266d898cba99e260ec69c2ce4efefc15
+--- /dev/null
++++ b/tests/browser/goalEvidenceNewTeacherView.mjs
+@@ -0,0 +1,93 @@
++// The teacher's goal evidence page INSIDE THE NEW TEACHER VIEW, reached as a teacher reaches it: Grading, Mastery, Goals. In the
++// real app (the teacher-workflow harness: in-memory fakes, nothing can reach a Firebase project), goals on for this check only.
++//
++//   node tests/browser/goalEvidenceNewTeacherView.mjs [folder for pictures]      (needs pdftotext and pdfinfo)
++//
++// It starts its own harness (teacherWorkflow/studentGoals.vite.config.mjs, port 5293). The class is made up
++// (teacherWorkflow/goalFunctions.js). On a laptop and a phone:
++//   1. Grading, then Mastery, then Goals opens the page, on the class chosen in the top bar, and follows it when it changes;
++//   2. PAPER, by the browser's own Print: with "No" chosen, no name, no initials, no id and nothing of the screen; then Initials,
++//      then Names; back at No after a print, and after the dates change;
++//   3. the page's own Back returns to Mastery, with no copy left behind; no sideways scroll; no page error.
++import path from 'node:path';
++import { createServer } from 'vite';
++import { initialsOf } from '../../src/platform/teacher/goalEvidenceModel.js';
++import { checks, chromium, printed, root } from './goalScreensSupport.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const pictures = process.argv[2] || null;
++const PORT = 5293;
++const ORIGIN = `http://127.0.0.1:${PORT}`;
++const { check, done } = checks();
++const server = await createServer({ configFile: path.join(root, 'tests/browser/teacherWorkflow/studentGoals.vite.config.mjs'), logLevel: 'error', server: { host: '127.0.0.1', port: PORT, strictPort: true, hmr: false, forwardConsole: false } });
++await server.listen();
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++const has = (text, words) => words.filter((word) => text.includes(word));
++
++try {
++  for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
++    const context = await newSchoolContext(browser, { viewport, isMobile: name === 'phone', hasTouch: name === 'phone', deviceScaleFactor: pictures ? 2 : 1 });
++    await context.route('**/*', (route) => (/^(https?|wss?):\/\/127\.0\.0\.1[:/]|^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
++    await context.addInitScript(() => { try { localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* then the new view's places are not found, and this fails */ } });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1`, { waitUntil: 'load', timeout: 180000 });
++
++    // The new view's own places, by what a teacher reads on them.
++    const place = async (words) => {
++      const link = page.locator('a, button, [role="tab"]').filter({ hasText: new RegExp(`^${words}$`) }).filter({ visible: true }).first();
++      await link.waitFor({ timeout: 90000 });
++      await link.click();
++    };
++    await place('Grading');
++    await place('Mastery');
++    const goals = page.getByRole('button', { name: 'Goals', exact: true });
++    await goals.waitFor();
++    await goals.click();
++    const evidence = page.locator('[data-goal-evidence-page]');
++    await evidence.locator('[data-goal-evidence]').waitFor();
++    check(true, `${name}: Grading, Mastery, Goals opens the page`);
++    const people = await page.evaluate(async () => (await import('/tests/browser/teacherWorkflow/goalFunctions.js')).MADE_UP_CLASS.map(([who]) => who));
++    const words = people.flatMap((who) => who.split(/[\s-]/));
++    const withGoals = people.slice(0, 10);
++    check(people.length === 12 && has(await evidence.innerText(), withGoals).length === 10, `${name}: the screen names the 10 made-up students with a goal`);
++    if (pictures) await page.screenshot({ path: path.join(pictures, `${name}-goals.png`) });
++
++    const no = page.getByLabel('No', { exact: true });
++    check(await no.isChecked(), `${name}: "No" is chosen to begin with`);
++    let copy = await printed(page, pictures && name === 'laptop' ? path.join(pictures, 'copy-no-students.pdf') : null);
++    check(copy.text.includes('12 students in the class. 10 set a goal') && copy.text.includes('A.3C'), `${name}: the class is on the paper: ${copy.text.slice(0, 90)}…`);
++    const initials = people.map((who) => initialsOf(who));
++    check(!has(`${copy.text} ${copy.title}`, [...words, ...initials, 'made-up']).length, `${name}: with "No" chosen, no name, no initials and no id is on the paper or in its title ${has(copy.text, [...words, ...initials, 'made-up'])}`);
++    check(!/Find|Gradebook|Class grid|Back to TEKS|Include students/.test(copy.text), `${name}: nothing of the screen or the new view's frame is on the paper`);
++
++    await page.getByLabel('Initials').check();
++    copy = await printed(page);
++    check(has(copy.text, initials).length >= 10 && !has(copy.text, words).length, `${name}: Initials puts initials on it, and no name`);
++    check(await no.isChecked(), `${name}: back at "No" after a print`);
++    await page.getByLabel('Names').check();
++    copy = await printed(page);
++    check(has(copy.text, withGoals).length === 10, `${name}: Names puts the names on it`);
++    await page.getByLabel('Names').check();
++    await page.getByRole('button', { name: 'Change dates' }).click();
++    await evidence.locator('[data-goal-evidence]').waitFor();
++    copy = await printed(page);
++    check(await no.isChecked() && copy.text.includes('12 students in the class') && !has(copy.text, words).length, `${name}: after the dates change, "No" again and no name on the paper`);
++
++    const bar = page.locator('select').filter({ hasText: 'Period 5' }).filter({ visible: true }).first();
++    await bar.selectOption({ label: await bar.locator('option', { hasText: 'Period 5' }).first().innerText() });
++    await evidence.getByRole('heading', { name: /^Goals: .*Period 5/ }).waitFor();
++    check(true, `${name}: the page follows the class chosen in the top bar`);
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${name}: nothing scrolls sideways`);
++    await evidence.getByRole('button', { name: /^Back to/ }).click();
++    await page.getByRole('button', { name: 'TEKS Registry' }).waitFor();
++    check(await page.locator('.goal-evidence-copy').count() === 0, `${name}: its own Back returns to Mastery, and leaves no copy behind`);
++    check(!errors.length, `${name}: no page error ${errors.join(' | ')}`);
++    await context.close();
++  }
++} finally {
++  await browser.close();
++  await server.close();
++}
++process.exit(done());
+diff --git a/tests/browser/teacherWorkflow/goalFunctions.js b/tests/browser/teacherWorkflow/goalFunctions.js
+index dc45c6478903b3fc3887d40c9e731ad21c27c2e9..e9c53a1bbd59ba55f234ea3f497ff97e469dc701 100644
+--- a/tests/browser/teacherWorkflow/goalFunctions.js
++++ b/tests/browser/teacherWorkflow/goalFunctions.js
+@@ -7,9 +7,15 @@
+  * synthetic student: which skills are offered, what is refused, when a goal ends, how a past one is shown. A goal set
+  * here is kept in this tab (sessionStorage), by student, so a reload shows it; `?reset=1` starts again.
+  *
++ * The teacher's goal evidence page asks a fourth, getGoalEvidenceReport. ITS ANSWER IS THE SAME MADE-UP CLASS for every teacher
++ * and every class: the twelve students below, who are not in the harness's school, never its own students or the goals set in
++ * the student's panel. The page is the real one and so is the rule that counts; only the class is invented.
++ *
+  * `&goals=running` starts the student with a goal under way, `&goals=past` with one running and three ended.
+  */
+-import { buildGoalRecord, goalChoiceProblem, goalHasEnded, publicGoal, suggestGoals, validateGoalInput } from '../../../functions/shared/studentGoals.mjs';
++import { assignmentEvidence, buildGoalEvidence, evidenceDates, evidenceGoals } from '../../../functions/shared/goalEvidence.mjs';
++import { MASTERY_STATUS_CODE } from '../../../functions/shared/masteryHistory.mjs';
++import { buildGoalRecord, goalChoiceProblem, goalHasEnded, goalLastWeek, publicGoal, suggestGoals, validateGoalInput } from '../../../functions/shared/studentGoals.mjs';
+ import { httpsCallable as harnessCallable } from './fakeFunctions.js';
+ 
+ export * from './fakeFunctions.js';
+@@ -48,7 +54,35 @@ const refuse = (code, message) => { throw Object.assign(new Error(message), { co
+ const shown = (goal) => publicGoal({ id: goal.id, goal, current: { status: 'Developing' }, week: { tries: 7, right: 5, onOwn: 4, withHelp: 1 } });
+ const runningIn = (goals) => goals.find((goal) => !goalHasEnded(goal, Date.now())) || null;
+ 
++// [name, skill, days since the goal was set, its level at the end (null: still running)]. Invented; nobody of the harness's school.
++export const MADE_UP_CLASS = [
++  ['Wrenna Oduya', 'A.3C', 45, 'Secure'], ['Tobiah Lindqvist', 'A.3C', 44, 'Developing'], ['Ximena Farrow', 'A.3C', 44, 'Secure'], ['Idris Kowalczyk', 'A.3C', 43, 'Mastered'],
++  ['Saoirse Whitlock', 'A.5A', 42, 'Secure'], ['Caspian Reyes-Holt', 'A.5A', 42, 'Developing'], ['Anneliese Tran', 'A.5A', 40, 'Developing'],
++  ['Bodhi Marchetti', 'A.5A', 9, null], ['Leocadia Nwosu', 'A.3C', 8, null], ['Fintan Abara', 'A.2B', 41, 'Developing'],
++  ['Marisol Vantongeren', null], ['Quillon Desrosiers', null],
++];
++const MADE_UP_WORK = [['Slope from tables', 'A.3C', 32], ['Graphs that tell a story', 'A.3C', 21], ['Two-step equations', 'A.5A', 27]];
++const goalReport = ({ classId, from, to }) => {
++  const now = Date.now();
++  const students = MADE_UP_CLASS.map(([displayName], index) => ({ id: `made-up-${index + 1}`, displayName, classId }));
++  const levels = {};
++  const set = MADE_UP_CLASS.flatMap(([, standard, daysAgo, level], index) => {
++    if (!standard) return [];
++    const goal = { ...record({ standard, daysAgo }), id: `made-up-goal-${index + 1}`, studentId: students[index].id, classId };
++    if (level) levels[goal.studentId] = { weeks: { [goalLastWeek(goal)]: { skills: { [standard]: [70, MASTERY_STATUS_CODE[level]] } } } };
++    return [goal];
++  });
++  const dates = evidenceDates({ from, to });
++  if (!dates.ok) refuse('invalid-argument', dates.message);
++  return { success: true, classId, ...buildGoalEvidence({
++    now, dates, students, goals: evidenceGoals({ goals: set, students, dates }), histories: levels,
++    profiles: Object.fromEntries(students.map((student) => [student.id, PROFILES])),
++    assignments: MADE_UP_WORK.map(([title, standard, daysAgo], index) => assignmentEvidence({ id: `made-up-work-${index + 1}`, assignment: { title, releaseAt: new Date(now - daysAgo * DAY).toISOString(), sections: [{ questions: [{ standards: { primary: [standard] } }] }] } })),
++  }) };
++};
++
+ const GOAL_CALLABLES = {
++  getGoalEvidenceReport: goalReport,
+   getMyGoal: () => {
+     const goals = read();
+     const active = runningIn(goals);

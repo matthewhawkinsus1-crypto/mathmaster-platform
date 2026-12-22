@@ -8,6 +8,8 @@ On S1c of `after-serverkey-signin-d9b7ad8/`: `../S1-GOAL-NEEDS-EVIDENCE.patch`, 
 **E3 re-cut on 22 December** with the audit's one change: sha256 26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f, tree `4b040760129ec63b22455d2fef790183e4b53bee` on E2.
 What moved: `E3-old-to-new.diff`. Figures lower down for the earlier E3 (`673eca63…`) are the earlier cut's.
 
+**`E3-HARNESS-FAKE.patch`,** tests only, after E3 and E2-NEW-VIEW-CHECK (sha256 161172293d790d48cbba41e40271054decf8dad0aa010bb45b50b60fefb66958): a made-up class for the teacher's page in a demo, and a check through the new teacher view.
+
 ## E1 and E2, re-stacked (current)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.

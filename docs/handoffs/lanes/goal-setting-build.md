@@ -11,6 +11,29 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 16:14 UTC: E3-HARNESS-FAKE delivered: a demo can show the teacher's goals page
+
+Tests only, asked for by the lanes lead. **Nothing under `src/` or `functions/`:** one new file and an addition to `goalFunctions.js`, which comes from E2-NEW-VIEW-CHECK, so **that patch goes on first**.
+
+| `slice-patches/evidence/E3-HARNESS-FAKE.patch` | sha256 `161172293d790d48cbba41e40271054decf8dad0aa010bb45b50b60fefb66958` |
+| --- | --- |
+| On E3's tree `4b040760129e` with E2-NEW-VIEW-CHECK (tree `c5a0c45417435fb9cd40ce179b5318e3c77f341c`) | tree `4e1195ffc7afb2a557c354b1938374c07392dfde` |
+| On main `53cb8403cfd7`, then fix, note, E1, E2, E3, E2-NEW-VIEW-CHECK (tree `f7719cce7118`) | tree `55a505bfb20e086494195290754bf1f52e3bd79b` |
+
+- **The fake:** `getGoalEvidenceReport` answers with the same made-up class of twelve for every teacher and every class, and says so in its comment. The page and the counting rule are the real ones.
+- **The check:** `node tests/browser/goalEvidenceNewTeacherView.mjs`. It goes Grading, Mastery, Goals in the new teacher view, prints real PDFs, and finds no name, initials or id when "No" is chosen. Laptop and phone.
+- **Four breaks, all red:** names on every copy; the Goals button gone; "Change dates" keeping the choice; the whole screen printing.
+
+| Run | Exit | Result |
+| --- | --- | --- |
+| the new check: on E3's tree; on main `53cb8403cfd7` with the stack | 0; 0 | 28 of 28; 28 of 28 |
+| E2-NEW-VIEW-CHECK again, as its fake file grew: the same two trees | 0; 0 | 76 of 76; 76 of 76 |
+| related platform tests; lint; ledger | 0; 0; 0 | 220 of 220; 0 hunks |
+
+The whole platform suite was not run: only files under `tests/browser` change.
+
+**Correction to the section below:** its picture of the Goals page has been replaced by one drawn from this fake.
+
 ## 2026-12-22 16:07 UTC: For the student-view-places lane; the teacher's page inside the new teacher view
 
 ### For the student-view-places lane
@@ -36,6 +59,9 @@ The skills and numbers are the same made-up ones for every student. `&goals=past
 **4. Where the panel mounts.** The first card of My Progress, a tab of My Path: `src/components/student/MyMathPathProgress.jsx`, inside a test of the constant, drawn by `GoalPanelSlot` (`src/components/student/goals/goalPanelSlot.js`).
 It is drawn only when `MyMathPathApp.jsx` hands that screen `myGoal`: the signed-in student's own Path, never a teacher's view or the simulator. **If the new view gets its own My Path or My Progress screen, that hand-over and the slot must be carried across, or the panel disappears without an error.**
 
+**The teacher's side, if this copy is also to show the teacher's page:** then `evidence/E3.patch` (`26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f`) and `evidence/E3-HARNESS-FAKE.patch` (`161172293d790d48cbba41e40271054decf8dad0aa010bb45b50b60fefb66958`), in that order, after the five. The same switch and the same fake file serve both sides.
+The student side does not need them.
+
 **5. To prove it:** `node tests/browser/studentGoalNewView.mjs`. On main `53cb8403cfd7` with these five: 76 of 76.
 
 ### Finding: E3's teacher page inside the NEW teacher view
@@ -54,7 +80,7 @@ It is drawn only when `MyMathPathApp.jsx` hands that screen `myGoal`: the signed
 5. **The way in looks old:** the seven buttons are plain browser buttons, 24 pixels high, under a heading about the "Active Texas course registry". The Goals page itself matches the new view.
 
 **This lane's suggestion, not cut:** goals would be met sooner as a tab of its own under Grading, or a line on the Class page. That is the new view's own list of places, so it is for whoever holds it.
-The harness has no fake for `getGoalEvidenceReport`; one was used for this look and not kept. A visitor's demo that shows the teacher's page needs one: this lane can write it, tests only, if asked. Pictures: `slice-patches/evidence/E3-new-teacher-view-pictures/`.
+The harness had no fake for `getGoalEvidenceReport`; E3-HARNESS-FAKE, above, now adds one. Pictures: `slice-patches/evidence/E3-new-teacher-view-pictures/`.
 
 ## 2026-12-22 15:52 UTC: E3 and the new-view check accepted; everything applies on main 53cb8403
 
@@ -144,6 +170,12 @@ the page is scrolled (new view: 234 pixels above the screen; today's view: 207).
 Console error set aside by name: the harness has no fake for `resolveWeeklyPathGoalSnapshot`, which is not a goals function.
 
 ### For the preview lane (session_01CM3eFjCLjWPXMKMjenSoWs)
+
+**NEWER, the teacher's side.** The preview at `646a053e03b9ae6b3333dfd2a8f7535cbcdb9a77` already has the student panel, the switch and the fake file (steps 1 to 3 below are done). To show the teacher's goals page as well, add two patches from `slice-patches/evidence/`:
+1. `E3.patch` (`26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f`). One documentation file differs there, so: `git apply --exclude=docs/plans/2026-12-11-what-changes-with-every-switch-off.md E3.patch`.
+2. `E3-HARNESS-FAKE.patch` (`161172293d790d48cbba41e40271054decf8dad0aa010bb45b50b60fefb66958`), as it is.
+
+Tried on that commit: the check is 28 of 28, and the built school shows the page in the new teacher view and in today's. **The way in:** Grading, Mastery, Goals. **Tell the owner:** the class on that page is made up (twelve invented students), the same for every class, and does not include Devon or Oakley or a goal set in the student's panel.
 
 **The message to that lane was refused** ("resource not found"), so this section is the hand-over; the lanes lead has been asked to pass it on.
 
