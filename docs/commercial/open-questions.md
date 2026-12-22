@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 00:45 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 01:20 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,10 @@ Last refreshed: 00:45 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q126 | **Goal setting: whose goals.** What is built is the STUDENT's own goal (one student, one skill, a target and a plan; only the student writes it). There is no teacher-goal object. Did you mean students' goals, which the teacher uses as evidence of their practice (then what is missing is the teacher's own evidence page), or a professional goal the teacher writes for themself (a new thing to design)? | Students' goals as the teacher's evidence: it is what is built, and the teacher's evidence page becomes the next slice. |
+| Q127 | **Goal setting: the district switch `studentGoals`.** Off, nobody in the district can use goals. No administrator has a screen to flip it; it is the launch switch. As a standing per-district option it sits badly with "core feature". | Keep it as a launch switch only, and remove it once goals are on everywhere. |
+| Q128 | **Goal setting: the district setting for a student's own typed words.** A district can leave "write your own words" off; the student then picks from fixed plans. It exists for the data agreement: own words are free text typed by a child. | Keep it with the district until you or your lawyer settle the data agreement; then decide whether it moves to the teacher. |
+| Q129 | **Goal setting: administrators, following your no to Q125.** The plan held one thing for administrators: rounded district counts, no teacher named, not yet built. | Take it out of the plan. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
