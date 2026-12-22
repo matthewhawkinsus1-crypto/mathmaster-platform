@@ -213,6 +213,25 @@ export const COLLECTIONS_THAT_STAY = Object.freeze([
   Object.freeze({ collection: 'gradeTransferSnapshots, teamsSyncTargets, teamsSyncLedger, adminAuditLog', why: 'What was exported or sent to TEAMS before, and the audit log: history, never rewritten.' }),
 ]);
 
+/*
+ * STUDENT GOALS (the goal-setting build, slice S1b; the integrator's rulings Q1 (b) and Q2). They stay with the
+ * retired account and are never re-keyed to the kept one. In the merge's own transaction
+ * (functions/lib/studentGoalStore.js goalsAtMerge), a goal still running is ended as switched and the words the
+ * student typed on a goal are deleted; the merge's snapshot does not hold them, so undoing a merge (UNDO_STEPS) leaves
+ * the words deleted and the goals ended. The rest goes when the retired ID is deleted (STUDENT_QUERY_COLLECTIONS,
+ * functions/lib/admin.js). The dry run names this entry only when goals are on for the caller's district, so with the
+ * switch off its answer is today's, byte for byte.
+ */
+export const GOAL_COLLECTIONS_THAT_STAY = Object.freeze({
+  collection: 'studentGoals, studentGoalCheckIns, studentGoalWords',
+  why: 'Goals and weekly look-backs of the retired ID. They are not moved to the kept account: a goal still running is ended as switched, and the words the student typed on a goal are deleted, at the merge. Undoing the merge does not bring them back.',
+});
+
+/** The list the dry run shows: today's list, and the goals' entry only when goals are on for the caller's district. */
+export const collectionsThatStayFor = ({ goalsOn = false } = {}) => (
+  goalsOn === true ? Object.freeze([...COLLECTIONS_THAT_STAY, GOAL_COLLECTIONS_THAT_STAY]) : COLLECTIONS_THAT_STAY
+);
+
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
   && Object.getPrototypeOf(value) === Object.prototype;
