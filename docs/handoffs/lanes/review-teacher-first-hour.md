@@ -103,6 +103,35 @@ So each teacher sees every active class in the project. With two classes in the 
 - It would not stop a deliberate change. That needs the rules to check the class's teacher, which is the owner's decision.
 - The refusal wording for pause, archive and delete talks about "generated resources". "Only this class's teacher can do this." would be clearer.
 
+## Second pass: final grade, PIN reset, two classes, phone width
+
+Added 2026-12-22 12:10 UTC. Same setup; teacher 1 now has two classes, Period 3 and Period 6 (one student, no bell times). A four-question lesson, cut from the same repository lesson, was given to both, due 11:54 and closing late at 11:58.
+
+| # | Severity | Evidence | What appeared | Why it matters in the first hour | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 21 | SERIOUS | SHOWN. S18 | After the late deadline, Grade Export says of the class where nobody started: "Needs review", "No finalized grade could be produced yet. Open the grades to check.", and under "Held back, excused or needing review (1)": "Eli Standin: No finalized canonical grade". The gradebook shows that student as "—", "0/4 ANSWERED", with nothing to do about it. The scheduled server jobs do not run in these emulators, so production may settle this later; that was not checked. | A student who did nothing is the commonest case. The teacher is not told whether it counts as zero, or how to enter one. | Say "Did not start. No grade will be sent unless you enter one", with a link to that student's grade. |
+| 22 | SERIOUS | SHOWN. S17 | With Period 6 chosen in the class bar ("Showing what needs attention for this class", "1 student"), Home shows Period 3's lesson controls and "0 of 3 present students working", because Period 3 is in session. | Two classes on one screen. A teacher may close the wrong class's lesson. | When the class in session is not the chosen one, say "Period 3 is in session. You are looking at Period 6." |
+| 23 | MINOR | SHOWN | Finding 5 also happens with a bell schedule saved, for a period with no times: Period 6 shows "No Warm-Up or DOL is scheduled today" and gave no way to open them. | A teacher whose period was left out of the shared schedule meets it. | As finding 5. |
+| 24 | MINOR | SHOWN | "Reset PIN" acts on one press, with no question. A student who is signed in stays signed in, even after a reload; the screen does not say so. | A slip locks a student out until they have the class code. After a "someone used my account" reset, that person is still in. | Ask once, and say "This does not sign out a device already in use." |
+
+**What worked**
+
+- **Start to final grade.** The student answered all four parts; the result page, the gradebook and the class average all said 80% (exit ticket wrong). After the deadline Grade Export said "4 finalized grades · Final grades are ready to export."
+- **PIN reset.** The teacher saw "can now set a new PIN with the class code." The student, trying the old PIN, was told "Your teacher reset your PIN. Enter your class code and choose a new one." and got in.
+- **Two classes.** One review gave the lesson to both, and Grades asked which class first. The class list in the review also offered teacher 2's class, and has a "Select all" (finding 1).
+- **Phone width (390 px).** Eleven teacher screens and three student screens: no page scrolled sideways, and no button was cut off outside a scrolling table. The review becomes one step at a time. On every teacher screen the title and header buttons take about 310 px before the content starts.
+
+Once, after many quick page loads at phone width, "Loading your MathMaster workspace…" stayed for over 25 seconds; the next load was normal. The cause was not found and it did not happen again, so it is not counted as a finding.
+
+## Patches asked for by the lead
+
+Cut on main `0bf98df`, each its own file, not applied. **Both change what today's teachers see and need the owner's yes.**
+
+- `slice-patches/assign-to-class-dead-end.patch` (finding 2).
+- `slice-patches/open-administration-for-a-teacher.patch` (finding 3).
+
+Each carries its ledger boxes and notes, and a new journey in `tests/browser/teacherWorkflow/journeys.mjs`.
+
 ## Tests-only patch
 
 `slice-patches/teacher-first-hour-no-bell-times-test.patch` adds `tests/platform/teacherFirstHourNoBellTimes.test.mjs` (finding 5). It is not applied.
@@ -126,8 +155,7 @@ So each teacher sees every active class in the project. With two classes in the 
 - **Sign in with Google.** Email and password was used, so the Google button and its errors were not seen.
 - **Google Classroom and TEAMS.** Not connected; only the unconnected screens were seen.
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
-- **A finished assignment.** The student answered two questions; no exit ticket, no hand-in, no late work, no final grade.
+- **Late work, and Recovery after a missed exit ticket.** Seen offered, not done.
 - **Full Live Challenge and My Math Path sessions.** One round was started and nobody answered. The student's Path page opened, but no session was done.
-- **Reset PIN, phone and tablet sizes, dark mode, the new teacher view beyond Home, Class and Setup.**
-- **A teacher with two or more classes of their own,** and what a second teacher can open of the first teacher's grades beyond the empty roster seen.
+- **Tablet sizes, dark mode, the new teacher view beyond Home, Class and Setup.**
 - **What today's district has set up.** Whether other teachers' classes and bell times exist there was not looked at; findings 1, 5 and 6 rest on the code and the emulators.
