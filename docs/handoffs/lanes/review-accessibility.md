@@ -44,11 +44,17 @@ On main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f` (tree `58fd74dea5f81d77a36475
 
 **If `GRAPH-CALCULATOR-REDRAWS-ON-REOPEN` lands first** (another lane's, sha256 `bc2c7d32…25aac489`), patch 3 above does **not** apply: both make
 the same new ledger record. No code collides. Use `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR.patch` in its place (sha256
-`9ef056f20aab76a42aa1b85e3576be6eec3bc87d1926355b494607cb6c9b4616`): the same code and test, with its row put beside the other lane's. Trees in that order: calculator
+`8470733a236a89c00ad6060f739d301a5fbe58d69d677ac98af89eff71464296`): the same product code, with its row put beside the other lane's; since the third cut its test also checks the reopened calculator (below). Trees in that order: calculator
 `57911b8a8fddd465ba33f73af4cd92c66490b317`, 1 `a0cb7d55b0a8e01706216cb8fbc950c7a4199913`, 2 `8523ed2d7348097ae651658c24942ae1bf4b6996`, 3
-`55f251f08ad7198131a8ba7d8d9b9197fba77b6e`, 4 `1131bebc72d647c00d7258a39cece5735dbd25ac`.
+`540739b85d7341f78cdc77393331d2209354aee9`, 4 `3e187866fcdcc07df0f2f32a5647123d367f6b91`.
 
-Both ways, on the final tree: the complete colour test (22,960 pairs, 0 failing, 31 left), each ledger against its parent, lint and the STAAR platform
+**The after-calculator form, cut again at 18:41 UTC; test and note only, no product code.** Its test said that a reopened calculator "does not draw its line until the row is edited" and typed a digit to get round it. With the calculator
+fix in, that is untrue, and the fault could have come back unseen. The test now types nothing, waits for the line, and says so if it does not come. With the calculator fix's one line taken out, it exits 1 in both themes ("the
+calculator, closed and opened again, did not draw its line (nothing was typed)"). With it in, the complete test exits 0: 22,960 pairs, 0 failing, 31 listed. The ledger against its parent, lint and 109 platform tests exit 0; patch 4
+applies on top. **The audit has not seen this cut** (the one it confirmed was `9ef056f2…9b4616`, tree `55f251f0…`). It stands on main `d542afea`, to be put on the new main when the lanes lead sends it. The plain form of patch 3 is unchanged: it
+must not be used once the calculator fix is on main.
+
+Both ways, on the final tree (the after-calculator form as first cut): the complete colour test (22,960 pairs, 0 failing, 31 left), each ledger against its parent, lint and the STAAR platform
 tests exit 0.
 
 **What changed in the colour test this time** (no product code):
@@ -152,7 +158,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Sixteen SERIOUS findings, 34 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Sixteen SERIOUS findings, 35 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -722,6 +728,24 @@ them. Read aloud adds "Read" to the toolbar. "Support tools" opens by keyboard, 
 - With Inclusion alone, Larger text and High contrast come together: "Assignments" touches both edges of its box on the rail (P40), and the bigger toolbar covers "Language tools" as the question opens (F37).
 
 **Not covered:** the supports in the dark theme beyond F50; in a secure Test, the STAAR view, My Math Path or Live Challenge; extra time and extra attempts; what the support evidence report says about each; whether Graph read-out reads well.
+
+## Added 18:41 UTC: the calculator's "gray point"
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F54 | MINOR | 1.3.3, 1.4.1 | **SHOWN**, on main `4d3a1e29f206` and with the patches alike. STAAR view, graphing calculator, `y = 2x + 1`: under the graph it says "Tap a **gray** point on line 1 to see its coordinates." The points take the colour choice's own colour, so the words are wrong in 8 of the 10 choices (table). Another tester lane saw it first. Picture (main, Yellow on Blue): `review-accessibility/f54-gray-point-is-yellow.png` | Students who use a colour choice; anyone who cannot tell gray from the line's colour | `src/platform/assessment/graphingCalculatorPoints.js:210`: "Tap a point on line 1 to see its coordinates." It is true in every choice, so no choice needs words of its own. Two platform tests pin the old words (`graphingCalculatorPoints.test.mjs:270`, `graphingCalculatorSolutionHints.test.mjs:134`). Nothing cut |
+
+| Colour choice | The points are | "Gray" is |
+| --- | --- | --- |
+| Default, light theme and dark | gray | true |
+| Gray on Green | dark gray, `#3a3a3a` | true |
+| Black on White, Light Blue, Light Magenta, Light Yellow | black | wrong |
+| Red on White | dark red, `#b00000` | wrong |
+| White on Black, White on Red | white | wrong |
+| Yellow on Blue | yellow, `#ffff00` | wrong |
+
+Both themes were read; only Default differs between them, and it is gray in both. The same word is in one of the calculator lessons' coaching lines, which I did not see on screen ("choose the gray point where they cross",
+`functions/shared/calculatorTechniques/solveByGraphingEachSide.mjs:44`).
 
 # Comparison, all parts
 

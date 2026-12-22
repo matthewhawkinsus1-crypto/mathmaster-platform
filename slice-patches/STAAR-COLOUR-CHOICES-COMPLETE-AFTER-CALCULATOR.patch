@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 new file mode 100644
-index 000000000..4f55870f0
+index 000000000..af364e1ff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +# The STAAR screen's colour choices, finished (lane: accessibility review, F32 to F35)
 +
 +Box **a**: it changes how the STAAR screen looks, so it waits for the owner's yes. It goes on top of `staar-colour-choices.md` (F21) and `staar-colour-choices-labels.md` (F22, F27). There is no switch: it acts at once. No screen but the STAAR one changes.
@@ -24,6 +24,8 @@ index 000000000..4f55870f0
 +**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes (F28, lowest 1.42:1), which are known to match the released test on its white page only: how it draws a graph in its colour choices was not recorded; and, in Default, a used tile's fade (F36, lowest 1.62:1): the released test fades a used tile, by how much was not recorded, and the 35% is our own number. Computed from the colours, not drawn by the test: a system's second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default's dark theme, White on Black, White on Red and Yellow on Blue.
 +
 +`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 37 surfaces, in all ten choices and both themes: on main 3,530 of 22,960 fail; with the three patches none does but the 31 left. Those 31 are listed one by one, each with its ratio as a floor: a new one, a worse one or a mended one is an error. The number of pairs on each surface is pinned, and every choice must show the same words, so a pair that is not read is an error. Not opened by it: the on-screen maths keyboard, Step Algebra and the other Work View tools, and pop-up messages. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
++
++The same test closes the graphing calculator and opens it again in every choice, types nothing, and fails if the line is not drawn. That part needs `graph-calculator-redraws-on-reopen.md`, which this patch goes on top of.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 index 80dc78178..ecf98554e 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
@@ -230,7 +232,7 @@ index 55020d77e..7badb3130 100644
  /* ------------------------------------------------------------------ phone */
 diff --git a/tests/browser/staarColourChoicesComplete.mjs b/tests/browser/staarColourChoicesComplete.mjs
 new file mode 100644
-index 000000000..45b61ae0e
+index 000000000..4cdb14e8a
 --- /dev/null
 +++ b/tests/browser/staarColourChoicesComplete.mjs
 @@ -0,0 +1,536 @@
@@ -576,10 +578,10 @@ index 000000000..45b61ae0e
 +    await page.getByRole('button', { name: 'Close graphing calculator' }).click();
 +    await tool(page, 'calculator'); await page.locator('[data-staar-calculator-choice="graphing"]').click();
 +    await page.locator('[data-graphing-calculator] svg text').first().waitFor({ state: 'attached' }); await page.waitForTimeout(400);
-+    // Opened a second time, the calculator keeps the equation but does not draw its line until the row is
-+    // edited (so on main too, 22 December 2026): a digit is typed and taken back.
-+    await page.keyboard.type('1'); await page.keyboard.press('Backspace');
-+    await drawn(); await page.waitForTimeout(200);
++    // Opened a second time, the calculator keeps the equation and draws its line by itself: nothing is typed
++    // here, so a graph that comes back without its line fails (graph-calculator-redraws-on-reopen.md).
++    await drawn().catch(() => { throw new Error('the calculator, closed and opened again, did not draw its line (nothing was typed)'); });
++    await page.waitForTimeout(200);
 +    await read('the graphing calculator, opened in the choice', ['[data-graphing-calculator]']);
 +  } },
 +  help: { at: 5, once: async (page) => {
