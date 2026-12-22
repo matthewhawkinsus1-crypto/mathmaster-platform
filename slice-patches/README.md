@@ -33,3 +33,14 @@ One path in `scripts/lib/ciAreas.mjs` and one step in `.github/workflows/student
 | Tree after | `be671976e976723acd9f687b6b19af78461572ff` |
 
 Needed before the switch goes on. Audit ten found that the first patch left out the lab's message after Submit. The lab's hint panel was left out too. Both are back under the handles. With the switch off, the built app is still the same as the base commit's under `diff -r`.
+
+## The fourth patch: one more check
+
+| | |
+| --- | --- |
+| File | `slice-patches/04-grab-the-graph-arrow-keys-do-not-scroll.patch` |
+| sha256 | `c47b180284d141c9745b0bb5925a1d3a0727a353d77127f6b8b44de113dbcc4f` |
+| Base | the third patch, tree `be671976e976723acd9f687b6b19af78461572ff` |
+| Tree after | `f928e799aaca6aa7acdcdf4584e2e0500d20269f` |
+
+Asked for by audit eleven. It changes only `tests/browser/grabTheGraph.mjs`: an arrow key on a focused handle moves the handle and does not scroll the page. The check goes red when the handler stops keeping the key from the page.

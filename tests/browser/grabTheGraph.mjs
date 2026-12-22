@@ -15,6 +15,7 @@
  *   feedback   after Submit the lab says what to compare, or that it matches
  *   keyboard   from the boxes to Submit with no pointer: a drawn focus ring,
  *              arrows on both handles, the equation said once it settles
+ *   stillPage  an arrow key on a handle does not scroll the page
  *   typing     the boxes move the handles, and what is sent is, character for
  *              character, what dragging to the same graph sends
  *   reload     the graph comes back where it was left
@@ -183,6 +184,28 @@ const keyboard = async () => {
   await page.context().close();
 };
 
+// An arrow key moves the handle and only the handle: the page has room to scroll both ways and stays where it is.
+const stillPage = async () => {
+  const page = await open(THIRD, { viewport: { width: 1366, height: 500 } });
+  for (const name of ['vertex', 'arm']) {
+    await page.locator(`[data-grab-handle="${name}"]`).evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.focus({ preventScroll: true }); });
+    await page.waitForTimeout(300);
+    const at = () => page.evaluate(() => Math.round(window.scrollY));
+    const [from, end] = [await at(), await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)];
+    check(from > 60 && end - from > 60, `still page: there is room to scroll both ways from the ${name}`, `${from} of ${end}`);
+    const before = await equation(page);
+    const seen = [];
+    for (const key of ['ArrowDown', 'ArrowUp', 'Shift+ArrowDown', 'Shift+ArrowUp']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(250);
+      seen.push(await at());
+      if (key === 'ArrowDown') check(await equation(page) !== before, `still page: the arrow moves the ${name}`);
+    }
+    same(seen, [from, from, from, from], `still page: arrow keys on the ${name} do not scroll the page`);
+  }
+  await page.context().close();
+};
+
 const typing = async () => {
   const page = await open();
   const fields = page.locator('[data-grab-the-graph] input[type="number"]');
@@ -337,7 +360,7 @@ const inTheApp = async () => {
   await context.close();
 };
 
-const scenes = { mouse, feedback, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
+const scenes = { mouse, feedback, keyboard, stillPage, typing, looks, workView, elsewhere, app: inTheApp };
 // Side by side, each in its own browser context.
 await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
 await browser.close();

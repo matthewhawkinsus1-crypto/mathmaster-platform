@@ -43,6 +43,10 @@ Run on commit `4c26b48af`, which holds all three patches:
 | Browser check, 1366x768 | 64 of 64 |
 | Lint, writing standard, first-load budget, switch ledger | pass |
 
+## The fourth patch, after audit eleven
+
+Audit eleven's verdict on the screen half is to take it with one test added; its own full suite run was still to come when it reported. The fourth patch, `slice-patches/04-grab-the-graph-arrow-keys-do-not-scroll.patch`, adds that test: an arrow key on a focused handle does not scroll the page. Only the browser check's file changes, and it now passes 70 of 70. The full platform suite was not run again for it; the platform tests that read the browser checks were.
+
 ## Checks on the first patch
 
 Run on commit `ef04a7ccd`, whose tree is the patch's tree.
@@ -101,3 +105,4 @@ The question editor would not open on the stand-in lesson, on or off: that lesso
 - The arm's dot can be far from the vertex when a is small: at a = 1/3 it is three units across.
 - "Identify", where the student reads a, h and k off a drawn graph, could show the handles' equation as a check after it closes. Not built.
 - Parabolas would work with the same two handles. Not built.
+- At 200% zoom the k box cuts "1.5" off at its right edge (audit eleven).
