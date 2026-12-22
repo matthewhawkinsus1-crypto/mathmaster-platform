@@ -42,6 +42,25 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## Operations fix wave, re-cut (`claude/lane-review-operations` at `17060bc91318`): nothing owed; TAKE all six, in order, once my full platform suite on current main passes (running)
+
+| # | Patch | sha256 | Tree on `53cb8403cfd7` | Tree on main `4d3a1e29f206` |
+| --- | --- | --- | --- | --- |
+| 1 | SIGN-IN-GUIDE | `d9f75ec008fb` | `5cca8d025ae0` | `985cecbd3c06` |
+| 2 | LOGGER-MESSAGE-KEY | `69ea8207daf4` | `e7a130626772` | `d7ee00dc2a46` |
+| 3 | WEEKLY-PATH-FAILS-LOUD | `849452c28aba` | `eafb12f71507` | `0ba0b2224382` |
+| 4 | CLASSROOM-TOKEN-REVOKED | `13c1ba1c2a29` | `2ef2dd88cbbe` | `865172f448c6` |
+| 5 | RUNBOOKS | `1dab67c1d763` | `60b11109f6d6` | `7bd8c599eebc` |
+| 6 | DESIGNS | `d71cab9c44f5` | `d4c9fc46b9f9` | `933a228066a7` |
+
+Every sha256 and tree matches the lane's. They apply on current main with `git am -3`; the ledger passes at each one. Everything I asked for is done.
+- **The three red suites are green, on current main:** district jobs 15 of 15, callable boundaries 101 of 101, challenge finish 674 of 674.
+- **4 is built differently now:** the push asks whether Google's answer is `invalid_grant` before it touches the Classroom library, so no test stand-in changed. Any other refusal still leaves the connection alone.
+- **Planted faults, five, all red:** the two that stayed green last time (a returned failure not counted; a grade written but not returned), any refusal marking the connection, and the section trigger and the weekly sync not marking it.
+- **The restore script, run as printed** on an emulator with two databases and ids containing dots: comparing writes nothing; restoring brings back that assignment's grade, answers and draft together and leaves the other assignment alone; an assignment the copy does not hold is refused; the saved record goes to the home folder, outside the clone.
+- **Before a second district starts:** with record stamps on and `scopeJobWalks` off, the Monday job now ends as failed for one district. The fault was there before, unseen; the lane pins it and labels it a known gap. Turn the scoping on first.
+- **Not run by me on this cut:** the other emulator suites (the lane reports all 42 pass); browser drivers; any Google or production call.
+
 ## MASTERED-NEEDS-RIGHT, re-cut with a third patch (`claude/lane-mastered-needs-right` at `8466cc349`, `slice-patches/recut/`): nothing owed with both switches off; TAKE once my full platform suite passes (queued)
 
 | Patch | sha256 | Tree on the stack at PLATFORM-WORDS (`ecd05385f4b7`) |
@@ -319,7 +338,7 @@ It is a check on lesson files in the repository, and it stops only a developer's
 **What I ran:** its 8 tests on the lane's base and on main, all pass; ledger on both; lint on main; build and first load on the lane's base. Faults of my own, all red: a raised hint limit, a loosened feedback sentence limit, a listed hint reworded.
 **Not finished:** the full platform suite with this patch on main is queued. **Not run:** `tests/tools` with this patch, and any browser driver (no file they load changes).
 
-## Operations fix wave (`claude/lane-review-operations` at `4d3bab2ed`)
+## Operations fix wave (`claude/lane-review-operations` at `4d3bab2ed`): replaced by the re-cut above
 
 **The verdicts stand; the lane is re-cutting, and the re-cut gets its own runs.** On this cut, two of the platform suite's four parts passed (10,982 tests, 0 failed) and I stopped the rest.
 Browser drivers: testCycleLifecycleQa 81 checks and testCycleRichToolQa 490 checks pass. liveChallengeShellQa had 2 findings at its reconnect step on a heavily loaded machine; run again twice, it had none.
