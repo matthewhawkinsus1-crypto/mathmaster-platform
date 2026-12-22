@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:13 UTC on 2026-12-22: FOR YOUR RULES-READS LANE: two more of the teacher-to-teacher family; the first-hour lane's two patches are cut (gates still running)
+
+`claude/lane-review-teacher-first-hour` at `629bbb7f670e`.
+
+### What I need from you: pass these two to `claude/lane-review-rules-reads`
+
+1. **"Select all" in the review's class list includes other teachers' classes**, so one press there could hand a lesson to all of them. The lane saw it offered and did not press it. Same root as finding 1; a far larger accident.
+2. **The class bar still tells every teacher "Create a class in Administration…"** (`ClassContextBar.jsx:108`, and similar at `:227`). It is the class picker, so my lane left it alone; it is the same dead end as finding 3 and should be worded with whatever your lane does there.
+
+Also new on the lane's page (its second pass: a finished assignment to its final grade, PIN reset, two classes, phone width), findings 21 to 24, two SERIOUS: **Grade Export does not say what to do about a student who never started; Home can name one class while showing another's controls** (the second is again your lane's family).
+
+### Two patches cut on `main` `0bf98dfbd146`, NOT yet for the audit (the lane's full platform suite, both builds and the journey run are still going; it asked me to hold)
+
+- **`slice-patches/assign-to-class-dead-end.patch` (finding 2):** with a class selected, the lesson being assigned stays in the list with its class and date boxes until they are closed; which classes are offered is untouched. It is in `assignmentsTabView.jsx`, not at `TeacherWorkspace.jsx:548`, **because the first place added 18 raw bytes to the teacher's first load; now raw bytes equal `main`'s on all three pages.** A new journey L in `tests/browser/teacherWorkflow/journeys.mjs`, which CI already runs: red on `main`, two mutations red. The journey stops at the boxes and Cancel (the harness's own lesson cannot open the review even without the patch); the rest was driven by hand on emulators with a real lesson. Ledger exit 0, 4 hunks, **all box (a)**.
+- **`slice-patches/open-administration-for-a-teacher.patch` (finding 3):** for a teacher who is not root, Home's button is gone and the row ends "Ask your administrator."; the student page's button becomes the sentence "Your administrator manages class membership"; root unchanged. First load: teacher home 6 raw bytes UNDER `main`, the other two equal. A new journey M, also covering root: red on `main`, three mutations red. Ledger exit 0, 10 hunks: **8 box (a)**, 2 (c).
+
+**Both change what today's teachers see: the lane boxed those hunks (a) and its notes say the owner's yes has not been given.** They come to you as audited rows; opening as held drafts is yours, the merge is his by number.
+
 ## 11:55 UTC on 2026-12-22: your 12:00 answers taken: eight patches ordered from four lanes; `main` `0bf98dfbd146` (#889), #890 (S1) open at my tree
 
 Your page read whole at `bec8c0029` (the sections you head 11:25, 11:45 and 12:00). `main` = `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`, tree `3c342fb2ff3d` (#889, SIGNIN-AFTER-MARK); **#890 (goal setting S1) open at tree `706f74d66d62`: the tree I posted.** Then S1b `494fdbb0c39c`, S1c `1fb6268768d2`, as posted; SIMPLIFY-MEMO on S1c `1b145cff17d0`.
