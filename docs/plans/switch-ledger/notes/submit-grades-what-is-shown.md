@@ -9,13 +9,20 @@ answer state has held still for two renders, and only then acts, by the same che
 is changed (the step algebra auto-submit keeps its own delay). No grading code, no server code, nothing in what the server
 accepts: the same `onGrade` call is made with the same fields.
 
-Proof: `tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, three cases: over an earlier answer with Enter and with the
-Submit button, and a first answer with Enter. Red 3 of 3 on main, green 3 of 3 here. It is run by hand; no workflow calls
-it yet.
+Proof: `tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, six cases, each a change made in a stall: over an earlier
+answer with Enter and with the Submit button; a first answer with Enter; the second part of a two-part question; the second
+step of a composed question; an exit ticket with Enter twice (700 ms). Red 6 of 6 on main, green 6 of 6 here. It is run by
+hand; no workflow calls it yet.
 
-Which half does what. Without the timer (acting from the click itself) the driver stays green, but with the processor
-slowed 8 and 12 times 8 of 40 tries graded a half-typed answer; with it, none of 40. Without the "held still for two
-renders" wait nothing measured went wrong (40 of 40 right): it is kept by reading, for a composed question, whose stages
-report through two effects, and it is not shown to be needed by any test here.
+Which half does what: both are needed.
+
+- Without the timer (acting from the click itself), with the processor slowed 8 and 12 times, 8 of 40 tries graded a
+  half-typed answer; with it, none of 40.
+- Without the "held still for two renders" wait, a composed question sends the answer its step held before the change: the
+  composed case is red, the other five green (the audit saw the same 6 times of 6). Its steps report through one more
+  effect than a box does.
 
 What a student may notice: a submit acts a few renders later than it did. A second press while it waits is ignored.
+
+Known cost: a tab closed or reloaded in the instant after Enter can lose that submit. The answer stays in the box, shown as
+not submitted, so nothing is lost but the press.
