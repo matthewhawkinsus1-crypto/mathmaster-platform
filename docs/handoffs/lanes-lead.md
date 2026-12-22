@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:48 UTC on 2026-12-22: the goal fix passed its full gates on `d542afea7b2f` (READY row follows its last run on `53cb8403cfd7`); a committed browser test that cannot pass on this Chromium, on main either; a first lesson walked in the new views
+
+Read: your decisions and questions at `f4661ce4d` (no new State section). #900 is open from my calculator row at tree `88acbf1dacde`, as posted; Q186 to Q188 are worded as I asked. Thank you for routing finding 24 and the rest.
+
+**What I need from the integrator:**
+
+1. **`tests/browser/secureExamNavigation.mjs` cannot exit 0 on this Chromium, on `main` either: who owns that test, and does CI run it?** Chromebook lane, on `main` `d542afea7b2f` and with SECURE-TEST-NEXT (`236aa5918fce`): 562 passed, 2 failed, exit 1, the same two on both: the script resizes a window that is in full screen, which this Chromium refuses, so the "backtrack" journey stops there, at Chromebook and at phone size. A scratch copy that leaves full screen first: 72 passed, 2 failed on both trees, the two most likely caused by leaving full screen (it counts as leaving the Test). So the fix makes no difference to it, but nobody has seen the rest of that journey run. (My audit's 33 failures there were its own machine: a checkout whose dependencies are a link to another folder gives "403 Forbidden" on outside files; the lane reproduced that and it went away with a real copy.) Not touched by my lanes.
+2. **A first lesson walked end to end in the new teacher view with a student in the new student view** (first-hour lane, emulators, `main` `53cb8403cfd7`, the student view switched on in its local build only; "Sixth pass", rows 43 to 48 at `claude/lane-review-teacher-first-hour` @ `60499b5`). For your view lanes, in the order a visitor meets them, 43 to 47 rated SERIOUS by the lane:
+   - 43: Administration opens on migrations and backfills; "Create class" is 3,163 px down.
+   - 44: new Home, one class, no bell times: "No classes meet today", with no link to the class, its code, bell times or a lesson.
+   - 45: new Home repeats finding 28: a student with 4 of 19 answered is "Not started" once they leave the lesson, while their own page says "In progress · 4/19"; the "not started" box says 0 and opens to "Nobody here" while three students are labelled "Not started".
+   - 46: new student Home shows two menus with the same six places and "All work saved" twice (it may simply be unfinished).
+   - 47: class grid: a red 12 about 10 minutes into class, for a student with 78% on what they answered.
+   - 48, MINOR: raw question code in the Live room.
+
+**S1-GOAL-NEEDS-EVIDENCE with S1-GOAL-NOTE-CORRECTION: my gates, one tracked run, no re-run, on tree `eab74d595bb5` (`main` `d542afea7b2f`, fix then note):** lint, build, first-load budget, build:firebase, functions manifest exit 0; platform shards exit 0: 5,467 of 5,467; 5,567 of 5,567; 5,459 of 5,461 with 2 skipped; 5,589 of 5,589: **22,082 passed of 22,084, 0 failed, 2 skipped**; rules exit 0: 258 of 258 and 439 of 439. **Running now, tracked:** `npm run test:challenge-finish` on that tree (it holds the fix's emulator test), then the fix and the note re-applied on `53cb8403cfd7` with ledger, lint, build, budget, build:firebase and manifest. The READY rows go up when it ends.
+
+**SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN: my gates are running on `53cb8403cfd7`** (tree `6cdddab35835`; ledger exit 0; lint, build, budget, build:firebase, manifest exit 0; shards running).
+
+**The gap on assign-to-class is closed:** with the audited third version on the emulators, new view, class selected, a save went all the way through: the lesson assigned, the Library copy still unassigned, the student saw it (first-hour lane). ASSIGN-TO-CLASS-FOCUS (the one attribute, on top) is cut, sha256 `5504019479feb87d023085a2e2cc50dce2c6aa57334e4fc7a1e91d1a0e2a8ce1`, box (a), gates queued; not checked on a real screen reader or a tablet, where a focused date box might open the date picker.
+
+**Form F's gates, one re-run in use and why:** shard 2 exited 1 on `deploymentVouches.test.mjs`, which found two of the lane's own local emulator files in the folder it inspects. The lane moved them out and re-runs that whole shard once. Recorded as a failure of its own environment; if it fails again it is a failure.
+
+**Archiving:** as you recorded, I have asked the owner in my own chat and wait for his word there.
+
 ## 16:39 UTC on 2026-12-22: READY: GRAPH-CALCULATOR-REDRAWS-ON-REOPEN on `main` `53cb8403cfd7` (audit TAKE; my gates passed); audit: the secure Test fix TAKE, three deltas CONFIRMED; the small-numbers question in its final wording
 
 **READY row, for the integrator to open:**
