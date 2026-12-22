@@ -45,6 +45,7 @@ import { deliveredQuestionForGrading } from '../../../functions/shared/serverGra
 import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
 import { formatProblemForResponse } from '../../../src/platform/interaction/answerShapeGuard.js';
+import { loadAnswerForms, withAnswerFormsApplied } from '../../../src/platform/interaction/useAnswerFormRules.js';
 import '../../../functions/shared/formSpecificFieldGrading.mjs';
 import { createRng } from '../graderFuzz/prng.mjs';
 import { check as checkStructuredWork } from '../graderFuzz/targets/structuredWork.mjs';
@@ -56,6 +57,12 @@ import { composedWorkflowWork, resolveComposedWorkflow } from '../../../function
 import { realItems } from './realItems.mjs';
 import { numberOf } from './mathOracle.mjs';
 import { fieldKind, formRuleOf, studentAnswersFor } from './studentAnswers.mjs';
+
+// The screen as it is once a box that asks for a form (answerForm, Q51/Q52)
+// has its rule in: the screen loads it when the box is on screen and holds
+// the entry until then (src/platform/interaction/useAnswerFormRules.js), as
+// this audit reads the screen with the follow-through rules in.
+await loadAnswerForms();
 
 const text = (value) => String(value ?? '');
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -117,7 +124,8 @@ export const screenVerdict = (question, box, value) => {
     const part = partVerdict(graded, box.id);
     return { graded, verdict: notice ? 'refused' : !text(value).trim() ? 'incomplete' : part?.isCorrect === true ? 'right' : 'wrong', why: notice ? 'entry' : null, whole: graded.isCorrect === true };
   }
-  const graded = gradeMultiAnswerResponse(question, answers, { followThrough });
+  // As src/MultiAnswerGrader.jsx marks: with the form a box asks for applied.
+  const graded = withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, answers, { followThrough }));
   const field = box.field;
   const format = formatProblemForResponse(field, value);
   const entry = typedEntryNotice(value, { words: field.type === 'text' || field.inputMode === 'text', keys: answerCandidatesForField(field) });
@@ -172,8 +180,11 @@ export const followThroughAnswersFor = (question, box) => {
   const original = numberOf(box.key);
   if (original !== null && Math.abs(original - carried) < 1e-9) return [];
   const moved = { ...box, others };
+  // A box that asks for a fraction (answerForm) takes the carried value
+  // written as one, as the follow-through key is: `1/126`, not `0.007937`.
+  const carriedText = box.field?.answerForm === 'fraction' ? String(built[0]) : decimalText(carried);
   return [
-    { box: moved, answer: { text: decimalText(carried), category: 'follow-through', spellingClass: `carried from a wrong ${rule.from.join(', ')}`, expect: 'right', firm: true } },
+    { box: moved, answer: { text: carriedText, category: 'follow-through', spellingClass: `carried from a wrong ${rule.from.join(', ')}`, expect: 'right', firm: true } },
     { box: moved, answer: { text: decimalText(carried + 1), category: 'follow-through', spellingClass: 'carried, then off by one', expect: 'wrong', firm: true } },
   ];
 };

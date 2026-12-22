@@ -1156,7 +1156,8 @@
               "id": "slope",
               "label": "Slope",
               "answer": "{{sn}}/{{sd}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [
@@ -2073,7 +2074,8 @@
               "id": "x",
               "label": "x =",
               "answer": "{{xn}}/{{xd}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [
@@ -2565,7 +2567,8 @@
               "id": "slope",
               "label": "Slope",
               "answer": "{{sp}}/{{q}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [

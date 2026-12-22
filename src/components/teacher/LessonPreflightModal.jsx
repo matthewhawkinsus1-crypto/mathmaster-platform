@@ -8,6 +8,7 @@ import {
 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
 import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+import { asksForAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine, settlePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
 import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
 import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
 import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
@@ -326,9 +327,29 @@ export const LessonPreflightModal = ({
   // Teacher review controls edit canonical Assignment V5 directly. The exact
   // reviewed V5 object is revalidated before it
   // powers preview, Classroom planning, and final publishing.
+  // The form rule (answerForm, Q51/Q52), loaded when Pre-Flight opens on an
+  // assignment with a box that asks for a form, so every key is read against
+  // its form (gradingContract.js). When it comes in, the reviewed assignment
+  // is built again, and with it the model below. Until then Create waits; if
+  // it fails to load, Create stays blocked and the teacher may try again. An
+  // assignment with no such box loads nothing and never waits.
+  const asksForForms = useMemo(() => asksForAnswerForms(workingAssignmentV5), [workingAssignmentV5]);
+  const [answerFormsStatus, setAnswerFormsStatus] = useState(() => (preflightAnswerFormsLoaded() ? 'ready' : 'loading'));
+  const [answerFormsAttempt, setAnswerFormsAttempt] = useState(0);
+  useEffect(() => {
+    if (!asksForForms || answerFormsStatus === 'ready') return undefined;
+    let live = true;
+    // 'ready' only once the rule is really in (settlePreflightAnswerForms).
+    settlePreflightAnswerForms().then((status) => { if (live) setAnswerFormsStatus(status); });
+    return () => { live = false; };
+  }, [asksForForms, answerFormsAttempt]);
+  const retryAnswerForms = () => { setAnswerFormsStatus('loading'); setAnswerFormsAttempt((count) => count + 1); };
+  const answerFormGate = preflightAnswerFormGate({ asks: asksForForms, status: answerFormsStatus });
+  const answerFormsReady = answerFormsStatus === 'ready';
   const reviewedAssignmentV5 = useMemo(
     () => buildPreflightReviewedAssignmentV5(workingAssignmentV5, draft),
-    [workingAssignmentV5, draft],
+    // answerFormsReady: a new reviewed assignment once the form rule is in.
+    [workingAssignmentV5, draft, answerFormsReady],
   );
   // The largest class this assignment will be given to: uniqueness is per
   // class. The Question Editor counts against the same class
@@ -1132,7 +1153,9 @@ export const LessonPreflightModal = ({
 
   const canCreate = readiness.canCreate
     && !busy
-    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true));
+    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
+    // A box that asks for a form: its keys are read once the rule is in.
+    && !answerFormGate.blocked;
   // The button says which of the two actions it performs. A teacher who has
   // selected no class is saving to the library, and the label should not
   // promise them an assignment their students will receive.
@@ -2712,10 +2735,14 @@ export const LessonPreflightModal = ({
         </div>
 
         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
-          <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+          <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
             {readiness.total === 0
-              ? (isUpdateMode ? 'Ready to save. These reviewed choices will update this assignment.' : 'Ready to create. These reviewed choices are what MathMaster will publish.')
+              // While the form gate holds Create back, its line, never "Ready to create".
+              ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
               : `${readiness.total} thing${readiness.total === 1 ? '' : 's'} still to fix${readiness.firstBlockedStep && readiness.firstBlockedStep !== activeStep ? ` — see step ${stepIndex(readiness.firstBlockedStep) + 1}` : ''}.`}
+            {readiness.total === 0 && answerFormGate.retry && (
+              <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+            )}
           </span>
 
           <div style={{ display: 'flex', gap: 10 }}>
@@ -2776,6 +2803,17 @@ export const LessonPreflightModal = ({
               </button>
             )}
           </div>
+
+          {/* The answer keys of a box that asks for a form are still being
+              read, or could not be: Create waits (preflightAnswerFormGate). */}
+          {answerFormGate.message && readiness.total > 0 && (
+            <p role={answerFormGate.retry ? 'alert' : 'status'} style={{ margin: '8px 0 0', color: answerFormGate.retry ? 'var(--mm-error-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
+              {answerFormGate.message}
+              {answerFormGate.retry && (
+                <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+              )}
+            </p>
+          )}
 
           {/* Why the button says what it says. Without this a teacher who
               forgot to tick a class reads "Save to Library" as a bug. */}

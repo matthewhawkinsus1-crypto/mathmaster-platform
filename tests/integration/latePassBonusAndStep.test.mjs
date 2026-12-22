@@ -23,9 +23,13 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 if (!admin.apps.length) admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'mathmaster-finish-harness' });
 const db = admin.firestore();
 const { runLatePassBonus } = await import(path.join(repo, 'functions/shared/latePassBonus.mjs'));
+const { DISTRICT_FIELD, standInDistrictTenancyForTest } = await import(path.join(repo, 'functions/shared/districtTenancy.mjs'));
+const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
 const { rankLatePassProspects } = await import(path.join(repo, 'functions/shared/myTeamsLatePass.mjs'));
 const { latePassIsAssessment } = await import(path.join(repo, 'functions/shared/latePassStore.mjs'));
 const { addLatePassSteps } = require(path.join(repo, 'functions/lib/latePassSteps.js'));
+const { withEachDistrict } = require(path.join(repo, 'functions/lib/districtRequest.js'));
+const { startBonusRun } = await import(path.join(repo, 'scripts/lib/latePassBonus.mjs'));
 
 const TEACHER = 'lpb-teacher@example.com';
 const END = '2026-12-19T05:59:59.999Z';
@@ -99,4 +103,44 @@ test('the bonus: two runs at once pay each unused pass once, and never a used on
   const accounts = await db.collection('classPointAccounts').where('classId', '==', classId).get();
   const balances = Object.fromEntries(accounts.docs.map((entry) => [entry.data().studentId, entry.data().balance]));
   assert.deepEqual(balances, { [students[0]]: 75, [students[1]]: 25 });
+});
+
+// R5-PRE4, against a real Firestore: with claimRequired on (release R5), a run started for no district is refused
+// at each payment before anything is written; started for its district, it pays, each record carrying it.
+test('the bonus, with claimRequired on: a run for no district writes nothing; a run for its district pays', async () => {
+  const campaign = unique('lpb-claim').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  const classId = unique('lpb-claim-class');
+  const studentId = unique('lpb-claim-s');
+  const batch = db.batch();
+  batch.set(db.collection('classes').doc(classId), { teacherOfRecord: TEACHER, status: 'active', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
+  batch.set(db.collection('grades').doc(studentId), { classId, assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
+  [0, 1].forEach(() => batch.set(db.collection('rewardGrants').doc(unique('lpb-claim-grant')), {
+    rewardCode: 'latePass', category: 'pass', studentId, classId, status: 'available', source: { type: 'program', id: campaign }, expiresAt: END, history: [], [DISTRICT_FIELD]: CURRENT_DISTRICT_ID,
+  }));
+  await batch.commit();
+  const after = Date.parse(END) + 60_000;
+  const written = async () => ({
+    ledger: (await db.collection('classPointTransactions').where('studentId', '==', studentId).get()).docs.map((entry) => entry.data()),
+    accounts: (await db.collection('classPointAccounts').where('classId', '==', classId).get()).docs.map((entry) => entry.data()),
+  });
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: true });
+  try {
+    const refused = await runLatePassBonus(db, { campaign, nowMs: after, execute: true });
+    assert.deepEqual(refused.outcomes, { failed: 2 });
+    assert.ok(refused.failures.every((failure) => failure.message === 'This account is not assigned to a district.'), JSON.stringify(refused.failures));
+    assert.deepEqual(await written(), { ledger: [], accounts: [] }, 'refused before any database write');
+
+    // Named but not started for it: refused before anything is read.
+    await assert.rejects(runLatePassBonus(db, { campaign, nowMs: after, execute: true, district: CURRENT_DISTRICT_ID }), /names tx-desoto but was not started for it/);
+    assert.deepEqual(await written(), { ledger: [], accounts: [] });
+    // Started for its district, as scripts/pay-late-pass-bonus.mjs starts it.
+    const paid = await startBonusRun({ district: CURRENT_DISTRICT_ID, loadWithEachDistrict: () => withEachDistrict }, () => runLatePassBonus(db, { campaign, nowMs: after, execute: true, district: CURRENT_DISTRICT_ID }));
+    assert.deepEqual(paid.outcomes, { paid: 2 });
+    const now = await written();
+    assert.equal(now.ledger.length, 2);
+    assert.ok(now.ledger.every((entry) => entry.amount === 25 && entry[DISTRICT_FIELD] === CURRENT_DISTRICT_ID));
+    assert.deepEqual(now.accounts.map((entry) => [entry.balance, entry[DISTRICT_FIELD]]), [[50, CURRENT_DISTRICT_ID]]);
+  } finally {
+    restore();
+  }
 });

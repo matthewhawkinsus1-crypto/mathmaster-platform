@@ -253,6 +253,9 @@ name: Student and Teacher Journeys
 #                          layout the save line and the problem notice are
 #                          seen), askMyTeacherJourneys.mjs
 #                          (Ask my teacher answers back),
+#                          districtListsJourneys.mjs (a lesson the
+#                          backfill missed is not on Home once the lists
+#                          ask by district),
 #                          practicePassSwitchJourneys.mjs (LC23: Review's
 #                          Practice Passes switch saved, reopened and changed,
 #                          desktop and phone; the review never scrolls
@@ -1182,6 +1185,15 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5189"
         run: node tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
+      # A record the backfill missed, as a student sees it: with the role-wide
+      # lists asking by district (QUERIES_ASK_BY_DISTRICT, on from R4), a lesson
+      # without the district is not on Home at all (districtListsJourneys.mjs).
+      - name: A lesson without the district is not listed once the lists ask by district
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5189"
+        run: node tests/browser/teacherWorkflow/districtListsJourneys.mjs
       - name: Review's Practice Passes switch, saved and reopened, on a desktop and a phone
         if: ${{ !cancelled() }}
         env:

@@ -39,6 +39,8 @@ import {
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
+import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 export const TEACHER_EMAIL = 'teacher@harness.example';
 
@@ -589,6 +591,31 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       };
     });
   }
+  return stampFixtureDistrict(fixture, params);
+};
+
+/*
+ * THE FAKE SCHOOL IS STAMPED, as the backfill stamps a real one
+ * (scripts/lib/districtBackfill.mjs): every top-level record carries the
+ * current district, except the collections that are no district's records
+ * (COLLECTIONS_NOT_STAMPED: the platform's own, the singletons, the district's
+ * own record). A record under a roster row never carries one. A record that
+ * already names a district keeps it.
+ *
+ * With QUERIES_ASK_BY_DISTRICT on (from R4) the role-wide lists ask by the
+ * caller's district, so an unstamped record is not listed at all.
+ * `&unstamped=<path>,<path>` leaves those records without the district on
+ * purpose (districtListsJourneys.mjs): exactly what a real student would
+ * see of a record the backfill missed.
+ */
+export const stampFixtureDistrict = (fixture, params = null) => {
+  const leftOut = new Set(String(params?.get?.('unstamped') || '').split(',').map((path) => path.trim()).filter(Boolean));
+  Object.entries(fixture).forEach(([path, data]) => {
+    const segments = path.split('/');
+    if (segments.length !== 2 || Object.hasOwn(COLLECTIONS_NOT_STAMPED, segments[0]) || leftOut.has(path)) return;
+    if (!data || typeof data !== 'object' || data[DISTRICT_FIELD] !== undefined) return;
+    data[DISTRICT_FIELD] = CURRENT_DISTRICT_ID;
+  });
   return fixture;
 };
 

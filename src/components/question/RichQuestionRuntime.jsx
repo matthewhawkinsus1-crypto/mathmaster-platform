@@ -9,7 +9,8 @@ import LinearRegressionPanel from '../assessment/LinearRegressionPanel.jsx';
 import SecureItemAccessSupports from '../assessment/SecureItemAccessSupports.jsx';
 import SecureMathAnswerField from '../assessment/SecureMathAnswerField.jsx';
 import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
+import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
+import { ANSWER_FORM_LOADING, answerFormHold, useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
 import { secureFieldTakesWords } from '../../platform/assessment/unfinishedAnswer.js';
 import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
@@ -241,6 +242,9 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile, 
   // them. Only the student's own responses are read, never a key: the item
   // has none. With no followThrough, the fields themselves, and nothing loads.
   const followThrough = useFollowThroughRules(authoredFields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  useAnswerFormRules(authoredFields);
   const fields = useMemo(
     () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
     [authoredFields, responses, followThrough.rules],
@@ -258,8 +262,15 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile, 
     // format holds mathematics, so there it is unfinished and its part is
     // not answered (unfinishedAnswer.js).
     const words = secureFieldTakesWords(field);
-    const message = typed ? typedEntryNotice(responses[field.id], { words, tries: !navigationMode }) : '';
-    return [field.id, message && navigationMode ? `${message} As it stands it cannot be marked right.` : message];
+    // A box that asks for a form on top of the value (answerForm, public on the
+    // field; answerFormRules.mjs) says so too: the grader refuses an entry
+    // not in it.
+    const message = typed
+      ? (typedEntryNotice(responses[field.id], { words, tries: !navigationMode })
+        || (words ? '' : answerFormHold(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
+      : '';
+    // The loading sentence is not a verdict on the entry: nothing is appended to it.
+    return [field.id, message && navigationMode && message !== ANSWER_FORM_LOADING ? `${message} As it stands it cannot be marked right.` : message];
   }));
   const locked = busy || closed;
   // SHOW THE STEP (SP-4b; docs/platform/SHOWING_THE_PROCESS.md section 5). A

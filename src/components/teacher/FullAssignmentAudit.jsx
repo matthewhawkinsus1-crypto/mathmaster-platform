@@ -5,6 +5,7 @@ import {
   parseFullAssignmentRepairResponse,
   summarizeFullAssignmentAudit,
 } from '../../platform/contract/fullAssignmentRepairPacket.js';
+import { answerFormKeyErrors, ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
 
 const clean = (value) => String(value ?? '').trim();
 
@@ -40,8 +41,19 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
     || (filter === 'Platform Issues' && result.classification === 'platformIssue')
     || (filter === 'Unclear' && result.classification === 'unclear')
     || (filter === 'Passed' && result.classification === 'passed'));
+  // The reviewed repairs go to the server with no Pre-Flight run here, so a
+  // key written outside its box's form is refused before anything is sent.
+  const refuseKeysOutsideTheirForm = async () => {
+    const questions = (response?.replacements || [])
+      .filter((entry) => selected.has(entry?.questionId))
+      .map((entry) => entry?.question);
+    await ensurePreflightAnswerForms(questions);
+    const problems = answerFormKeyErrors(questions);
+    if (problems.length) throw new Error(`Nothing was changed. ${problems.join('\n')}`);
+  };
   const commit = async () => {
     try {
+      await refuseKeysOutsideTheirForm();
       const result = await teacherAdmin.commitFullAssignmentRepair({ ...response, selectedQuestionIds: [...selected] });
       setStep('complete'); setMessage(`Committed ${result.changedQuestionIds.length} selected repairs in revision ${result.revision}.`);
     } catch (error) { setStep('review'); setMessage(error.message); }
@@ -51,6 +63,7 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
     if (!response || !selected.size || creatingVersion) return;
     setCreatingVersion(true);
     try {
+      await refuseKeysOutsideTheirForm();
       const result = await teacherAdmin.createAssignmentContentVersion({
         ...response,
         selectedQuestionIds: [...selected],

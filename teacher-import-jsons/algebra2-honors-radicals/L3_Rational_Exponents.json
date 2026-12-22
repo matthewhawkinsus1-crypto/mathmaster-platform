@@ -198,7 +198,8 @@
               "id": "number",
               "label": "{{b}}^(−{{n}}) =",
               "answer": "1/{{bn}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             },
             {
               "id": "variable",
