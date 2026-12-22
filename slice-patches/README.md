@@ -112,7 +112,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 ## For the owner and the audit
 
-- **The demo school's Algebra II class has no Algebra II work.** With the course patch its page reads "0 Algebra II question records" and an empty matrix. Before, it showed the Algebra I work those students have. A demo needs made-up Algebra II work.
+- **In the demo school this patch fills the page.** The demo's Algebra II class has 42 Algebra II question records; today the screen opens on Algebra I, where those students are blank (demo sample work lane, design `cb0d40c3a`; not opened by this lane). The pictures here are of the plain test school on main, whose lessons are all Algebra I, so there the page reads "0 Algebra II question records".
 - **TEKS Pathway:** for Algebra I it used to start at an Algebra II standard. It now starts at an Algebra I one.
 - **Several classes at once:** it opens on Algebra I if any of them teaches it, as today.
 

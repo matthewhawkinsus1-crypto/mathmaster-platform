@@ -24,10 +24,12 @@ Read in the code. Not opened on screen yet.
 
 ### Made-up data the demo school needs, for the demo sample work lane
 
+**This lane's screens were opened in the plain test school of `tests/browser/teacherWorkflow` on main, not in the demo school** (`&demo=1`, on the preview). The list was written from the test school. The demo sample work lane has checked it against the demo and placed the missing states in its slices 2 and 4 (`docs/plans/2026-12-22-demo-sample-work-design.md`, section 2, at `cb0d40c3a`).
+
 | Row | What is missing | What to add |
 | --- | --- | --- |
-| 4 | The Algebra II class has only Algebra I work, so TEKS & Mastery now reads "0 Algebra II question records" | Graded lessons tagged with Algebra II TEKS, with a DOK level on each question |
-| 38 and the coverage line | No question has a DOK level: "0%" | The same DOK levels |
+| 4 | **Nothing: corrected.** The demo school already has Algebra II work, 42 question records. The empty page was the plain test school | Nothing |
+| 38 and the coverage line | **Nothing: corrected.** The demo's Algebra II questions each have a TEKS and a DOK level. "0%" was the plain test school | Nothing |
 | 47, 41 and 154 | Every student is at "Establishing Baseline", and Analytics has 0 evidence points | For some students, 12 pieces of work or more, on 3 standards, from 2 kinds of work |
 | 147 | The Test's checks come without their ticks, and nobody is assigned | A full answer with all ten checks, and a class of students at different stages |
 | 169 | 3 rows; the walk saw about 18 | Several classes with finished lessons not yet exported |
@@ -44,7 +46,7 @@ Read in the code. Not opened on screen yet.
 
 "Words" waits for the owner's yes. "Looks" and "behaviour" are visible changes too, so they also need a yes by number before they merge.
 
-| Row | Part | Kind | File(s) | Seen in the demo school? |
+| Row | Part | Kind | File(s) | Seen in the test school? |
 | --- | --- | --- | --- | --- |
 | 4 | a. Grey export buttons, the six tabs, the class list | looks | `src/TexasStandardsDashboard.jsx` 344-368 | Yes |
 | 4 | b. Opens on Algebra I for an Algebra II class | behaviour | same file, from line 142 | Yes |
@@ -128,6 +130,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 
 ## Verdicts and rulings received
 
+- **2026-12-22, 23:19 UTC, the lanes lead, from the demo sample work lane:** the demo school already has Algebra II work (Remainder & Factor Theorems, 3×3 Systems; 42 question records), so the course fix does not leave its TEKS & Mastery page empty. What this lane saw is the plain test school on main. Corrected on this page, in the polish row and in `slice-patches/README.md`.
+
 - **2026-12-22, 23:18 UTC, the lanes lead:** the seven are with audit one. "(1) one full platform run on the seven's final tree with history fetched so testsAffected passes, tracked, alone, AFTER the wording suite ends; real counts to me. (2) Row 158: yours. 157, 49, 152, 160: not yours, agreed; I raise 152 and 160 with the integrator as needing an owner. (3) Wording A to K: finish the suite and the pictures, then send; D's +5/+8 compressed bytes and J's server words (a functions deploy) go on my board as needing the owner's yes by number; K's warning about functions/shared/myTeamsGrades.mjs:206 goes on my board for every lane. (4) The proctor monitor's Submit with no 'are you sure?': add it as a polish row, embarrassing yes, and I raise it. (5) Rows 9, 10, 42 still wait for the integrator's two hashes." The Submit row was already in the Polish notes below, marked yes.
 
 - **2026-12-22, 22:59 UTC, the lanes lead, from the integrator's page (22:58 UTC):** polish walk row 4 was being fixed twice. This lane keeps it; the integrator's lane has dropped its copy.
@@ -149,7 +153,7 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Secure Exams, the live proctor monitor, a running practice test | Submit ends the student's test at once; nothing asks "are you sure?" | yes | teacher | `src/components/assessment/ProctorLiveMonitor.jsx` 48 (read in the code) | none |
-| TEKS & Mastery, an Algebra II class, with the course fix applied | "0 Algebra II question records" and no levels: the made-up class has only Algebra I work | yes | teacher, visitor | the demo data | the teacher workflow school |
+| TEKS & Mastery, an Algebra II class, with the course fix applied. **Corrected 23:20 UTC: not a demo fault** | "0 Algebra II question records", only in the plain test school on main, whose lessons are all Algebra I. The demo school has 42 | no | nobody in a demo | none | the teacher workflow test school |
 | Secure Exams, from the side menu, a Test with nobody assigned | A large blue button "Open secure Test sessions for this class" above "Who is assigned · 0" | no | teacher | `src/components/teacher/TestCycleControls.jsx` | the teacher workflow school with `innerScreens=1` |
 | Secure Exams, from the side menu | "My Course Tests" starts at the left; "College & Career Simulations" below it is centred | no | teacher | `src/components/assessment/TeacherSecureExamDashboard.jsx` | the same |
 | Grades, a class, a lesson, Details for a student: the integrity box | Its labels, lists and tick box are centred one under another, with no shared edge | yes | teacher | `src/components/teacher/AssignmentGradeOverrideControls.jsx` | the teacher workflow school |
