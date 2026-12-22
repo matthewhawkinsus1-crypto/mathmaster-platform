@@ -10,14 +10,15 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
-| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`, once the full run on the newest main is clean. Marks go from right to wrong, so the owner's yes |
-| GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE** once a full run is clean; both tests pass |
-| GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE** once a full run is clean; its test passes |
-| GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE** once a full run is clean |
-| PROVIDER-MOVE, fourth cut `a6dcc6c6edbc…` | **TAKE** once a full run is clean. The owner should read the new wording on Anthropic |
+| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`; full run clean. Marks go from right to wrong, so the owner's yes |
+| GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
+| GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
+| GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
+| PROVIDER-MOVE, fourth cut `a6dcc6c6edbc…` | **TAKE**; full run clean. The owner should read the new wording on Anthropic |
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
-| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean |
+| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean. One thing owed before its switch goes on, see GEOMETRY-A2 |
+| GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
@@ -62,7 +63,7 @@ Raised only; none of these holds a patch unless its row says so.
 - **GRADES-6-8-1 `73b72c77764e…`:** the old question `subtract-equation` is exactly main's again. The new question `ticket-coupon` is the one I audited, with a new name.
 - **GRADES-6-8-2 `8583b5fcb494…`:** names on the drawing's parts, for contrast themes. No grading changed.
 - **GRADES-6-8-3 `7798778fda40…`:** tests only since the cut I audited. The placed points are now shown to come back after a reload. It also holds a check patch 1 needed: that a graded question's graph never says how closely points snap. Patch 1 had moved that note out of an older test's sight; breaking it on purpose stayed green, and now goes red.
-- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `c5d8dc5e4f79`, with GRADER-READER-KNOWS-FUNCTIONS-TESTS added; ledger 0, lint 0. A full run there is under way.
+- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `c5d8dc5e4f79`, with GRADER-READER-KNOWS-FUNCTIONS-TESTS added; ledger 0, lint 0. **Full platform suite there: 22,267 tests, 22,265 passed, 0 failed, 2 skipped; exit 0.** That run settles the five verdicts above that waited for one.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
@@ -81,7 +82,7 @@ Raised only; none of these holds a patch unless its row says so.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
 
-## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE with its tests patch, once the full run is clean
+## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE with its tests patch
 
 **The five tests came** in GRADER-READER-KNOWS-FUNCTIONS-TESTS (`ca9dbc158258…`, tests only). All five faults that stayed green are red, 36 of 36 pass. The patch itself caused no failure in the combined full run.
 
@@ -222,6 +223,22 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+
+## GEOMETRY-A2-ISSUED-AND-STANDARDS (sha256 `ec2dcc41375c…`, on GEOMETRY-A, tree `711c12670231`): TAKE; one thing owed before the switch goes on
+
+- **Owed before `NEW_COURSES` is turned on: no length limit on a typed rule.** Every ordinary answer box refuses more than 240 characters before reading them (`refusesTypedEntry`, `functions/shared/typedEntryGuard.mjs`). "Write the rule" hands what was typed straight to the expression reader. Through the real My Math Path marker, `(x+y+1)` repeated to 798 characters takes 1.7 seconds, 1,596 takes 13 and 2,198 takes 34, so one signed-in student could keep a server function busy. The lesson's grader has it too: it came with GEOMETRY-A, and I missed it there.
+  - Wanted: `writeRule` asks the same guard first, with a test that a long rule is refused quickly.
+  - While there: `x+1.` with a full stop is marked wrong here, and right in an ordinary box.
+- **The grader moved and did not change.** 3,604 questions of my own making, 20,378 gradings before and after the patch: all identical. My own geometry, written separately, agrees with each: every right answer right, no wrong point or rule right.
+- **My Math Path marks as the lesson does:** the same verdict and score on all of them, and the two sums agree on 20,000 made-up lists of parts.
+- **The answer stays on the server.** In 3,604 issued questions, no move as data, no planted secret and no corner of the answer reached the browser's copy.
+- **The item generator:** 5,000 items in each tier. I read each prompt's English back into moves and worked out the answer myself; all 15,000 agree. The same seed gives the same item, a corner one square off is always wrong, and none failed to be made (slowest 8 ms).
+- **Hostile responses:** null, lists, text for numbers, infinity, 300,000 moves, a million-digit number: refused or marked wrong in under 0.2 seconds. Only the long rule above is slow.
+- **Switch off:** my two builds, main `d542afea7` and the patch, are byte for byte the same (783 files). The exports of the five shared files it touches are equal.
+- **Gates here:** ledger 0 against main, lint 0, 144 of 144 in the thirteen test files nearest it and the Path contract tests.
+- **Planted faults:** 15. 12 red. 3 green, and none can give a wrong answer credit.
+- **With the other patches:** both Geometry patches go on the ten patches with small clashes that keep both sides: two test fixtures, one import list in `pathToolContracts.mjs`, one plan page and three ledger pages. Merged so, lint 0 and 237 of 237 nearby tests pass.
+- **Not run by me:** the full suite on this patch (the lane reports 22,124 passed, 0 failed, 2 skipped), the browser test, the emulator, and the wording of the 106 standards against the state's text.
 
 ## TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae` (patch sha256 `327d47645668b0f9…`, base `4d3a1e29f206`, tree `b13376548127`): TAKE WITH CHANGES
 
