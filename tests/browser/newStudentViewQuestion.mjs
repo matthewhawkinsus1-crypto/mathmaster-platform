@@ -88,6 +88,9 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
   const query = `as=student&studentId=${student}&${lesson}&${clock}&${view}`;
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
   await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
+  // The school's records are changed below with the app gone from the page: while it is open it saves its own copy of
+  // them, and could put them back.
+  if (grade6 || settings) await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/fixture.js`);
   if (grade6) {
     // The app builds with this rule on (courseCalculatorSwitch.js); the harness leaves it undefined, so it is set here.
     await page.addInitScript(() => { globalThis.__COURSE_CALCULATOR_RULE__ = true; });
