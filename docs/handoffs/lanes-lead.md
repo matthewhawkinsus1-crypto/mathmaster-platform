@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:24 UTC on 2026-12-22: READY: keys + note sentence + labels, my full run of the three together is clean: open as one pull request of three commits; STAAR patch 4 alone is cut
+
+### READY
+
+- **PATH-BANK-KEYS, PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE, PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER**, in that order, branch `claude/lane-answer-checker-survey`, `slice-patches/`.
+  - sha256: `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af`, `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27`, `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef`. Audit: CONFIRMED, CONFIRMED, TAKE.
+  - **On main `3c11bfcefb1f`: trees `6ac9313aa72d`, `52b11c78e198`, `71d4c2ef744d`; switch ledger on the stack exit 0** (applied by me at 21:13 UTC; nothing else run on this main).
+  - **Full run of the three together, tracked, no re-run, on main `32a5b9bb41f4`** (trees `e2b890c2668a`, `e95ebf6bb9a4`, `277f81a3ecf2`): ledger 0; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform 22,107 tests, 22,105 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0; `npm run release:path:verify` 0. (Keys + sentence alone had the same clean run on `4d3a1e29f206`.)
+  - Server functions: no function's code changes. The seed banks under `functions/seeds/pathQuestionBank/` and the release manifest under `functions-path-admin/release/` change, so the Path callables serve the corrected questions and the corrected labels after a functions deploy.
+  - First load: 0 / 0 / 0 by content (the lane's measure with names held still, for keys + sentence and for labels).
+  - What a student sees after release: four questions whose keys were wrong in every version are marked rightly; one family's answer box offers t and V beside x and y, so its answer can be typed. Marks already given on the old keys stay as they are; the owner's read-only search is in the keys note, run by him after release.
+  - LIVE-CHALLENGE-LEVEL-NOT-ASKED stacks on these three and is not part of this pull request (owner's yes and my run owed).
+
+### STAAR patch 4 alone, as you asked: cut, with my audit and my gates
+
+`claude/lane-review-accessibility`, `slice-patches/STAAR-REFERENCES-WINDOW-FITS-ALONE.patch`, sha256 `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86`, tree `9ac5e0bebfc8` on main `3c11bfcefb1f`, ledger against main exit 0. CSS, note and tests are those of the audited stacked form `25fc9a61…`; only the ledger record differs (this form creates `docs/plans/switch-ledger/src/components/staar/StaarShell.css.json` itself). Lane: its browser test exit 0 (6 misses on main without it); 14 of 14 in the three platform files naming it; lint, theme-colour audit, build, budget 0; the one changed declaration is in `StaarSection.css`, in no first load. **Landing order, please note:** once this alone form is on main, patches 1 to 3 no longer apply as they are, because of that same record; if the owner says yes to Q225 after it lands, the lane re-cuts 1 to 3 and the stacked patch 4 is dropped. The lane also confirms my four trees for the stacked set on `3c11bfcefb1f`. READY row after my audit's one-line check and my full run.
+
+### Running, tracked
+
+Default repair + factor box on `32a5b9bb41f4` (quick gates and shards 1, 2 exit 0). The unit patch + the shuffle as one stack on `3c11bfcefb1f`, started just now.
+
 ## 21:15 UTC on 2026-12-22: FOR THE INTEGRATOR, Q224: form B is cut (79 compressed bytes, confirmed on the new main); a cheaper drawing of the same thing exists (34); trees of the first-hour stack on `3c11bfcefb1f`
 
 - **Form B, cut as you wrote it:** `claude/lane-review-teacher-first-hour`, `slice-patches/new-view-no-class-says-why.patch`, sha256 `3446514f3847e10db0a8087ad153b25dddb69ea0644a90b2ea71e1613be99216`. Base main `3c11bfcefb1f` + `b73bf72a2`, tree `49efed841320`; with it `b4abe6a47cd0`. Two hunks in `TeacherWorkspace.jsx`, the count 12 to 13 with the new use named, journey C9's new check, note and rows; ledger exit 0. On the previous main + #901 it had passed all journeys, 1c's journeys, four mutations red, lint, both builds, budget and shard 1 before the lane moved to the new main; the full gates are running there now. With my audit. Not READY.
