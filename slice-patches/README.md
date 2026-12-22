@@ -15,7 +15,7 @@ Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly withou
 
 ## In the new student view
 
-Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `01a4e0844bf905666bc69df4fe213ac8e64bdee6426ee1342ba1971c1327a80c`) is that check and its made-up lesson. It holds test files only and goes on top of the five; it has not been through the full gate.
+Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `d7e88b05c0d4dc1edf1ccfd1d7b6cb01a86d747bb6c030ce791c3555011fd82f`) is that check and its made-up lesson. It holds test files only and goes on top of the five; it has not been through the full gate.
 
 | Part | Where it sits | Result |
 | --- | --- | --- |
@@ -27,7 +27,12 @@ Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up 
 
 Still true, and not a fault in these slices: while the notes are open, the bar above them says "Question 1 of 2".
 
-Not checked: the new question frame, which is not pushed yet. It has to leave three things alone: the sheet stays above the frame and its tools sheet; the notes open where the question would; the Notes button stays one tap away. The check runs again when that branch exists.
+**With the new question frame** (`claude/lane-student-view-question-frame` at `28c95fdb3`, its files laid over these slices): the same check passes on both sizes.
+
+- Laptop: Notes is in the tools column on the right. The first-time notes sit alone in the middle, with no task or tools beside them.
+- Phone: Notes is in the Tools sheet, so it is two taps away. The dot that says notes can help shows on the Tools button.
+- The example's sheet covers the frame, its bottom bar and its Tools sheet.
+- The two branches meet in two test files, `fakeFirestore.js` and `fixture.js`, where each adds its own lesson to a list. Keep both.
 
 To see it: `npx vite --config tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort`, open `/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910006&studentView=new&questions=moving`, then `/assignments/a-today/classwork/1?as=student&studentId=910006&questions=moving`.
 

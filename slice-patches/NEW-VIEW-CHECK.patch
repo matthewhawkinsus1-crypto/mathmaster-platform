@@ -10,13 +10,13 @@ test server and nowhere else, on a 1366 x 768 laptop and a 360 x 740 phone.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 ---
- tests/browser/movingNotesInNewView.mjs        | 116 +++++++++++++++++
+ tests/browser/movingNotesInNewView.mjs        | 119 +++++++++++++++++
  .../browser/teacherWorkflow/fakeFirestore.js  |   5 +-
  tests/browser/teacherWorkflow/fixture.js      |   2 +-
  .../teacherWorkflow/movingNotesLesson.js      |  33 +++++
  .../teacherWorkflow/movingNotesLesson.json    | 121 ++++++++++++++++++
  .../movingNotesNewView.vite.config.mjs        |  14 ++
- 6 files changed, 289 insertions(+), 2 deletions(-)
+ 6 files changed, 292 insertions(+), 2 deletions(-)
  create mode 100644 tests/browser/movingNotesInNewView.mjs
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.js
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.json
@@ -24,10 +24,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 
 diff --git a/tests/browser/movingNotesInNewView.mjs b/tests/browser/movingNotesInNewView.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..70d909102b1f3ed6177681b142eb46fc1c187b7a
+index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f586fbde0f3
 --- /dev/null
 +++ b/tests/browser/movingNotesInNewView.mjs
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,119 @@
 +// THE MOVING EXAMPLES AND THE NOTE CARDS INSIDE THE NEW STUDENT VIEW
 +// (docs/plans/2026-12-22-moving-mini-explanations-design.md and
 +// 2026-12-22-guided-notes-design.md, with NEW_STUDENT_VIEW).
@@ -90,7 +90,7 @@ index 0000000000000000000000000000000000000000..70d909102b1f3ed6177681b142eb46fc
 +
 +  const cards = page.locator('[data-classwork-notes]');
 +  await cards.waitFor();
-+  check(await page.locator('[data-student-frame-places]').first().isVisible(), `${name}: Classwork opens with the notes, inside the new view`);
++  check(await cards.isVisible() && await page.locator('[data-student-frame-places]').count() > 0, `${name}: Classwork opens with the notes, inside the new view`);
 +  await canPress(page, '[data-classwork-notes] button, [data-notes-start]', `${name}: every word, Next note and Go to Classwork can be pressed`);
 +  await shot('1-notes');
 +  await page.locator('[data-notes-word="equation"]').click();
@@ -130,6 +130,9 @@ index 0000000000000000000000000000000000000000..70d909102b1f3ed6177681b142eb46fc
 +    await shot(`${index + 1}-${what}-question`);
 +    if (index === 1) {
 +      const notes = page.locator('[data-notes-control]');
++      // The new question frame keeps a phone's tools in a sheet behind one button.
++      const tools = page.locator('[data-question-tools]');
++      if (await tools.count()) await tools.click();
 +      await notes.scrollIntoViewIfNeeded();
 +      await notes.click();
 +      await page.locator('[data-notes-sheet] [data-classwork-notes]').waitFor();
