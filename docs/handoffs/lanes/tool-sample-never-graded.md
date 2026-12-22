@@ -1,6 +1,6 @@
 # Lane: a tool's own example is never a student's question (TOOL-SAMPLE-NEVER-GRADED)
 
-Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`. Nothing here is deployed. No stored data was read or changed.
+Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `53cb8403c`. Nothing here is deployed. No stored data was read or changed.
 
 ## The fault
 
@@ -18,10 +18,10 @@ The device and the server always use the same example. The full table is at the 
 
 | | What | When |
 | --- | --- | --- |
-| (a) | Import, Pre-Flight and the Path bank refuse a question that would open on the tool's example: "This question has no numbers for the tool to use: `coefficients` is missing." A field nothing reads is named in a warning. | Always on |
+| (a) | Import, Pre-Flight and the Path bank refuse a question whose tool or graph would use a number of its own: "This question has no numbers for the tool to use: `coefficients` is missing." A field nothing reads is named in a warning. | Always on |
 | (a) | A teacher's preview says "Example only" above the example. | Always on |
 | (b) | The student reads "This question is not ready. Tell your teacher." The tool is not mounted, so nothing can be drafted, sent or counted. | `refuseToolSamples` on |
-| (c) | The server gives no verdict, reason `tool-data-missing`. A submission is held for review with no score; a deadline closes it unmarked; section Recovery takes no mark from it. | `refuseToolSamples` on |
+| (c) | The server gives no verdict, reason `tool-data-missing`. A submission is held for review with no score, whatever form its answer has; a deadline closes it unmarked; section Recovery takes no mark from it. | `refuseToolSamples` on |
 
 The switch is `refuseToolSamples` in the stored document `settings/serverGrading`. It is absent, so it is off. Only the root administrator can write it.
 
@@ -30,6 +30,7 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 - **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own, or draw a picture with none (a sign chart whose factors are bare numbers had no critical points).
 - **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
 - **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
+- **A base, a relation and a sequence's kind have no convention.** Left out, the engines put in base 2, >= and arithmetic. Each is a gap, on the graph questions too for the base. `type: 'geometric'` in a sequence is read by nothing, so it is a gap as well.
 - **An input the tool picks inside the author's own mathematics is not a gap**, such as the x of a composition. It is shown on screen.
 - **The switch ships off.** No committed lesson has a gap, so there is no case from them for shipping it on. The owner's count of stored lessons decides.
 
@@ -63,7 +64,7 @@ The owner has ruled against rescoring without his choice. For each question the 
 - **With the switch on, an unready question stays unanswered.** It can count as a zero when the assignment closes, until the teacher fixes or excludes it. The student's message does not promise otherwise.
 - **The reason does not reach the teacher's screens.** A held submission's reason is on the student's device and in the checkpoint; the teacher sees the problem in Pre-Flight and in the preview.
 - **A stored lesson is not re-checked** until someone opens it in Pre-Flight or repairs it. The count finds them.
-- If the setting cannot be read within 4 seconds, the screen opens as before. The server reads it for itself.
+- With the switch off, a student opening a question with a gap waits for one settings read, up to 4 seconds. Then, or if the setting cannot be read, the screen opens as before. The server reads it for itself.
 - The Response Inspector's replay and the preview of a recovered draft still show the old verdict. Neither writes a grade.
 - A misspelt name inside a list, such as one card's `label`, is not named in the warning. No tool shows its own example for one.
 - My Math Path has no such example: it does not issue a question whose data is missing (tested for every Path tool).
@@ -73,6 +74,7 @@ The owner has ruled against rescoring without his choice. For each question the 
 
 - **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected. It is the next patch, IMPORT-KEEPS-EVERY-NUMBER.
 - **`chooseNumberLine` draws over its author's numbers** (see The count). Its own patch, NUMBER-LINE-USES-THE-AUTHORS-TARGET. No committed lesson uses the action.
+- **With no family written, nothing warns either.** `findInverse` with `{ a: 2, h: 3, k: -8 }` loses `h` silently. Same cause and same patch as the linear `h`.
 
 ## Polish notes
 
@@ -82,12 +84,12 @@ The owner has ruled against rescoring without his choice. For each question the 
 ## Verify
 
 ```
-node --test tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataCount.test.mjs
+node --test tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataMustHave.test.mjs tests/platform/toolDataCount.test.mjs
 npm run test:challenge-finish      # includes tests/integration/toolDataGapsReport.test.mjs, in the emulator
 npm run ledger:switches
 ```
 
-GATES
+The gate numbers go to the reviewer with the patch, so the commit they were run on is the commit reviewed.
 
 ## The 93 actions
 
@@ -119,7 +121,7 @@ GATES
 | solveLiteral | equation, solveFor, answer | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 4 of 6 |
 | solveSystem | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
 | graphSystem | system | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
-| solveInequalitySystem | inequalities, testPoint | **accepted** | **accepted** | 11 of 11 | the tool's example; the author's right answer: not shown wrong: the point tried fits both | Pre-Flight blocks | 9 of 11 |
+| solveInequalitySystem | inequalities, testPoint | **accepted** | **accepted** | 11 of 11 | the tool's example; the author's right answer: not shown wrong: the point tried fits both | Pre-Flight blocks | 8 of 11 |
 | rowReduce | matrix | **accepted** | **accepted** | 12 of 12 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 12 |
 | completeTable | table | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
 | stateOrderedPair | answer | **accepted** | **accepted** | one field only | no sample; server: no-answer-key | **accepted** | – |
