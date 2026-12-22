@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
+import { rosterMembershipOf } from '../../../platform/student/rosterMembership.js';
 
 /*
  * THE LATE PASS, FOR THE NEW VIEW'S ASSIGNMENTS AND ASSIGNMENT PAGE (the
@@ -40,8 +41,8 @@ export default function useStudentNextLatePass(next, nowValue) {
   const policy = mine?.policy || null;
   const assignments = latePass?.assignments || NONE;
   const candidates = useMemo(() => (owner ? latePassCandidates({
-    assignments, classId: student?.classId, classPeriod: student?.classPeriod, nowValue, studentId: student?.id, uses, policy,
-  }) : NONE), [owner, assignments, student?.classId, student?.classPeriod, student?.id, nowValue, uses, policy]);
+    assignments, ...rosterMembershipOf(student), nowValue, studentId: student.id, uses, policy,
+  }) : NONE), [owner, assignments, student, nowValue, uses, policy]);
   const windows = useMemo(() => (owner ? openLatePassWindows({ uses, assignments, nowValue }) : NONE), [owner, uses, assignments, nowValue]);
   return { candidates, windows, passesHeld: Number(next?.rewardWallet?.latePasses?.count) || 0, refresh, onCheck: latePass?.onCheck || null, onUse: latePass?.onUse || null };
 }
