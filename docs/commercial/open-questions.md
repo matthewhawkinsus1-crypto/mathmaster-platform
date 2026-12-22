@@ -24,8 +24,6 @@ Last refreshed: 00:10 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q119 | **ACTION, a merge: #878**, the Solver Race label fix (Q82). Opened on your yes to Q115. | Yes, when its checks are green. |
-| Q120 | **ACTION, a merge: #879**, the answer-form shape guard (Q53). Opened on your yes to Q118. It rebuilds the Path course release, so the publish step after the next release names the new id. | Yes, when its checks are green. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
