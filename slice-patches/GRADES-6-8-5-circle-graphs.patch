@@ -1,7 +1,7 @@
 From 597b2ff8a2f0314076fc76578b168b905dacd3d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:55:24 +0000
-Subject: [PATCH 1/3] Circle graphs for 7.6G, behind the data displays switch,
+Subject: [PATCH 1/5] Circle graphs for 7.6G, behind the data displays switch,
  off
 
 One new kind of display and five drafts: one takes the place of a
@@ -865,7 +865,7 @@ index cbc9a3b1c..0453d9e3b 100644
 From 070842b7f803a0e8fde7f69b676d9bbffa1c1a77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:30 +0000
-Subject: [PATCH 2/3] Circle graphs: a part past half, and the thinnest parts,
+Subject: [PATCH 2/5] Circle graphs: a part past half, and the thinnest parts,
  are held too
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -894,7 +894,7 @@ index 0453d9e3b..fbca2b6b5 100644
 From 8ef5df163cba6b0346146b64ef63057df2e0c75f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:38 +0000
-Subject: [PATCH 3/3] Switch ledger: boxes for the circle graph hunks
+Subject: [PATCH 3/5] Switch ledger: boxes for the circle graph hunks
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -943,3 +943,152 @@ index 19de441e7..808d20305 100644
 -{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +{"key":"a7ac169b11d4bbf7","at":"+1,287 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
  ]
+
+From b0301bf713ec2dc18fdb5ba9ccfcb53b8a54519a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:09:46 +0000
+Subject: [PATCH 4/5] Circle graphs: no percent copied from the graph is right,
+ and the explanation is held to the numbers
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/data-displays/grade7.json         | 22 ++++++++++---
+ tests/platform/pathDataDisplays.test.mjs | 39 ++++++++++++++++++++++++
+ 2 files changed, 56 insertions(+), 5 deletions(-)
+
+diff --git a/drafts/data-displays/grade7.json b/drafts/data-displays/grade7.json
+index 978ec7361..20fc9ecd4 100644
+--- a/drafts/data-displays/grade7.json
++++ b/drafts/data-displays/grade7.json
+@@ -544,7 +544,10 @@
+             "type": "int",
+             "min": 20,
+             "max": 200,
+-            "step": 20
++            "step": 20,
++            "exclude": [
++              100
++            ]
+           }
+         },
+         "derived": {
+@@ -653,7 +656,10 @@
+             "type": "int",
+             "min": 20,
+             "max": 200,
+-            "step": 20
++            "step": 20,
++            "exclude": [
++              100
++            ]
+           }
+         },
+         "derived": {
+@@ -663,7 +669,8 @@
+         "constraints": [
+           "v4 >= 10",
+           "v4 <= 50",
+-          "v1 != v2"
++          "v1 != v2",
++          "n != v1"
+         ]
+       }
+     },
+@@ -864,7 +871,10 @@
+             "type": "int",
+             "min": 20,
+             "max": 200,
+-            "step": 20
++            "step": 20,
++            "exclude": [
++              100
++            ]
+           }
+         },
+         "derived": {
+@@ -875,7 +885,9 @@
+         "constraints": [
+           "v4 >= 10",
+           "v4 <= 50",
+-          "v1 != v2"
++          "v1 != v2",
++          "ans != v1",
++          "ans != v2"
+         ]
+       }
+     },
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index fbca2b6b5..5f112cbc1 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -211,6 +211,45 @@ test('a display that could not be read is never issued', async () => {
+   assert.equal(dataDisplayFault({ ...gap, rows: [{ stem: 1, leaves: [2] }, { stem: 2, leaves: [] }, { stem: 3, leaves: [0] }] }), null);
+ });
+ 
++test('circle graphs: the explanation is true, its answer is the right one, and copying the percent is never right', async () => {
++  const circles = QUESTIONS.filter((question) => question.stimulus.display.kind === 'circleGraph');
++  assert.equal(circles.length, 5);
++  for (const question of circles) {
++    for (const { question: drawn } of samplePathInstances(question, 200)) {
++      const { display } = drawn.stimulus;
++      const { right: [{ answer }] } = CASES[short(question)](drawn, display);
++      const { reasoning, answerSummary } = drawn.solutionReview;
++      const shown = /^\$\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(answerSummary) || /^\$(\d+)(?:\\%)?\$$/.exec(answerSummary);
++      assert.equal(shown.slice(1).join('/'), String(answer), `${question.id}: ${answerSummary}`);
++      if (short(question) === '7_6G_circle-percent-from-counts') assert.match(answerSummary, /\\%\$$/);
++      const text = reasoning.join(' ');
++      let facts = 0;
++      const each = (pattern, isTrue) => [...text.matchAll(pattern)].forEach((match) => { facts += 1; assert.ok(isTrue(...match.slice(1)), `${question.id}: ${text}`); });
++      each(/([\d+]+\+\d+)=(\d+)/g, (parts, total) => sum(parts.split('+').map(Number)) === Number(total));
++      each(/\$(\d+)\\%\$ of \$(\d+)\$ is \$(\d+)\$/g, (percent, whole, amount) => Number(percent) * Number(whole) === 100 * Number(amount));
++      each(/\$(\d+)\$ of \$(\d+)\$ is the same as \$(\d+)\$ of \$100\$/g, (amount, whole, percent) => Number(percent) * Number(whole) === 100 * Number(amount));
++      each(/(Tennis|Pizza|Walk|Bus) is \$(\d+)\\%\$/g, (name, percent) => part(display, name) === Number(percent));
++      each(/Walk to bus is \$(\d+)\$ to \$(\d+)\$/g, (walk, bus) => part(display, 'Walk') === Number(walk) && part(display, 'Bus') === Number(bus));
++      assert.equal(facts, short(question) === '7_6G_circle-part-to-part' ? 3 : 2, `${question.id}: ${text}`);
++      // The percents a student could copy instead of working out a number, and the 100 a circle always makes.
++      const copied = { '7_6G_circle-part': ['Tennis'], '7_6G_circle-whole': ['Pizza'], '7_6G_circle-two-parts': ['Swimming', 'Art'] }[short(question)]?.map((name) => part(display, name));
++      if (copied) assert.ok(![...copied, sum(copied), 100].includes(answer), `${question.id}: ${answer} can be copied`);
++    }
++  }
++});
++
++test('circle graphs: the edges of what the server takes, and percent signs in the table', () => {
++  const circle = (values, name = 'Part') => ({ kind: 'circleGraph', axisLabel: 'Pets', valueLabel: 'Percent', percent: true, sectors: values.map((value, index) => ({ label: `${name}${index}`, value })) });
++  assert.equal(dataDisplayFault(circle([10, 90])), null);
++  assert.equal(dataDisplayFault(circle([9, 91])), 'sector_too_thin');
++  assert.equal(dataDisplayFault(circle([20, 20, 20, 20, 20])), null);
++  assert.equal(dataDisplayFault(circle([20, 20, 20, 20, 10, 10])), 'sectors');
++  assert.equal(dataDisplayFault(circle([50, 50], 'NineLette')), null, 'ten letters');
++  assert.equal(dataDisplayFault(circle([50, 50], 'TenLetters')), 'sector_labels', 'eleven letters');
++  assert.deepEqual(dataDisplayTable(circle([40, 60])).rows, [['Part0', '40%'], ['Part1', '60%']]);
++  assert.deepEqual(dataDisplayTable({ ...circle([4, 6]), percent: undefined }).rows, [['Part0', 4], ['Part1', 6]]);
++});
++
+ test('nothing but the display reaches the browser with it', async () => {
+   const question = structuredClone(samplePathInstances(QUESTIONS[0], 1)[0].question);
+   Object.assign(question.stimulus.display, { answer: 'Soup', authorNote: 'the mode is soup' });
+
+From 4e858faf76818e384657d9d3128b2fcc5a76d699 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:10:37 +0000
+Subject: [PATCH 5/5] Circle graphs: two parts together never make 100 campers
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/data-displays/grade7.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drafts/data-displays/grade7.json b/drafts/data-displays/grade7.json
+index 20fc9ecd4..435f87a0b 100644
+--- a/drafts/data-displays/grade7.json
++++ b/drafts/data-displays/grade7.json
+@@ -887,7 +887,8 @@
+           "v4 <= 50",
+           "v1 != v2",
+           "ans != v1",
+-          "ans != v2"
++          "ans != v2",
++          "ans != 100"
+         ]
+       }
+     },
