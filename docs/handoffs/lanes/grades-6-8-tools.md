@@ -13,6 +13,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 3 | Place a point on a number line, and 6 questions | Built, off (`PLACE_A_POINT`) | `slice-patches/GRADES-6-8-3-place-a-point-delivery.md` |
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
+| 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3 | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 
 ## How to turn on data displays or place a point
 
@@ -31,7 +32,6 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 - **Shapes on the plane (8.10C):** the new courses lane builds the tool, and will give it a switch of its own, off. This lane builds no second one. It wrote ten drafts (piece 5). My Math Path's quality check does not know the tool yet, so the bank build would refuse them; that lane has been told.
 - **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed. Its button should then use `SubmitText`, not `useSubmitLabel`, or it says "enter an answer first" while it still works. Its mode also needs an opening question in `tests/platform/fixtures/blankOpeningScenes.mjs` (on `claude/lane-blank-submit`), so that the test there checks it is blank when untouched. That lane has landed when `functions/shared/serverGrading/blankWork.mjs` is on main. The ordinary empty rule may already cover "no points placed"; that test will say.
 - **Content fixes lane (hints):** the integrator ruled that patches 1 to 3 land before its hint patches. It skips the 9 families patch 1 rewrites. For the 19 that patches 2 and 3 replace in `drafts/`, it drops its hints, or it keeps them and raises my draft versions in the same patch: two tests need each draft to be one version above the bank. It has the ids. It chose the second way, and starts once patches 1 to 3 are on main; tell it when they are.
-- **Circle graphs (part of 7.6G): a later patch,** by the integrator's ruling. A new kind in `functions/shared/dataDisplay.mjs` and `DataDisplay.jsx`, behind the same switch, with the questions that read it. Not started.
 - **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
 
 ## What the audits asked for
@@ -57,7 +57,6 @@ If TOOL-SAMPLE-NEVER-GRADED lands before patch 1, its field table needs one more
 ## Left out, and why
 
 - **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
-- **Circle graphs, part of 7.6G.** The brief's list does not name them. Two 7.6G questions stay in words.
 - **6.7D and 7.9C, one question each.** PATH-BANK-KEYS edits them, so this lane did not touch them.
 
 ## Polish notes

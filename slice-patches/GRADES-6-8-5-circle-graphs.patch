@@ -1,0 +1,945 @@
+From 597b2ff8a2f0314076fc76578b168b905dacd3d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:55:24 +0000
+Subject: [PATCH 1/3] Circle graphs for 7.6G, behind the data displays switch,
+ off
+
+One new kind of display and five drafts: one takes the place of a
+question that described its graph in words, four are new.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/data-displays/grade7.json         | 540 +++++++++++++++++++++++
+ functions/lib/mathPath.js                |   2 +-
+ functions/shared/dataDisplay.mjs         |  20 +-
+ functions/shared/dataDisplaySwitch.mjs   |   4 +-
+ src/components/student/DataDisplay.jsx   |  51 ++-
+ tests/platform/pathDataDisplays.test.mjs |  58 ++-
+ 6 files changed, 661 insertions(+), 14 deletions(-)
+
+diff --git a/drafts/data-displays/grade7.json b/drafts/data-displays/grade7.json
+index 563a07bec..978ec7361 100644
+--- a/drafts/data-displays/grade7.json
++++ b/drafts/data-displays/grade7.json
+@@ -449,6 +449,546 @@
+         ]
+       }
+     },
++    {
++      "id": "mm_gen_7_7_6G_circle-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ students each chose one sport. How many students chose tennis?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Favorite sport",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Tennis",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Soccer",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Baseball",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Running",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students who chose tennis",
++          "inputProfile": "number",
++          "expected": "{{part}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The circle is all the students. Tennis is one part.",
++        "reasoning": [
++          "Tennis is ${{v1}}\\%$ of the circle.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$."
++        ],
++        "answerSummary": "${{part}}$"
++      },
++      "attemptFeedback": [
++        "The graph gives a percent. The question asks for a number of students."
++      ],
++      "supportHints": [
++        "What percent chose tennis? Find that percent of all the students."
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-whole",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-whole",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{part}}$ students chose pizza. How many students chose a lunch in all?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Lunch choice",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Pizza",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Salad",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Soup",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Tacos",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students in all",
++          "inputProfile": "number",
++          "expected": "{{n}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "You know one part and its percent. Find the whole.",
++        "reasoning": [
++          "Pizza is ${{v1}}\\%$, and that is ${{part}}$ students.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$, so the whole is ${{n}}$."
++        ],
++        "answerSummary": "${{n}}$"
++      },
++      "attemptFeedback": [
++        "Check: does the pizza percent of your answer give ${{part}}$?"
++      ],
++      "supportHints": [
++        "Is ${{part}}$ the whole group or only one part of it?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-part-to-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part-to-part",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "comparison",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "What is the ratio of students who walk to students who take the bus? Write it as a fraction.",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "How students get to school",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Walk",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Bus",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Car",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Bike",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Walk to bus",
++          "inputProfile": "number",
++          "expected": "{{v1}}/{{v2}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The two percents have the same whole, so compare them.",
++        "reasoning": [
++          "Walk is ${{v1}}\\%$. Bus is ${{v2}}\\%$.",
++          "Walk to bus is ${{v1}}$ to ${{v2}}$."
++        ],
++        "answerSummary": "$\\frac{{{v1}}}{{{v2}}}$"
++      },
++      "attemptFeedback": [
++        "Keep the order of the words: walk first, then bus."
++      ],
++      "supportHints": [
++        "Which two parts does the question name? Which comes first?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-two-parts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-two-parts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ campers each chose one activity. How many campers chose swimming or art?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Camp activity",
++          "valueLabel": "Percent of campers",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Swimming",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Art",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Hiking",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Music",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Campers who chose swimming or art",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Put the two parts together first.",
++        "reasoning": [
++          "Swimming and art are ${{v1}}+{{v2}}={{two}}$ percent.",
++          "${{two}}\\%$ of ${{n}}$ is ${{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$"
++      },
++      "attemptFeedback": [
++        "Did you use both parts? Did you change the percent to a number of campers?"
++      ],
++      "supportHints": [
++        "What percent is swimming and art together?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "two": "v1+v2",
++          "ans": "two*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-percent-from-counts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-percent-from-counts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows the songs on a playlist. What percent of the songs are pop?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Kind of song",
++          "valueLabel": "Number of songs",
++          "sectors": [
++            {
++              "label": "Pop",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Rock",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Country",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Jazz",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent that are pop",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the pop songs with all the songs.",
++        "reasoning": [
++          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ songs in all.",
++          "${{v1}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
++        ],
++        "answerSummary": "${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "The graph gives a number of songs. Change it to a percent."
++      ],
++      "supportHints": [
++        "How many songs are there in all? Pop is one part of that."
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              20,
++              25,
++              50
++            ]
++          },
++          "v1": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v3": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          }
++        },
++        "derived": {
++          "v4": "total-v1-v2-v3",
++          "ans": "v1*100/total"
++        },
++        "constraints": [
++          "v4 >= 1",
++          "10*v1 >= total",
++          "10*v2 >= total",
++          "10*v3 >= total",
++          "10*v4 >= total",
++          "v1 != v2"
++        ]
++      }
++    },
+     {
+       "id": "mm_gen_7_7_12A_compare-medians",
+       "active": true,
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index cc933c3d1..bef503065 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -427,7 +427,7 @@ function privateFollowThrough(field) {
+ // key nobody anticipated cannot ride along.
+ const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem'];
+ const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label'];
+-const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'rows'];
++const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows'];
+ function sanitizeDisplay(source, depth = 0) {
+   const clean = {};
+   DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });
+diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
+index 5f4c50aa1..b708e3672 100644
+--- a/functions/shared/dataDisplay.mjs
++++ b/functions/shared/dataDisplay.mjs
+@@ -11,16 +11,17 @@
+  *   boxPlot      { axisLabel, min, max, step, groups: [{ label, low, q1, median, q3, high }] }
+  *   histogram    { axisLabel, valueLabel, max, step, bins: [{ from, to, count }] }
+  *   barGraph     { axisLabel, valueLabel, max, step, percent, bars: [{ label, value }] }
++ *   circleGraph  { axisLabel, valueLabel, percent, sectors: [{ label, value }] }
+  *   stemAndLeaf  { axisLabel, rows: [{ stem, leaves: [n] }] }
+  */
+-export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'stemAndLeaf']);
++export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'circleGraph', 'stemAndLeaf']);
+ 
+ export const DATA_DISPLAY_NAMES = Object.freeze({
+-  dotPlot: 'Dot plot', boxPlot: 'Box plot', histogram: 'Histogram', barGraph: 'Bar graph', stemAndLeaf: 'Stem-and-leaf plot',
++  dotPlot: 'Dot plot', boxPlot: 'Box plot', histogram: 'Histogram', barGraph: 'Bar graph', circleGraph: 'Circle graph', stemAndLeaf: 'Stem-and-leaf plot',
+ });
+ 
+ // What still reads on a 390-pixel phone, and is countable by eye.
+-const MOST = Object.freeze({ ticks: 13, dots: 12, groups: 2, bars: 6, rows: 8, leaves: 12, steps: 13 });
++const MOST = Object.freeze({ ticks: 13, dots: 12, groups: 2, bars: 6, rows: 8, leaves: 12, steps: 13, sectors: 5, sectorLabel: 10 });
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const words = (value) => typeof value === 'string' && value.trim() !== '' && !value.includes('{{');
+@@ -93,6 +94,15 @@ const FAULTS = {
+     if (bars.some((bar) => !onStep(bar.value, 0, display.step / 2))) return 'value_cannot_be_read';
+     return display.percent === true && Math.abs(bars.reduce((sum, bar) => sum + bar.value, 0) - 100) > 1e-9 ? 'percents_not_100' : null;
+   },
++  // No axis to read, so the number of each part is printed. A part under a tenth is too thin to name beside.
++  circleGraph: (display) => {
++    const sectors = list(display.sectors);
++    if (sectors.length < 2 || sectors.length > MOST.sectors || !sectors.every((sector) => words(sector?.label) && whole(sector?.value))) return 'sectors';
++    if (new Set(sectors.map((sector) => sector.label)).size < sectors.length || sectors.some((sector) => sector.label.length > MOST.sectorLabel)) return 'sector_labels';
++    const total = sectors.reduce((sum, sector) => sum + sector.value, 0);
++    if (display.percent === true && total !== 100) return 'percents_not_100';
++    return total === 0 || sectors.some((sector) => sector.value * 10 < total) ? 'sector_too_thin' : null;
++  },
+   stemAndLeaf: (display) => {
+     const rows = list(display.rows);
+     if (rows.length < 2 || rows.length > MOST.rows || !rows.every((row) => whole(row?.stem) && Array.isArray(row?.leaves))) return 'rows';
+@@ -107,7 +117,7 @@ export const dataDisplayFault = (display) => {
+   if (!display || typeof display !== 'object') return 'missing';
+   if (!DATA_DISPLAY_KINDS.includes(display.kind)) return 'kind';
+   if (!words(display.axisLabel)) return 'axis_label';
+-  if (['histogram', 'barGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
++  if (['histogram', 'barGraph', 'circleGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
+   return FAULTS[display.kind](display);
+ };
+ 
+@@ -135,6 +145,7 @@ export const dataDisplayWords = (display) => {
+   const groups = list(display.groups).map((group) => group.label).filter(Boolean);
+   const of = groups.length > 1 ? ` for ${groups.join(' and ')}` : '';
+   if (display.kind === 'histogram' || display.kind === 'barGraph') return `${name}. Across: ${display.axisLabel}. Up: ${display.valueLabel}, from 0 to ${display.max}.`;
++  if (display.kind === 'circleGraph') return `${name}. ${display.axisLabel}. ${display.valueLabel} in each part.`;
+   if (display.kind === 'stemAndLeaf') return `${name} of ${display.axisLabel}. Key: ${stemAndLeafKey(display)}.`;
+   return `${name}${of}. ${display.axisLabel}, from ${display.min} to ${display.max}.`;
+ };
+@@ -157,6 +168,7 @@ export const dataDisplayTable = (display) => {
+     };
+     case 'histogram': return { headers: [display.axisLabel, display.valueLabel], rows: display.bins.map((bin) => [binName(bin), bin.count]) };
+     case 'barGraph': return { headers: [display.axisLabel, display.valueLabel], rows: display.bars.map((bar) => [bar.label, display.percent ? `${bar.value}%` : bar.value]) };
++    case 'circleGraph': return { headers: [display.axisLabel, display.valueLabel], rows: display.sectors.map((sector) => [sector.label, display.percent ? `${sector.value}%` : sector.value]) };
+     default: return { headers: ['Stem', 'Leaves'], rows: display.rows.map((row) => [row.stem, row.leaves.join(' ') || 'none']) };
+   }
+ };
+diff --git a/functions/shared/dataDisplaySwitch.mjs b/functions/shared/dataDisplaySwitch.mjs
+index bfa1a4586..60ab3700f 100644
+--- a/functions/shared/dataDisplaySwitch.mjs
++++ b/functions/shared/dataDisplaySwitch.mjs
+@@ -1,6 +1,6 @@
+ /*
+- * THE SWITCH FOR DRAWN DATA DISPLAYS (dot plot, box plot, histogram, bar graph
+- * and stem-and-leaf plot as the material a My Math Path question is read from).
++ * THE SWITCH FOR DRAWN DATA DISPLAYS (dot plot, box plot, histogram, bar graph,
++ * circle graph and stem-and-leaf plot as the material a My Math Path question is read from).
+  *
+  * OFF as shipped. Off, the server issues no question that carries one
+  * (buildIssuePlan, functions/lib/mathPath.js: `data_displays_off`) and the
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index 2c4bef8d9..dea0bed94 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -3,7 +3,7 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
+ 
+ /*
+  * THE DATA A QUESTION IS READ FROM, DRAWN: a dot plot, box plot, histogram,
+- * bar graph or stem-and-leaf plot, from `stimulus.display`
++ * bar graph, circle graph or stem-and-leaf plot, from `stimulus.display`
+  * (functions/shared/dataDisplay.mjs, which has already refused a display that
+  * cannot be read).
+  *
+@@ -11,7 +11,7 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
+  * axis is as large on a phone as on a Chromebook, and grows with the student's
+  * text size. One color, and every mark is a shape with an outline, so nothing
+  * is told by color. No value is printed beside a mark: reading it from the
+- * axis is the task. A screen reader gets the same numbers as a table. Under a
++ * axis is the task. A circle graph has no axis, so each part has its number. A screen reader gets the same numbers as a table. Under a
+  * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
+  */
+ const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
+@@ -191,7 +191,52 @@ function Bars({ display, room }) {
+   };
+ }
+ 
+-const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars };
++/** Clockwise from the top, in the order written. Each part's name and number stand just outside it. */
++function CircleGraph({ display, room }) {
++  const { width, unit } = room;
++  const { sectors } = display;
++  const total = sectors.reduce((sum, sector) => sum + sector.value, 0);
++  const gap = 8 * unit;
++  const letters = Math.max(4, ...sectors.map((sector) => sector.label.length)) * 0.62;
++  // On a phone at the largest text, the words stop growing before they would run off the side.
++  const size = Math.min(14 * unit, (width / 2 - gap - 4 - 52) / letters);
++  const round = Math.min(105 * unit, width / 2 - letters * size - gap - 4);
++  const middle = { x: width / 2, y: size * 5.6 + round };
++  const at = (turn, far) => [middle.x + far * Math.sin(2 * Math.PI * turn), middle.y - far * Math.cos(2 * Math.PI * turn)];
++  let turned = 0;
++  const parts = sectors.map((sector) => {
++    const from = turned;
++    turned += sector.value / total;
++    const half = (from + turned) / 2;
++    const [aside, up] = [Math.sin(2 * Math.PI * half), Math.cos(2 * Math.PI * half)];
++    const [x, y] = at(half, round + gap);
++    return { sector, start: at(from, round), end: at(turned, round), large: turned - from > 0.5 ? 1 : 0, x, y: y - up * size * 0.9, anchor: Math.abs(aside) < 0.2 ? 'middle' : aside > 0 ? 'start' : 'end' };
++  });
++  return {
++    height: middle.y + round + gap + size * 2.4,
++    marks: (
++      <>
++        <g style={INK}>
++          <Label x={middle.x} y={size} size={size} bold>{display.axisLabel}</Label>
++          <Label x={middle.x} y={size * 2.3} size={size}>{display.valueLabel}</Label>
++        </g>
++        {parts.map(({ sector, start, end, large, x, y, anchor }) => (
++          <g key={sector.label} data-mm-sector={sector.label}>
++            <g style={MARK}>
++              <path d={`M ${middle.x} ${middle.y} L ${start.join(' ')} A ${round} ${round} 0 ${large} 1 ${end.join(' ')} Z`} fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" data-mm-plane-part="chip" />
++            </g>
++            <g style={INK}>
++              <Label x={x} y={y - size * 0.2} size={size} anchor={anchor}>{sector.label}</Label>
++              <Label x={x} y={y + size * 0.95} size={size} anchor={anchor} bold>{display.percent ? `${sector.value}%` : sector.value}</Label>
++            </g>
++          </g>
++        ))}
++      </>
++    ),
++  };
++}
++
++const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
+ 
+ function StemAndLeaf({ display }) {
+   const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index cbc9a3b1c..0453d9e3b 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -10,7 +10,7 @@ import { PATH_DATA_DISPLAYS } from '../../functions/shared/dataDisplaySwitch.mjs
+ import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
+ 
+ /*
+- * DRAWN DATA DISPLAYS, AND THE 21 QUESTIONS THAT READ ONE (6.12D, 6.13A, 7.6G,
++ * DRAWN DATA DISPLAYS, AND THE 26 QUESTIONS THAT READ ONE (6.12D, 6.13A, 7.6G,
+  * 7.12A). Off as shipped: no bank holds one of these questions, and the server
+  * refuses to issue one.
+  *
+@@ -29,6 +29,7 @@ const DRAWS = 24;
+ const sum = (values) => values.reduce((total, value) => total + value, 0);
+ const numbers = (text) => (text.match(/(?<![\w^])-?\d+/g) || []).map(Number);
+ const bar = (display, label) => { const found = display.bars.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].value; };
++const part = (display, label) => { const found = display.sectors.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].value; };
+ const tallest = (display) => { const top = Math.max(...display.bars.map((entry) => entry.value)); const found = display.bars.filter((entry) => entry.value === top); assert.equal(found.length, 1, 'one tallest bar'); return found[0]; };
+ const dotsOf = (group) => group.counts.flatMap(({ value, count }) => Array(count).fill(value)).sort((a, b) => a - b);
+ const middle = (values) => (values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2);
+@@ -67,6 +68,11 @@ const CASES = {
+   '7_6G_dotplot-frequency': (q, d) => { const [k] = numbers(q.prompt); const all = dotsOf(d.groups[0]); const share = (all.filter((value) => value === k).length * 100) / all.length; return oneNumber(share, share / 100, all.filter((value) => value === k).length, k); },
+   '7_6G_part-to-part': (q, d) => fraction(bar(d, 'Blue'), bar(d, 'Red'), `${bar(d, 'Blue')}/${bar(d, 'Red') + bar(d, 'Blue')}`),
+   '7_6G_fraction-of-total': (q, d) => { const total = sum(d.bars.map((entry) => entry.value)); const two = bar(d, 'Art') + bar(d, 'Music'); return oneNumber((two * 100) / total, two, (bar(d, 'Art') * 100) / total); },
++  '7_6G_circle-part': (q, d) => { const [n] = numbers(q.prompt); return oneNumber((n * part(d, 'Tennis')) / 100, part(d, 'Tennis'), n - (n * part(d, 'Tennis')) / 100); },
++  '7_6G_circle-whole': (q, d) => { const [n] = numbers(q.prompt); return oneNumber((n * 100) / part(d, 'Pizza'), n, n + part(d, 'Pizza'), 100); },
++  '7_6G_circle-part-to-part': (q, d) => fraction(part(d, 'Walk'), part(d, 'Bus'), `${part(d, 'Walk')}/100`, `${part(d, 'Walk')}/${part(d, 'Walk') + part(d, 'Bus')}`),
++  '7_6G_circle-two-parts': (q, d) => { const [n] = numbers(q.prompt); const two = part(d, 'Swimming') + part(d, 'Art'); return oneNumber((n * two) / 100, two, (n * part(d, 'Swimming')) / 100); },
++  '7_6G_circle-percent-from-counts': (q, d) => { const total = sum(d.sectors.map((entry) => entry.value)); return oneNumber((part(d, 'Pop') * 100) / total, part(d, 'Pop'), total, 100 - (part(d, 'Pop') * 100) / total); },
+   '7_12A_compare-medians': (q, d) => { const [a, b] = d.groups; return pickAndNumber(q, ['group', wider(d, (box) => box.median).label], ['gap', Math.abs(a.median - b.median)], Math.max(a.median, b.median)); },
+   '7_12A_compare-iqr': (q, d) => { const iqr = (box) => box.q3 - box.q1; const group = wider(d, iqr); return pickAndNumber(q, ['group', group.label], ['iqr', iqr(group)], group.high - group.low); },
+   '7_12A_median-difference': (q, d) => { const [a, b] = d.groups.map(dotsOf); assert.deepEqual([a.length, b.length], [9, 9], 'nine players, as the prompt says'); const right = { a: middle(a), b: middle(b) }; return { right: [right], wrong: [{ a: right.b, b: right.a }, { ...right, a: right.a + 1 }, { ...right, b: right.b - 1 }, { ...right, b: '' }] }; },
+@@ -104,7 +110,7 @@ test('off as shipped: no bank holds a display, and the server issues none', asyn
+   assert.equal((await mathPath.buildIssuePlan(inPanel, ON)).issuable, true);
+ });
+ 
+-test('21 questions: 17 take the place of one that described its graph in words, 4 are new', () => {
++test('26 questions: 18 take the place of one that described its graph in words, 8 are new', () => {
+   assert.deepEqual(QUESTIONS.map(short), Object.keys(CASES));
+   const bank = new Map(['6', '7'].flatMap((grade) => read(`seed/pathQuestionBank/grade${grade}_pathQuestionBank_seed.json`)).map((entry) => [entry.id, entry]));
+   for (const question of QUESTIONS) {
+@@ -112,7 +118,7 @@ test('21 questions: 17 take the place of one that described its graph in words,
+     assert.equal(question.familyVersion, now ? now.familyVersion + 1 : 1, question.id);
+     if (now) assert.equal(question.familyId, now.familyId);
+   }
+-  assert.equal(QUESTIONS.filter((question) => bank.has(question.id)).length, 17);
++  assert.equal(QUESTIONS.filter((question) => bank.has(question.id)).length, 18);
+   assert.deepEqual([...new Set(QUESTIONS.map((question) => question.stimulus.display.kind))].sort(), [...DATA_DISPLAY_KINDS].sort());
+ });
+ 
+@@ -138,7 +144,7 @@ test('the words and the table a screen reader gets hold every number drawn, and
+     const [{ question: drawn }] = samplePathInstances(question, 1);
+     const { display } = (await serve(drawn)).served.stimulus;
+     const said = dataDisplayWords(display);
+-    assert.match(said, /plot|Histogram|Bar graph/);
++    assert.match(said, /plot|Histogram|Bar graph|Circle graph/);
+     assert.ok(said.includes(display.axisLabel));
+     assert.doesNotMatch(said, /undefined|median|mode|most/i);
+     const { headers, rows } = dataDisplayTable(display);
+@@ -149,6 +155,7 @@ test('the words and the table a screen reader gets hold every number drawn, and
+       boxPlot: () => display.groups.flatMap(({ low, q1, median, q3, high }) => [low, q1, median, q3, high]),
+       histogram: () => display.bins.map((entry) => entry.count),
+       barGraph: () => display.bars.map((entry) => entry.value),
++      circleGraph: () => display.sectors.map((entry) => entry.value),
+       stemAndLeaf: () => display.rows.flatMap((row) => row.leaves),
+     }[display.kind]();
+     drawnNumbers.forEach((value) => assert.match(told, new RegExp(`(?<!\\d)${value}(?!\\d)`)));
+@@ -185,6 +192,14 @@ test('a display that could not be read is never issued', async () => {
+   assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
+   assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
+   assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
++  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[0].value += 5; }), 'percents_not_100');
++  assert.equal(await broken('7_6G_circle-part', (d) => { d.valueLabel = ''; }), 'value_label');
++  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[1].label = 'Tennis'; }), 'sector_labels');
++  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[1].label = 'Table tennis'; }), 'sector_labels');
++  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors = [{ label: 'Tennis', value: 100 }]; }), 'sectors');
++  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors[0].value = 2.5; }), 'sectors');
++  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors[0].value = 1; d.sectors[1].value = 20; }), 'sector_too_thin');
++  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors.forEach((entry) => { entry.value = 0; }); }), 'sector_too_thin');
+   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
+   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves.reverse(); }), 'leaves');
+   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves = []; d.rows[2].leaves.push('x'); }), 'leaves');
+@@ -325,6 +340,41 @@ const holdPictureToNumbers = {
+     assert.ok(display.rows.some((row) => row.stem === stem && row.leaves.includes(leaf)), 'the key is one of the values');
+   },
+ };
++/** Each part's share of the circle, measured from its own corners; its name and number stand beside it, clear of the others. */
++holdPictureToNumbers.circleGraph = (html, display) => {
++  const total = sum(display.sectors.map((entry) => entry.value));
++  const [width, height] = html.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
++  const parts = [...html.matchAll(/<g data-mm-sector="([^"]*)">(.*?)<\/g><g style[^>]*>(.*?)<\/g><\/g>/g)];
++  assert.deepEqual(parts.map(([, name]) => name), display.sectors.map(({ label }) => label));
++  const NUMBER = '(-?[\\d.]+(?:e-?\\d+)?)';
++  let ended = null;
++  const boxes = parts.map(([, name, drawn, text], index) => {
++    const { value } = display.sectors[index];
++    const [d] = tags(drawn, 'path').map((path) => path.d);
++    const [cx, cy, x1, y1, r, , large, x2, y2] = new RegExp(`^M ${NUMBER} ${NUMBER} L ${NUMBER} ${NUMBER} A ${NUMBER} ${NUMBER} 0 ([01]) 1 ${NUMBER} ${NUMBER} Z$`).exec(d).slice(1).map(Number);
++    const turn = (x, y) => { near(Math.hypot(x - cx, y - cy), r, `${name}, a corner on the circle`); return (Math.atan2(x - cx, cy - y) / (2 * Math.PI) + 1) % 1; };
++    const share = (turn(x2, y2) - turn(x1, y1) + 1) % 1;
++    near(share * total, value, `${name}, its share`);
++    assert.equal(large, share > 0.5 + 1e-9 ? 1 : 0, `${name} is drawn the long way only past half`);
++    if (ended) { near(x1, ended[0], `${name} starts where the last part ends`); near(y1, ended[1], name); }
++    ended = [x2, y2];
++    const printed = [...text.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, said]) => ({ ...attributes(tag), said }));
++    assert.deepEqual(printed.map(({ said }) => said), [name, `${value}${display.percent ? '%' : ''}`]);
++    return printed.map((line) => {
++      const size = Number(line['font-size']); const wide = line.said.length * size * 0.62; const x = Number(line.x); const y = Number(line.y);
++      const left = x - { start: 0, middle: wide / 2, end: wide }[line['text-anchor']];
++      // Beside its own part: the nearest end of the words is just outside the circle, at the middle of the part.
++      const at = (Math.atan2(x - cx, cy - y) / (2 * Math.PI) + 1) % 1; const start = turn(x1, y1);
++      assert.ok((at - start + 1) % 1 < share, `${line.said} is beside ${name}`);
++      assert.ok(Math.hypot(x - cx, y - cy) > r, `${line.said} is outside the circle`);
++      return { said: line.said, left, right: left + wide, top: y - size * 0.8, bottom: y + size * 0.2 };
++    });
++  }).flat();
++  boxes.forEach((box, index) => {
++    assert.ok(box.left >= 0 && box.right <= width && box.bottom <= height, `${box.said} is inside the picture`);
++    boxes.slice(index + 1).forEach((other) => assert.ok(box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top, `${box.said} and ${other.said} do not touch`));
++  });
++};
+ holdPictureToNumbers.histogram = holdPictureToNumbers.bars;
+ holdPictureToNumbers.barGraph = holdPictureToNumbers.bars;
+ 
+
+From 070842b7f803a0e8fde7f69b676d9bbffa1c1a77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:56:30 +0000
+Subject: [PATCH 2/3] Circle graphs: a part past half, and the thinnest parts,
+ are held too
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/pathDataDisplays.test.mjs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index 0453d9e3b..fbca2b6b5 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -386,6 +386,12 @@ test('the picture: every mark, read against its own axis, is the number sent; a
+   t.after(() => vite.close());
+   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
+   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
++  // No question draws a part past half, and the longest name and thinnest part allowed must still fit.
++  for (const sectors of [[70, 30], [50, 50], [10, 80, 10], [10, 10, 10, 10, 60], [45, 10, 10, 10, 25]]) {
++    const circle = { kind: 'circleGraph', axisLabel: 'Pets', valueLabel: 'Percent', percent: true, sectors: sectors.map((value, index) => ({ label: `Animals ${'ABCDE'[index]}Z`, value })) };
++    assert.equal(dataDisplayFault(circle), null);
++    holdPictureToNumbers.circleGraph(renderToStaticMarkup(createElement(DataDisplay, { display: circle })), circle);
++  }
+   const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
+   for (const question of QUESTIONS) {
+     for (const { question: other } of samplePathInstances(question, 8)) {
+
+From 8ef5df163cba6b0346146b64ef63057df2e0c75f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:56:38 +0000
+Subject: [PATCH 3/3] Switch ledger: boxes for the circle graph hunks
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/functions/lib/mathPath.js.json         | 2 +-
+ docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json  | 2 +-
+ .../switch-ledger/functions/shared/dataDisplaySwitch.mjs.json   | 2 +-
+ .../switch-ledger/src/components/student/DataDisplay.jsx.json   | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index e7c924cfa..9904983af 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"1d05fc13cc26e663","at":"+510,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"4c1775dc6b8db5a1","at":"+428,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"3d9dcfcce83cfbd7","at":"+428,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7a1c71fe6ac822f9","at":"+782,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"a77359b51084b421","at":"+58","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"ad78cdc4a83b58b9","at":"+61","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+index 47c066b37..db57d610b 100644
+--- a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"e8b74d7d419477a4","at":"+1,174 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+index 498c48275..fe09c8b1a 100644
+--- a/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d27712ae69155e05","at":"+1,13 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"5dfb3c850130c7d2","at":"+1,13 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index 19de441e7..808d20305 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"a7ac169b11d4bbf7","at":"+1,287 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]

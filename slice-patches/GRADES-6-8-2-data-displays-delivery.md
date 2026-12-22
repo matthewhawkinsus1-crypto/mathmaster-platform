@@ -19,7 +19,7 @@ A My Math Path question can carry a dot plot, box plot, histogram, bar graph or 
 - **Contrast themes:** the drawing and each of its marks are named, so the platform's own stylesheet draws them in the theme's colors. Audit ten found this missing.
 - **21 questions wait in `drafts/`** for 6.12D, 6.13A, 7.6G and 7.12A. 17 replace questions that described a display in words, and 4 are new. They are in neither bank.
 
-**Not built:** circle graphs, which are part of 7.6G. The brief's list does not name them.
+**Circle graphs** (part of 7.6G) are a later patch: `GRADES-6-8-5-circle-graphs`.
 
 ## With the switch off
 
