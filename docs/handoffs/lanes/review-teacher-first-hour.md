@@ -177,6 +177,25 @@ Added 2026-12-22 16:03 UTC. Main `d542afea7`, emulators, real functions and rule
 - My Math Path used the 245-question seed bank, not the certified release: the function that publishes it is in a second codebase that I did not run. How the first case in finding 31 looks in production depends on what was published there. One weekly session was opened and two of its five questions answered; it was not finished.
 - An excused absence, "+1 attempt" and a held Recovery were not tried.
 
+## Fifth pass: a visiting coordinator's first look, new teacher view
+
+Added 2026-12-22 16:10 UTC. Main `53cb8403c`, the repository's teacher harness, 1366×768, clock set to Central. Walked twice: once with every class, assignment, student and grade removed, as a new district is on its first day; once with the invented school. **Every row below is about the NEW teacher view.** No fix is cut: other lanes hold these files.
+
+| # | Severity | Evidence | What appeared | Why it matters to a visitor | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 37 | SERIOUS | SHOWN, no classes. S24 | The first screen says "No classes meet today.", "No more classes today", "Needs you (1)", "1 student to check on · Falling behind, missing work or a weekly goal at risk", "See who". There are no students. "See who" opens Students: "No students match that search." Cause (READ): Home counts every alert as a student (`homeModel.js:207`), and the one alert is "No classes have been created yet". Nothing on the screen says there are no classes, who creates them, or what to do first. The words the owner approved in Q170 are in that alert, so **the new view never shows them**. | The first thing it says is untrue, and the one thing they need to know is missing. | Count only alerts that name a student. Show the "no classes" alert as its own row with its own words, and "Open Administration" for the administrator. |
+| 38 | SERIOUS | SHOWN, no classes. S25 | TEAMS: "Sync", "Differences", "Routes & make-ups", "Outlook" and "TEAMS gradebook" are each a title on an empty page. Outlook also has a link, "Send failure notices for this class", with no class. | Five empty pages in a row look broken. | "No classes yet. TEAMS starts once you have one." |
+| 39 | SERIOUS | SHOWN for the menus; READ for the rest | No help, no contact, no privacy page and no terms were found. The account menu holds the name, "Classic view" and "Log out". The sign-in screen has no such link either. A search of `src/` for a privacy page, terms or an outside link found none. Some screens have a "How this works" fold. | A coordinator asks "who do I ask?" and "what do you do with student data?" in the first hour, and the product has no answer. | "Help" and "Privacy" in the account menu and under sign-in. |
+| 40 | SERIOUS | SHOWN. S26 | Setup, "Math Tools" opens a tool over the whole window at once. The menu and the tabs are covered; the only way back is "Close full screen ✕". | They pressed a tab and lost the product. | Open the list of tools first; go full screen only when asked. |
+| 41 | MINOR | SHOWN, no classes | Class shows eight cards, "Period 1" to "Period 8", "0 students". Pacing offers "Period 1 · Period 1 · Standard" and a list of skills to open or hide, for classes that do not exist. Weekly Path says "Create a class first.", which an ordinary teacher cannot do. | Three screens, three different stories about the same fact. | One sentence everywhere: "No classes yet. Only an administrator can create one." |
+| 42 | MINOR | SHOWN | On a school holiday (22 December), Home says two classes are on "Now" and gives a Warm-Up timer, while Attendance for the same class says "This class did not meet on 2026-12-22." Home follows the bell times, Attendance the district calendar. | Anyone who tries it during the break sees both. | Home: "No school today", from the same calendar. |
+
+**What worked**
+
+- With classes, Home answers "what now" at once: the class in session, who needs help, and one button for each part of the lesson.
+- "To review", "Points & passes", "Failure notices" and "Conduct" each say plainly why they are empty.
+- "Path Simulator" and "Demo" are safe places to look around, and both say so. **Demo is the best thing to show a visitor, and it is the last tab under Setup.**
+
 ## Polish notes
 
 Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
@@ -203,6 +222,14 @@ Raised only; nothing here is being fixed. "Finding" means a row in the tables ab
 | P18 | Student's result page after a regrade | "Your teacher updated your grade … (Questions 17, 18 and 19)" | Everywhere else the student knows these as "Exit ticket Q1" to "Q3" | Any student who was regraded |
 | P19 | Gradebook, a section score after a Recovery | "67%R" | The R is not explained, not even on hover | Every teacher once a Recovery is done |
 | P20 | Home, below the student tiles | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory." | A note between programmers | Every teacher, every day |
+| P21 | New view, Setup, Google Classroom, not connected | "1. Classroom connection", then "8. Grade passback monitor" | Steps 2 to 7 are hidden, so it looks like a mistake | Anyone before connecting |
+| P22 | New view, Setup, Math Tools, below a tool | "Capability Contract { "supportsAttempts": true, … }" and "Attempt Event Preview" | Program output on a teacher's screen | Anyone trying a tool |
+| P23 | New view, Grading, Readiness | "n=0 evidence-qualified", "TSIA2 CRC ON TRACK", "Diagnostic Level 6 is an alternate official pathway" | A statistician's note | Every teacher who opens it |
+| P24 | New view, Grading, Tests | The tab says "Tests"; the page is "College & Career Simulations" | A teacher looking for a unit test is in the wrong place | Every teacher |
+| P25 | New view, Class, Live Challenge | "Correct at 0s → 1,200", "Correct at 11s → 1,151" and three more lines, before "Create Lobby" | A scoring table before the one button | Every teacher starting a game |
+| P26 | New view, Class, Attendance | "This class did not meet on 2026-12-22." | A computer's date | Every teacher |
+| P27 | New view, Plan, Library | "Library Repair Center" and "No V5 Library assignments" come first | Repairs before lessons, and a version number | Every teacher |
+| P28 | New view, Families, Contact | "Families to contact (0)" on top of an older page with its own title, "Parent Contact Center" | Two designs on one screen | Every teacher |
 
 ## Patches asked for by the lead
 
@@ -214,6 +241,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - Tree on `c874fbe1d`: `36e587c9c688a17053873b64423c2c2f91854151`. There: journeys 0 (26 of 26 in one run), build 0, budget 0, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0. Journey L red under both mutations.
 - Tree on `d542afea7`: `0700617bfad1de9c87c2f377b40f9cc6b06c6435`. There: ledger 0, lint 0, build 0, budget 0, build:firebase 0, six related test files 0 (79 of 79). The full suite and the journeys were not run again on this main.
 - First load: 0 bytes added on all three paths.
+- **The lead's audit: TAKE, once the owner says yes** (26 of 26 journeys in one run, before and after). **Not shown by anyone: a save that goes through** with this version. In the harness this lesson's review cannot be rebuilt; on the emulators I saved one only with an earlier form of the fix.
 - Do not use the first version (`629bbb7`) or the second (`8c2a434`): each made platform tests fail. No test was changed to pass.
 
 ### `slice-patches/open-administration-for-a-teacher.patch` (finding 3)
@@ -266,5 +294,5 @@ Checked for form F: journey M 0 at both sizes, with its one wording check change
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
 - **Warm-Up Recovery, an excused absence, "+1 attempt" and a held Recovery** (fourth pass, limits).
 - **A finished My Math Path session,** and a Live Challenge with several students.
-- **Inside the new teacher view's screens.** Each place was opened, but not its inner tabs, dialogs and forms (third pass). Dark mode was not tried on a phone or tablet.
+- **Inside the new teacher view's screens.** Every place and tab was opened (fifth pass), but its dialogs and forms were not used. Dark mode was not tried on a phone or tablet.
 - **What today's district has set up.** Whether other teachers' classes and bell times exist there was not looked at; findings 1, 5 and 6 rest on the code and the emulators.
