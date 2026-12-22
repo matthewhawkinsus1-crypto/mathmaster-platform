@@ -10,7 +10,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
-| PACING-PLAIN-WORDS `cf13ae5fbdcd…` | **TAKE WITH CHANGES** (one), then words to the owner |
+| PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
+| REVIEW-ASKS-FIRST `8ead3176b9b3…` | **TAKE WITH CHANGES** (one, for screen readers), then the owner's yes to the layout |
+| OLDER-LESSON-WORDS `4728af9028e4…` | **TAKE, words to the owner** |
 | REVIEW-TITLE-ONCE `3876bcf5b039…` | **TAKE**, once the owner says yes to the look |
 | SOLVER-SUPPORT 5B, second re-cut `8a678eb6305f…` on `870b3d78` | **CONFIRMED**: the TAKE stands |
 | SOLVER-SUPPORT 5B, re-cut `4ee2621c98df…` on `870b3d78` | **TAKE**; the wording change beyond the order too |
@@ -34,6 +36,68 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THREE MORE FROM THE ASSIGNMENTS AND LIBRARY LANE
+
+### What this covers
+
+Branch `claude/lane-polish-fixes-assignments-library` at `d0f09abe9`, each patch alone on main `870b3d781`. Every sha256 is the one I was given, and every tree I rebuilt from scratch is the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| PACING-PLAIN-WORDS, re-cut | `dcaa79376df054e74ca9b8733c93d3beca724890878ff6fd016c3edb34d7d26b` | `f273387676d8` | **TAKE, words to the owner** |
+| REVIEW-ASKS-FIRST | `8ead3176b9b3f7aef12074d6454149b6826c42932d1cdece5aeab62a75a6b50e` | `679e7cf504d0` | **TAKE WITH CHANGES** (one) |
+| OLDER-LESSON-WORDS | `4728af9028e42ff2ae51accfcdad6e0034b995bb018165dbf7e0989e25463fbb` | `faed24995caf` | **TAKE, words to the owner** |
+
+Ledger 0 and lint 0 for each.
+
+### PACING-PLAIN-WORDS, re-cut: TAKE, words to the owner
+
+Against the cut I read, the product change is my two lines, as I wrote them. The rest is one new test, the note and the ledger record. Three faults under the new test, each red: the bold words always "Manual pacing override is active"; the sentence always about "the part you choose"; the two cases swapped. The 295 tests in files that name this screen or its engine pass. First load 0 / 0 / 0.
+
+### REVIEW-ASKS-FIRST: TAKE WITH CHANGES
+
+**It is what it says for the eye and the keyboard.** I opened the review by uploading `T1_L1_Solving_Linear_Equations.json` in the in-memory school, on main and on the patch:
+
+- **Same words, same controls:** at 1366x768, 1366x600 and 390x844 the whole review holds the same words and the same 77 controls. Steps 2 and 3 are the same text exactly.
+- **First screen:** main shows none of the five fields at any of the three sizes. The patch shows all five at all three.
+- **Keyboard:** Tab goes to the same places in the same order: Close, the four steps, title, folder, dates. The two panels hold nothing to press on this lesson; when they have notes to unfold, those move to step 4 with them.
+- Nothing about class lists is touched. First load 0 / 0 / 0.
+
+**The change owed: the heading levels, for a screen reader.** On a laptop each step's heading is level 3 and the warning panels under Check are level 4. "What students will actually do" is also level 3. In step 1 nothing followed it, so that did little harm. In step 4 it now comes before the warnings, so a screen reader's list reads:
+
+- 4. Check (level 3)
+- What students will actually do (level 3)
+  - Warning: Worked examples… (level 4)
+  - Warning: 12 notes on answer boxes… (level 4)
+
+The Check step looks empty, and its warnings look like parts of the advice panel. On a phone the step has no heading, and level 3 is right. The two warning panels beside it already take their level from the page. Do the same here:
+
+- `src/components/teacher/RepresentationAudit.jsx`: take `headingLevel = 3`, and use `aria-level={headingLevel}`.
+- `src/components/teacher/LessonPreflightModal.jsx`: `<RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />`.
+- `tests/platform/reviewAsksFirst.test.mjs`: the same line in `ADVICE`.
+- `tests/platform/accessibilityNamedControls.test.mjs`, "the lesson review dialog starts at level 2…": move `RepresentationAudit` out of the list held at level 3 and into the list of panels that must be given 3 on a phone and 4 on a laptop. That test holds this very rule; the move makes it hold for this panel in its new place, and loosens nothing.
+
+Tried: in the browser the panel and the warnings are all level 4 under "4. Check". Without the fix in the review, both changed tests go red.
+
+**For the owner, with the picture:** on a laptop the four steps are one long page, and the button that creates or saves the lesson is always in the bar at the bottom. So a teacher can press it without scrolling to the advice, which used to be the first thing they saw. Nothing that stops a lesson has moved.
+
+**The clash with P22-teks** is real for a plain apply, in either order. A three-way apply (`git apply --3way`, which `git am -3` also does) joins them by itself, in either order, with both kept: the two panels first, then the TEKS box. The lane suggests the TEKS box first; that is a choice of look, not a need. The patch's source and test also apply on #901 and #923.
+
+**Faults planted:** the rigor panel lost, and a field's label changed. Both red.
+
+### OLDER-LESSON-WORDS: TAKE, words to the owner
+
+- **The sentence is true.** It is thrown only when no course is stored anywhere on the lesson and its TEKS do not name Algebra I or II. Which lessons are turned away does not change.
+- **The second test is a true move, not a loosening.** In `storedAssignmentV5.test.mjs` a phrase of the old sentence became a phrase of the new one, for the same lesson and the same refusal. The first test got stricter: it now holds the whole sentence, and that the notice shows it unchanged.
+- **Three faults, all red:** guessing Algebra I in place of refusing (2 tests), the old words back (2), one word changed (1).
+- 724 of 724 in the files that name this module or its neighbours.
+- **First load:** sign-in 0; student and teacher home 40 bytes smaller, 4 when compressed. One file changed, `storedAssignmentV5`.
+- **Raised, not owed:** a comment in `tests/browser/accessibilityTeacherScreens.mjs` (lines 103 and 104) still quotes the old sentence.
+
+### Not run
+
+The full suite on any of the three; the emulator suites; a real screen reader (I read the heading levels from the page); dark mode; the new teacher view.
 
 ## SIX POLISH PATCHES: the assignment menu, the review and Curriculum Pacing
 
@@ -108,7 +172,7 @@ Two messages in `src/AssignmentLibrary.jsx` (lines 90 and 94) still tell a teach
 
 - Ledger 0 and lint 0 for each patch alone. All six together: 629 of 629 in the 51 test files that name the changed files.
 - The Pacing page opened in the browser: the new labels fit on one line.
-- **I could not open the review from the Library:** the in-memory school's lesson would not open it, on main either. For the first box and the heading I have the rendered tests and the lane's own picture, not a drive of my own.
+- **I could not open the review from the Library:** the in-memory school's lesson would not open it, on main either. (Uploading a lesson does open it; see the section above.) For the first box and the heading I have the rendered tests and the lane's own picture, not a drive of my own.
 - Not run: the full suite on the six (the lane is running it), the lane's `journeys.mjs`, a phone, the new teacher view, dark mode.
 
 ## SOLVER-SUPPORT 5B, the second re-cut: CONFIRMED, the TAKE stands
