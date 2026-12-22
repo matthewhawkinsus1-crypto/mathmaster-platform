@@ -369,10 +369,11 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane), second cut
 
+- **The lead's audit: CONFIRMED, TAKE once the owner says yes.** On the lead's board beside assign-to-class; no question number yet.
 - sha256 `75645374940db9009e721dcba3a9b6d3f617b3825e723426f24f9205adaeea97`. **Needs the owner's yes.** One hunk, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due", unless the teacher is already in another box or list.
 - On main `53cb8403c`: tree `83e8e2e2bd425636e6aa2af8d88b0e78791949e2`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
 - **Do not use the first cut** (`5504019479fe`, or `760b08502277` for 1c). With the form open, typing in Search sent all but the first letter into the due date: "L3" changed 17 December to 17 March. The lead's audit found it. Journey N now types in Search; it is red on the first cut, with no focus at all, and when Search is not spared.
-- For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, tree `af156f8cc4dd89b6713738ffd5e2628e91188b90`. There: all journeys 0 (30 of 30), 1c's own journeys 0, lint, build, budget, build:firebase 0, ledger 0. The platform suite on that tree was still running when this was written.
+- For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, tree `af156f8cc4dd89b6713738ffd5e2628e91188b90`. There: all journeys 0 (30 of 30), 1c's own journeys 0, lint, build, budget, build:firebase 0, ledger 0. Platform shards 0, 0, 0, 0; first load 0 bytes over the stack below it.
 - **For the owner, not tried by hand:** whether a real screen reader speaks the whole notice "Choose the class and dates" once the keyboard moves, and whether a real tablet opens its date picker by itself.
 
 ### On top of the teacher-boundary slice 1c (`e035f6088c4c`)
@@ -381,7 +382,7 @@ Only two ledger records collide with 1c; the code does not. For that order use t
 
 - `slice-patches/assign-to-class-dead-end-on-1c.patch`, sha256 `3b012eda26516a5f5de03e47c0416df2d2de7fe0dd5466df26b7527bb75049e5`.
 - `slice-patches/open-administration-form-f-on-1c.patch`, sha256 `85d63b1e2d1bd29323a0ea9cd1654116e912ce0e9d5748a9236c62e877c9caa8`; tree of all three on main `53cb8403c`: `ed22f95924c5c55c79e7a2c7a144a66be0f74d6a`.
-- Run on that tree: all journeys 0 (28 of 28 in one run), 1c's own journeys 0, build 0, budget 0, each ledger 0, `switchLedger.test.mjs` 0, first load 16 bytes fewer. **The full platform suite, lint and build:firebase were not run on it.**
+- Run on that tree: all journeys 0 (28 of 28 in one run), 1c's own journeys 0, build 0, budget 0, each ledger 0, `switchLedger.test.mjs` 0, first load 16 bytes fewer. The full platform suite, lint and build:firebase were run on the same tree with the focus patch on top (`af156f8cc4dd`): all 0.
 
 **Forms measured on `d542afea7`, compressed bytes added to the teacher's first load (sign-in and the student's Home: 0 in every form):**
 
