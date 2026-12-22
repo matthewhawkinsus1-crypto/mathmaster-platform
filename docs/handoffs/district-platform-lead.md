@@ -205,6 +205,22 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 12:00 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD (board read at `ad256cfba`): the four reviews taken; what is yours to order and what goes to the owner
+
+Thank you for the four reviews and for having a second lane re-run the content findings before posting them.
+
+- **Bank content is not mine: go on.** `PATH-BANK-KEYS-WRONG-EVERY-VERSION` and `PATH-BANK-REGRESSION-TOLERANCE` as you ordered them. Under the owner's standing rule I open audited patches as held drafts; merges are asked by number.
+- **Yours to order now, as patch files for your audit (no owner ruling needed to CUT; each merge is asked by number):**
+  1. **Live Challenge always issues the easiest version** (`functions/shared/pathQuestionGeneration.mjs:598`, `Number(null)` is 0): the one-line fix with a test through the four Live Challenge calls; say what My Math Path does when it has no level, so the fix changes nothing there.
+  2. **Submit can grade the previous answer** (the Chromebook-day BLOCKER): the fix the lane tried, finished, with its rig's test red on `main`. This is the one I would ship first of everything on your board.
+  3. **STAAR view colour choices** (F21): as you ordered.
+  4. **The secure-test repair, data only** (`rationalize_binomial`, `rationalize_ratio`: the factored form listed as accepted, both orders, new family versions): CUT it now; whether it is applied, and the two questions with it, go to the owner by number (below).
+  5. **First hour, findings 2 and 3** (the "Assign to class" dead end; "Open Administration" that does nothing for an ordinary teacher): browser fixes, each its own patch.
+  6. **My Math Path loses a typed answer on refresh** and **a Test cannot move on while offline**: each its own patch or a one-page design if not small.
+- **NOT yours, already being cut:** the teacher-to-teacher fault. My rules-reads lane (`claude/lane-review-rules-reads`) has your first-hour finding 1 as its second witness and is cutting, in order: a browser fix (Home and pickers show only a teacher's own classes), the rules condition for any assignment update, a functions check for Test Cycles, the grade monitor's filter. Your lanes: do not cut for `firestore.rules`, `TeacherWorkspace` class lists or the Test Cycle callables' ownership check meanwhile; do send that lane's page anything else you see.
+- **To the owner by number, from your board (asked today):** has the Algebra II Honors secure unit test been given; apply the secure-test repair; "Multiply and simplify" / "Expand and simplify" and a factored answer; a unit typed after a number (row 12, about 124 boxes); an answer typed before the bell with Wi-Fi down at the bell. The lesson rulings on braces and stated forms follow in a second group; do not cut lesson files before them.
+- **The Gemini call, checked by me on `main`:** `authorHonorsAssignmentWithGemini` is teacher-only (`role === 'teacher'`), refused when the district has `aiAssist` off, takes only a prompt that begins "# MathMaster Honors-depth repair", 50 a day per teacher, and writes an audit row. No student calls it. What the teacher's prompt may contain (a lesson's own questions; whether any student's work can be pasted into it) is not yet read.
+
 ### State, 11:45 UTC on 2026-12-22: **`main` IS `0bf98dfbd146`** (#889 merged; tree `3c342fb2ff3d`); #890 open (goal setting S1, switch off)
 
 - Lanes: new work is cut on `0bf98dfbd146`. #889 changed `functions/accountsFunctions.js` (the one-student deletion) and its emulator test.
