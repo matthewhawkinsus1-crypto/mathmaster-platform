@@ -1,4 +1,4 @@
-From 08f8f0197a9161de3b2a2c85d10e78df8d398274 Mon Sep 17 00:00:00 2001
+From 74a3136a51f177ff1451ae41f2ef0a58a73a72f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:01 +0000
 Subject: [PATCH 1/2] Number Line and Intervals: a place-a-point mode, switched
@@ -1449,7 +1449,7 @@ index 00a525d99..d9fc7f80b 100644
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
 
-From 974e8c8b2610a9db32e46779f9397fa956e3d4ed Mon Sep 17 00:00:00 2001
+From f0012e7f318f3c92b03edadca9af4516aa7839ad Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:02 +0000
 Subject: [PATCH 2/2] Switch ledger: the boxes for place a point
@@ -1558,10 +1558,10 @@ index 000000000..c84501925
 +{"key":"dcd9ab5bfc1b56bf","at":"+1,91 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index b011b68e4..ad0e17ff8 100644
+index a672a5033..6661447f1 100644
 --- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 +++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-@@ -6,3 +6,7 @@
+@@ -7,3 +7,7 @@
  # GRADES-6-8-DATA-DISPLAYS: the boxes
  
  - **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.

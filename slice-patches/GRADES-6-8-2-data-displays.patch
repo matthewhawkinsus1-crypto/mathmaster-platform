@@ -1,7 +1,7 @@
-From 37b9869e23e9f31c432474124507ef829213736e Mon Sep 17 00:00:00 2001
+From 2aa0a1be5d4d646a3ed70ad58e8a0097a44d81ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 1/2] Data displays as given material, switched off, and the 21
+Subject: [PATCH 1/4] Data displays as given material, switched off, and the 21
  questions that read one
 
 Dot plots, box plots, histograms, bar graphs and stem-and-leaf plots, drawn
@@ -3953,10 +3953,10 @@ index 4db8c7025..00a525d99 100644
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
 
-From 0380c368ec77a945fc7949bf30d84d0efd1183ad Mon Sep 17 00:00:00 2001
+From c9fd1c87af9b2097835c47b4159f2f9035de77db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 2/2] Switch ledger: the boxes for data displays
+Subject: [PATCH 2/4] Switch ledger: the boxes for data displays
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -4018,12 +4018,12 @@ index 000000000..3dd186d9f
 +{"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index 6f7c62ef8..b011b68e4 100644
+index 42a93d986..a672a5033 100644
 --- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 +++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-@@ -2,3 +2,7 @@
- 
- - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 10 questions are rewritten and 15 are new. Content only: no grader, contract, tool or switch changes. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+@@ -3,3 +3,7 @@
+ - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 10 questions are rewritten and 15 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+ - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
  - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
 +
 +# GRADES-6-8-DATA-DISPLAYS: the boxes
@@ -4048,3 +4048,188 @@ index 000000000..e4fff48bb
 +{"key":"224636cfd99a870d","at":"+263,14","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
 +{"key":"256daff38488edda","at":"+7,5","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +]
+
+From 8b401ca2a1cf7bae98f2db95cb941e61d3ff7aa3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:43:59 +0000
+Subject: [PATCH 3/4] Data displays: the picture is held to its numbers, and a
+ histogram count must be readable
+
+The tests now read each drawing against the numbers printed on its own axis:
+where every line of a box plot stands, how high each bar is, where each dot
+is, and the key of a stem-and-leaf plot. A histogram count between two lines
+of the scale is refused, as it already was on a bar graph.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ functions/shared/dataDisplay.mjs         |   3 +-
+ tests/platform/pathDataDisplays.test.mjs | 102 ++++++++++++++++++++---
+ 2 files changed, 93 insertions(+), 12 deletions(-)
+
+diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
+index 76cfe6d86..5f4c50aa1 100644
+--- a/functions/shared/dataDisplay.mjs
++++ b/functions/shared/dataDisplay.mjs
+@@ -80,7 +80,8 @@ const FAULTS = {
+     if (bins.length < 2 || bins.length > MOST.bars || !bins.every((bin) => finite(bin?.from) && finite(bin?.to) && bin.to >= bin.from && whole(bin?.count))) return 'bins';
+     if (bins.some((bin, index) => index > 0 && (bin.from <= bins[index - 1].to || bin.to - bin.from !== bins[0].to - bins[0].from))) return 'bins_uneven_or_overlapping';
+     if (bins.some((bin, index) => index > 0 && bin.from - bins[index - 1].from !== bins[1].from - bins[0].from)) return 'bins_with_a_gap';
+-    return bins.some((bin) => bin.count > display.max) ? 'value_off_the_axis' : null;
++    if (bins.some((bin) => bin.count > display.max)) return 'value_off_the_axis';
++    return bins.some((bin) => !onStep(bin.count, 0, display.step / 2)) ? 'value_cannot_be_read' : null;
+   },
+   barGraph: (display) => {
+     const bars = list(display.bars);
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index f5e804b41..7fd387916 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -181,6 +181,8 @@ test('a display that could not be read is never issued', async () => {
+   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[1].to += 10; }), 'bins_uneven_or_overlapping');
+   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins.splice(1, 1); }), 'bins_with_a_gap');
+   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[0].count = 11; }), 'value_off_the_axis');
++  // Between two lines of the scale, but not halfway: refused as it is on a bar graph.
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
+   assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
+   assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
+   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
+@@ -243,7 +245,90 @@ test('the build folds the switch, so off it holds nothing of a display', () => {
+   assert.doesNotMatch(stimulus, /dataDisplaySwitch\.mjs'/);
+ });
+ 
+-test('the picture: every dot and bar of the numbers sent, a table beside it, and nothing at all while the switch is off', async (t) => {
++/*
++ * WHAT THE PICTURE SAYS, read off the drawing as a student reads it: the
++ * numbers printed along the axis give the scale, and each mark is read against
++ * them. None of the component's own arithmetic is used.
++ */
++const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
++const tags = (html, name) => [...html.matchAll(new RegExp(`<${name} [^>]*>`, 'g'))].map(([tag]) => attributes(tag));
++const labels = (html, anchor) => [...html.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, text]) => ({ ...attributes(tag), text })).filter((entry) => entry['text-anchor'] === anchor);
++/** A ruler from printed numbers: position to value. Every printed number must lie on it. */
++const ruler = (marks) => {
++  assert.ok(marks.length >= 2, 'at least two numbers are printed');
++  const [first, last] = [marks[0], marks.at(-1)];
++  const read = (place) => first.value + ((place - first.place) * (last.value - first.value)) / (last.place - first.place);
++  marks.forEach(({ value, place }) => assert.ok(Math.abs(read(place) - value) < 1e-6, `the printed ${value} is in its place`));
++  return read;
++};
++const near = (seen, value, what) => assert.ok(Math.abs(seen - value) < 1e-6, `${what}: drawn at ${seen}, not ${value}`);
++const across = (html) => ruler(labels(html, 'middle').filter(({ text }) => /^-?\d+(\.\d+)?$/.test(text)).map(({ x, text }) => ({ place: Number(x), value: Number(text) })));
++const holdPictureToNumbers = {
++  dotPlot: (html, display) => {
++    // One plot at a time: each ends with its own number line.
++    const parts = html.split(`>${display.axisLabel}</text>`).slice(0, display.groups.length);
++    parts.forEach((part, index) => {
++      const read = across(part);
++      const dots = tags(part, 'circle');
++      const seen = dots.map((dot) => Number(read(Number(dot.cx)).toFixed(6))).sort((a, b) => a - b);
++      assert.deepEqual(seen, dotsOf(display.groups[index]));
++      assert.equal(new Set(dots.map((dot) => `${dot.cx} ${dot.cy}`)).size, dots.length, 'no dot hides another');
++      if (display.groups.length > 1) assert.ok(part.includes(`>${display.groups[index].label}</text>`));
++    });
++  },
++  boxPlot: (html, display) => {
++    const read = across(html);
++    const boxes = [...html.matchAll(/<g [^>]*data-mm-box="([^"]*)"[^>]*>(.*?)<\/g>/g)];
++    assert.equal(boxes.length, display.groups.length);
++    boxes.forEach(([, name, marks], index) => {
++      const { label, low, q1, median, q3, high } = display.groups[index];
++      if (display.groups.length > 1) {
++        assert.equal(name, label);
++        const printed = labels(html, 'start');
++        assert.equal(printed[index].text, label, 'the name printed above a box is its own');
++      }
++      const lines = tags(marks, 'line').map(({ x1, x2 }) => [read(Number(x1)), read(Number(x2))]);
++      const expected = [[low, q1], [q3, high], [low, low], [high, high], [median, median]];
++      assert.equal(lines.length, expected.length);
++      lines.forEach((line, at) => line.forEach((end, side) => near(end, expected[at][side], `${label || 'box'}, line ${at + 1}`)));
++      const [box, ...more] = tags(marks, 'rect');
++      assert.equal(more.length, 0);
++      near(read(Number(box.x)), q1, 'the box starts');
++      near(read(Number(box.x) + Number(box.width)), q3, 'the box ends');
++    });
++  },
++  bars: (html, display) => {
++    const lines = tags(html, 'line').map(({ y1, y2 }) => { assert.equal(y1, y2, 'a line of the scale is level'); return Number(y1); });
++    const printed = labels(html, 'end').map(({ y, text }) => ({ y: Number(y), value: Number(text.replace('%', '')) }));
++    const [, base] = html.match(/<path d="M [\d.]+ [\d.]+ V ([\d.]+) H/);
++    assert.equal(printed[0].value, 0, 'the scale starts at 0');
++    assert.equal(printed.length, lines.length + 1);
++    const read = ruler([{ place: Number(base), value: 0 }, ...lines.map((place, index) => ({ place, value: printed[index + 1].value }))]);
++    // Each number is printed level with its own line.
++    [Number(base), ...lines].forEach((place, index) => assert.ok(Math.abs(printed[index].y - place) < 8, `${printed[index].value} beside its line`));
++    const drawn = (display.bins || display.bars).map((entry) => ({ value: entry.count ?? entry.value, name: entry.label ?? (entry.from === entry.to ? `${entry.from}` : `${entry.from}–${entry.to}`) }));
++    const rects = tags(html, 'rect');
++    assert.deepEqual(rects.map((rect) => rect['data-mm-bar']), drawn.filter(({ value }) => value > 0).map(({ name }) => name));
++    for (const rect of rects) {
++      const { value, name } = drawn.find((entry) => entry.name === rect['data-mm-bar']);
++      near(read(Number(rect.y)), value, `the top of ${name}`);
++      near(read(Number(rect.y) + Number(rect.height)), 0, `the foot of ${name}`);
++      const under = labels(html, 'middle').find(({ text }) => text === name);
++      near(Number(rect.x) + Number(rect.width) / 2, Number(under.x), `${name} is printed under its own bar`);
++    }
++  },
++  stemAndLeaf: (html, display) => {
++    const rows = [...html.matchAll(/<th scope="row"[^>]*>(\d+)<\/th><td[^>]*>([^<]*)<\/td>/g)].map(([, stem, leaves]) => ({ stem: Number(stem), leaves: leaves.split(' ').filter(Boolean).map(Number) }));
++    assert.deepEqual(rows, display.rows.map(({ stem, leaves }) => ({ stem, leaves })));
++    const [, stem, leaf, value] = html.match(/Key: (\d+) \| (\d) means (\d+)</).map(Number);
++    assert.equal(value, stem * 10 + leaf, 'the key');
++    assert.ok(display.rows.some((row) => row.stem === stem && row.leaves.includes(leaf)), 'the key is one of the values');
++  },
++};
++holdPictureToNumbers.histogram = holdPictureToNumbers.bars;
++holdPictureToNumbers.barGraph = holdPictureToNumbers.bars;
++
++test('the picture: every mark, read against its own axis, is the number sent; a table beside it, and nothing at all while the switch is off', async (t) => {
+   const { createServer } = await import('vite');
+   const { createElement } = await import('react');
+   const { renderToStaticMarkup } = await import('react-dom/server');
+@@ -252,22 +337,17 @@ test('the picture: every dot and bar of the numbers sent, a table beside it, and
+   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
+   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
+   for (const question of QUESTIONS) {
++    for (const { question: other } of samplePathInstances(question, 8)) {
++      const { display: another } = (await serve(other)).served.stimulus;
++      holdPictureToNumbers[another.kind](renderToStaticMarkup(createElement(DataDisplay, { display: another })), another);
++    }
+     const [{ question: drawn }] = samplePathInstances(question, 1);
+     const { stimulus } = (await serve(drawn)).served;
+     const { display } = stimulus;
+     const html = renderToStaticMarkup(createElement(DataDisplay, { display }));
+     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+     assert.match(html, /<table/);
+-    const drawnDots = [...html.matchAll(/data-mm-dot="(-?\d+)"/g)].map((match) => Number(match[1])).sort((a, b) => a - b);
+-    assert.deepEqual(drawnDots, display.kind === 'dotPlot' ? display.groups.flatMap(dotsOf).sort((a, b) => a - b) : []);
+-    if (display.kind === 'histogram' || display.kind === 'barGraph') {
+-      // Heights in proportion to the values, from zero.
+-      const values = (display.bins || display.bars).map((entry) => entry.count ?? entry.value);
+-      const heights = [...html.matchAll(/data-mm-bar="[^"]*"[^>]*? height="([\d.]+)"/g)].map((match) => Number(match[1]));
+-      assert.equal(heights.length, values.length);
+-      heights.forEach((height, index) => assert.ok(Math.abs(height / heights[0] - values[index] / values[0]) < 1e-6));
+-    }
+-    if (display.kind === 'boxPlot') assert.equal((html.match(/data-mm-box=/g) || []).length, display.groups.length);
++    holdPictureToNumbers[display.kind](html, display);
+     assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
+     const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
+     assert.match(beside, /Read this\./);
+
+From 434d64aef54027f324eb75b5668d6ab3fadd92cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:44:08 +0000
+Subject: [PATCH 4/4] Switch ledger: the box for the data display check
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+index e155def12..47c066b37 100644
+--- a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"00206a7f714f3a27","at":"+1,161 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]

@@ -1,13 +1,13 @@
 # Grades 6 to 8, patch 3: place a point on a number line
 
-For audit seven. Behind `PLACE_A_POINT`, which is **false**.
+For audit eight. Behind `PLACE_A_POINT`, which is **false**.
 
 | | |
 |---|---|
 | Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
-| sha256 | `759d5b8bda9be63c5be4e14c9cfdf7e9e702ee3e74c58a28286d94f5549b676b` |
-| Base | Patch 2's head, `0380c368ec77` |
-| Head, tree | `974e8c8b2610`, tree `e7e0172a7cb4` |
+| sha256 | `51e781b0494b05510d036ff3a444fb0a95459718430b318bbfe0f7413d5e9b05` |
+| Base | Patch 2's head, `434d64aef540` |
+| Head, tree | `f0012e7f318f`, tree `88db66f6d324` |
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 

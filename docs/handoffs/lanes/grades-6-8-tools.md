@@ -31,6 +31,15 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 - **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed.
 - **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
 
+## What the audits asked for
+
+Audit eight read all three patches: 1 and 2 "take with changes", 3 "take". Its changes are in:
+
+- **Patch 1:** the Graphing tool no longer states the slope or the equation on the seven story questions.
+- **Patch 2:** the tests now hold every drawing to its numbers, and a histogram count between two lines of the scale is refused.
+
+Patch 1's questions and keys go to audit ten.
+
 ## Left out, and why
 
 - **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
@@ -42,7 +51,7 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 Things I passed that fall short of a commercial product. I changed none of them.
 
 1. **"Check my answer" covers the question.** On a long question the button floats over the answer choices, the answer boxes and the bottom of a graph. This happens at 1366x768 and on a phone.
-2. **Graphing gives the equation away.** Its "How to do this" fold names the slope and intercept to plot, and the data sent to the browser holds the equation.
+2. **Graphing gives the equation away on story questions.** Its directions and last hint state the line or its slope, and the data sent to the browser holds the line. Patch 1 fixes the words for its own seven story questions. A story question a teacher writes still shows them, and the data still holds the line for every question.
 3. **The graph does not name its axes on the axes.** The names are in one small line under the graph. On a long question, the button above covers that line.
 4. **The grade 6 equation keypad shows keys no one in grade 6 needs**: f⁻¹(x), log and π.
 5. **"CCMR connection" shows on grade 6 questions.** It means nothing to an 11-year-old.
