@@ -203,6 +203,22 @@ so the product does depend on that one delivery arriving.
 about one run in twenty at the moment, so a re-run usually passes; that is a judgement on the
 test, not a reason to weaken it.
 
+### A different fault, seen once: "every question renders" (22 December, 21:52 UTC)
+
+Not the Sprint test, noted here because it is the same question (test or product?). Pull request
+#914, run 51128031674, job 157900068445, "Student and Teacher Journeys / every-question-renders":
+1 finding in 508 questions (2,032 screens). Question `m3t2l1h-wu-1`, desktop:
+"the driver could not render it: page.evaluate: Execution context was destroyed, most likely
+because of a navigation." The other 507 rendered; the job took 5 minutes. #914 changes only
+Firestore rules, one Functions file and a rules test, so nothing it touched reaches this screen.
+
+What the log shows: the page navigated or reloaded while the driver was reading it, once. What it
+does not show: why. The driver (`tests/browser/everyQuestionRenders.mjs`, the catch that writes
+"the driver could not render it") records the first error and does not try the question again,
+so one stray reload fails the job. A reload the app itself asked for cannot be ruled out from
+this log. One sighting; not counted in the table above. If it recurs, the trace of that question
+is the thing to keep.
+
 ## 5. Counting final-standings repairs in real classes (Q229): design, before the patch
 
 Owner's yes relayed by the integrator, 22 December 2026 ("Accept 925 and 227-230"). The patch
