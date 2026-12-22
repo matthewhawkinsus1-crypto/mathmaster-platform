@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { SAME_SCHOOL } from './lib/demoSchoolPreviewPage.mjs';
 import { installDeviceStorageFault, setDeviceStorageFull } from '../tests/browser/teacherWorkflow/deviceStorageFault.mjs';
 import { STATES_ASSIGNMENTS as WORK } from '../tests/browser/teacherWorkflow/demoSchoolStates.js';
+import { DEMO_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchool.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:8080';
@@ -58,6 +59,8 @@ const answerWrong = async (page) => {
 const steps = async (page) => {
   for (let step = 0; step < 2; step += 1) { await page.locator('[data-example-dialog]').getByRole('button', { name: 'Next', exact: true }).click(); await page.waitForTimeout(1500); }
 };
+// Algebra II's lesson today, for Oakley and the others in Period 3.
+const TODAY = DEMO_ASSIGNMENTS.threeBy3;
 const store = (page, action, value) => page.evaluate(action, value);
 const lobby = async (page) => {
   await store(page, () => {
@@ -97,12 +100,12 @@ const setGoal = async (page) => {
   }
 };
 const spotlight = async (page) => {
-  await store(page, () => {
+  await store(page, (lesson) => {
     const now = Date.now();
     globalThis.__mmHarnessStore.importDoc('liveSpotlightRequests/preview-spotlight', {
-      studentId: '910003', classId: 'c-alg2-p3', assignmentId: 'a-today', status: 'requested', requestedAt: { __ts: now }, expiresAt: { __ts: now + 110000 },
+      studentId: '910003', classId: 'c-alg2-p3', assignmentId: lesson, status: 'requested', requestedAt: { __ts: now }, expiresAt: { __ts: now + 110000 },
     });
-  });
+  }, TODAY);
   // It is drawn above the question, and the page opens scrolled past it (elements.md).
   await page.locator('[data-spotlight-request]').waitFor();
   console.log(`note   spotlight: the request opened with its top at ${Math.round((await page.locator('[data-spotlight-request]').boundingBox()).y)}px`);
@@ -142,12 +145,12 @@ const ELEMENTS = [
   ['not-quite', /Not quite|2 of 3/i, { at: `${every}3`, act: answerWrong }],
   ['read-aloud', /Read aloud|Stop/, { at: `${every}4`, act: async (page) => { if (phone) await press(page, /Language tools/); await press(page, /Read aloud/); } }],
   ['translation', /Español|Spanish|Traduc/i, { at: 'a-eb/classwork/1', who: '910960', extra: 'eb=1', act: (page) => press(page, /Translate/) }],
-  ['large-text-contrast', '[data-question-layout]', { at: 'a-today/classwork/1', who: '910005' }],
+  ['large-text-contrast', '[data-question-layout]', { at: `${TODAY}/classwork/1`, who: '910005' }],
   ['warm-up', /Solve 3y = 21/, { at: `${WORK.toDo}/warmup/1`, extra: '' }],
-  ['exit-ticket', /Exit ticket/, { at: 'a-today/dol/1', who: OAKLEY, extra: 'p3StartMin=45&p3EndMin=9' }],
+  ['exit-ticket', /Exit ticket/, { at: `${TODAY}/dol/1`, who: OAKLEY, extra: 'p3StartMin=45&p3EndMin=9' }],
   ['exit-ticket-whole-day', /Exit ticket/, { at: `${WORK.toDo}/dol/1`, extra: 'p3StartMin=16&p3EndMin=34' }],
-  ['exit-ticket-closed', /Time is up|closed|ended|not open right now/i, { at: 'a-today/dol/1', who: OAKLEY, extra: 'p3Over=1' }],
-  ['pack-up', '[data-pack-up-notice]', { at: 'a-today/classwork/1', who: '910003', extra: 'p3StartMin=45&p3EndMin=4' }],
+  ['exit-ticket-closed', /Time is up|closed|ended|not open right now/i, { at: `${TODAY}/dol/1`, who: OAKLEY, extra: 'p3Over=1' }],
+  ['pack-up', '[data-pack-up-notice]', { at: `${TODAY}/classwork/1`, who: '910003', extra: 'p3StartMin=45&p3EndMin=4' }],
   ['late-pass', /Use a Late Pass/, { at: `${WORK.reopenable}/classwork/2` }],
   ['recovery', /Recovery/, { at: 'a-section-doors/practice/1', who: '910982', extra: 'recovery=doors' }],
   ['my-answers', /My answers|answers and solutions/i, { at: `${WORK.done}/results`, act: (page) => page.getByRole('tab', { name: /My answers/ }).or(page.getByRole('button', { name: /My answers/ })).first().click() }],
@@ -162,13 +165,13 @@ const ELEMENTS = [
   ['my-math-path', /Start session 1/, { act: place('My Path') }],
   ['my-goal', /Pick one skill to work on/, { act: myProgress }],
   ['my-goal-set', '[data-goal-running]', { act: setGoal }],
-  ['live-challenge', /Waiting for your teacher to start/, { at: 'a-today/classwork/1', who: OAKLEY, act: lobby }],
+  ['live-challenge', /Waiting for your teacher to start/, { at: `${TODAY}/classwork/1`, who: OAKLEY, act: lobby }],
   ['test-cycle', /Corrections/, { extra: 'recovery=p0&innerScreens=1', who: '910975', url: '/test-cycle/a-unit4-test-cycle' }],
   ['not-saved', /Not saved/, { at: `${WORK.late}/classwork/1`, act: typeOnAFullDevice }],
   ['log-out-with-unsent-work', /Log out anyway/, { at: `${WORK.late}/classwork/1`, act: async (page) => { await typeOnAFullDevice(page); await logOut(page); } }],
   ['closed-work-answers', /Why that works/, { at: `${WORK.closed}/results`, act: seeSolutions }],
   ['ask-my-teacher', /Leave a question for my teacher|Ask my teacher/, { at: `${every}3`, act: (page) => press(page, /^\W*Hint/) }],
-  ['spotlight', /would like to show your current MathMaster work/, { at: 'a-today/classwork/1', who: '910003', act: spotlight }],
+  ['spotlight', /would like to show your current MathMaster work/, { at: `${TODAY}/classwork/1`, who: '910003', act: spotlight }],
 ];
 
 const problems = [];

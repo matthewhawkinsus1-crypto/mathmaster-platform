@@ -55,6 +55,7 @@ The start page's steps, each tried by a script as they are written there:
 
 | | |
 | --- | --- |
+| The Library: eleven lessons | ![](laptop-first-hour-1a-library.jpg) |
 | Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
 | Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
 | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
@@ -71,7 +72,7 @@ The start page's steps, each tried by a script as they are written there:
 
 **Not tried yet:** pressing the button that builds a new lesson.
 
-**Two things that are not right yet.** In the new student view, the menu down the left side still works during a secure Test; it should not, and it is being fixed. And 23 of the 27 lessons in the Library hold the same six graphing questions, whatever their title.
+**Two things that are not right yet.** In the new student view, the menu down the left side still works during a secure Test; it should not, and it is being fixed. And Algebra II has almost no grades: 23 lessons whose questions did not match their titles were taken out, and the class's old work was on them. Use Algebra I, Period 1 for grades.
 
 ## What you can try now
 

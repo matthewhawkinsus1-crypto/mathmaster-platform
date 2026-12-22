@@ -77,7 +77,7 @@ ${link(studentQuery(PREVIEW_CLASSMATE.id, 'new'), PREVIEW_CLASSMATE.name)}</sect
 ${studentButtons(PREVIEW_STUDENTS[1])}</section>
 <section><h2>Two things that are not right yet</h2>
 <ul><li>In the new student view, the menu down the left side still works during a secure Test. It should not. It is being fixed.</li>
-<li>23 of the 27 lessons in the Library hold the same six graphing questions, whatever their title. Use the ones named in the steps above.</li></ul></section>
+<li>The Algebra II class has almost no grades yet: its old lessons held questions that did not match their titles, so they were taken out. Use Algebra I, Period 1 for grades. The live room works in both.</li></ul></section>
 </main>
 <script>
 document.querySelectorAll('[data-teacher-view]').forEach(function (link) {

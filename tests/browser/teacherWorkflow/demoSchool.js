@@ -95,3 +95,44 @@ export const demoAssignmentShells = (now) => [
   { id: DEMO_ASSIGNMENTS.practice, title: 'Two-Step Equations — Practice', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra I', library: true },
   { id: DEMO_ASSIGNMENTS.threeBy3, title: '3×3 Systems: Planes & Elimination', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
 ];
+
+/** A student at work now, moved to today's true Algebra II lesson (13 questions; its Warm-Up is 1 and 2, its Classwork 3 to 5). */
+const workingOnThreeBy3 = (live, index) => {
+  const place = index % 3;
+  const stuck = live.currentAttempts > 0;
+  return {
+    assignmentId: DEMO_ASSIGNMENTS.threeBy3, assignmentTitle: '3×3 Systems: Planes & Elimination', activityRole: 'classwork',
+    questionIndex: 2 + place, questionCount: 13, sectionQuestionIndex: place, sectionQuestionCount: 3,
+    questionStates: `${'c'.repeat(2 + place)}${stuck ? 'x' : ''}`.padEnd(13, '.'),
+    answeredCount: 2 + place + (stuck ? 1 : 0), correctCount: 2 + place,
+    accuracy: stuck ? Math.round((100 * (2 + place)) / (3 + place)) : 100,
+  };
+};
+
+/**
+ * Only lessons with questions of their own (the owner, 2026-12-22, Q187). The harness's lessons, 23 at the demo's
+ * size, all hold one set of six questions whatever their titles say: right for a test, wrong for a visitor who opens
+ * two. They leave the demo school here with every record of work on them, or the gradebook would list work on lessons
+ * nobody can open. `lessonIds`: the school's own lessons; one a test asks for by name (`&eb=1`) is not among them and
+ * stays. The harness's own school (no `&demo=1`) keeps all of them.
+ */
+export const keepOnlyTheDemoLessons = (fixture, lessonIds) => {
+  const kept = new Set(Object.values(DEMO_ASSIGNMENTS));
+  const removed = new Set(lessonIds.filter((id) => !kept.has(id)));
+  let working = 0;
+  Object.entries(fixture).forEach(([path, data]) => {
+    if (path.startsWith('assignments/')) {
+      if (removed.has(path.split('/')[1])) delete fixture[path];
+    } else if (path.startsWith('presence/')) {
+      // The class is at work now: on the lesson that is really there.
+      if (removed.has(data.assignmentId)) { Object.assign(data, workingOnThreeBy3(data, working)); working += 1; }
+    } else if (removed.has(data.assignmentId) || removed.has(data.source?.assignmentId)) {
+      delete fixture[path];
+    } else if (/^grades\/[^/]+$/.test(path)) {
+      Object.values(data).forEach((value) => {
+        if (value && typeof value === 'object') Object.keys(value).filter((key) => removed.has(key)).forEach((key) => { delete value[key]; });
+      });
+    }
+  });
+  return fixture;
+};

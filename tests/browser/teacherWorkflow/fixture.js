@@ -39,19 +39,19 @@ import {
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
-import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames } from './demoSchool.js';
+import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames, keepOnlyTheDemoLessons } from './demoSchool.js';
 
 // `&demo=1` (demoSchool.js): the demo school's invented teacher; every other page the harness's.
 export const TEACHER_EMAIL = DEMO_SCHOOL ? DEMO_TEACHER.email : 'teacher@harness.example';
 
 const DAY = 24 * 60 * 60 * 1000;
 const pad = (value) => String(value).padStart(2, '0');
-const dateKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+export const dateKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const endOfDay = (ms) => { const d = new Date(ms); d.setHours(23, 59, 0, 0); return d.toISOString(); };
 const startOfDay = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const sameDay = (a, b) => dateKey(a) === dateKey(b);
-const previousSchoolDay = (ms) => {
+export const previousSchoolDay = (ms) => {
   let cursor = ms - DAY;
   while ([0, 6].includes(new Date(cursor).getDay())) cursor -= DAY;
   return cursor;
@@ -642,6 +642,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
     fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
   }
+  // The demo school (demoSchool.js): only lessons with questions of their own.
+  if (DEMO_SCHOOL) keepOnlyTheDemoLessons(fixture, assignments.map(({ id }) => id));
   return fixture;
 };
 

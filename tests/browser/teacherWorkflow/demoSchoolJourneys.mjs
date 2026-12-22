@@ -323,7 +323,7 @@ await step(session, 'A student with work', async () => {
 });
 await step(session, 'An assignment', async () => {
   await rail(page, 'Plan');
-  await page.getByRole('button', { name: /Lesson 3: Elimination/ }).first().click({ timeout: 10000 });
+  await page.getByRole('button', { name: /3×3 Systems: Planes & Elimination/ }).first().click({ timeout: 10000 });
 });
 await page.close();
 session = await open();
@@ -344,9 +344,9 @@ session = await open('&as=student');
 await step(session, 'Student: My Math Path', async () => session.page.getByRole('button', { name: /My Math Path/ }).or(session.page.getByRole('link', { name: /My Math Path/ })).first().click({ timeout: 10000 }));
 await session.page.close();
 
-// The student's lesson, opened from Home's "Continue": the Systems Workspace.
+// The student's lesson, today's, opened from Home's "Start Warm-Up": the Systems Workspace.
 session = await open('&as=student');
-await step(session, 'Student: a lesson', async () => session.page.getByRole('button', { name: 'Continue' }).first().click({ timeout: 10000 }));
+await step(session, 'Student: a lesson', async () => session.page.getByRole('button', { name: 'Start Warm-Up' }).first().click({ timeout: 10000 }));
 const unshown = await session.page.getByText('This question could not be displayed').count().catch(() => 0);
 if (unshown) failures.push('Student: a lesson: a question says it could not be displayed');
 await session.page.close();

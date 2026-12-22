@@ -16,6 +16,7 @@
  * import is (demoSchoolLessons.js).
  */
 import { compileLesson } from './demoSchoolLessons.js';
+import { dateKey, previousSchoolDay } from './fixture.js';
 import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from './demoSchool.js';
 import { captureAutomaticGradingEvidence, responseInspectionEvidenceDocumentId } from '../../../functions/shared/responseInspector.mjs';
 import { QUESTION_FORMATS_LESSON } from './questionFormatsLesson.js';
@@ -110,7 +111,7 @@ const missed = { status: 'expired', partialCredit: 0, totalAttempts: 1, timeSpen
  * `moving`: the moving-explanations lane's { lesson, classworkNotes } (a page and a node test load its JSON differently). */
 export const addDemoSchoolStates = ({ fixture, now, moving }) => {
   // Every other field of an assignment is what the harness's own builder gives one.
-  const base = fixture['assignments/a-lastweek'];
+  const base = fixture[`assignments/${DEMO_ASSIGNMENTS.balance}`];
   const at = (days, end) => {
     const date = new Date(now + days * DAY);
     if (end) date.setHours(23, 59, 0, 0); else date.setHours(0, 0, 0, 0);
@@ -136,14 +137,14 @@ export const addDemoSchoolStates = ({ fixture, now, moving }) => {
   const schedule = fixture['settings/classSchedule'];
   schedule.modifiedSchedules = Object.fromEntries(Object.entries(schedule.modifiedSchedules)
     .map(([day, entry]) => [day, { ...entry, periods: { ...entry.periods, 'Period 1': { ...entry.periods['Period 3'] } } }]));
-  const { instructionDate } = fixture['assignments/a-today'].warmup;
+  const { instructionDate } = fixture[`assignments/${DEMO_ASSIGNMENTS.threeBy3}`].warmup;
   Object.assign(fixture[`assignments/${STATES_ASSIGNMENTS.toDo}`], {
     warmup: { enabled: true, instructionDate, minutesBeforeStart: 7, closeMinutesAfterStart: 15 },
     dol: { enabled: true, instructionDate, minutesBeforeEnd: 35, closeMinutesBeforeEnd: 5 },
   });
   // Only that lesson is today's in Period 1: the video school's two were taught the school day before,
   // or their Warm-Ups would open beside it.
-  const taught = fixture['assignments/a-yesterday'].warmup.instructionDate;
+  const taught = dateKey(previousSchoolDay(now));
   [DEMO_ASSIGNMENTS.balance, DEMO_ASSIGNMENTS.staar].forEach((id) => {
     const assignment = fixture[`assignments/${id}`];
     fixture[`assignments/${id}`] = { ...assignment, warmup: { ...assignment.warmup, instructionDate: taught }, dol: { ...assignment.dol, instructionDate: taught } };

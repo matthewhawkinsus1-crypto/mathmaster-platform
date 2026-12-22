@@ -159,6 +159,9 @@ others.push(run('The first hour', async () => {
   };
   await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
   await go('Plan', 'Library');
+  // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): four of the school's, seven of the preview's.
+  await teacher.getByText('11 lessons', { exact: true }).waitFor();
+  await look(teacher, 'laptop-first-hour-1a-library');
   await teacher.getByPlaceholder(/Search title/).fill('Practice');
   await teacher.getByRole('button', { name: 'Assign to class' }).click();
   await settle(teacher, 1500);
@@ -282,7 +285,7 @@ await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDE
     await look(page, `${who}-2c-one-assignment`);
   }
   // Straight to the question by its address: where Home and the list lead changes as the new screens arrive.
-  await page.goto(student.id === '910029' ? direct(DEMO_ASSIGNMENTS.balance, 'classwork/1', student.id) : direct('a-today', 'classwork/1', student.id));
+  await page.goto(student.id === '910029' ? direct(DEMO_ASSIGNMENTS.balance, 'classwork/1', student.id) : direct(DEMO_ASSIGNMENTS.threeBy3, 'classwork/1', student.id));
   await page.locator('[data-question-layout]').first().waitFor({ state: 'attached', timeout: 25000 });
   await settle(page, 1200);
   await look(page, `${who}-3-question`);

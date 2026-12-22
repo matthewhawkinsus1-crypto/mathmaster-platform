@@ -52,6 +52,31 @@ const school = () => {
 const questionsOf = (assignment) => assignment.sections.flatMap((section) => section.questions);
 const tracker = (fixture, studentId) => fixture[`grades/${studentId}`].gradesByAssignment[DEMO_ASSIGNMENTS.balance] || {};
 
+test('every lesson in the Library is one of the demo\'s own, and no record speaks of a lesson that is not there', () => {
+  const fixture = school();
+  const lessons = Object.keys(fixture).filter((key) => /^assignments\/[^/]+$/.test(key)).map((key) => key.split('/')[1]);
+  assert.deepEqual(lessons.sort(), Object.values(DEMO_ASSIGNMENTS).sort());
+  // Different titles, different questions.
+  const contents = lessons.map((id) => JSON.stringify(questionsOf(fixture[`assignments/${id}`]).map((question) => question.prompt || question.question)));
+  assert.equal(new Set(contents).size, lessons.length);
+  const all = JSON.stringify(fixture);
+  assert.deepEqual([...new Set(all.match(/"a-[a-z0-9-]+"/g) || [])], []);
+  // The live room has the Algebra II class at work on the lesson it is taught today.
+  const live = Object.entries(fixture).filter(([key]) => key.startsWith('presence/')).map(([, entry]) => entry);
+  assert.ok(live.length >= 20);
+  const lesson = fixture[`assignments/${DEMO_ASSIGNMENTS.threeBy3}`];
+  const classwork = lesson.sections.findIndex((section) => section.role === 'classwork');
+  const before = lesson.sections.slice(0, classwork).flatMap((section) => section.questions).length;
+  live.forEach((entry) => {
+    assert.equal(entry.assignmentId, DEMO_ASSIGNMENTS.threeBy3);
+    assert.equal(entry.assignmentTitle, lesson.title);
+    assert.equal(entry.questionCount, questionsOf(lesson).length);
+    assert.equal(entry.questionStates.length, entry.questionCount);
+    assert.equal(entry.sectionQuestionCount, lesson.sections[classwork].questions.length);
+    assert.equal(entry.questionIndex, before + entry.sectionQuestionIndex);
+  });
+});
+
 test('every demo question has a primary TEKS the registry knows and a DOK level', () => {
   assert.equal(DEMO_SCHOOL, true);
   const fixture = school();
