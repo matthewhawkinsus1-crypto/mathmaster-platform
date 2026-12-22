@@ -1,0 +1,238 @@
+From 1497bcf6bef189caf53ef370f15908d02183312e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:06:43 +0000
+Subject: [PATCH 1/2] Weekly Path grades: the Monday job fails when a class
+ fails
+
+Each class still has its turn. The run then ends as a failure and logs one
+line, event weeklyPathPublishFailed, instead of reporting success. No retry is
+turned on.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../switch-ledger/notes/review-operations.md  | 24 +++++++++
+ functions/lib/weeklyPathSync.js               | 29 ++++++++++-
+ functions/mathPathFunctions.js                |  6 +++
+ .../weeklyPathClassroomSyncRuns.test.mjs      | 50 +++++++++++++++++++
+ 4 files changed, 108 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/review-operations.md b/docs/plans/switch-ledger/notes/review-operations.md
+index 2c502033b..589ab3478 100644
+--- a/docs/plans/switch-ledger/notes/review-operations.md
++++ b/docs/plans/switch-ledger/notes/review-operations.md
+@@ -7,3 +7,27 @@
+ reached Cloud Logging. Every such field in `functions/` is now `error`. Only
+ what is written to the log changes: nothing a student or teacher sees, and no
+ record. `tests/platform/loggerMessageKey.test.mjs` holds the rule.
++
++## Weekly Path job ends as a failure (box d)
++
++`publishWeeklyPathGrades` swallowed every class failure and reported success.
++It now gives every class its turn, then logs one line
++(`event: weeklyPathPublishFailed`) and fails the run when any class threw, its
++week's data was cut short, Classroom returned no coursework, or a student's grade
++was not delivered. A class with no linked Classroom course is a setting, not a
++failure. Nothing a teacher or student sees changes.
++
++**No retry is turned on.** The schedule sets no `retryCount`, so a failed run is
++not run again (read from the code and the Cloud Scheduler default; not run
++against a project). If a retry were enabled as the job is written:
++
++- it would run every enabled class again, the ones that succeeded included;
++  their recorded grades are not written twice, but each student is read from
++  Classroom again;
++- it would not repair a class that threw partway. The class's record is written
++  only after its last student, so grades already sent in that run have no record;
++  the next run takes them for the teacher's own and leaves them, and one patched
++  but not returned stays unreturned.
++
++Before enabling one: record each student as they are sent, and retry only the
++classes that failed.
+diff --git a/functions/lib/weeklyPathSync.js b/functions/lib/weeklyPathSync.js
+index fe870a35d..e09be7b06 100644
+--- a/functions/lib/weeklyPathSync.js
++++ b/functions/lib/weeklyPathSync.js
+@@ -245,6 +245,31 @@ async function syncWeeklyPathClassWeek({
+   };
+ }
+ 
++/**
++ * What stopped some of a class's grades reaching Classroom, or null. A class
++ * with no Classroom course is a standing setting, not a failed run.
++ */
++function classRunFailure(report) {
++  if (!report?.ok) {
++    const reason = report?.reason || "no_report";
++    return reason === "class_is_not_linked_to_a_google_classroom_course" ? null : reason;
++  }
++  const undelivered = (report.results || []).filter((entry) => entry.reason === "classroom_rejected_the_grade_write" || entry.reason === SKIP.RETURN_PENDING);
++  return undelivered.length ? `${undelivered.length} student grade(s) not delivered` : null;
++}
++
++/**
++ * Ends the Monday job as a failed run when any class failed, after every class
++ * has had its turn. One line, keyed on `event`, for an alert.
++ */
++function failIfAnyClassFailed(logger, total, failures) {
++  if (!failures.length) return;
++  logger.error("Weekly Path grade publishing did not finish for every class", {
++    event: "weeklyPathPublishFailed", classes: total, failed: failures.length, failures: failures.slice(0, 50),
++  });
++  throw new Error(`publishWeeklyPathGrades: ${failures.length} of ${total} class(es) failed.`);
++}
++
+ /**
+  * What is kept of each student's weekly grade after a run: a grade that was
+  * written and returned, and a grade that was written but whose return did not
+@@ -266,4 +291,6 @@ function nextPublishedByStudentId(publishedByStudentId = {}, results = [], nowMs
+   return next;
+ }
+ 
+-module.exports = { SKIP, syncWeeklyPathClassWeek, nextPublishedByStudentId };
++module.exports = {
++  SKIP, syncWeeklyPathClassWeek, nextPublishedByStudentId, classRunFailure, failIfAnyClassFailed,
++};
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index d28bd1895..0a8619ef1 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -1938,6 +1938,7 @@ exports.publishWeeklyPathGrades = onSchedule({
+   const now = Date.now();
+   logger.info("Weekly Path grade publishing starting", { weekKey: await closedWeeklyPathWeekKey(now), classes: enabledClasses.size });
+ 
++  const failures = [];
+   for (const classDoc of enabledClasses.docs) {
+     const classId = classDoc.id;
+     let weekKey = null;
+@@ -1950,13 +1951,18 @@ exports.publishWeeklyPathGrades = onSchedule({
+         classId, weekKey, ok: report.ok, published: report.published || 0, skipped: report.skipped || 0,
+         reason: report.reason || null,
+       });
++      const failure = weeklyPathSync.classRunFailure(report);
++      if (failure) failures.push({ classId, weekKey, reason: failure });
+     } catch (error) {
+       // One broken class must not stop the rest from being graded.
+       logger.error("Weekly Path grade publishing failed for one class", {
+         classId, weekKey, error: error?.message || String(error),
+       });
++      failures.push({ classId, weekKey, reason: String(error?.message || error).slice(0, 200) });
+     }
+   }
++  // No retryCount on this schedule, so a failed run is not run again by itself.
++  weeklyPathSync.failIfAnyClassFailed(logger, enabledClasses.size, failures);
+ }));
+ 
+ /**
+diff --git a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+index 254d659e9..a1aed1444 100644
+--- a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
++++ b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+@@ -18,6 +18,7 @@
+ 
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
+ 
+ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+ import { CALLERS, CURRENT, callerRequest, compareCase, stateAfter, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+@@ -128,3 +129,52 @@ test('the Monday job publishes the week that just closed and no other', async ()
+   assert.match(created[0], /week of Nov 23/);
+   assert.deepEqual(ran.after.map(([path]) => path).filter((path) => path.startsWith('weeklyPathClassroomSyncs/')), [`weeklyPathClassroomSyncs/c1__${CLOSED}`]);
+ });
++
++// A run that could not deliver a class's grades ends as a failed run (the alert
++// keys on the one `weeklyPathPublishFailed` line), after every class had its turn.
++const twoClasses = async (extra) => {
++  const linked = await linkedClass();
++  const config = linked['weeklyPathClassroomConfig/c1'];
++  assert.ok(config, 'the class has publishing on');
++  return { ...linked, 'classes/c2': { name: 'Period 2', period: '2', teacherOfRecord: TEACHER, course: 'algebra1' }, ...extra(config) };
++};
++const mondayJob = async (seed) => {
++  googleCalls.length = 0;
++  const name = 'publishWeeklyPathGrades';
++  return compareCase(MATH_PATH, name, { scheduleTime: '2026-11-30T13:00:00.000Z' }, () => documentDb(seed), { district: CURRENT, name, unknownDistrict: false }, `${name}, two classes`, { extra: () => googleCalls.splice(0) });
++};
++
++test('the Monday job fails when a class fails, after publishing the classes that could be, in one line an alert can key on', async () => {
++  // c0 is read first, and its teacher's Classroom connection cannot be used.
++  const seed = await twoClasses((config) => ({
++    'classes/c0': { name: 'Period 0', period: '0', teacherOfRecord: TEACHER, course: 'algebra1' },
++    'weeklyPathClassroomConfig/c0': { ...config, classId: 'c0' },
++    'classroomCourseMappings/m0': { classId: 'c0', courseId: 'course-0', teacherUid: 'broken-teacher' },
++  }));
++  const load = MATH_PATH.load;
++  MATH_PATH.load = { standIns: { './lib/classroom': (real) => ({ ...real, getClassroomClient: async (teacherUid) => { if (teacherUid === 'broken-teacher') throw new Error('invalid_grant'); return google(); } }) } };
++  try {
++    const ran = await mondayJob(seed);
++    assert.equal(ran.outcome.failed?.message, 'publishWeeklyPathGrades: 1 of 2 class(es) failed.');
++    assert.ok(ran.after.some(([path]) => path === `weeklyPathClassroomSyncs/c1__${CLOSED}`), 'the class after the failed one is still published');
++    const keyed = JSON.stringify(ran.logged).match(/weeklyPathPublishFailed/g) || [];
++    assert.equal(keyed.length, 1, 'one line for the alert');
++  } finally {
++    MATH_PATH.load = load;
++  }
++});
++
++test('a class that is not linked to Classroom does not fail the Monday job', async () => {
++  const seed = await twoClasses((config) => ({ 'weeklyPathClassroomConfig/c2': { ...config, classId: 'c2' } }));
++  const ran = await mondayJob(seed);
++  assert.equal(ran.outcome.failed, undefined);
++  assert.ok(!JSON.stringify(ran.logged).includes('weeklyPathPublishFailed'));
++});
++
++test('which reports count as a failed class', async () => {
++  const { classRunFailure } = createRequire(import.meta.url)('../../functions/lib/weeklyPathSync.js');
++  assert.equal(classRunFailure({ ok: true, results: [{ published: true }, { published: false, reason: 'no_goal' }] }), null);
++  assert.equal(classRunFailure({ ok: false, reason: 'class_is_not_linked_to_a_google_classroom_course' }), null);
++  assert.equal(classRunFailure({ ok: false, reason: 'weekly_completion_data_was_truncated' }), 'weekly_completion_data_was_truncated');
++  assert.equal(classRunFailure({ ok: true, results: [{ published: false, reason: 'classroom_rejected_the_grade_write' }] }), '1 student grade(s) not delivered');
++});
+-- 
+2.43.0
+
+
+From 3d440c6729cece113db7623c646982464084a285 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:06:56 +0000
+Subject: [PATCH 2/2] Switch ledger: the weekly job's failure is a fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../switch-ledger/functions/lib/weeklyPathSync.js.json      | 2 ++
+ .../plans/switch-ledger/functions/mathPathFunctions.js.json | 6 +++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+index 83276108d..754e2b65c 100644
+--- a/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
++++ b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"0887adb9cecba7b4","at":"+248,25","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"16ca56b65918b8a9","at":"+216","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"16ca56b65918b8a9#2","at":"+229","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"1f8a07717cf9efda","at":"+294,3","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"7b78418fbc4ba961","at":"+178","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 239250044..fe9166b17 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,8 +1,12 @@
+ [
+ {"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
++{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
+ ]
+-- 
+2.43.0
+

@@ -1,0 +1,278 @@
+From ce4003a42ebbf8666c92f9f5bc96ff5b1dfca3f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:09:01 +0000
+Subject: [PATCH 1/2] A revoked Google token no longer reads "connected"
+
+When a grade push or the Weekly Path sync is refused with invalid_grant, the
+teacher's connection is marked reconnect_required.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../switch-ledger/notes/review-operations.md  | 13 +++++
+ functions/classroomFunctions.js               |  1 +
+ functions/classroomSectionEntry.js            |  1 +
+ functions/lib/classroom.js                    | 21 ++++++++
+ functions/mathPathFunctions.js                |  3 ++
+ tests/platform/classroomRevokedToken.test.mjs | 54 +++++++++++++++++++
+ .../weeklyPathClassroomSyncRuns.test.mjs      |  9 +++-
+ 7 files changed, 101 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/classroomRevokedToken.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/review-operations.md b/docs/plans/switch-ledger/notes/review-operations.md
+index 589ab3478..ed22edfe3 100644
+--- a/docs/plans/switch-ledger/notes/review-operations.md
++++ b/docs/plans/switch-ledger/notes/review-operations.md
+@@ -31,3 +31,16 @@ against a project). If a retry were enabled as the job is written:
+ 
+ Before enabling one: record each student as they are sent, and retry only the
+ classes that failed.
++
++## A revoked Google token ends the "connected" reading (box d)
++
++The grade pushes (both triggers) and the Weekly Path sync now set
++`teacherIntegrations.connectionState` to `reconnect_required` when Google answers
++`invalid_grant`. No other refusal does. The grade rows, retries and messages are
++as before. Reconnecting sets it back, as before.
++
++No screen reads the stored value today (rules deny it to the browser, and the
++Google Classroom page asks Google live), so nothing on screen changes. A notice
++on the teacher's home would be a visible change and needs the owner's yes. A
++proposed wording: "Google Classroom is disconnected, so grades are not being
++sent. Reconnect it on the Google Classroom page."
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 209d4e347..afe81fb67 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -3953,6 +3953,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
+             `Synced ${stage} grade ${grade} for student ${event.params.studentId} to course ${courseId}, courseWork ${publication.courseworkId}`
+           );
+         } catch (err) {
++          await classroomLib().noteRevokedAuthorization(publicationTeacherUid, err);
+           const failure = classroomPushFailure(err, { mayRequeue });
+           if (failure.quota) {
+             teachersAtClassroomLimit.add(classroomKey);
+diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
+index b077697cb..77d88573a 100644
+--- a/functions/classroomSectionEntry.js
++++ b/functions/classroomSectionEntry.js
+@@ -1318,6 +1318,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+             syncedAt: new Date().toISOString(),
+           });
+         } catch (error) {
++          await classroomLib.noteRevokedAuthorization(teacherUid, error);
+           const failure = classroomPushFailure(error, { mayRequeue });
+           if (failure.quota) {
+             teachersAtClassroomLimit.add(teacherUid);
+diff --git a/functions/lib/classroom.js b/functions/lib/classroom.js
+index a1a602d10..e9c205635 100644
+--- a/functions/lib/classroom.js
++++ b/functions/lib/classroom.js
+@@ -256,6 +256,26 @@ async function markConnectionProblem(teacherUid, error, storedIntegration) {
+   );
+ }
+ 
++/**
++ * A grade push Google refused because the teacher's authorization is gone: the
++ * connection stops reading "connected" until they reconnect. Only
++ * `invalid_grant` says that; any other refusal leaves it alone. Never throws,
++ * so the caller still records the grade's own failure.
++ */
++async function noteRevokedAuthorization(teacherUid, error) {
++  const said = `${error?.response?.data?.error || ""} ${error?.message || ""}`;
++  if (!teacherUid || !/\binvalid_grant\b/.test(said)) return false;
++  try {
++    const stored = await getFirestore().doc(integrationDoc(teacherUid)).get();
++    if (!stored.exists || stored.data()?.connectionState === "reconnect_required") return false;
++    await markConnectionProblem(teacherUid, error, stored);
++    return true;
++  } catch (writeError) {
++    console.error("Could not record a revoked Google authorization", writeError);
++    return false;
++  }
++}
++
+ function missingScopes(tokens) {
+   const granted = new Set(String(tokens?.scope || "").split(/\s+/).filter(Boolean));
+   // Older stored tokens did not always retain the granted scope string. In that
+@@ -705,6 +725,7 @@ module.exports = {
+   configureTokenSealing,
+   isConnected,
+   getConnectionHealth,
++  noteRevokedAuthorization,
+   getClassroomClient,
+   getDriveClient,
+   listCourses,
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 0a8619ef1..aba67c987 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -1813,6 +1813,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+     findSubmission: (args) => classroomLib().findSubmissionForStudent(classroom, args),
+     patchGrade: (args) => classroomLib().patchGrade(classroom, args),
+     returnSubmission: (args) => classroomLib().returnSubmission(classroom, args),
++  }).catch(async (error) => {
++    await classroomLib().noteRevokedAuthorization(teacherUid, error);
++    throw error;
+   });
+   const stamp = await districtStampFor();
+ 
+diff --git a/tests/platform/classroomRevokedToken.test.mjs b/tests/platform/classroomRevokedToken.test.mjs
+new file mode 100644
+index 000000000..03fcb7025
+--- /dev/null
++++ b/tests/platform/classroomRevokedToken.test.mjs
+@@ -0,0 +1,54 @@
++// A TEACHER WHOSE GOOGLE ACCESS WAS REVOKED IS NOT "CONNECTED".
++//
++// Only the status check marked a connection; the grade pushes recorded each
++// row as failed and left the connection reading "connected". Both real grade
++// triggers run here, with only Google's API and Firestore replaced
++// (helpers/sectionPassbackHarness.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './helpers/sectionPassbackHarness.mjs';
++
++const { rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
++const STUDENT = 's1';
++const TEACHER = 'teacher-1';
++const COURSE = 'course-1';
++const INTEGRATION = `teacherIntegrations/${TEACHER}`;
++
++const link = (extra) => ({ assignmentId: 'a1', status: 'published', courseId: COURSE, teacherUid: TEACHER, maxPoints: 50, title: 'Lesson', ...extra });
++const LINKS = {
++  section: link({ publicationKind: 'section', sectionKey: 'warmup', sectionLabel: 'Warm-up', courseworkId: 'a1-warmup', gradePassbackEnabled: false, sectionGradePassbackEnabled: true }),
++  whole: link({ publicationKind: 'assignment', courseworkId: 'a1-whole', gradePassbackEnabled: true }),
++};
++const database = (trigger) => passbackFirestore({
++  assignments: { a1: { schemaVersion: 5, assignedClassIds: ['c1'], dueAt: new Date(Date.now() - 86_400_000).toISOString(), sections: [{ role: 'warmup', questions: [{ id: 'w1' }] }] } },
++  classroomLinks: { [`link-${trigger}`]: LINKS[trigger] },
++  classroomRosterLinks: { [rosterLinkDocumentId(COURSE, STUDENT)]: { googleUserId: 'g-s1' } },
++  grades: { [STUDENT]: { classId: 'c1', profile: {}, gradesByAssignment: {} } },
++  classes: { c1: { name: 'Period 1' } },
++  teacherIntegrations: { [TEACHER]: { connectionState: 'connected', lastError: null } },
++});
++const finished = (grades) => ({ ...grades, gradesByAssignment: { a1: { 0: { status: 'correct', totalAttempts: 1 } } } });
++
++/** One finished student, pushed while Google refuses every call with `refusal`. */
++const push = async (trigger, refusal) => {
++  const db = database(trigger);
++  await writeGrades({ db, google: fakeGoogle({ states: { [LINKS[trigger].courseworkId]: 'TURNED_IN' }, refuse: () => refusal }), studentId: STUDENT, change: finished, triggers: [trigger] });
++  const statuses = [...db.store.entries()].filter(([path]) => path.startsWith('classroomGradeSyncs/')).map(([, row]) => row.status);
++  assert.deepEqual(statuses, ['failed'], 'the grade itself is still recorded as failed');
++  return db.data(INTEGRATION);
++};
++const revoked = () => Object.assign(new Error('invalid_grant'), { response: { status: 400, data: { error: 'invalid_grant', error_description: 'Token has been expired or revoked.' } } });
++
++for (const trigger of ['section', 'whole']) {
++  test(`the ${trigger} grade push: Google's invalid_grant ends the "connected" reading`, async () => {
++    const after = await push(trigger, revoked());
++    assert.equal(after.connectionState, 'reconnect_required');
++    assert.equal(after.lastError, 'Token has been expired or revoked.');
++  });
++
++  test(`the ${trigger} grade push: any other refusal leaves the connection as it was`, async () => {
++    const after = await push(trigger, Object.assign(new Error('The coursework due date has expired.'), { code: 400 }));
++    assert.equal(after.connectionState, 'connected');
++  });
++}
+diff --git a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+index a1aed1444..e7e1f1e05 100644
+--- a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
++++ b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+@@ -40,6 +40,11 @@ const google = (path = []) => new Proxy(function stub() {}, {
+     return Promise.resolve({ data: { id: `google-${googleCalls.length}`, studentSubmissions: [{ id: 'submission-ada', userId: 'g-ada', state: 'CREATED' }] } });
+   },
+ });
++/** A client whose every call is refused as Google refuses a revoked token. */
++const revokedClient = () => new Proxy(function stub() {}, {
++  get: (target, key) => (key === 'then' ? undefined : revokedClient()),
++  apply: () => Promise.reject(new Error('invalid_grant')),
++});
+ const MATH_PATH = {
+   file: 'mathPathFunctions.js',
+   nowMs: MONDAY,
+@@ -150,15 +155,17 @@ test('the Monday job fails when a class fails, after publishing the classes that
+     'classes/c0': { name: 'Period 0', period: '0', teacherOfRecord: TEACHER, course: 'algebra1' },
+     'weeklyPathClassroomConfig/c0': { ...config, classId: 'c0' },
+     'classroomCourseMappings/m0': { classId: 'c0', courseId: 'course-0', teacherUid: 'broken-teacher' },
++    'teacherIntegrations/broken-teacher': { connectionState: 'connected' },
+   }));
+   const load = MATH_PATH.load;
+-  MATH_PATH.load = { standIns: { './lib/classroom': (real) => ({ ...real, getClassroomClient: async (teacherUid) => { if (teacherUid === 'broken-teacher') throw new Error('invalid_grant'); return google(); } }) } };
++  MATH_PATH.load = { standIns: { './lib/classroom': (real) => ({ ...real, getClassroomClient: async (teacherUid) => (teacherUid === 'broken-teacher' ? revokedClient() : google()) }) } };
+   try {
+     const ran = await mondayJob(seed);
+     assert.equal(ran.outcome.failed?.message, 'publishWeeklyPathGrades: 1 of 2 class(es) failed.');
+     assert.ok(ran.after.some(([path]) => path === `weeklyPathClassroomSyncs/c1__${CLOSED}`), 'the class after the failed one is still published');
+     const keyed = JSON.stringify(ran.logged).match(/weeklyPathPublishFailed/g) || [];
+     assert.equal(keyed.length, 1, 'one line for the alert');
++    assert.equal(Object.fromEntries(ran.after)['teacherIntegrations/broken-teacher'].connectionState, 'reconnect_required');
+   } finally {
+     MATH_PATH.load = load;
+   }
+-- 
+2.43.0
+
+
+From 5838da7dc5fe103735602a9a2d80266322d50199 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:09:04 +0000
+Subject: [PATCH 2/2] Switch ledger: marking a revoked connection is a fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/plans/switch-ledger/functions/classroomFunctions.js.json | 1 +
+ .../switch-ledger/functions/classroomSectionEntry.js.json     | 1 +
+ docs/plans/switch-ledger/functions/lib/classroom.js.json      | 4 ++++
+ docs/plans/switch-ledger/functions/mathPathFunctions.js.json  | 1 +
+ 4 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/classroom.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index 760d2e112..b28db7ada 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"2766d0d914313a26","at":"+3940","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+ {"key":"30b1fc46cd261778","at":"+3241","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"4138e2333c923d70","at":"+523","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"728a037650b4c3ad","at":"+3041","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+index af5b5a956..cf1fc0397 100644
+--- a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"34ba9366bff4b1b1","at":"+748","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"62eb627fb009258f","at":"+776","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"b3119105dea47991","at":"+1316","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+ {"key":"bdfad659aeec37ca","at":"+716","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"fad07abf4c7b32c3","at":"+360","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classroom.js.json b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+new file mode 100644
+index 000000000..860aa0fa0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0a1bce7f886dc248","at":"+255,20","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
++{"key":"ccd6df602650cadf","at":"+724","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index fe9166b17..4fba9b351 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -3,6 +3,7 @@
+ {"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+ {"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-- 
+2.43.0
+

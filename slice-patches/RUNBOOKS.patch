@@ -1,0 +1,302 @@
+From 1014ace866bc952eaaba3de956b6302c55cdea32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:10:52 +0000
+Subject: [PATCH] Runbooks: restore one student, roll back a release, and the
+ incident steps
+
+Each step is marked RUN or NOT RUN. The restore copy-back was run on the
+emulator; nothing has been run against a real project.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/runbooks/incidents.md           |  87 ++++++++++++++++++++++
+ docs/runbooks/restore-one-student.md | 106 +++++++++++++++++++++++++++
+ docs/runbooks/rollback.md            |  69 +++++++++++++++++
+ 3 files changed, 262 insertions(+)
+ create mode 100644 docs/runbooks/incidents.md
+ create mode 100644 docs/runbooks/restore-one-student.md
+ create mode 100644 docs/runbooks/rollback.md
+
+diff --git a/docs/runbooks/incidents.md b/docs/runbooks/incidents.md
+new file mode 100644
+index 000000000..ac0ef95f0
+--- /dev/null
++++ b/docs/runbooks/incidents.md
+@@ -0,0 +1,87 @@
++# When a school says something is broken
++
++Every step is **NOT RUN** as a procedure: the screen names and commands were read
++from the code, and nobody has worked through this page on the live product.
++
++For any of these, write down first: the time, who reported it, what they saw,
++and how many people it affects.
++
++## The site is down or will not load
++
++1. NOT RUN. Open the site in a private window on another network (a phone off
++   wifi). If it loads there, it is the school's network or filter: send their IT
++   the site address.
++2. NOT RUN. If it does not load: check <https://status.firebase.google.com>. If
++   Google reports an outage, tell the school and wait.
++3. NOT RUN. If Google is fine and a release went out recently, follow
++   `rollback.md`.
++4. NOT RUN. Firebase console → Hosting (is a release listed as current?) and
++   Usage and billing (is billing in good standing?).
++
++## One student cannot sign in
++
++1. NOT RUN. "Too many tries": eight wrong PINs lock the ID for 10 minutes. In
++   the teacher view, **Accounts** → the student → **Reset PIN**. That also clears
++   the lock; the student then sets a new PIN with the class join code.
++2. NOT RUN. Forgotten class code: **Accounts** → Class join codes.
++3. NOT RUN. Wrong Google account linked (the row shows **Google linked**):
++   **Unlink Google**, then the student connects again with the right one.
++4. NOT RUN. Two rows for the same student: **Combine with another account…**.
++   Read what the dialog says before confirming; do not guess which to keep.
++5. NOT RUN. A whole class cannot sign in: treat it as "the site is down".
++
++## A grade did not reach Google Classroom
++
++Open **Google Classroom** in the teacher view and find the student's row under
++**Grade passback monitor**.
++
++1. NOT RUN. The page says ACTION NEEDED or Not connected: **Reconnect Google
++   Classroom** first. Nothing else works until then.
++2. NOT RUN. The row says the student needs a roster link: link the student, then
++   **Retry**.
++3. NOT RUN. One failed row: **Retry**. Many failed rows: **Retry all eligible
++   failures**; a large batch takes several minutes.
++4. NOT RUN. Rows look sent but Classroom shows the wrong number or a zero for an
++   assignment: choose the assignment, **Reconcile section grades**. For one row,
++   **Recalculate & resend**.
++5. NOT RUN. A grade the teacher changed in Classroom is left as the teacher set
++   it. That is intended.
++6. NOT RUN. Weekly Path grades have no retry button. They are sent Monday at
++   7 AM Central. Running the job again from Cloud Scheduler
++   (`publishWeeklyPathGrades`, **Force run**) runs it for **every** class with
++   publishing on, and does not repair a class that stopped partway.
++
++## A teacher is locked out
++
++1. NOT RUN. "Restricted to the root administrator": they used the wrong Google
++   account. The message names the one to use.
++2. NOT RUN. They reach a student screen or are not recognised: the root
++   administrator opens **Administration** → **Teacher accounts**, checks the
++   exact email, and uses **Grant teacher access**. The teacher signs out and in.
++3. NOT RUN. The school removed or suspended their Google account: only the
++   school can restore it.
++
++## A scheduled job seems to have stopped
++
++Signs: drafts not collected after a due date, queued Classroom grades not moving,
++Monday grades not sent.
++
++1. NOT RUN. Google Cloud console → Cloud Scheduler: is the job enabled, and when
++   did it last run and with what result?
++2. NOT RUN. Read its log (the name is the function's name):
++
++   ```bash
++   gcloud functions logs read FUNCTION_NAME --region=REGION --gen2 --limit=50 --project=PROJECT_ID
++   ```
++
++3. NOT RUN. Out of memory or timed out: that is a code fix. A single failed run:
++   **Force run** in Cloud Scheduler, after reading what the job does.
++
++## Work is missing
++
++`restore-one-student.md`. Start within 7 days.
++
++## Student data may have been seen by someone it should not
++
++Stop and follow `docs/security/policies/incident-response-DRAFT.md`. It is a
++draft; the school's data agreement sets the deadlines for telling them.
+diff --git a/docs/runbooks/restore-one-student.md b/docs/runbooks/restore-one-student.md
+new file mode 100644
+index 000000000..04fdda8bd
+--- /dev/null
++++ b/docs/runbooks/restore-one-student.md
+@@ -0,0 +1,106 @@
++# Restore one student's work on one assignment
++
++For "my work is gone". **Point-in-time recovery reaches back 7 days and no
++further** (`docs/commercial/owner-decisions.md`), so start the same day.
++
++Each step is marked **RUN** (done once, on the Firestore emulator) or **NOT RUN**
++(needs the real project; nobody has tried it). For the emulator run, a second
++emulator database filled by hand stood in for the copy. Nothing here has been run against
++a real project.
++
++You need: the project ID, the student's `grades` document ID (the student ID),
++the assignment ID, and a time, to the minute in UTC, when the work was still
++there. Work in Cloud Shell, in a clone of the repository.
++
++## 1. Look before restoring (NOT RUN)
++
++Open the student's record and the assignment in the teacher view. An excused or
++overridden grade, a student combined into another account, or a student on the
++wrong class can all look like lost work and need no restore.
++
++## 2. Copy the database as it was (NOT RUN)
++
++```bash
++gcloud firestore databases clone \
++  --source-database="projects/PROJECT_ID/databases/(default)" \
++  --snapshot-time=2026-12-22T13:05:00Z \
++  --destination-database=restore-scratch
++```
++
++The time must be a whole minute. The copy is the **whole database, every
++student's records included**, in the same location, and it is billed until step 6.
++
++## 3. Get the script ready (NOT RUN)
++
++```bash
++(cd functions && npm ci)
++gcloud auth application-default login
++```
++
++Save this as `functions/restore-one.cjs` (do not commit it):
++
++```js
++// node restore-one.cjs PROJECT_ID SCRATCH_DB STUDENT_ID ASSIGNMENT_ID [--write]
++const fs = require("node:fs");
++const { initializeApp } = require("firebase-admin/app");
++const { getFirestore, FieldPath } = require("firebase-admin/firestore");
++
++const [projectId, scratch, studentId, assignmentId, mode] = process.argv.slice(2);
++const app = initializeApp({ projectId });
++const live = getFirestore(app);
++const then = getFirestore(app, scratch);
++
++const gradePath = `grades/${studentId}`;
++const whole = [`${gradePath}/responseDetail/${assignmentId}`, `studentWorkspaceDrafts/${studentId}__${assignmentId}`];
++const read = async (db) => ({
++  grade: (await db.doc(gradePath).get()).data()?.gradesByAssignment?.[assignmentId] ?? null,
++  documents: await Promise.all(whole.map(async (path) => (await db.doc(path).get()).data() ?? null)),
++});
++
++(async () => {
++  const [before, now] = await Promise.all([read(then), read(live)]);
++  const count = (value) => Object.keys(value || {}).length;
++  console.log("questions recorded then:", count(before.grade), "now:", count(now.grade));
++  whole.forEach((path, index) => console.log(path, "then:", Boolean(before.documents[index]), "now:", Boolean(now.documents[index])));
++  if (mode !== "--write") return console.log("Nothing written. Add --write to restore.");
++  if (!before.grade) throw new Error("The copy holds no record for this assignment; nothing written.");
++  const saved = `before-restore-${studentId}-${assignmentId}-${Date.now()}.json`;
++  fs.writeFileSync(saved, JSON.stringify(now, null, 2));
++  await live.doc(gradePath).update(new FieldPath("gradesByAssignment", assignmentId), before.grade);
++  for (let index = 0; index < whole.length; index += 1) {
++    if (before.documents[index]) await live.doc(whole[index]).set(before.documents[index]);
++  }
++  console.log("Restored. What was there is in", saved);
++})().catch((error) => { console.error(error.message); process.exitCode = 1; });
++```
++
++## 4. Compare, writing nothing (RUN on the emulator)
++
++```bash
++(cd functions && node restore-one.cjs PROJECT_ID restore-scratch STUDENT_ID ASSIGNMENT_ID)
++```
++
++If "then" is not better than "now", pick an earlier time and go back to step 2
++(delete the copy first).
++
++## 5. Restore (RUN on the emulator)
++
++```bash
++(cd functions && node restore-one.cjs PROJECT_ID restore-scratch STUDENT_ID ASSIGNMENT_ID --write)
++```
++
++It replaces this assignment's record, its stored answers and its draft. **Work
++done on this assignment after the chosen time is replaced**; the file it writes
++holds what was there (for reading, not for loading back). Writing the grade
++record runs the grade triggers, so a linked Google Classroom column is updated
++(NOT RUN). Then open the assignment in the teacher view and check it (NOT RUN).
++
++## 6. Delete the copy and the files (NOT RUN)
++
++```bash
++gcloud firestore databases delete --database=restore-scratch
++rm functions/restore-one.cjs functions/before-restore-*.json
++```
++
++Both the copy and the files hold student records. Note the date, the student ID
++and what was restored in your incident record.
+diff --git a/docs/runbooks/rollback.md b/docs/runbooks/rollback.md
+new file mode 100644
+index 000000000..054c5dbf4
+--- /dev/null
++++ b/docs/runbooks/rollback.md
+@@ -0,0 +1,69 @@
++# Roll back a bad release
++
++Every step here is **NOT RUN**: no rollback of this product has been rehearsed.
++
++The release tool prints rollback steps for the release it just made
++(`rollbackSteps`, `scripts/lib/releasePlan.mjs`). **Use that printout when you
++have it**; it knows the commits. This page is for when you do not.
++
++First decide whether to roll back at all. If only one screen is wrong and the
++fix is small, fixing forward avoids every limit below.
++
++## 1. See what is live (NOT RUN)
++
++```bash
++git fetch origin main
++node scripts/release-firebase.mjs --whats-live
++```
++
++Write down the commit Hosting serves and the commit the functions serve. They
++can differ. Find the last good commit of each.
++
++## 2. The website (NOT RUN)
++
++Quickest: Firebase console → Hosting → Release history → roll back to the
++release built from the good commit. Or:
++
++```bash
++git checkout GOOD_SHA
++MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 npm run deploy:hosting
++```
++
++Ask one person to hard refresh and check the screen that was wrong.
++
++## 3. The functions (NOT RUN)
++
++**Never roll functions back past commit `97d61e2` (the grades split, #561).**
++Older functions cannot read a student's stored answers. Fix forward instead.
++
++```bash
++git checkout GOOD_SHA
++MATHMASTER_DEPLOY_ALLOW_BEHIND_MAIN=1 node scripts/release-firebase.mjs --execute --only functions
++node scripts/release-firebase.mjs --whats-live
++```
++
++A function the bad release added keeps running. Delete it only if it must stop:
++`npx firebase functions:delete NAME --project PROJECT_ID`.
++
++## 4. Rules (NOT RUN)
++
++Only together with the website: a newer client may need what newer rules allow.
++
++```bash
++git checkout GOOD_SHA -- firestore.rules
++npx firebase deploy --only firestore:rules --project PROJECT_ID
++git checkout HEAD -- firestore.rules
++```
++
++Indexes need no rollback.
++
++## 5. Afterwards (NOT RUN)
++
++`git checkout main`. The bad commit is still on main, so the next release ships
++it again: revert or fix it first. Data the bad release wrote is **not** undone by
++any of this; for one student see `restore-one-student.md`.
++
++## Rehearsal still owed
++
++Do steps 1 to 3 once on a quiet evening, rolling back one small release and
++forward again, and write the date and the time it took here.
+-- 
+2.43.0
+

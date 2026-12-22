@@ -1,0 +1,2573 @@
+From 3af7d550e616750b15df2033ad68707e6d124485 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:04:18 +0000
+Subject: [PATCH 1/3] Server logs keep the failure reason: no `message` field
+ beside a logger's text
+
+firebase-functions sets `message` from a call's text, so a `message` field in
+the same call was thrown away, and with it why the thing failed. Every such
+field is now `error`. A test fails if one is passed again.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ functions/accountsFunctions.js                |  12 +-
+ functions/authoringFunctions.js               |  22 +--
+ functions/classroomFunctions.js               |   8 +-
+ functions/classroomSectionEntry.js            |   8 +-
+ functions/entry.js                            |   2 +-
+ functions/functionsCommon.js                  |   6 +-
+ functions/gradingFunctions.js                 |  16 +-
+ functions/lib/districtRequest.js              |   8 +-
+ functions/lib/latePassFinishReturn.js         |   2 +-
+ functions/lib/lessonDraftRun.js               |   4 +-
+ functions/lib/lessonImportStore.js            |   2 +-
+ functions/lib/studentAnswerHistoryStore.js    |   4 +-
+ functions/lib/weeklyPathSync.js               |   6 +-
+ functions/liveChallengeFunctions.js           |  40 ++---
+ functions/mathPathFunctions.js                |  12 +-
+ functions/testCycleFunctions.js               |  10 +-
+ tests/platform/districtRequest.test.mjs       |  10 +-
+ .../platform/liveChallengeBulkInvite.test.mjs |   2 +-
+ tests/platform/loggerMessageKey.test.mjs      | 147 ++++++++++++++++++
+ 19 files changed, 234 insertions(+), 87 deletions(-)
+ create mode 100644 tests/platform/loggerMessageKey.test.mjs
+
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index f587d4ed2..f278cb19b 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -1050,7 +1050,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+       studentId,
+       classId: membership.classId,
+       code: error?.code || null,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+       stack: error?.stack || null,
+     });
+     throw new HttpsError(
+@@ -1644,7 +1644,7 @@ function translateStudentControlsError(error) {
+     return new HttpsError(code, error.message, error.detail || undefined);
+   }
+   if (error instanceof HttpsError) return error;
+-  logger.error("Student assignment controls failed", { message: String(error?.message || error) });
++  logger.error("Student assignment controls failed", { error: String(error?.message || error) });
+   return new HttpsError("internal", "That change could not be saved. Nothing was changed; try again.");
+ }
+ 
+@@ -3354,7 +3354,7 @@ async function inviteStudentToClassLiveChallengeSafely(db, studentId) {
+     if (outcome.invited) logger.info("liveChallenge.lateInvite", { roomId: outcome.roomId, status: outcome.status });
+     return outcome;
+   } catch (error) {
+-    logger.error("liveChallenge.lateInvite.failed", { message: error?.message || String(error) });
++    logger.error("liveChallenge.lateInvite.failed", { error: error?.message || String(error) });
+     return { invited: false, reason: "failed" };
+   }
+ }
+@@ -3389,7 +3389,7 @@ async function inviteStudentsToClassLiveChallengeSafely(db, moved) {
+     if (summary.invited || summary.notReached) logger.info("liveChallenge.bulkLateInvite", summary);
+     return summary;
+   } catch (error) {
+-    logger.error("liveChallenge.bulkLateInvite.failed", { message: error?.message || String(error) });
++    logger.error("liveChallenge.bulkLateInvite.failed", { error: error?.message || String(error) });
+     return { considered: 0, invited: 0, notReached: 0, failed: true };
+   }
+ }
+@@ -4058,7 +4058,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+     });
+   } catch (error) {
+     if (error instanceof HttpsError) throw error;
+-    logger.error("combineStudentAccounts commit failed", { keepId, retireId, code: error?.code || null, message: error?.message || String(error) });
++    logger.error("combineStudentAccounts commit failed", { keepId, retireId, code: error?.code || null, error: error?.message || String(error) });
+     throw new HttpsError("internal", "The two accounts could not be combined, and nothing was changed. The server logged the exact cause.");
+   }
+ 
+@@ -4068,7 +4068,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+   try {
+     afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef });
+   } catch (error) {
+-    logger.error("combineStudentAccounts after-commit steps failed", { keepId, retireId, message: error?.message || String(error) });
++    logger.error("combineStudentAccounts after-commit steps failed", { keepId, retireId, error: error?.message || String(error) });
+     afterCommit = { failures: [`Signing out the retired account and moving its records' access: ${error?.message || "failed"}. Run Combine again to finish.`] };
+   }
+   return {
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 165a8b318..389b413ba 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -171,7 +171,7 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
+     // is waiting on. Record it and let the original failure surface.
+     logger.warn("Could not refund an Assignment AI usage reservation", {
+       teacherUid,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+   }
+ }
+@@ -188,7 +188,7 @@ async function recordAssignmentAiFailure(db, entry) {
+     }));
+   } catch (error) {
+     logger.warn("Could not write an Assignment AI failure audit record", {
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+   }
+ }
+@@ -205,7 +205,7 @@ function translateAssignmentAiError(error, context = {}) {
+       classified: true,
+       code: error.code || null,
+       httpStatus: error.status || null,
+-      message: String(error.message || "").slice(0, 500),
++      error: String(error.message || "").slice(0, 500),
+       diagnostics: error.details || null,
+     });
+     return new HttpsError(
+@@ -219,7 +219,7 @@ function translateAssignmentAiError(error, context = {}) {
+     ...context,
+     classified: false,
+     name: error?.name || null,
+-    message: rawMessage,
++    error: rawMessage,
+   });
+   if (/OPENAI_API_KEY\s+is not configured/i.test(rawMessage)) {
+     return new HttpsError(
+@@ -274,7 +274,7 @@ async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome
+       return;
+     } catch (error) {
+       if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
+-      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
++      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, error: String(error?.message ?? error).slice(0, 200) });
+     }
+   }
+ }
+@@ -717,7 +717,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
+       targetAssignmentId,
+       uid: request.auth?.uid || null,
+       code: error?.code || null,
+-      message: String(error?.message || error || "Unknown error").slice(0, 1000),
++      error: String(error?.message || error || "Unknown error").slice(0, 1000),
+       stack: String(error?.stack || "").slice(0, 4000),
+     });
+     throw new HttpsError(
+@@ -1115,7 +1115,7 @@ exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecove
+     logger.error("Recovery V2 preview failed", {
+       assignmentId,
+       uid: request.auth?.uid || null,
+-      message: String(error?.message || error || "Unknown error").slice(0, 1000),
++      error: String(error?.message || error || "Unknown error").slice(0, 1000),
+       stack: String(error?.stack || "").slice(0, 4000),
+     });
+     throw new HttpsError("unavailable", "MathMaster could not prepare this Recovery preview. Nothing was changed.", { reason: "recovery-upgrade-preview-failed" });
+@@ -1219,7 +1219,7 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
+     logger.error("Recovery V2 commit failed", {
+       assignmentId,
+       uid: request.auth?.uid || null,
+-      message: String(error?.message || error || "Unknown error").slice(0, 1000),
++      error: String(error?.message || error || "Unknown error").slice(0, 1000),
+     });
+     throw new HttpsError("failed-precondition", error.message || "MathMaster refused the Recovery upgrade. Nothing was changed.");
+   }
+@@ -1344,7 +1344,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
+       assignmentId,
+       uid: request.auth?.uid || null,
+       code: error?.code || null,
+-      message: String(error?.message || error || "Unknown error").slice(0, 1000),
++      error: String(error?.message || error || "Unknown error").slice(0, 1000),
+       stack: String(error?.stack || "").slice(0, 4000),
+     });
+     throw new HttpsError(
+@@ -1820,7 +1820,7 @@ exports.assignmentAiSelfTest = onCall({
+     apiKey = readOpenAiApiKey();
+   } catch (error) {
+     logger.error("Assignment AI self-test could not read the provider credential", {
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+     return {
+       ok: false,
+@@ -1848,7 +1848,7 @@ exports.assignmentAiSelfTest = onCall({
+       requestedModel,
+       code,
+       httpStatus: error?.status || null,
+-      message: String(error?.message || error).slice(0, 500),
++      error: String(error?.message || error).slice(0, 500),
+       diagnostics: error?.details || null,
+     });
+     return {
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index af0d75a12..209d4e347 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -525,7 +525,7 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, withRequestBe
+     try {
+       googleAccountEmail = await classroomLib().fetchGoogleAccountEmail(tokens);
+     } catch (emailError) {
+-      logger.warn("Could not read the connected Google account email", { message: emailError?.message || String(emailError) });
++      logger.warn("Could not read the connected Google account email", { error: emailError?.message || String(emailError) });
+     }
+     await classroomLib().saveTeacherTokens(tokens, stateData.createdBy, { googleAccountEmail });
+     res.redirect(302, `${appBaseUrl}?classroomConnected=1`);
+@@ -748,7 +748,7 @@ exports.listClassroomCourseMappings = onCall(withCallerDistrict("listClassroomCo
+       teacherUid,
+       code: error?.code || null,
+       name: error?.name || null,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+     throw new HttpsError(
+       "internal",
+@@ -3054,7 +3054,7 @@ exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeS
+   // (lib/classroomReconcileRuns.js): one read a run.
+   // The line is an extra: a failed read of it must not take the monitor down.
+   const reconcile = await classroomReconcileRuns.readTeacherReconcileRuns(db, teacherUid).catch((error) => {
+-    logger.warn("The grade passback monitor could not read the teacher's reconcile runs", { teacherUid, message: String(error?.message || error) });
++    logger.warn("The grade passback monitor could not read the teacher's reconcile runs", { teacherUid, error: String(error?.message || error) });
+     return { runs: [], complete: true };
+   });
+   if (!reconcile.complete) {
+@@ -3254,7 +3254,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
+       afterData,
+       onError: (error) => logger.warn("Support-profile change: could not tell which assignments it moved", {
+         studentId: event.params.studentId,
+-        message: String(error?.message || error),
++        error: String(error?.message || error),
+       }),
+     });
+     const profileOnlyIds = new Set(profileMovedIds.filter((id) => !changedAssignmentIds.includes(id)));
+diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
+index 3ff4d2e77..b077697cb 100644
+--- a/functions/classroomSectionEntry.js
++++ b/functions/classroomSectionEntry.js
+@@ -361,7 +361,7 @@ async function publishOneSection({
+       assignmentId,
+       courseId,
+       sectionKey: target.sectionKey,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+     await finishSectionPublication(linkRef, claim.attemptId, {
+       status: "failed",
+@@ -718,7 +718,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+       afterData,
+       onError: (error) => logger.warn("Support-profile change: could not tell which assignments it moved", {
+         studentId: event.params.studentId,
+-        message: String(error?.message || error),
++        error: String(error?.message || error),
+       }),
+     });
+     const profileOnlyIds = new Set(profileMovedIds.filter((id) => !assignmentIds.includes(id)));
+@@ -750,7 +750,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+           studentId: event.params.studentId,
+           counts: runTally.counts,
+           onError: (error) => logger.warn("Reconcile run report was not written", {
+-            assignmentId, studentId: event.params.studentId, message: String(error?.message || error),
++            assignmentId, studentId: event.params.studentId, error: String(error?.message || error),
+           }),
+         })
+         : null);
+@@ -778,7 +778,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+         gradeData: afterData,
+         assignmentId,
+         onError: (error) => logger.warn("Reduced-workload projection failed; grading every included item", {
+-          assignmentId, studentId: event.params.studentId, message: String(error?.message || error),
++          assignmentId, studentId: event.params.studentId, error: String(error?.message || error),
+         }),
+       });
+       // A teacher's overrides decide the grade MathMaster shows, so every
+diff --git a/functions/entry.js b/functions/entry.js
+index 44210c5c7..ea70b1222 100644
+--- a/functions/entry.js
++++ b/functions/entry.js
+@@ -372,7 +372,7 @@ exports.shadowAssignmentKeys = onDocumentWritten('assignments/{assignmentId}', w
+     // the next write of this assignment (or the backfill) tries again.
+     logger.error('Assignment answer keys could not be stored in shadow', {
+       assignmentId,
+-      message: String(error?.message || error).slice(0, 300),
++      error: String(error?.message || error).slice(0, 300),
+     });
+   }
+ }));
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 7c1f56b70..92733fb0a 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -112,7 +112,7 @@ async function resolveCheckpointClassPeriod(db, classId, gradeData, cache) {
+     const classSnapshot = await db.collection("classes").doc(key).get();
+     period = classSnapshot.exists ? String(classSnapshot.data()?.period || "") || null : null;
+   } catch (error) {
+-    logger.warn("Could not read class record for checkpoint finalization", { classId: key, message: error.message });
++    logger.warn("Could not read class record for checkpoint finalization", { classId: key, error: error.message });
+   }
+   cache.set(key, period);
+   return period || String(gradeData?.classPeriod || "") || null;
+@@ -145,7 +145,7 @@ async function studentOmittedFor({ assignment, gradeData, assignmentId, answered
+     nowValue,
+     onError: (error) => logger.warn("Reduced-workload projection failed; counting every included item", {
+       assignmentId: String(assignmentId || ""),
+-      message: String(error?.message || error),
++      error: String(error?.message || error),
+     }),
+   });
+ }
+@@ -720,7 +720,7 @@ async function safeBuildTemplateIssuePlan(question, { operation = "path-validati
+       familyId: question?.familyId || null,
+       questionType: question?.questionType || null,
+       pathToolId: question?.pathToolId || question?.toolId || question?.tool?.id || null,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+       stack: error?.stack || null,
+     });
+     return {
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index c4740eea7..936649957 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -477,7 +477,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
+         // One unfinalizable checkpoint must not stop the batch. It stays active
+         // and is retried on the next run.
+         outcomes.failed = (outcomes.failed || 0) + 1;
+-        logger.error("Could not finalize a response checkpoint", { checkpointId: snapshot.id, message: error.message });
++        logger.error("Could not finalize a response checkpoint", { checkpointId: snapshot.id, error: error.message });
+       }
+     }
+     logger.info("Deadline response checkpoint batch complete", { examined: due.size + unhinted.size, unhinted: unhinted.size, ...outcomes });
+@@ -1226,7 +1226,7 @@ async function readRecoveryMisconceptionRecords(gradeRef, assignmentId, recovery
+     ]);
+     return [...attemptEvents.docs, ...recoveryEvidence.docs].map((doc) => doc.data() || {});
+   } catch (error) {
+-    logger.warn("Recovery misconception evidence unavailable; Practice is untargeted", { assignmentId, message: error?.message });
++    logger.warn("Recovery misconception evidence unavailable; Practice is untargeted", { assignmentId, error: error?.message });
+     return null;
+   }
+ }
+@@ -1404,7 +1404,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+     if (error?.name === "RecoveryTransitionError") {
+       throw new HttpsError("failed-precondition", error.message || error.code, { code: error.code });
+     }
+-    logger.error("Section recovery action failed", { studentId, assignmentId, section, action, message: error?.message });
++    logger.error("Section recovery action failed", { studentId, assignmentId, section, action, error: error?.message });
+     throw new HttpsError("internal", "Recovery could not be updated. Your work is still saved; try again.");
+   }
+ }));
+@@ -1625,7 +1625,7 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
+     if (error?.name === "RecoveryTransitionError") {
+       throw new HttpsError("failed-precondition", error.message || error.code, { code: error.code });
+     }
+-    logger.error("Held Recovery resolution failed", { studentId, assignmentId, section, action, message: error?.message });
++    logger.error("Held Recovery resolution failed", { studentId, assignmentId, section, action, error: error?.message });
+     throw new HttpsError("internal", "The Recovery could not be updated. Nothing was changed; try again.");
+   }
+ }));
+@@ -3157,7 +3157,7 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCa
+           // active and is retried, exactly as the scheduler would retry it.
+           outcomes.failed = (outcomes.failed || 0) + 1;
+           logger.error("Could not finalize a checkpoint during a recovery sweep", {
+-            assignmentId, classId, checkpointId: snapshot.id, message: error.message,
++            assignmentId, classId, checkpointId: snapshot.id, error: error.message,
+           });
+         }
+       }
+@@ -3805,7 +3805,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, withCaller
+       applied.push({ ...receipt, studentId: proposal.studentId, draftKey: proposal.draftKey });
+     } catch (error) {
+       logger.error("Could not apply a workspace draft recovery", {
+-        assignmentId, classId, studentId: proposal.studentId, draftKey: proposal.draftKey, message: error.message,
++        assignmentId, classId, studentId: proposal.studentId, draftKey: proposal.draftKey, error: error.message,
+       });
+       applied.push({
+         actionId: proposal.actionId,
+@@ -4735,7 +4735,7 @@ const myTeamsLatePassSteps = async (db) => {
+       // The use's own reading (rewardsFunctions.js practicePassStoreInput).
+       gradeEffect: myTeamsPracticeGradeEffect,
+     }),
+-    onError: (error) => logger.warn("TEAMS card: the Late Pass step was left out", { message: String(error?.message || error) }),
++    onError: (error) => logger.warn("TEAMS card: the Late Pass step was left out", { error: String(error?.message || error) }),
+   };
+ };
+ 
+@@ -4746,7 +4746,7 @@ const myTeamsClassPasses = async (db) => {
+       ...input, assess: myTeamsLatePassAssess, gradeEffect: myTeamsPracticeGradeEffect,
+       readOpenReviews: (classId) => latePassFactsLib.readOpenIntegrityReviews(db, classId),
+     }),
+-    onError: (error) => logger.warn("TEAMS outlook: \"With your passes\" was left out", { message: String(error?.message || error) }),
++    onError: (error) => logger.warn("TEAMS outlook: \"With your passes\" was left out", { error: String(error?.message || error) }),
+   };
+ };
+ 
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index 467944369..d23f82c8f 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -78,7 +78,7 @@ async function refreshKnownDistricts(loaded) {
+   try {
+     loaded.setDistrictRecordProfiles(await readActiveDistrictProfiles());
+   } catch (error) {
+-    logger.warn("District records could not be read; the districts known before are kept.", { message: String(error?.message ?? error).slice(0, 300) });
++    logger.warn("District records could not be read; the districts known before are kept.", { error: String(error?.message ?? error).slice(0, 300) });
+   }
+ }
+ 
+@@ -352,7 +352,7 @@ async function districtIsInactive(district) {
+     if (!districtAnswers.has(district) && districtAnswers.size >= DISTRICT_ANSWER_LIMIT) districtAnswers.delete(districtAnswers.keys().next().value);
+     districtAnswers.set(district, code);
+   } catch (error) {
+-    logger.warn("A district's record could not be read; its last answer is kept.", { district, message: String(error?.message ?? error).slice(0, 300) });
++    logger.warn("A district's record could not be read; its last answer is kept.", { district, error: String(error?.message ?? error).slice(0, 300) });
+   }
+   return INACTIVE_ANSWERS.has(districtAnswers.get(district));
+ }
+@@ -679,7 +679,7 @@ function withEachDistrict(name, listDistricts, handler) {
+   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
+   return async function eachDistrictHandler(event, ...rest) {
+     const listed = await Promise.resolve().then(() => list()).catch((error) => {
+-      logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, message: String(error?.message ?? error).slice(0, 300) });
++      logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, error: String(error?.message ?? error).slice(0, 300) });
+       throw error;
+     });
+     const loaded = await loadTenancy();
+@@ -725,7 +725,7 @@ function withEachDistrict(name, listDistricts, handler) {
+         await runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
+       } catch (error) {
+         failures.push({ district, error });
+-        logger.error(`${name} failed for one district; the others still run.`, { name, district, message: String(error?.message ?? error).slice(0, 300) });
++        logger.error(`${name} failed for one district; the others still run.`, { name, district, error: String(error?.message ?? error).slice(0, 300) });
+       }
+     }
+     if (failures.length) {
+diff --git a/functions/lib/latePassFinishReturn.js b/functions/lib/latePassFinishReturn.js
+index 13a23da6d..4dd5bc18c 100644
+--- a/functions/lib/latePassFinishReturn.js
++++ b/functions/lib/latePassFinishReturn.js
+@@ -72,7 +72,7 @@ async function returnFinishedLatePass(db, { assignmentId, studentId, nowMs = Dat
+     const pendingRemoved = await removePendingFinal(db, { assignmentId: assignment, studentId: student });
+     return { queued: Number(count) > 0, pendingRemoved };
+   } catch (error) {
+-    logger?.warn?.("latePassFinishReturn: the Classroom return was not queued", { assignmentId: assignment, message: error?.message });
++    logger?.warn?.("latePassFinishReturn: the Classroom return was not queued", { assignmentId: assignment, error: error?.message });
+     return { queued: false, pendingRemoved: 0 };
+   }
+ }
+diff --git a/functions/lib/lessonDraftRun.js b/functions/lib/lessonDraftRun.js
+index ba519b045..2de7e7426 100644
+--- a/functions/lib/lessonDraftRun.js
++++ b/functions/lib/lessonDraftRun.js
+@@ -76,7 +76,7 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
+     try {
+       await settleAiSpend({ db, stamp, reservation: record.reservation, actualMicros: 0, outcome: "abandoned", tier: "large" });
+     } catch (error) {
+-      logger?.warn?.("A dead draft's reservation could not be released.", { importId, message: String(error?.message ?? error).slice(0, 200) });
++      logger?.warn?.("A dead draft's reservation could not be released.", { importId, error: String(error?.message ?? error).slice(0, 200) });
+     }
+   }
+   const revert = (extra = {}) => ref.set(stamp(ref, { ...record, ...extra }, { stored: first }));
+@@ -148,7 +148,7 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
+       try {
+         await settleAiSpend({ db, stamp, reservation, actualMicros: spent.costMicros, outcome: "failed", tier: "large", tokensIn: spent.tokensIn, tokensOut: spent.tokensOut, tokensCached: spent.tokensCached });
+       } catch (settleError) {
+-        logger?.error?.("A draft's spend could not be settled.", { importId, message: String(settleError?.message ?? settleError).slice(0, 200) });
++        logger?.error?.("A draft's spend could not be settled.", { importId, error: String(settleError?.message ?? settleError).slice(0, 200) });
+       }
+     }
+     const code = error instanceof LessonImportError || error?.name === "AiSpendError" ? error.code : "internal";
+diff --git a/functions/lib/lessonImportStore.js b/functions/lib/lessonImportStore.js
+index 89da333c2..6e575ff23 100644
+--- a/functions/lib/lessonImportStore.js
++++ b/functions/lib/lessonImportStore.js
+@@ -125,7 +125,7 @@ async function purgeExpiredImports({ db, files, district, nowMs, pageSize = 200,
+         removedThisPage += 1;
+       } catch (error) {
+         summary.failed += 1;
+-        logger?.warn?.("A lesson import could not be purged; it will be tried again tomorrow.", { importId: doc.id, message: String(error?.message ?? error).slice(0, 200) });
++        logger?.warn?.("A lesson import could not be purged; it will be tried again tomorrow.", { importId: doc.id, error: String(error?.message ?? error).slice(0, 200) });
+       }
+     }
+     if (snapshot.size < pageSize || removedThisPage === 0) break;
+diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
+index 265f14e73..19773fbb5 100644
+--- a/functions/lib/studentAnswerHistoryStore.js
++++ b/functions/lib/studentAnswerHistoryStore.js
+@@ -54,7 +54,7 @@ async function captureSwitches(db, { nowMs = Date.now() } = {}) {
+     switches = history.captureSwitchesFromFlag(snapshot.exists ? snapshot.data() : null);
+   } catch (error) {
+     logger.warn("student data capture: the switch could not be read, so nothing is captured", {
+-      event: "studentDataCaptureSwitchUnread", code: error?.code || null, message: error?.message || String(error),
++      event: "studentDataCaptureSwitchUnread", code: error?.code || null, error: error?.message || String(error),
+     });
+   }
+   cachedSwitches = { atMs: nowMs, switches };
+@@ -75,7 +75,7 @@ const missed = (capture, recordId, error) => {
+     capture,
+     recordId: recordId || null,
+     code: error?.code || null,
+-    message: error?.message || String(error),
++    error: error?.message || String(error),
+   });
+   return "missed";
+ };
+diff --git a/functions/lib/weeklyPathSync.js b/functions/lib/weeklyPathSync.js
+index 836b19a97..fe870a35d 100644
+--- a/functions/lib/weeklyPathSync.js
++++ b/functions/lib/weeklyPathSync.js
+@@ -175,7 +175,7 @@ async function syncWeeklyPathClassWeek({
+         results.push({ studentId, published: true, courseWorkId, ...waiting });
+       } catch (error) {
+         logger?.error?.("Weekly Path grade return failed again for one student", {
+-          classId, weekKey, studentId, message: error?.message || String(error),
++          classId, weekKey, studentId, error: error?.message || String(error),
+         });
+         results.push({ studentId, published: false, reason: SKIP.RETURN_PENDING, gradeWritten: true, ...waiting });
+       }
+@@ -213,7 +213,7 @@ async function syncWeeklyPathClassWeek({
+     } catch (error) {
+       // One broken link must not cost the rest of the class their grade.
+       logger?.error?.("Weekly Path grade write failed for one student", {
+-        classId, weekKey, studentId, message: error?.message || String(error),
++        classId, weekKey, studentId, error: error?.message || String(error),
+       });
+       results.push({ studentId, published: false, reason: "classroom_rejected_the_grade_write", score });
+       continue;
+@@ -226,7 +226,7 @@ async function syncWeeklyPathClassWeek({
+       // records the write as ours: the next run would otherwise find a grade it
+       // has no record of, take it for the teacher's, and never finish.
+       logger?.error?.("Weekly Path grade was written but not returned for one student", {
+-        classId, weekKey, studentId, message: error?.message || String(error),
++        classId, weekKey, studentId, error: error?.message || String(error),
+       });
+       results.push({ studentId, published: false, reason: SKIP.RETURN_PENDING, gradeWritten: true, score, points, gradedAsOf });
+     }
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a748..271cc8847 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -779,7 +779,7 @@ async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
+       roomId: recovery.roomId,
+       teacherEmail,
+       fields: { status: challenge.LIVE_CHALLENGE_STATUS.CANCELLED, staleSession: true, updatedAt: FieldValue.serverTimestamp() },
+-    }).catch((error) => logger.error("liveChallenge.staleInvites.failed", { roomId: recovery.roomId, message: error?.message }));
++    }).catch((error) => logger.error("liveChallenge.staleInvites.failed", { roomId: recovery.roomId, error: error?.message }));
+   }
+   return recovery;
+ }
+@@ -1248,9 +1248,9 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+     await db.runTransaction(async (transaction) => {
+       const pointer = await transaction.get(activePointerRef);
+       if (pointer.exists && pointer.data()?.roomId === roomRef.id) transaction.delete(activePointerRef);
+-    }).catch((releaseError) => logger.error("liveChallenge.create.releasePointer.failed", { roomId: roomRef.id, message: releaseError?.message }));
++    }).catch((releaseError) => logger.error("liveChallenge.create.releasePointer.failed", { roomId: roomRef.id, error: releaseError?.message }));
+     await retireUnusedChallengeRoom(db, { roomRef, privateRef, teacherEmail, invitesMayExist: true })
+-      .catch((retireError) => logger.error("liveChallenge.create.retire.failed", { roomId: roomRef.id, message: retireError?.message }));
++      .catch((retireError) => logger.error("liveChallenge.create.retire.failed", { roomId: roomRef.id, error: retireError?.message }));
+     throw error;
+   }
+ 
+@@ -1897,7 +1897,7 @@ function writeExactStandingsProjection(transaction, { districtStamp,
+     }));
+     return true;
+   } catch (error) {
+-    logger.error("liveChallenge.standings.exact.failed", { roomId: roomRef.id, kind, message: error?.message || String(error) });
++    logger.error("liveChallenge.standings.exact.failed", { roomId: roomRef.id, kind, error: error?.message || String(error) });
+     return false;
+   }
+ }
+@@ -2566,7 +2566,7 @@ async function deliverLiveChallengeRewardsFromResult(db, result) {
+   if (delivery?.status === "skipped" && result.roomId) {
+     await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(String(result.roomId))
+       .update({ rewardsSkipReason: String(delivery.reason || "skipped") })
+-      .catch((error) => logger.warn("liveChallenge.rewards.skipReason.unrecorded", { roomId: result.roomId, message: error?.message || String(error) }));
++      .catch((error) => logger.warn("liveChallenge.rewards.skipReason.unrecorded", { roomId: result.roomId, error: error?.message || String(error) }));
+   }
+ }
+ 
+@@ -2612,7 +2612,7 @@ async function runLiveChallengeFinalizationEffects(db, roomId) {
+       outcomes[name] = "done";
+     } catch (error) {
+       outcomes[name] = "failed";
+-      logger.error("liveChallenge.finalization.effect.failed", { roomId, effect: name, message: error?.message || String(error) });
++      logger.error("liveChallenge.finalization.effect.failed", { roomId, effect: name, error: error?.message || String(error) });
+     }
+   }
+ 
+@@ -2627,7 +2627,7 @@ async function runLiveChallengeFinalizationEffects(db, roomId) {
+       outcomes.privateCleanup = "done";
+     } catch (error) {
+       outcomes.privateCleanup = "failed";
+-      logger.warn("liveChallenge.finalization.privateCleanup.failed", { roomId, message: error?.message || String(error) });
++      logger.warn("liveChallenge.finalization.privateCleanup.failed", { roomId, error: error?.message || String(error) });
+     }
+   }
+   const districtStamp = await districtStampFor();
+@@ -2748,7 +2748,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status,
+       roomId,
+       teacherEmail: room.teacherEmail,
+       fields: { status: lifecycle.SESSION_STATUS.CANCELLED, staleSession: true, updatedAt: FieldValue.serverTimestamp() },
+-    }).catch((error) => logger.error("liveChallenge.cancelInvites.failed", { roomId, message: error?.message }));
++    }).catch((error) => logger.error("liveChallenge.cancelInvites.failed", { roomId, error: error?.message }));
+     return { roomId, status: lifecycle.SESSION_STATUS.CANCELLED };
+   }
+ 
+@@ -2757,7 +2757,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status,
+   // already durably finished and the sweep retries anything that failed.
+   await runLiveChallengeFinalizationEffects(db, roomId).catch((error) => logger.error(
+     "liveChallenge.finalization.effects.failed",
+-    { roomId, message: error?.message || String(error) },
++    { roomId, error: error?.message || String(error) },
+   ));
+   if (outcome.alreadyApplied) {
+     return { roomId, status: outcome.room.status, roundCount: Number(outcome.room.roundCount) || 0, alreadyApplied: true };
+@@ -2910,7 +2910,7 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
+   } catch (error) {
+     // NOT_FOUND: the game ended and its private state is gone.
+     if (error?.code !== 5) {
+-      logger.warn("liveChallenge.hostHeard.failed", { roomId, message: error?.message || String(error) });
++      logger.warn("liveChallenge.hostHeard.failed", { roomId, error: error?.message || String(error) });
+     }
+   }
+ }
+@@ -3222,7 +3222,7 @@ async function sweepLiveChallengeRoom(db, privateDoc, nowMs, settings) {
+     if ((toDate(latest.data()?.serverSweepDueAt)?.getTime() ?? null) !== seenDueMs) return;
+     transaction.update(privateDoc.ref, { serverSweepDueAt: liveChallengeSweepDate(nextDueMs) });
+   }).then(() => outcome, async (error) => {
+-    logger.error("liveChallenge.serverSweep.rescheduleFailed", { roomId: privateDoc.id, message: error?.message || String(error) });
++    logger.error("liveChallenge.serverSweep.rescheduleFailed", { roomId: privateDoc.id, error: error?.message || String(error) });
+     await privateDoc.ref.update({
+       serverSweepDueAt: liveChallengeSweepDate(nowMs + serverSweep.SERVER_RESCHEDULE_FAILURE_BACKOFF_MS),
+     }, { lastUpdateTime: privateDoc.updateTime }).catch(() => {});
+@@ -3280,7 +3280,7 @@ async function sweepLiveChallengeRoom(db, privateDoc, nowMs, settings) {
+     // their own deadline): look again soon. Anything else: back off.
+     const stillRunning = error?.details?.lifecycle === lifecycle.LIFECYCLE_REJECTION.ROUND_IN_PROGRESS;
+     if (!stillRunning) {
+-      logger.error("liveChallenge.serverSweep.failed", { roomId: roomRef.id, action: plan.action, message: error?.message || String(error) });
++      logger.error("liveChallenge.serverSweep.failed", { roomId: roomRef.id, action: plan.action, error: error?.message || String(error) });
+     }
+     await reschedule(nowMs + (stillRunning ? serverSweep.SERVER_RECHECK_MS : serverSweep.SERVER_FAILURE_BACKOFF_MS), null);
+     return stillRunning ? "stillRunning" : "failed";
+@@ -3314,7 +3314,7 @@ async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now(),
+   for (const privateDoc of due.docs) {
+     // eslint-disable-next-line no-await-in-loop
+     const outcome = await sweepLiveChallengeRoom(db, privateDoc, nowMs, settings).catch((error) => {
+-      logger.error("liveChallenge.serverSweep.roomFailed", { roomId: privateDoc.id, message: error?.message || String(error) });
++      logger.error("liveChallenge.serverSweep.roomFailed", { roomId: privateDoc.id, error: error?.message || String(error) });
+       return "failed";
+     });
+     outcomes[privateDoc.id] = outcome;
+@@ -3492,7 +3492,7 @@ exports.advanceLiveChallenge = onCall(withCallerDistrict("advanceLiveChallenge",
+   if (outcome.finished) {
+     await runLiveChallengeFinalizationEffects(db, roomId).catch((error) => logger.error(
+       "liveChallenge.finalization.effects.failed",
+-      { roomId, message: error?.message || String(error) },
++      { roomId, error: error?.message || String(error) },
+     ));
+     return { roomId, status: lifecycle.SESSION_STATUS.FINISHED, roundCount: Number(room.roundCount) || 0 };
+   }
+@@ -3960,7 +3960,7 @@ async function maybeCompressLiveChallengeRoundAfterThreshold(db, { roomRef, roun
+     const { serverSweep } = await liveChallengeEngine();
+     await getFirestore().collection(LIVE_CHALLENGE_PRIVATE).doc(roomRef.id).update({
+       serverSweepDueAt: liveChallengeSweepDate(serverSweep.sweepDueAfterOpeningMs({ endsAtMs: targetEndsAtMs })),
+-    }).catch((error) => logger.warn("liveChallenge.compress.sweepDue.failed", { roomId: roomRef.id, message: error?.message || String(error) }));
++    }).catch((error) => logger.warn("liveChallenge.compress.sweepDue.failed", { roomId: roomRef.id, error: error?.message || String(error) }));
+   }
+ 
+   return { compressed, answeredCount, joinedCount, thresholdCount };
+@@ -4315,7 +4315,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
+     }).catch((error) => logger.error("liveChallenge.roundCompression.failed", {
+       roomId,
+       roundIndex: submittedRound,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     }));
+   }
+ 
+@@ -4989,18 +4989,18 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
+       // eslint-disable-next-line no-await-in-loop
+       await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => logger.error(
+         "liveChallenge.finalization.sweep.failed",
+-        { roomId: resultDoc.id, message: error?.message || String(error) },
++        { roomId: resultDoc.id, error: error?.message || String(error) },
+       ));
+     }
+   } catch (error) {
+-    logger.error("liveChallenge.finalization.sweep.queryFailed", { message: error?.message || String(error) });
++    logger.error("liveChallenge.finalization.sweep.queryFailed", { error: error?.message || String(error) });
+   }
+ 
+   try {
+     await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+   } catch (error) {
+     logger.error("liveChallenge.classPoints.retryJobs.failed", {
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+   }
+ 
+@@ -5062,7 +5062,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
+     } catch (error) {
+       logger.error("liveChallenge.classPoints.recoveryRoom.failed", {
+         roomId: roomDoc.id,
+-        message: error?.message || String(error),
++        error: error?.message || String(error),
+       });
+     }
+   }
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c92e1df97..d28bd1895 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -152,7 +152,7 @@ async function withPathCallableDiagnostics(operation, handler) {
+     const diagnosticId = pathDiagnosticId(operation);
+     logger.error("Unexpected My Math Path callable failure", {
+       operation, diagnosticId,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+       stack: error?.stack || null,
+     });
+     throw new HttpsError(
+@@ -1953,7 +1953,7 @@ exports.publishWeeklyPathGrades = onSchedule({
+     } catch (error) {
+       // One broken class must not stop the rest from being graded.
+       logger.error("Weekly Path grade publishing failed for one class", {
+-        classId, weekKey, message: error?.message || String(error),
++        classId, weekKey, error: error?.message || String(error),
+       });
+     }
+   }
+@@ -2826,7 +2826,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+         sessionId,
+         activeDisplayCode,
+         bankQuestionId: tentativeQuestion.id,
+-        message: error?.message || String(error),
++        error: error?.message || String(error),
+       });
+       remainingCandidates = remainingCandidates.filter((candidate) => candidate.id !== tentativeQuestion.id);
+     }
+@@ -3351,7 +3351,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+       questionNumber: nextSummary.completedQuestions,
+       skillCode: activeSkillCode,
+       closedAt: now,
+-      onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, message: error?.message || String(error) }),
++      onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, error: error?.message || String(error) }),
+     });
+     transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
+     answerHistoryInput = {
+@@ -3629,7 +3629,7 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
+           now: Date.now(),
+         });
+       } catch (error) {
+-        logger.warn("Mastery history snapshot skipped", { studentId, eventKey, message: error?.message || String(error) });
++        logger.warn("Mastery history snapshot skipped", { studentId, eventKey, error: error?.message || String(error) });
+       }
+       // Whole, not merged: the pruned weeks map replaces the old one.
+       if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument, { stored: historySnapshot }));
+@@ -3681,7 +3681,7 @@ exports.hydrateAssignmentCcmr = onCall({
+   } catch (error) {
+     logger.error("Assignment CCMR bank hydration failed", {
+       teacherUid,
+-      message: error?.message || String(error),
++      error: error?.message || String(error),
+     });
+     throw new HttpsError("internal", "MathMaster could not prepare audited CCMR Practice for this assignment.");
+   }
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index f8757cb17..0c2d8643e 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -1227,14 +1227,14 @@ async function autoFinalizeSecureSessionSafely(db, ref, options, outcomes) {
+     // One session that cannot be finished must not stop the batch. It is
+     // looked at again after the backoff, so it cannot hold the batch's places.
+     outcomes.failed = (outcomes.failed || 0) + 1;
+-    logger.error("Could not finalize an abandoned secure exam", { examSessionId: ref.id, message: error?.message || String(error) });
++    logger.error("Could not finalize an abandoned secure exam", { examSessionId: ref.id, error: error?.message || String(error) });
+     const retryAt = Date.now() + secureExamAutoFinalize.RETRY_BACKOFF_MS;
+     await db.runTransaction(async (transaction) => {
+       const snapshot = await transaction.get(ref);
+       const current = snapshot.data() || {};
+       if (!snapshot.exists || !(Number(current.autoFinalizeAt) > 0 || current.autoFinalizeAt === undefined)) return;
+       transaction.set(ref, districtStamp(ref, { autoFinalizeAt: retryAt }, { stored: snapshot }), { merge: true });
+-    }).catch((backoffError) => logger.error("Could not defer an abandoned secure exam", { examSessionId: ref.id, message: backoffError?.message || String(backoffError) }));
++    }).catch((backoffError) => logger.error("Could not defer an abandoned secure exam", { examSessionId: ref.id, error: backoffError?.message || String(backoffError) }));
+     return "failed";
+   }
+ }
+@@ -5073,7 +5073,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+         },
+       });
+     } catch (error) {
+-      logger.error("testCycle.audience.addStudentFailed", { assignmentId, studentId, message: error?.message || String(error) });
++      logger.error("testCycle.audience.addStudentFailed", { assignmentId, studentId, error: error?.message || String(error) });
+       const entry = studentResults.find((result) => result.studentId === studentId);
+       entry.outcome = "failed";
+       entry.detail = "A server error stopped this student being added. Nothing was changed for them; try again.";
+@@ -5686,7 +5686,7 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
+       if (written.value?.already) return { outcome: BULK_OUTCOME.ALREADY_COMPLETE, detail: "Review was already waived." };
+       // A student who missed the Test is past the gate now: open their Retest.
+       await ensureMissedTestRetestIfDue(db, { assignmentId, assignment, policy, blueprint, shared, studentId, gradeData, teacherUid })
+-        .catch((error) => logger.warn("testCycle.bulk.missedRetestNotOpened", { assignmentId, studentId, message: error?.message || String(error) }));
++        .catch((error) => logger.warn("testCycle.bulk.missedRetestNotOpened", { assignmentId, studentId, error: error?.message || String(error) }));
+       return {
+         outcome: BULK_OUTCOME.SUCCEEDED,
+         detail: written.record.test.examSessionId ? null : "Their Test session is not open yet.",
+@@ -5702,7 +5702,7 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
+       ? { outcome: BULK_OUTCOME.ALREADY_COMPLETE, detail: "Their Test session is already open." }
+       : { outcome: BULK_OUTCOME.SUCCEEDED, detail: null };
+   } catch (error) {
+-    logger.error("testCycle.bulk.stepFailed", { assignmentId, studentId, action, message: error?.message || String(error) });
++    logger.error("testCycle.bulk.stepFailed", { assignmentId, studentId, action, error: error?.message || String(error) });
+     return {
+       outcome: BULK_OUTCOME.FAILED,
+       detail: error instanceof HttpsError
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 7a43a3970..c4bd5c8ea 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -233,7 +233,7 @@ test('withEachDistrict told no list, switch on: records that cannot be read, or
+     let restoreReader = standInDistrictRecordProfilesForTest(async () => { throw unreadable; });
+     try {
+       const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error === unreadable));
+-      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: 'the records could not be read' }]]);
++      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', error: 'the records could not be read' }]]);
+     } finally {
+       restoreReader();
+     }
+@@ -242,7 +242,7 @@ test('withEachDistrict told no list, switch on: records that cannot be read, or
+     try {
+       const missing = `No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run.`;
+       const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+-      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
++      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', error: missing }]]);
+     } finally {
+       restoreReader();
+     }
+@@ -270,14 +270,14 @@ test('withEachDistrict told no list, switch on: the program\'s own district miss
+     const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+     assert.deepEqual(logged, [
+       ["District records marked active are left out of the scheduled jobs' districts.", { problems: [{ id: CURRENT, code: 'malformed', reason: 'The district record is not valid.' }] }],
+-      ['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }],
++      ['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', error: missing }],
+     ]);
+     assert.equal(ran, 0, 'no pass ran, not even B\'s');
+     // The same with the record simply absent (no problem to report): the run still fails, logged once.
+     restoreProblems();
+     restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+     const absent = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+-    assert.deepEqual(absent, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
++    assert.deepEqual(absent, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', error: missing }]]);
+     assert.equal(ran, 0);
+   } finally {
+     restoreProblems();
+@@ -297,7 +297,7 @@ test('withEachDistrict told no list, switch on: with two districts in the progra
+   try {
+     const missing = "No active, valid district record for district-p, of the program's own list; no district's pass was run.";
+     const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+-    assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
++    assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', error: missing }]]);
+     assert.equal(ran, 0, 'no pass ran, not even the current district\'s');
+   } finally {
+     restoreProblems();
+diff --git a/tests/platform/liveChallengeBulkInvite.test.mjs b/tests/platform/liveChallengeBulkInvite.test.mjs
+index c611d8196..011300bb5 100644
+--- a/tests/platform/liveChallengeBulkInvite.test.mjs
++++ b/tests/platform/liveChallengeBulkInvite.test.mjs
+@@ -212,7 +212,7 @@ test("the bulk invite reads each teacher's active-game pointer, invites through
+   assert.match(wrapper, /const bulk = await liveChallengeBulkInvite\(\);\s*const summary = await bulk\.inviteMovedStudents\(\{\s*moved: typeof moved === "function" \? await moved\(bulk\) : moved,/);
+   assert.match(wrapper, /hasGame: async \(teacherEmail\) => Boolean\(String\(\(await db\.collection\(LIVE_CHALLENGE_TEACHER_ACTIVE\)\.doc\(teacherEmail\)\.get\(\)\)\.data\(\)\?\.roomId \|\| ""\)\.trim\(\)\),/);
+   assert.match(wrapper, /invite: \(studentId\) => inviteStudentToClassLiveChallengeSafely\(db, studentId\),/);
+-  assert.match(wrapper, /\} catch \(error\) \{\s*logger\.error\("liveChallenge\.bulkLateInvite\.failed", \{ message: error\?\.message \|\| String\(error\) \}\);\s*return \{ considered: 0, invited: 0, notReached: 0, failed: true \};/);
++  assert.match(wrapper, /\} catch \(error\) \{\s*logger\.error\("liveChallenge\.bulkLateInvite\.failed", \{ error: error\?\.message \|\| String\(error\) \}\);\s*return \{ considered: 0, invited: 0, notReached: 0, failed: true \};/);
+   // The loader reads the one module.
+   assert.match(region(index, 'async function liveChallengeBulkInvite() {', '\n}\n', 'the loader'), /import\("\.\/shared\/liveChallengeBulkInvite\.mjs"\)/);
+   // The single invite is still the one rule: the bulk path writes nothing itself, and the rules module touches no database.
+diff --git a/tests/platform/loggerMessageKey.test.mjs b/tests/platform/loggerMessageKey.test.mjs
+new file mode 100644
+index 000000000..cdd5eadc4
+--- /dev/null
++++ b/tests/platform/loggerMessageKey.test.mjs
+@@ -0,0 +1,147 @@
++// A logger call may not pass a `message` field beside its text.
++//
++// firebase-functions' logger takes the last plain object as the entry's fields,
++// then sets `message` to the text of the other arguments. A `message` field in
++// that object is therefore thrown away, and with it the reason something failed:
++//
++//   logger.error("Grading failed", { message: error.message })   // reason lost
++//   logger.error("Grading failed", { error: error.message })     // reason kept
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++const sourceFiles = () => {
++  const files = [];
++  const walk = (dir) => {
++    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++      const file = `${dir}/${entry.name}`;
++      if (entry.name === 'node_modules') continue;
++      if (entry.isDirectory()) walk(file);
++      else if (/\.(c|m)?js$/.test(entry.name)) files.push(file);
++    }
++  };
++  walk('functions');
++  walk('functions-path-admin');
++  return files;
++};
++
++// The source with everything inside strings, template text, comments and
++// regular expressions blanked (same length), so brackets and commas can be counted.
++export function maskSource(source) {
++  const out = source.split('');
++  const blank = (from, to) => { for (let i = from; i < to; i += 1) if (out[i] !== '\n') out[i] = '_'; };
++  const templates = []; // brace depth at which each open `${` closes
++  let depth = 0;
++  let last = ''; // last significant character, to tell a regex from a division
++  let i = 0;
++  const template = () => { // at the character after ` or after the } closing ${
++    const from = i;
++    while (i < source.length && source[i] !== '`' && !(source[i] === '$' && source[i + 1] === '{')) i += source[i] === '\\' ? 2 : 1;
++    blank(from, i);
++    if (source[i] === '`') { i += 1; last = '`'; return; }
++    i += 2; templates.push(depth); depth += 1; last = '{';
++  };
++  while (i < source.length) {
++    const c = source[i];
++    const next = source[i + 1];
++    if (c === '/' && next === '/') { const end = source.indexOf('\n', i); const to = end < 0 ? source.length : end; blank(i, to); i = to; continue; }
++    if (c === '/' && next === '*') { const end = source.indexOf('*/', i + 2); const to = end < 0 ? source.length : end + 2; blank(i, to); i = to; continue; }
++    if (c === '"' || c === "'") {
++      let j = i + 1;
++      while (j < source.length && source[j] !== c && source[j] !== '\n') j += source[j] === '\\' ? 2 : 1;
++      blank(i + 1, j); i = j + 1; last = c; continue;
++    }
++    if (c === '`') { i += 1; template(); continue; }
++    if (c === '/' && (last === '' || /[(,=:[!&|?{};+\-*%<>~^]/.test(last) || /\b(return|typeof|case)\s*$/.test(source.slice(Math.max(0, i - 8), i)))) {
++      let j = i + 1;
++      let inClass = false;
++      while (j < source.length && source[j] !== '\n' && (inClass || source[j] !== '/')) {
++        if (source[j] === '[') inClass = true; else if (source[j] === ']') inClass = false;
++        j += source[j] === '\\' ? 2 : 1;
++      }
++      blank(i + 1, j); i = j + 1; last = ')'; continue;
++    }
++    if (c === '{') depth += 1;
++    if (c === '}') {
++      depth -= 1;
++      if (templates.length && templates[templates.length - 1] === depth) { templates.pop(); i += 1; template(); continue; }
++    }
++    if (!/\s/.test(c)) last = c;
++    i += 1;
++  }
++  return out.join('');
++}
++
++// [start, end) of each comma-separated part between `open` and its closing bracket.
++function parts(mask, open) {
++  const found = [];
++  let depth = 0;
++  let from = open + 1;
++  for (let i = open; i < mask.length; i += 1) {
++    if ('([{'.includes(mask[i])) depth += 1;
++    else if (')]}'.includes(mask[i])) {
++      depth -= 1;
++      if (depth === 0) { if (mask.slice(from, i).trim()) found.push([from, i]); return found; }
++    } else if (mask[i] === ',' && depth === 1) { found.push([from, i]); from = i + 1; }
++  }
++  throw new Error('unbalanced source');
++}
++
++/** Lines of `logger.x(text, { …, message })` calls in `source`. */
++export function messageKeyCalls(source) {
++  const mask = maskSource(source);
++  const hits = [];
++  for (const call of mask.matchAll(/\blogger\s*(?:\?\.|\.)\s*(?:debug|info|warn|error|log|write)\s*(?:\?\.)?\(/g)) {
++    const args = parts(mask, call.index + call[0].length - 1);
++    if (args.length < 2) continue;
++    const [from, to] = args[args.length - 1];
++    const open = from + mask.slice(from, to).search(/\S/);
++    if (mask[open] !== '{') continue;
++    for (const [start, end] of parts(mask, open)) {
++      // The key as written: a name, or a quoted name.
++      if (/^\s*(message\b|(["'])message\2)\s*(:|$)/.test(source.slice(start, end).replace(/^(\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/))*/, ''))) {
++        hits.push(source.slice(0, start).split('\n').length);
++      }
++    }
++  }
++  return hits;
++}
++
++test('no logger call passes a message field beside its text', () => {
++  const offenders = sourceFiles().flatMap((file) => messageKeyCalls(fs.readFileSync(file, 'utf8')).map((line) => `${file}:${line}`));
++  assert.deepEqual(offenders, [], 'the logger overwrites `message`; name the field `error`');
++});
++
++test('the reader finds the field however the call is written, and only there', () => {
++  assert.equal(messageKeyCalls('logger.error("x", { message: e.message });').length, 1);
++  assert.equal(messageKeyCalls('logger.warn(`a ${b(")")} c`, {\n  id,\n  message,\n});').length, 1);
++  assert.equal(messageKeyCalls('logger?.info?.("x", { id: /[)]/.test(y), "message": z });').length, 1);
++  assert.equal(messageKeyCalls('logger.error("x", { error: e.message });').length, 0);
++  assert.equal(messageKeyCalls('logger.error("x", { rows: all.map((r) => ({ message: r })) });').length, 0);
++  assert.equal(messageKeyCalls('logger.error({ message: "kept: no text argument" });').length, 0);
++  assert.equal(messageKeyCalls('// logger.error("x", { message })\nconsole.error("x", { message });').length, 0);
++});
++
++test('the installed logger really does overwrite the field', () => {
++  let logger;
++  try {
++    logger = createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-functions/logger');
++  } catch {
++    return; // a job that installed no backend packages: the text checks above still ran
++  }
++  const lines = [];
++  const real = process.stderr.write.bind(process.stderr);
++  const realConsole = console.error;
++  console.error = (line) => lines.push(String(line));
++  process.stderr.write = (chunk) => { lines.push(String(chunk)); return true; };
++  try {
++    logger.error('x', { message: 'the-reason', error: 'kept-reason' });
++  } finally {
++    console.error = realConsole;
++    process.stderr.write = real;
++  }
++  const written = lines.join('');
++  assert.ok(written.includes('kept-reason'));
++  assert.ok(!written.includes('the-reason'));
++});
+-- 
+2.43.0
+
+
+From 10e0f35a6145354fd684550e758c4e309e14def7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:04:24 +0000
+Subject: [PATCH 2/3] Switch ledger: the logger field renames are a fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../functions/accountsFunctions.js.json       |  38 ++++++
+ .../functions/authoringFunctions.js.json      |  68 ++++++++++
+ .../functions/classroomFunctions.js.json      |  26 ++++
+ .../functions/classroomSectionEntry.js.json   |  26 ++++
+ .../switch-ledger/functions/entry.js.json     |   8 ++
+ .../functions/functionsCommon.js.json         |  20 +++
+ .../functions/gradingFunctions.js.json        |  50 +++++++
+ .../functions/lib/districtRequest.js.json     |  26 ++++
+ .../lib/latePassFinishReturn.js.json          |   8 ++
+ .../functions/lib/lessonDraftRun.js.json      |  14 ++
+ .../functions/lib/lessonImportStore.js.json   |   8 ++
+ .../lib/studentAnswerHistoryStore.js.json     |  14 ++
+ .../functions/lib/weeklyPathSync.js.json      |  20 +++
+ .../functions/liveChallengeFunctions.js.json  | 122 ++++++++++++++++++
+ .../functions/mathPathFunctions.js.json       |  38 ++++++
+ .../functions/shared/latePassBonus.mjs.json   |  70 ++++++++--
+ .../functions/testCycleFunctions.js.json      |  32 +++++
+ .../switch-ledger/notes/review-operations.md  |   9 ++
+ 18 files changed, 587 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/classroomFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/entry.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/functionsCommon.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/gradingFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/review-operations.md
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+new file mode 100644
+index 000000000..7d4dcb5a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -0,0 +1,38 @@
++[
++  {
++    "key": "215eb3e0f009c723",
++    "at": "+1042",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "48a03a83ecc66cb3",
++    "at": "+4037",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "9378f6ca7d0ad6b2",
++    "at": "+1627",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a4c51750fe66c8bb",
++    "at": "+3327",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "bdea0e75a0ba1796",
++    "at": "+3362",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "e2115383d5b99f9a",
++    "at": "+4027",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+new file mode 100644
+index 000000000..772a61216
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -0,0 +1,68 @@
++[
++  {
++    "key": "195f40a935290c88",
++    "at": "+714",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "195f40a935290c88#2",
++    "at": "+1111",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "195f40a935290c88#3",
++    "at": "+1214",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "195f40a935290c88#4",
++    "at": "+1339",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "1d040501e63ef0b3",
++    "at": "+218",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "65d77d5cc99b86a4",
++    "at": "+171",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "65d77d5cc99b86a4#2",
++    "at": "+187",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "65d77d5cc99b86a4#3",
++    "at": "+1813",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "9b28fba92a5e567e",
++    "at": "+273",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "c4a3785daf476044",
++    "at": "+1841",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "deb3c496e3616690",
++    "at": "+204",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+new file mode 100644
+index 000000000..9ba7982f6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -0,0 +1,26 @@
++[
++  {
++    "key": "30b1fc46cd261778",
++    "at": "+3241",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "4138e2333c923d70",
++    "at": "+523",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "728a037650b4c3ad",
++    "at": "+3041",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "c3a2d1fbb2cb1557",
++    "at": "+746",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+new file mode 100644
+index 000000000..40557607e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -0,0 +1,26 @@
++[
++  {
++    "key": "34ba9366bff4b1b1",
++    "at": "+748",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "62eb627fb009258f",
++    "at": "+776",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "bdfad659aeec37ca",
++    "at": "+716",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "fad07abf4c7b32c3",
++    "at": "+360",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+new file mode 100644
+index 000000000..2ff7e0b54
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "key": "b625d35ce9944bb5",
++    "at": "+371",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+new file mode 100644
+index 000000000..55315eb57
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -0,0 +1,20 @@
++[
++  {
++    "key": "536b3f52a3ec7f96",
++    "at": "+721",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "9713d21cf0a851cc",
++    "at": "+114",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "c0d38b9706622aee",
++    "at": "+147",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+new file mode 100644
+index 000000000..a5932967f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -0,0 +1,50 @@
++[
++  {
++    "key": "23425d1e7817e64c",
++    "at": "+4728",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "2f5d708ac37085e4",
++    "at": "+1224",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "369b708b09d8ff9c",
++    "at": "+1621",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "43a11156847cd1bd",
++    "at": "+4717",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "b29061bfd7427c89",
++    "at": "+1401",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "cd5d53f82eb44d21",
++    "at": "+477",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "d710070e82ced5de",
++    "at": "+3148",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "f17ef1615a6d876e",
++    "at": "+3796",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+new file mode 100644
+index 000000000..353bfa2e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -0,0 +1,26 @@
++[
++  {
++    "key": "2d15cebce6762d95",
++    "at": "+355",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "9ad8236c5c6fc976",
++    "at": "+81",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a713a41064204ccd",
++    "at": "+728",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "b5bac43e1f5fa6de",
++    "at": "+682",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+new file mode 100644
+index 000000000..9ecee77f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "key": "afea997ed45fe0e3",
++    "at": "+75",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+new file mode 100644
+index 000000000..847fde4a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+@@ -0,0 +1,14 @@
++[
++  {
++    "key": "37737b219e0dfa68",
++    "at": "+79",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "91a46fd804df2406",
++    "at": "+151",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+new file mode 100644
+index 000000000..eea61b01f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "key": "13dcc63e99490215",
++    "at": "+128",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+new file mode 100644
+index 000000000..f072ae2ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -0,0 +1,14 @@
++[
++  {
++    "key": "95878e7807141f72",
++    "at": "+77",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a72f9880e6119003",
++    "at": "+56",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+new file mode 100644
+index 000000000..25ce94f37
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+@@ -0,0 +1,20 @@
++[
++  {
++    "key": "16ca56b65918b8a9",
++    "at": "+216",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "16ca56b65918b8a9#2",
++    "at": "+229",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "7b78418fbc4ba961",
++    "at": "+178",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 000000000..676bc2719
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,122 @@
++[
++  {
++    "key": "07047fa62b0d8041",
++    "at": "+2745",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "0f79b647c036f7dd",
++    "at": "+3206",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "35ee87df5ed3483d",
++    "at": "+2736",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "407f5d0d1c641c99",
++    "at": "+1892",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "44b87595b2eb1e4d",
++    "at": "+4965",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "4559e973562e6c24",
++    "at": "+3940",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "46f24119213ec08f",
++    "at": "+1247",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "522a667dc6ae5a6d",
++    "at": "+5037",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "53e483fdf887a8c3",
++    "at": "+4969",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "5954b2c84f2a1372",
++    "at": "+3264",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "5b73208a91a09155",
++    "at": "+2617",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "669af36bc100677e",
++    "at": "+3298",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "7940f976af0bd872",
++    "at": "+2897",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a724ce2453484f16",
++    "at": "+2556",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "d9fac09f75e9eca1",
++    "at": "+4293",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "d9fac09f75e9eca1#2",
++    "at": "+4976",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "e33a07f3f1c27c15",
++    "at": "+3475",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "e36072378f974508",
++    "at": "+779",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "e55a0d39b32a1d5c",
++    "at": "+1245",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "f847a230ea31c4ad",
++    "at": "+2602",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+new file mode 100644
+index 000000000..a792841c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -0,0 +1,38 @@
++[
++  {
++    "key": "074e63a109450edc",
++    "at": "+1943",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "3e4f2b3fd0ab9b2e",
++    "at": "+3337",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a3beeed24b9a2124",
++    "at": "+153",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a3beeed24b9a2124#2",
++    "at": "+3664",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "a4dd3e3179a1be11",
++    "at": "+2813",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "bb5cba7cc6b4ea24",
++    "at": "+3613",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+index e4bc10f4e..f576b50b5 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+@@ -1,12 +1,62 @@
+ [
+-{"key":"10920b691e14eeed","at":"+213","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"},
+-{"key":"253aaf02dee5168b","at":"+236,3","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"},
+-{"key":"3fabf338895bc1aa","at":"+205,6","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"},
+-{"key":"558a91898b36e833","at":"+216","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"},
+-{"key":"695285ce9617081e","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"},
+-{"key":"70c53a878ba67369","at":"+310","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"},
+-{"key":"a3182c169162ae61","at":"+317","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"},
+-{"key":"b5291cfab7baeb46","at":"+87","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"},
+-{"key":"c1763f2b8836e32f","at":"+289,4","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and, when one is named, checks before anything is read that the program has it and that the run was started for it; left out, nothing is checked"},
+-{"key":"c3b76cab201b922a","at":"+117,28","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict and districtOfRun, two helpers that decide something only when a run names a district; no run does unless the operator types --district, so for today's runs districtOfRun returns null at once and classIsOfDistrict is not asked"}
++  {
++    "key": "10920b691e14eeed",
++    "at": "+213",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"
++  },
++  {
++    "key": "253aaf02dee5168b",
++    "at": "+236,3",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"
++  },
++  {
++    "key": "3fabf338895bc1aa",
++    "at": "+205,6",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"
++  },
++  {
++    "key": "558a91898b36e833",
++    "at": "+216",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"
++  },
++  {
++    "key": "695285ce9617081e",
++    "at": "+53",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"
++  },
++  {
++    "key": "70c53a878ba67369",
++    "at": "+310",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"
++  },
++  {
++    "key": "a3182c169162ae61",
++    "at": "+317",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"
++  },
++  {
++    "key": "b5291cfab7baeb46",
++    "at": "+87",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"
++  },
++  {
++    "key": "c1763f2b8836e32f",
++    "at": "+289,4",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and, when one is named, checks before anything is read that the program has it and that the run was started for it; left out, nothing is checked"
++  },
++  {
++    "key": "c3b76cab201b922a",
++    "at": "+117,28",
++    "box": "c",
++    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict and districtOfRun, two helpers that decide something only when a run names a district; no run does unless the operator types --district, so for today's runs districtOfRun returns null at once and classIsOfDistrict is not asked"
++  }
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+new file mode 100644
+index 000000000..f7f8eb35b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -0,0 +1,32 @@
++[
++  {
++    "key": "564eefec6cedf73e",
++    "at": "+5049",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "7236f5c0c4bb2511",
++    "at": "+5662",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "79834e2fe80a760a",
++    "at": "+1224",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "8ce0ecb781665fc5",
++    "at": "+1217",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  },
++  {
++    "key": "ee8e36c33db83ed5",
++    "at": "+5678",
++    "box": "d",
++    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
++  }
++]
+diff --git a/docs/plans/switch-ledger/notes/review-operations.md b/docs/plans/switch-ledger/notes/review-operations.md
+new file mode 100644
+index 000000000..2c502033b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-operations.md
+@@ -0,0 +1,9 @@
++# Review-operations lane
++
++## Logger `message` field (box d)
++
++`firebase-functions` logger sets `message` from a call's text arguments, so a
++`message` field in the same call was overwritten and the failure reason never
++reached Cloud Logging. Every such field in `functions/` is now `error`. Only
++what is written to the log changes: nothing a student or teacher sees, and no
++record. `tests/platform/loggerMessageKey.test.mjs` holds the rule.
+-- 
+2.43.0
+
+
+From f2dffd1bc8d4fa614716ab947046eb325235d40d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:04:38 +0000
+Subject: [PATCH 3/3] Switch ledger: the records as the tool writes them;
+ main's own entries left as they were
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../functions/accountsFunctions.js.json       |  42 +-----
+ .../functions/authoringFunctions.js.json      |  77 ++--------
+ .../functions/classroomFunctions.js.json      |  28 +---
+ .../functions/classroomSectionEntry.js.json   |  28 +---
+ .../switch-ledger/functions/entry.js.json     |   7 +-
+ .../functions/functionsCommon.js.json         |  21 +--
+ .../functions/gradingFunctions.js.json        |  56 +------
+ .../functions/lib/districtRequest.js.json     |  28 +---
+ .../lib/latePassFinishReturn.js.json          |   7 +-
+ .../functions/lib/lessonDraftRun.js.json      |  14 +-
+ .../functions/lib/lessonImportStore.js.json   |   7 +-
+ .../lib/studentAnswerHistoryStore.js.json     |  14 +-
+ .../functions/lib/weeklyPathSync.js.json      |  21 +--
+ .../functions/liveChallengeFunctions.js.json  | 140 +++---------------
+ .../functions/mathPathFunctions.js.json       |  42 +-----
+ .../functions/shared/latePassBonus.mjs.json   |  70 ++-------
+ .../functions/testCycleFunctions.js.json      |  35 +----
+ 17 files changed, 91 insertions(+), 546 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 7d4dcb5a5..23a491cd1 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,38 +1,8 @@
+ [
+-  {
+-    "key": "215eb3e0f009c723",
+-    "at": "+1042",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "48a03a83ecc66cb3",
+-    "at": "+4037",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "9378f6ca7d0ad6b2",
+-    "at": "+1627",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a4c51750fe66c8bb",
+-    "at": "+3327",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "bdea0e75a0ba1796",
+-    "at": "+3362",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "e2115383d5b99f9a",
+-    "at": "+4027",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"215eb3e0f009c723","at":"+1042","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"48a03a83ecc66cb3","at":"+4037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9378f6ca7d0ad6b2","at":"+1627","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a4c51750fe66c8bb","at":"+3327","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"bdea0e75a0ba1796","at":"+3362","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e2115383d5b99f9a","at":"+4027","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 772a61216..894175bd3 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,68 +1,13 @@
+ [
+-  {
+-    "key": "195f40a935290c88",
+-    "at": "+714",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "195f40a935290c88#2",
+-    "at": "+1111",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "195f40a935290c88#3",
+-    "at": "+1214",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "195f40a935290c88#4",
+-    "at": "+1339",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "1d040501e63ef0b3",
+-    "at": "+218",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "65d77d5cc99b86a4",
+-    "at": "+171",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "65d77d5cc99b86a4#2",
+-    "at": "+187",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "65d77d5cc99b86a4#3",
+-    "at": "+1813",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "9b28fba92a5e567e",
+-    "at": "+273",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "c4a3785daf476044",
+-    "at": "+1841",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "deb3c496e3616690",
+-    "at": "+204",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"195f40a935290c88","at":"+714","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#2","at":"+1111","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#3","at":"+1214","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#4","at":"+1339","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"1d040501e63ef0b3","at":"+218","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4","at":"+171","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4#2","at":"+187","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4#3","at":"+1813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9b28fba92a5e567e","at":"+273","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"c4a3785daf476044","at":"+1841","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"deb3c496e3616690","at":"+204","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index 9ba7982f6..760d2e112 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,26 +1,6 @@
+ [
+-  {
+-    "key": "30b1fc46cd261778",
+-    "at": "+3241",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "4138e2333c923d70",
+-    "at": "+523",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "728a037650b4c3ad",
+-    "at": "+3041",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "c3a2d1fbb2cb1557",
+-    "at": "+746",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"30b1fc46cd261778","at":"+3241","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"4138e2333c923d70","at":"+523","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"728a037650b4c3ad","at":"+3041","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"c3a2d1fbb2cb1557","at":"+746","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+index 40557607e..af5b5a956 100644
+--- a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -1,26 +1,6 @@
+ [
+-  {
+-    "key": "34ba9366bff4b1b1",
+-    "at": "+748",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "62eb627fb009258f",
+-    "at": "+776",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "bdfad659aeec37ca",
+-    "at": "+716",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "fad07abf4c7b32c3",
+-    "at": "+360",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"34ba9366bff4b1b1","at":"+748","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"62eb627fb009258f","at":"+776","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"bdfad659aeec37ca","at":"+716","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"fad07abf4c7b32c3","at":"+360","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+index 2ff7e0b54..7f755f0e2 100644
+--- a/docs/plans/switch-ledger/functions/entry.js.json
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -1,8 +1,3 @@
+ [
+-  {
+-    "key": "b625d35ce9944bb5",
+-    "at": "+371",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"b625d35ce9944bb5","at":"+371","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index 55315eb57..76d5ca42c 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,20 +1,5 @@
+ [
+-  {
+-    "key": "536b3f52a3ec7f96",
+-    "at": "+721",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "9713d21cf0a851cc",
+-    "at": "+114",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "c0d38b9706622aee",
+-    "at": "+147",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"536b3f52a3ec7f96","at":"+721","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9713d21cf0a851cc","at":"+114","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"c0d38b9706622aee","at":"+147","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index a5932967f..f94ff2148 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,50 +1,10 @@
+ [
+-  {
+-    "key": "23425d1e7817e64c",
+-    "at": "+4728",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "2f5d708ac37085e4",
+-    "at": "+1224",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "369b708b09d8ff9c",
+-    "at": "+1621",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "43a11156847cd1bd",
+-    "at": "+4717",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "b29061bfd7427c89",
+-    "at": "+1401",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "cd5d53f82eb44d21",
+-    "at": "+477",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "d710070e82ced5de",
+-    "at": "+3148",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "f17ef1615a6d876e",
+-    "at": "+3796",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"23425d1e7817e64c","at":"+4728","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"2f5d708ac37085e4","at":"+1224","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"369b708b09d8ff9c","at":"+1621","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"43a11156847cd1bd","at":"+4717","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"b29061bfd7427c89","at":"+1401","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"cd5d53f82eb44d21","at":"+477","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"d710070e82ced5de","at":"+3148","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"f17ef1615a6d876e","at":"+3796","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index 353bfa2e3..7cf162984 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -1,26 +1,6 @@
+ [
+-  {
+-    "key": "2d15cebce6762d95",
+-    "at": "+355",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "9ad8236c5c6fc976",
+-    "at": "+81",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a713a41064204ccd",
+-    "at": "+728",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "b5bac43e1f5fa6de",
+-    "at": "+682",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"2d15cebce6762d95","at":"+355","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9ad8236c5c6fc976","at":"+81","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a713a41064204ccd","at":"+728","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"b5bac43e1f5fa6de","at":"+682","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+index 9ecee77f2..2780e5662 100644
+--- a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
++++ b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
+@@ -1,8 +1,3 @@
+ [
+-  {
+-    "key": "afea997ed45fe0e3",
+-    "at": "+75",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"afea997ed45fe0e3","at":"+75","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+index 847fde4a4..1fbc2e323 100644
+--- a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
++++ b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+@@ -1,14 +1,4 @@
+ [
+-  {
+-    "key": "37737b219e0dfa68",
+-    "at": "+79",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "91a46fd804df2406",
+-    "at": "+151",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"37737b219e0dfa68","at":"+79","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"91a46fd804df2406","at":"+151","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+index eea61b01f..70a744a71 100644
+--- a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+@@ -1,8 +1,3 @@
+ [
+-  {
+-    "key": "13dcc63e99490215",
+-    "at": "+128",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"13dcc63e99490215","at":"+128","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+index f072ae2ca..1efa98455 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
+@@ -1,14 +1,4 @@
+ [
+-  {
+-    "key": "95878e7807141f72",
+-    "at": "+77",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a72f9880e6119003",
+-    "at": "+56",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"95878e7807141f72","at":"+77","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a72f9880e6119003","at":"+56","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+index 25ce94f37..83276108d 100644
+--- a/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
++++ b/docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
+@@ -1,20 +1,5 @@
+ [
+-  {
+-    "key": "16ca56b65918b8a9",
+-    "at": "+216",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "16ca56b65918b8a9#2",
+-    "at": "+229",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "7b78418fbc4ba961",
+-    "at": "+178",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"16ca56b65918b8a9","at":"+216","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"16ca56b65918b8a9#2","at":"+229","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"7b78418fbc4ba961","at":"+178","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 676bc2719..d55be1343 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,122 +1,22 @@
+ [
+-  {
+-    "key": "07047fa62b0d8041",
+-    "at": "+2745",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "0f79b647c036f7dd",
+-    "at": "+3206",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "35ee87df5ed3483d",
+-    "at": "+2736",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "407f5d0d1c641c99",
+-    "at": "+1892",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "44b87595b2eb1e4d",
+-    "at": "+4965",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "4559e973562e6c24",
+-    "at": "+3940",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "46f24119213ec08f",
+-    "at": "+1247",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "522a667dc6ae5a6d",
+-    "at": "+5037",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "53e483fdf887a8c3",
+-    "at": "+4969",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "5954b2c84f2a1372",
+-    "at": "+3264",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "5b73208a91a09155",
+-    "at": "+2617",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "669af36bc100677e",
+-    "at": "+3298",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "7940f976af0bd872",
+-    "at": "+2897",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a724ce2453484f16",
+-    "at": "+2556",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "d9fac09f75e9eca1",
+-    "at": "+4293",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "d9fac09f75e9eca1#2",
+-    "at": "+4976",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "e33a07f3f1c27c15",
+-    "at": "+3475",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "e36072378f974508",
+-    "at": "+779",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "e55a0d39b32a1d5c",
+-    "at": "+1245",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "f847a230ea31c4ad",
+-    "at": "+2602",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"07047fa62b0d8041","at":"+2745","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"0f79b647c036f7dd","at":"+3206","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"35ee87df5ed3483d","at":"+2736","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"407f5d0d1c641c99","at":"+1892","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"44b87595b2eb1e4d","at":"+4965","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"4559e973562e6c24","at":"+3940","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"46f24119213ec08f","at":"+1247","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"522a667dc6ae5a6d","at":"+5037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"53e483fdf887a8c3","at":"+4969","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"5954b2c84f2a1372","at":"+3264","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"5b73208a91a09155","at":"+2617","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"669af36bc100677e","at":"+3298","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"7940f976af0bd872","at":"+2897","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a724ce2453484f16","at":"+2556","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"d9fac09f75e9eca1","at":"+4293","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"d9fac09f75e9eca1#2","at":"+4976","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e33a07f3f1c27c15","at":"+3475","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e36072378f974508","at":"+779","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e55a0d39b32a1d5c","at":"+1245","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"f847a230ea31c4ad","at":"+2602","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index a792841c0..239250044 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,38 +1,8 @@
+ [
+-  {
+-    "key": "074e63a109450edc",
+-    "at": "+1943",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "3e4f2b3fd0ab9b2e",
+-    "at": "+3337",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a3beeed24b9a2124",
+-    "at": "+153",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a3beeed24b9a2124#2",
+-    "at": "+3664",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "a4dd3e3179a1be11",
+-    "at": "+2813",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "bb5cba7cc6b4ea24",
+-    "at": "+3613",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+index f576b50b5..e4bc10f4e 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+@@ -1,62 +1,12 @@
+ [
+-  {
+-    "key": "10920b691e14eeed",
+-    "at": "+213",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"
+-  },
+-  {
+-    "key": "253aaf02dee5168b",
+-    "at": "+236,3",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"
+-  },
+-  {
+-    "key": "3fabf338895bc1aa",
+-    "at": "+205,6",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"
+-  },
+-  {
+-    "key": "558a91898b36e833",
+-    "at": "+216",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"
+-  },
+-  {
+-    "key": "695285ce9617081e",
+-    "at": "+53",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"
+-  },
+-  {
+-    "key": "70c53a878ba67369",
+-    "at": "+310",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"
+-  },
+-  {
+-    "key": "a3182c169162ae61",
+-    "at": "+317",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"
+-  },
+-  {
+-    "key": "b5291cfab7baeb46",
+-    "at": "+87",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"
+-  },
+-  {
+-    "key": "c1763f2b8836e32f",
+-    "at": "+289,4",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and, when one is named, checks before anything is read that the program has it and that the run was started for it; left out, nothing is checked"
+-  },
+-  {
+-    "key": "c3b76cab201b922a",
+-    "at": "+117,28",
+-    "box": "c",
+-    "what": "R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict and districtOfRun, two helpers that decide something only when a run names a district; no run does unless the operator types --district, so for today's runs districtOfRun returns null at once and classIsOfDistrict is not asked"
+-  }
++{"key":"10920b691e14eeed","at":"+213","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"},
++{"key":"253aaf02dee5168b","at":"+236,3","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"},
++{"key":"3fabf338895bc1aa","at":"+205,6","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"},
++{"key":"558a91898b36e833","at":"+216","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"},
++{"key":"695285ce9617081e","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"},
++{"key":"70c53a878ba67369","at":"+310","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"},
++{"key":"a3182c169162ae61","at":"+317","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"},
++{"key":"b5291cfab7baeb46","at":"+87","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"},
++{"key":"c1763f2b8836e32f","at":"+289,4","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and, when one is named, checks before anything is read that the program has it and that the run was started for it; left out, nothing is checked"},
++{"key":"c3b76cab201b922a","at":"+117,28","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict and districtOfRun, two helpers that decide something only when a run names a district; no run does unless the operator types --district, so for today's runs districtOfRun returns null at once and classIsOfDistrict is not asked"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index f7f8eb35b..f545efb62 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,32 +1,7 @@
+ [
+-  {
+-    "key": "564eefec6cedf73e",
+-    "at": "+5049",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "7236f5c0c4bb2511",
+-    "at": "+5662",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "79834e2fe80a760a",
+-    "at": "+1224",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "8ce0ecb781665fc5",
+-    "at": "+1217",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  },
+-  {
+-    "key": "ee8e36c33db83ed5",
+-    "at": "+5678",
+-    "box": "d",
+-    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
+-  }
++{"key":"564eefec6cedf73e","at":"+5049","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"7236f5c0c4bb2511","at":"+5662","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"79834e2fe80a760a","at":"+1224","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"8ce0ecb781665fc5","at":"+1217","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"ee8e36c33db83ed5","at":"+5678","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+-- 
+2.43.0
+

@@ -1,0 +1,109 @@
+From d95c3104c0709babeac10b8b30a40629743c0f82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:11:15 +0000
+Subject: [PATCH] One-page designs with options for findings 6, 7, 9, 10 and 12
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../2026-12-22-review-operations-designs.md   | 89 +++++++++++++++++++
+ 1 file changed, 89 insertions(+)
+ create mode 100644 docs/plans/2026-12-22-review-operations-designs.md
+
+diff --git a/docs/plans/2026-12-22-review-operations-designs.md b/docs/plans/2026-12-22-review-operations-designs.md
+new file mode 100644
+index 000000000..23283ad0f
+--- /dev/null
++++ b/docs/plans/2026-12-22-review-operations-designs.md
+@@ -0,0 +1,89 @@
++# Five findings that need a decision before code
++
++From the review-operations lane (`docs/handoffs/lanes/review-operations.md`).
++One page each: options, cost, recommendation. No code is written for these.
++
++---
++
++## Finding 6: a dropped grade event stays dropped
++
++A grade trigger that is killed or throws loses its event, leaving no sync row,
++so neither Retry button knows about it.
++
++| Option | What it is | For | Against |
++|---|---|---|---|
++| A. Turn on `retry` for the two grade triggers | Google redelivers a failed event for up to a day | Smallest change | The handlers must be safe to run twice on every path; a fault that always throws repeats for a day; a redelivery adds Classroom load at the worst moment |
++| B. Nightly comparison | For assignments past cutoff in the last 14 days, compare the grade with the newest sync row and queue differences | Catches every cause, including ones not thought of; uses the paced queue | A new job and its reads; needs a rule for grades a teacher changed |
++| C. Longer timeout and more memory only | `timeoutSeconds` on both triggers | Trivial | Makes drops rarer, repairs none |
++
++**Recommend C now and B next.** A only after the triggers have a test that
++delivers every event twice.
++
++**Decide:** may a nightly job send grades with no teacher pressing anything?
++
++---
++
++## Finding 7: the website can go out ahead of the functions
++
++`npm run deploy:hosting` never asks which commit the functions serve.
++
++| Option | What it is | For | Against |
++|---|---|---|---|
++| A. Refuse on difference | The wrapper reads `platformBuildInfo`; if `functions/`, rules or indexes differ from HEAD, stop and print the release command. An override flag for a deliberate one | Closes the hole where it happens | A blocked deploy during a real emergency needs the flag |
++| B. Remove the route | Hosting is deployed only by the release tool | One way to release | Loses the quick repair after an upload timeout |
++| C. Warn only | Print the difference and continue | No new way to be blocked | A warning in a long log is not read |
++
++**Recommend A**, failing closed when `platformBuildInfo` does not answer, with
++the same override.
++
++**Decide:** nothing; this is operator tooling.
++
++---
++
++## Finding 9: a failed press reaches nobody
++
++| Option | What it is | For | Against |
++|---|---|---|---|
++| A. Alert on function errors | Alert 1 of the monitoring proposal | No code; covers the server half | Says nothing about failures that never reach the server |
++| B. New sentence | "… did not go through. Try again; if it keeps failing, tell your MathMaster contact the name `<name>` and the time." | The teacher gets an instruction they can follow | Visible wording: owner's yes. Somebody has to be the named contact |
++| C. Count callable failures in the browser | Add them to the crash report and turn reporting on | Covers both halves | A page someone must open; turning it on is a privacy and cost decision |
++
++**Recommend A now and B with the next wording approval.** C only if teachers
++report failures the server never logged.
++
++**Decide:** the wording in B, and who the contact is.
++
++---
++
++## Finding 10: the weekly job at ten districts
++
++One run of 540 seconds walks every class and every student in turn. By an
++estimate that was **not measured** (0.3 s a Google call, 30 students a class),
++it reaches about 20 classes.
++
++| Option | What it is | For | Against |
++|---|---|---|---|
++| A. Measure and log first | Log each class's time and "N of M published" at the end | Replaces the estimate with a number; small | Fixes nothing |
++| B. Queue one unit per class | The 07:00 job only queues; a paced drain publishes | No class ceiling; retries one class at a time | A new queue unit; Monday grades arrive over a longer window |
++| C. Run several classes at once, longer timeout | Bounded parallelism, up to the 1,800 s a scheduled function allows | Small | Only moves the ceiling; presses harder on Google's limits |
++
++**Recommend A now, B before the second district.** B also needs each student
++recorded as they are sent, so that a class stopped partway can be run again
++(see the weekly job note in `docs/plans/switch-ledger/notes/review-operations.md`).
++
++**Decide:** how late on Monday may the grades arrive?
++
++---
++
++## Finding 12: indexes are requested, not waited for
++
++| Option | What it is | For | Against |
++|---|---|---|---|
++| A. Wait in the release tool | After the index step, list composite indexes and do not continue while any is `CREATING` | Functions never start before their index | A large index can hold a release for a long time; needs a time limit and a resume |
++| B. Check and stop | Same list, but stop with the command to run once they are ready | Simple | Two commands for the operator |
++| C. Release indexes a release ahead | A rule of practice | No code | Relies on memory |
++
++**Recommend B.** The release tool already stops between targets and prints a
++`Finish with:` command.
++
++**Decide:** nothing; this is operator tooling.
+-- 
+2.43.0
+

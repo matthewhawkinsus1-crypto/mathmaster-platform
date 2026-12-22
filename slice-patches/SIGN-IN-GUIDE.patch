@@ -1,0 +1,92 @@
+From 0491ef15bbefe4fd76d78667d911bf7c643adb60 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:13:39 +0000
+Subject: [PATCH] Sign-in guide: release through the release tool; no staff
+ address
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/authentication.md                   | 22 ++++++++++++----------
+ tests/platform/releaseDocsRoute.test.mjs |  7 +++++++
+ 2 files changed, 19 insertions(+), 10 deletions(-)
+
+diff --git a/docs/authentication.md b/docs/authentication.md
+index e2e45bfd0..b3c8f71fe 100644
+--- a/docs/authentication.md
++++ b/docs/authentication.md
+@@ -17,7 +17,7 @@ signed-in person is actually entitled to.
+ 
+ | Who | Method | What it needs |
+ | --- | --- | --- |
+-| Root administrator | Google or email + password | `matthew.hawkins@desotoisd.org` (server-pinned root identity) |
++| Root administrator | Google or email + password | `<root-admin email>` (server-pinned root identity; the address is in `functions/shared/rolePolicyIdentity.cjs`) |
+ | Teacher | Google | A Google account listed in `teacherDirectory` or `INITIAL_TEACHER_EMAILS` |
+ | Teacher | Email + password | An account created in the Firebase console, plus a directory entry |
+ | Student | Google | A school Google account linked once with a class code |
+@@ -35,7 +35,7 @@ Four custom claims/fields drive authorization:
+ - `role` — `teacher` or `student`
+ - `studentId` — the `grades` document the student owns
+ - `admin` — present only on the root administrator
+-- `rootAdmin` — present only on `matthew.hawkins@desotoisd.org`
++- `rootAdmin` — present only on `<root-admin email>`
+ 
+ They are written **only** by Cloud Functions using the Admin SDK. A client can
+ ask to be assigned a role (`resolveSignedInRole`), but it can never assert one,
+@@ -46,7 +46,7 @@ the claim is not on the token, the data is not readable.
+ 
+ ### Root administrator
+ 
+-`matthew.hawkins@desotoisd.org` is the immutable MathMaster root administrator.
++`<root-admin email>` is the immutable MathMaster root administrator.
+ It does not depend on `INITIAL_TEACHER_EMAILS`. After a successful verified
+ Firebase sign-in, `resolveSignedInRole` assigns the teacher role plus the two
+ root-admin claims. The root account inherits the complete instructor workspace
+@@ -162,21 +162,23 @@ app.
+    domains (`mathmaster-aleks.web.app`, plus any custom domain and `localhost`).
+    Google sign-in fails with `auth/unauthorized-domain` otherwise.
+ 3. **Root administrator**: no bootstrap environment entry is required for
+-   `matthew.hawkins@desotoisd.org`. Keep `INITIAL_TEACHER_EMAILS` empty unless a
++   `<root-admin email>`. Keep `INITIAL_TEACHER_EMAILS` empty unless a
+    migration temporarily requires another pre-authorized teacher.
+-4. **Deploy functions**: `firebase deploy --only functions`.
+-5. **Deploy rules**: `firebase deploy --only firestore:rules`.
+-6. **Deploy hosting**: `npm run build && firebase deploy --only hosting`.
+-7. **Sign in as the root administrator or a teacher**, open **Sign-in Access** / **Administration**, and create a join code
++4. **Release** with the release tool and nothing else
++   ([Deploying from Cloud Shell](DEPLOY_FROM_CLOUD_SHELL.md), Block 2). It ships
++   indexes, then functions, then rules, then Hosting, in that order:
++   `node scripts/release-firebase.mjs` shows the plan and
++   `node scripts/release-firebase.mjs --execute` releases it.
++5. **Sign in as the root administrator or a teacher**, open **Sign-in Access** / **Administration**, and create a join code
+    for each class period in use.
+-8. **Give each class its code.** Students claim their accounts on first sign-in.
++6. **Give each class its code.** Students claim their accounts on first sign-in.
+ 
+ ### Rollout notes
+ 
+ - Existing `grades` documents are preserved. Students keep their IDs, grades,
+   attempt history and scratchpads.
+ - Students cannot sign in until a join code exists for their class period, so do
+-  step 7 before the first class that needs it.
++  step 5 before the first class that needs it.
+ - The Google Classroom launch link (`?launch=<assignmentId>`) still works. The
+   login screen shows which assignment is waiting, and opens it once the student
+   is in.
+diff --git a/tests/platform/releaseDocsRoute.test.mjs b/tests/platform/releaseDocsRoute.test.mjs
+index 78214125a..2847cc93f 100644
+--- a/tests/platform/releaseDocsRoute.test.mjs
++++ b/tests/platform/releaseDocsRoute.test.mjs
+@@ -109,3 +109,10 @@ test('AGENTS.md names every script that still deploys Firestore rules or indexes
+       `${what} deploys Firestore rules or indexes by a raw command; AGENTS.md's Deploy section must name it as not a release route`);
+   }
+ });
++
++test('the sign-in guide deploys through the release tool and names no staff address', () => {
++  const signIn = read('docs/authentication.md');
++  assert.doesNotMatch(signIn, /firebase deploy/);
++  assert.match(signIn, /node scripts\/release-firebase\.mjs --execute/);
++  assert.doesNotMatch(signIn, /@desotoisd\.org/);
++});
+-- 
+2.43.0
+
