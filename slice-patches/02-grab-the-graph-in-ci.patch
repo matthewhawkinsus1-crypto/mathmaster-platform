@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..90fcca6a7f220375544a4a9c84b2f77be21fb359 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -664,6 +664,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewBarText.mjs
++      - name: Grab the Graph by mouse and by keyboard alone (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/grabTheGraph.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..d6516fdf49f36a4d52231202c9107712496269a3 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -310,6 +310,8 @@ export const CI_AREAS = {
+     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
+     'tests/browser/newStudentViewBarText.mjs',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
++    // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.
++    'tests/browser/grabTheGraph*',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

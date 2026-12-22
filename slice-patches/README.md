@@ -11,3 +11,14 @@
 Apply it with `git apply --index` on the base commit; `git write-tree` then gives the tree above.
 
 With the switch off, the built app is the same as main's: two exact builds, the base commit and this patch, with the same commit stamp and time, have no difference under `diff -r`. The patch holds its switch ledger records, its tests and its browser check. The results, and what was not checked, are in `docs/handoffs/lanes/build-grab-the-graph.md`.
+
+## The second patch: CI runs the browser check
+
+| | |
+| --- | --- |
+| File | `slice-patches/02-grab-the-graph-in-ci.patch` |
+| sha256 | `35f2d278e973e2d5596837ea8f7eec0492f8d992c03347ea40f07f1366ea8a6d` |
+| Base | the first patch, tree `87393e2d32732518fe1a72fdabe2c8688a22f993` |
+| Tree after | `67c0fa12d035d2df4d79a93cf78ef80141c6c296` |
+
+One path in `scripts/lib/ciAreas.mjs` and one step in `.github/workflows/student-runtime-browser-gates.yml`, after the new student view's phone bar. The 32 test files that read the CI map or a workflow pass (321 tests), and the check passes started as the step starts it (58 of 58). It has not run on GitHub.

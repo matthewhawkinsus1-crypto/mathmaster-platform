@@ -310,6 +310,8 @@ export const CI_AREAS = {
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+    // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.
+    'tests/browser/grabTheGraph*',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
     // mathEntryContract grades typed radicals on these lessons' own keys,
