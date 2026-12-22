@@ -1,0 +1,503 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 1c41ee0d2..6f1113248 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `GATE_RIDER` | `functions/shared/gateRiderSwitch.mjs` (Gate Rider, `docs/plans/2026-12-22-tools-reimagined.md` concept 2 on `claude/lane-tools-think-tank`; the build defines `globalThis.__GATE_RIDER__` from it, `vite.config.js`) | off | register the `gateRider` tool for Algebra II (the student sets three roots and a stretch until a cubic track passes every gate, by the Remainder and Factor Theorems; the server works out the track's height at each gate in whole numbers; no stored answer) | `gateRiderSwitch.test.mjs` (the build's value is the constant; registered nowhere; an item cannot be validated, and ingestion holds one as `gate-rider-off`), `gateRiderTeacherSideOff.test.mjs`; the build is byte for byte `main`'s (`docs/plans/switch-ledger/notes/gate-rider.md`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+@@ -189,6 +190,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
+ | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
+ | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
++| `vite.config.js` | one `define` entry, `globalThis.__GATE_RIDER__` from `GATE_RIDER`, and its import (Gate Rider) | (b) | Off, the build is byte for byte `main`'s; `gateRiderSwitch.test.mjs` |
+ | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+ | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+ | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json
+new file mode 100644
+index 000000000..21fa615c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3fd78efcd66576b1","at":"+1,29 (added)","box":"b","what":"The switch, false, and the two questions asked of it. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMath.mjs.json
+new file mode 100644
+index 000000000..2c0ce41f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"45c48176ad46bc30","at":"+1,154 (added)","box":"b","what":"New file: the whole-number arithmetic of a track and its gates. It holds plain values and functions, so an off build drops it. Tests: tests/tools/gateRiderMath.test.mjs. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderSolve.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderSolve.mjs.json
+new file mode 100644
+index 000000000..b0e95513a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderSolve.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c924a23ac1568578","at":"+1,38 (added)","box":"b","what":"New file: whether any track can solve a question, asked only by the tool schema's switched check and by Pre-Flight's; the student's screen never loads it (tests/platform/gateRiderNothingGivenAway.test.mjs). Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json
+new file mode 100644
+index 000000000..59549ae4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d3191c27c41728ba","at":"+1,21 (added)","box":"b","what":"New file: the student's track in words for View Student Work, called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+new file mode 100644
+index 000000000..54635a23e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -0,0 +1,13 @@
++# Gate Rider (lane: build gate rider): why each hunk is in its box
++
++Every hunk is box **b**: behind the switch `GATE_RIDER` (`functions/shared/gateRiderSwitch.mjs`), off as shipped, or a new file that only switched code loads. The build defines `globalThis.__GATE_RIDER__` from it (`vite.config.js`).
++
++With the switch on, the student slides three root pegs and sets a stretch until a cubic track passes every gate, by the Remainder and Factor Theorems. The browser sends four whole numbers. The server works out the track's height at each gate from its own copy of the question. No answer is stored.
++
++How "off changes nothing" was checked:
++
++1. `tests/platform/gateRiderSwitch.test.mjs`: the build's value is the constant; the tool is in no registry; an item naming it cannot be validated; the server holds a submitted one (`gate-rider-off`).
++2. `tests/platform/gateRiderTeacherSideOff.test.mjs`: a lesson that carries a `gateRider` block compiles, is stored and is reviewed exactly as it would be without the block.
++3. Two builds with the same fixed stamp, main and main plus this change, have no difference under `diff -r` (783 files), and no built file names the tool.
++
++On the server, the only line that runs while the switch is off is the hold in `submissionIngestion.mjs`. No question of today's meets it, because the tool schema refuses the id while off.
+diff --git a/functions/shared/gateRiderSwitch.mjs b/functions/shared/gateRiderSwitch.mjs
+new file mode 100644
+index 000000000..a02ae3a0d
+--- /dev/null
++++ b/functions/shared/gateRiderSwitch.mjs
+@@ -0,0 +1,29 @@
++/*
++ * GATE_RIDER is the switch for Gate Rider (the `gateRider` registry tool: slide
++ * three root pegs and set a stretch until a cubic track passes every gate, by
++ * the Remainder and Factor Theorems; docs/plans/2026-12-22-tools-reimagined.md,
++ * concept 2, on claude/lane-tools-think-tank). OFF as shipped.
++ *
++ * The server imports it, the build defines globalThis.__GATE_RIDER__ from it
++ * (vite.config.js), and every registration of the tool asks
++ * `(globalThis.__GATE_RIDER__ ?? GATE_RIDER)`. Off, the tool is registered
++ * nowhere and is in no file of the build; an item naming it is refused by the
++ * tool schema as an unknown tool, and the server holds any submission of one
++ * for the teacher ('gate-rider-off').
++ *
++ * tests/platform/gateRiderSwitch.test.mjs holds the build's define equal to
++ * this constant, and the off state; gateRiderRegistration.test.mjs the on
++ * state. Turning it on in a release is the owner's decision.
++ */
++export const GATE_RIDER = false;
++
++/** For server code and tests (never folded by a build): is Gate Rider on? */
++export const gateRiderOn = () => (globalThis.__GATE_RIDER__ ?? GATE_RIDER) === true;
++
++export const GATE_RIDER_TOOL = 'gateRider';
++
++/** Is this question a Gate Rider item, by its tool id or its type? */
++export const isGateRiderItem = (question) => Boolean(question) && typeof question === 'object' && (
++  question.toolId === GATE_RIDER_TOOL
++  || question.type === GATE_RIDER_TOOL
++);
+diff --git a/functions/shared/toolMath/gateRider/gateRiderMath.mjs b/functions/shared/toolMath/gateRider/gateRiderMath.mjs
+new file mode 100644
+index 000000000..8d6d046d1
+--- /dev/null
++++ b/functions/shared/toolMath/gateRider/gateRiderMath.mjs
+@@ -0,0 +1,154 @@
++/*
++ * GATE RIDER: ITS ARITHMETIC, for the picture, the grader and Pre-Flight.
++ *
++ * A TRACK is p(x) = (stretch)(x - r1)(x - r2)(x - r3). The student sets four
++ * whole numbers and nothing else: the three roots, and the stretch counted in
++ * halves, so 3 is 3/2. Twice the height of the track at a whole number is
++ * then a whole number, and every comparison here is between whole numbers.
++ *
++ * A GATE is one fact about the polynomial:
++ *   { type: 'factor', at: c }            (x - c) is a factor: the track is on
++ *                                        the ground at c
++ *   { type: 'touch', at: c }             (x - c) is a factor exactly twice: the
++ *                                        track touches the ground at c and
++ *                                        turns back (three times, it crosses)
++ *   { type: 'remainder', at: c, value }  dividing by (x - c) leaves `value`:
++ *                                        the track is at that height at c
++ *
++ * The gates ARE the question. There is no answer to store: any track that
++ * makes every fact true is right.
++ *
++ * Pure: no React, no page, no clock, nothing that runs at import.
++ */
++export const TRACK_LIMITS = { root: 6, halves: 8 };
++export const GATE_LIMITS = { gates: 5, value: 32 };
++export const GATE_TYPES = ['factor', 'touch', 'remainder'];
++const DEFAULT_TRACK = { roots: [-2, 0, 2], halves: 2 };
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const within = (value, limit) => Number.isInteger(value) && Math.abs(value) <= limit;
++
++/** A track the controls can reach: whole-number roots from -6 to 6, a stretch from -4 to 4 in halves, never 0. */
++export const isTrack = (track) => isObject(track)
++  && Array.isArray(track.roots) && track.roots.length === 3 && track.roots.every((root) => within(root, TRACK_LIMITS.root))
++  && within(track.halves, TRACK_LIMITS.halves) && track.halves !== 0;
++
++export const copyTrack = (track) => ({ roots: track.roots.slice(), halves: track.halves });
++
++const sortedRoots = (track) => track.roots.slice().sort((a, b) => a - b);
++
++/** The same four numbers in the same places (what the student sees). */
++export const sameTrack = (a, b) => a.halves === b.halves && a.roots.every((root, index) => root === b.roots[index]);
++
++/** Twice the track's height at x: a whole number wherever x is one. */
++export const twiceHeight = (track, x) => track.roots.reduce((product, root) => product * (x - root), track.halves);
++
++export const heightAt = (track, x) => twiceHeight(track, x) / 2;
++
++const isGate = (gate) => isObject(gate) && GATE_TYPES.includes(gate.type) && within(gate.at, TRACK_LIMITS.root)
++  && (gate.type !== 'remainder' || within(gate.value, GATE_LIMITS.value));
++
++/** The question's gates, left to right, or null when they cannot be read. */
++export const gatesOf = (question) => {
++  const gates = question?.gates;
++  if (!Array.isArray(gates) || gates.length < 1 || gates.length > GATE_LIMITS.gates || !gates.every(isGate)) return null;
++  if (new Set(gates.map((gate) => gate.at)).size !== gates.length) return null;
++  return gates
++    .map((gate) => (gate.type === 'remainder' ? { type: gate.type, at: gate.at, value: gate.value } : { type: gate.type, at: gate.at }))
++    .sort((a, b) => a.at - b.at);
++};
++
++/** The track the question opens on: its own `startTrack`, else the plain one. */
++export const startTrackOf = (question) => (isTrack(question?.startTrack) ? copyTrack(question.startTrack) : copyTrack(DEFAULT_TRACK));
++
++export const gateHeight = (gate) => (gate.type === 'remainder' ? gate.value : 0);
++
++/** Does the track make this one fact true? */
++export const clearsGate = (track, gate) => {
++  if (gate.type === 'touch') return track.roots.filter((root) => root === gate.at).length === 2;
++  return twiceHeight(track, gate.at) === 2 * gateHeight(gate);
++};
++
++export const clearsAll = (track, gates) => gates.every((gate) => clearsGate(track, gate));
++
++/** What stops this question from being shown and marked, in words; [] when it reads. Whether any track can solve it is Pre-Flight's question (gateRiderSolve.mjs). */
++export const gateRiderQuestionProblems = (question = {}) => {
++  const listed = question?.gates;
++  if (!Array.isArray(listed) || listed.length < 1 || listed.length > GATE_LIMITS.gates) return [`gateRider gates must be a list of 1 to ${GATE_LIMITS.gates} gates.`];
++  const unread = listed.findIndex((gate) => !isGate(gate));
++  if (unread >= 0) {
++    return [`gateRider gate ${unread + 1} must be a "factor", "touch" or "remainder" gate at a whole number from -${TRACK_LIMITS.root} to ${TRACK_LIMITS.root}; a "remainder" gate also needs a whole-number value from -${GATE_LIMITS.value} to ${GATE_LIMITS.value}.`];
++  }
++  const gates = gatesOf(question);
++  if (!gates) return ['gateRider gates must each be at a different x.'];
++  if (question.startTrack !== undefined && question.startTrack !== null && !isTrack(question.startTrack)) {
++    return [`gateRider startTrack must be { roots: three whole numbers from -${TRACK_LIMITS.root} to ${TRACK_LIMITS.root}, halves: the stretch counted in halves, from -${TRACK_LIMITS.halves} to ${TRACK_LIMITS.halves} and not 0 }.`];
++  }
++  if (clearsAll(startTrackOf(question), gates)) return ['gateRider startTrack must not already clear every gate.'];
++  return [];
++};
++
++/* ------------------------------------------------------------------ WORDS */
++const MINUS = '\u2212';
++export const signed = (value) => (value < 0 ? `${MINUS}${Math.abs(value)}` : String(value));
++
++/** A count of halves as a number: 3 is "3/2", -4 is "−2". */
++export const halvesText = (halves) => (halves % 2 === 0 ? signed(halves / 2) : `${halves < 0 ? MINUS : ''}${Math.abs(halves)}/2`);
++
++export const heightText = (track, x) => halvesText(twiceHeight(track, x));
++
++export const factorText = (root) => (root === 0 ? 'x' : `(x ${root < 0 ? '+' : MINUS} ${Math.abs(root)})`);
++
++const POWER = { 1: '', 2: '²', 3: '³' };
++
++/** p(x) in factored form, equal factors gathered: −(3/2)(x + 1)²(x − 4). */
++export const factoredText = (track) => {
++  const { halves } = track;
++  const lead = halves === 2 ? '' : halves === -2 ? MINUS
++    : halves % 2 === 0 ? halvesText(halves) : `${halves < 0 ? MINUS : ''}(${Math.abs(halves)}/2)`;
++  const roots = sortedRoots(track);
++  const factors = [...new Set(roots)].map((root) => `${factorText(root)}${POWER[roots.filter((other) => other === root).length]}`);
++  return `${lead}${factors.join('')}`;
++};
++
++/** Twice each coefficient of p(x), from x³ down. */
++export const twiceCoefficients = ({ roots: [r, s, t], halves }) => [
++  halves, -halves * (r + s + t), halves * (r * s + r * t + s * t), -halves * r * s * t,
++].map((value) => (value === 0 ? 0 : value));
++
++/** p(x) multiplied out: 2x³ − 6x + 4. */
++export const expandedText = (track) => {
++  let words = '';
++  twiceCoefficients(track).forEach((twice, index) => {
++    if (twice === 0) return;
++    const power = ['x³', 'x²', 'x', ''][index];
++    const size = Math.abs(twice);
++    const number = size === 2 && power ? '' : size % 2 && power ? `(${size}/2)` : halvesText(size);
++    const sign = words ? (twice < 0 ? ` ${MINUS} ` : ' + ') : (twice < 0 ? MINUS : '');
++    words += `${sign}${number}${power}`;
++  });
++  return words;
++};
++
++/** The fact a gate stands for, as the student reads it. */
++export const gateText = (gate) => {
++  if (gate.type === 'factor') return `${factorText(gate.at)} is a factor`;
++  if (gate.type === 'touch') return `${factorText(gate.at)} is a factor exactly twice`;
++  return `Dividing by ${factorText(gate.at)} leaves remainder ${signed(gate.value)}`;
++};
++
++/** Where that puts the gate in the picture. */
++export const gatePlace = (gate) => {
++  if (gate.type === 'factor') return `on the ground at x = ${signed(gate.at)}`;
++  if (gate.type === 'touch') return `touching the ground at x = ${signed(gate.at)} and turning back`;
++  return `at height ${signed(gate.value)} when x = ${signed(gate.at)}`;
++};
++
++/** What this track does at a gate, in words a teacher and a student both read. */
++export const trackAtGateText = (track, gate) => {
++  if (gate.type === 'touch') {
++    const times = track.roots.filter((root) => root === gate.at).length;
++    return `The track has ${factorText(gate.at)} as a factor ${['0 times', 'once', 'twice', '3 times'][times]}.`;
++  }
++  return `At x = ${signed(gate.at)} the track is at height ${heightText(track, gate.at)}.`;
++};
+diff --git a/functions/shared/toolMath/gateRider/gateRiderSolve.mjs b/functions/shared/toolMath/gateRider/gateRiderSolve.mjs
+new file mode 100644
+index 000000000..4b143a493
+--- /dev/null
++++ b/functions/shared/toolMath/gateRider/gateRiderSolve.mjs
+@@ -0,0 +1,38 @@
++/*
++ * GATE RIDER: CAN ANY TRACK SOLVE THIS QUESTION? For the teacher's side only.
++ *
++ * This finds right tracks, so it is kept apart from the arithmetic the
++ * student's screen loads (gateRiderMath.mjs). Only the tool schema and
++ * Pre-Flight ask it, before a lesson is given. Neither the tool nor the grader
++ * imports it: tests/platform/gateRiderNothingGivenAway.test.mjs holds that.
++ *
++ * Pure.
++ */
++import { TRACK_LIMITS, clearsAll, gateRiderQuestionProblems, gatesOf } from './gateRiderMath.mjs';
++
++/** Every different polynomial the controls can reach that clears the gates, up to `limit`. */
++export const tracksThatClear = (gates, limit = Infinity) => {
++  const found = [];
++  const { root: far, halves: most } = TRACK_LIMITS;
++  for (let a = -far; a <= far; a += 1) {
++    for (let b = a; b <= far; b += 1) {
++      for (let c = b; c <= far; c += 1) {
++        for (let halves = -most; halves <= most; halves += 1) {
++          if (halves === 0) continue;
++          const track = { roots: [a, b, c], halves };
++          if (!clearsAll(track, gates)) continue;
++          found.push(track);
++          if (found.length >= limit) return found;
++        }
++      }
++    }
++  }
++  return found;
++};
++
++/** What stops this question from being given, in words; [] when it reads and some track solves it. */
++export const gateRiderAuthoringProblems = (question = {}) => {
++  const problems = gateRiderQuestionProblems(question);
++  if (problems.length) return problems;
++  return tracksThatClear(gatesOf(question), 1).length ? [] : ['gateRider gates cannot all be cleared by any track the student can build.'];
++};
+diff --git a/functions/shared/toolMath/gateRider/gateRiderView.mjs b/functions/shared/toolMath/gateRider/gateRiderView.mjs
+new file mode 100644
+index 000000000..6fb6b89a7
+--- /dev/null
++++ b/functions/shared/toolMath/gateRider/gateRiderView.mjs
+@@ -0,0 +1,21 @@
++/*
++ * GATE RIDER IN VIEW STUDENT WORK: the track the student built.
++ *
++ * The generic reading of a tool's work prints the four numbers in rows. This
++ * writes the polynomial both ways and what it does at each gate. It decides
++ * nothing. Returns [{ label, value }], or null when the work is not a track
++ * (the generic reading is then used).
++ *
++ * Pure. Called only while the Gate Rider switch is on.
++ */
++import { expandedText, factoredText, gateText, gatesOf, isTrack, trackAtGateText } from './gateRiderMath.mjs';
++
++export const gateRiderWorkFacts = (question, work) => {
++  const track = work?.track;
++  if (!isTrack(track)) return null;
++  return [
++    { label: 'The track', value: `p(x) = ${factoredText(track)}` },
++    { label: 'Multiplied out', value: `p(x) = ${expandedText(track)}` },
++    ...(gatesOf(question) || []).map((gate) => ({ label: gateText(gate), value: trackAtGateText(track, gate) })),
++  ];
++};
+diff --git a/tests/tools/gateRiderMath.test.mjs b/tests/tools/gateRiderMath.test.mjs
+new file mode 100644
+index 000000000..987ee7674
+--- /dev/null
++++ b/tests/tools/gateRiderMath.test.mjs
+@@ -0,0 +1,135 @@
++/*
++ * GATE RIDER'S ARITHMETIC, against a second method that shares none of its
++ * code: the track multiplied out by hand here, then divided by (x - c) with
++ * synthetic division, whose remainder must be the height the tool works out
++ * (the Remainder Theorem itself).
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  clearsGate, expandedText, factoredText, gatePlace, gateText, gatesOf, halvesText, heightText,
++  isTrack, startTrackOf, trackAtGateText, twiceHeight,
++} from '../../functions/shared/toolMath/gateRider/gateRiderMath.mjs';
++import { gateRiderAuthoringProblems, tracksThatClear } from '../../functions/shared/toolMath/gateRider/gateRiderSolve.mjs';
++
++const multiply = (a, b) => { const out = Array(a.length + b.length - 1).fill(0); a.forEach((p, i) => b.forEach((q, j) => { out[i + j] += p * q; })); return out; };
++const twiceExpanded = ({ roots, halves }) => roots.reduce((poly, root) => multiply(poly, [1, -root]), [halves]);
++const divide = (poly, c) => { const row = []; poly.forEach((k, i) => row.push(k + (i ? row[i - 1] * c : 0))); return { quotient: row.slice(0, -1), remainder: row.at(-1) }; };
++
++const everyTrack = function* everyTrack(step = 1) {
++  for (let a = -6; a <= 6; a += step) for (let b = -6; b <= 6; b += 1) for (let c = -6; c <= 6; c += step) for (const halves of [-8, -3, -1, 1, 2, 5]) yield { roots: [a, b, c], halves };
++};
++const factor = (at) => ({ type: 'factor', at });
++const touch = (at) => ({ type: 'touch', at });
++const remainder = (at, value) => ({ type: 'remainder', at, value });
++
++test('the height at x is the remainder on dividing by (x - c), for every track and every c', () => {
++  let checked = 0;
++  for (const track of everyTrack(2)) {
++    const poly = twiceExpanded(track);
++    for (let c = -6; c <= 6; c += 1) {
++      assert.equal(twiceHeight(track, c) + 0, divide(poly, c).remainder + 0);
++      checked += 1;
++    }
++  }
++  assert.ok(checked > 40000, `${checked} checked`);
++});
++
++test('a gate is cleared exactly when division says its fact is true', () => {
++  const seen = { factor: [0, 0], touch: [0, 0], remainder: [0, 0] };
++  for (const track of everyTrack(3)) {
++    const poly = twiceExpanded(track);
++    for (let c = -6; c <= 6; c += 1) {
++      const first = divide(poly, c);
++      const second = divide(first.quotient, c);
++      const third = divide(second.quotient, c);
++      const facts = [
++        [factor(c), first.remainder === 0],
++        [touch(c), first.remainder === 0 && second.remainder === 0 && third.remainder !== 0],
++        [remainder(c, 6), first.remainder === 12],
++      ];
++      for (const [gate, truth] of facts) {
++        assert.equal(clearsGate(track, gate), truth, `${JSON.stringify(track)} ${JSON.stringify(gate)}`);
++        seen[gate.type][truth ? 1 : 0] += 1;
++      }
++    }
++  }
++  Object.entries(seen).forEach(([type, [no, yes]]) => assert.ok(no > 100 && yes > 10, `${type}: both answers were met (${no}, ${yes})`));
++});
++
++test('a factor three times crosses the ground, so it does not clear a "touch and turn back" gate', () => {
++  assert.equal(clearsGate({ roots: [2, 2, 2], halves: 2 }, touch(2)), false);
++  assert.equal(clearsGate({ roots: [2, 2, 5], halves: 2 }, touch(2)), true);
++  assert.equal(clearsGate({ roots: [2, 2, 2], halves: 2 }, factor(2)), true);
++});
++
++test('a question can have one right track or many, and each one found does clear', () => {
++  assert.equal(tracksThatClear([factor(-2), factor(3), remainder(1, -12), remainder(-1, 8)]).length, 1);
++  const many = tracksThatClear([factor(2), remainder(0, 4)]);
++  assert.equal(many.length, 14);
++  many.forEach((track) => { const poly = twiceExpanded(track); assert.deepEqual([divide(poly, 2).remainder + 0, divide(poly, 0).remainder], [0, 8]); });
++  assert.equal(tracksThatClear([factor(2), remainder(0, 4)], 3).length, 3);
++});
++
++test('only a track the controls can reach is a track', () => {
++  assert.equal(isTrack({ roots: [-6, 0, 6], halves: -8 }), true);
++  for (const bad of [null, undefined, [], 'x', 7, {}, { roots: [1, 2], halves: 2 }, { roots: [1, 2, 3, 4], halves: 2 }, { roots: [1, 2, 7], halves: 2 }, { roots: [1, 2, 0.5], halves: 2 },
++    { roots: ['1', 2, 3], halves: 2 }, { roots: [1, 2, NaN], halves: 2 }, { roots: [1, 2, 3], halves: 0 }, { roots: [1, 2, 3], halves: 9 }, { roots: [1, 2, 3], halves: 1.5 }, { roots: [1, 2, 3] }]) {
++    assert.equal(isTrack(bad), false, JSON.stringify(bad));
++  }
++});
++
++test('a question that cannot be read, cannot be solved, or opens solved is refused with the reason', () => {
++  const good = { gates: [factor(2), remainder(0, 4)], startTrack: { roots: [-3, 1, 4], halves: 2 } };
++  assert.deepEqual(gateRiderAuthoringProblems(good), []);
++  assert.deepEqual(gateRiderAuthoringProblems({ gates: good.gates }), [], 'the plain opening track is used when none is given');
++  const refused = (question, pattern) => assert.match(gateRiderAuthoringProblems(question)[0] || '', pattern);
++  refused({}, /list of 1 to 5 gates/);
++  refused({ gates: [] }, /list of 1 to 5 gates/);
++  refused({ gates: [1, 2, 3, 4, 5, 6].map(factor) }, /list of 1 to 5 gates/);
++  refused({ gates: [factor(2), { type: 'hoop', at: 1 }] }, /gate 2 must be/);
++  refused({ gates: [factor(7)] }, /gate 1 must be/);
++  refused({ gates: [remainder(1, 2.5)] }, /gate 1 must be/);
++  refused({ gates: [remainder(1, 33)] }, /gate 1 must be/);
++  refused({ gates: [factor(1), remainder(1, 3)] }, /different x/);
++  refused({ ...good, startTrack: { roots: [1, 2], halves: 2 } }, /startTrack must be/);
++  refused({ gates: [factor(-4), factor(1), factor(3), remainder(0, 1)] }, /cannot all be cleared/);
++  refused({ gates: [factor(1), factor(2), factor(3), factor(4)] }, /cannot all be cleared/);
++  refused({ ...good, startTrack: { roots: [2, 1, -2], halves: 2 } }, /must not already clear/);
++});
++
++test('gates are read left to right, and the opening track is a copy', () => {
++  const question = { gates: [factor(3), remainder(-1, 8)], startTrack: { roots: [1, 1, 1], halves: 2 } };
++  assert.deepEqual(gatesOf(question), [remainder(-1, 8), factor(3)]);
++  startTrackOf(question).roots[0] = 5;
++  assert.equal(question.startTrack.roots[0], 1);
++});
++
++test('the words: factored, multiplied out, halves, and each gate', () => {
++  const track = { roots: [4, -1, -1], halves: -3 };
++  assert.equal(factoredText(track), '−(3/2)(x + 1)²(x − 4)');
++  assert.equal(expandedText(track), '−(3/2)x³ + 3x² + (21/2)x + 6');
++  assert.equal(factoredText({ roots: [0, 0, 0], halves: 2 }), 'x³');
++  assert.equal(expandedText({ roots: [0, 0, 0], halves: -2 }), '−x³');
++  assert.equal(factoredText({ roots: [0, 2, -2], halves: 4 }), '2(x + 2)x(x − 2)');
++  assert.equal(expandedText({ roots: [0, 2, -2], halves: 4 }), '2x³ − 8x');
++  assert.equal(halvesText(-1), '−1/2');
++  assert.equal(heightText({ roots: [0, 0, 1], halves: 1 }, -1), '−1');
++  assert.equal(heightText({ roots: [0, 0, 2], halves: 1 }, 1), '−1/2');
++  assert.deepEqual([factor(-2), touch(2), remainder(0, -3)].map(gateText), ['(x + 2) is a factor', '(x − 2) is a factor exactly twice', 'Dividing by x leaves remainder −3']);
++  assert.equal(gatePlace(remainder(1, -12)), 'at height −12 when x = 1');
++  assert.equal(trackAtGateText({ roots: [2, 2, 5], halves: 2 }, touch(2)), 'The track has (x − 2) as a factor twice.');
++});
++
++test('the multiplied-out words say the same polynomial, read back as numbers, for every track', () => {
++  const read = (text) => {
++    const out = [0, 0, 0, 0];
++    for (const [, sign, half, whole, power] of text.replace(/\s/g, '').matchAll(/([+−]?)(?:\((\d+)\/2\)|(\d+(?:\/2)?))?(x³|x²|x)?/g)) {
++      if (!half && !whole && !power) continue;
++      const twice = half ? Number(half) : whole ? (whole.endsWith('/2') ? Number(whole.slice(0, -2)) : 2 * Number(whole)) : 2;
++      out[{ 'x³': 0, 'x²': 1, x: 2 }[power] ?? 3] += sign === '−' ? -twice : twice;
++    }
++    return out;
++  };
++  for (const track of everyTrack(3)) assert.deepEqual(read(expandedText(track)), twiceExpanded(track).map((value) => value + 0), JSON.stringify(track));
++});
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025..d5f5336db 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
++import { GATE_RIDER } from './functions/shared/gateRiderSwitch.mjs'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -53,6 +54,8 @@ export default defineConfig(() => {
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
++      // Gate Rider (functions/shared/gateRiderSwitch.mjs), OFF as shipped: the tool is in no file of the build.
++      'globalThis.__GATE_RIDER__': JSON.stringify(GATE_RIDER),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

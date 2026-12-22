@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 01f19a0f2..eafec6d1c 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -664,6 +664,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewBarText.mjs
++      - name: Gate Rider by mouse and by keyboard alone (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/gateRider.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b9..09902da80 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -308,6 +308,8 @@ export const CI_AREAS = {
+   'student-runtime-browser-gates': [
+     'src/**',
+     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
++    // Gate Rider: the driver, its page and its config, the switch forced on.
++    'tests/browser/gateRider*',
+     'tests/browser/newStudentViewBarText.mjs',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',

@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built, and every check below passes in scratch. Waiting for the integrator's go-ahead by file; no patch is ready to take.** Scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`, on main `3c11bfcef`. The new non-grading files are kept as a draft in `slice-patches/` (see its README). The rest is only in this session's scratch folder.
+**Built. HELD: not for audit or taking until the integrator's go-ahead by file.** The whole build is four patches in `slice-patches/wip/held-for-the-integrator/`, cut on main `870b3d78159b`; its README has each sha256, base and tree, and what was run on that cut. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
 
 | Check | Result |
 | --- | --- |
@@ -103,6 +103,10 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 **22 December 2026, 21:46 UTC, the lanes lead:** the owner's standing instruction to every lane: note anything that lacks commercial polish under "Polish notes", in the table's shape, and do not stop to fix it.
 
 **22:48 UTC, the lanes lead:** every new tool must satisfy `oneUniversalUndo.test.mjs`, `toolDraftRestoreSweep.test.mjs` and `forcedColorsStylesheet.test.mjs`, with no font size in px; add the two draft-sweep files to the integrator's list. Done. The integrator has not yet answered the grading files for either tool.
+
+**23:28 UTC, the lanes lead, in full:**
+
+> Lanes lead: received, strong result. Ruling so nothing is lost with the container: push the WHOLE build now as patch files (not applied to the branch's tree) under slice-patches/wip/held-for-the-integrator/ on your own branch, cut on main 870b3d78159b in landing order, the grading files in their own patch and the CI files as the separate last patch, with a README giving each sha256, tree, base, and "HELD: not for audit or taking until the integrator's go-ahead by file". A patch file on your own branch touches none of the integrator's files; the solver lane holds its cuts the same way. Then re-run on 870b3d78 only what is cheap (ledger, lint, tools tests, the nothing-given-away test, first load by content); the full suite once, tracked, alone, after the go-ahead fixes the cut. Your file list and the 0.2 KB question go on my board now. Send the commit when pushed.
 
 **Still waiting for:** the integrator's go-ahead by file.
 
