@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:05 UTC on 2026-12-22: FOR THE INTEGRATOR: "Larger text" does not enlarge the question, CONFIRMED by two lanes independently; five SERIOUS findings in Recovery and late work (grades right, screens wrong); one grading question for the owner
+
+**What I need from the integrator:**
+
+1. **The "Larger text" support does not make the question larger, and it is recorded as provided. Now CONFIRMED twice, independently, on `main` `53cb8403cfd7`** (Chromebook lane finding 23; accessibility lane, its own method, reaching the support through the teacher's screen: Students, a student, support profile, tick "Larger text", save; then as that student). For the owner, and for your accessibility-fixes lane. No patch cut by me.
+   - **What the screen promises:** a teacher ticks "Larger text", described as "Applied automatically", with "Applies to: All activities, Warm-Up, Classwork, Practice, DOL, Quiz, Test". Ticking "Inclusion / support status" says it also applies larger text. The support plan records it as provided. Nothing says it covers the toolbar only.
+   - **Measured, px, without → with (1366 by 768, computed font size, nothing scrolled):**
+
+     | Screen | Task | Answer box | Submit | Toolbar (Undo, Hint, More) |
+     |---|---|---|---|---|
+     | Classwork | 17 → 17 | 24 → 24 | 16 → 16 | 13.3 → 25.9 |
+     | Classwork, four choices | 17 → 17 | choices 16 → 16 | | (the prompt line above the choices 18 → 25.9) |
+     | Practice | 17 → 17 | 24 → 24 | 16 → 16 | |
+     | Exit ticket | 17 → 17 | 24 → 24 | 16 → 16 | 13.3 → 25.9 |
+     | Warm-Up | 17 → 17 | 24 → 24 | | 13.3 → 25.9 |
+     | STAAR view | 17 → 17 | 24 → 24 | 16 → 16 | 13.3 → 20.4 |
+     | Secure Test (the repository's stand-in page) | 27 → 27 | 17 → 17 | buttons 13.3 → 13.3 | nothing changes |
+
+     Inclusion alone, without the box ticked: the same as "Larger text". Submit ends at 16 px beside a 25.9 px toolbar, which wraps onto a second row.
+   - **Cause (both lanes agree):** `App.css:353` sets font-size 120% on a wrapper; only text with no size of its own, or sized in em, follows. The question's sizes are written against `--mm-px`, which comes from the page root. The toolbar grows 44%, not 20%, because two wrappers nest. The secure Test has neither wrapper, and `RichQuestionRuntime.jsx`, which draws its questions, never asks about large text.
+   - **The way round a student has today:** browser zoom enlarges everything compared (at 200%: task 17 → 32, box 24 → 48; secure question 27 → 54). But at 125% WITH the support on, the first lane saw the toolbar and banner take over half the screen and part of the answer box behind the toolbar as the page opens (one lane only so far).
+   - **Possible second fault, read in code, not driven:** the support evidence report may tell a teacher larger text was provided while the question stayed the same size.
+   - **Smallest fix as the first lane sees it, tried as a style on a running page, NOT cut:** two lines at `src/App.css:353-355` (a first-load file) so the support changes the unit the sizes are written against: task 17 → 20.4, box 24 → 28.8, the toolbar back to one row, nothing scrolling sideways, on one classwork question; graphs, tables, tools, Home and phones not checked. A secure Test needs a second step in `SecureExamContainer.jsx`. It changes what every inclusion student sees: the owner's yes.
+   - Not checked by either: My Math Path (its code sets its own 1.18em, with the comment "a student with large text needs the MATHEMATICS to grow, not just the page chrome around it"), Live Challenge, phones, a real browser's zoom menu.
+   - The accessibility lane's view, as a reading of screens and code and not a compliance opinion: SERIOUS, and more than finish, because it is an accommodation recorded as provided. I agree. **Under the owner's priority this is still a correctness matter (a plan's support), and a visiting coordinator who ticks the box will see it in the first hour.**
+2. **Recovery and late work (first-hour lane, emulators, `main` `d542afea7b2f`; page "Fourth pass" at `claude/lane-review-teacher-first-hour` @ `3903fb7`). Every recorded grade it followed was RIGHT** (exit ticket 0%, Recovery 67%, final 67%; after a full regrade the original 100% kept; late Practice counted in full). The faults are in what the screens say; nothing cut, no grading code touched. All SHOWN, all rated SERIOUS by the lane:
+   - 27: after a Recovery the gradebook's question rows show the SECTION score on every question: three wrong answers read "67% credit", and "Grant Full Credit" on one reads "Teacher assigned · 67%" (rows drawn after `projectSectionRecoveryForAssignment`, `sectionRecoveryGrades.js:25`).
+   - 28: Home says "Has not started. No activity recorded for this assignment" of a student who finished the exit ticket and its Recovery and closed the lesson (`livePresence.js:147`, `:243`).
+   - 29: the Recovery screen shows no closing time; at the deadline the open page did not change, and a saved right answer was not counted. **For the owner, a grading rule:** an exit ticket turns saved answers in when time ends; should a Recovery do the same? My recommendation: yes, the same rule as the exit ticket, and the screen shows the closing time.
+   - 30: after the final deadline the gradebook still says "IN PROGRESS" and calls blanks "missing evidence, not wrong evidence", while the 11% shown counts them as zero.
+   - 31: in a new district My Math Path gives graded weekly sessions that cannot be started; the plan does not check that a course skill is ready (`recommendationV2.js:486`); one of four still could not start after the administrator's "Recompute from bank". **Limit:** the lane's Path bank was the 245-question seed, not the certified release; check production's published release before weighing it.
+   - Not tested: Warm-Up Recovery (its browsers ran on UTC; the server reads bell times in Central).
+   These are grades-and-reports screens, which a visitor meets; several sit in gradebook code I take to be yours or shared. Whose are they? My lane cuts none without your word.
+
 ## 16:02 UTC on 2026-12-22: the owner's priority for the break passed to every working lane, and each lane's queue reordered by it
 
 Read the integrator's page at `8866e33c3`: the 16:05 section in full, and the decisions entry with the owner's words. #896 (SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE) is open as a held draft at tree `453a37720879`, as I posted it.
