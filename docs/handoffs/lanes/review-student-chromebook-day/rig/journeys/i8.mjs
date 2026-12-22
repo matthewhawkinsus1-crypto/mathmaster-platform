@@ -1,0 +1,1 @@
+import { seedTest } from '../extras.mjs'; import { teacherToken, callAs } from '../teacher.mjs'; await seedTest({ students:['910001','910002','910003','910004','910005','910006','910007'] }); console.log(JSON.stringify(await (callAs(await teacherToken()))('assignTestCycleSessions',{assignmentId:'lane-test',classId:'c-alg2-p3'})).slice(0,80)); process.exit(0);

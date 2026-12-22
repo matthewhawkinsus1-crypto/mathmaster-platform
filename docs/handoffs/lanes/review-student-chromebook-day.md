@@ -51,6 +51,7 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | 19 | **SERIOUS** | SHOWN | **A timed Test drops the answer typed while offline if time runs out before the Wi-Fi is back.** 60-second Test, question 1 saved, connection lost, question 2 typed with about 50 s left (`t1.mjs <student> <s>`, two students, reconnected about 5 and 15 s after the end). The screen says "Offline — your answer is kept on this device and will save when you reconnect.", then "Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept." After reconnecting: "Your saved answers were turned in when time ran out. You answered 1 of 3 questions." Question 2 is not in the server's record. Shots `shots/t1-timeup-910001.png`, `shots/t1-back-910001.png`. | An answer finished in time counts as blank on a Test, after three promises that it was kept. With finding 4, at most one answer is lost: the one on screen. | The server's clock deciding is right, and accepting a late draft is the owner's decision (as in finding 2). The words can be fixed now: at time up, when a draft is unsaved, "The answer on this screen had not reached MathMaster, so it is not part of your Test. Tell your teacher."; keep the draft on the device or send it to the teacher as unscored work, so there is something to look at. |
 | 20 | **SERIOUS** | SHOWN (added 13:48 UTC; passed on by the accessibility lane, reproduced here on `main` `c874fbe1`) | **The graphing calculator comes back with its equation and no line.** Type y = 2x + 1, close, open again: the row still says y = 2x + 1, the plane shows the two gray points and no line, until the row is edited (`rig/calculatorReopen.mjs`, `shots/calculator-reopen-staar.png`). **Not only on the STAAR screen:** 8 of 8 reopenings there, 8 of 8 on ordinary classwork, and 6 of 6 there with the processor slowed 6 times. The graph's description still tells a screen reader "Graph showing line 1, y equals 2x plus 1, in blue." **A secure Test has it too:** driven on the emulators, 0 of 5 reopenings drew the line (`rig/journeys/calculatorInTest.mjs`). | The panel covers part of the question at 1366 by 768, so students close and reopen it all the time. Each time the graph they were reading is gone, and the equation beside it looks wrong. No answer is lost. | `slice-patches/GRAPH-CALCULATOR-REDRAWS-ON-REOPEN.patch`, on `main` `c874fbe1`, for audit: closing puts the graph state back to 'idle'. It stayed 'ready', and on reopening 'loading' and 'ready' arrived together, so the step that draws the lines saw no change. With it: STAAR and classwork 6 of 6, a secure Test 5 of 5. |
 | 21 | MINOR | SHOWN (added 14:24 UTC) | **When the clock closes the Warm-Up, the student is told the teacher did:** "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed." Nobody had closed it (`rig/journeys/bellWords.mjs warmup`). | It blames the teacher for a timer, and it says nothing about an answer left behind by a dropped connection. | In `src/app/student/assignmentWorkspaceView.jsx:1505`, tell the two closes apart as the exit ticket does. Another lane holds that folder. |
+| 22 | **SERIOUS** | SHOWN (added 14:42 UTC) | **In a Test, Next saves the answer before the last keys when the page has stalled, and the rest is gone.** 77 typed over 1, then Next in a stall: the server holds 7, or 1, and the box shows that on going back. Through "Review and submit" and "Submit test": 77 was on screen, **1 was graded**, 3 of 3. Nothing tells the student. See "Finding 22 in detail". | A Test has one submission and no second look. The student saw the right answer go in. | Not cut: `SecureExamContainer.jsx` is not to be touched without the lead's word. In `move()` and `finish()`, before `saveDraftNow()`, wait as the Submit fix does: for the reports on their way, then until the answer has held still. The answer must be read before the question leaves the screen; after that there is no box left to report it. |
 
 ### Finding 1 in detail
 
@@ -113,13 +114,43 @@ stand. **To run the test in CI** (for the integrator; nothing under `.github/` i
 `student-teacher-journeys.yml`, in the "submit and finish" job, which already starts the harness this driver needs:
 `run: node tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, with `PLAYWRIGHT_MODULE: playwright`.
 
-**For the auditor, two honest gaps.** Of the fix's two waits, only the first (the timer) is shown to be needed: without it
-8 of 40 slowed tries went wrong. Without the second ("held still for two renders") 40 of 40 were right; it is kept by
-reading, for composed questions. And the rules suite and a composed question under a stall were not run with
-the fix.
+**The audit's verdict (22 December): TAKE, as cut.** It showed that **both** waits are needed: without the second, a composed
+question sent the old answer 6 of 6 under a stall. This page had said the second was not shown to be needed. That case,
+a two-part question and an exit ticket with Enter twice are now in a tests-only patch on top,
+`slice-patches/SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE.patch`: 6 of 6 red on `main`, 6 of 6 green with the fix, and with the
+second wait removed the composed case alone is red.
+
+**Known cost of the fix:** a tab closed or reloaded in the instant after Enter can lose that submit. The answer stays in the
+box, shown as not submitted. Not run with the fix: the rules suite.
 
 Two earlier ideas were wrong and are recorded so nobody repeats them: that the `flushSync` in `src/MathInput.jsx` was being
 skipped (changing it alone did nothing), and that waiting a fixed number of frames was the right shape.
+
+### Finding 22 in detail
+
+Real app, rules and functions on the emulators (`rig/testNextStale.mjs`, `rig/testSubmitStale.mjs`), `main` `c874fbe1`,
+1366 by 768. 77 typed at 110 ms a key, then a click. "Lost" means the server did not hold 77 at the end; every loss was
+permanent, and the box showed the shorter answer on going back.
+
+| In the box before | Stall | Processor | Click after the last key | Lost |
+| --- | --- | --- | --- | --- |
+| 1 | none | 6x | 400 ms | 0 of 8 |
+| 1 | none | 12x | 400 ms | 0 of 8 |
+| 1 | none | 6x | 250 ms | 0 of 8 |
+| 1 | none | 8x | 250 ms | 0 of 8 |
+| 1 | none | 12x | 250 ms | 0 of 8 |
+| empty | none | 12x | 250 ms | 0 of 8 |
+| 1 | none | 12x | 150 ms | **1 of 8** (7 kept) |
+| 1 | 300 ms, from the last key | 1x | 400 ms | 0 of 8 |
+| 1 | 600 ms, from the last key | 1x | 400 ms | **8 of 8** (7 kept) |
+| empty | 600 ms, from the last key | 1x | 400 ms | **8 of 8** (7 kept) |
+| 1 | 800 ms, from before the first key | 1x | 300 ms | **8 of 8** (the earlier 1 kept) |
+| 1, then "Review and submit", "Submit test" | 800 ms, from before the first key | 1x | 250 ms | **3 of 3** (1 graded) |
+
+As with finding 1, the stall has to outlast the pause before the click. A click comes later than Enter does, so it is much
+rarer: 1 of 56 with no made-up stall. SERIOUS and not BLOCKER for that reason alone; what it costs when it happens is as
+bad. A second thing seen: on a question's first answer the save line appears and moves Next, so a click made in a stall can
+miss it (8 of 8); the answer is safe and the student presses again.
 
 ### Finding 3: the patch
 
