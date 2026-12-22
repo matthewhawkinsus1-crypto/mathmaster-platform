@@ -1,9 +1,16 @@
 /*
  * WHAT report-tool-data-gaps COUNTS (scripts/report-tool-data-gaps.mjs).
  *
- * A question counts when a version of it a student can be given leaves the
- * tool to use its own example (functions/shared/toolQuestionData.mjs, the list
- * the authoring checks, the student's screen and the server share). A family
+ * Four counts, each of its own kind (never added together):
+ *   gaps       the tool shows and marks its own example
+ *              (functions/shared/toolQuestionData.mjs)
+ *   drawnOver  a number line drawn over the author's numbers
+ *   agreed     one number left out, and the tool uses the agreed value: right
+ *              or wrong only the author can say (toolDataAgreedValues.mjs)
+ *   filled     a line stored with the slope 1 or intercept 0 the import writes
+ *              for one left out: an upper bound
+ *
+ * Every version of a question a student can be given is judged. A family
  * slot is built first, and each authored variant is judged, as Pre-Flight
  * judges them (studentQuestionVersions.js).
  *
@@ -13,6 +20,7 @@
 import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
 import { toolDataGaps } from '../../functions/shared/toolQuestionData.mjs';
 import { unreadSpecFields } from '../../functions/shared/toolQuestionDataAuthoring.mjs';
+import { agreedValuesUsed, drawnOverNumberLine, lineStoredAsAgreed } from './toolDataAgreedValues.mjs';
 import { studentQuestionVersions } from '../../src/platform/question/studentQuestionVersions.js';
 
 export const FIELDS = Object.freeze({
@@ -42,54 +50,78 @@ const lessonOf = (kind, record) => {
   }
 };
 
-/** One stored question: the tool and fields left to the example, whether a data field goes unread, or that it could not be built. */
+const withoutPlace = (field) => field.replace(/\[\d+\]/g, '[]');
+
+/**
+ * One stored question, over every version of it a student can be given: the
+ * tool and fields left to the tool's own example, those left to an agreed
+ * value, whether a number line is drawn over, whether a data field goes
+ * unread, or that it could not be built.
+ */
 export const questionToolData = (question) => {
-  const gaps = new Set();
-  let unread = false;
+  const found = { gaps: [], agreed: [], filled: [], drawnOver: false, unread: false, unbuilt: false };
   let versions;
   try {
     const built = studentQuestionVersions(question);
-    if (built.error) return { gaps: [], unread: false, unbuilt: true };
+    if (built.error) return { ...found, unbuilt: true };
     versions = built.versions;
   } catch {
-    return { gaps: [], unread: false, unbuilt: true };
+    return { ...found, unbuilt: true };
   }
+  const gaps = new Set();
+  const agreed = new Set();
+  const filled = new Set();
   versions.forEach(({ question: version }) => {
     const delivered = deliveredQuestionForGrading(version);
     const tool = String(delivered?.toolId || delivered?.type || '');
-    toolDataGaps(delivered).forEach((gap) => gaps.add(`${tool}: ${gap.field.replace(/\[\d+\]/g, '[]')} ${gap.problem}`));
-    if (unreadSpecFields(delivered).length) unread = true;
+    toolDataGaps(delivered).forEach((gap) => gaps.add(`${tool}: ${withoutPlace(gap.field)} ${gap.problem}`));
+    agreedValuesUsed(delivered).forEach((field) => agreed.add(`${tool}: ${withoutPlace(field)} left out`));
+    lineStoredAsAgreed(delivered).forEach((field) => filled.add(`${tool}: ${field}`));
+    if (drawnOverNumberLine(delivered)) found.drawnOver = true;
+    if (unreadSpecFields(delivered).length) found.unread = true;
   });
-  return { gaps: [...gaps], unread, unbuilt: false };
+  return { ...found, gaps: [...gaps], agreed: [...agreed], filled: [...filled] };
 };
 
-const emptyTally = () => ({ lessons: 0, unreadable: 0, questions: 0, lessonsWithGaps: 0, questionsWithGaps: 0, assignedLessonsWithGaps: 0, assignedQuestionsWithGaps: 0, questionsWithUnreadFields: 0, questionsNotBuilt: 0 });
+/** The four things counted, by lesson and by question, and again for what is assigned. */
+const COUNTED = Object.freeze({
+  gaps: ({ gaps }) => gaps.length > 0,
+  drawnOver: ({ drawnOver }) => drawnOver,
+  agreed: ({ agreed }) => agreed.length > 0,
+  filled: ({ filled }) => filled.length > 0,
+});
+const emptyTally = () => ({
+  lessons: 0, unreadable: 0, questions: 0, questionsWithUnreadFields: 0, questionsNotBuilt: 0,
+  ...Object.fromEntries(Object.keys(COUNTED).map((name) => [name, { lessons: 0, questions: 0, assignedLessons: 0, assignedQuestions: 0 }])),
+});
 
-const tallyLesson = (tally, lesson, byField) => {
+const tallyLesson = (tally, lesson, fields) => {
   tally.lessons += 1;
   if (!lesson) {
     tally.unreadable += 1;
     return;
   }
-  let withGaps = 0;
+  const inLesson = Object.fromEntries(Object.keys(COUNTED).map((name) => [name, 0]));
   storedQuestions(lesson).forEach((question) => {
     // Kept for history and never delivered.
     if (!question || question.teacherExcluded === true) return;
     tally.questions += 1;
-    const { gaps, unread, unbuilt } = questionToolData(question);
-    if (unbuilt) tally.questionsNotBuilt += 1;
-    if (unread) tally.questionsWithUnreadFields += 1;
-    if (!gaps.length) return;
-    withGaps += 1;
-    gaps.forEach((gap) => byField.set(gap, (byField.get(gap) || 0) + 1));
+    const read = questionToolData(question);
+    if (read.unbuilt) tally.questionsNotBuilt += 1;
+    if (read.unread) tally.questionsWithUnreadFields += 1;
+    Object.entries(COUNTED).forEach(([name, counts]) => { if (counts(read)) inLesson[name] += 1; });
+    ['gaps', 'agreed', 'filled'].forEach((name) => read[name].forEach((field) => fields[name].set(field, (fields[name].get(field) || 0) + 1)));
   });
-  if (!withGaps) return;
-  tally.lessonsWithGaps += 1;
-  tally.questionsWithGaps += withGaps;
-  if (list(lesson.assignedClassIds).length && lesson.archived !== true) {
-    tally.assignedLessonsWithGaps += 1;
-    tally.assignedQuestionsWithGaps += withGaps;
-  }
+  const assigned = list(lesson.assignedClassIds).length > 0 && lesson.archived !== true;
+  Object.entries(inLesson).forEach(([name, questions]) => {
+    if (!questions) return;
+    const counts = tally[name];
+    counts.lessons += 1;
+    counts.questions += questions;
+    if (!assigned) return;
+    counts.assignedLessons += 1;
+    counts.assignedQuestions += questions;
+  });
 };
 
 async function* pagedDocuments(query, pageSize) {
@@ -105,10 +137,12 @@ async function* pagedDocuments(query, pageSize) {
   }
 }
 
-/** Reads the two collections. `{ districts: { [district]: { assignments, drafts } }, byField }` */
+const mostFirst = (counts) => Object.fromEntries([...counts].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)));
+
+/** Reads the two collections. `{ districts: { [district]: { assignments, drafts } }, fields: { gaps, agreed, filled } }` */
 export const gatherToolDataGaps = async ({ db, documentIdField = '__name__', pageSize = DEFAULT_PAGE_SIZE }) => {
   const districts = {};
-  const byField = new Map();
+  const fields = { gaps: new Map(), agreed: new Map(), filled: new Map() };
   for (const [kind, name] of Object.entries(COLLECTIONS)) {
     const query = db.collection(name).orderBy(documentIdField).select(...FIELDS[kind]);
     // eslint-disable-next-line no-await-in-loop
@@ -116,27 +150,38 @@ export const gatherToolDataGaps = async ({ db, documentIdField = '__name__', pag
       const record = doc.data() || {};
       const district = typeof record.district === 'string' && record.district ? record.district : NO_DISTRICT;
       districts[district] ??= { assignments: emptyTally(), drafts: emptyTally() };
-      tallyLesson(districts[district][kind], lessonOf(kind, record), byField);
+      tallyLesson(districts[district][kind], lessonOf(kind, record), fields);
     }
   }
-  return { districts, byField: Object.fromEntries([...byField].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1))) };
+  return { districts, fields: { gaps: mostFirst(fields.gaps), agreed: mostFirst(fields.agreed), filled: mostFirst(fields.filled) } };
 };
 
 const line = (label, value) => `  ${label.padEnd(66)} ${value}`;
+const HEADINGS = Object.freeze({
+  gaps: "WRONG: the tool shows and marks its own example",
+  drawnOver: "WRONG: a number line drawn over the author's numbers",
+  agreed: 'LOOK AT: one number left out, and the tool uses its agreed value',
+  filled: 'CANNOT TELL: a line with slope 1 or intercept 0, maybe filled in',
+});
 const kindLines = (kind, tally) => [
   line(`${kind} read`, tally.lessons),
   line('  questions read', tally.questions),
-  line(`  ${kind} with a question that would show the tool's example`, tally.lessonsWithGaps),
-  line('  such questions', tally.questionsWithGaps),
-  ...(kind === 'lessons' ? [
-    line('  of those lessons, assigned to a class and not archived', tally.assignedLessonsWithGaps),
-    line('  such questions in them', tally.assignedQuestionsWithGaps),
-  ] : [line('  drafts whose saved lesson could not be read, so not judged', tally.unreadable)]),
+  ...Object.entries(HEADINGS).flatMap(([name, heading]) => [
+    `    ${heading}`,
+    line(`    ${kind}`, tally[name].lessons),
+    line('    questions', tally[name].questions),
+    ...(kind === 'lessons' ? [
+      line('    lessons assigned to a class and not archived', tally[name].assignedLessons),
+      line('    questions in them', tally[name].assignedQuestions),
+    ] : []),
+  ]),
+  ...(kind === 'lessons' ? [] : [line('  drafts whose saved lesson could not be read, so not judged', tally.unreadable)]),
   line('  questions with a data field no tool reads', tally.questionsWithUnreadFields),
   line('  questions that could not be built, so not judged', tally.questionsNotBuilt),
 ];
+const fieldLines = (counts) => (Object.keys(counts).length ? Object.entries(counts).map(([field, count]) => line(field, count)) : ['  nothing']);
 
-export const countLines = ({ districts, byField }) => [
+export const countLines = ({ districts, fields }) => [
   ...Object.keys(districts).sort().flatMap((district) => [
     `District: ${district}`,
     ...kindLines('lessons', districts[district].assignments),
@@ -144,6 +189,12 @@ export const countLines = ({ districts, byField }) => [
     '',
   ]),
   ...(Object.keys(districts).length ? [] : ['No stored lesson was found.', '']),
-  'What is missing, over every district (tool: field, and how many questions):',
-  ...(Object.keys(byField).length ? Object.entries(byField).map(([field, count]) => line(field, count)) : ['  nothing']),
+  "Left to the tool's own example, over every district (tool: field, and how many questions):",
+  ...fieldLines(fields.gaps),
+  '',
+  'Left to an agreed value, over every district (tool: field, and how many questions):',
+  ...fieldLines(fields.agreed),
+  '',
+  'Lines stored with slope 1 or intercept 0, over every district (tool: field, and how many questions):',
+  ...fieldLines(fields.filled),
 ];

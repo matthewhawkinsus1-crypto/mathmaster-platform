@@ -7,8 +7,8 @@
 //
 // Proven here: it finds the lessons through the Admin SDK in pages, splits
 // them by district, prints counts and nothing else, reads no student, and
-// leaves every document as it was. What counts as a gap is proven in
-// tests/platform/toolSampleNeverGraded.test.mjs.
+// leaves every document as it was. What each count judges is proven in
+// tests/platform/toolDataCount.test.mjs.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -32,6 +32,11 @@ const SEED = {
   'assignments/a-broken-assigned': lesson([polynomial({ coeffs: [1, -3, -4] }), polynomial({ coefficients: [1, -3, -4] })], { district: 'north', assignedClassIds: ['SECRET-CLASS'] }),
   'assignments/b-broken-unassigned': lesson([{ type: 'systemsWorkspace', mode: 'linear', system: { m1: 1, b1: 2, m2: 3 }, prompt: 'SECRET-PROMPT' }], { district: 'north' }),
   'assignments/c-sound': lesson([polynomial({ coefficients: [1, 5, 6] })], { district: 'south' }),
+  'assignments/c2-neighbours': lesson([
+    { type: 'numberLine', choices: [3, 4, 5], answer: 5, prompt: 'SECRET-PROMPT' },
+    { type: 'graphAnalysis', functionSpec: { type: 'quadratic', a: 2, k: -8 }, prompt: 'SECRET-PROMPT' },
+    { type: 'inverseCompositionLab', mode: 'inverse', f: { type: 'linear', a: 3, h: 0, k: 0 }, prompt: 'SECRET-PROMPT' },
+  ], { district: 'south', assignedClassIds: ['SECRET-CLASS'] }),
   'assignments/d-no-district': lesson([polynomial({}), polynomial({ teacherExcluded: true })]),
   'assignmentAuthoringDrafts/e-draft': { district: 'south', title: 'SECRET-TITLE', authoringReview: { ownerUid: 'SECRET-OWNER' }, authoringDraft: { canonicalJson: JSON.stringify(lesson([polynomial({})])) } },
   'assignmentAuthoringDrafts/f-damaged': { district: 'south', authoringDraft: { canonicalJson: '{' } },
@@ -61,21 +66,30 @@ test('the command counts by district, prints no name, id or question, and change
   // Two at a time, so a second and a third page are read.
   const { stdout } = await run(['--project', PROJECT, '--confirm-project', PROJECT, '--page-size', '2']);
   const block = (district) => stdout.split(/^District: /m).find((text) => text.startsWith(`${district}\n`)) || '';
-  const counts = (district, label) => [...block(district).matchAll(new RegExp(`^ +${label} +(\\d+)$`, 'gm'))].map((match) => Number(match[1]));
+  // The numbers printed under one heading, for the lessons and then the drafts.
+  const under = (district, heading) => block(district).split(new RegExp(`^ +${heading}`, 'm')).slice(1)
+    .map((text) => [...text.split(/^ +(?:WRONG|LOOK AT|CANNOT TELL):|^ {4}(?=questions with|drafts whose)/m)[0].matchAll(/ (\d+)$/gm)].map((match) => Number(match[1])));
+  const example = 'WRONG: the tool shows and marks its own example';
+  const numberLine = "WRONG: a number line drawn over the author's numbers";
+  const agreed = 'LOOK AT: one number left out, and the tool uses its agreed value';
 
   assert.match(stdout, /^READ ONLY\./);
-  assert.deepEqual(counts('north', 'lessons read'), [2]);
-  assert.deepEqual(counts('north', "lessons with a question that would show the tool's example"), [2]);
-  // One line for lessons, one for drafts.
-  assert.deepEqual(counts('north', 'such questions'), [2, 0]);
-  assert.deepEqual(counts('north', 'of those lessons, assigned to a class and not archived'), [1]);
-  assert.deepEqual(counts('north', 'such questions in them'), [1]);
-  assert.deepEqual(counts('south', 'such questions'), [0, 1]);
-  assert.deepEqual(counts('south', 'drafts whose saved lesson could not be read, so not judged'), [1]);
+  assert.match(block('north'), /^ +lessons read +2$/m);
+  // Lessons, questions, assigned lessons, questions in them; then drafts, questions.
+  assert.deepEqual(under('north', example), [[2, 2, 1, 1], [0, 0]]);
+  assert.deepEqual(under('north', numberLine), [[0, 0, 0, 0], [0, 0]]);
+  assert.deepEqual(under('north', agreed), [[0, 0, 0, 0], [0, 0]]);
+  assert.deepEqual(under('south', example), [[0, 0, 0, 0], [1, 1]]);
+  assert.deepEqual(under('south', numberLine), [[1, 1, 1, 1], [0, 0]]);
+  assert.deepEqual(under('south', agreed), [[1, 1, 1, 1], [0, 0]]);
+  assert.deepEqual(under('south', 'CANNOT TELL: a line with slope 1 or intercept 0, maybe filled in'), [[1, 1, 1, 1], [0, 0]]);
+  assert.match(block('south'), /drafts whose saved lesson could not be read, so not judged +1$/m);
   assert.match(block('(no district on the record)'), /questions read +1$/m, 'an excluded question is never delivered');
   assert.match(stdout, /polynomialWorkshop: coefficients missing +3$/m);
   assert.match(stdout, /systemsWorkspace: system\.b2 missing +1$/m);
-  assert.doesNotMatch(stdout, /SECRET|a-broken|e-draft/);
+  assert.match(stdout, /graphAnalysis: functionSpec\.h left out +1$/m);
+  assert.match(stdout, /inverseCompositionLab: f\.k stored as 0 +1$/m);
+  assert.doesNotMatch(stdout, /SECRET|a-broken|c2-neigh|e-draft/);
 
   assert.deepEqual(await everything(), before, 'every document is exactly as it was');
 });

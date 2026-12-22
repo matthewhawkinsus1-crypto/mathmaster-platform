@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 /*
  * COUNT THE STORED QUESTIONS A TOOL WOULD ANSWER WITH ITS OWN EXAMPLE. READ ONLY.
- * (TOOL-SAMPLE-NEVER-GRADED; scripts/lib/toolDataGapsReport.mjs,
- * docs/handoffs/lanes/tool-sample-never-graded.md)
+ * (TOOL-SAMPLE-NEVER-GRADED; scripts/lib/toolDataGapsReport.mjs)
  *
  * When a question's numbers are missing, or sit in a field the tool does not
  * read, the tool shows and marks its built-in example instead. This counts the
- * questions stored that way, so the owner can decide when to turn on
- * settings/serverGrading.refuseToolSamples.
+ * questions stored that way, and three neighbours, each by itself:
+ *   WRONG    the tool shows and marks its own example;
+ *   WRONG    a number line drawn over the author's numbers;
+ *   LOOK AT  one number left out, so the tool uses its agreed value (h = 0).
+ *            Most are meant that way. These are not known to be wrong;
+ *   CANNOT TELL  a line stored with slope 1 or intercept 0. Import writes
+ *            those when the number is left out, so y = 2x is counted too.
  *
  *   node scripts/report-tool-data-gaps.mjs --project <project-id> --confirm-project <project-id>
  *       # Reads the stored lessons (assignments) and the unfinished authoring
