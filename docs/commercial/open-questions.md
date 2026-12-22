@@ -12,20 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| AI-1 | Integrator (built-in AI design, `docs/plans/2026-12-22-built-in-ai-design.md` on `claude/lane-built-in-ai-design`) | May the fix that stops a tool grading its built-in sample be built now, ahead of the rest? | Yes. A lane is already cutting it as a held patch; merging it is asked separately. | The fix. |
-| AI-2 | As AI-1 | May your terminal run a read-only count of stored lessons that have this fault? You see the counts first; any grade change is a separate yes. | Yes, once the count tool is audited. | Knowing whether any student was marked wrong. |
-| AI-3 | As AI-1 | Do you approve the rest of part A (the AI stays current by itself; every lesson is checked before a teacher sees it)? | Yes. | Slices A2 to A6. |
-| AI-4 | As AI-1 | May a teacher publish a question the checks could not solve, by pressing "The answer is right" once for each question? | Yes. | The result screen. |
-| AI-5 | As AI-1 | Teacher help: written guides and a search with no AI first, an AI answer only if the search falls short on 100 real questions? | Yes. | All of part B. |
-| AI-6 | As AI-1 | Who checks each guide against the real screen? | You, for the first 10. | Showing any guide to a teacher. |
-| AI-7 | As AI-1 | After the 100-question test, may teachers' typed help questions go to the AI company? | Decide then. | Slice B4 only. |
-| AI-8 | As AI-1 | Student help: written ahead by the AI and approved by the teacher only; nothing a student types goes to an AI? | Yes. It matches your 19 December approval. | All of part C. |
-| AI-9 | As AI-1 | May a teacher approve a whole lesson's help with one press, only for help that passed every check? | Yes. | Slice C2. |
-| AI-10 | As AI-1 | What is the most a grade 6 or 7 student should work out by hand in one step? Starting point: whole numbers up to 4 digits; multiply or divide by at most 2 digits; decimals to 2 places; denominators up to 12. | Yours to set; the starting point is the lane's. | Help for grades 6 and 7. |
-| AI-11 | As AI-1 | May a live student-to-AI conversation be left out completely? | Yes. Look again only if a district asks in writing. | Nothing; a yes saves work. |
-| AI-12 | As AI-1 | May the Honors builder (the one function that uses Google's AI) be turned off until it moves to the one company? The legal research flags Google's terms for users under 18; this builder also ignores "pause all AI" and the spending meter. | Yes. It is a change teachers see, so it needs your yes by number. | A small patch. |
-| AI-13 | As AI-1 | Is "the mathmasterlearning one" a company account with Anthropic, and is it open? (Tell us only that it exists; never a key.) | Confirm. | Moving every AI function to one company. |
-| AI-14 | As AI-1 | What is the most the company will spend on AI in a month? | Start with $25 for each district, the figure already in the code for the lesson import. | Turning any new AI switch on. |
+| AI-13 | Integrator (built-in AI design) | Is "the mathmasterlearning one" a company account with Anthropic, and is it open? (Tell us only that it exists; never a key.) | Confirm. | Moving every AI function to one company. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
