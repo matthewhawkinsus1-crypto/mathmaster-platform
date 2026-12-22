@@ -81,7 +81,7 @@ index 000000000..cf602bbc6
 +It starts and stops its own server on port 5290, so stop yours first.
 diff --git a/docs/plans/switch-ledger/notes/student-view-question-frame.md b/docs/plans/switch-ledger/notes/student-view-question-frame.md
 new file mode 100644
-index 000000000..d792d178d
+index 000000000..53baeb771
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-question-frame.md
 @@ -0,0 +1,25 @@
@@ -96,8 +96,8 @@ index 000000000..d792d178d
 +  `diff -r`: no difference in any of the 783 files, the manifest included.
 +- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
 +  `placeQuestionStage`. Off, it is `stage`, as before.
-+- **`MobileViewportContainer.jsx`**: one folded expression. Off, it is
-+  `workBar`, as before. It imports nothing for it. When it imported the slot,
++- **`MobileViewportContainer.jsx`**: one folded statement before the
++  return, for an upright phone. Off, the build drops it. It imports nothing for it. When it imported the slot,
 +  the build put that (empty) module in a file it shares with App and named the
 +  file after it, so the off build was not `main`'s; the slot leaves the
 +  component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
@@ -122,12 +122,12 @@ index 000000000..797c26074
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
-index 000000000..51bfee16b
+index 000000000..91edf9683
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1409ce9be5e82eaa","at":"+1,235 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"8d824dad59322452","at":"+1,250 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
 new file mode 100644
@@ -167,21 +167,21 @@ index 000000000..8e0c78e86
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 new file mode 100644
-index 000000000..4d5bcec2a
+index 000000000..95a8309fc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"152723502c33adf4","at":"+664","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, folded; off, the expression is `workBar` as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 new file mode 100644
-index 000000000..7db42179d
+index 000000000..403118ce1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9fddb1ba526ccb02","at":"+1,168 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"91d5a2b4e5350b04","at":"+1,171 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index 345e6a6b9..a72fe3e5f 100644
@@ -237,10 +237,10 @@ index a8365ef1b..a3a80a1cc 100644
            assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 new file mode 100644
-index 000000000..c3e7dfc42
+index 000000000..662b49014
 --- /dev/null
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,250 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME (the build's slice 5; mock-ups 04 and
 + * 05, and p04, p04b and p05 for a phone).
@@ -332,6 +332,7 @@ index 000000000..c3e7dfc42
 +  const frame = useQuestionFrame();
 +  const [open, setOpen] = useState(false);
 +  const sheetRef = useRef(null);
++  const toolsRef = useRef(null);
 +  const titleId = useId();
 +  const close = useCallback(() => setOpen(false), []);
 +  // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
@@ -342,11 +343,25 @@ index 000000000..c3e7dfc42
 +    document.documentElement.dataset.questionTools = 'open';
 +    return () => { delete document.documentElement.dataset.questionTools; };
 +  }, [open]);
++  // The worked example gives focus to Hint when the work takes no cursor (yourTurnFocus.js). Hint is in the closed sheet
++  // here and cannot take it, so a dialog that has gone and left focus nowhere gives it to Tools.
++  useEffect(() => {
++    let timer;
++    const afterDialog = () => {
++      const dialog = document.activeElement?.closest?.('[aria-modal="true"]');
++      if (!dialog) return;
++      clearTimeout(timer);
++      timer = setTimeout(() => { if (!dialog.isConnected && document.activeElement === document.body) toolsRef.current?.focus({ preventScroll: true }); }, 150);
++    };
++    const events = ['keydown', 'click'];
++    events.forEach((type) => document.addEventListener(type, afterDialog, true));
++    return () => { clearTimeout(timer); events.forEach((type) => document.removeEventListener(type, afterDialog, true)); };
++  }, []);
 +  const hasTools = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
 +  return (
 +    <>
 +      {hasTools && (
-+        <button type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
++        <button ref={toolsRef} type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
 +          <Icon name="tools" /> Tools
 +          <span className="sv-q-note" data-note="hand">, your hand is raised</span>
 +          <span className="sv-q-note" data-note="notes">, your notes can help</span>
@@ -632,24 +647,26 @@ index 000000000..18d4f218d
 +  return Dock ? createElement(Dock, null, children) : children;
 +}
 diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
-index 383a1719e..843e08800 100644
+index 383a1719e..0c8d76926 100644
 --- a/src/components/student/MobileViewportContainer.jsx
 +++ b/src/components/student/MobileViewportContainer.jsx
-@@ -661,7 +661,7 @@ export const MobileViewportContainer = ({
-           bar is 61px instead of a 111px two-row block over the work — see
-           MathToolMobileLayout.css. */}
-       {!workspaceActive && isMobile && !isLandscape && (actionButtons || workBar) && (
--        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{workBar}{actionButtons}</div>
-+        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar ? React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar) : workBar}{actionButtons}</div>
-       )}
- 
-       {numericKeypad}
+@@ -507,6 +507,10 @@ export const MobileViewportContainer = ({
+    * React can replace the responsive chrome around that keyed child without
+    * replacing the child itself.
+    */
++  // THE NEW STUDENT VIEW: the upright phone's tools go in the question frame's dock (next/studentQuestionSlot.js).
++  if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)) {
++    workBar = React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar);
++  }
+   return (
+     <div
+       ref={rootRef}
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
 new file mode 100644
-index 000000000..2fe3aaf19
+index 000000000..d287794c3
 --- /dev/null
 +++ b/src/components/student/next/studentQuestion.css
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,171 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION (the build's slice 5; mock-ups 04, 05, p04,
 + * p04b and p05). Loaded only with the question's frame
@@ -686,6 +703,9 @@ index 000000000..2fe3aaf19
 +
 +/* ------------------------------------------------------------ Columns (mock-up 04) */
 +html[data-question-layout='columns'] {
++  /* The app brings the question under the strip while its file loads; the browser then must not move it to keep the
++     loading line in place, or the question opens with its first row under the strip. */
++  overflow-anchor: none;
 +  /* Nothing is pinned above or below the work: the task and the tools are beside it. Measured by today's bars and
 +     written on this element, so only !important can say so (stickyHeightRef.js, toastClearance.js). */
 +  --mm-sticky-task-height: 0px !important; --mm-action-bar-height: 0px !important; --mm-action-bar-clearance: 0px !important;
@@ -820,10 +840,10 @@ index 000000000..2fe3aaf19
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..26b293b36
+index 000000000..abfd99090
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,587 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
 + * src/app/student/next/StudentQuestionFrame.jsx).
@@ -845,7 +865,7 @@ index 000000000..26b293b36
 + *   elements  what else a lesson carries is in the frame, on a laptop and a
 + *             phone: the Warm-Up's and exit ticket's time and their close, the
 + *             doors to a second try, the worked example, Tips in Notes, read aloud and
-+ *             translation, tries and feedback, the dates and grades of the
++ *             translation, tries and feedback, what a teacher's Pre-Flight changes, the dates and grades of the
 + *             lesson's header, and work that is not saved;
 + *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
 + *             and dark, on a laptop and a phone.
@@ -904,7 +924,7 @@ index 000000000..26b293b36
 +const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 +
 +/** A signed-in made-up student's own browser, on one question. */
-+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, lesson = 'questions=formats&server=1' } = {}) => {
++const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
 +  const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
 +  const page = await context.newPage();
 +  await prepare?.(page);
@@ -914,6 +934,9 @@ index 000000000..26b293b36
 +  const query = `as=student&studentId=${student}&${lesson}&${clock}&${view}`;
 +  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
 +  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
++  // The school's records are changed below with the app gone from the page: while it is open it saves its own copy of
++  // them, and could put them back.
++  if (grade6 || settings) await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/fixture.js`);
 +  if (grade6) {
 +    // The app builds with this rule on (courseCalculatorSwitch.js); the harness leaves it undefined, so it is set here.
 +    await page.addInitScript(() => { globalThis.__COURSE_CALCULATOR_RULE__ = true; });
@@ -925,6 +948,19 @@ index 000000000..26b293b36
 +      plan.accommodations = [...(plan.accommodations || []), 'calculator-graphing'];
 +      localStorage.setItem(store, JSON.stringify(records));
 +    });
++  }
++  // What a teacher's Pre-Flight saved: `lesson` on the assignment, `question` on each question.
++  if (settings) {
++    await page.evaluate(({ id, set }) => {
++      const store = 'mm-teacher-workflow-harness-db-v1';
++      const records = JSON.parse(localStorage.getItem(store));
++      const lesson = records.find(([key]) => key === `assignments/${id}`)[1];
++      Object.assign(lesson, set.lesson);
++      lesson.sections.forEach((section) => {
++        section.questions.forEach((question) => Object.assign(question, set.question));
++      });
++      localStorage.setItem(store, JSON.stringify(records));
++    }, { id: assignment, set: settings });
 +  }
 +  await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
 +  await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
@@ -1168,6 +1204,15 @@ index 000000000..26b293b36
 +  .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
 +const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 +const frame = () => [
++  ['frame: the question opens in view', async () => {
++    await Promise.all([3, 7, 8].map(async (number) => {
++      const { page, close } = await openQuestion(`classwork/${number}`);
++      await page.waitForTimeout(1500);
++      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
++      check(work >= strip - 1, `frame: Classwork ${number} opens with its first row below the strip`, `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
++      await close();
++    }));
++  }],
 +  ['frame: the laptop', async () => {
 +    const { page, errors, close } = await openQuestion('classwork/9');
 +    const columns = await page.evaluate(() => ['.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => { const box = document.querySelector(part).getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top }; }));
@@ -1313,6 +1358,26 @@ index 000000000..26b293b36
 +      const first = await tips();
 +      await press(page, /Next note/);
 +      check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
++    }),
++    row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {
++      if (device === 'phone') await press(page, '[data-question-tools]');
++      await press(page, /^Notes/);
++      const text = await shown(page, '[data-notes-sheet]');
++      check(/How to do this/.test(text) && !/m is the slope/.test(text), label, text);
++    }),
++    row('Pre-Flight, a basic calculator', { where: 'classwork/1', settings: { question: { calculatorPolicy: 'basic' } } }, async (page, label) => {
++      if (device === 'phone') await press(page, '[data-question-tools]');
++      await press(page, /Calculator/);
++      await page.waitForTimeout(1500);
++      check(/Basic calculator/i.test(await page.evaluate(() => document.body.innerText)) && !await opened(page, '[data-graphing-calculator]'), label);
++    }),
++    ...[[1, /1 of 3/, 'three on a typed answer'], [2, /only try/, 'one on a choice']].map(([number, words, name]) => row(`tries, ${name}`, { where: `classwork/${number}` }, async (page, label) => {
++      const text = await shown(page, '.mathmaster-bar-submit');
++      check(words.test(text), label, text);
++    })),
++    row('an example closed on work that takes no cursor', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
++      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
++      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
 +    }),
 +    row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
 +      await tabTo(page, '.math-tool-workspace [role="radio"]');
@@ -1620,10 +1685,10 @@ index 4ac9bbb61..ea2426edd 100644
  test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
 diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
 new file mode 100644
-index 000000000..4586a0b03
+index 000000000..83fc8962f
 --- /dev/null
 +++ b/tests/platform/studentQuestionFrame.test.mjs
-@@ -0,0 +1,224 @@
+@@ -0,0 +1,225 @@
 +// THE NEW STUDENT VIEW'S QUESTION FRAME (the student view build, slice 5;
 +// src/app/student/next/studentQuestionSlot.js says what it guarantees). By
 +// keyboard in a browser: tests/browser/newStudentViewQuestion.mjs. Here:
@@ -1685,9 +1750,10 @@ index 000000000..4586a0b03
 +    if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterQuestionWorkBar') bar.push({ node, parents });
 +  });
 +  assert.equal(bar.length, 2, 'asked for, then drawn');
-+  const barFold = bar[1].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
-+  assert.ok(guards(barFold.test) && folded(bar[1].parents, bar[1].node));
-+  assert.equal(raw(BAR).slice(barFold.alternate.start, barFold.alternate.end), 'workBar', 'off, the bar holds its tools as before');
++  const barFold = bar[1].parents.filter((parent) => parent.type === 'IfStatement').at(-1);
++  assert.equal(squash(raw(BAR).slice(barFold.test.start, barFold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)',
++    'the switch first, so off the build drops it; and only for the bar of an upright phone');
++  assert.equal(barFold.alternate, null, 'off, the bar holds its tools as before');
 +});
 +
 +test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
