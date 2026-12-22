@@ -1,0 +1,18 @@
+3c3
+< index 000000000..8160e9018
+---
+> index 000000000..86130650f
+6c6
+< @@ -0,0 +1,78 @@
+---
+> @@ -0,0 +1,87 @@
+45a46,54
+> +
+> +Two more who do not see it:
+> +
+> +- **The teacher closes the exit ticket early while the student is offline.** The device learns of that close only once it is
+> +  back online, so it never sees the close while offline. In practice the sentence is for a close by the clock.
+> +- **The assignment is due when the exit ticket ends, or soon after.** Passing the due time draws the question afresh, and the
+> +  sentence goes with the old one.
+> +
+> +Such a student sees the closed sentence as it is today, so nothing untrue is shown; what is missing is the extra line.

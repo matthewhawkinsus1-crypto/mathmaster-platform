@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/bell-offline-answer-words.md b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
 new file mode 100644
-index 000000000..8160e9018
+index 000000000..86130650f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,87 @@
 +# Lane review of a student's Chromebook day (finding 2, BELL-OFFLINE-ANSWER-WORDS): why the box
 +
 +Words only. Box a: the owner's yes, by number, **Q155** (the server's rule is kept; the student is told). No behaviour,
@@ -43,6 +43,15 @@ index 000000000..8160e9018
 +It stays when the connection comes back. **Who does not:** after a refresh, on a later visit, on another question of the
 +same exit ticket, or on Wi-Fi that is connected but dead (the browser says it is online). Only the server's record would
 +tell them, and the screen that reads it loads with Home.
++
++Two more who do not see it:
++
++- **The teacher closes the exit ticket early while the student is offline.** The device learns of that close only once it is
++  back online, so it never sees the close while offline. In practice the sentence is for a close by the clock.
++- **The assignment is due when the exit ticket ends, or soon after.** Passing the due time draws the question afresh, and the
++  sentence goes with the old one.
++
++Such a student sees the closed sentence as it is today, so nothing untrue is shown; what is missing is the extra line.
 +
 +**Room on the screen**, at 1366 by 768, as the page opens (it scrolls itself to the answer): on an exit ticket the line
 +grows from one row to two, about 26 pixels. On a Warm-Up it is a new line of about 50.
