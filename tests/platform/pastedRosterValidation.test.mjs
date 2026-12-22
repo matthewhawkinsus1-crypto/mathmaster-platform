@@ -137,5 +137,5 @@ test('a name already on the roster under another ID: the row stays ready and say
 
 test('spacing inside a name does not hide a namesake', () => {
   const students = [{ studentId: '1500100', sisStudentId: '1500100', firstName: 'Mary Ann', lastName: 'Lee' }];
-  assert.match(previewOf('1500900\tMary  Ann\tLee', students)[0].warning, /\(ID 1500100\)/);
+  assert.match(previewOf('1500900\tMary  Ann\tLee', students)[1].warning, /\(ID 1500100\)/);
 });
