@@ -95,7 +95,7 @@ The change gives lessons the second ruling. These stay refused: `2(1+√3)`, `-4
 
 **Smallest change.** In `sameValue`, when the key has one letter alone and no letter on the other side, the answer must too.
 
-**Do not change `linearInequalityEquivalence.mjs:81`.** Solver Race in Live Challenge calls the same function (`solverRaceEquivalence.mjs:344`, `:406`), where an unsolved step is a right answer.
+**Do not change `linearInequalityEquivalence.mjs:81`.** Solver Race in Live Challenge calls the same function (`solverRaceEquivalence.mjs:344`, `:406`, `:466`), and `:466` gives part credit for an unsolved step. **Corrected:** I first wrote that an unsolved step is a right answer there. It is not: the owner required solved form in Solver Race on 17 December, which is a precedent for this group.
 
 | | Boxes | Questions |
 |---|---|---|
@@ -112,9 +112,9 @@ The change gives lessons the second ruling. These stay refused: `2(1+√3)`, `-4
 - The page prints `10 - 3x > y`, which already has y alone, so copying it is a fair answer. Change the printed inequality in `m3t2l5-cw-15` and `m3t2l5h-cw-15`: that is content.
 - What the checker gets wrong is that these boxes also take `3x+y<10`. Five lesson boxes say "with y alone". 39 more are keyed the same way without saying it, so this needs a setting on the box, not a general rule.
 
-**File:** `functions/shared/answerEquivalence.mjs`. To hold the entry with a sentence in lessons, also `src/platform/interaction/answerShapeGuard.js`. The change is in the first load and has not been measured; it would need the same kind of offset as group A.
+**File:** `functions/shared/answerEquivalence.mjs`. To hold the entry with a sentence in lessons, also `src/platform/interaction/answerShapeGuard.js`. The draft adds 69 bytes to the first load, which still has to be offset. The owner's page is `docs/plans/2026-12-22-solved-inequality-owner-page.md`.
 
-**Question for the owner.** "A question says Solve 6000 - 16m < 3200. Today a student can copy that line into the box and be marked right. Should the box want the letter alone on one side, such as m > 175 or 175 < m? In lessons it would say 'Get the letter alone on one side' and use no try. My Math Path has no key on the device, so there it would be marked wrong." **Recommended: yes.**
+**Question for the owner** (the full page has every case). "A question says Solve 6000 - 16m < 3200. Today a student can copy that line into the box and be marked right. Should the box want the letter alone on one side, such as m > 175 or 175 < m? In lessons it would say 'Solve it: get the letter alone on one side, with the number on the other' and use no try. My Math Path has no key on the device, so there it would be marked wrong." **Recommended: yes.**
 
 ## Group C: unfinished work marked right
 
