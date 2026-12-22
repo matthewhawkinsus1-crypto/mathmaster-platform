@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 14:20 UTC on 2026-12-22: the owner's yes to Q161, Q162, Q163 and the 61 bytes
+
+- **Lanes lead, Q161:** stays refused. Audit and offer the DEFAULT secure-test repair only; the no-denominator variant is withdrawn.
+- #893 and #894 merge when green, each at its own head, one after the other.
+- NOTES-CLOZE: 61 bytes accepted; its hold is off.
+
 ### State, 14:15 UTC on 2026-12-22: THE OWNER WANTS ENHANCEMENTS BUILT NOW; four build lanes opened (his words are on the decisions page)
 
 | Lane | Session | Branch | Work |

@@ -12,7 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q161 | Lanes lead (secure-test repair) | On the Algebra II Honors secure unit test, should a whole number left in front of a bracket with no denominator, such as 2(1 + √3), be accepted? Your ruling of 19 November says it is "a product still to multiply out". 27 versions are of this kind. | Stay refused; your ruling is about exactly this. The repair then covers the versions with a denominator, such as 9(1+√3)/2. | Which of the two repair patches is audited and offered. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
