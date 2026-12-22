@@ -3,6 +3,7 @@ import {
   describeGrowthForStudent,
   describeWeeklyHistoryForStudent,
 } from '../../platform/mastery/progressPresentation.js';
+import { GoalPanelSlot } from './goals/goalPanelSlot.js';
 
 // MY PROGRESS: how far a student has come, and the weeks they have hit.
 //
@@ -17,6 +18,14 @@ import {
 // a loader that is null means "not available on this surface", which this
 // screen says plainly rather than showing an empty chart. Loaders must be
 // stable (memoized) — a new function is a new read.
+//
+// MY GOAL (goals/goalPanelSlot.js) is the first card, only in a build with
+// student goals on and only for the signed-in student: the host hands over
+// `myGoal` ({ studentId, onPractice }) for them alone. With goals off the build
+// must be byte for byte today's, which asks two things of the fold below: the
+// prop is read inside it (`arguments[0]`), as a name beside the other props
+// would stay in the build; and the growth card is written in both its halves,
+// as a shared constant for it would too.
 
 const CARD = { minWidth: 0, padding: 18, border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', textAlign: 'left' };
 const MUTED = { margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 };
@@ -229,7 +238,9 @@ export default function MyMathPathProgress({
         <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>How your skills have grown, and the weeks you&apos;ve hit.</p>
       </header>
       <div style={{ display: 'grid', gap: 16 }}>
-        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />
+        {globalThis.__STUDENT_GOALS__ && arguments[0].myGoal
+          ? <><GoalPanelSlot {...arguments[0].myGoal} /><GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} /></>
+          : <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />}
         <WeeklyCard state={weeklyState} onRetry={retryWeekly} unavailable={weeklyUnavailableMessage} onOpenPath={onOpenPath} />
       </div>
     </section>
