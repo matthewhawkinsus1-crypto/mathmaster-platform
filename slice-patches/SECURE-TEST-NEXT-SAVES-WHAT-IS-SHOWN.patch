@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md b/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md
 new file mode 100644
-index 000000000..301034f08
+index 000000000..8ce8a7485
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/secure-test-next-saves-what-is-shown.md
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,56 @@
 +# Lane review of a student's Chromebook day (finding 22, SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN): why the box
 +
 +A fix, box d, in one file: `src/components/assessment/SecureExamContainer.jsx`. No server, rules or grading change.
@@ -46,6 +46,20 @@ index 000000000..301034f08
 +
 +The pause, offline, submitted and time-up screens came up within a second with the fix. The last three rows are not this
 +patch's: the server takes nothing after the end (finding 19).
++
++## To run the emulator proof again
++
++The committed test runs over the sandbox service. The emulator drivers are on the lane's branch
++(`claude/lane-review-student-chromebook-day`), in `docs/handoffs/lanes/review-student-chromebook-day/rig/`; its `README.md`
++starts the emulators, builds the app and serves it. `RIG_ORIGIN` picks the build. Before each of the
++first two, `node seedTestForAll.mjs`.
++
++- `node testNextStale.mjs 910001 4 earlier,600,1,400 first,600,1,400 whole,800,1,400`: 77 typed over 1, 77 as a first answer,
++  and the whole of it inside the stall, then Next; four tries each. The server holds 77 in 12 of 12 with the fix. On `main`
++  (student 910003) it holds 7 in 8 and 1 in 4.
++- `node testSubmitStale.mjs 910001` (then 910003, 910004): 77 over 1, "Review and submit", "Submit test". On `main` 1 was
++  graded, 3 of 3. With the fix 77 was graded, 3 of 3.
++- `node testLeaveStates.mjs`: the five cases in the table above, one run each. It seeds its own school.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 new file mode 100644
 index 000000000..d3d9adc70

@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/bell-offline-answer-words.md b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
 new file mode 100644
-index 000000000..59f7a4a4b
+index 000000000..07709c813
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,78 @@
 +# Lane review of a student's Chromebook day (finding 2, BELL-OFFLINE-ANSWER-WORDS): why the box
 +
 +Words only. Box a: the owner's yes, by number, **Q155** (the server's rule is kept; the student is told). No behaviour,
@@ -46,6 +46,17 @@ index 000000000..59f7a4a4b
 +
 +At 1366 by 768 the exit ticket's line grows from one row to two, about 26 pixels, and the Warm-Up's new line takes about 50,
 +so the answer box starts that much lower.
++
++**The Warm-Up's line is a choice for the owner.** Before and after, at 1366 by 768, on the lane's branch
++(`claude/lane-review-student-chromebook-day`), in `docs/handoffs/lanes/review-student-chromebook-day/shots/`:
++
++- No supports, `words3-warmup-with-and-without.png`: the answer box and Submit still fit; the small gray "When time ends"
++  line drops below the fold.
++- Large text, `words3-warmup-large-text-with-and-without.png`: on opening, the answer box is wholly behind the
++  toolbar with the line and without it. The line moves it 52 pixels further down.
++
++On an exit ticket the box was behind the toolbar before, and is 26 pixels lower. Without the Warm-Up line, one line of
++`src/QuestionEngine.jsx` goes (`!dolMode && offlineAtClose.openNotice`).
 +
 +**Not changed:** the small gray line under the question ("When time ends, your latest completed answers are turned in. An
 +answer you have not finished is not."), and a closed Warm-Up, whose words come from `src/app/student`.

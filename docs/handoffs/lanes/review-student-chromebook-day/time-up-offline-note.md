@@ -91,7 +91,8 @@ it too, or it removes it a moment later.
 - **What it does for anyone:** nothing visible. No screen reads it, and no teacher can. It only stops the last copy being
   destroyed while the owner decides on B.
 - **What B would need besides:** the copy's own age limit is 12 hours (`LOCAL_DRAFT_TTL_MS`, checked when it is read), so a
-  Test on Friday is out of reach on Monday unless that is changed for this copy.
+  Test on Friday is out of reach on Monday unless that is changed for this copy. The limit does not delete
+  anything by itself: unread, the copy stays on the Chromebook until the browser's data is cleared.
 - **What it leaves behind:** one typed answer on a shared Chromebook, under the Test session's own id. Another student is
   never shown it. Nothing would ever remove it, so it needs a clean-up rule, as the My Math Path copies did.
 - **Not in the Next fix.** That patch changes when an answer is saved; this one changes what is deleted, and is about shared
