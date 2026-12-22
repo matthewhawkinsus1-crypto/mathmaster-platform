@@ -28,8 +28,8 @@ trees.
 - Lint clean; switch ledger passes for each slice against its parent.
 - Full platform suite once, on the stack (tree of DESIGNS): 22,052 tests, one
   failure, `testsAffected` "over past pull requests", caused by the shallow
-  clone; after `git fetch --unshallow` that file passes 5 of 5. The other two
-  tests not counted as passes are not failures. `tests/tools` passes.
+  clone; after `git fetch --unshallow` that file passes 5 of 5. Two tests are
+  skipped. `tests/tools` passes.
 - Planted faults went red for SIGN-IN-GUIDE, LOGGER-MESSAGE-KEY,
   WEEKLY-PATH-FAILS-LOUD and CLASSROOM-TOKEN-REVOKED. RUNBOOKS and DESIGNS are
   documents.
