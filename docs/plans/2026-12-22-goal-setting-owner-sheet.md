@@ -54,7 +54,7 @@ For the first two it says "Too few students to show numbers without names.", the
 | District on sign-ins (`issueDistrictClaim`) | The same, for each person's sign-in | Off |
 | District on the class's own record | It must be the same district as the person's sign-in | Not checked: this lane reads no real data |
 
-Separate: typed words (`studentGoalOwnWords`), a student's own sentence on a goal. Off, and stays off until the data agreement (Q128).
+Separate: typed words (`studentGoalOwnWords`), a student's own sentence on a goal. Off, and stays off until the data agreement (Q128). You decided what it says beside the box on 22 December (Q232): "Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time." It is not in the built screen yet; it goes in before the box can be turned on.
 
 The main switch is one change but two releases: the server first, then the website. With it off, the website is identical to today's.
 

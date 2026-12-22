@@ -33,6 +33,22 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-22 22:45 UTC: the sentence beside the typed-words box is decided (Q232), and E2 has none
+
+**The owner decided** (Q232, `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`), before goals are switched on, the box reads:
+
+> Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.
+
+**FOUND: E2 already draws that box, with no sentence beside it,** neither the old one nor this. `src/components/student/goals/MyGoalPanel.jsx:248`, step 3, "Why this matters to me (you can leave this empty)". The design asked for a line there; E2 left it out and its record does not say so.
+No student can meet it: the box needs goals on and also `studentGoalOwnWords`, which is off until the data agreement (Q128).
+
+**So it belongs to the January restack of E2, not to S2** (this lane's reading; the lanes lead rules). A fifth thing for that list:
+- The sentence, word for word, beside the box and tied to it for a screen reader (`aria-describedby`).
+- A test that pins it, and that no box is ever drawn without it.
+- The same sentence wherever S2 or anything later asks a student to type.
+
+**The design still has the old sentence,** "Only you and your teacher can read this...", at `docs/plans/2026-12-20-student-goal-setting-design.md:335` and `01-student-laptop.html:40` on `claude/lane-goal-setting-design`. This entry replaces it; nobody should build from those two lines. Nothing is cut now.
+
 ## 2026-12-22 20:54 UTC: the evidence page's last line is decided (Q216); a fourth thing for the January restack
 
 **The owner decided** (relayed by the lanes lead): the printed copy ends with "I may use this page as my own evidence for my appraisal. It is not a rating." Nothing is cut now.
