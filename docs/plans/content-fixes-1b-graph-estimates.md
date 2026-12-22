@@ -22,4 +22,8 @@ No key, wording or question version changes. PATH-MARKING already raised these f
 
 ## Gates
 
-The switch ledger passes, and so do the two test files that read these questions. The full run, lint, build and first load are done together with CONTENT-FIXES-2-COURSE, which sits on top of this patch. They are still to come.
+The switch ledger passes, and so do the three test files that read these questions. The full run, lint, build and first load are done together with CONTENT-FIXES-2-COURSE, which sits on top of this patch. They are still to come.
+
+## Second version, 22 December
+
+The first version broke a test: `algebra1FidelityV2Staged.test.mjs` allowed a tolerance of at most 0.2, and these families now store 0.2001. That test now pins each family's exact tolerance, which is stricter than the range it replaced. No question, key or bank changed between the two versions.
