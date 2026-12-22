@@ -42,6 +42,23 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## MASTERED-NEEDS-RIGHT (`claude/lane-mastered-needs-right` at `00bd1b293`): nothing owed with both switches off; TAKE once my full platform suite passes (queued)
+
+| Patch | sha256 | Tree on `7410a50b033d` |
+| --- | --- | --- |
+| 01-mastered-needs-harder-right | `203025082729` | `4cc6568f7066` |
+| 02-count-mastered-without-harder-right (read-only count tool) | `e7a495bd6d03` | `ff2ec5a99010` |
+
+Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The owner's yes is needed before either switch is turned on, not to land it off.
+- **Off:** the new test pins what main gives over 30,003 scored answers. In the build one file grows, by 148 bytes, and the new checklist words are not in it. First load within baseline.
+- **My own probe, not the lane's table:** 1,500 made-up histories, 149,826 answers, up to 170 answers each, so past the 60 rows a skill keeps, with the switches turned on and off part-way. No estimate moved. With the rule on, a skill was Mastered exactly when main says Mastered and a DOK-3 right is recorded or it was already Mastered. Switched off again, every level is main's.
+- **Seven planted faults, all red**, two of them in the count tool.
+- **Emulator:** the 17 integration files that touch mastery, rewards, goals or retention: 107 of 107 as shipped. With both switches forced on, 106 of 107; the one is the lane's own test of the shipped state.
+- **Class Points:** `reachedMasteredEvidence` does not know the new rule, so it says yes for a skill the rule holds at Secure. It cannot pay: payment also needs the weekly history or the stored label to say Mastered, and neither does.
+- **For the owner, before turning it on:** students can still see Mastered from their assignment average alone, from one question right (the lane's Q167). Until that is ruled on, the new rule will not reach every "Mastered" a student sees.
+- **For the integrator:** it clashes with the moving-explanations patches in three files (the switch table, one ledger record, `vite.config.js`), on neighbouring lines only. Keep both sides; the ledger record must be made again. Whichever lands second needs a re-cut.
+- **Not run:** the rules suite (it changes no rules), browser journeys.
+
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
 All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDARD `2d2ddb1623b7`, MOVING-EQUATIONS `481d8aef6cf9`, MOVING-GRAPHS `982f1c782846`, MOVING-BACK `09c2111b19f0`, NOTES-CLOZE `2ee0c2ef6839`, PLATFORM-WORDS `50f493a13364`. The ledger is clean at NOTES-CLOZE and at PLATFORM-WORDS.
@@ -53,12 +70,13 @@ All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDA
 - **Optional:** a single card with one blank has a word bank of one word, so there is nothing to choose. A warning to the teacher would do.
 
 **PLATFORM-WORDS (`3ea05b30386b`): TAKE WITH CHANGES, and it needs the owner's own yes. It has no switch: every student sees the new words.**
+- **Owed, two tests go red** (both pass on its base): `module3AuthoringFixes.test.mjs` ("the substitution hint says…") and `typedLogBaseDisplay.test.mjs` ("the log question in Algebra II Honors L2 Day 1…"). Each looks for an old sentence. They need the new one, with the rest of each test kept.
 - **Owed, one sentence:** the asymptote hint now ends "Look for a vertical one and a horizontal one." It is shown on 2ˣ, which has no vertical asymptote, in `L2_Day2_Transformations` (`q_warmup-1_1_3`) and `L2_Day1_Parent_Functions_Key_Attributes` (`q_classwork-2_2_8`), where "vertical x=0" is a wrong choice for 2ˣ. For example: "A function can have one, two or none." The Spanish changes with it.
 - **Compared before and after:** 1,819 platform hints and tips in the real lessons, 1,525 of them changed, and 770 drawn family questions. Same number of hints, in the same places; nothing a lesson's author wrote changed.
 - **Elimination:** four drawn questions now name the number to multiply by. The old sentence was held back there because it happened to contain a number from the answer; the new one does not, and the same guard still runs.
 - **Spanish:** lesson hints and tips not fully in Spanish go from 46 to 17.
 - **Optional:** the domain tip says "List every allowable input" and then asks for an interval; "Give" fits both. The absolute-value hint no longer says that zero gives one equation; no lesson question I found needs it.
-- **Ran:** build, first load, lint with no errors. **Running:** 78 test files that reach these words. **Not run:** the full platform suite on this patch, and its drivers.
+- **Ran:** build, first load, lint with no errors. 78 test files that reach these words: 1,078 of 1,080 pass, the two above fail. **Not run:** the full platform suite on this patch, and its drivers.
 
 ## Teacher boundaries and rules-reads, current cuts (`claude/lane-review-rules-reads` at `6f39e1e88c16`): nothing owed on any; each is TAKE once the runs below pass
 
@@ -66,7 +84,7 @@ All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDA
 | --- | --- | --- | --- |
 | 1c TEACHER-SEES-OWN-CLASSES | `e035f6088c4c` | `6d29df012267` on `d542afea7b2f` | Owner's yes; first to be released |
 | 1a ASSIGNMENT-CLASSES-OWNER | `69c08ace332d` | `17d1b2212e0c` on `dc3ce3280282` | Owner's yes; a rules deploy, after 1c is released |
-| 1b TEST-CYCLE-RECORDS-OWNER | `f54d410ec807` | `11d99815df46` on `dc3ce3280282` | Functions release |
+| 1b TEST-CYCLE-RECORDS-OWNER | `41692d3e7bb2` (lane at `3fe66b5e9`) | `d2c6eb0f45e7` on `dc3ce3280282` | Functions release |
 | 2 GRADE-MONITOR-OWN-CLASSES | `459468269ab0` | `87f8bc261768` on `dc3ce3280282` | Functions release |
 | TEACHER-READS-OWN-STUDENT | `3155cb71ad63` | `65bb5ac9ba87` on `73f7c5aeb75b` | Owner's yes; a rules deploy |
 | CLASS-GRADES-ONE-MOVED | `58cf048f65b0` | `297ce3490405` on `73f7c5aeb75b` | |
@@ -75,17 +93,19 @@ All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDA
 | The `-880` versions of the two rules reads, 1a and the sign-in address | | all four together `e2a8ce0a5a53` on `7f193d5c404e` | Only if #880's rules go first |
 
 The other seven of the twelve are unchanged. Every sha256 and tree I rebuilt matches the lane's.
-All of it applies together on main `53cb8403c` (tree `a80077c62a92`): ledger clean, its record test and `singleClassGuard` pass.
+All of it applies together on main `53cb8403c` (tree `007ad0866dab`): ledger clean, its record test and `singleClassGuard` pass.
 - **1c and 2:** the code is the same as in the cut I audited below; only ledger records changed.
 - **1b, the lock-out is closed.** My own reproduction now leaves the teacher in and keeps the colleague out. With the fix undone, the lane's new test goes red.
   The lane asks about one more case: an old record with no class, whose student moved and then *starts* the Test from the new class. I do not ask for it: only records from before the release can meet it, the Test must be open to the student in the new class, and the administrator can open the Test.
+- **1b was cut once more by the lane:** the cut I first read here, `f54d410ec807`, made `districtStamping.test.mjs` fail. The new one only changes the order of one function's parameters; that file and the ledger test pass, 27 of 27. The void `f54d410ec807` must not be taken.
 - **CLASS-GRADES-ONE-MOVED:** the fault that stayed green last time now goes red.
 - **TEACHER-READS-OWN-STUDENT:** asks the record's own list first, and a test holds the TEKS dashboard's query, as I suggested.
 - **MASTERY-TEACHER-LIST** keeps main's five ledger entries.
 - **SIGN-IN-ADDRESS-SERVER-ONLY:** no browser may write `linkedEmail` on a student's row. Permanently deleting a student removes the sign-in account that field names, so a teacher could have pointed it at someone else's. I looked for a browser write of it in `src/` and found none, so nothing legitimate breaks; the two functions that write it are not bound by rules.
 - **Ran:** 123 tests in the changed platform files; Test Cycle certification, 1b's file and 2's file, 60 of 60; lint on the boundary four, no errors.
   On the first re-cut, whose rules are the same and whose functions differ only in 1b's fix: the full rules suite with 1a, 467 of 467, and the whole functions emulator suite, 691 of 691. Journeys on 1c that pass so far: colleagueClassJourneys (C1 to C12), journeys, studentNameJourneys, appUrlJourneys, findWorkJourneys.
-- **Running or queued, on the tree with everything:** the full rules suite on main and on #880, the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
+- **Full rules suite with every rules patch, on main:** 481 of 481.
+- **Running or queued, on the tree with everything:** the full rules suite on #880, the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
 
 ## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
 
@@ -116,7 +136,7 @@ sha256 `14074ed43b92`; tree `9899221991a0` on WRITING-STANDARD on main `73f7c5ae
 - As the lane says, Play pushes Next to a second row on a phone in this slice alone.
 - **Ran:** ledger, lint (warnings only), both builds, first load, 141 example and replay tests, the driver. **Not run by me yet:** the full platform suite (the lane reports 22,049 pass). I will run it once on the whole stack of moving slices.
 
-## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once a full suite passes
+## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): TAKE, with the owner's own yes
 
 sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. It replaces the row for the old cut below. No switch: teachers and students hear the change as soon as it is out.
 - **It does what the lane says the owner asked.** The teacher's computer plays the music, "new leader" at most once at the end of a round, and "challenge complete". Every effect is off there. A student's device plays 3, 2, 1, GO and that student's own right or wrong answer, with a Sound on/off button. The dry run and the practice screens make none.
@@ -126,7 +146,7 @@ sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. I
 - **Planted faults:** eight red (effects on the teacher's computer, one more announcer line, an open Pace Race counted as ended, "new leader" repeating, both tabs playing, a sound on a board change, sound off ignored, part credit sounding wrong).
   One green, optional: a Sound button that does nothing when pressed.
 - **For the owner:** sound starts on, and a wrong answer can be heard by neighbours. In the Rush games and Graph the Line the button is covered during a round. "New leader" speaks only when first place changes, so not after every round.
-- **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. Browser drivers, all pass: liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks). **Queued:** the full platform suite (the lane reports 22,085 pass). **Not run:** real speakers.
+- **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. Browser drivers, all pass: liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks). **Full platform suite:** 22,087 tests, 22,084 pass, 2 skipped, 1 failed: `deploymentVouches.test.mjs`, on a log file my own browser run had left in the folder. With it removed that file passes, 13 of 13. **Not run:** real speakers.
 
 ## Teacher-boundary fixes, first cut (`claude/lane-review-rules-reads` at `b5d281dfbb21`): replaced by the re-cuts above
 
