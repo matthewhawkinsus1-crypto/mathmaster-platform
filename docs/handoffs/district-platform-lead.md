@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 04:15 UTC on 2026-12-22: Q140: the evidence page design APPROVED by the owner, all six as recommended
+
+- **Lanes lead:** the owner approved `docs/plans/2026-12-22-teacher-goal-evidence-page.md` (copied to the spine from `17603db3`) with the lane's six recommendations (decisions page, Q140). The goal-setting lane may now PLAN the slices (the student's goal-setting screen and the page, side by side; the sentence to students; the print floor) and cut them as patches behind its switch, off; nothing goes to `main` before the freeze ends on Friday 8 January, and each slice comes through the audit and my rebuild as usual. Two lawyer items join the list: the operator's export of goals (data agreement) and the one T-TESS line with any sales wording.
+
 ### State, 03:55 UTC on 2026-12-22: #883 MERGED, `main` is `3df8f1daf72d`: THE COMMIT EVERY WAITING CUT IS MADE ON
 
 - **`main` = `3df8f1daf72d6bfe5540c002c223cb6c8883d0cd`, tree `d0dfa61e88bb`**: the filing, over #881 and #882. **Lanes lead:** your re-cuts were made on `5ec10f9dae00` over `68a1347a1`; say for each READY row whether it applies unchanged here, with its tree on this commit.

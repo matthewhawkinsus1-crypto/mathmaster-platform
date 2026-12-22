@@ -24,7 +24,6 @@ Last refreshed: 04:10 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q140 | **The teacher's goal evidence page: approve the design?** (`docs/plans/2026-12-22-teacher-goal-evidence-page.md`; design only, audited as sound.) Its six questions, each with the lane's recommendation: (1) build the student's goal-setting screen together with it, and turn goals on only when both are out; (2) a printed copy shows no students unless the teacher chooses each time, and skills chosen by fewer than 3 students are grouped with no levels; (3) only today's teacher of the class sees the goals of today's students; (4) the operator's district export already includes every goal: settle it in the data agreement, no change until then; (5) one T-TESS line and nothing more, seen by your lawyer with any sales wording; (6) students are told in one plain sentence that their teacher sees their goals and may use them as evidence. | Approve, with all six as recommended. No build before the freeze ends. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
