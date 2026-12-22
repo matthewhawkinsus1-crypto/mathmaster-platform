@@ -28,3 +28,11 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - Every one of these is reached only through the switched loader or the switched registration. Checked again by the two-build comparison: 783 files, `diff -r` prints nothing.
 - In a browser with the switch on: `tests/browser/planeSpace.mjs` (1366 by 768, keyboard alone and mouse alone).
 - These records are keyed against the tree this slice lands on, `main` with PLANE-SPACE-1-SWITCH applied: `node scripts/switch-ledger.mjs --base <PLANE-SPACE-1-SWITCH's last commit> --head <this slice's last commit>` exits 0. Each later slice of this lane is recorded the same way, against the slice before it.
+
+## PLANE-SPACE-3-TURN: "Turn the planes"
+
+- `serverGrading/tools/planeSpace.mjs`: the turn mode now grades. The work is `{ moves }`. The grader replays them on the question's own system in whole numbers, refuses an illegal move (and with it the answer), and marks one part for each of x, y and z standing alone. Nothing the browser says about the system is read. Tests: `tests/tools/planeSpaceTurnGrading.test.mjs`.
+- `src/tools/planeSpace/PlaneSpace.jsx` now holds both activities; the picture moved to `PlaneSpacePicture.jsx` and the buttons to `planeSpaceControls.jsx`, both new and imported only by it. `planeSpace.css` and `planeSpacePersistence.js` follow.
+- All of it is reached only through the switched loader or the switched registration. Checked again by the two-build comparison (the count of files is in the lane's page).
+- In a browser with the switch on: `tests/browser/planeSpaceTurn.mjs` (1366 by 768, keyboard alone and mouse alone).
+- Recorded against PLANE-SPACE-2-BUILD's last commit.
