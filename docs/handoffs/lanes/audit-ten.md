@@ -17,9 +17,11 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PROVIDER-MOVE, fourth cut `a6dcc6c6edbc…` | **TAKE** once a full run is clean. The owner should read the new wording on Anthropic |
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
-| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`, once my full run is clean |
+| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean |
 | TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
-| BLANK-SUBMIT-SPENDS-NO-TRY, TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE | Read at `b369e071d`, no patch cut yet. One fault found in the first |
+| TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
+| BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
+| BLANK-ATTEMPTS-COUNT `057fd609a7f3…`, TEST-BLANK-IS-UNANSWERED `304cab1081fe…` | **TAKE**, after the one above |
 | IMPORT-KEEPS-EVERY-NUMBER, content fixes | Not cut yet |
 
 ## Polish notes
@@ -29,6 +31,7 @@ Raised only; none of these holds a patch unless its row says so.
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
 | A Live Challenge page left open over the release (after BLANK-SUBMIT) | After an empty answer: "Nothing was entered", with the answer still locked until the next retry, then "That round has closed" | Two messages that do not agree | A student on the older page; read from the code, not tried |
+| A tool question that is already right as it opens (after BLANK-SUBMIT), such as "rewrite in factored form" given y = 15(x − 3), or solve x = 5 | "Submit — enter an answer first" until they take a step, though the server would mark it right | The student has nothing to do and is told to do something. Before, one press gave full credit | A student on a badly written question. I made these by hand and did not find one in use |
 | A tool question without its numbers, switch off (after TOOL-SAMPLE-NEVER-GRADED) | "Opening Work View…" until one setting is read, up to 4 seconds on a bad connection, then the tool's example as today | A wait that changes nothing for the student while the switch is off | A student on such a question |
 
 ## The gates shared by the seven patches below
@@ -58,7 +61,7 @@ Raised only; none of these holds a patch unless its row says so.
 - **GRADES-6-8-1 `73b72c77764e…`:** the old question `subtract-equation` is exactly main's again. The new question `ticket-coupon` is the one I audited, with a new name.
 - **GRADES-6-8-2 `8583b5fcb494…`:** names on the drawing's parts, for contrast themes. No grading changed.
 - **GRADES-6-8-3 `7798778fda40…`:** tests only since the cut I audited. The placed points are now shown to come back after a reload. It also holds a check patch 1 needed: that a graded question's graph never says how closely points snap. Patch 1 had moved that note out of an older test's sight; breaking it on purpose stayed green, and now goes red.
-- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `c5d8dc5e4f79`, with GRADER-READER-KNOWS-FUNCTIONS-TESTS added; ledger 0, lint 0. A full run there is queued behind the run on GEOMETRY-A-SHAPES-ON-THE-PLANE.
+- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `c5d8dc5e4f79`, with GRADER-READER-KNOWS-FUNCTIONS-TESTS added; ledger 0, lint 0. A full run there is under way.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
@@ -97,9 +100,13 @@ It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e2
   4. `ln(0)` taken as 0.
   5. `SIN(x)` in capitals no longer read as `sin(x)`.
 
-## GEOMETRY-A-SHAPES-ON-THE-PLANE (sha256 `744a37b42413…`), server grader: TAKE with its tests patch, once my full run is clean
+## GEOMETRY-A-SHAPES-ON-THE-PLANE (sha256 `744a37b42413…`), server grader: TAKE with its tests patch
 
 **Both tests came** in GEOMETRY-A-TESTS (`12dd004d4d3d…`, tests only). Both faults are red, 15 of 15 pass.
+
+**Full platform run** on the grader patch, before the tests patch was added: 22,099 tests, 22,097 pass, 0 fail, 2 skipped.
+
+**After BLANK-SUBMIT is in,** this patch needs one more line in `declarations/planeFigures.mjs`: `blank: ANY_ENTRY`. See that section.
 
 A new tool behind a new switch, `NEW_COURSES`, off. Base `d542afea7b2f`; the stated tree `e39ec778a138`. Ledger 0, lint 0, its three test files 18 of 18.
 
@@ -184,13 +191,36 @@ The rest of this section is the first cut, `8164a218e821…`.
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
 
-## BLANK-SUBMIT-SPENDS-NO-TRY (`claude/lane-blank-submit`, read at `b369e071d`): not cut yet; one fault
+## The four blank-submit patches (`claude/lane-blank-submit` at `b5f822a17`)
 
-- **The mapping tool's rule throws away answers.** It ignores `fields`, and `fields` holds what the student chose for each analysis question. On a question that asks only those, a fully right answer is marked right by the grader but the screen's rule calls it blank, so Submit stays shut. With one of two right (50%), the server records nothing.
-- **This blocks the patch,** by the integrator's word.
-- **How I found it:** the rule says `fields` is only "the list of what the question asks for", but the comment above it in the same file says each entry holds a value. I built a mapping question with two analysis questions and sent both right, one right and both wrong through the screen's rule, the real grader and the function that records a submission.
-- I kept each of 1,680 recorded values alone in turn, across the tools the lane has recordings for. No other tool loses an answer. The lane's own generated test missed this one because no recording has analysis questions.
-- The rest of its server code is read and nothing else is owed so far. Its gates, a stale client and planted faults wait for the cut.
+In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATTEMPTS-COUNT, TEST-BLANK-IS-UNANSWERED. Base `53cb8403cfd7`. All four sha256s and trees match (`34f0577f5b1b`, `1e1a2eeeb1ce`, `fa1e52b06f5b`, `0f677c595727`). Ledger 0, lint 0.
+
+**BLANK-SUBMIT-SPENDS-NO-TRY: TAKE WITH CHANGES. Owed, tests only:**
+
+1. `tests/integration/liveChallengeSolverTimeout.test.mjs`, "an empty timeout payload is rejected", now fails every time and passes on the base. It looks for the old sentence. The answer is still refused and nothing is recorded, so the test's sentence is what must change.
+2. A test that work which is right as it opens is never refused, for assignments and for the Path. With either guard taken out, right work is refused and everything I ran stays green.
+3. A test that Recovery refuses an empty answer and keeps the question open. With the refusal taken out, 650 Recovery tests and the emulator files named for Recovery stay green.
+
+**The fault I found earlier is fixed.** The mapping tool's rule now ignores only the question's `id`. Putting the fault back turns two tests red.
+
+- **No answer is thrown away:** I kept every value a student entered, at any depth, alone and in random groups: 14,089 tries over every tool scene. The rule called nothing blank that a student could really have entered.
+- **No mark moves:** 6,860 pieces of work through the old and new graders. 6,858 are identical. The other two are untouched screens the old grader called finished, so a deadline could have handed them in. The Path's marks are the same on all of them.
+- **What is refused that used to earn something:** an untouched rewrite (75%), an untouched "identify the transformation" (25%), and a 3-by-3 matrix with only the calculator pressed (33%).
+- **Older and hostile clients:** an empty response that claims to be right used to be recorded as 1 try with up to 90%. It now records nothing. Broken, oversized and missing responses do exactly what they did. The current client cannot send real work as an empty value.
+- **Nothing stored is changed.** The grade record is the same, byte for byte, after a refusal.
+- **Emulator:** 463 tests in the files that reach the changed server code; 462 pass, and item 1 is the one that fails. The count tool's own suite: 2 of 2.
+- **Its browser test:** passes, and goes red with the screen's three guards taken out.
+- **First load:** 431,503 bytes, the same as the base.
+- **Planted faults:** 18. 15 red; the 3 green are items 2 and 3.
+- **TEST-BLANK-IS-UNANSWERED, switch off:** each new line returns what was there before; read, and the secure Test emulator files pass. Shipping it on, or calling work with credit unanswered, goes red.
+- **BLANK-ATTEMPTS-COUNT:** read only. It asks for the project name twice, writes nothing and prints counts by district and kind of work.
+
+**With other lanes' patches:**
+
+- **The ten current patches on `32a5b9bb4`:** two ledger pages collide, `intervalNumberLine.mjs.json` and `LiveChallengeStudent.jsx.json`. Keep both sides. Tree `4b2a4566b5bb`, ledger 0, lint 0. Place a Point needs nothing more.
+- **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
+
+**Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
 
 ## TOOL-SAMPLE-NEVER-GRADED at `f40ac9822`: TAKE WITH CHANGES
 
