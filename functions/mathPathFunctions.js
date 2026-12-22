@@ -3661,6 +3661,23 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
   return result;
 }));
 
+// Who teaches this student today, from their roster row and class: what
+// submitPathResponse stamps on a new event, read inside a transaction.
+async function currentClassContext(transaction, db, studentId) {
+  const auth = await authorizationContext();
+  const [studentSnapshot] = await transaction.getAll(
+    db.collection("grades").doc(studentId),
+    { fieldMask: ["classId", "assignedTeacherEmail"] },
+  );
+  const student = studentSnapshot.data() || null;
+  const classSnapshot = student?.classId ? await transaction.get(db.collection(CLASS_COLLECTION).doc(student.classId)) : null;
+  return auth.buildAuthorizationContext({
+    studentId,
+    student,
+    classRecord: classSnapshot?.exists ? { classId: classSnapshot.id, ...classSnapshot.data() } : null,
+  });
+}
+
 // Immutable evidence drives the Phase 5A mastery wheel. A separate idempotency
 // marker prevents a retried Firestore trigger from counting the same event twice.
 exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
@@ -3704,6 +3721,9 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       if (application.exists) return;
       const stored = profileSnapshot.exists ? (profileSnapshot.data() || {}) : {};
       const profiles = { ...(stored.profiles || {}) };
+      // Read here, before the first write, as a transaction requires.
+      const authorizationSource = masteryHistory.masteryAuthorizationSource({ evidence, stored })
+        || await currentClassContext(transaction, db, studentId);
 
       // ONE definition of Mastered (functions/shared/masteryRule.mjs), read
       // by the wheel, the Path map, Recommended and the prerequisite locks.
@@ -3714,10 +3734,11 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       // history (masteryScoring.mjs compactQuestionRows).
       masteryScoring.compactQuestionRows(profiles);
 
-      // The mastery profile inherits the evidence's authorization context, so
-      // a derived record is never readable by anyone the source was not. The
+      // The mastery profile inherits the evidence's authorization context, or,
+      // when the evidence names no teacher, keeps its own; the student's class
+      // answers only when neither does (masteryAuthorizationSource). The
       // history below inherits the very same context object.
-      const authorization = masteryHistory.derivedMasteryAuthorization(evidence);
+      const authorization = masteryHistory.derivedMasteryAuthorization(authorizationSource);
       // Whole, not merged: a merge would keep question rows dropped from the
       // bounded lists. `stored` was read in this transaction, so nothing else
       // on the document is lost.
