@@ -11,6 +11,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-BUILDER-OFF | **TAKE** once the full run is clean; two small tests suggested |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE** once the full run is clean |
 | GRADES-6-8-1-first-batch | **TAKE** once the full run is clean |
+| GRADES-6-8-2-data-displays, server half | **TAKE** once a full run is clean |
+| GRADES-6-8-3-place-a-point, server half | **TAKE WITH CHANGES**: one line, one test |
 | PROVIDER-MOVE | **TAKE WITH CHANGES**: tests only |
 | LESSON-LINKS | **TAKE WITH CHANGES**: one gap in the code, and tests |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** once the full run is clean |
@@ -63,6 +65,25 @@ Raised only; none of these holds a patch unless its row says so.
 - Raised, refused by design: an equation already solved or rearranged (`64-38=n`), and money rounded every year when the prompt says to round only the last answer (refused in 18 of 24 draws, where it gives a different amount).
 - **Order:** PATH-BANK-KEYS lands first and this is cut again on top. Deploy Functions and Hosting before publishing the release.
 
+## GRADES-6-8-2-data-displays (sha256 `ad03d5d3c489…`), server half: TAKE once a full run is clean
+
+Audit eight has the screens; I have everything under `functions/`, the answer keys and the checks around them. Same split for the next patch.
+
+- **The keys are right.** I worked out all 21 questions from only what the student is sent, on 60 draws each, and sent my answers through the real server grader. Every one was marked right. An answer one off, a fraction turned over, and every other choice were marked wrong. A fraction in lowest terms is accepted. Nothing that gives away the key was in what the student is sent.
+- **Switch off, the same as today:** 8,418 server outputs are identical with patch 1 alone and with patches 2 and 3 added. They cover two draws of every question in the grades 6 to 8 banks, each with hostile and stale responses. Off, all 21 draft questions are refused.
+- **Planted faults:** 10, all red. Among them: the switch shipped on or ignored, an unknown field let through to the student, and the new histogram check removed.
+- Raised: a percent answer typed as a decimal (0.35 for 35) is refused; "35%" is accepted.
+
+## GRADES-6-8-3-place-a-point (sha256 `51e781b0494b…`), server half: TAKE WITH CHANGES
+
+- **The marking is right.** All 6 questions on 60 draws each, worked out from the prompt: right places right, in any order. One place off, the next printed number, the opposite number and swapped labels are all wrong. Nine empty, broken, oversized and old-app responses are all wrong, and the key is never sent. The same place in a classroom assignment is marked the same way.
+- **Owed:**
+  1. A blank answer key is read as 0. `{ label: 'A', value: ' ' }`, or `[]`, passes the check and the question is marked against 0. An empty text and a missing value are refused already.
+  2. A test that a half-placed answer is not finished. Marking it complete stays green, and a deadline submits finished work. (13 planted faults, 12 red.)
+- **When it meets BLANK-SUBMIT:** an answer with no point placed is correctly blank, and a point at 0 is not. The new screen's button uses `useSubmitLabel`, not `SubmitText`, so it says "enter an answer first" but does not look or act closed. The press itself records nothing. Whichever lands second should change it.
+- Raised: "as close as you can to √n" also accepts the second-nearest tenth when it is within 0.1 of the root. The tool tells the student so.
+- **Both patches:** ledger 0 against main, lint 0, their own 47 tests and 70 in six neighbouring files pass. Not run by me: the full suite, and the switched-off build, which audit eight is repeating.
+
 ## PROVIDER-MOVE (sha256 `559b4b92ab50…`): TAKE WITH CHANGES, tests only
 
 - **As shipped, nothing goes to Anthropic.** It takes two locks, a setting and a line of code, and no function names the new key until the second is turned.
@@ -95,6 +116,8 @@ Raised only; none of these holds a patch unless its row says so.
 ## BLANK-SUBMIT-SPENDS-NO-TRY (`claude/lane-blank-submit`, read at `b369e071d`): not cut yet; one fault
 
 - **The mapping tool's rule throws away answers.** It ignores `fields`, and `fields` holds what the student chose for each analysis question. On a question that asks only those, a fully right answer is marked right by the grader but the screen's rule calls it blank, so Submit stays shut. With one of two right (50%), the server records nothing.
+- **This blocks the patch,** by the integrator's word.
+- **How I found it:** the rule says `fields` is only "the list of what the question asks for", but the comment above it in the same file says each entry holds a value. I built a mapping question with two analysis questions and sent both right, one right and both wrong through the screen's rule, the real grader and the function that records a submission.
 - I kept each of 1,680 recorded values alone in turn, across the tools the lane has recordings for. No other tool loses an answer. The lane's own generated test missed this one because no recording has analysis questions.
 - The rest of its server code is read and nothing else is owed so far. Its gates, a stale client and planted faults wait for the cut.
 
