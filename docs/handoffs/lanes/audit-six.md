@@ -42,7 +42,19 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
-## Support records, N and R (`claude/lane-accessibility-fixes` at `bcc09075c`): N TAKE; R TAKE WITH CHANGES
+## Support records, N and R, cut on main `32a5b9bb41f4` (`claude/lane-accessibility-fixes` at `57b99ad45`): TAKE both
+
+| Patch | sha256 | Tree, with groups 1 and 2 and what comes before it in group 3 | Verdict |
+| --- | --- | --- | --- |
+| A11Y-N-LARGER-TEXT-RECORD | `b967de1e58ed` | `add7d520345d` | **TAKE**, with the owner's own yes; its code and tests are the same as in `594bfe309293` |
+| A11Y-R-EARLIER-RECORDS | `af7b9132b736` | `42f2164e42f4` | **TAKE**, in one release with M, O and Q, with the owner's own yes |
+
+- **What I asked for on R is done.** A new high-contrast record now reads "Partly provided. Buttons and answer boxes have edges that can be seen in both themes; small grey text does not change."
+- **For the owner:** this sentence is the lane's, on the integrator's ruling. The three on earlier records are the owner's own, unchanged.
+- The sentences now also stand in the report's list of assignments and in "Support evidence that exists". The assignment's own support line and the case review's line for each assignment still say only "provided"; raised, not owed.
+- **Ran:** both trees match; ledger, lint and the writing check pass; 1,685 tests in the files that touch support records and case review, 0 fail, 2 skipped; the browser case Q184. Planted faults, three, all red, the case review tab that nothing held before among them. The database rules tests ran on the cut before; N has not changed since. The full suite is audit eight's and the lane's.
+
+## The cut before of N and R (`bcc09075c`), replaced: R was TAKE WITH CHANGES
 
 | Patch | sha256 | Tree on `4d3a1e29f206` | Verdict |
 | --- | --- | --- | --- |
