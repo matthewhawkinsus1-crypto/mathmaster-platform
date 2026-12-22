@@ -161,7 +161,10 @@ E1 is cut on S1c, E2 on E1, E3 on E2.
 ## Before goals are turned on, in any district (not these slices)
 
 1. All three slices are out, and S1b has been out long enough that no old browser tab is open.
-2. New records are being stamped with their district (`stampNewWrites`): until then every goal function refuses. The
-   readiness tool's line 15 checks it.
-3. Turning on is ONE edit, in the district profile, but TWO deploys: the functions first, then the website built with it on.
+2. **Four things are in place. Miss one and every goal function refuses:**
+   - `studentGoals` is on for the district (step 3).
+   - `stampNewWrites` is on, so new records carry their district. The readiness tool's line 15 checks it.
+   - The caller's sign-in carries its district, which only `issueDistrictClaim` gives.
+   - The class record carries the same district.
+3. Turning `studentGoals` on is ONE edit, in the district profile, but TWO deploys: the functions first, then the website built with it on.
 4. The owner says yes by number.

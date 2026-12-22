@@ -11,6 +11,55 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 15:32 UTC: E3 re-cut with the audit's one change; the small-numbers question is on the owner sheet
+
+**The audit's verdict on E3** (lanes lead, message of 15:26 UTC): TAKE WITH ONE CHANGE. It read the whole patch, reproduced tree `25bbf7d81959`, ran the journey (12 of 12) and the page check (28 of 28), and 8 mutants went red.
+**E3 is still not takeable until the integrator answers on `vite.config.js`,** its own file. The audit read that line: it only marks three files that declare things and run nothing.
+**E2-NEW-VIEW-CHECK** is with the audit for a CONFIRMED (lanes lead, 15:29 UTC).
+
+| Slice | On | Head | Tree | sha256 |
+| --- | --- | --- | --- | --- |
+| E3, re-cut | E2 `d537e84296290e5b14c8cfa5731a648a404a8284` (tree `a3814ff31d93`) | `af9724fe308695b2c2bab635cb9e816c865eee6a` | `4b040760129ec63b22455d2fef790183e4b53bee` | `26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f` |
+| the same file | main `d542afea7b2f`, then fix, E1, E2 (tree `bbf5ddfc501890c6cf5cbf8faf2c18bbf45bdb02`) | | `5077a3a1f693949b92559128175091c58e595ac4` | |
+| the same file | main `d542afea7b2f`, then fix, note correction, E1, E2 | | `7131e4634f1e8de9d68f7838b9049162ddc8600c` | |
+
+It replaces sha256 `673eca63…`. **Old against new, whole:** `slice-patches/evidence/E3-old-to-new.diff`, 4 files:
+1. **The change:** "Change dates" puts the students choice back to No (one line in `GoalEvidencePage.jsx`). One new test. Without the line that test alone goes red.
+2. **E3's note:** the four things goals need; the old-browser sentence about `:has()` (Chrome before 105, August 2022); the new mutant's row.
+3. **The ledger row's key** for that file, which follows its content.
+
+The plan's "Before goals are turned on" list now names the four things. That plan is on this branch only, so it is not in the patch.
+
+| Re-run on the new tree | Exit | Result |
+| --- | --- | --- |
+| goal platform tests, with the ledger, profile and font-size tests | 0 | 196 of 196 |
+| page check; journey on the Firestore emulator | 0; 0 | 28 of 28; 12 of 12 |
+| ledger, `--base` E2; lint | 0; 0 | 6 hunks, all (b) |
+| build, goals off and goals on; build:firebase | 0; 0; 0 | |
+| first-load budget, goals off and goals on | 0; 0 | within baseline, baseline not touched |
+| first load, off | | all 783 files identical to E2's |
+| first load, on, by content | | 0 of 19, 0 of 193 and 0 of 232 files differ; raw gzip +4, +32, +40, from file names only; 742 assets both ways |
+
+The whole platform suite and the rules and callable emulator suites were not run again: the change is one line of one screen.
+
+**For the owner, not built:** small numbers on a copy without names. The question, the audit's recommendation and a picture of a three-student copy are on the owner sheet (`docs/plans/2026-12-22-goal-setting-owner-sheet.md`, and page 2 of its PDF).
+**A gap in that recommendation, for the audit:** leaving out the four numbers does not hide the result. In the same picture the skill's own entry says "3 students" and "Where they are now: 3 Developing". The levels in the skill entries would have to go too. The owner sheet says so, as this lane's note.
+
+### Finding, not this lane's to fix: My Path's notice is drawn where the student cannot see it
+
+- **Screen:** My Path, My Progress, "Practice this skill", for a skill with no published practice.
+- **What the student sees:** nothing. The notice ("… does not have enough published course practice…") is drawn at the top of the page, and the page does not move to it.
+- **Chromebook size (1366 by 768): yes, once scrolled.** In both views it is on the screen when the page is at or near the top, and off it after scrolling about 150 to 200 pixels.
+- **Phone (375 by 740): both views,** as soon as the student scrolls down to the button.
+
+| How far above the top of the screen the notice starts | New view | Today's view |
+| --- | --- | --- |
+| Phone, button in the middle of the screen | 234 px | 207 px |
+| 1366 by 768, page scrolled 211 px (new) and 154 px (today's) | 133 px | 133 px |
+| 1366 by 768, page scrolled 314 px (new) and 218 px (today's) | 236 px | 197 px |
+
+The notice is 52 pixels high at 1366 and 92 on a phone. The code is `coverageNotice` in `src/components/student/MyMathPathApp.jsx`. The lanes lead is reporting it to the integrator.
+
 ## 2026-12-22 15:28 UTC: E2's panel inside the new student view: it works; what the preview needs; Polish notes started
 
 **Result: the My goal panel works in the new student view,** on a phone and a laptop, light and dark: 76 of 76 checks. E2's file is untouched. Tests only, no product file changed.
@@ -29,7 +78,7 @@ passed at first, because My Path cuts off what is too wide instead of scrolling;
 
 **Not shown:** a practice session really starting. The harness's school has published no My Math Path practice, so "Practice this skill" gets My Path's own notice, for the right skill.
 **One fault found, not changed:** on a phone that notice is drawn at the top of the page, above what the student sees, so the button seems to do nothing. It happens in today's view too, once
-the page is scrolled (new view: 234 pixels above the screen; today's view: 207). The line is in `src/components/student/MyMathPathApp.jsx`, not in the panel. **Question for the lanes lead: whose is it?**
+the page is scrolled (new view: 234 pixels above the screen; today's view: 207). The line is in `src/components/student/MyMathPathApp.jsx`, not in the panel. (Answered: not this lane's; see the finding above.)
 Console error set aside by name: the harness has no fake for `resolveWeeklyPathGoalSnapshot`, which is not a goals function.
 
 ### For the preview lane (session_01CM3eFjCLjWPXMKMjenSoWs)
@@ -53,7 +102,7 @@ Standing instruction from the owner: raised only, nothing fixed. Seen on 22 Dece
 | New student view, My Path (phone and laptop) | Two sets of the same links: the new frame's places, and today's coloured buttons Home, Assignments, Grades, My Math Path | Two menus for the same places; on a phone they push the page's content to the lower half | Every student in the new view |
 | The same screen | Three title lines: "My Path", the blue bar, "My Math Path" | One place has two names ("My Path" and "My Math Path", "Tests" and "Tests & Exams", "Rewards" and "My Rewards") | Every student in the new view |
 | The same screen, laptop, with late work | The late count twice: a red dot in the frame, a yellow one on the old button | The same fact in two colours | A student with late work |
-| My Path, My Progress, "Practice this skill", when a skill has no published practice (phone, both views) | Nothing seems to happen; the explanation is above the screen | A button that looks dead | A student whose goal or skill has no practice yet |
+| My Path, My Progress, "Practice this skill", when a skill has no published practice (both views: a phone, and a Chromebook once scrolled) | Nothing seems to happen; the explanation is above the screen | A button that looks dead | A student whose goal or skill has no practice yet |
 | My Path's tabs, and the buttons on My Progress, including this lane's My goal panel | These words are in a different typeface from the rest of the page | The browser's own button font shows through (`font-family` is not inherited) | Every student; the panel's part is this lane's, in E2, which is frozen |
 | My Path's tabs on a phone | Five tabs wrap onto two uneven lines | No planned phone layout | Every student on a phone |
 | My goal, first card | "Set a goal" and "Not now" look the same | The main action does not stand out | Every student, once goals are on; this lane's own |

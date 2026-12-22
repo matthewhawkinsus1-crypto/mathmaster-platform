@@ -1,0 +1,70 @@
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 083032a8..1fd08711 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -414,6 +414,12 @@ What it does that the plan left open:
+   may be someone else.
+ - **The dates on a copy carry the year.**
+ 
++**Turning goals on needs four things, not one:** `studentGoals` on for the district; `stampNewWrites` on; the caller's sign-in carrying its
++district, which only `issueDistrictClaim` gives; and the class record carrying the same district. Miss one and every goal function refuses.
++
++**An old browser prints too much.** What prints is held to the copy by the CSS `:has()` rule: a browser too old for it (Chrome before 105, August 2022)
++would print the whole page, students included.
++
+ In a real browser, run by hand: `tests/browser/goalEvidencePage.mjs` prints real PDFs and reads them back; `tests/browser/goalJourney.mjs` takes
+ one goal through both screens and the real functions on the Firestore emulator, with the real mastery trigger.
+ 
+@@ -434,6 +440,7 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`, `st
+ | Students put on every copy | a copy with no choice made has no student on it; with initials or names chosen, the copy has those and still never a st; and 2 more |
+ | Any other choice taken as names | with initials or names chosen, the copy has those and still never a st |
+ | The choice kept after a print | the students choice starts at No, is on the copy before any print, and |
++| The choice kept when the dates change | changing the dates puts the students choice back to No, so names chos |
+ | Names given for initials | with initials or names chosen, the copy has those and still never a st |
+ | A nameless student named by id | with initials or names chosen, the copy has those and still never a st; the page shows the report as the server gave it, says it is not a rati |
+ | The student id left in a row | with initials or names chosen, the copy has those and still never a st |
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+index 8fcbaee6..cada392f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8513cab86f445f80","at":"+1,223 (added)","box":"b","what":"E3's page and its printed copy: reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"}
++{"key":"c4e30553d63aaec0","at":"+1,223 (added)","box":"b","what":"E3's page and its printed copy: reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"}
+ ]
+diff --git a/src/components/teacher/goals/GoalEvidencePage.jsx b/src/components/teacher/goals/GoalEvidencePage.jsx
+index 35567baa..79aa56d6 100644
+--- a/src/components/teacher/goals/GoalEvidencePage.jsx
++++ b/src/components/teacher/goals/GoalEvidencePage.jsx
+@@ -143,7 +143,7 @@ function ClassGoals({ classId, classLabel, load }) {
+         <p style={{ ...TEXT, margin: 0, flex: '1 1 200px' }}><strong>Dates: {datesLine(report.dates)}</strong></p>
+         <label style={LABEL}>From<br /><input type="date" value={dates.from} onChange={(event) => setDates({ ...dates, from: event.target.value })} style={FIELD} /></label>
+         <label style={LABEL}>To<br /><input type="date" value={dates.to} onChange={(event) => setDates({ ...dates, to: event.target.value })} style={FIELD} /></label>
+-        <button type="button" onClick={() => setAsked({ from: dates.from || null, to: dates.to || null, attempt: asked.attempt + 1 })} style={BUTTON}>Change dates</button>
++        <button type="button" onClick={() => { setInclude('no'); setAsked({ from: dates.from || null, to: dates.to || null, attempt: asked.attempt + 1 }); }} style={BUTTON}>Change dates</button>
+       </div>
+ 
+       {report.totals && (
+diff --git a/tests/platform/goalEvidencePage.test.mjs b/tests/platform/goalEvidencePage.test.mjs
+index 26169ef1..84d9269a 100644
+--- a/tests/platform/goalEvidencePage.test.mjs
++++ b/tests/platform/goalEvidencePage.test.mjs
+@@ -234,6 +234,18 @@ test('changing the dates takes the old report away, screen and copy, until the n
+   assert.ok(page.screen.includes('Dev Kapoor') && !page.screen.includes('Rosa'), 'the last dates asked for');
+ });
+ 
++test('changing the dates puts the students choice back to No, so names chosen for one copy are never on the next', async () => {
++  const page = openPage(async () => full());
++  await settle();
++  page.include('Names');
++  assert.ok(page.copy().includes('Rosa Maria Lopez'), 'chosen for the first dates');
++  page.press('Change dates');
++  await settle();
++  assert.equal(page.chosen(), 'No');
++  assert.doesNotMatch(page.copy(), /Rosa|Lopez|Kapoor|Diaz|Park/);
++  assert.ok(page.copy().includes('Goals: Period 3, Grade 8 Math'), 'the copy itself is there');
++});
++
+ test('dates are asked for as chosen; a refusal says the server\'s words; a dropped connection waits for Try again', async () => {
+   const asked = [];
+   let answer = async () => full();

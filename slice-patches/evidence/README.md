@@ -5,6 +5,9 @@ On S1c of `after-serverkey-signin-d9b7ad8/`: `../S1-GOAL-NEEDS-EVIDENCE.patch`, 
 **E2 in the new student view:** `E2-NEW-VIEW-CHECK.patch`, tests only, on top of E2 (sha256 cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa).
 `PREVIEW-ONLY-GOALS-HOOK.patch` is for the preview branch only, never for main. Pictures: `E2-new-view-pictures/`.
 
+**E3 re-cut on 22 December** with the audit's one change: sha256 26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f, tree `4b040760129ec63b22455d2fef790183e4b53bee` on E2.
+What moved: `E3-old-to-new.diff`. Figures lower down for the earlier E3 (`673eca63…`) are the earlier cut's.
+
 ## E1 and E2, re-stacked (current)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.

@@ -1,7 +1,7 @@
 # Student goals: what you will see
 
 **For the owner.** The same page to print: [`student-goals-owner-sheet.pdf`](2026-12-22-goal-setting-owner-sheet/student-goals-owner-sheet.pdf). As it stood on
-22 December 2026, about 15:00 UTC.
+22 December 2026, about 15:30 UTC.
 
 Students pick their own goals; their teacher can use them as evidence. These three screens are built and **all of it is off**. No student or teacher
 sees any of it today. The names in the pictures are made up.
@@ -20,19 +20,34 @@ sees any of it today. The names in the pictures are made up.
 
 > **A copy without students never names a skill that fewer than 3 students chose; a copy with initials or names shows every student's goals and every skill.**
 
-**Its limit:** on a copy without students, counts can still be small ("1 reached their goal"). Someone who knows the class might guess who. The audit is looking at
-this; who may see student data is your decision.
+## A question for you: small numbers on a copy without names
+
+This is what prints today for a class of three, with no names chosen. Everyone is on one line, so anyone who knows the class knows how each student did.
+
+![The copy of a three-student class, as it prints today](2026-12-22-goal-setting-owner-sheet/6-three-student-copy.png)
+
+**The audit recommends:** when fewer than 3 students set a goal, or everyone in the class is on one line, leave out the four numbers and print "Too few students to
+show numbers." It would not hide every 1 and 2, so a larger class could still show "1 reached their goal".
+
+**One thing to add if you say yes** (this lane's note, not yet the audit's): in this picture the skill's own part says the same thing again, "3 students" and "Where they are now: 3 Developing". Leaving out
+only the four numbers would not hide it; the skill's levels would have to go too.
+
+**The question: should these numbers be left out for very small groups?** Nothing is changed until you answer.
 
 **What never appears:** a student's ID, on the page or the copy; grades, percentages, averages, or a rating of anyone.
 
 ## What is off, and what turns it on
 
-| Switch | What it does | Today |
+**All four of these are needed.** If one is missing, every goal function refuses.
+
+| What | What it does | Today |
 | --- | --- | --- |
 | Student goals (`studentGoals`, in the district's profile) | The main switch, one per district: both screens and all the server parts | Off |
 | District on new records (`stampNewWrites`) | Goals refuse to work until every new record carries its district | Off |
-| District on sign-ins (`issueDistrictClaim`) | The same, for each person's sign-in; classes need it too | Off |
-| Typed words (`studentGoalOwnWords`) | A student's own sentence on a goal. Separate, and stays off until the data agreement (Q128) | Off |
+| District on sign-ins (`issueDistrictClaim`) | The same, for each person's sign-in | Off |
+| District on the class's own record | It must be the same district as the person's sign-in | Not checked: this lane reads no real data |
+
+Separate: typed words (`studentGoalOwnWords`), a student's own sentence on a goal. Off, and stays off until the data agreement (Q128).
 
 The main switch is one change but two releases: the server first, then the website. With it off, the website is identical to today's.
 
@@ -40,11 +55,11 @@ The main switch is one change but two releases: the server first, then the websi
 
 - **On main, off, not deployed:** the goal rules and records, and what happens when accounts are combined (S1, S1b, S1c).
 - **Ready to go in, waiting its turn:** a fix, so that a goal can never be "reached" by answering wrong.
-- **Built, not on main:** the report (E1) and the student's panel (E2), both accepted by the audit; the teacher's page (E3), with the audit now.
+- **Built, not on main:** the report (E1) and the student's panel (E2), both accepted by the audit; the teacher's page (E3), accepted with one small change, which is made and being checked.
 
 ## What waits, and for what
 
 - **Friday 8 January 2027:** E1, E2 and E3 do not go to main before then, and each needs your yes by number.
 - **Turning goals on:** your own decision after that, for one district at a time.
 - **Not built:** the weekly look-back and teacher replies.
-- **Coming to you separately:** should a wrong answer be able to complete Mastered? Today it can, on every mastery screen.
+- **Mastered:** You answered this: a wrong answer must not complete Mastered. Another lane is making that change.
