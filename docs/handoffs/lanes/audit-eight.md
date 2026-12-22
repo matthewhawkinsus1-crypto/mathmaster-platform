@@ -39,13 +39,15 @@ Thirteen patches on base `4d3a1e29f`, and one file with those thirteen plus the 
 | PINNED-BARS-CLEAN-EDGES (`26cca1babb41`) | TAKE, once a full run is clean | Nothing. |
 | START-TEST-CALM (`a2151dfda1f3`) | TAKE, once a full run is clean | Nothing. |
 | ACCOUNT-ERROR-TITLE (`34be0e5cd299`) | TAKE, once a full run is clean | Nothing. |
-| CREATE-AND-ASSIGN-PLAIN-WORDS (`a7e5c411207d`) | TAKE WITH CHANGES | A finished assignment with curly quotes is called ordinary writing. See below. |
+| CREATE-AND-ASSIGN-PLAIN-WORDS, second cut (`20dfc5f45386`) | TAKE, once a full run is clean | Nothing. The first cut (`a7e5c411207d`) was TAKE WITH CHANGES. |
 | TEST-TOOL-DIRECTIONS-NAMED (`ffff51ce74b3`) | TAKE, once a full run is clean | Nothing. |
 | CLASSROOM-STEPS-IN-ORDER (`85f34bfe8d4b`) | TAKE, once a full run is clean | Nothing. |
-| GRADE-EXPORT-WITHOUT-TEAMS (`fbcb7b50a0db`) | TAKE, once a full run is clean | Nothing. |
-| COMBINED-FIFTEEN (`17890b38f21e`) | TAKE WITH CHANGES | The same one change, inside it. |
+| GRADE-EXPORT-WITHOUT-TEAMS (`fbcb7b50a0db`) | TAKE, once a full run is clean | Nothing. The lane says the integrator is holding it, because the teacher view work carries the same fix. COMBINED-FIFTEEN still contains it. |
+| COMBINED-FIFTEEN, second cut (`26f58cb60910`) | TAKE, once a full run is clean | Nothing. The first cut (`17890b38f21e`) held the first cut above. |
 
-**Owed in CREATE-AND-ASSIGN-PLAIN-WORDS.** Word, some phones and some chat apps turn straight quotes into curly ones. A finished assignment with curly quotes has no `"` before a colon, so `acceptJson` (`src/AssignmentIntakeBase.jsx`) takes it for a lesson's words. I uploaded one in the real app: "This is ordinary writing, not an assignment an AI has built", and the teacher is told to paste it into the topic box. Main refuses the same file too, but gives the line and column of the fault. Call text ordinary writing only when it cannot be an attempt at an assignment, for example when it has no `{` either, with a check for curly quotes.
+**CREATE-AND-ASSIGN-PLAIN-WORDS, second cut: fixed.** sha256 and trees match, ledger 0, lint 0. Only `src/AssignmentIntakeBase.jsx`, its ledger record and its browser check differ from the first cut. My curly-quoted file now gets "Something in this assignment is missing or cannot be read", the line and column, and the fix request. The lane's check passes at both sizes, 18 of 18, and goes red when I put the old test back. 50 platform test files that read this screen or the ledger: 684 of 684. In the build, only `AssignmentIntake` and Vite's manifest differ from the first combined cut. My full run is on the first combined cut, so it covers everything but this change.
+
+**What was owed in the first cut.** Word, some phones and some chat apps turn straight quotes into curly ones. A finished assignment with curly quotes has no `"` before a colon, so `acceptJson` (`src/AssignmentIntakeBase.jsx`) takes it for a lesson's words. I uploaded one in the real app: "This is ordinary writing, not an assignment an AI has built", and the teacher is told to paste it into the topic box. Main refuses the same file too, but gives the line and column of the fault. Call text ordinary writing only when it cannot be an attempt at an assignment, for example when it has no `{` either, with a check for curly quotes.
 
 What I ran:
 
