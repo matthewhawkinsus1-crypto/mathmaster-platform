@@ -78,6 +78,8 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
+**TAKE all five below, in order, with their switches off.** Full platform suite on `1c5a6b663614`: 22,114 tests, 22,112 pass, 2 skipped, 0 fail (the lane's own run gives the same numbers).
+
 **Later cuts, at `5add83dec1be`, on main `6279164f7980` (WRITING-STANDARD merged; tree `2d2ddb1623b7`, the tree my runs were built on):**
 
 | Patch, in order | sha256 | Tree after it |
@@ -88,7 +90,7 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 | NOTES-CLOZE | `7a57299d89ff` | `b09f677c55a7` |
 | NOTES-TESTS | `01fab9a47e0a` | `1c5a6b663614` |
 
-- **NOTES-CLOZE `7a57299d89ff`: nothing owed with the switch off; TAKE once my full suite passes on `1c5a6b663614` (queued).** It replaces `73ce11fe0295`, which is DO NOT TAKE: three platform tests were red, and I had read that cut and called it "nothing owed", wrongly.
+- **NOTES-CLOZE `7a57299d89ff`: TAKE, switch off.** It replaces `73ce11fe0295`, which is DO NOT TAKE: three platform tests were red, and I had read that cut and called it "nothing owed", wrongly.
   - The note cards now stand in `QuestionEngineGate.jsx`, outside the question's error boundary, which again holds the question's body directly. Saved notes are read through the checked read. The three tests pass.
   - The edit to `questionEngineStableProps` is no looser: it needs the new branch word for word, once, and then the old line right at the start. My three planted faults in the gate go red there.
   - Closed work that is practice only never opens on notes: the check on closed work still comes first.
@@ -147,7 +149,7 @@ All of it applies together on main `53cb8403c` (tree `007ad0866dab`): ledger cle
 - **Teacher journeys on the four boundary patches: 22 of 22.** `assignmentChromeJourneys` stopped the first time because I had not started its second server; with it, it passes.
 - **Not run:** journeys on the rules-reads patches; browsers against real rules; anything on a live project.
 
-## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
+## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): TAKE after MOVING-EQUATIONS, switch off
 
 | Patch | sha256 | Tree on `73f7c5aeb75b`, after the ones before it | Tree on main `d542afea7b2f` |
 | --- | --- | --- | --- |
@@ -163,7 +165,7 @@ Both sha256 and trees match the lane's. WRITING-STANDARD, MOVING-EQUATIONS, MOVI
 - **Ran:** both builds, first load, lint, planeReplayMoving 41 checks, stepAlgebraReplayMoving 29 checks. **Queued:** the full platform suite on the four together. The lane's own is not finished either.
 - **NOTES-CLOZE (`b90504de79c1`) no longer applies on main** since TIPS-RENAME merged: `LessonPreflightModal.jsx` and its ledger record. It needs a re-cut. Not audited yet.
 
-## MOVING-EQUATIONS (`claude/lane-design-moving-explanations` at `f65fa38da10f`): nothing owed for a merge with the switch off; TAKE after WRITING-STANDARD, once a full suite passes
+## MOVING-EQUATIONS (`claude/lane-design-moving-explanations` at `f65fa38da10f`): TAKE after WRITING-STANDARD (merged), switch off
 
 sha256 `14074ed43b92`; tree `9899221991a0` on WRITING-STANDARD on main `73f7c5aeb75b`: both match. On main `7410a50b033d`, after WRITING-STANDARD, it applies with no conflict: tree `67525252f93f`.
 - **With the switch off, does anything change? No.** I built with and without it and compared all 783 files. The example player gains two empty values (10 bytes), four files carry the build's own time and commit, and nothing else differs. None of the moving code is in the build.
