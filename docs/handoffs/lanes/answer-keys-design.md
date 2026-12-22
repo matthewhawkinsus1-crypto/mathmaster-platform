@@ -10,8 +10,8 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 **Three findings that change earlier pages:**
 
 - **An Exit Ticket shows right or wrong at once**, online and offline (`src/app/student/assignmentWorkspaceView.jsx:185`; seen on screen, 1366 by 768). The October plan and the review both say students would notice nothing. That holds for the Quiz only.
-- **The October method breaks 54 of the 90 Exit Ticket questions with different numbers per student.** Building each student's version on the server and then removing the key breaks none: 126 of 136 open the same, 10 differ.
-- **Making the repository private has a monthly bill:** about 94,000 check minutes last week, sampled from 25 of 200 runs.
+- **The October method breaks 54 of the 90 Exit Ticket questions with different numbers per student.** Building each student's version on the server and then removing the key works for 133 of 136: 126 open the same, 7 are usable with a difference, and **3 are broken until repaired** (their graph disappears).
+- **Making the repository private has a monthly bill:** about $1,000 to $4,000, probably more (audit three's count of two weeks).
 
 ## What ran
 
@@ -24,7 +24,7 @@ The measuring scripts are not kept here, because this repository is public.
 
 ## Checks
 
-- The 134 files in `tests/platform` that read documents: 1,458 tests, 1,458 pass. Run with both pages and this one in place.
+- The files in `tests/platform` that read documents, run on the corrected pages (22 December): 1,449 tests, 1,449 pass.
 - The full platform suite was not run: only documents change.
 
 ## Files this lane would need the integrator's go-ahead for
@@ -33,8 +33,17 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
+- **2026-12-22, audit three's fact-check** (`docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`, `da9c0fa2c`), sent on by the lanes lead: **not yet for the owner; five facts to correct. All five are corrected on the pages.**
+  1. Page 1, "0 break" was wrong: 126 the same, 7 usable with a difference, 3 broken until repaired, all in one DOL review lesson. The graph disappears. I confirmed the cause in the code: the graph is drawn from the stored answer (`src/platform/workflow/questionRecipes.js:407`). Repair in slices 3 and 4.
+  2. Page 1, of the three answer-box cases, two lose the row of symbol keys and only one is a changed example. My own saved results show the same.
+  3. Page 2, the cost is a range, about $1,000 to $4,000 a month, and really higher.
+  4. Page 2, "never reach a student's device" must not be told to a district. True words: "While a secure Test is open, its answers are never sent to a student's device."
+  5. Page 2, one secure Test has been public since 5 October, the other since 4 December. I confirmed both dates on GitHub.
+  - **Slice 1:** safe behind a switch, less useful alone than the page said. Measure the wait first with nothing changed on screen; add a server switch; wait for the integrator's fix on the blank-submit branch; handle a refused empty Submit.
+  - **Confirmed:** the Exit Ticket shows right or wrong at once and the Quiz does not; the question, Test, lesson and bank counts; the server can mark all 136; option E's facts; the merge-rule warning.
+  - **Not verified, and marked so on the pages:** the day estimates, the press timings, the "68 places", which production settings are on, the owner's GitHub plan, where Path questions count, the count of test files that read the banks.
 - **2026-12-22, lanes lead, on hold:** audit three is fact-checking both pages. **They do not go to the owner until its verdict.** Changed now, as asked: page 1 gives no where or when for what is exposed, and page 2 does not name the two published secure Tests (names sent by message).
-- **2026-12-22, lanes lead, expected from the audit:** the check cost is too low. It counts every run of the last seven days at about 152,700 minutes, near $4,000 a month at the listed price, and the week before had under a third as many runs. When the verdict comes, restate the cost as a range, with both weeks and where the price was read. Until then, do not quote page 2's $2,400 or the 94,000 minutes above.
+- **2026-12-22, lanes lead, expected from the audit:** the check cost is too low. It counts every run of the last seven days at about 152,700 minutes, near $4,000 a month at the listed price, and the week before had under a third as many runs. When the verdict comes, restate the cost as a range, with both weeks and where the price was read. Done; see the fact-check above.
 - **2026-12-22, lanes lead, standing instruction from the owner:** note anything that lacks commercial polish in the last section of this page, one table row each, newest first; fix nothing; no security weakness in a row. Pushed pages from this lane describe what is exposed in kind and count only, never a method; anything sharper goes to the lead by message.
 - **What this lane did about it:** its first push (`12066a96` to `616ce7c0`) went further than that, and later commits removed it. The earlier commits stay in the branch's history, because history is never rewritten here.
 
