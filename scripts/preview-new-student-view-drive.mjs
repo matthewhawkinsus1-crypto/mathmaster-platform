@@ -16,6 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PREVIEW_STUDENTS, studentQuery, teacherQuery } from './lib/demoSchoolPreviewPage.mjs';
+import { DEMO_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchool.js';
+import { STATES_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchoolStates.js';
 import { balancedMove, cancelFactor, cancelTerm, settle, simplifySide } from '../tests/browser/stepAlgebraDriver.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,7 +39,7 @@ const newSession = async (options) => {
 const open = async (context, query, ready) => {
   const page = await context.newPage();
   page.problems = [];
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
   page.on('console', (message) => { if (message.type() === 'error') page.problems.push(message.text().slice(0, 200)); });
   page.on('pageerror', (error) => page.problems.push(String(error).slice(0, 200)));
   await page.goto(PAGE + query, { waitUntil: 'load', timeout: 180000 });
@@ -72,7 +74,35 @@ const solveTheBalance = async (page) => {
   await settle(page, 1000);
 };
 
-await Promise.all(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
+// Work in other states, opened by its own address (demoSchoolStates.js).
+const direct = (id, section, student) => `${ORIGIN}/assignments/${id}/${section}${studentQuery(student, 'new')}`;
+const others = [
+  run('Devon Hale uses a Late Pass', async () => {
+    const context = await newSession(SIZES[0][1]);
+    const page = await open(context, studentQuery('910029', 'new'), `${FRAME}:visible`);
+    await page.goto(direct(STATES_ASSIGNMENTS.reopenable, 'classwork/2', '910029'));
+    await page.getByRole('button', { name: 'Use a Late Pass' }).first().waitFor();
+    await look(page, 'laptop-devon-7-closed-work');
+    await page.getByRole('button', { name: 'Use a Late Pass' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Use my Late Pass' }).click();
+    await page.getByRole('button', { name: /^Submit/ }).first().waitFor();
+    await settle(page, 1000);
+    await look(page, 'laptop-devon-8-reopened');
+    await context.close();
+  }),
+  ...SIZES.map(([size, options]) => run(`Every Kind of Question, ${size}`, async () => {
+    const context = await newSession(options);
+    const page = await open(context, studentQuery('910029', 'new'), `${FRAME}:visible`);
+    await page.goto(direct(STATES_ASSIGNMENTS.toDo, 'classwork/7', '910029'));
+    await page.locator('[data-question-layout] .math-tool-workspace').first().waitFor({ timeout: 30000 });
+    await page.getByText('Loading this question').waitFor({ state: 'hidden', timeout: 30000 });
+    await settle(page, 1500);
+    await look(page, `${size}-devon-9-every-kind-of-question`);
+    await context.close();
+  })),
+];
+
+await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
   const context = await newSession(options);
   const who = `${size}-${student.name.split(' ')[0].toLowerCase()}`;
   const page = await open(context, studentQuery(student.id, 'new'), `${FRAME}:visible`);
@@ -80,18 +110,21 @@ await Promise.all(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((stude
   await place(page, 'Assignments');
   await settle(page, 1200);
   await look(page, `${who}-2-assignments`);
-  await place(page, 'Home');
-  await settle(page, 1500);
-  await page.getByRole('button', { name: student.id === '910029' ? 'Start assignment' : /^Continue$/ }).first().click();
-  await page.getByRole('button', { name: /^Calculator/ }).first().waitFor({ timeout: 25000 });
+  // Straight to the question by its address: where Home and the list lead changes as the new screens arrive.
+  await page.goto(student.id === '910029' ? direct(DEMO_ASSIGNMENTS.balance, 'classwork/1', student.id) : direct('a-today', 'classwork/1', student.id));
+  await page.locator('[data-question-layout]').first().waitFor({ state: 'attached', timeout: 25000 });
   await settle(page, 1200);
   await look(page, `${who}-3-question`);
-  const calculator = page.getByRole('button', { name: /^Calculator/ }).first();
-  await calculator.click();
+  if (size === 'phone') {
+    await page.locator('[data-question-tools]').click();
+    await settle(page, 500);
+    await look(page, `${who}-3b-tools`);
+  }
+  await page.getByRole('button', { name: /^Calculator/ }).first().click();
   await settle(page, 1200);
   await look(page, `${who}-4-calculator`);
   if (size === 'laptop' && student.id === '910029') {
-    await calculator.click();
+    await page.getByRole('button', { name: /close calculator|✕|×/i }).last().click();
     await settle(page, 500);
     await solveTheBalance(page);
     await look(page, `${who}-5-solved`);
@@ -107,7 +140,7 @@ await Promise.all(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((stude
     await look(today, `${who}-6-home-in-todays-view`);
   }
   await context.close();
-}))));
+})))));
 
 await browser.close();
 if (outside.size) failures.push(`asked something of another machine: ${[...outside].join(', ')}`);

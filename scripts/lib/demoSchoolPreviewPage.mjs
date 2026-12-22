@@ -15,7 +15,7 @@ export const PREVIEW_STUDENTS = Object.freeze([
   Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class is going on now)' }),
 ]);
 
-export const SAME_SCHOOL = 'fullClass=1&demo=1&questions=systems';
+export const SAME_SCHOOL = 'fullClass=1&demo=1&questions=systems&states=1';
 export const studentQuery = (id, view) => `?${SAME_SCHOOL}&as=student&studentId=${id}&${view === 'new' ? 'studentView=new' : 'classic=1'}`;
 export const teacherQuery = ({ fresh = false } = {}) => `?${fresh ? 'reset=1&' : ''}${SAME_SCHOOL}`;
 

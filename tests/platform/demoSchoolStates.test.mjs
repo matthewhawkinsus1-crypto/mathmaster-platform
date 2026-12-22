@@ -1,0 +1,52 @@
+// THE NEW STUDENT VIEW PREVIEW'S WORK, IN EVERY STATE (docs/preview/README.md;
+// tests/browser/teacherWorkflow/demoSchoolStates.js): what the app's own rules
+// say of each assignment for Devon Hale, and nothing in it reads as a test.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+globalThis.window = { location: { search: '?demo=1&states=1' } };
+const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
+const { STATES_ASSIGNMENTS, STATES_STUDENT_IDS, addDemoSchoolStates } = await import('../browser/teacherWorkflow/demoSchoolStates.js');
+const { DEMO_FORBIDDEN_WORDS } = await import('../browser/teacherWorkflow/demoSchool.js');
+delete globalThis.window;
+const { getAssignmentLifecycle } = await import('../../src/assignmentLifecycle.js');
+const { latePassCandidates } = await import('../../src/platform/rewards/latePassCandidates.js');
+const { assignmentHasHeldTeacherFeedback } = await import('../../src/app/student/assignmentRuntimeHelpers.js');
+
+const now = Date.parse('2026-12-22T15:00:00.000Z');
+const fixture = addDemoSchoolStates({
+  fixture: buildTeacherWorkflowFixture({ now, Timestamp: { fromMillis: (ms) => ({ toMillis: () => ms }) }, params: new URLSearchParams('?demo=1&fullClass=1') }),
+  now,
+});
+const [devon] = STATES_STUDENT_IDS;
+const of = (name) => ({ id: STATES_ASSIGNMENTS[name], ...fixture[`assignments/${STATES_ASSIGNMENTS[name]}`] });
+const lifecycle = (name) => getAssignmentLifecycle(of(name), now, { studentId: devon });
+
+test('each assignment is in the state it is there to show', () => {
+  assert.equal(lifecycle('upcoming').isScheduled, true);
+  for (const name of ['toDo', 'late', 'done', 'held']) {
+    assert.equal(lifecycle(name).isScheduled, false, name);
+    assert.equal(lifecycle(name).isClosed, false, name);
+  }
+  assert.ok(Date.parse(of('late').dueAt) < now, 'late: past due');
+  assert.equal(lifecycle('reopenable').isClosed, true);
+  assert.equal(assignmentHasHeldTeacherFeedback(of('held')), true);
+  assert.equal(assignmentHasHeldTeacherFeedback(of('done')), false);
+});
+
+test('a Late Pass can be offered on the closed one, and each student holds two', () => {
+  const offered = latePassCandidates({ assignments: Object.keys(STATES_ASSIGNMENTS).map(of), classId: 'c-alg1-p1', classPeriod: 'Period 1', nowValue: now, studentId: devon });
+  assert.deepEqual(offered.map((entry) => entry.assignmentId), [STATES_ASSIGNMENTS.reopenable]);
+  for (const id of STATES_STUDENT_IDS) {
+    const held = Object.values(fixture).filter((entry) => entry?.rewardCode === 'latePass' && entry.studentId === id && entry.status === 'available');
+    assert.equal(held.length, 2, id);
+  }
+});
+
+test('nothing a student reads in them says test, sample or the like', () => {
+  for (const name of Object.keys(STATES_ASSIGNMENTS)) {
+    const { title, sections } = of(name);
+    const words = [title, ...sections.flatMap((section) => section.questions.flatMap((question) => [question.prompt, ...(question.hints || [])]))].join(' ');
+    assert.doesNotMatch(words, DEMO_FORBIDDEN_WORDS, name);
+  }
+});

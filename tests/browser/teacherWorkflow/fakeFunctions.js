@@ -1445,6 +1445,20 @@ const handlers = {
       assignmentTitle: assignment.title || 'Assignment', status: 'redeemed', grantId: grant.id, usedAt: new Date().toISOString(), windowEndsAt: answer.windowEndsAt, reopens: answer.reopens,
     };
     harnessStore.set(`latePassUses/${use.useId}`, use);
+    // The demo school: the work really reopens, by the server's own planner
+    // (latePassStore.mjs spendLatePass writes the same student record).
+    if (DEMO_SCHOOL) {
+      const existing = harnessStore.get(recordPath(student, assignmentId)) || null;
+      const withId = { id: assignmentId, ...assignment };
+      const cutoff = resolveStudentDeadlines({ assignment: withId, override: resolveStudentOverride({ assignment: withId, studentId: student, privateOverride: existing }) }).finalCloseAtMs;
+      const plan = planStudentOverrideChange({
+        assignmentId, assignment: withId, studentId: student, existingPrivate: existing,
+        change: { kind: OVERRIDE_CHANGE.LATE_PASS, lateDueAt: answer.windowEndsAt, cutoffBefore: cutoff == null ? null : new Date(cutoff).toISOString(), reason: 'late-pass' },
+        authorization: authorizationFor(student, existing), actor: { role: 'student' }, nowMs: Date.now(), storageMode: storageMode(),
+      });
+      harnessStore.set(recordPath(student, assignmentId), { ...plan.record, updatedAt: Timestamp.now() });
+      applySharedWrites(assignmentId, plan.sharedWrites);
+    }
     harnessStore.set(`rewardGrants/${grant.id}`, { ...harnessStore.get(`rewardGrants/${grant.id}`), status: 'redeemed' });
     return { outcome: 'used', replay: false, useId: use.useId, use, ...answer, passesHeld: answer.passesHeld - 1 };
   },
