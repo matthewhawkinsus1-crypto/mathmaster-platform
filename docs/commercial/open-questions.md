@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q209 | Integrator, from the Texas adoption research lane | Apply for the state's materials review in its 2027 cycle, or not yet? The lane advises not yet: by its reading a weak entry can end on the rejected list, and then no district may use the product. The cycle's dates and rubrics are not read yet. | Not yet; decide again when the lane has read the rubrics and dates. | First district meetings, which the lane suggests for January or February 2027. |
+| Q210 | Integrator, from the Texas adoption research lane | Pilot terms: write one public offer, the same for any Texas district, because the lane reads Education Code 31.151 as requiring a publisher to give material free "to the same extent" to every district (the lane's reading, not legal advice; it is the one point it would pay an attorney to check)? | Yes: one public offer, and no pilot terms go to a district before you have read the lane's page on this. | Before any pilot is offered. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
