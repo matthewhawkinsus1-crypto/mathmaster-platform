@@ -1093,6 +1093,11 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 18:18 UTC: the owner's page is corrected (commit `3057895f`: two decisions; the first-load rule stated as a rule). The first-load rework of cuts 1 and 2 is prepared IN SCRATCH ONLY, by the lead's word; nothing of it is published until the owner has answered decisions 1 and 2. It exists only in this session's machine. Measured by content on `4d3a1e29`:
+  - the seven, reworked: 0 first-load files differ, raw +0;
+  - with the button on the reworked cuts: raw +0 / −22 / −22, no new file, only App differs; question screen +2,373 raw;
+  - with the button on the cuts as they stand: raw +47 / +521 / +572 and one new first-load file.
+  - 1b has to be re-cut with them (it edits cut 1's file); 3a, 3b and 4 are unchanged.
 - 2026-12-22 18:10 UTC: the owner's page is written: `docs/plans/2026-12-22-solver-support-owner-page.md` (the integrator takes it to him). Re-base nothing until the lead sends a new main. HOLDING.
 - 2026-12-22 17:13 UTC: audit confirmed on `53cb8403`; the seven still apply on `4d3a1e29`. HOLDING.
 - 2026-12-22 17:08 UTC: DELIVERED on main `53cb8403`: every gate exit 0 on the seven patches; the draft new-student-view check passes 8 of 8 with slice 5's parked source. HOLDING for the audit of cut 4's delta and the integrator's word on slice 5.
