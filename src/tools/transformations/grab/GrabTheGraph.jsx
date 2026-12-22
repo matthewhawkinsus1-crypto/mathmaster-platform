@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import CoordinatePlane from '../shared/CoordinatePlane';
-import { planeDotGrowth, planeFontSize } from '../shared/planeTextScale.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
-import { evaluateTransformedFunction, normalizeTransformationSpec } from './transformationsMath';
+import CoordinatePlane from '../../shared/CoordinatePlane';
+import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
+import { SubmitText } from '../../shared/ToolRuntimeContext';
+import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
 import {
   GRAB_STEP, armHandle, armsPath, arrowSteps, drawnValues, equationText, equationWords, gridPoint, moveArm, moveVertex, nudgeArm, nudgeVertex, pointWords,
-} from './grabTheGraphModel.js';
+} from '../grabTheGraphModel.js';
 
 /*
  * GRAB THE GRAPH (behind GRAB_THE_GRAPH, grabTheGraphSwitch.js).
@@ -26,6 +26,9 @@ import {
  *
  * What is sent is what the boxes hold: a, h and k as text. Nothing about the
  * handles is saved or sent.
+ *
+ * In a folder of its own: the enlarged-view tests read a tool's folder as the
+ * one file that draws its figure (enlargedToolPresentation.test.mjs).
  */
 
 // The drawing's size, handed to the plane and used for the handles, and the
@@ -262,6 +265,7 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
           onPointerUp={letGo}
           onPointerCancel={letGo}
           style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', maxWidth: '100%', border: '1px solid transparent', userSelect: 'none' }}
+          data-mm-drawing="overlay"
         >
           <defs><clipPath id={clipId}><rect x={pad} y={pad} width={innerW} height={innerH} /></clipPath></defs>
           <polyline

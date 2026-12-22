@@ -25,7 +25,7 @@ const root = new URL('../../', import.meta.url);
 const raw = (file) => readFileSync(new URL(file, root), 'utf8');
 const DIR = 'src/tools/transformations/';
 const LAB = `${DIR}TransformationsLab.jsx`;
-const PANEL = `${DIR}GrabTheGraph.jsx`;
+const PANEL = `${DIR}grab/GrabTheGraph.jsx`;
 const MODEL = `${DIR}grabTheGraphModel.js`;
 const PLANE = 'src/tools/shared/CoordinatePlane.jsx';
 const parse = (source) => parseAst(source, { lang: 'jsx', sourceType: 'module' });
@@ -59,7 +59,7 @@ test('the lab reaches the handles in one folded place, with today\'s panel as th
     assert.ok(fold, `${node.name} is behind the switch`);
     const inside = (part) => node.start >= part.start && node.end <= part.end;
     assert.ok(node.name === 'canGrab' ? inside(fold.test) && !isSwitch(fold.test) : inside(fold.consequent));
-    assert.match(source.slice(fold.alternate.start, fold.alternate.end), /^mode === 'match' \? <>[\s\S]*Adjust <strong>/, 'today\'s match panel is the other branch');
+    assert.match(source.slice(fold.alternate.start, fold.alternate.end), /^<Panel title=\{familyLabel \+ ' transformation'\}>\s*\{mode === 'match' \? <>[\s\S]*Adjust <strong>/, 'today\'s match panel is the other branch');
   }
 });
 
