@@ -2,11 +2,19 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-22, about 23:57 UTC: section 8 corrected after audit two
+
+- **Verdict received:** "a sound design, with corrections" (**Corrections, not CONFIRMED**), on `ebf63a25ce1e`. In full: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`, "THE PARENT LOGIN DESIGN, section 8".
+- **Corrected, every point:** the function counts; the wrapper's file, its own rule and what sits outside it; both rules files; who is let in rather than kept out; a parent identity the server makes, with no email in it; the missing functions; what each function may return; exit tickets; one fixed version; the question count; both estimates (30 to 42 mine, 41 to 62 the audit's).
+- **Changed for the owner:** PA17 now recommends waiting for the count (L0) first.
+- **Needed by name from the integrator before any build:** a yes to letting the wrapper in `functions/lib/districtRequest.js` refuse a caller. Its rule today is that it does not.
+- **Not run:** nothing. The audit's counts were not repeated.
+
 ## 2026-12-22, night: the parent login is designed (section 8)
 
 - **Asked by:** the owner's yes to Q236. Design only; building waits for his approval of the design (PA17).
 - **Done:** section 8 of the design page: what a parent sees, sign-in, the district's list, changes such as a move or a court order, safety, how it sits on district separation, the integrator's list, the data map, slices L1 to L6 and tests. Sections 1 to 7 keep their numbers.
-- **Estimate:** 30 to 42 build days, up from 25 to 35, because the two-district rehearsal and Spanish are now counted.
+- **Estimate (since corrected, above):** 30 to 42 build days, up from 25 to 35, because the two-district rehearsal and Spanish are now counted.
 - **Read from:** `main` at `870b3d781`.
 - **Not run:** no tests, build, emulator, browser or email trial.
 
@@ -62,7 +70,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design.
+In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design, after the count in L0.
 
 ## Needed from the integrator, only if PA9 is a yes
 
