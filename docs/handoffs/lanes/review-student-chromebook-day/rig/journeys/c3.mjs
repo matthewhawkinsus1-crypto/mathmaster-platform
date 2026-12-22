@@ -1,0 +1,4 @@
+import { device, tab, enter, at, stage, boxes, field, type, said, short, truth, net, shot, log, browser, text, layout, signIn, home, db } from '../work.mjs'; const act=(p)=>p.evaluate(()=>{const e=document.activeElement;return e.tagName+' '+(e.className||'')+' '+(e.innerText||e.getAttribute('aria-label')||'').slice(0,60)}); // same but one tab only, reopening an earlier draft and typing over it
+const id='910003'; const c=await device(); const p=await tab(c,'A'); await enter(p,id,at('classwork',1)); await type(p,'3/7'); await p.waitForTimeout(3500); await p.reload(); await field(p).waitFor(); await p.waitForTimeout(3000); log('reloaded', await boxes(p));
+await field(p).click(); await p.keyboard.press('Control+a'); await p.keyboard.type('3/4'); log(await boxes(p)); await p.keyboard.press('Enter'); await p.waitForTimeout(2500); log(await boxes(p), await said(p)); log(short(await truth(id)));
+await browser.close(); process.exit(0);

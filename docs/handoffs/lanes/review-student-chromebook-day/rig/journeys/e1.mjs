@@ -1,0 +1,10 @@
+import { device, tab, enter, at, stage, boxes, field, type, said, short, truth, net, shot, log, browser, text, layout, signIn, home, db, TS } from '../work.mjs'; // sign-in errors and lost connection at sign-in
+const c=await device(); const p=await tab(c); await p.goto('http://127.0.0.1:5300'); await p.locator('input[name=studentId]').waitFor();
+const alert=async()=>(await p.locator('.mm-login__alert').allInnerTexts()).join(' ## ').replace(/\n/g,' ');
+const go=async(id,pin)=>{ await p.locator('input[name=studentId]').fill(id); await p.locator('input[name=passcode]').fill(pin); await p.keyboard.press('Enter'); await p.waitForTimeout(2500); };
+await p.keyboard.press('Enter'); 
+await go('910005','1111'); log('wrong pin:', await alert()); await go('999999','2580'); log('unknown id:', await alert()); 
+await go('910008','2580'); log('needs setup:', await alert()); await p.locator('input[name=classCode]').fill('ZZZZZZ'); await p.locator('input[name=confirmPasscode]').fill('2581'); await p.locator('input[name=passcode]').fill('2580'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); log('mismatch:', await alert()); await p.locator('input[name=confirmPasscode]').fill('2580'); await p.keyboard.press('Enter'); await p.waitForTimeout(2500); log('bad code:', await alert()); await p.locator('input[name=classCode]').fill('K7M4QR'); await p.keyboard.press('Enter'); await p.waitForTimeout(2500); log('other class code:', await alert()); await shot(p,'e1-signin-error');
+await p.reload(); await p.locator('input[name=studentId]').waitFor(); log('remembered id:', await p.locator('input[name=studentId]').inputValue()); await c.setOffline(true); await go('910005','2580'); await p.waitForTimeout(1500); log('offline sign-in:', await alert()); await shot(p,'e1-signin-offline'); await c.setOffline(false);
+for (let i=0;i<9;i++){ await go('910005','1111'); log(i, await alert()); if (/minute|lock/i.test(await alert()) && !/before/.test(await alert())) break; }
+await browser.close(); process.exit(0);

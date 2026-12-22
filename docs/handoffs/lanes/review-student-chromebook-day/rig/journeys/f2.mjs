@@ -1,0 +1,6 @@
+import { device, tab, enter, at, stage, boxes, field, type, said, short, truth, net, shot, log, browser, text, layout, signIn, home, db, TS, nav } from '../work.mjs'; // back / forward / refresh while typing, in app and out of it; wait = ms between last key and leaving
+const id=process.argv[2], wait=Number(process.argv[3]), how=process.argv[4]; const c=await device(); const p=await tab(c); await enter(p,id); await p.waitForTimeout(1000);
+await p.getByRole('button',{name:/^(Continue|Start)/}).first().click(); await field(p).waitFor({timeout:20000}).catch(()=>{}); await p.waitForTimeout(1500);
+for (const v of ['1/7','2/7','3/7']) { const url=p.url(); await type(p,v); await p.waitForTimeout(wait); if (how==='back') { await p.goBack(); await p.waitForTimeout(1500); log('back ->', p.url()); await p.goForward(); } else if (how==='refresh') await p.reload(); else if (how==='arrow') { await p.locator('button:has-text("←")').first().click(); await p.waitForTimeout(1500); log('arrow ->', p.url()); await p.getByRole('button',{name:/^(Continue|Start)/}).first().click(); } 
+ await field(p).waitFor({timeout:15000}).catch(()=>{}); await p.waitForTimeout(1500); const b=await boxes(p); log(how, wait+'ms', 'typed', v, 'kept', b, p.url()===url?'':p.url(), b[0]?.replace(/\\frac/,'').split('').join('/')===v?'ok':'*** LOST'); }
+await browser.close(); process.exit(0);

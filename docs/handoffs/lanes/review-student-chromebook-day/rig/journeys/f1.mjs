@@ -1,0 +1,4 @@
+import { device, tab, enter, at, stage, boxes, field, type, said, short, truth, net, shot, log, browser, text, layout, signIn, home, db, TS, nav } from '../work.mjs';
+const id='910001'; const c=await device(); const p=await tab(c); await enter(p,id); await p.waitForTimeout(1500);
+for (const name of ['Assignments','Grades','My Rewards','My Math Path','Tests & Exams','Home']) { await nav(p,name).catch(e=>log('no nav',name,e.message.slice(0,90))); log(name, p.url(), (await text(p,'main')||await text(p)).slice(0,1100)); const l=await layout(p); if(l.length) log('LAYOUT',l); await shot(p,'f1-'+name.replace(/\W+/g,'')); if (!(await p.locator('nav, [role=tablist]').getByText('Assignments',{exact:true}).count())) { await p.goBack(); await p.waitForTimeout(1500); log('back ->', p.url()); } }
+await browser.close(); process.exit(0);

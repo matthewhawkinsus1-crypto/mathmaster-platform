@@ -1,0 +1,1 @@
+import { seedTest, seedPath, seedBank } from '../extras.mjs'; import { teacherToken, callAs } from '../teacher.mjs'; console.log('bank', await seedBank()); const call=callAs(await teacherToken()); console.log(JSON.stringify(await call('assignTestCycleSessions',{assignmentId:'lane-test',classId:'c-alg2-p3'})).slice(0,400)); process.exit(0);
