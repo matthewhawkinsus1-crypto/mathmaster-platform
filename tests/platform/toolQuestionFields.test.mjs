@@ -214,6 +214,8 @@ const rowOf = (type, place) => (GRAPH_TYPES.includes(type) ? TABLE.get(GRAPHS) :
 
 test('every number of every complete question, written so that it cannot be read, is refused', async () => {
   const refusedBy = { gap: 0, itsOwnCheck: 0 };
+  // Named by the field's main name, where the question wrote its other one.
+  const byMainName = new Set();
   for (const question of await completeQuestions()) {
     const before = TABLE.has(question.type) ? validateToolQuestion(question).errors : [];
     for (const path of placesIn(question, (value) => typeof value === 'number')) {
@@ -224,14 +226,17 @@ test('every number of every complete question, written so that it cannot be read
       for (const text of NOT_NUMBERS) {
         if (Object.entries(OWN_READER).some(([start, reads]) => `${question.type}: ${place}`.startsWith(start) && reads.includes(text))) continue;
         const spoiled = writing(question, path, text);
-        const named = toolDataGaps({ prompt: 'P', questionId: 'q', ...spoiled }).some(({ field, problem }) => withoutPlace(field) === place || (problem === 'unreadable' && place.startsWith(withoutPlace(field))));
-        if (named) { refusedBy.gap += 1; continue; }
+        const gaps = toolDataGaps({ prompt: 'P', questionId: 'q', ...spoiled });
+        const named = gaps.some(({ field, problem }) => withoutPlace(field) === place || (problem === 'unreadable' && place.startsWith(withoutPlace(field))));
+        if (!named) gaps.forEach(({ field }) => byMainName.add(`${question.type}: ${place} as ${field}`));
+        if (named || gaps.length) { refusedBy.gap += 1; continue; }
         const own = TABLE.has(question.type) && validateToolQuestion(spoiled).errors.some((error) => !before.includes(error));
         assert.ok(own, `${question.type} ${question.mode}: ${place} written ${JSON.stringify(text)}`);
         refusedBy.itsOwnCheck += 1;
       }
     }
   }
+  assert.deepEqual([...byMainName], ['sequenceExplorer: sequence.change as sequence.difference']);
   assert.ok(refusedBy.gap > 900, `${refusedBy.gap} gaps, ${refusedBy.itsOwnCheck} refused by the tool's own check`);
 });
 
