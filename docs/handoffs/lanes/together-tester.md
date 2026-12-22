@@ -1,0 +1,100 @@
+# Together tester: every cut of the day on one tree
+
+Branch `claude/lane-together-tester`. Base for everything here: `main` `4d3a1e29f206e00da8dab731974c29b3e0c84c76` (tree `b76714ae1d8f`). Newest first. No product patch is cut here, and nothing under `src/` or `functions/` is on this branch. "Rig" is the Chromebook lane's emulator rig (`docs/handoffs/lanes/review-student-chromebook-day/rig` on its branch): the real build, the real rules and functions, made-up people.
+
+## Step 3: the walk (first pass, on the rig, real rules and functions)
+
+Drivers: `tests/browser/togetherTester/` on this branch. They import the rig by its path, so they run in a tree that has both. Pictures are taken as the page opens; the scripts scroll nothing, except where said.
+
+| Walk | Switches | Result |
+|---|---|---|
+| 1. A teacher signs in, opens Algebra I Period 1, presses "Assign to class" in the Library on a real repository lesson, ticks the class, Save Dates, Create & Assign | as shipped | Works to the end. A new assignment for that class; the Library copy unchanged. The student sees it on Home and opens Classwork 2 and Practice 1, with the graphing calculator offered. The harness's own Library lesson cannot be used: it has no V5 source (so on `main`) |
+| 2. Graphing calculator in the STAAR view, opened, closed, reopened, the colour choice changed while shut and while open, then a refresh | as shipped | Drawn every time, 10 of 10 states, exit 0. Curve 3.25:1 or better, axes 6.05:1 or better, in Default, White on Black, Yellow on Blue, Light Magenta, White on Red |
+| Path question refreshed 100 ms after typing, left and reopened, after a miss, after another student | as shipped | 7 of 7, exit 0 (the Chromebook lane's `pathKeeps.mjs`) |
+| Secure Test, Next pressed 400 ms after the last key in a 600 ms stall | as shipped | 8 of 8 kept what was on screen, first and changed answers |
+| 3. A student sets a goal; the teacher reads it on the Goals page and prints a copy | goals, stamping and the district claim on, in a throwaway copy | Works, exit 0. One goal stored, with its district. A class of six: the copy without students says "Too few students to show numbers without names."; with Names it names the student and keeps its numbers |
+| 4. The solver switch in Pre-Flight; the Administration words as an ordinary teacher | solver support on, in the same copy | The switch shows, is off at first, and is stored with the assignment only. Student page and Home give no Administration button. T3 found here. The box was scrolled into view by the script for its picture |
+
+In walk 3 the first run found no skill to offer: the page was opened before the scoring trigger had read the five answers. The driver now waits for that; second run as above.
+
+## Step 2: the gates on the combined tree `912a9aecbb20` (running)
+
+Done, each by its own exit code: lint 0; build 0; first-load budget 0; build:firebase 0; writing-standard test 0. Functions manifest against `origin/main`: exit 1, one addition, `getGoalEvidenceReport` (E1), no other definition differs.
+
+**First load by content** (both built with the same fixed stamp, file names' hashes held still): sign-in and student Home, 0 files differ. Teacher Home, 2 files: `TeacherWorkspace` +13 bytes gzip, `needsAttention` −20; 7 fewer in all. Both are form F.
+
+## Findings
+
+| # | Rate | Seen | What |
+|---|---|---|---|
+| T1 | SERIOUS, for the merge order only | In a run | **Solver cut 0 does not apply after goal cut E1.** `functions/shared/districtFeatureGate.mjs` (the `studentGoals` and `solverSupport` lines) and its record `districtFeatureGate.mjs.json`. Code, not only a record. Whichever merges second must be cut again. Resolved here by keeping both: E1's four names, then cut 0's empty list; both rows |
+| T2 | SERIOUS, for the merge order only | In a run | **A test cut 0 changes goes red once E1 is there.** `districtLaterScreens.test.mjs`, "solverSupport guards no function, and student goals keep their three callables beside it": it pins three names and E1 makes four. Behaviour intact; the pin needs `getGoalEvidenceReport` |
+| T3 | SERIOUS | On a screen, both switches on (it does not depend on them) | **Home tells an ordinary teacher with no classes two opposite things.** The first line of the page: "No classes yet. Create a class in Administration so rosters, pacing and grades have somewhere to live." Further down, form F's line: "Only an administrator can create one." That teacher has no Administration. The first is `ClassContextBar.jsx:108`, on `main` before any cut; form F made the second line right and left the first. The board lists line 108 among "words that still say in Administration" but the re-cut of form F is asked only for line 226. Take both. Reached: rig, teacher signed in by email, the classes deleted, page reloaded; nothing scrolled |
+| T4 | MINOR | By reading, and the run | **A STAAR cut's test works round the fault the calculator cut fixes, and says it is still there.** `staarColourChoicesComplete.mjs`, near line 343: "Opened a second time, the calculator keeps the equation but does not draw its line until the row is edited". Untrue with both in. It types a digit and takes it back, so it would not notice the fault coming back; `assignmentGraphingCalculator.mjs` would. The test passes: 22,960 pairs, 0 failing, 31 listed |
+| T5 | MINOR | On a screen | In a STAAR colour choice the calculator says "Tap a gray point on line 1 to see its coordinates." The points are yellow in Yellow on Blue. Not checked on `main` |
+
+## Polish notes (raise only)
+
+| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+|---|---|---|---|
+| Classic teacher view, every page, top | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under "Instructor Dashboard" | A fixed sentence: this school has four classes | Every visiting teacher |
+| Library, Assign to class, tick a class, Save Dates | The review is headed "Solving Linear Equations (M3 T1 L1) · Library · Solving Linear Equations (M3 T1 L1)" | The title twice | A teacher's first lesson |
+| Right after Create & Assign | Three notices at once, oldest on top: "Review before assigning", still there after assigning; "Classroom needs a mapping"; then, lowest, "Published" | The good news is last, under a warning about a service the teacher may not use | A teacher's first lesson |
+| Assign to class, the date and class boxes, 1366 by 768 | The notice "Choose the class and dates" lies over the bottom right of the form until it is closed | A notice about the form covers part of it | A teacher's first lesson |
+| My Math Path, My Progress, a student with no scored work, press "Set a goal" (goals on) | "There is no skill to suggest yet…" with the "Set a goal" button still under it | Pressing it again changes nothing | A new student, when goals are on |
+| My Progress | "SKILLS PRACTISED" | British spelling; the rest of the product says "practice" | Every student |
+| Goals page, class bar on "All classes" (goals on) | The bar says "Showing mastery across all classes"; the page is one class, Algebra I, Period 1 | The two name different things (the goal lane found the same in the new view) | A teacher, when goals are on |
+| New teacher view, Home, no classes | "Needs you (1): 1 student to check on" and no word that a class is missing | Known, first-hour lane row 37; still so with form F in | A teacher with no classes |
+
+## Step 1: what applies
+
+**First pass: 27 of 28 apply as they are, in the order given; solver cut 0 does not (T1).** Every file was checked by sha256 first. Those the board gives in full or shortened match. It gives none for STAAR patches 1, 2 and 4; on `d542afea7b2f` after the calculator they make the board's four trees `a0cb7d55b0a8`, `8523ed2d7348`, `55f251f08ad7`, `1131bebc72d6`, so they are the audited ones. Each `git apply --index` exit 0 unless said.
+
+| Cut | sha256 | Tree after |
+|---|---|---|
+| GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | `bc2c7d326ea0692d` | `05904f180c0e` |
+| STAAR 1, INPUT-CONTRAST | `075318aec14c128a` | `a71817ed8900` |
+| STAAR 2, LABELS-AND-DIALOGS | `ccd2459f595cd3ee` | `4a5fed59cfd1` |
+| STAAR 3, COMPLETE-AFTER-CALCULATOR | `9ef056f20aab76a4` | `b27a48300d17` |
+| STAAR 4, REFERENCES-WINDOW-FITS | `25fc9a6186ad7f24` | `26968fe52f8a` |
+| SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | `4caab40f3de7ff33` | `4a39c2b3be2e` |
+| PATH-KEEPS-TYPED-ANSWER | `a916fb11e5f84ccf` | `4e6cf3010ef1` |
+| S1-GOAL-NEEDS-EVIDENCE | `0c185f6663881371` | `0eb6bf604852` |
+| S1-GOAL-NOTE-CORRECTION | `f8644b0a90287fb2` | `ab75273d146b` |
+| E1 | `da745444f5660515` | `16df9ab9f85b` |
+| E2 | `c5c827cf46a64e6a` | `8603bd56b10f` |
+| E3 | `26e404fc23b7f231` | `64e75d1e5e77` |
+| E3-SMALL-NUMBERS | `291ee72946ba43f5` | `a10733a635ed` |
+| E2-NEW-VIEW-CHECK | `cededca52e119462` | `212c06189572` |
+| E3-HARNESS-FAKE | `161172293d790d48` | `93791d939930` |
+| assign-to-class-dead-end, third | `3d6f623687d81e81` | `33f2b992752f` |
+| open-administration, form F | `68965c9adcaf3044` | `eb3c8a149a80` |
+| PATH-BANK-KEYS-WRONG-EVERY-VERSION | `a2b9b75db663df9f` | `926ef16be117` |
+| PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE | `8a576c715a365f30` | `b9ae842c2bac` |
+| SECURE-TEST-FACTORED-FORM-ACCEPTED | `ddd5346921327046` | `518701438255` |
+| Solver 0 DISTRICT-SWITCH (conflict, resolved here) | `b4df75ad7f0d8410` | `d5789399c48e` |
+| Solver 1 RESOLVER | `79315f30dea50606` | `6f0b0f46f5a9` |
+| Solver 2 SETUP-CHECK | `97dbc976c4fb7bf8` | `553b60fbfeb4` |
+| Solver 3A RECORD | `ba9a8ba81cf27ede` | `17afdd6f9d3a` |
+| Solver 3B CALLER | `f9c97b2a5e2c9fab` | `c8adfa45b193` |
+| Solver 4 PREFLIGHT-SETTING | `7ab09a53346089de` | `e92ce67179eb` |
+| Solver 1B V5-QUESTIONS | `913fbaf16a385b17` | `ed27d0218d66` |
+| SIMPLIFY-MEMO | `c2f7a5282e6542c3` | `912a9aecbb20` |
+
+**Files two lanes change:** `GraphingCalculatorPanel.jsx` and its record (calculator, STAAR 3); `districtFeatureGate.mjs` and its record (E1, solver 0); the plan `2026-12-11-what-changes-with-every-switch-off.md` (E2, E3, solver 0). All the others changed twice are changed twice by one lane.
+
+**Ledger, whole tree against `main`: exit 1.** 173 hunks, 3 with no box, 15 recorded hunks gone.
+- `solverSupportPolicy.js` (cuts 1 and 1B) and `goalEvidenceModel.js` (E3 and E3-SMALL-NUMBERS): stack reasons, a file one cut creates and the next edits. Against its own parent, 1B exit 0 and E3-SMALL-NUMBERS exit 0.
+- `districtFeatureGate.mjs`: the two neighbouring hunks become one. Resolved cut 0 against its parent: exit 0. In one pull request with E1, that hunk needs one new box.
+
+**Second pass (not audited): seven apply as they are, on the first pass; ASSIGN-TO-CLASS-FOCUS is stopped.** Its branch holds only the old cut `5504019479fe…`, which its lane marks DO NOT USE; the board's `75645374…` is not pushed. Ledger on the whole: exit 1 for the same three files, none new.
+
+| Cut | sha256 | Tree after | Against the board |
+|---|---|---|---|
+| BELL-OFFLINE-ANSWER-WORDS | `dc8be651002d96db` | `e13e4eff683e` | matches |
+| WARMUP-CLOSED-WORDS | `3c5b3854ccbcb703` | `627d7f1b7ed7` | matches, shortened |
+| NUMBER-BOX-ACCEPTS-OWN-UNIT | `6b4ce12fb2fd633a` | `bc98b213d06b` | differs: board begins e33c9f3b; the lane pushed a new file at 18:11 |
+| PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER | `43b5fd7489543097` | `0518f5843383` | none on the board |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED | `53d3fc3fde02b89f` | `78c685280b4e` | matches |
+| SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION | `11dff8c75780bd90` | `b64cf7c1ebe8` | matches, shortened |
+| PATH-BANK-REGRESSION-TOLERANCE, stacked-on-keys | `2b15011eee235979` | `fda122b89e13` | differs: board c699aa5a…b214 |
