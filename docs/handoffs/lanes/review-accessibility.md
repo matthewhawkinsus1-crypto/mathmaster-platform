@@ -13,19 +13,22 @@ corrects two things said before: the two-line fix for F21, and that no text fail
 Fourth part added 22 December 2026, 12:31 UTC: phones. It adds F30, which is on laptops too, and F31.
 
 Fifth part added 22 December 2026, 12:55 UTC: the calculators, Work View, Line Reader, Submit Test and a choose-two question in every
-colour choice. It adds F32 to F35; **the two colour patches do not finish the colour choices**.
+colour choice. It adds F32 to F35; **the first two colour patches do not finish the colour choices**.
+
+Sixth part added 22 December 2026, 13:36 UTC: a third colour patch that does, and one test that reads every pair in every choice. F32 is
+less than I said; F36 is new.
 
 ## The answer first
 
 - **Three BLOCKERS, for students who use the STAAR view's colour choices (F21, F27, F33).** F33 (dark theme, a light choice: ticked
-  and empty boxes look alike) has no patch. In the light theme with "Yellow
+  and empty boxes look alike) has a patch too (sixth part). In the light theme with "Yellow
   on Blue", "White on Black" or "White on Red", the answer they type is **1.01 to 1.61:1**, and System Settings, the
   "not answered" warning and Help are blank cards (**1 to 1.07:1**). F21 and F27 have a patch (third part). Those colours are
   there for students who need them.
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Thirteen SERIOUS findings, 19 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Twelve SERIOUS findings, 21 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -272,7 +275,7 @@ so its ledger row is box **a** and it waits for the owner. The bars at the top k
 | `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
 | First-load budget | exit 0 | exit 0 |
 | Related platform tests | 1,600 pass, 0 fail | 385 pass, 0 fail (a shorter list) |
-| Full `npm run test:platform` | not run on patch 1 alone | shards 1 to 3 of 4 exit 0 (at `89f122214`); 4 still running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | not run on patch 1 alone | At `89f122214`, before the line was taken out: shards 1 to 3 exit 0; **shard 4 exit 1, one test of 5,566**: `testsAffected.test.mjs` reads past pull requests, and this clone held too few of them. Untouched main failed it here the same way. With more history fetched, that file passes on main and on the patches (exit 0); the shard was not run again. The sixth part has the run on all four |
 
 **Built files.** 783 files, built before and after with the same fixed time and commit. With the fingerprints in file
 names masked, **781 are byte for byte the same**. The other two are `assets/StaarSection-*.css` (20,142 bytes; 20,340
@@ -366,16 +369,69 @@ light theme the light choices pass everywhere here except in Work View; the dark
 
 | # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- |
-| F32 | SERIOUS | 1.4.3 | **SHOWN.** The graphing calculator's axis numbers stay in the theme's colour, so a graph has no readable scale | Students using a colour choice who graph on the calculator | Give the axis numbers the choice's text colour, as the graph questions' labels already get |
+| F32 | MINOR (first called SERIOUS; corrected in the sixth part) | 1.4.3 | **SHOWN**, but only when the choice is changed **while the calculator is open**: its axis numbers stay in the old colour, so the graph has no readable scale. Opened after the choice, it is right | Students using a colour choice who graph on the calculator | Give the axis numbers the choice's text colour, as the graph questions' labels already get |
 | F33 | **BLOCKER** for these students | 1.4.11, 1.4.3 | **SHOWN**, dark theme with a light choice. In a "Select TWO" question every box is near-black (`#111318`) and a tick is black on it, **1.13:1** at its widest (measured on Light Yellow). A student cannot see which answers they ticked, nor read how many to choose. "w = 11" is ticked in the picture: `review-accessibility/f33-staar-ticked-box-light-yellow-dark-theme.png` | Students on the dark theme with a light colour choice | `ResponseFormats.css` takes its own `--rf-*` colours from the theme; in a colour choice they should come from the choice |
 | F34 | SERIOUS | 1.4.3 | **SHOWN.** What the second patch leaves: the keypad calculator's Close, the chooser's title, and Work View's "Task", "Help" and "Language tools" | The same students | The same two colours there |
 | F35 | MINOR | 1.4.3 | **SHOWN**, no colour choice needed. Dark theme: "Yes, submit" on the Submit Test confirmation, 4.03:1; "Choose a Calculator", 3.66:1. Light theme: the keypad's "C", 4.05:1 (F29's colours) | Low-vision students | The matching text tokens |
 
 **What this means for the two patches.** They are still worth having: they fix the number on the keypad, the Submit Test
-confirmation and most labels. They do **not** finish the colour choices. F32, F33 and F34 need a third, not written.
+confirmation and most labels. They do **not** finish the colour choices; the third patch does (sixth part).
 
 Read on a stand-in question for "Select TWO", put into the harness's STAAR lesson. **Not read:** single-choice, dropdown, tile and table questions; an expression typed
 into the graphing calculator; the Notepad and drawing tools' own controls; phones in a colour choice.
+
+# Sixth part: the colour choices, finished (22 December 2026, 13:36 UTC)
+
+`slice-patches/STAAR-COLOUR-CHOICES-COMPLETE.patch` goes on top of the other two colour patches, on main
+`0bf98dfbd146714b244d99870e03b50a7e7a0ad4`. **Ledger box a: it needs the owner's yes and does not have it yet.** Not applied.
+
+**The test.** `tests/browser/staarColourChoicesComplete.mjs` picks each of the ten choices in System Settings, in both themes,
+and reads 34 surfaces: every visible word, icon, box edge, focus ring, caret, tick, round button and graph part. It prints a table and
+every failing pair, and is run by hand (about five minutes).
+
+| | Pairs measured | Failing | Left for the owner | Exit |
+| --- | --- | --- | --- | --- |
+| Main | 22,361 | **3,451** | 25 | 1 |
+| The three colour patches | 22,362 | **0** | 25 | 0 |
+
+The table for main: `review-accessibility/colour-choices-on-main.md`.
+
+**What it changes**, on the STAAR screen only:
+
+- F33: a ticked box is filled and has a tick, an empty one is an outline, in every choice and theme: shape, not colour alone.
+- F34, and more of the same that the test found: focus rings, box edges, drop-downs, tiles and tables in every choice. A
+  ring on a window's title bar was 1:1 in most choices.
+- F32: a choice picked with the calculator open reaches its graph, and nothing the student typed is lost.
+- F35, **in Default too**: darker red for "Not quite" and the keypad's C, a lighter teal in the dark theme, grey edges on the boxes a
+  student types in, and the graph's 0 no longer magenta. On ordinary lessons F2 and F29 are as they were.
+
+**Left, for the owner**, named in the test with the reasons. It fails if one of them stops failing, so the list stays true.
+
+| # | What | Lowest | The decision |
+| --- | --- | --- | --- |
+| F28 | A graph's teal line and points and its magenta axes | 1.42:1 | They copy the released STAAR test. Readable, or the same as the test? |
+| F36 (new, MINOR) | In Default, a tile already placed is faded to 35%, its focus ring too | 1.62:1 | The same question. In a colour choice the patch gives it a dashed edge instead |
+
+**Corrections to what I said before.** F32 was overstated: I had changed the choice with the calculator open and did not say so. And
+the second patch, as first published, **failed `npm run audit:theme-colors`** over one redundant line; I had not run that
+check. The line is gone and the check passes on all four patches.
+
+## All four patches together
+
+The two earlier colour patches, this one, and F30's, on `0bf98dfbd`. F30's ledger row was added by hand.
+
+| Gate | Result |
+| --- | --- |
+| Ledger; lint; `audit:theme-colors`; build; first-load budget | exit 0 each |
+| The four hand-run browser tests; the existing STAAR journeys | exit 0 each; the complete test measured 22,362 pairs, 0 failing, 25 left |
+| Built files, fingerprints masked | 779 of 783 the same. The STAAR stylesheet, the graphing calculator's script and stylesheet, and the manifest differ. The three first-load totals are unchanged |
+| Full `npm run test:platform` | running when this was written: **not a pass until reported** |
+
+**Not an accessibility finding, for another lane.** On main, close the graphing calculator and open it again: the equation is
+still in its row but its line is not drawn until the row is edited. Seen on the STAAR screen; not tried elsewhere.
+
+**Not covered:** phones in a colour choice; an unusual window size; the tile and table questions after marking; graph lines other than the
+calculator's first colour.
 
 # Comparison, all parts
 
