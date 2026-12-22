@@ -1,4 +1,4 @@
-touches firestore.rules: NO. Browser only (Hosting). A visible change for teachers who are not the root administrator, and one line on Home for everyone: needs the owner's yes.
+touches firestore.rules: NO. Ships with Hosting; it edits one file the browser and functions share (functions/shared/classModel.mjs), and needs no functions deploy. A visible change for teachers who are not the root administrator, and one line on Home for everyone: needs the owner's yes.
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index 791125b16..e1ae94b85 100644

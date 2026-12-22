@@ -135,8 +135,30 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
 |---|---|---|
-| `TEACHER-SEES-OWN-CLASSES` | `aa2b042aca3269e3251ddc2b24b4e0c9957540622b3ce80cbecee100d9d297a6` | `13d21c1ca5a9a40a8d63268c970257e58da2a5d5` |
+| `TEACHER-SEES-OWN-CLASSES` | `6fac4c4e27ce2fb9388a76bb96bcc9b92acc5a0fef1047e6e4422b19c6bfe7e1` | `13d21c1ca5a9a40a8d63268c970257e58da2a5d5` |
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
 | `TEST-CYCLE-RECORDS-OWNER` | `ad55e31871d39a2277d2c86c2e20d51c2a57e9338a067ae644429d3e5841e1ed` | `8656941c98e1e5325e39089e0fcda7aef0b16c25` |
 | `GRADE-MONITOR-OWN-CLASSES` | `4670c2de7feac618f781720c01d052e451fa34e474992e8aa6434390e896cc45` | `58a74ad5eb6a4e2cb1de05e0da8b15f7f5f4e839` |
+
+## Polish notes
+
+Raised only, not fixed. Seen in this lane's own browser runs (invented school, 1440 wide), or read in the code where marked. "Usual view" is the teacher view with the side menu.
+
+| Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it |
+|---|---|---|---|
+| Usual view, Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory." | Explains the program's memory use to a teacher | Every teacher, every day |
+| Usual view, page heading | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under "Instructor Dashboard" | A feature list, not a heading; "eight" is fixed whatever the teacher has | Every teacher |
+| Usual view, side menu | "Class & Bell Sche…" cut off; section names centred over left-aligned items; emoji for icons | Looks unaligned; the new view has proper icons | Every teacher |
+| Usual view, Assignments, any lesson | A "Content V1" chip; "ONTIME" as one word; "progress, grades and live activity in its details" wrapping one word to its own line on every card | Internal version, missing space, filler text | Every teacher |
+| Assignments, three-dot menu, Dates & Classes | "Algebra II — Period 3 · Period 3": the period twice; date boxes in a typewriter font with a grey bevel; a small centred note under left-aligned chips | Repeated words, unstyled controls | Any teacher who names a class with its period |
+| The same, "Save Dates" | The button also saves the classes, but its name says only dates | A teacher cannot tell what it saves | Every teacher |
+| Assignments, Create and Assign, import a lesson, step 2 | "Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing."; "Course rigor destinations"; "STANDARD: none" | Developer wording | Every teacher who creates a lesson |
+| The same, step 3 | "You no longer need to choose a second Classwork/Practice designation here." | Explains a removed feature to people who never had it | The same |
+| The same, step 2 | "Select all" and "Clear" are plain browser buttons beside a styled "Save to Library"; "Clear" is live with 0 selected | Two button styles in one window | The same |
+| The same, on arrival | "MathMaster repaired 35 authoring details automatically. Review the assignment in Preflight." and it covers the end of the footer's text | Alarming number, internal word "Preflight" (the window is called "Review assignment"), overlap | The same |
+| New teacher view, Home, teacher with no class | "No classes meet today.", "No more classes today", and a class chooser offering only "All classes" | Reads as a day off; the usual view says to ask the administrator | A new teacher's first day |
+| Usual view, Home, teacher with no class | "No class is in session", then "Choose an active class above" with none above, an "All periods" filter over nothing, and "0 of 0 present students working" | Controls and instructions that cannot be followed | A new teacher's first day |
+| Usual view, Home and Assignments, a refused change (read in the code) | Exit ticket, Warm-Up and marking-period failures show the database's own words, "Missing or insufficient permissions." | A raw error, with no next step | A teacher changing a lesson that is not theirs, once 1a is deployed; anyone whose sign-in lapsed |
+| Assignments, Move to Folder, when the save fails (read in the code) | Nothing at all: the lesson stays where it was | A silent failure | A teacher on a poor connection |
+| Weekly Path goals, Curriculum Pacing, skills opened or hidden (read in the code) | A teacher's save can put back a colleague's older setting, with no message | Settings that undo themselves | Two teachers working the same day |
