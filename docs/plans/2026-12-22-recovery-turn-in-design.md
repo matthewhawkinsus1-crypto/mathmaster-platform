@@ -1,6 +1,8 @@
 # A Recovery turns saved answers in when its time ends: design
 
-Design only. Nothing is cut. Written 2026-12-22 on main `4d3a1e29f`, for finding 29 and the owner's answer to Q196:
+**Superseded.** The rule as built is in the ledger note inside `slice-patches/cut-1-recovery-turns-in-saved-answers.patch`. Three things differ from this page: a teacher's replacement question also turns in (Q205a), Recoveries open on release day close the old way (Q205b), and a final date moved earlier is acted on at the new date.
+
+Design only. Written 2026-12-22 on main `4d3a1e29f`, for finding 29 and the owner's answer to Q196:
 "A Recovery turns saved answers in when its time ends, as an exit ticket does, and the screen shows the closing time. Forward only; no stored Recovery is regraded."
 
 This is a grading rule. It needs an audit that reads grading before it merges.

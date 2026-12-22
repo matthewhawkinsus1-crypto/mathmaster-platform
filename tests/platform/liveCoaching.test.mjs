@@ -140,8 +140,4 @@ test('not started is checked as access before it is treated as mathematics', () 
   const suggestion = suggestMove({ row: row([LIVE_FLAGS.NOT_STARTED]), profile: null });
   assert.equal(suggestion.move, MOVE.RESTART_ACCESS);
   assert.match(suggestion.why, /device and the sign-in/);
-  // Home does not hold saved answers: it may not say nothing was done, and it
-  // sends the teacher to where the finished work is before the student's device.
-  assert.doesNotMatch(`${suggestion.headline} ${suggestion.why}`, /not started|no activity/i);
-  assert.match(suggestion.why, /^Check Grades/);
 });

@@ -1,6 +1,102 @@
 # Lane: Recovery turn-in rule and gradebook wording (build)
 
-Newest first. Branch `claude/lane-recovery-turn-in-build`. Base: `origin/main` `4d3a1e29f`.
+Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
+
+## 2026-12-22, 21:58 UTC: all four cuts delivered on main `3c11bfcef`
+
+**Base of every patch: `3c11bfcef` (tree `ea6e56bc51e6`).** Checked by applying each patch file to that commit. **The owner's yes on the words is not given.** Every visible change is in ledger box (a), marked as asked for.
+
+| Cut | Patch, in `slice-patches/` | sha256 | Tree after |
+|---|---|---|---|
+| 1 | `cut-1-recovery-turns-in-saved-answers.patch` | `f0a43d26edc03ec93b308f705951aaf700d2a8342d4cc4c059538aa2c1f82be7` | `3784a447d27f` |
+| 2 | `cut-2-gradebook-recovery-rows.patch` | `1b680cc396524a794c7796fae9b64d8246b358adc95f6258e03ccea596ec668b` | `73732f8a6422` |
+| 3 | `cut-3-home-not-in-a-lesson.patch` | `8914970d0e686f55f83b30a96e1bdd01b925856560c935d5e2c861c3e3b8006f` | `a7f8e8f9b951` |
+| 4, **on top of cut 2** | `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch` | `c95fcc80f7d4cfffb1b39a6546b1f030b9c044530963d7977abbc11f1cb42a5f` | `40550a49e12a` |
+
+All four together, in order: tree `bbb0c471f1be`.
+
+### Cut 1 is a grading rule
+
+Audit it from its ledger note, `docs/plans/switch-ledger/notes/recovery-turn-in.md`, inside the patch. It stands alone.
+
+**Server functions that change:** `advanceSectionRecovery`, `resolveHeldSectionRecovery` (callables), `finalizeStudentResponseCheckpoints` (every minute), `expediteCheckpointsOnSectionClose` (on an assignment change). Release `finalizeStudentResponseCheckpoints` first, and all four before Hosting. Cuts 2 to 4 change no server function.
+
+**One line added twice in a district file, with written permission.** `tests/integration/districtJobs/offPathShapes.mjs` pins the exact queries of the minute job, and cut 1 gives it one more. The integrator's answer, relayed by the lanes lead at 21:13 UTC: yes, twice, "a new query added to a pinned list loosens nothing", and nothing else in those files. `districtJobs.test.mjs` is not touched.
+
+**Lines of `functions/gradingFunctions.js` that cut 1 touches**, after the patch, for ordering it with the solver lane's 3B-CALLER:
+
+| Where | Lines |
+|---|---|
+| The `firebase-admin/firestore` import (adds `Timestamp`) | 7 |
+| New code before `finalizeStudentResponseCheckpoints` | 422-591 |
+| `finalizeStudentResponseCheckpoints` | 606-617, 645 |
+| New `expediteRecoveryTurnIns`, and one call in `expediteCheckpointsOnSectionClose` | 700-723, 730-731 |
+| New `enrollRecoveryTurnInRow` | 1449-1458 |
+| `advanceSectionRecovery` | 1467, 1515-1516, 1523, 1527, 1588-1591 |
+| `resolveHeldSectionRecovery` | 1669, 1673, 1693-1694, 1699, 1703, 1813-1815, 1819-1821 |
+
+**Changed since 19:55:** the callable's misconception write is main's own text again; the job reads the class schedule once for both halves; the Recovery half may start work for 20 seconds only, so a large batch cannot use up the exit tickets' run. That limit is tested on the real job: the first Recovery uses up the time, the second waits, the exit ticket is still decided, and the next run takes the second.
+
+### What ran
+
+All on base `3c11bfcef`.
+
+| Check | On | Exit | Result |
+|---|---|---|---|
+| Full platform suite, 4 shards | all four cuts | running | no result yet on this base |
+| 12 emulator test files that touch grading, cut 1's own included | cut 1 | 0 | 139 pass |
+| `test:district-jobs:emulator` | cut 1 | 0 | 15 pass |
+| `test:rules`, with the new test that a student cannot change the row | cut 1 | 0 | 442 pass |
+| `callable-isolation`, `warmup-reopen`, `callable-boundaries` | cut 1 | running | no result yet on this base |
+| `npm run lint`, build, first-load budget | all four | 0, 0, 0 | |
+| Switch ledger, `--base 3c11bfcef` (cut 4: on cut 2) | each cut, and all four | 0 | |
+
+
+- **Mutations:** cut 1, 16 of 16 red, on its final code. Cuts 2 to 4, 13 of 14; the 14th showed a filter that did nothing, now removed.
+- **Not covered by a test:** the last change to cut 3 is layout. The pictures show it.
+- On the earlier base `4d3a1e29f` the four shards also passed: 5,464, 5,531, 5,477 and 5,644. Shards 1 and 3 ran there before the last change to cut 3.
+- `callable-isolation` and `warmup-reopen` failed once there, both because of my picture rig (it held a port, then used up the memory). Each passed on its one re-run.
+
+**First load**, `compare.mjs` from the answer-checker lane, same commit and build time, file names held still (raw / gzip bytes against main):
+
+| | signIn | studentHome | teacherHome |
+|---|---|---|---|
+| Cut 1 | -39 / -7 | -78 / -310 | -109 / -307 |
+| Cut 2 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Cut 3 | 0 / 0 | 0 / -5 | -68 / -5 |
+| Cut 4 (on cut 2) | 0 / 0 | 0 / 0 | 0 / 0 |
+| All four | -39 / -7 | -78 / -315 | -177 / -312 |
+
+### Words and pictures, for the owner
+
+Pictures are in `recovery-turn-in-build/pictures/`, named `<screen>-<before or after>-<laptop or phone>[-large-text]-<opens or scrolled>.jpg`. Laptop is 1366 by 768, phone 390 by 844, large text is the browser's text size at 200%.
+
+| Cut | Screen in the file name | Before | After |
+|---|---|---|---|
+| 1 | `recovery-working` | no closing time | "Closes Sun, Dec 27, 5:59 PM. When time ends, your saved answers are turned in. A question with no saved answer counts as incorrect." |
+| 1 | no picture | no closing time | A Recovery open on release day: "Closes {date}. Submit before then. Saved answers are not turned in for you." |
+| 1 | `recovery-time-up` | "Submit Exit ticket Recovery (1/3 saved)", which is then refused | "Time is up. Your saved answers are being turned in. Your result will show here in a few minutes." |
+| 1 | no picture | the same | With nothing saved: "Time is up. No answer was saved to your account in time, so your original score stands." |
+| 1 | `recovery-result` | none | "Time ended, so your saved answers were turned in." |
+| 1 | `recovery-teacher` | "Closed — not submitted by the final submission date (original stands)" | "Completed — saved answers turned in when time ended" |
+| 1 | no picture | the same | For the first five minutes: "Time ended — any saved answers are being turned in" |
+| 2 | `details` | "90% credit" on every question; "Teacher assigned · 90%" after full credit | "Incorrect · 0%", "Correct ✓", "Teacher assigned · Correct ✓" |
+| 2 | `details` | none | Above the questions: "Exit ticket: Recovery 100% recorded at the 90% recovery cap (original 70%). The questions below show the original answers." The middle is the Recovery record's own sentence. |
+| 3 | `home-tile` | "Not started" (headline and label) | "Not in a lesson now" (headline), "Not in a lesson" (label) |
+| 3 | `home-tile` | "Has not started" / "No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics." | "They may have finished" / "Check Grades, then the device and the sign-in." |
+| 4 | `closed` | "1 of 6 answered, 100% correct on those. The 5 unanswered questions are missing evidence, not wrong evidence." | "Closed. 1 of 6 answered, 100% correct on those. The 5 unanswered questions count as 0." |
+| 4 | `closed`, `-opens` on the laptop | "In progress" / "Nobody has finished yet." | "Not finished" / "Closed. Nobody answered every question." |
+
+**The pictures changed cut 3.** On a phone with large text the longer headline cut "Blake Ortiz" to "B…". Where both do not fit, the headline now goes under the name.
+
+**How they were taken.** Emulators with the real rules and functions, and the repository's invented school. "Before" is main; "after" has all four cuts. For `-opens` the script scrolled to the top and cleared the focus. For `-scrolled` it scrolled the changed part to the middle of the window; there is none where that part already showed. It resized one window from laptop to phone width. In `details`, Question 1 already had full credit from the teacher. For `recovery-time-up` the page was open when the time ended. The emulators run no schedules, so the script ran the minute job once itself; the page then showed the result without a reload. No page scrolled sideways, and no page errors.
+
+### Not done, not verified
+
+- The pictures were taken on the earlier base `4d3a1e29f`, not on `3c11bfcef`.
+- Three wordings of cut 1 have no picture, marked above. `recovery-teacher` and `recovery-result` have an after picture only; the teacher's before words are read from main's code.
+- Cut 1's readings as of the close ran on the emulator, not on real Firestore.
+- The same finding in the new teacher view and in the Walkthrough is not cut; see "Findings, not cut" below.
 
 ## 2026-12-22, 19:55 UTC: first full suite found three failures; two were mine and are fixed; final runs going
 
@@ -56,6 +152,8 @@ Cuts 2 and 4: no first-load file changes, by my own measure below; to be repeate
 **Still to do before delivery:** the rest of the suite, the emulator suites that touch grading, the rules suite, a check that a student cannot change the turn-in row (so far only read from the rules), and the pictures for the owner.
 
 ## 2026-12-22, 18:35 UTC: design ready, cuts 2 to 4 drafted, nothing delivered
+
+(The drafts and pictures named in this entry are replaced by the delivery above and removed from the branch.)
 
 **Delivered: nothing.** No file is under `slice-patches/`. The integrator has not cleared the files, and the owner has not seen the words.
 
@@ -122,6 +220,10 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 ## Polish notes
 
+- **Student, a finished Recovery on a phone with large text** (Grades, See results, Continue). "Original", "Recovery" and "Final" run into each other. A student who uses large text.
+- **Student, a finished Recovery.** "Nice work finishing your Recovery." shows even when time ran out and the answers were turned in for them. Any such student, once cut 1 is live.
+- **Teacher Home, tile, laptop with large text.** The "Establishing Baseline" pill runs past the edge of the tile. A teacher who uses large text.
+- **Grades, class table, phone.** The columns to the right are cut off mid-word. Every teacher on a phone.
 - **Teacher Home, Live Class tile.** A student with no lesson open gets a red tile, the same label twice, "No assignment open", an advice box and five buttons, one of them "Parent follow-up". For a student who finished, it reads as an alarm. Every teacher meets it each period.
 - **Grades, Details, question cards.** "Question 1 · multiAnswer · Grade ×4" shows an internal code for the kind of question. Every teacher who opens Details.
 - **Grades, class table.** The column headings run together at 1366 wide ("ClassworkPracticeDOL"). Every teacher.
