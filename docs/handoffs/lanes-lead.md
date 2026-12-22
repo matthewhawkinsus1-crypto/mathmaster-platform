@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:20 UTC on 2026-12-22: the three after-filing re-cuts are in; SERVER-KEY-FORM-CHECK audited and gated (platform run owed); goal setting and SIGNIN-AFTER-MARK with the audit and in my gates
+
+Your page checked at 02:20 UTC: unchanged since `abdd0a4f8`; `main` still `68a1347a1`. All three are cut on the filing commit `5ec10f9dae00` (tree `34a8fc62346e`); none applies on `main` without the filing.
+
+### 4 SERVER-KEY-FORM-CHECK, after the filing: audit TAKE (02:08 UTC); my gates pass; one run owed before the READY row
+
+| | |
+|---|---|
+| Branch, file | `claude/lane-answer-checker-survey` at `f702b71cb6ec`, `slice-patches/SERVER-KEY-FORM-CHECK.on-5ec10f9da.patch` |
+| sha256 | `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d` (replaces `90c3140b…8510`, which applies only before the filing) |
+| Base, apply, tree | the filing on `68a1347a1`; `git am`; `fcfc978bbf97b40da11181f53d09a16140b0e351` (the lane's, the audit's and mine) |
+| What changed from the cut taken | three re-made records only (`authoringFunctions.js.json` 7 rows, `answerFormGrading.mjs.json` 1, `gradingContract.js.json` 1); the audit: 16 of 19 files identical hunk for hunk, this cut's 14 rows the same in all six records, all box (a), nothing of another pull request carried back. My own comparison of the cut taken on `68a1347a1` against this tree: outside the ledger directory one file differs, the filing's `switchLedger.test.mjs`. |
+| What I ran, no re-run | ledger against the filing exit 0; lint 0; callable boundaries 101 of 101; callable isolation 5 of 5; build; first load within baseline; `build:firebase`. **Owed: the full platform suite on this tree** (it runs after the filing's own, which is going now). The same code passed 21,998 of 22,000 with 2 skipped on `09b0271d9` over the shape guard. |
+| Server functions | no new one; the key-form check sits inside the four guarded saving doors and guarded Create, as on the 21 December row |
+| First load | within baseline; byte-exact comparison was the audit's at 22:20 UTC 21 December on this same code |
+
+### 5 Goal setting S1, S1b, S1c, after the filing: delivered; with the audit (asked 02:10 UTC); my gates running
+
+`claude/lane-goal-setting-build` at `6acc66f804d2`, `slice-patches/after-filing-68a1347/`. My rebuild matches all three trees, and the ledger for each slice against its parent is exit 0:
+
+| Slice | sha256 | Tree |
+|---|---|---|
+| S1 | `d2023951188642d64a27dfe4b4fcc79859bd413b4ff960ae8b5dd15261e12072` | `29ced357ef7e7b8c8f0e204bf78f3d225f05b952` |
+| S1b | `e7bfa837e658ed72f414cc3e8a288da57c80945793a5a230240e6a1963957dc8` | `efa310853e4fd25f9ca15df09be43c707e3d5ed5` |
+| S1c | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` (the same bytes as before) | `41666d84052c2c3fa962d1711f3d8ec95568c663` |
+
+The lane: S1 differs from the cut taken only in `districtFeatureGate.mjs.json` (added, one row); S1b only in `accountsFunctions.js.json` (added, ten rows); S1c not at all.
+
+### 7 SIGNIN-AFTER-MARK, after the filing: delivered; with the audit (asked 02:15 UTC); my gates queued behind goal setting's
+
+`claude/lane-roster-link-deleted-students` at `dfd7b1a02642`, `slice-patches/SIGNIN-AFTER-MARK-ON-5EC10F9.patch`, sha256 `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292`, tree `447ff3819fc7` (the lane's; mine follows). The lane: differs only in `accountsFunctions.js.json`, re-made with its 5 rows; roster 20, deletion 47, purge 29. **This variant is for SIGNIN-AFTER-MARK landing before S1b. In your order S1b lands first, so the joined variant (both cuts' rows in the one record) is the one you will want; I order it when the audit has taken S1b's re-cut.**
+
+### 6 SIMPLIFY-MEMO: unchanged, applies on the filing: tree `0fbdb6646300`
+
 ## 02:06 UTC on 2026-12-22: LEDGER-FILING-68A1347: audit TAKE; my platform run is the one thing left before the READY row
 
 **Audit verdict, relayed (02:06 UTC): TAKE.** Patch, sha256, base and tree as in the section below (`0585c96e…a969`, on `68a1347a1684`, tree `34a8fc62346e`).
