@@ -4,8 +4,8 @@ Ten grade 8 questions for 8.10C on Shapes on the Plane. **They are drafts, in ne
 
 - **Base:** main `d542afea7b2f`, then `GEOMETRY-A-SHAPES-ON-THE-PLANE.patch` (sha256 `744a37b42413`), then `GEOMETRY-A2-ISSUED-AND-STANDARDS.patch` (sha256 `ec2dcc41375c`), both from `claude/lane-new-courses-geometry-precalc-calculus`. Base tree `711c126702313ad684289279f73bd0b4c9c7423c`.
 - **Lands after:** those two patches. Its test needs their tool.
-- **Tree with this patch:** `05654cc13756368484ab1119d79ec7fc7fd6a23c`.
-- **sha256:** `2d7a9df746429ae22fcbeea850a307838f6a34e40a8d666f19abbd0d2d2891f9`.
+- **Tree with this patch:** `cc7b7759bb021d8a30f0ea1daf4b9dfb90bca3b0`.
+- **sha256:** `a353d51bc672161c7c75e82ba44f8c1d1311ac2a13485875c41c9cd962c93a78`.
 - **Files:** two new ones, `drafts/shapes-on-the-plane/grade8.json` and `tests/platform/shapesOnThePlaneGrade8.test.mjs`. No code, no bank and no release file changes, so no build changes.
 
 ## The questions
@@ -34,7 +34,7 @@ Turns are about the origin only. The numbers and the quadrant change on each dra
 - **Planted faults:** 17, all caught. Five are ones audit ten found that the first cut missed.
 - **Seen in a browser** at 1366x768: six of the ten, clear, with no page errors. Phone width and a screen reader were not checked.
 - **Lint:** exit 0. **Switch ledger:** exit 0.
-- **Full platform suite:** 22,137 pass, 0 fail, 2 skipped. That was the first cut (sha256 `f555d59b421e`). Since then only the drafts file and its own test changed; that test passes (14 of 14). The full suite was not run again.
+- **Full platform suite:** 22,137 pass, 0 fail, 2 skipped. That was the first cut (sha256 `f555d59b421e`). Since then only the drafts file and its own test changed; that test passes (15 of 15). The full suite was not run again.
 
 ## Audit
 

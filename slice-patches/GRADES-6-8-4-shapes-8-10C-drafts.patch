@@ -1,7 +1,7 @@
 From ddaa687b8ea937fe455c35b892ced8eba7a12289 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:31:46 +0000
-Subject: [PATCH 1/3] Ten grade 8 drafts for 8.10C on Shapes on the Plane
+Subject: [PATCH 1/4] Ten grade 8 drafts for 8.10C on Shapes on the Plane
 
 In neither bank. No student can get one while the tool's switch is off.
 
@@ -1638,7 +1638,7 @@ index 000000000..664d56e8e
 From e390e9652f384d354daf2aa8f72d7b7bf7447ecd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:57:59 +0000
-Subject: [PATCH 2/3] 8.10C drafts: a hint with one answer, slides that catch a
+Subject: [PATCH 2/4] 8.10C drafts: a hint with one answer, slides that catch a
  trade, and the words held to the figures
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1750,7 +1750,7 @@ index 664d56e8e..60ea1eac3 100644
 From f6eecab5d8eb413d927fc5bbdfa96add03a48ff9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:24 +0000
-Subject: [PATCH 3/3] 8.10C drafts: the way to turn back is held to the figures
+Subject: [PATCH 3/4] 8.10C drafts: the way to turn back is held to the figures
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1776,3 +1776,32 @@ index 60ea1eac3..976de6744 100644
          const [start, end] = back ? [after, before] : [before, after];
          const quarters = way === 'clockwise' ? 360 - size : Number(size);
          assert.deepEqual(start.map((corner) => TURN[quarters](corner).map(zero)), end, `${name}, the turn: ${told}`);
+
+From 63fcb9454283ef52776efbe47e5f276f9e8a48c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:50 +0000
+Subject: [PATCH 4/4] 8.10C drafts: a slide's two numbers differ, held on 400
+ draws
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/shapesOnThePlaneGrade8.test.mjs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/tests/platform/shapesOnThePlaneGrade8.test.mjs b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+index 976de6744..215134a4d 100644
+--- a/tests/platform/shapesOnThePlaneGrade8.test.mjs
++++ b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+@@ -207,6 +207,12 @@ test(`the words are true of the figures, and no hint gives the answer, on ${DRAW
+   }
+ });
+ 
++test('a slide never moves x and y by the same number, so trading the two is always wrong', () => {
++  const slides = DRAFTS.filter((draft) => short(draft).endsWith('translation'));
++  assert.equal(slides.length, 3);
++  for (const draft of slides) for (const { question } of samplePathInstances(draft, 400)) assert.notEqual(question.moves[0].dx, question.moves[0].dy, draft.id);
++});
++
+ const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
+ const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+ const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
