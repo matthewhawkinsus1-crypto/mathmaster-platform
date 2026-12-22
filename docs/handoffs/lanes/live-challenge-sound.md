@@ -36,8 +36,9 @@ computer and the announcer at the end of the round sound effects from student co
   remembered in that browser (not on the student's account). A computer set to "reduce motion"
   starts with it off.
 - **Console and projector view** are one page, so there is one player. If two tabs are open in
-  the same browser, only the one whose audio was turned on last plays (Start, Projector View or
-  Enable Audio), so music is not doubled. Two different computers would both play.
+  the same browser, only the one whose sound was turned on last plays (Create, Start or Enable
+  Audio), so music is not doubled. Opening Projector View in a second tab moves nothing until you
+  press Enable Audio there. Two different computers would both play.
 
 | Sound | Before (played on) | Set off by | Now |
 | --- | --- | --- | --- |

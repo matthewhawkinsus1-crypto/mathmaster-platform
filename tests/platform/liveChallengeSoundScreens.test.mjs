@@ -113,7 +113,7 @@ test('two tabs never double the music: the one turned on last plays', async () =
   const before = first.played.length;
   first.see({ status: 'finished' });
   assert.equal(first.played.length, before, 'and stays quiet');
-  // Turned on again (Start, Projector View, Enable Audio), it takes over.
+  // Turned on again (Create, Start, Enable Audio), it takes over.
   await first.director.prime();
   await new Promise((resolve) => { setImmediate(resolve); });
   assert.equal(first.played.length, before + 1, 'its music is back');
