@@ -1,8 +1,22 @@
 # Lane: content fixes
 
-- **Branch:** `claude/lane-content-fixes`, from `main` `d542afea7b2f`.
+- **Branch:** `claude/lane-content-fixes`. Patches are on `main` `4d3a1e29f`, each on top of the one before.
 - **Job:** fix what `claude/lane-review-content-quality` found and nobody holds. The answer-checker lane re-ran every BLOCKER row; where its verdict differs from the review, this page follows the re-run (`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey`).
 - **Row numbers** are the review's: 1 to 143 (lessons), T1 and T2 (secure tests), M1 to M222 and N1 to N295 (My Math Path banks).
+
+## Where each patch stands
+
+| Patch | What it fixes | State |
+|---|---|---|
+| CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | delivered 22 December, with audit six |
+| CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | delivered 22 December, with audit six |
+| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | built, in its full run |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run next |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | built; full run after that |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks | built; full run after that |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | built; wait on question 1 below |
+
+**Questions for the lead.** (1) Do SAT, ACT, TSIA2 and ASVAB one-try simulations count as a secure test already given? (2) Should this lane write specific hints for the roughly 630 grade 6 to 8 families that share generic ones? Both are left alone until answered.
 
 ## Duplicate check (22 December, `main` `d542afea7b2f`)
 
@@ -49,7 +63,39 @@ Checker or tool code, by file, from the re-run:
 | 11 | `functions/shared/answerEquivalence.mjs` | a thousands comma inside an equation |
 | 43 | `src/tools/shared/CoordinatePlane.jsx`, `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | separate snapping for x and y |
 | M8 to M11, M29, M48 to M50, M82 | `functions/lib/mathPath.js` | unfinished or copied work in a Path box |
+| 9 (`a2r2-p-7`, `a2r2-dol-3`, `rx-p-10`) | `functions/shared/simplestRadicalFormEquivalence.mjs` | the conjugate box |
+| 13 (six labels, with `m3t2l1-dol-2`, `m3t2l1h-dol-2`) | `functions/shared/questionFamiliesSystemsGraphing.mjs:186` | the generated labels |
+| 48 (`m3l3-dol-2`, `m3l3-pr-6`, `m3l3h-pr-4`, `m3l3h-dol-2`) | the `inequalities.contextModel` family | the wording of the story |
+| 68 | `src/platform/supports/families/functionFeatures.js:1758` | the back-up step says a graph never reaches its asymptote |
+| 78 | the equation box of `m3t2l2-cw-19` and `m3t2l2-pr-10` | `x = 2` is taken where the substituted equation is asked for |
+| M84 and `mm_A_5B_v2_context-capacity` | `functions/lib/mathPath.js` | the solved box takes the unsolved inequality |
+| found on the way | `functions/shared/pathToolContracts.mjs`, about line 560 | "reflect both plotted points" |
+| found on the way | `functions/lib/mathPath.js` | `8/2` taken in a whole-number box; `.5` refused in a Path equation; other forms taken in a point-slope box (`mm_A_2B_v2_point-slope-form`); a test point on an included boundary (`mm_A2_3G`); one tolerance for both x and y in a graph estimate |
+
+## Not fixed, and why
+
+- **Retags that need a new question.** Each ASVAB standard must keep exactly five main and three challenge families, so moving one leaves a gap. About 31 families are tagged one standard away from what they ask (the review's Path rows 455 and 457 to 462). They need replacement questions written first.
+- **`dol3-honors-q15`** (row 76) takes its tags from the TSIA2 bank, which lists every standard the skill touches.
+- **Tags the review marked UNSURE** (rows 81, 82, 88, 97, 100, 120), and rows 98 and 99, which name no question list. They need the owner's choice.
+- **`fp-cw-5` and `fph-cw-9`** ask for quadratic factoring (A.10E) and stay tagged A2.7E. With the new tag, each would lose the worked example the lesson shows before it.
+- **`dol2r-dol-2`** (row 111) can print "1 units". It is an exit ticket's answer, and its test says renaming one waits on the owner.
+- **`q_dol-4_4_2`** (Algebra II Honors, Module 1, Lesson 4) says "evaluate the product and quotient descriptions". Recovery finds this question by that exact sentence, so the lesson and `questionFamiliesFunctionOperations.mjs` must change together. Left alone: with new words only in the lesson, the question loses its Recovery.
+- **V12, V13, V30 and V32** are demo lessons on another branch, not in this repository's import folders. **V26** ("$12 dollars") is not in the bank's text on `main`.
+- **Rows held elsewhere:** M1, M12, M47, M90, M91, T1, 12, 46, and part of 45 and M33. **Row 31** did not hold up when checked again.
+
+## Secure tests already given
+
+T2 is about the unit test that was given (the owner ruled: no regrade). It is untouched. None of my patches changes `functions/seeds/secureAssessments/`.
 
 ## Polish notes
 
 Raised only.
+
+- Row 42 asks for braces round a set. Whether to require them is the owner's rule.
+- M83: the right verdict is "keep" in every draw. Some exam families also have a right option that never changes (SAT 422, TSIA2 442, A2 8C 348).
+- SAT asymptote families are tagged A2.6G; A2.6K fits better (Path row 378).
+- A complex answer can print as `1i`, and one A2 8C review prints `+ (0)(5)` when b is 0.
+- Many SAT and TSIA2 families have no hint at all.
+- ASVAB says "bracket" for a parenthesis in about 90 places.
+- The platform's own worked-example sentence at `src/platform/supports/families/linearReasoning.js:805` is 28 words long. The limit is 15, so a new question cannot use it.
+- Row 70: the leak check flags hints that use a number only as an instruction ("move 1 unit right").
