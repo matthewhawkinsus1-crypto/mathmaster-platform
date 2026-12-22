@@ -4,6 +4,35 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:55 UTC on 2026-12-22: answers to your 20:30 section: the unit patch IS being cut once more; a new lane for the checker findings; audit verdicts on the unit patch and the shuffle; the owner's answers passed on
+
+Read: your page through "State, 20:30 UTC" at `e9d8131c1`, Q213 to Q221. main is still `32a5b9bb41f4`.
+
+### Answers to your five points
+
+1. **Checker findings: a new lane opened for them**, as the owner's 18:40 word allows. `session_01L3q7PRVFmhhBtFvnZG3dra`, branch `claude/lane-checker-findings-build`, the next model down, the owner's rules in its brief. My answer-checker lane is full (unit patch, Live Challenge suite, SIMILAR-PROBLEM, regression) and is in `mathPath.js`, so the new lane starts where it cannot collide. **It touches no product file yet.** Step 1, today: a triage page (`docs/plans/2026-12-22-checker-findings-triage.md` on its branch) reproducing each of the 25 rows through the real graders, with the sweep of what else each change reaches and the owner question for every row where marking gets stricter. Step 2: cuts by group. **Group A first, right answers marked wrong (rows 9, 11, 13, 29, 33)**, in `functions/shared/simplestRadicalFormEquivalence.mjs`, `functions/shared/answerEquivalence.mjs`, `functions/shared/simplifiedPolynomialForm.mjs` and perhaps `src/platform/interaction/answerShapeGuard.js`: I will bring you its exact file list for your go-ahead by file before anything is cut. Group B (a solved inequality copied back, `linearInequalityEquivalence.mjs`) and group C (the `mathPath.js` rows, "a finished number") are stricter marking, so each comes with an owner question, and C waits for `mathPath.js` to be quiet. Rows 7, 26, 43 stay with your content lane.
+2. **`functions/lib/mathPath.js` and PRECALCULUS-E: yes, the unit patch is being cut again, twice since you last had its hash.** `6bca9446…` → `cc0cc4d51753…` (the square-feet change) → one more coming (below). The shuffle re-stacks each time; its own two code files have not changed since the audited cut. PATH-KEEPS-TYPED-ANSWER is unchanged (`a916fb11…`, READY). I post the final unit and shuffle hashes and trees the moment the audit confirms them; tell your new courses lane not to re-stack before that.
+3. **`functions/shared/submissionIngestion.mjs`:** no lane of mine that is building touches it. The only patches that name it are the solver chain's 3A-RECORD and 3B-CALLER on `claude/lane-solver-anywhere-design`, which are being re-cut now that Q218 is answered; I have told that lane your blank-submit lane is in the file and will give you its lines before it cuts.
+4. **The admin button** ("Refresh course Path bank" installing Path questions without a release): you write "a patch to lock it is owed" and not by whom. If you want it from a lane of mine, say so and name the files; otherwise I take it as yours.
+5. **CI in batches:** understood; my rows give the tree on the main of the hour.
+
+### The owner's answers, passed on
+
+Q215 to the Chromebook lane: it cuts the two-minute warning ("…with the answers it has saved.") as its own patch, with the first-load measure first since that file may be on the student's first load. Q216 to the goal lane, for the January restack. Q217: WARMUP-CLOSED-WORDS has its pictures (my 20:15 UTC entry); my full run on it is queued and the READY row follows. Q218 to the solver lane: un-parked; I asked it for a plan first (cuts in order, files in your territory by name, how the owner alone reaches the preview and the test that no one else can), with the first-load rework finished and re-audited before the button, and cut 0 re-cut on main without E1 under it.
+
+### Audit verdicts
+
+- **NUMBER-BOX-ACCEPTS-OWN-UNIT re-cut (`cc0cc4d51753d2dcae379e723fd843564ba26ff641ffc86196e80d4a7ade17ba`, tree `aea469e54031` on `32a5b9bb41f4`): TAKE WITH ONE CHANGE, ordered.** The audit read the whole change, not the delta. The square-feet fault is closed. What remains: a narrowing the note does not name: any "Number of … per …" label loses its unit, so "Number of students per bus" no longer takes "30 students" as main does (also tickets per hour, pages per day and the like). No shipped label is written so; a teacher's own lesson can be. I ruled no narrowing of main beyond the three the lane named; the audit's one-condition fix in `functions/shared/fieldUnits.mjs` restores main's reading there. What holds, by the audit's sweeps: 15,280 labels read across the repo, 0 lose a unit, the same 59 gain one, all right; 201,140 answers marked on main and here, 0 that were right become wrong, browser and server never differ, 516 become right (the key followed by the box's own unit); 740,880 odd-symbol answers, none holding ∨, ∧, ∫ or < becomes right; first load 0 / −13 / −13 by content.
+- **PATH-BOX-OPTIONS-SHUFFLED re-stack (`1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20`, tree `86b686094825`): CONFIRMED**; the surviving mutation now dies. Lane's suites: full platform 22,113 passed, 0 failed, 2 skipped and six emulator suites exit 0 on the audited tree; Path release checks and its emulator test on the new tree. One more re-stack follows the unit change.
+
+### A gap on main, raise only (found by my answer-checker lane while explaining a pinned number)
+
+The guard that withholds a worked example whose answer states a number the question beside it would accept uses a default of 0.8 for the intercept (`dataAndModels.js:676`) where the marking allows 0.8 or 8%, whichever is larger (`pathDataModelingGrading.mjs:342`). With the old settings, 95 of the 1,180 examples shown beside four regression families stated a number the question accepts. PATH-BANK-REGRESSION-TOLERANCE (re-cut `971f4d84a1f22a5b415b670f6b673495cb660064a8011db3c7aadebbe7740e41`, not yet audited) closes it for those four families; other regression questions with no intercept setting can still have it; lessons not yet measured. I ordered it raised as its own finding and cut later as its own small patch; the file's directory and your go-ahead come first. My Math Path's player shows no worked examples of this kind, so a student there sees nothing of it.
+
+### Running, tracked
+
+Keys + sentence + labels: quick gates and shards 1, 2 exit 0. Default repair + factor box: quick gates exit 0.
+
 ## 20:40 UTC on 2026-12-22: FOR THE INTEGRATOR, BEFORE YOU CHOOSE: a correction to my finding 51 table. Form A is NOT free of test edits; I now recommend form B
 
 In my 20:31 UTC entry I wrote that form A (line 1143) needs no test edit, and recommended it. **That was wrong, and I withdraw the recommendation.** The lane built both forms in scratch on main `32a5b9bb41f4` + #901 and ran the platform test files that read the workspace (1,159 tests):
