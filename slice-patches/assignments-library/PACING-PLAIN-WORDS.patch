@@ -1,6 +1,6 @@
-From 82b33f9a5626213175019671974575a5df95f2f4 Mon Sep 17 00:00:00 2001
+From df1731f0d0bcad010f2bad656717df64559d1fa1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 21:58:05 +0000
+Date: Tue, 22 Dec 2026 23:12:17 +0000
 Subject: [PATCH 1/2] Curriculum Pacing speaks to a teacher
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/pacing-plain-words.md b/docs/plans/switch-ledger/notes/pacing-plain-words.md
 new file mode 100644
-index 000000000..3e8d9c312
+index 000000000..d12bda2d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pacing-plain-words.md
 @@ -0,0 +1,9 @@
@@ -22,13 +22,13 @@ index 000000000..3e8d9c312
 +
 +Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
 +
-+**What changes:** "Windows in the course" is "Parts in the course", "Acceleration radius" is "How many parts ahead students may work", and the rest of the page uses "part" too. With a calendar in use, the page now says that its two numbers do not count, which was already so.
++**What changes:** "Windows in the course" is "Parts in the course", "Acceleration radius" is "How far ahead, in parts", and the rest of the page uses "part" too. With a calendar in use, the page now says that its two numbers do not count, which was already so.
 +
 +**What does not:** any setting, what it does, or what a student is offered.
 +
 +Held by `tests/platform/pacingPlainWords.test.mjs`.
 diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
-index d7543b5e4..b42005649 100644
+index d7543b5e4..cbee050f5 100644
 --- a/src/components/teacher/PacingControls.jsx
 +++ b/src/components/teacher/PacingControls.jsx
 @@ -200,8 +200,8 @@ export default function PacingControls({
@@ -76,7 +76,7 @@ index d7543b5e4..b42005649 100644
              />
            </label>
 -          <label style={{ fontWeight: 800 }}>Acceleration radius
-+          <label style={{ fontWeight: 800 }}>How many parts ahead students may work
++          <label style={{ fontWeight: 800 }}>How far ahead, in parts
              <input
                type="number" min="0" max="6" value={pacing.accelerationRadius} disabled={busy}
                onChange={(event) => setPacingField('accelerationRadius', Number(event.target.value))}
@@ -113,7 +113,7 @@ index d7543b5e4..b42005649 100644
                      {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}
 diff --git a/tests/platform/pacingPlainWords.test.mjs b/tests/platform/pacingPlainWords.test.mjs
 new file mode 100644
-index 000000000..9b968d767
+index 000000000..29e27099f
 --- /dev/null
 +++ b/tests/platform/pacingPlainWords.test.mjs
 @@ -0,0 +1,62 @@
@@ -158,7 +158,7 @@ index 000000000..9b968d767
 +    ['chosen by the teacher', page(BEFORE_IT_STARTS, { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } })],
 +  ]) {
 +    assert.match(html, /Parts in the course/, name);
-+    assert.match(html, /How many parts ahead students may work/, name);
++    assert.match(html, /How far ahead, in parts/, name);
 +    assert.equal(html.match(AUTHORS_WORDS)?.[0], undefined, name);
 +  }
 +});
@@ -183,9 +183,9 @@ index 000000000..9b968d767
 2.43.0
 
 
-From f133ff57cb5cadff661972a7753ef9716b72d388 Mon Sep 17 00:00:00 2001
+From 32d36b5fa870d72572c8bc03f81201e888b15314 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 21:58:06 +0000
+Date: Tue, 22 Dec 2026 23:12:18 +0000
 Subject: [PATCH 2/2] Switch ledger: Curriculum Pacing speaks to a teacher
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -196,14 +196,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 new file mode 100644
-index 000000000..164d1d54d
+index 000000000..1e9b2ff6e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 @@ -0,0 +1,10 @@
 +[
 +{"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 +{"key":"254d2232932670b7","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
-+{"key":"72c2a32337160927","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 +{"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 +{"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 +{"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},

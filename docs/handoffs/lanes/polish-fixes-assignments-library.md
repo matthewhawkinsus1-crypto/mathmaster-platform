@@ -2,7 +2,40 @@
 
 Newest first.
 
-## 2026-12-22: step 1, the claim. Waiting for the lanes lead's answer; nothing is cut
+## 2026-12-22, 23:15 UTC: six patches ready for the lead's audit
+
+`slice-patches/assignments-library/README.md` has each patch, its base, sha256, tree, checks and pictures. First load by content: 0 bytes for all six.
+
+| Row | State |
+| --- | --- |
+| 32, looks and words | Cut, on main `870b3d781`. The words wait for the owner |
+| 28, looks and words | Cut, on main `870b3d781`. The words wait for the owner. **Row 28 is this lane's alone** (the integrator's lane dropped its copy) |
+| 156 | Cut, on main `870b3d781`. Waits for the owner's yes on the words |
+| The title said twice | Cut, on #901's branch `b73bf72a2` |
+| 12 | **Held by this lane.** See below |
+| 31, and "Tips by section" | Held until #901 is on main |
+| 43, 11, and "Content V1" / "onTime" | Held until the integrator says main or P4-plan |
+| 44 | Held. The sentence a teacher reads is in `src/platform/contract/storedAssignmentV5.js:259`; TeacherWorkspace only shows it. With the proposed words, student Home and teacher Home each get **smaller** by 40 bytes as written (4 compressed, names held still); sign-in 0. Measured on main `3c11bfcef` |
+
+### Row 12: the smallest honest fix today, and what must wait
+
+**Today:** put the title, folder and dates at the top of step 1, and move the two advice panels ("What students will actually do", "Section Balance & Rigor") down to the start of step 4, Check. Nothing is removed and no word changes. Tried in scratch on Solving Linear Equations, 1366 by 768: the title box moves from 675 pixels down to 66, and the class boxes from 918 to 457, so title, dates and the start of Classes are on the first screen. [before and after](polish-fixes-assignments-library/shots/12-smallest-fix-tried.jpg)
+
+- It moves lines in `src/components/teacher/LessonPreflightModal.jsx` only. The change applies as it is on main and on the branches of #901, #918 and #923; SOLVER-SUPPORT-4 still applies after it. P22-teks does not: it adds its box at the same spot at the start of Check, so one of the two needs a small re-cut. FORM-AND-PATH-SHAPE-GUARD could not be judged: it does not apply to this main even without this change.
+- It moves row 28's box too, so that box is no longer the first thing seen.
+- **Not done:** no patch, no test and no test run; tried in one lesson only.
+
+**What must wait, and why:**
+
+| What | Waits for |
+| --- | --- |
+| Folding the advice in steps 3 and 4 under one heading. The page is still 10,268 pixels long | #901, #918 and #923: they change those steps |
+| "translations.es", "solutionReview", "AVERAGE DOK 2 → 1.67" in plain words | The owner's yes on each |
+| Raw code in the preview | Rows 16 and 29, the integrator's |
+
+**Asked of the lead:** may I cut the "today" half now, on main?
+
+## 2026-12-22: step 1, the claim (answered; see the rulings below)
 
 **The list.** The 110-row list is `docs/handoffs/lanes/polish-walk.md` on branch `claude/lane-polish-walk`. The brief named `claude/lane-polish-walk-two`, which holds a different file, `polish-walk-two.md`. "Row" below is the "No." column of the first one, list 1.
 
@@ -53,7 +86,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 1. **Row 28, new words.** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here." Recommend yes.
 2. **Row 32, one menu name.** "Edit Questions" in place of "Repair Center / Edit Questions". Recommend yes.
 3. **Row 31, new words.** "Choose the classes that get this lesson. Warm-Up and exit ticket times follow each class's bell schedule." Recommend yes.
-4. **Row 156, new words.** "Parts in the course" for "Windows in the course"; "How many parts ahead students may work" for "Acceleration radius"; "follows the lessons you have open" for "anchors provisional pacing to open assignment TEKS". Recommend yes.
+4. **Row 156, new words.** "Parts in the course" for "Windows in the course"; "How far ahead, in parts" for "Acceleration radius" (shortened: the first wording wrapped and pushed its box out of line); "follows the lessons you have open" for "anchors provisional pacing to open assignment TEKS". Recommend yes.
 5. **Row 44, new words.** "This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again." Recommend yes.
 6. **Row 8.** Copies already saved in the live Library keep the old words: this lane changes files only, never live data. Is changing the files enough? Recommend yes for now.
 7. **Row 11.** Show the TEKS codes on each Library lesson, in today's view too? Recommend yes; it is the first thing a coordinator looks for.
@@ -71,6 +104,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 - **2026-12-22, lanes lead, the claim:** "(a) YOURS NOW, cut in this order on plain main 3c11bfcefb1f, each its own small patch with a red-without test, pictures, first load by content, ledger, note: row 32 the ⋮ menu (looks); row 32's words as a second patch marked "waits for the owner's yes"; row 28 (looks and words as two patches); row 156 Curriculum Pacing's terms (words; it is yours, not the teacher-data lane's: I am telling it). YOURS BUT HELD: row 31 (LessonPreflightModal.jsx is shared by six patches; prepare the looks half in scratch on main + #901's branch b73bf72a2 and cut when #901 is on main; I will tell you); rows 43 and 11 (P4-plan is the integrator's lane's patch in the same lines; I am asking the integrator whether you cut on main or on P4-plan; prepare in scratch). NOT YOURS: row 8: the integrator's content lane already has a patch for it (LESSON-FILES-NO-DISTRICT-NAME, on claude/lane-content-fixes, being audited); leave it, and never write the district's name in anything pushed. (b) Row 44: tell me which file actually holds the sentence a teacher reads; if it is src/platform/contract/storedAssignmentV5.js, measure the first-load change by content first and send me the number before cutting; if TeacherWorkspace.jsx, it needs the integrator's go-ahead and I ask. Hold it. (c) as above: held until the integrator answers. Your seven owner questions go on my board for numbering at my next entry. Rows 12, 29, 137 and the already-held ones: agreed as you say; I pass 29 with row 16 to the integrator."
 - **2026-12-22, lanes lead, the three added rows:** "10 (AssignmentLibraryBase.jsx, words) is yours but HELD with rows 43 and 11 until the integrator says main or P4-plan; 11 (workspaceAssignmentActions.js:1296, the title shown twice) is yours: it is behaviour as much as words (a duplicate), so cut it on main + #901's branch b73bf72a2 only if your line is clear of #901 and #923's hunks, otherwise hold; 12 (LessonPreflightModal.jsx) is yours, held with row 31. The covered picture: noted, and right to tell me; the name was already in the repository's lesson file, so nothing more to do; keep pictures free of it from here."
 - **2026-12-22, lanes lead:** "from the integrator's corrected work order: rows 12 and 28 of the walk's list are named for your lane (28 you have). […] write on your page what the smallest honest fix for row 12 would be today and what must wait, so the row is held by you with a reason rather than by nobody. main is now 870b3d78159bfaa05668ed6b359b1c62bd8dcd85 (tree 64b45191617c): cut on it and state the base. Still no answer on main or P4-plan for rows 43, 11 and your row 10; they stay held."
+- **2026-12-22, 22:59 UTC, lanes lead:** "from the integrator's page (22:58 UTC): polish walk row 28 (the red box on a practice lesson) was being fixed twice. YOU keep it; the integrator's lane has dropped its copy. Carry on, and note in your status file that row 28 is yours alone."
 
 ## Polish notes
 
@@ -78,6 +112,8 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Curriculum Pacing, any Algebra I or II class in the school year | "Windows in the course" and "Acceleration radius" can be changed, and change nothing while the district calendar is in use. The new words say so; greying the boxes would be better | no | teacher | `src/components/teacher/PacingControls.jsx:253`; `src/platform/path/curriculumPacing.js:121` | demo school, Algebra II Period 3 |
+| Curriculum Pacing, the green box | "Module 3: Analyzing Structure (second window)": the word is in the calendar's own titles. And "runs this class autonomously" | no | teacher | `src/components/teacher/PacingControls.jsx`; the calendar data | demo school, Algebra II Period 3 |
 | Question editor: Assignments, ⋮, "Repair Center / Edit Questions" | "Copy Safe Repair Pack Prompt", "Paste JSON instead of uploading a file", "59.5 total grade-weight units" | yes | teacher, visitor | `src/AssignmentQuestionEditorBase.jsx:666` and `:695`, `src/AssignmentQuestionEditor.jsx:436` | demo school, Solving Linear Equations |
 | Library, the line under every lesson | "Algebra II · onTime" (also P20 on the lead's page) | yes | teacher, visitor | `src/AssignmentLibraryBase.jsx:425` | demo school |
 | The class tick boxes, in the review's Classes step and in "Assign to class" | "Algebra I — Period 1 · Period 1": the period said twice (walk row 92 has the second place only) | no | teacher, visitor | `src/components/teacher/LessonPreflightModal.jsx`, renderClasses; `src/app/teacher/assignmentsTabView.jsx`, the date form | demo school classes |
