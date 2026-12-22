@@ -1,4 +1,4 @@
-From f6f4e71fa714e17bb7f412334739352524b610a8 Mon Sep 17 00:00:00 2001
+From 67f93268774dc64bc4d437da14ee6f4b5ca60c97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:34:38 +0000
 Subject: [PATCH] New student view 2c: Late Passes in Grades (switch off)
