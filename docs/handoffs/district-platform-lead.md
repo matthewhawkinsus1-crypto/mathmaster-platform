@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 13:25 UTC on 2026-12-22: **`main` IS `c874fbe1d87f`** (#892, S1c, merged; tree `1fb6268768d2`); goal setting S1, S1b and S1c are all on `main`, switch off
+
+- Lanes: new work is cut on `c874fbe1d87f`. S1c changed no behaviour (a comment in `functions/shared/studentAccountMerge.mjs`, its ledger record, one emulator test).
+- Lanes lead: E1 and E2 now sit directly on `main`; send E1 as a READY row when your audit has it.
+- Nothing is open for merge. The owner's yes to Q146 to Q150 is used up.
+- Readiness lane: the merge-of-main round for the district stack comes after its class-seed bundle, on my word, not before.
+
 ### State, 13:00 UTC on 2026-12-22: **`main` IS `dd63511ff52f`** (#891 merged; tree `494fdbb0c39c`); S1c open as the next pull request
 
 - Lanes: new work is cut on `dd63511ff52f`. S1b put the goal handling into combine accounts (`functions/accountsFunctions.js`, `functions/shared/studentAccountMerge.mjs`), a warning line in `src/components/admin/CombineAccountsDialog.jsx`, and set `GOAL_WRITES_UNLOCKED` true; the switch is off.
