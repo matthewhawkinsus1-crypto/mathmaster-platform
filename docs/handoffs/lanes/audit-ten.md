@@ -24,11 +24,11 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, with patches 2 `35f2d278e973…` and 3 `2350efb2d4fc…`, grading half | **TAKE**, switch off. The one thing owed is in patch 3. The screen is with audit eleven |
-| AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off, if my full run is clean (running). Four things owed before the switch goes on |
+| AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off; full run clean. Four things owed before the switch goes on |
 | GRADES-6-8-5-circle-graphs, third cut `1907600ffb59…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
-| TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
+| TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off, if my full run is clean (running). The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `057fd609a7f3…`, TEST-BLANK-IS-UNANSWERED `304cab1081fe…` | **TAKE**, after the one above |
@@ -312,7 +312,7 @@ An AI will copy a card's fields with other numbers. So I built more questions wi
 
 - **To note:** `operateOnFunctions` marks the factored product `(x+2)(x−3)` wrong. The screen says "simplify", so this is a choice, not a fault.
 - **Planted faults:** 12. 6 red. 6 green: the three prompts in point 3, a wrong field name in a "Supply" line, a wrong minimum in a "Supply" line, and the companion action (`readGraph`) dropped from the printed example. That last one matters: the cards say five of the actions do not work without it.
-- **Gates here:** ledger 0, lint 0, build 0, its tests and the two beside it 25 of 25. **Not known:** whether the cards lead an AI to write better lessons. No AI has read them.
+- **Gates here:** ledger 0, lint 0, build 0, its tests and the two beside it 25 of 25. Full platform suite: 22,165 tests, 22,163 pass, 0 fail, 2 skipped, exit 0. **Not known:** whether the cards lead an AI to write better lessons. No AI has read them.
 
 ## GRADES-6-8-5-circle-graphs (sha256 `ed29b266ca7d…`, on main `d542afea7` with patches 1 to 3, tree `235e268e4f25`): TAKE for the keys and the server half, switch off
 
@@ -400,6 +400,19 @@ This patch adds the switch, the tool's place in each list, and the arithmetic. I
 - **Planted faults:** 15. 12 red. 3 green, and none can give a wrong answer credit.
 - **With the other patches:** both Geometry patches go on the ten patches with small clashes that keep both sides: two test fixtures, one import list in `pathToolContracts.mjs`, one plan page and three ledger pages. Merged so, lint 0 and 237 of 237 nearby tests pass.
 - **Not run by me:** the full suite on this patch (the lane reports 22,124 passed, 0 failed, 2 skipped), the browser test, the emulator, and the wording of the 106 standards against the state's text.
+
+## TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af` (patch sha256 `ba00b6810b10…`, base `3c11bfcef`, tree `2b0e83a0ca0e`): TAKE, switch off, if my full run is clean
+
+Only the list of what a tool needs (`toolQuestionData.mjs`) and its tests changed since `7bee369ae`, apart from the ledger and the docs. I ran the checks of the next section again on what changed.
+
+- **What I asked for is in.** A number that is written but cannot be read is now a gap. f = `"1/2"`x + 1 used to score a right answer 0; with the switch on it is now held for the teacher (`tool-data-missing`). So are `"−3"` with a typeset minus, `"abc"`, a blank, `true`, null and a number too large to hold. `0.5` and `"0.5"` are read as before.
+- **Every number of the lane's complete questions, rewritten 12 ways** (4,904 tries): none that is not a number, and none written as a fraction, in LaTeX, with a decimal comma or a typeset minus, is accepted with a changed key. The leftovers do no harm: a number inside its own brackets (`[[1], 7, 12]`) is read as that number and marked right.
+- **No content of ours is newly refused.** The repository's lesson files import exactly as on main (70 accepted, 193 refused), and 46,788 questions made from 7,803 Path and test-prep templates have no gap.
+- **Switch off:** 146,220 recorded gradings, the same as main.
+- **Emulator:** 101 of 101 callable tests, and 15 of 15 in the files that name the changed code directly.
+- **Planted faults:** 28, the 16 from before and 12 new. 25 red. 3 green: a family on `target.type` (as before), and two numbers dropped from the list, `targetN` in the sequence explorer and `parentPoint` in the transformations lab. The code reads both today; no test holds them. A test that takes each line of the list in turn would.
+- **Gates here:** ledger 0, lint 0, build 0, its four tests 160 of 160. **Still to come:** the full platform suite (running).
+- **Still open, not in this patch:** IMPORT-KEEPS-EVERY-NUMBER. Until it lands, a linear `h` is lost at import and nothing can see it.
 
 ## TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae` (patch sha256 `327d47645668b0f9…`, base `4d3a1e29f206`, tree `b13376548127`): TAKE WITH CHANGES
 
