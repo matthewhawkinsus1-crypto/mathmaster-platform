@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q242 | Tool-sample lane | Three tools show a real-looking sample inside an empty answer box (Interval Number Line, Polynomial Workshop division, Linear board). May each sample move to a "For example …" line above the box, leaving the box empty? | Yes. | One polish patch; students see it. |
+| Q243 | Tool-sample lane | For the four Algebra II tools that now take fractions and roots, may the student read "Write a decimal, a fraction or a square root." by the box? | Yes. | The exact-form patch's one new line. |
 | LC-21 | Live Challenge design lane | Should a Live Challenge round stop at five minutes at most? At five, no bank question is cut short at the 45 or 60 second setting and one is cut by 10 seconds at 90; at three minutes 2, 34 and 64 would be. | Yes, five minutes. | LC-19 step 1's switch. |
 | LC-22 | Live Challenge design lane | Should the teacher's setting say pace in words, not seconds, with step 1's switch held until that is built? | Yes. | LC-19 step 3. |
 | LC-23 | Live Challenge design lane | Should the teacher see "About 10 minutes of questions, 19 at most" before starting? | Yes. | LC-19 step 3. |
