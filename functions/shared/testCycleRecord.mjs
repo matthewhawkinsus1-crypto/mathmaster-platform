@@ -123,6 +123,8 @@ export const normalizeTestCycleRecord = (record) => {
     studentId: clean(source.studentId),
     recordId: clean(source.recordId) || testCycleRecordId(source.assignmentId, source.studentId),
     classId: clean(source.classId) || null,
+    // The student's class when the server first wrote this record: whose Test it was (functions/lib/testCycleOwner.js).
+    ...(clean(source.openedInClassId) ? { openedInClassId: clean(source.openedInClassId) } : {}),
     ...(source.externalAssessment ? { externalAssessment: normalizeExternalOriginal(source.externalAssessment) } : {}),
     // The four below are present only when a teacher has done the thing they
     // record, so a record nobody adjusted keeps the shape it always had.

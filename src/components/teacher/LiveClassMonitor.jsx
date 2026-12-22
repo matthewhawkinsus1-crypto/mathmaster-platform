@@ -48,7 +48,7 @@ import {
   publicStudentLabel,
   scheduleSpotlightExpiry,
 } from '../../platform/liveSpotlight.js';
-import { activeTeacherSpotlightQueries } from '../../platform/liveSpotlightQueries.js';
+import { activeTeacherSpotlightQueries, spotlightWatchableStudents } from '../../platform/liveSpotlightQueries.js';
 import {
   SUPPORT_EVENT_KIND,
   SUPPORT_EVENT_STAGE,
@@ -657,7 +657,7 @@ export default function LiveClassMonitor({
   // the requests and the presented frame emptied until the new ones answered.
   // They follow the class's roster now, and only a change in who is in it.
   const spotlightRosterKey = useMemo(() => (activeClassId ? JSON.stringify([...new Set(
-    studentsInClass({ students, classes, classId: activeClassId })
+    spotlightWatchableStudents(studentsInClass({ students, classes, classId: activeClassId }), activeClassId)
       .map((student) => String(student?.id || student?.studentId || '').trim())
       .filter(Boolean),
   )]) : '[]'), [students, classes, activeClassId]);

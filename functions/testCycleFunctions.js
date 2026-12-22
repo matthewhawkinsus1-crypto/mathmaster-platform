@@ -1719,12 +1719,13 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
  * recomputes the grade from the record before showing it, so a stale projection
  * can move a Classroom grade late but can never invent a different number.
  */
-function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, policy, stage = null, districtStamp }) {
+function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, policy, stage = null, openedInClassId = "", districtStamp }) {
   const normalized = shared.record.normalizeTestCycleRecord(record);
   const gradeState = shared.record.recordGradeState(normalized, policy);
   const resolvedStage = stage || shared.stages.resolveTestCycleStage({ policy, record: normalized })?.stage || null;
   const document = {
     ...normalized,
+    ...(openedInClassId ? { openedInClassId } : {}),
     recordedGrade: gradeState.recordedGrade,
     stage: resolvedStage,
     updatedAt: Date.now(),
@@ -1788,6 +1789,11 @@ async function mutateTestCycleRecord(db, { assignmentId, studentId, shared, poli
     if (!outcome?.record) return { changed: false, record: current, value: outcome?.value ?? null };
     const written = writeTestCycleRecord(transaction, db, {
       districtStamp,
+      // Said once, as the record is made. A record already here speaks only for
+      // itself: its student may have changed class since.
+      openedInClassId: recordSnapshot.exists
+        ? current.openedInClassId || current.classId
+        : outcome.record.classId || String(gradeSnapshot.data()?.classId || "").trim(),
       record: { ...outcome.record, assignmentId, studentId },
       gradeSnapshot,
       shared,
