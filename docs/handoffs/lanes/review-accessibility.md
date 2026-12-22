@@ -25,7 +25,24 @@ It adds F49 to F52 and **corrects F38**: the invisible letters are there for eve
 
 Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is likeliest to use, in the new student view. It adds F53 and explains F52.
 
-## Delivery: four patches (22 December 2026, 15:50 UTC)
+## Current delivery (22 December 2026, 19:14 UTC)
+
+**Base: main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9`** (tree `11bdb4bc84fed81828827eacea83b30c60db3623`), which has the calculator fix (#900). All four files apply as they are, in this order; none was changed. Nothing is applied to main.
+Patches 1 to 3 still wait for the owner's yes.
+
+| # | `slice-patches/` | Box | sha256 of the file | Tree after it | Ledger against its parent |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `fcd20cd1c440f3b93dde499156026608d3aecae5` | exit 0 |
+| 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `b7c1f975bf19c2f4d30af699669cab73b8ec584e` | exit 0 |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR.patch` | a | `8470733a236a89c00ad6060f739d301a5fbe58d69d677ac98af89eff71464296` | `11cfe70bdd3537b7a6c0f29339f58254b13a4864` | exit 0 |
+| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `36a149d5fa75c0fc0e7e77eddfc852880f552c81` | exit 0 |
+
+On the final tree: the complete colour test exits 0 (22,960 pairs, 0 failing, 31 listed, 0 broken); the other three browser tests of the set and `assignmentGraphingCalculator.mjs` exit 0; the ledger for the whole set against main, lint, the
+theme-colour audit, 145 STAAR and calculator platform tests, the build and the first-load budget exit 0. The full platform suite was not run here on this base.
+
+**`STAAR-COLOUR-CHOICES-COMPLETE.patch`, the plain form of patch 3, is RETIRED.** It was for a main without the calculator fix. Do not use it.
+
+## Delivery on the earlier main, for the record (22 December 2026, 15:50 UTC)
 
 **The lanes lead's audit:** patch 4 **TAKE**. Patches 1, 2 and 3 **TAKE once the owner says yes** to how they look. It rebuilt every tree and ran
 the colour test itself. It also found that the test's list of allowed failures was not exact; patch 3 is cut again for that (below).
@@ -39,7 +56,7 @@ On main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f` (tree `58fd74dea5f81d77a36475
 | --- | --- | --- | --- | --- |
 | 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `bbec59d7a71d66de360ae8d48d86910cf34d4f59` |
 | 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `a2e46ebc79552ca2275ddf75f99b7ea40a627364` |
-| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `8b683ebc7264f3c9fbb3440021a3f43c47a19d640593095966db81703b384e67` | `d182911d5b33642f550822082e97585b4ccae532` |
+| 3 (RETIRED) | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `8b683ebc7264f3c9fbb3440021a3f43c47a19d640593095966db81703b384e67` | `d182911d5b33642f550822082e97585b4ccae532` |
 | 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `8206db6d85615ea7d5f51682a38811d9ab4d6847` |
 
 **If `GRAPH-CALCULATOR-REDRAWS-ON-REOPEN` lands first** (another lane's, sha256 `bc2c7d32…25aac489`), patch 3 above does **not** apply: both make
