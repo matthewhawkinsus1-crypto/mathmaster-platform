@@ -1,0 +1,459 @@
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index bf0fda6a9..5d22228b8 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -20,8 +20,9 @@ import { db } from '../../firebase';
+ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy';
+ import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
++import { closedForEveryone, closedForStudent, gradeSentence } from '../../platform/teacher/gradebookClosedWords.js';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+-import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor } from '../../platform/teacher/gradeEvidence.js';
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+@@ -35,6 +36,7 @@ import StudentPerformanceBadge from '../../components/common/StudentPerformanceB
+ // "Give extra time" (teacherExtraTimeModel.js): this view loads on demand, so the control comes with it.
+ import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
++import { gradebookQuestionRows } from '../../platform/teacher/gradebookQuestionRows.js';
+ 
+ // Calculator techniques, each stage for the class, in an assignment's results
+ // (ClassTechniqueStages.jsx). Only in a build with CALCULATOR_TECHNIQUES on
+@@ -137,6 +139,7 @@ export function renderGradebookTab(scope) {
+                 autoSelect={!gradebookFilter.student}
+                 progress={gradebookProgress}
+                 progressFilter={gradebookProgressFilter}
++                closed={closedForEveryone({ assignment: selectedAssignment, progress: gradebookProgress, nowValue: now })}
+                 onProgressFilter={setGradebookProgressFilter}
+                 classLabel={selectedGradebookClass?.name || selectedGradebookPeriod}
+                 onOpenAssignment={(assignmentId) => openAssignmentHub(assignmentId, gradebookFilter.classId || null)}
+@@ -210,7 +213,7 @@ export function renderGradebookTab(scope) {
+               )}
+ 
+               {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
+-                <div role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title="A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: '12px' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
++                <div role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title="A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? gradeSentence(gradeSplit, !testCycleRow && !assignmentOverride && closedForStudent({ assignment: selectedAssignment, student, nowValue: now })) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: '12px' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
+                   {/*
+                     COMPLETION AND PERFORMANCE, VISUALLY APART.
+                     The grade above is unchanged. These two lines are what a
+@@ -243,7 +246,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; const questionRows = gradebookQuestionRows({ student, assignment: selectedAssignment }); return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{questionRows.notes.map(({ section, text }) => <p key={section} data-question-rows-note={section} style={{ gridColumn: '1 / -1', margin: 0, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700, textAlign: 'left' }}>{text}</p>)}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(questionRows.tracker[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{questionRows.tracker[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 161584596..4b49c2eae 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -58,6 +58,8 @@ export default function GradebookAssignmentBar({
+   disabled = false,
+   progress = null,
+   progressFilter = 'all',
++  // No unfinished student can still work on it (gradebookClosedWords.js closedForEveryone).
++  closed = false,
+   onProgressFilter = null,
+   classLabel = '',
+   onOpenAssignment = null,
+@@ -79,7 +81,7 @@ export default function GradebookAssignmentBar({
+   const stats = progress ? [
+     { key: 'all', label: 'Students', value: progress.total },
+     { key: 'complete', label: 'Complete', value: progress.complete.length, tone: 'success' },
+-    { key: 'inProgress', label: 'In progress', value: progress.inProgress.length },
++    { key: 'inProgress', label: closed ? 'Not finished' : 'In progress', value: progress.inProgress.length },
+     { key: 'notStarted', label: 'Not started', value: progress.notStarted.length, tone: progress.notStarted.length ? 'warning' : undefined },
+     { key: 'below', label: `Below ${PASSING_DISPLAY_THRESHOLD}%`, value: progress.belowThreshold.length, tone: progress.belowThreshold.length ? 'danger' : undefined },
+   ] : [];
+@@ -127,7 +129,7 @@ export default function GradebookAssignmentBar({
+             ))}
+           </div>
+           <div className="tw-small tw-muted">
+-            {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
++            {progress.average === null ? (closed ? 'Closed. Nobody answered every question.' : 'Nobody has finished yet.') : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
+             {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => onProgressFilter?.('all')}>show everyone</button></>}
+           </div>
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 20ec5738e..36baaccc6 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -76,7 +76,7 @@ const SEVERITY_STYLE = {
+ 
+ const FLAG_LABEL = {
+   [LIVE_FLAGS.OFFLINE]: 'Offline',
+-  [LIVE_FLAGS.NOT_STARTED]: 'Not started',
++  [LIVE_FLAGS.NOT_STARTED]: 'Not in a lesson now',
+   [LIVE_FLAGS.IDLE]: 'Idle',
+   [LIVE_FLAGS.BEHIND_PACE]: 'Behind pace',
+   [LIVE_FLAGS.STRUGGLING]: 'Low accuracy',
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405..deaf580e4 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -67,9 +67,9 @@ const toMillis = (value) => {
+   return Number.isNaN(parsed) ? null : parsed;
+ };
+ 
+-const clampInt = (value, min = 0) => {
++const clampInt = (value) => {
+   const number = Math.floor(Number(value));
+-  return Number.isFinite(number) ? Math.max(min, number) : min;
++  return Number.isFinite(number) ? Math.max(0, number) : 0;
+ };
+ 
+ /**
+@@ -236,7 +236,7 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+     severity: LIVE_SEVERITY.OK,
+   };
+ 
+-  if (!live || !live.assignmentId) {
++  if (!live?.assignmentId) {
+     return {
+       ...base,
+       isOnline: false,
+@@ -245,7 +245,7 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+       idleMs: null,
+       flags: [LIVE_FLAGS.NOT_STARTED],
+       severity: LIVE_SEVERITY.ALERT,
+-      headline: 'Not started',
++      headline: 'Not in a lesson now',
+     };
+   }
+ 
+diff --git a/src/platform/teacher/gradebookClosedWords.js b/src/platform/teacher/gradebookClosedWords.js
+new file mode 100644
+index 000000000..6ed6952f3
+--- /dev/null
++++ b/src/platform/teacher/gradebookClosedWords.js
+@@ -0,0 +1,39 @@
++/*
++ * WHAT THE GRADEBOOK SAYS ONCE THE FINAL DEADLINE HAS PASSED.
++ *
++ * While a lesson is open, an unanswered question is "missing evidence, not
++ * wrong evidence" (gradeEvidence.js explainGrade) and a student part way
++ * through is "in progress". After the final deadline neither is true: nothing
++ * more can be answered, and the grade beside those words counts every blank
++ * as zero. These are the words for that moment; no grade is computed here.
++ *
++ * Each student by their OWN final deadline (sectionDeadline.mjs
++ * assignmentFinalCloseAt): an attendance extension or extra time keeps them
++ * in progress after the class's date. Never a Test Cycle, whose grade is its
++ * released Test, not the questions counted here.
++ */
++import { SCHOOL_TIME_ZONE, assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
++import { isTestCycleAssignment } from '../assessment/testCycle.js';
++import { explainGrade } from './gradeEvidence.js';
++
++export const closedForStudent = ({ assignment = null, student = null, nowValue = Date.now() } = {}) => {
++  const closesAtMs = assignmentFinalCloseAt(assignment, SCHOOL_TIME_ZONE, student?.id || null, student?.profile || null);
++  return closesAtMs !== null && Number(nowValue) > closesAtMs;
++};
++
++/** The sentence under a student's grade: explainGrade's, except once closed. */
++export const gradeSentence = (split, closed = false) => {
++  if (!closed || !split || split.shape !== 'incomplete' || split.score === null) return explainGrade(split);
++  const one = split.unanswered === 1;
++  return `Closed. ${split.attempted} of ${split.total} answered, ${split.creditOnAttempted}% correct on those. The ${split.unanswered} unanswered question${one ? '' : 's'} ${one ? 'counts' : 'count'} as 0.`;
++};
++
++/**
++ * True when no student's work on this lesson is still open: the class summary
++ * may then say "Not finished" for "In progress".
++ */
++export const closedForEveryone = ({ assignment = null, progress = null, nowValue = Date.now() } = {}) => {
++  if (isTestCycleAssignment(assignment)) return false;
++  const unfinished = [...(progress?.inProgress || []), ...(progress?.notStarted || [])];
++  return unfinished.length > 0 && unfinished.every(({ student }) => closedForStudent({ assignment, student, nowValue }));
++};
+diff --git a/src/platform/teacher/gradebookQuestionRows.js b/src/platform/teacher/gradebookQuestionRows.js
+new file mode 100644
+index 000000000..7d6415402
+--- /dev/null
++++ b/src/platform/teacher/gradebookQuestionRows.js
+@@ -0,0 +1,45 @@
++/*
++ * WHAT THE GRADEBOOK'S QUESTION ROWS SHOW (Grades, Details on one student).
++ *
++ * A completed Recovery rescores its Warm-Up or exit ticket as a whole: the
++ * grade projection writes the section's score on every question in it
++ * (functions/shared/sectionRecoveryProjection.mjs), so that section, lesson
++ * and Classroom grades all come out right. Read as question rows, that same
++ * record said "67% credit" about a wrong answer, and "Teacher assigned · 67%"
++ * about one the teacher had just given full credit.
++ *
++ * So the rows read the student's own answers, with the teacher's per-question
++ * corrections, and one sentence above them says what the Recovery did. This
++ * is only what a row says: every grade still comes from the projection.
++ *
++ * A Live Challenge Warm-Up result stays on its rows, as before: that student
++ * may have no answers of their own to show there.
++ */
++import { projectTeacherOverridesForDisplay, supportProfileOf } from '../grading/canonicalGradeProjection.js';
++import { projectSectionRecoveryForAssignment } from '../grading/sectionRecoveryGrades.js';
++
++const SECTION_NAME = Object.freeze({ warmup: 'Warm-Up', dol: 'Exit ticket' });
++
++/** `{ tracker, notes }`: each question's own record, and a sentence per section a Recovery rescored. */
++export const gradebookQuestionRows = ({ student = null, assignment = null } = {}) => {
++  const id = assignment?.id;
++  const stored = student?.gradesByAssignment?.[id];
++  const own = {
++    tracker: stored
++      ? projectTeacherOverridesForDisplay({ [id]: stored }, student?.teacherGradeOverridesByAssignment || {})[id]
++      : null,
++    assignment,
++    challengeByAssignment: student?.warmupChallengeByAssignment || null,
++    supportProfile: supportProfileOf(student),
++  };
++  const { states } = projectSectionRecoveryForAssignment({ ...own, recoveryByAssignment: student?.sectionRecoveryByAssignment || null });
++  return {
++    tracker: projectSectionRecoveryForAssignment(own).tracker || {},
++    // Only a Recovery with a score is in `states`: not one started, held, or
++    // closed by the teacher keeping the original.
++    notes: Object.values(states).map((state) => ({
++      section: state.section,
++      text: `${SECTION_NAME[state.section]}: ${state.reason} The questions below show the original answers.`,
++    })),
++  };
++};
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 42a75d23d..068020829 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -57,8 +57,11 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+       move: MOVE.RESTART_ACCESS,
+-      headline: 'Has not started',
+-      why: 'No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics.',
++      // Home holds who is in a lesson now, not what anyone has answered: a
++      // student who finished and closed the lesson reads the same as one who
++      // never opened it. So this says only what it knows, and where to look.
++      headline: 'They may have finished',
++      why: 'Check Grades, then the device and the sign-in.',
+     };
+   }
+ 
+diff --git a/tests/platform/gradebookClosedWords.test.mjs b/tests/platform/gradebookClosedWords.test.mjs
+new file mode 100644
+index 000000000..b66a6c814
+--- /dev/null
++++ b/tests/platform/gradebookClosedWords.test.mjs
+@@ -0,0 +1,78 @@
++// THE GRADEBOOK AFTER THE FINAL DEADLINE.
++//
++// It went on saying "In progress" and "missing evidence, not wrong evidence"
++// beside a grade that counted every blank as zero. Once a student's OWN final
++// deadline has passed the words say so; until then nothing changes.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { closedForEveryone, closedForStudent, gradeSentence } from '../../src/platform/teacher/gradebookClosedWords.js';
++import { explainGrade, splitGrade } from '../../src/platform/teacher/gradeEvidence.js';
++import { classGradeProgress } from '../../src/platform/teacher/assignmentProgress.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const DUE = '2026-12-22T21:00:00.000Z';
++const LATE = '2026-12-22T22:00:00.000Z';
++const BEFORE = Date.parse(LATE) - 60_000;
++const AFTER = Date.parse(LATE) + 60_000;
++const lesson = (extra = {}) => ({
++  id: 'asn', schemaVersion: 5, dueAt: DUE, lateDueAt: LATE,
++  sections: [{ id: 'pr', role: 'practice', title: 'Practice', questions: ['a', 'b', 'c', 'd'].map((id) => ({ questionId: id, activityRole: 'practice', type: 'freeResponse', prompt: 'Solve.' })) }],
++  ...extra,
++});
++const right = { status: 'correct', partialCredit: 100, attemptCount: 1, totalAttempts: 1 };
++const answered = (count) => Object.fromEntries(Array.from({ length: count }, (_, index) => [index, right]));
++const student = (id, count, extra = {}) => ({ id, displayName: `Student ${id}`, gradesByAssignment: count ? { asn: answered(count) } : {}, ...extra });
++
++test('closed: the sentence says the blanks count as 0, which is what the grade does', () => {
++  const split = splitGrade({ assignment: lesson(), tracker: answered(1) });
++  assert.equal(split.score, 25);
++  assert.equal(gradeSentence(split, true), 'Closed. 1 of 4 answered, 100% correct on those. The 3 unanswered questions count as 0.');
++  assert.match(gradeSentence(splitGrade({ assignment: lesson(), tracker: answered(3) }), true), /The 1 unanswered question counts as 0\.$/);
++});
++
++test('open: every sentence is exactly the one it was', () => {
++  [0, 1, 4].forEach((count) => {
++    const split = splitGrade({ assignment: lesson(), tracker: answered(count) });
++    assert.equal(gradeSentence(split, false), explainGrade(split));
++  });
++  assert.match(gradeSentence(splitGrade({ assignment: lesson(), tracker: answered(1) })), /missing evidence, not wrong evidence/);
++});
++
++test('no "count as 0" where the grade does not count them: finished, or no score', () => {
++  assert.equal(gradeSentence(splitGrade({ assignment: lesson(), tracker: answered(4) }), true), null);
++  const noScore = { ...splitGrade({ assignment: lesson(), tracker: answered(1) }), score: null };
++  assert.equal(gradeSentence(noScore, true), explainGrade(noScore));
++});
++
++test('each student closes at their own final deadline', () => {
++  const extended = lesson({ studentOverrides: { late: { lateDueAt: '2026-12-24T22:00:00.000Z' } } });
++  assert.equal(closedForStudent({ assignment: extended, student: student('s'), nowValue: BEFORE }), false);
++  assert.equal(closedForStudent({ assignment: extended, student: student('s'), nowValue: AFTER }), true);
++  assert.equal(closedForStudent({ assignment: extended, student: student('late'), nowValue: AFTER }), false, 'an extension keeps this student open');
++  assert.equal(closedForStudent({ assignment: lesson({ dueAt: null, lateDueAt: null }), student: student('s'), nowValue: AFTER }), false, 'no deadline never closes');
++});
++
++test('the class summary closes only when nobody unfinished can still work', () => {
++  const extended = lesson({ studentOverrides: { late: { lateDueAt: '2026-12-24T22:00:00.000Z' } } });
++  const closed = (assignment, roster, nowValue = AFTER) => closedForEveryone({ assignment, progress: classGradeProgress({ assignment, roster }), nowValue });
++  assert.equal(closed(lesson(), [student('a', 1), student('b', 0)]), true);
++  assert.equal(closed(lesson(), [student('a', 1), student('b', 0)], BEFORE), false);
++  assert.equal(closed(extended, [student('a', 1), student('late', 1)]), false, 'one student with an extension part way through');
++  assert.equal(closed(extended, [student('a', 1), student('late', 0)]), false, 'or not started');
++  assert.equal(closed(lesson(), [student('a', 4)]), false, 'everyone finished: the summary is as it was');
++  assert.equal(closed(lesson({ assessmentPolicy: { mode: 'testCycle' }, assignmentType: 'testCycle' }), [student('a', 1)]), false, 'a Test Cycle\'s grade is its Test');
++  assert.equal(closedForEveryone({ assignment: lesson(), progress: null, nowValue: AFTER }), false, 'grades not loaded yet');
++});
++
++test('the gradebook reads these words, and never for a Test Cycle or a grade the teacher set whole', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++  const view = read('app/teacher/gradebookTabView.jsx');
++  assert.match(view, /gradeSentence\(gradeSplit, !testCycleRow && !assignmentOverride && closedForStudent\(\{ assignment: selectedAssignment, student, nowValue: now \}\)\)/);
++  assert.match(view, /closed=\{closedForEveryone\(\{ assignment: selectedAssignment, progress: gradebookProgress, nowValue: now \}\)\}/);
++  const bar = read('components/teacher/GradebookAssignmentBar.jsx');
++  assert.match(bar, /label: closed \? 'Not finished' : 'In progress'/);
++  assert.match(bar, /closed \? 'Closed\. Nobody answered every question\.' : 'Nobody has finished yet\.'/);
++});
+diff --git a/tests/platform/gradebookQuestionRows.test.mjs b/tests/platform/gradebookQuestionRows.test.mjs
+new file mode 100644
+index 000000000..9f19a20af
+--- /dev/null
++++ b/tests/platform/gradebookQuestionRows.test.mjs
+@@ -0,0 +1,97 @@
++// THE GRADEBOOK'S QUESTION ROWS AFTER A RECOVERY (Grades, Details).
++//
++// A completed Recovery writes its section's score on every question of that
++// section, so the section grade comes out right. The rows used to read that:
++// three wrong answers said "67% credit", and full credit granted on one said
++// "Teacher assigned · 67%". The rows now read the student's own answers; the
++// grades do not move.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { gradebookQuestionRows } from '../../src/platform/teacher/gradebookQuestionRows.js';
++import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
++import { getQuestionCredit, normalizeQuestionRecord } from '../../src/attemptPolicy.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const question = (id, role) => ({ questionId: id, activityRole: role, type: 'multiAnswer', prompt: 'Solve.', answerFields: [{ id: 'a', label: 'x', answer: '1' }] });
++const assignment = {
++  id: 'asn', schemaVersion: 5,
++  sections: [
++    { id: 'wu', role: 'warmup', title: 'Warm-Up', questions: [question('w1', 'warmup')] },
++    { id: 'dol', role: 'dol', title: 'DOL', questions: ['d1', 'd2', 'd3'].map((id) => question(id, 'dol')) },
++  ],
++};
++const AT = '2026-12-22T15:00:00.000Z';
++const wrong = { status: 'expired', partialCredit: 0, attemptCount: 1, totalAttempts: 1, variantIndex: 0, lastAttemptAt: AT };
++const right = { ...wrong, status: 'correct', partialCredit: 100 };
++const student = (extra = {}) => ({
++  id: 's1',
++  gradesByAssignment: { asn: { 0: right, 1: wrong, 2: wrong, 3: wrong } },
++  sectionRecoveryByAssignment: { asn: { dol: { status: 'completed', rawScore: 67, cap: 90, type: 'recovery', completedAt: AT } } },
++  ...extra,
++});
++const fullCreditOn = (...indices) => ({
++  teacherGradeOverridesByAssignment: { asn: Object.fromEntries(indices.map((index) => [index, { active: true, score: 100, totalAttempts: 1, variantIndex: 0, lastAttemptAt: AT }])) },
++});
++const credits = (rows, indices = [1, 2, 3]) => indices.map((index) => Math.round(getQuestionCredit(normalizeQuestionRecord(rows.tracker[index])) * 100));
++const dolGrade = (row) => canonicalPresentedSectionGrade({ student: row, assignment, sectionKey: 'dol' });
++
++test('three wrong answers show as wrong after a 67% Recovery, and the grade is still the Recovery\'s', () => {
++  const row = student();
++  const rows = gradebookQuestionRows({ student: row, assignment });
++  assert.deepEqual(credits(rows), [0, 0, 0]);
++  assert.deepEqual([1, 2, 3].map((index) => rows.tracker[index].status), ['expired', 'expired', 'expired']);
++  assert.equal(dolGrade(row), 67);
++  assert.ok(canonicalPresentedAssignmentGrade({ student: row, assignment }) > 25, 'the lesson grade counts the Recovery, not the rows');
++});
++
++test('full credit on one question shows on that question alone, as 100%', () => {
++  const row = student(fullCreditOn(1));
++  const rows = gradebookQuestionRows({ student: row, assignment });
++  assert.deepEqual(credits(rows), [100, 0, 0]);
++  assert.equal(rows.tracker[1].teacherGradeOverrideDisplay?.active, true, 'the row says the teacher assigned it');
++  assert.equal(rows.tracker[2].teacherGradeOverrideDisplay, undefined);
++  assert.equal(dolGrade(row), 67, 'the corrected original is 33, so the Recovery still counts');
++});
++
++test('one sentence says what the Recovery did, in the Recovery record\'s own words', () => {
++  const note = (row) => gradebookQuestionRows({ student: row, assignment }).notes;
++  assert.deepEqual(note(student()), [{ section: 'dol', text: 'Exit ticket: Recovery 67% replaced the original (0%). The questions below show the original answers.' }]);
++  assert.match(note(student(fullCreditOn(1, 2, 3)))[0].text, /Recovery 67% did not beat the original \(100%\)\. Original kept\./);
++});
++
++test('no sentence without a Recovery score: none, started, held, or the original kept', () => {
++  const withRecord = (record) => student({ sectionRecoveryByAssignment: record ? { asn: { dol: record } } : {} });
++  [null, { status: 'inProgress' }, { status: 'held', rawScore: null }, { status: 'completed', rawScore: null }].forEach((record) => {
++    const rows = gradebookQuestionRows({ student: withRecord(record), assignment });
++    assert.deepEqual(rows.notes, [], JSON.stringify(record));
++    assert.deepEqual(credits(rows), [0, 0, 0]);
++  });
++});
++
++test('an exit ticket never answered has no records to show, even after a Recovery', () => {
++  const row = student({ gradesByAssignment: { asn: { 0: right } } });
++  const rows = gradebookQuestionRows({ student: row, assignment });
++  assert.equal(rows.tracker[1], undefined);
++  assert.match(rows.notes[0].text, /Recovery 67% replaced the original \(Missing\)\./);
++  assert.deepEqual(gradebookQuestionRows({ student: { id: 'new' }, assignment }), { tracker: {}, notes: [] });
++});
++
++test('a Live Challenge Warm-Up still shows its result on the Warm-Up rows', () => {
++  const challenge = { warmupChallengeByAssignment: { asn: { correct: 4, roundsAvailable: 5 } } };
++  const before = student({ sectionRecoveryByAssignment: {}, gradesByAssignment: { asn: { 0: wrong } }, ...challenge });
++  const rows = gradebookQuestionRows({ student: before, assignment });
++  assert.equal(canonicalPresentedSectionGrade({ student: before, assignment, sectionKey: 'warmup' }), 80);
++  assert.deepEqual(credits(rows, [0]), [80]);
++});
++
++test('the Details cards read these rows; the score above them still reads the projection', () => {
++  const view = executableSource(readFileSync(new URL('../../src/app/teacher/gradebookTabView.jsx', import.meta.url), 'utf8'));
++  const cards = region(view, 'questionRows.notes.map(', '<QuestionSignalNotes');
++  assert.match(cards, /normalizeQuestionRecord\(questionRows\.tracker\[index\]\)/);
++  assert.match(cards, /questionRows\.tracker\[index\] && <button/);
++  assert.doesNotMatch(cards, /studentGrades\[index\]/);
++  assert.match(view, /calculateGrade\(studentGrades, selectedAssignment/);
++});
+diff --git a/tests/platform/liveCoaching.test.mjs b/tests/platform/liveCoaching.test.mjs
+index c411bce18..2c1f82c15 100644
+--- a/tests/platform/liveCoaching.test.mjs
++++ b/tests/platform/liveCoaching.test.mjs
+@@ -140,4 +140,8 @@ test('not started is checked as access before it is treated as mathematics', ()
+   const suggestion = suggestMove({ row: row([LIVE_FLAGS.NOT_STARTED]), profile: null });
+   assert.equal(suggestion.move, MOVE.RESTART_ACCESS);
+   assert.match(suggestion.why, /device and the sign-in/);
++  // Home does not hold saved answers: it may not say nothing was done, and it
++  // sends the teacher to where the finished work is before the student's device.
++  assert.doesNotMatch(`${suggestion.headline} ${suggestion.why}`, /not started|no activity/i);
++  assert.match(suggestion.why, /^Check Grades/);
+ });
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 494818b52..f171b8e9f 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -28,9 +28,12 @@ test('question states compress a whole assignment into a few bytes', () => {
+   assert.equal(countQuestionStates(null).untouched, 0);
+ });
+ 
+-test('a student with no live status reads as Not started', () => {
++test('a student with no lesson open is never called "not started": they may have finished', () => {
++  // Leaving a lesson deletes the live record, so finished and never opened look
++  // the same here. The headline is the tile's, and the new view's Home reads it.
+   const row = classifyLiveStudent(student('s1', null), { nowValue: NOW });
+   assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
++  assert.equal(row.headline, 'Not in a lesson now');
+   assert.equal(row.severity, LIVE_SEVERITY.ALERT);
+   assert.equal(row.isOnline, false);
+ });
