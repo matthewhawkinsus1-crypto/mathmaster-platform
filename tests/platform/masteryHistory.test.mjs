@@ -19,6 +19,7 @@ import {
   buildMasteryHistoryDocument,
   compareMasteryGrowth,
   derivedMasteryAuthorization,
+  masteryAuthorizationSource,
   masteryHistorySeries,
   masteryHistorySnapshot,
   masteryHistoryWeekKey,
@@ -123,6 +124,19 @@ test('the history carries exactly the authorization the profile gets from the sa
   for (const [key, value] of Object.entries(authorization)) assert.deepEqual(document[key], value, key);
   // Missing context derives to "nobody but the student and root", never to "anyone".
   assert.deepEqual(derivedMasteryAuthorization({}), { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] });
+});
+
+test('an event that names no teacher does not take the teacher off: the stored record answers, then the class', () => {
+  const names = (...emails) => ({ authorizedTeacherEmails: emails });
+  const evidence = names('path@example.test');
+  const stored = names('stored@example.test');
+  const current = names('class@example.test');
+  assert.equal(masteryAuthorizationSource({ evidence, stored, current }), evidence);
+  for (const silent of [{}, null, names(), { authorizedTeacherEmails: 'not-a-list' }]) {
+    assert.equal(masteryAuthorizationSource({ evidence: silent, stored, current }), stored);
+    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent, current }), current);
+    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent }), undefined, 'the caller reads the class only now');
+  }
 });
 
 test('bounded: at most 60 weeks, oldest dropped first; a byte budget keeps the newest weeks', () => {
@@ -266,7 +280,8 @@ test('the trigger reads the history inside the mastery transaction and writes it
 
 test('the profile and its history are authorized by one derived object', () => {
   const transaction = region(trigger, 'await db.runTransaction(async (transaction) => {', 'transaction.set(applicationRef', 'mastery transaction');
-  assert.match(transaction, /const authorization = masteryHistory\.derivedMasteryAuthorization\(evidence\);/);
+  assert.equal(transaction.match(/masteryHistory\.derivedMasteryAuthorization\(/g)?.length, 1);
+  assert.match(transaction, /const authorization = masteryHistory\.derivedMasteryAuthorization\(authorizationSource\);/);
   const profileWrite = region(transaction, 'transaction.set(profileRef,', '\n      })', 'profile write');
   assert.match(profileWrite, /\.\.\.authorization,/);
   assert.doesNotMatch(profileWrite, /authorizedTeacherEmails:/, 'a second derivation could let the two drift apart');
