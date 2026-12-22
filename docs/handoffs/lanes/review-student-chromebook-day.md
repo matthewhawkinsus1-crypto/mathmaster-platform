@@ -102,7 +102,7 @@ renders, then acts by the same checks as before. It touches no grading code, no 
 | The odds runs, with the fix (stalls, and 8x and 12x) | right, 160 of 160 |
 | Ledger, `node scripts/switch-ledger.mjs` | exit 0; 3 hunks, all box (d) |
 | Lint | exit 0 |
-| The 161 platform test files that name `QuestionEngine.jsx` | 1792 of 1793. The one red (`testsAffected`, "over past pull requests") is red without the fix too: this clone has a shallow history |
+| Full platform suite, `npm run test:platform`, on `main` `0bf98dfb` plus the patch | exit 0: 22,053 tests, 22,051 passed, 0 failed, 2 skipped. (The one red reported earlier came from this clone's shallow history and is gone with the full history.) |
 | Browser drivers that submit: `submitNotQueued`, `closedQuestionEnter`, `workflowStepEnter`, `typedEntryRefusal`, `unansweredChoiceGates`, `afterLastMiss`, `composedReopenSubmit`, `unchangedConfirmWorkView`, `toolAttemptOutcome`, `fractionTemplateGrading`, `stepAlgebraFirstOperand`, `assessmentLeakGates` | exit 0, all twelve |
 | First load | the same three totals (133.6, 690.9 and 801.9 KB). Of 679 built files, only `QuestionEngine.js` changes in code (+315 bytes, loaded when a question opens). Other files, some of them in the first load, change only the hashed names they refer to |
 
@@ -113,8 +113,8 @@ stand. **To run the test in CI** (for the integrator; nothing under `.github/` i
 
 **For the auditor, two honest gaps.** Of the fix's two waits, only the first (the timer) is shown to be needed: without it
 8 of 40 slowed tries went wrong. Without the second ("held still for two renders") 40 of 40 were right; it is kept by
-reading, for composed questions. And the full platform suite, the rules suite and a composed question under a stall were
-not run with the fix.
+reading, for composed questions. And the rules suite and a composed question under a stall were not run with
+the fix.
 
 Two earlier ideas were wrong and are recorded so nobody repeats them: that the `flushSync` in `src/MathInput.jsx` was being
 skipped (changing it alone did nothing), and that waiting a fixed number of frames was the right shape.
