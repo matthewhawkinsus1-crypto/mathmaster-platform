@@ -12,8 +12,9 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | R5-PRE3 | the batch deletion started for no district is refused before the deletion | **on `main`** (#876); audit four: TAKE, nothing owed. [`r5-pre3/`](r5-pre3/README.md) |
 | R5-PRE4 | two operator tools start their writes for the district they name | **on `main`** (#882); audit four: TAKE, nothing owed. [`r5-pre4/`](r5-pre4/README.md) |
 | **R5** | `claimRequired` on, one commit | **GATED GREEN on `claude/pr-district-claims` `7d8dd99b` + R5-PRE3 + R5-PRE4.** [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch). It goes to the owner only after R6's gate (the lead's ruling). **It can lock the root administrator out; see its operator's steps.** |
-| **R6** | `scopeJobWalks` on, one commit on R5 | **GATED GREEN on R5.** [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), sha256 `491adfd0…c1c0`, tree `7d350a40…`. Its Sunday 10 January step is the owner's Q145 option a |
-| R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked; **NOT YET GATED** |
+| **R6** | `scopeJobWalks` on, one commit on R5 | **GATED GREEN on R5.** [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), sha256 `491adfd0…c1c0`, tree `7d350a40…`. Its Sunday 10 January step is the owner's Q145 option a. Audit four: TAKE WITH CHANGES (row `72586b2b7`), nothing that ships changes: the index check is now in its operator's steps; the two tests are R6-T |
+| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | written, six mutations red on its two unit files; **NOT YET GATED**, not yet in this folder |
+| R7 | `knownDistrictsFromRecords` on, one commit on R6-T | restacked; **NOT YET GATED** |
 
 `refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
 
@@ -215,7 +216,7 @@ The R6 guard is on `main` (`jobWalksReadiness`, `functions/shared/districtTenanc
 **Nothing**, once the readiness lines in the operator's steps read READY. Measured:
 
 - Every case of every wrapped server function is run twice more over its own database with every record stamped: the walks not scoped, then scoped. Nothing differs in any case (answer, database, log, outside calls, sign-in accounts, requests, reads and writes). No file names an exception.
-- In the emulators, over one district with every record stamped, every scheduled job's one pass changes exactly the records it changes with the walks not scoped, makes the same outside calls, and asks the same queries with its own district added.
+- In the emulators, over one district with every record stamped, the one pass of each of **14 of the 16 scheduled jobs** changes exactly the records it changes with the walks not scoped, makes the same outside calls, and asks the same queries with its own district added (`tests/integration/districtJobs/`). The two not in that suite (audit four's finding): `reduceStudentAnswerHistory`, which reads nothing before a school year has ended, and is held scoped by R6-T's tests (below); and `purgeExpiredLessonImports`, which names its district in its query with the switch on or off (`test:lesson-import:emulator`).
 - The built site is byte-identical to the parent's (the gate, below).
 
 **What it costs if a record has no district:** a walked record that names no district is found by no job. It is not finalized, archived or expired. That is what the guard and readiness lines 9 and 11 are for. Three emulator test files write such records themselves; they name the switch off, as the undo.
@@ -278,6 +279,22 @@ These lines must read READY, and the command must exit 0:
 
 If any of these is NOT READY, stop. Do not release.
 
+**Before the release: the seven indexes, read by hand (audit four's item; the design's decision 7, "the indexes are built", `docs/plans/2026-12-11-jobs-walk-their-own-district.md:238-240`).** The readiness report does not look at indexes and the emulator does not enforce them, so nothing in the gate says whether they exist in the project. Seven scoped walks pair the district with a date, and each needs its composite index **built** in the project, or that job's query fails on every run:
+
+| Collection | Index (in this order) | Job |
+| --- | --- | --- |
+| `studentResponseCheckpoints` | `district`, `status`, `candidateFinalizeAt` | `finalizeStudentResponseCheckpoints` |
+| `classroomPushQueue` | `district`, `notBefore` | `drainClassroomPushQueue` |
+| `examSessions` | `district`, `autoFinalizeAt` | `finalizeAbandonedSecureExams` |
+| `liveChallengePrivate` | `district`, `serverSweepDueAt` | `closeOverdueLiveChallengeRounds` |
+| `presence` | `district`, `updatedAt` | `expireStaleStudentPresence` |
+| `liveSpotlightFrames` | `district`, `expiresAt` | `deleteExpiredStudentSpotlightFrames` |
+| `askTeacherQuestions` | `district`, `updatedAt` | `expireAskTeacherQuestions` |
+
+All seven are declared in `firestore.indexes.json` on `main`. Declared is not deployed, and deployed is not built. In the console (Firestore, Indexes, Composite), read each of the seven as **Enabled**. `main` has no command of its own for this; the January order names Google's, "state READY in `gcloud firestore indexes composite list`" (`docs/plans/2026-12-14-january-switch-order.md:48`), which this lane has not run. **If any of the seven is missing or still building, stop: do not release R6.** The release tool deploys indexes before functions (`AGENTS.md:291`), but an index it has just created is still building when the functions go live, so the seven must be Enabled before the release that turns the switch on, not by it.
+
+One more walk to confirm on the real project, from the same design (`docs/plans/2026-12-11-jobs-walk-their-own-district.md:51`: "Expected to be served without a composite. Confirm on a real project before the switch goes on"): the Classroom link walk (`classroomLinks`: `status`, `gradePassbackEnabled` and, scoped, `district`, all equalities, ordered by document id). It is expected to need no composite; the confirmation is the first run of `queueClassroomGradeCheckpoints` after the release without a FAILED_PRECONDITION line (the check afterwards, below). Nothing on `main` can confirm it before the release.
+
 **The release.**
 
 ```
@@ -285,7 +302,7 @@ node scripts/release-firebase.mjs            # the plan; deploys nothing
 node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
 ```
 
-(`AGENTS.md:246-247`; the same two commands at `scripts/release-firebase.mjs:14-15`.) The plan should name Cloud Functions only: R6 changes one file the functions load (`functions/shared/districtTenancy.mjs`) and nothing under `src/`, no rule and no index.
+(`AGENTS.md:246-247`; the same two commands at `scripts/release-firebase.mjs:14-15`.) The plan should name Cloud Functions only: R6 changes one file the functions load (`functions/shared/districtTenancy.mjs`) and nothing under `src/`, no rule and no index file. If the plan names indexes, the project did not have what `firestore.indexes.json` declares: stop and go back to the index check above.
 
 **The check afterwards.**
 
@@ -294,6 +311,8 @@ node scripts/release-firebase.mjs --whats-live
 ```
 
 (`AGENTS.md:313`, `scripts/release-firebase.mjs:16`: which commit Hosting and the Functions run.) Then the readiness report again, the same command as above: lines 9 and 11 must still read READY. Line 11 is the one that moves after the release: it counts a walked record that has gone longer than its job's period without a district, which under R6 is a record no job will act on. Run it again after one school day.
+
+Then the jobs' logs, for the first run of each scheduled job after the release: **no line with FAILED_PRECONDITION** ("The query requires an index"). One there is a scoped walk without its index: that job does nothing on every run until the index is built, so take the way back first. Read the first run of `queueClassroomGradeCheckpoints` in particular (the Classroom link walk, above).
 
 **Sunday 10 January 2027: the weekly Path grades job, once by hand, only if two readings find no class it would publish for the first time. The owner's decision (Q107, Q132, Q136, Q145 option a), final.**
 
