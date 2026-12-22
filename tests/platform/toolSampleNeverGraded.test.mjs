@@ -163,11 +163,13 @@ test('a lesson with its own cards and worked examples is warned about in the sam
   const question = { ...TOOL_ACTION_DATA.factorPolynomial.question, prompt: 'Factor it.', studentActions: ['factorPolynomial'], teacherMemo: 'old' };
   const lesson = (supports, example) => parseAssignmentBlueprintText(JSON.stringify({
     schemaVersion: 5, assignment: { title: 'T', courseId: 'algebra2' }, ...supports,
-    sections: [{ id: 'cw', role: 'classwork', title: 'C', questions: [{ ...question, ...example }] }],
+    sections: ['warm', 'cw'].map((id) => ({ id, role: 'classwork', title: id, questions: [{ ...question, ...example }] })),
   })).warnings.filter((warning) => NOT_READ.test(warning));
   const plain = lesson({}, {});
-  assert.equal(plain.length, 1);
-  assert.deepEqual(lesson({ lessonSupports: { examples: [{ id: 'ex', skill: 'factoring', source: 'builtIn' }] } }, { example: 'ex' }), plain);
+  assert.equal(plain.length, 2);
+  // The card names one section, so neither question alone is the whole lesson.
+  const lessonSupports = { referenceCards: [{ id: 'card', skill: 'factoring', sections: ['warm'] }], examples: [{ id: 'ex', skill: 'factoring', source: 'builtIn' }] };
+  assert.deepEqual(lesson({ lessonSupports }, { example: 'ex' }), plain);
 });
 
 test('the sentence names what is missing, what cannot be read, and nothing when nothing is wrong', () => {
