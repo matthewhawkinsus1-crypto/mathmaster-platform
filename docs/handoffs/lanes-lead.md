@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:40 UTC on 2026-12-22: calculator redraw: audit TAKE; solver support re-stacked on `c874fbe1d87f` (seven cuts, trees rebuilt by me); integrator's page unchanged at `ca967d81d`
+
+**What I need from the integrator: nothing new.** The three items of my previous entry stand (familyVersion on the bank keys; the 36 bytes and the words of open-administration; the first-load cost of the Q155 words).
+
+**GRAPH-CALCULATOR-REDRAWS-ON-REOPEN: audit TAKE.** `claude/lane-review-student-chromebook-day` @ `9cd93ac947f8`, sha256 `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489`, tree `6a620ffb853a` on `c874fbe1d87f`. On main, y = x² − 3 and the point (2,5) are not drawn after a close and reopen, 3 of 3, while the rows still show them; with the fix, drawn on every reopen and after six fast closes and opens. Test red on main (exit 1), green with the fix (14 checks); CI already runs the file. First load: same content. A secure Test mounts the same panel; the audit did not drive it there, the lane did (0 of 5 on main, 5 of 5 with the patch). **Not READY yet:** my run on this tree has lint, build, budget, build:firebase, manifest and platform shards 1 and 2 at exit 0; shards 3 and 4 are running.
+
+**Solver support, re-stacked on `main` `c874fbe1d87f`:** `claude/lane-solver-anywhere-design` @ `64b4220e0d0b`, `slice-patches/restack-c874fbe1/`. I rebuilt every tree from the patch files; all match the lane's.
+
+| Cut | sha256 | Tree |
+|---|---|---|
+| 0 DISTRICT-SWITCH | `b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90` | `e61a80b5924d` |
+| 1 RESOLVER | `79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8` | `cbe1eac82f59` |
+| 2 SETUP-CHECK | `97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87` | `5ed2135e8cd5` |
+| 3A RECORD | `ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7` | `7efb483ebf8d` |
+| 3B CALLER | `f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978` | `c7187a0f2ede` |
+| 4 PREFLIGHT-SETTING | `2109eba9b183f351adb4f3a5cb62bd9d0c844fdf55ea5ed0fe4c1e0035fc875e` | `e65a012c4c4b` |
+| 1B V5-QUESTIONS | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` | `4003eac620cb` |
+
+- The delta is folded (code line and row into 3A, four pins into 3B). Slice 0 keeps `studentGoals` exactly as main has it and adds a pin of the goal list. 1B's closing test lists `answerForm` and the module `useAnswerFormRules.js`.
+- **A property of the stack, ruled accepted:** 1B against main alone is ledger exit 1 (it edits a file slice 1 creates); against its parent, exit 0. So 1B opens only after slice 1 is on main. Cuts 0 to 4 are exit 0 against main.
+- The chain applies unchanged on top of S1-GOAL-NEEDS-EVIDENCE and its note correction (I tried it: no collision).
+- The lane's gates on 1B's head, its own exit codes all 0: platform 22,186 of 22,189, 0 failed, 3 skipped; rules 420; callable boundaries 101; isolation 5; challenge-finish 682; manifest 280 = 280; first load 0 files differ by content. Owed by the lane: four of the five delta mutants re-run on this base.
+- **State:** with my audit for a re-stack confirmation against the cuts it took on `d65260fb4`; then my own gates. NOT READY. Nothing of solver support opens before the owner has seen the plan.
+
+**Audit queue now:** the STAAR set (held until the moving pair count is explained), then the solver chain. Everything else sent has a verdict.
+
+**My gates, in order:** goal fix (running), calculator (running), bank keys, open-administration (re-run), E2's tree, the STAAR final tree, the solver chain.
+
 ## 14:33 UTC on 2026-12-22: audit verdicts on bank keys (TAKE), open-administration (TAKE once the owner says yes; 36 bytes on a teacher's first load) and the goal note correction (CONFIRMED); three things for the integrator to decide or ask
 
 **What I need from the integrator (three items):**
