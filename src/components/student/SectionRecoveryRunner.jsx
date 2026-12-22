@@ -185,7 +185,7 @@ function RecoveryHeader({ label, subtitle, onExit }) {
         <h1 style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{label}</h1>
         {subtitle && <p style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{subtitle}</p>}
       </div>
-      <button type="button" onClick={onExit} style={actionButton(false)}>Back</button>
+      <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(label) : null)} onClick={onExit} style={actionButton(false)}>Back</button>
     </header>
   );
 }
@@ -495,7 +495,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
     ? { ...stepRecord, status: outcome.isCorrect ? 'correct' : 'expired', attemptCount: maximumAttempts }
     : stepRecord;
   return (
-    <div style={shellStyle} data-recovery-runner="practice" data-recovery-section={entry.section}>
+    <div style={shellStyle} {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion(!dealing && item && question ? { title: assignment.title || entry.label, sectionLabel: `${entry.label} practice`, number: 1, count: 1 } : null) : null)} data-recovery-runner="practice" data-recovery-section={entry.section}>
       <RecoveryHeader label={`${entry.label} practice`} subtitle={`Show what you know. ${RECOVERY_PRACTICE_ONE_ANSWER} Each fresh question counts once.`} onExit={onExit} />
       <div style={{ ...panelStyle, display: 'grid', gap: 8 }}>
         <RecoveryMasteryMeter percent={entry.masteryPercent} />
@@ -817,7 +817,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
   const currentSubmitted = submittedIds.has(current.itemId);
   const currentUnavailable = Boolean(unavailable[current.itemId]) && !responses[current.itemId];
   return (
-    <div style={shellStyle} data-recovery-runner="assessment" data-recovery-section={entry.section}>
+    <div
+      style={shellStyle}
+      {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion(currentSubmitted ? null : {
+        title: assignment.title || entry.label, sectionLabel: entry.label, number: position + 1, count: items.length,
+        previous: position > 0 ? () => setPosition((value) => Math.max(0, value - 1)) : null,
+        next: position < items.length - 1 ? () => setPosition((value) => Math.min(items.length - 1, value + 1)) : null,
+      }) : null)}
+      data-recovery-runner="assessment"
+      data-recovery-section={entry.section}
+    >
       <RecoveryHeader
         label={entry.label}
         subtitle="Fresh questions on the same skills. Save each answer, then submit when you are done."

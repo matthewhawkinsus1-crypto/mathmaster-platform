@@ -664,6 +664,26 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewBarText.mjs
+      - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewQuestion.mjs
+      - name: The new student view's frame, its top bar, full screen, notices and More (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewFrame.mjs
+      - name: The new student view's Grades, held and hidden grades included (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewGrades.mjs
+      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewPlaces.mjs
 
   # The secure screens (results, navigation, access parity, the tools' Tab
   # round) against stubbed services. secureResults and secureExamNavigation

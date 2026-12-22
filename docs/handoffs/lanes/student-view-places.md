@@ -1,7 +1,8 @@
 # Lane: the places without a lane of their own, in the new student view (slices 6 and 7)
 
 Branch `claude/lane-student-view-places`. My Path and its sessions, Recovery, the Test Cycle with its Corrections and reviews,
-Tests, and My Rewards. The patches are the delivery; this branch carries no `src/`.
+Tests, and My Rewards. The patches are the delivery. The rest of this branch is the
+**combined copy** below.
 
 Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothing reads or writes production data.
 
@@ -11,7 +12,8 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 `diff -r`, this slice's node tests with 16 planted faults all red, and its browser driver at 1366 x 768 and 390 wide, light and
 dark, by keyboard, with six more planted faults red. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
 
-**One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard.
+**One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
+in the combined copy, with their `SV-2b-join-hide`.
 
 ## The patches
 
@@ -25,6 +27,42 @@ lists them at 776ada462 (tree `9435612b1`). Slice 6 needs 2d. Checked in a clean
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
+
+## The combined copy
+
+This branch's files, apart from `slice-patches/` and this page, are `main` `53cb8403c` with every student-view lane's current patch
+on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `db8a579515d733542dce5b97a7e72b2e9eb28411`.
+
+| # | Patch | From | sha256 | Goes on | Conflicts |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `SV-3-1-screens.patch` | screens `655069d95` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `main` | none |
+| 2 | `SV-3-2-mount.patch` | screens `655069d95` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | the row above | none |
+| 3 | `SV-3-3-hide-guard.patch` | screens `655069d95` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | the row above | none |
+| 4 | `SV-4-1-screen.patch` | screens `655069d95` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | SV-3 | none |
+| 5 | `SV-4-2-mount.patch` | screens `655069d95` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | SV-3 | none |
+| 6 | `base-05-A-on-SV-4.patch` | frame `776ada462` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | SV-4 | none. The question lane's own `05-A` (`c9d6fd21`) clashes with SV-3 and SV-4 on neighbouring rows; this is it with both sides kept |
+| 7 | `base-05-C-on-SV-4.patch` | frame `776ada462` | `6db9311b079d93befb12f2ad329be24dad0cae8e9b268b3a31f1660c05d4d53d` | 05-A | none. The same, for `05-C` (`45c92eba`) |
+| 8 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `776ada462` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | 05-C | none |
+| 9 | `SV-2a-late-pass-move.patch` | frame `776ada462` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | 1c | none |
+| 10 | `SV-2b-grades.patch` | frame `776ada462` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | 2a | none |
+| 11 | `SV-2c-late-passes.patch` | frame `776ada462` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | 2b | none |
+| 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
+| 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
+| 14 | `05-D-one-full-screen.patch` | question frame `46cb0643a` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | 1c (also applies after 2d) | none |
+| 15 | `SV-6-1-places.patch` | this lane | `2a21c96a96df7467fbf3ba8f0fe1a1c1296704fd8bd363beae7bb9e6c2f18876` | 2d | none |
+| 16 | `SV-6-2-mount.patch` | this lane | `a2c9fcab8f5d99804694847d474113a08d8e50257bce24a95305f29a82018679` | the row above | none |
+
+**Checked on 22 December, on the whole copy:** the student-view tests with `appShellSplit`, `sectionRecovery`,
+`firstLoadStudentScreens` and `latePassFinish`: 252 pass, 0 fail. The switch ledger exits 0. With the switch off, `diff -r` finds
+no difference from the stack without these last four patches.
+
+The clashes found on the first combined copy are settled by the frame lane's re-cut: `src/app/lazyScreens.js` (one folded block,
+`withNextScreen` for every new screen), the fold tests, `scripts/lib/ciAreas.mjs`, the browser-gates workflow and the every-switch-off
+page. Two failures seen then:
+
+- `appShellSplit.test.mjs`: the screens and frame lanes each declared their screens in a shape the other's test refused. Gone.
+- `latePassFinish.test.mjs`: nobody's. It needs `functions/node_modules`, which a fresh container does not have. It passes with it.
 
 ## How it works
 

@@ -1,0 +1,4 @@
+[
+{"key":"5ff008473e890be2","at":"+167","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"e271c0502420dc30","at":"+551,9","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+]

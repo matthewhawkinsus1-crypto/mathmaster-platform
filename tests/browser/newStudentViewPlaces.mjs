@@ -1,0 +1,275 @@
+/*
+ * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
+ * VIEW, IN A BROWSER (the student view build, slice 6).
+ *
+ * With the build switch on (newStudentView.vite.config.mjs; the app's own
+ * switch stays false), on a 1366 x 768 laptop and a 390 wide phone, light and
+ * dark, each place:
+ *   - has nothing axe reports (WCAG A and AA) and does not scroll sideways;
+ *   - shows one way out, never none and never two, and one heading that names it;
+ *   - has no control smaller than the design's 32 px (laptop) and 44 px (phone)
+ *     that today's view does not have at that size.
+ * Then what must be today's:
+ *   - the reads and the server calls of opening each place, counted, are the
+ *     same as in today's view;
+ *   - by keyboard alone: a Recovery answer is saved, kept after leaving with
+ *     the Up button and coming back; a My Path answer sends what it sends today;
+ *   - grades 6 and 7 are offered no calculator in a My Path session;
+ *   - a secure practice test, once started, is today's screen: no frame, the
+ *     same words, every control in the same place.
+ *
+ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,secure]
+ *
+ * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
+ * started and stopped (support/newStudentViewHarness.mjs).
+ */
+import { mkdirSync } from 'node:fs';
+import { auditAccessibility } from './accessibilityAudit.mjs';
+import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+
+const SHOTS = arg('shots');
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const { browser, origin } = await startNewStudentView();
+const failures = [];
+const check = (name, ok, detail = '') => {
+  console.log(`${ok ? '✓' : '✗'} ${name}${ok || !detail ? '' : ` — ${detail}`}`);
+  if (!ok) failures.push(name);
+};
+const LAPTOP = { width: 1366, height: 768 };
+const PHONE = { width: 390, height: 844 };
+const VIEWS = [[LAPTOP, false], [LAPTOP, true], [PHONE, false], [PHONE, true]].map(([size, dark]) => ({ size, dark, phone: size.width < 600, name: `${size.width}${dark ? ' dark' : ''}` }));
+
+const openPage = async ({ size, dark = false, path, today = false }) => {
+  const phone = size.width < 600;
+  const context = await newSchoolContext(browser, { viewport: size, isMobile: phone, hasTouch: phone, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`${origin}${path}${path.includes('?') ? '&' : '?'}${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load', timeout: 180000 });
+  return { context, page, errors };
+};
+const SCHOOL = 'reset=1&as=student&studentId=910975&recovery=p0&innerScreens=1';
+const press = (page, words) => page.getByRole('button', { name: words }).first().click({ timeout: 15000 });
+// The assignment page's own button, behind "Second chances"; today's result page has it in view.
+const openRecovery = (words) => async (page) => {
+  const go = page.getByRole('button', { name: words }).first();
+  const section = page.getByRole('button', { name: /^Second chances/ }).last();
+  await go.or(section).first().waitFor({ timeout: 60000 });
+  if (!(await go.isVisible())) await section.click();
+  await go.click({ timeout: 15000 });
+};
+const PLACES = [
+  { name: 'My Path', path: `/path?${SCHOOL}`, ready: 'text=Your Weekly Math Path', up: false },
+  { name: 'My Path progress', path: `/path/progress?${SCHOOL}`, ready: 'text=Your progress over time', up: false },
+  { name: 'Tests', path: `/tests?${SCHOOL}`, ready: '#exam-group-simulations', up: false },
+  { name: 'Rewards', path: `/rewards?${SCHOOL}`, ready: '#practice-pass-heading', up: false },
+  { name: 'Test Cycle', path: `/test-cycle/a-unit4-test-cycle?${SCHOOL}`, ready: '[data-test-cycle-stage="corrections"]', up: true },
+  { name: 'Corrections', path: `/test-cycle/a-unit4-test-cycle?${SCHOOL}`, ready: '[data-test-cycle-corrections="working"] math-field', up: true, steps: (page) => press(page, 'Start Corrections') },
+  { name: 'Recovery', path: `/assignments/a-recovery-c/results?${SCHOOL}`, ready: '[data-recovery-runner="assessment"] math-field', up: true, question: true, steps: openRecovery(/^Continue Exit ticket Recovery/) },
+  { name: 'Recovery practice', path: `/assignments/a-recovery-b/results?${SCHOOL}`, ready: '[data-recovery-runner="practice"] math-field', up: true, question: true, steps: openRecovery(/^Practice for Exit ticket Recovery/) },
+  { name: 'Path session', path: '/tests/browser/newStudentViewPlaces.html?kind=tool', ready: 'math-field', up: true, question: true },
+  { name: 'Path session, plain question', path: '/tests/browser/newStudentViewPlaces.html?kind=generic', ready: 'math-field', up: true },
+];
+const openPlace = async (place, options) => {
+  const opened = await openPage({ ...options, path: place.path });
+  await place.steps?.(opened.page);
+  await opened.page.waitForSelector(place.ready, { timeout: 60000 });
+  if (!options.today) await opened.page.waitForFunction((question) => document.documentElement.dataset.studentFrame === 'drawn' && (!question || document.documentElement.dataset.questionLayout), Boolean(place.question), { timeout: 15000 });
+  await opened.page.waitForTimeout(900);
+  return opened;
+};
+
+// Opened from a button far down the page, a question must still be on the screen (a fault this slice had).
+const opensAtItsTop = async (view) => {
+  for (const place of PLACES.filter((entry) => entry.steps)) {
+    const { context, page } = await openPlace(place, { size: { ...view.size, height: 600 } });
+    const top = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
+    check(`${place.name}, ${view.name}: opens at its top`, top[0] === 0 && top[1] > 0, JSON.stringify(top));
+    await context.close();
+  }
+};
+
+const measure = () => {
+  const seen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getBoundingClientRect().width > 1;
+  const words = (element) => (element.getAttribute('aria-label') || element.textContent).replace(/\s+/g, ' ').trim();
+  return {
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    exits: [...document.querySelectorAll('[data-place-exit], .sv-top button[data-student-up]')].filter(seen).map(words),
+    headings: [...document.querySelectorAll('h1')].filter((element) => element.checkVisibility()).map((element) => element.textContent),
+    controls: [...document.querySelectorAll('[data-student-place] button, [data-authenticated-student-shell] button')].filter(seen).map((element) => ({ name: words(element), height: Math.round(element.getBoundingClientRect().height) })),
+  };
+};
+
+const audit = async (view) => {
+  for (const place of PLACES) {
+    const label = `${place.name}, ${view.name}`;
+    try {
+      const { context, page, errors } = await openPlace(place, view);
+      const seen = await page.evaluate(measure);
+      check(`${label}: no sideways scroll`, seen.sideways <= 0, `${seen.sideways}px`);
+      check(`${label}: ${place.up ? 'one way out' : 'a place has no Up'}`, seen.exits.length === (place.up ? 1 : 0), JSON.stringify(seen.exits));
+      check(`${label}: drawn ${view.dark ? 'dark' : 'light'}`, await page.evaluate(() => document.documentElement.dataset.theme) === (view.dark ? 'dark' : 'light'));
+      check(`${label}: a heading`, seen.headings.length >= 1, JSON.stringify(seen.headings));
+      const small = seen.controls.filter((control) => control.height < (view.phone ? 44 : 32));
+      if (small.length) {
+        const before = await openPlace(place, { ...view, today: true });
+        const then = (await before.page.evaluate(measure)).controls;
+        const worse = small.filter((control) => !then.some((entry) => entry.name === control.name && entry.height <= control.height));
+        check(`${label}: no control smaller than the design that is not today's`, !worse.length, JSON.stringify(worse));
+        await before.context.close();
+      }
+      const found = await auditAccessibility(page, { name: label, viewport: view.name });
+      const violations = Object.values(found.details);
+      check(`${label}: axe`, violations.length === 0, JSON.stringify(violations.map((entry) => [entry.ruleId, entry.targets, entry.examples[0]?.summary])).slice(0, 400));
+      check(`${label}: no error`, !errors.length, errors.join(' | '));
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${place.name.toLowerCase().replace(/[^a-z]+/g, '-')}-${view.phone ? 'phone' : 'laptop'}${view.dark ? '-dark' : ''}.png` });
+      await context.close();
+    } catch (error) { check(`${label}: opens`, false, String(error.message).split('\n')[0]); }
+  }
+};
+
+// What a place asks for: every document read, query, listener and server call, by name, from the page's start.
+const asked = (page) => page.evaluate(() => {
+  const { reads, queries, subscriptions, callables, clientWrites } = window.__mmHarnessStore.stats();
+  return { reads, queries, subscriptions, callables, writes: clientWrites.map((entry) => entry.path || JSON.stringify(entry)).sort() };
+});
+// One read is gone, and not by this slice: today's Home, drawn for a moment before any of these, reads the Path's coverage
+// for its Recommended skills, which the new Home leaves to My Path (slice 4).
+const sameReads = async () => {
+  for (const place of PLACES.filter((entry) => entry.path.startsWith('/') && !entry.path.startsWith('/tests/browser'))) {
+    try {
+      const [now, before] = await Promise.all([openPlace(place, { size: LAPTOP }), openPlace(place, { size: LAPTOP, today: true })]);
+      await Promise.all([now, before].map(({ page }) => page.waitForTimeout(2500)));
+      const [a, b] = await Promise.all([asked(now.page), asked(before.page)]);
+      const differs = Object.keys(a).flatMap((kind) => [...new Set([...Object.keys(a[kind]), ...Object.keys(b[kind])])]
+        .filter((key) => JSON.stringify(a[kind][key]) !== JSON.stringify(b[kind][key]) && !(kind === 'reads' && key.startsWith('pathCoverage/') && !a[kind][key])).map((key) => `${kind} ${key}: ${JSON.stringify(b[kind][key])} today, ${JSON.stringify(a[kind][key])} new`));
+      const total = (value) => Object.values(value).reduce((sum, entry) => sum + Number(entry || 0), 0);
+      check(`${place.name}: the same reads, listeners, calls and writes as today (${total(a.reads)} reads, ${total(a.queries)} queries, ${total(a.subscriptions)} listeners, ${total(a.callables)} calls, ${a.writes.length} writes)`, !differs.length, differs.join('; ').slice(0, 700));
+      await Promise.all([now.context.close(), before.context.close()]);
+    } catch (error) { check(`${place.name}: reads counted`, false, String(error.message).split('\n')[0]); }
+  }
+};
+
+const focusOn = (page) => page.evaluate(() => { const element = document.activeElement; return element === document.body ? '' : (element?.getAttribute('aria-label') || element?.textContent || element?.localName || '').replace(/\s+/g, ' ').trim(); });
+const tabTo = async (page, words, limit = 60) => {
+  for (let i = 0; i < limit; i += 1) {
+    if (words.test(await focusOn(page))) return true;
+    await page.keyboard.press('Tab');
+  }
+  return false;
+};
+const recoveryByKeyboard = async (view) => {
+  const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Recovery'), view);
+  const label = `Recovery by keyboard, ${view.name}`;
+  await page.locator('[data-recovery-runner] math-field').first().focus();
+  await page.keyboard.type('3');
+  check(`${label}: Tab reaches Submit`, await tabTo(page, /^Submit your|^Submit only|^Submit\b(?!.*Recovery)/));
+  await page.keyboard.press('Enter');
+  const saved = await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false);
+  check(`${label}: the answer is saved to the account`, saved);
+  const upWords = view.phone ? /^Back$/ : /^Up to |^Back to /;
+  check(`${label}: Tab reaches the way out`, await tabTo(page, upWords, 120), await focusOn(page));
+  await page.keyboard.press('Enter');
+  check(`${label}: it leaves the Recovery for the assignment`, await page.waitForSelector('[data-recovery-runner]', { state: 'detached', timeout: 15000 }).then(() => true, () => false));
+  check(`${label}: the question's layout goes with it`, await page.evaluate(() => !document.documentElement.dataset.questionLayout));
+  if (!view.phone) {
+    await openRecovery(/^Continue Exit ticket Recovery/)(page);
+    check(`${label}: the answer is there on coming back`, await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false));
+    await press(page, 'Next question').catch(() => press(page, 'Next'));
+    check(`${label}: Next is today's own`, /Question 2 of 3/.test(await page.locator('[data-recovery-runner]').innerText()));
+    check(`${label}: the question frame counts with it`, await page.waitForFunction(() => /question 2 of 3/i.test(document.querySelector('[data-question-heading]')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false));
+  }
+  await context.close();
+};
+// Corrections go back to the Test's own page, and that page to the list: each by the top bar's Up, today's buttons out of sight.
+const cycleByKeyboard = async (view) => {
+  const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Corrections'), view);
+  const label = `Corrections by keyboard, ${view.name}`;
+  check(`${label}: Tab reaches Up`, await tabTo(page, /^Up to My assignment/, 120), await focusOn(page));
+  await page.keyboard.press('Enter');
+  check(`${label}: it is the Test's page again`, await page.waitForSelector('[data-test-cycle-stage="corrections"]', { timeout: 15000 }).then(() => true, () => false));
+  check(`${label}: then Up to the list`, await tabTo(page, /^Up to Assignments/, 120), await focusOn(page));
+  await page.keyboard.press('Enter');
+  check(`${label}: and the list opens`, await page.waitForURL(/\/assignments(\?|$)/, { timeout: 15000 }).then(() => true, () => false), page.url());
+  await context.close();
+};
+const pathSends = async ({ kind, size }) => {
+  const sent = [];
+  for (const today of [true, false]) {
+    const place = { path: `/tests/browser/newStudentViewPlaces.html?kind=${kind}`, ready: 'math-field', question: kind === 'tool' };
+    const { context, page } = await openPlace(place, { size, today });
+    await page.locator('math-field').first().focus();
+    await page.keyboard.type('1');
+    await tabTo(page, kind === 'tool' ? /^Submit/ : /^Check my answer/);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__places.sent.length > 0, null, { timeout: 10000 }).catch(() => {});
+    sent.push(await page.evaluate(() => JSON.stringify(window.__places.sent)));
+    if (!today) {
+      await tabTo(page, size.width < 600 && kind === 'tool' ? /Back to My Math Path/ : /^Up to |^Back to My Path/, 120);
+      await page.keyboard.press('Enter');
+      check(`Path session (${kind}), ${size.width}: the way out presses today's`, await page.evaluate(() => window.__places.left === 1 && !window.__places.went.length));
+    }
+    await context.close();
+  }
+  check(`Path session (${kind}), ${size.width}: an answer sends exactly what it sends today`, sent[0] !== '[]' && sent[0] === sent[1], `${sent[0]} | ${sent[1]}`.slice(0, 500));
+};
+const calculators = async () => {
+  for (const [course, offered] of [['grade6', false], ['grade7', false], ['algebra1', true]]) for (const kind of ['tool', 'generic']) {
+    const { context, page } = await openPlace({ path: `/tests/browser/newStudentViewPlaces.html?kind=${kind}&course=${course}`, ready: 'math-field', question: kind === 'tool' }, { size: LAPTOP });
+    const found = await page.getByRole('button', { name: /calculator/i }).filter({ visible: true }).evaluateAll((buttons) => buttons.filter((button) => !/not available|no calculator/i.test(button.getAttribute('aria-label') || button.title || '')).map((button) => button.getAttribute('aria-label') || button.textContent));
+    check(`${course}, Path session (${kind}): ${offered ? 'a calculator' : 'no calculator'}`, Boolean(found.length) === offered, JSON.stringify(found));
+    await context.close();
+  }
+};
+const secureTest = async (size) => {
+  const look = async (today) => {
+    const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Tests'), { size, today });
+    await press(page, 'Start');
+    await press(page, 'Start test');
+    // The frame's stylesheet lets the app use the whole window (`#root`, slice 1b), here too. That is the frame's, so
+    // today's page is given it as well, and what is compared is everything else.
+    if (today) await page.addStyleTag({ content: '#root { width: auto !important; max-width: none !important; border-inline: 0 !important; }' });
+    await page.waitForSelector('text=/Question 1/', { timeout: 20000 });
+    await page.waitForTimeout(1200);
+    const seen = await page.evaluate(() => ({
+      frame: document.documentElement.dataset.studentFrame || null,
+      bars: document.querySelectorAll('.sv-top, .sv-rail, .sv-bar').length,
+      layout: document.documentElement.dataset.questionLayout || null,
+      controls: [...document.querySelectorAll('button, math-field, input, h1, h2')].filter((element) => element.checkVisibility()).map((element) => {
+        const box = element.getBoundingClientRect(); const style = getComputedStyle(element);
+        return [(element.getAttribute('aria-label') || element.textContent).replace(/\d+:\d\d/g, 'TIME').trim().slice(0, 60), Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height), style.fontSize, style.color, style.textAlign].join(' / ');
+      }),
+    }));
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/secure-${size.width}-${today ? 'today' : 'new'}.png` });
+    await context.close();
+    return seen;
+  };
+  const [before, now] = [await look(true), await look(false)];
+  check(`A secure test, ${size.width}: no frame, no bar, no question layout`, !now.frame && !now.bars && !now.layout, JSON.stringify([now.frame, now.bars, now.layout]));
+  const differs = now.controls.filter((entry, index) => entry !== before.controls[index]);
+  check(`A secure test, ${size.width}: every control and heading is where it is today (${now.controls.length})`, before.controls.length > 5 && before.controls.length === now.controls.length && !differs.length, `${before.controls.length} today; ${differs.slice(0, 3).join(' ;; ')}`);
+};
+
+// `--part=looks,reads,…` runs some of them.
+const runs = Object.entries({
+  ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
+  reads: sameReads,
+  recovery: async () => {
+    await opensAtItsTop(VIEWS.find((entry) => entry.phone));
+    for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
+  path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
+  secure: async () => { await calculators(); await secureTest(LAPTOP); await secureTest(PHONE); },
+}).filter(([name]) => !arg('part') || arg('part').split(',').some((part) => name.startsWith(part))).map(([, run]) => run);
+let next = 0;
+await Promise.all([0, 1, 2, 3].map(async () => {
+  while (next < runs.length) {
+    const run = runs[next];
+    next += 1;
+    try { await run(); } catch (error) { check('a journey runs to its end', false, String(error.stack || error).slice(0, 400)); }
+  }
+}));
+await browser.close();
+console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed.');
+process.exit(failures.length ? 1 : 0);

@@ -124,7 +124,7 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
   if (m.missing) problems.push(`no ${m.missing}`);
   else {
     if (m.root !== `${16 * scale}px`) problems.push(`the root font size is ${m.root}, not ${16 * scale}px: the text size did not apply`);
-    if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
+    if (m.places.length !== 5) problems.push(`${m.places.length} places in the bar, not its four and More`);
     for (const p of m.places) {
       if (!p.onScreen) problems.push(`"${p.label}" is off the screen`);
       if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);

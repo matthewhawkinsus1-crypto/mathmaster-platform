@@ -1,0 +1,8 @@
+[
+{"key":"14febe74b11382e2","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"3eba974e84e30fbc","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"4689dcd9fb76e7ef","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"597fbfc8180b4a2c","at":"+165,12","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4, and My Rewards in slice 6) in one folded statement: with NEW_STUDENT_VIEW off it is dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+{"key":"cb8315c3dcfb7d3b","at":"+13,2","box":"b","what":"the imports slices 3 and 6 use only inside folds: with NEW_STUDENT_VIEW off they are dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+]

@@ -104,3 +104,94 @@ imports).
   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
   browser by `tests/browser/newStudentViewBarText.mjs`.
+
+## Slice 1c: every hunk is (b)
+
+Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
+
+- **`src/platform/student/nextView/studentFullScreen.js`**,
+  **`studentLiveSection.js`**: new later files, imported only by the chrome.
+  Off, they are not emitted. The first keeps one choice on the device
+  (`mathmaster:studentView:fullScreen:<student id>` in `localStorage`); it is
+  written only when a student presses the full-screen button.
+- **`StudentFrameChrome.js`**, **`StudentFrameParts.jsx`**,
+  **`studentNext.css`**: changed; each is still reached only through the
+  slot's folded `lazy()`, and off none is emitted.
+- **`src/app/student/studentShellViews.jsx`**: the folded return's `frame`
+  gains the skip link, the account, what the live chip reads, and
+  `observeThenPublish`; one more import, read only inside the fold. Off, the
+  build drops both: the off build is `main`'s by `diff -r` of two exact
+  builds.
+- **Functions handed over, not imported.** The chrome is handed
+  `observeThenPublish`, `questionRecordView` and
+  `assignmentIsExcusedForStudent` by the shell, which has them already. When
+  the frame's files imported them, the build with the switch on split
+  `publishAfterResize`, `workloadReceipt` and `logoutGuard` out of files the
+  first load already had: two more files and about 700 more gzip bytes on
+  the student's home. Handed over, no first-load path has a file more.
+- **A fault of 1b's found and mended here (switch on only).** The chrome
+  stood down for a secure exam only when `secureExam === true`, but the app
+  hands it the exam session's id (`useSecureExamActive`), so the rail, a way
+  out of a locked test, was drawn during one. Any value stops it now
+  (`newStudentViewFrameRoutes.test.mjs`; in a browser,
+  `tests/browser/newStudentViewFrame.mjs`, scene `exam`).
+
+## Slice 2a: every hunk is (c), a move
+
+- **`src/components/student/rewards/LatePassOpenWindows.jsx`** (new) and
+  **`StudentRewardsCenter.jsx`**: the list of a student's open Late Passes and
+  "End my Late Pass" (`FinishLatePass`) moved out, word for word, so that the
+  new view's Grades can draw the same list. My Rewards draws the same elements
+  in the same place. No switch: today's students load the moved code, in the
+  same file as before.
+- **What proves nothing changed:** two exact builds, before and after the
+  move, with the file hashes taken out of names and text: one built file
+  differs, `StudentRewardsCenter` (27,489 to 27,638 bytes, a later file, not on
+  any first load). Every first-load path has the same files and the same bytes
+  as written; as downloaded, `signIn` is +4, `studentHome` +37 and
+  `teacherHome` +39 bytes, all from the changed hashes in the names.
+- `latePassFinish.test.mjs` read the moved lines as source text. It now mounts
+  the list and presses it, as shipped and with `LATE_PASS_FINISH` forced on for
+  the test.
+
+## Slice 2b: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`src/app/lazyScreens.js`**: one more line in the folded block that mounts
+  the new view's screens (slice 3's `withNextScreen`). Off, the build drops the
+  block, the new Grades and everything it imports. On, one Grades is drawn,
+  never both: a hidden copy of today's would ask the server for the TEAMS
+  grades a second time.
+- **`src/App.jsx`**: one more name, `studentWaysToRaiseNow`, in the folded
+  `routes` statement (the count beside Grades is the length of the list Grades
+  draws), and one folded spread that tells the mount which student it is.
+- **New later files:** `StudentGradesNext.jsx`, `studentGradesNext.css`,
+  `StudentReportCardNext.jsx`, `studentGradesView.js`, `studentGradeHidden.js`
+  and `studentFrameInside.js`. They compute nothing about a grade: every
+  number is a field of the Grade Center entry, the Recovery list, the ways to
+  raise the grade or the TEAMS answer.
+- **Held grades.** While an assignment is Pending Grade no cell of it has a
+  number, not even a section that marked itself.
+- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
+  builds).
+
+## Slice 2c: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`src/App.jsx`**: the Grades element's folded spread also hands over what My
+  Rewards already gets for its Late Pass card, in the shape the assignment's
+  page has it (slice 3). Off, the spread is of `null` and the build drops it.
+- **New later files:** `StudentLatePassesNext.jsx` and
+  `useStudentLatePasses.js`. What is offered is `latePassCandidates`' answer
+  with the class's own number of uses; what is open is `openLatePassWindows`';
+  the confirm step is today's `UseLatePassDialog`. Nothing in them decides who
+  may use a pass, and nothing in them spends one.
+- **Reads, with the switch on only:** the student's own `latePassUses` and the
+  class's `latePassClassPolicies` record, once when Grades opens and again
+  after a pass is used or ended. Both are reads My Rewards makes today, under
+  today's rules.
+
+## Slice 2d: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`StudentFrameChrome.js`, `studentFrameInside.js`** (later files): a screen
+  with a way out of its own may hand it to the frame's Up place, and name where
+  it goes. With nothing handed over the bar is as before. No screen in this
+  slice does so yet.

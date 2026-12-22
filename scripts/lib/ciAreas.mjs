@@ -309,6 +309,20 @@ export const CI_AREAS = {
     'src/**',
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
+    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
+    'tests/browser/newStudentViewScreens.mjs',
+    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+    'tests/browser/newStudentViewQuestion.mjs',
+    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+    'tests/browser/newStudentViewFrame.mjs',
+    'tests/browser/newStudentViewGrades.mjs',
+    // My Path, Recovery, the Test Cycle, Tests and Rewards in it (slice 6), and the page a Path session is drawn on.
+    'tests/browser/newStudentViewPlaces.mjs',
+    'tests/browser/newStudentViewPlaces.html',
+    'tests/browser/newStudentViewPlacesMain.jsx',
+    'tests/browser/newStudentGradesQa.html',
+    'tests/browser/newStudentGradesQaMain.jsx',
+    'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
