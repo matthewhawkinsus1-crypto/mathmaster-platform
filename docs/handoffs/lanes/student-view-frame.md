@@ -67,7 +67,7 @@ Checked 22 December: plain `git apply --index` takes all 23 in this order, on ma
 2. SV-3-1 to SV-4-2b: 01 to 07 in `slice-patches/base-under-1c/`
 3. From the question lane's branch at `09ef50021`: `05-A-on-SV-4` (`44420841`), `05-C-on-SV-4` (`45e53d65`), `SV-1c-on-05-C` (`0213e348`), 05-D (`66bbe350`), 05-E (`880a2bc7`),
    05-F (`13363c8f`). Their SV-1c is SV-1c `d1007a09` without the sorting of two ledger records, which their new 05-A and 05-C now do.
-4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`7dcd9c13`), SV-2c, SV-2d, SV-2f, T-2
+4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`7dcd9c13`), SV-2c, SV-2d, SV-2f, T-2, and T-3 (cut after the 23 were checked, and it applies)
 
 On that end tree on main `3c11bfcef`: ledger exit 0; 206 node tests of the new view and the ledger, none failed; the question check's frame part 130 of 130, so 05-D closes
 the two-ways-out gap. Not run on it: the full suite, the other browser checks, the exact builds. 05-D, E and F are the question lane's to report on.
@@ -78,6 +78,10 @@ the two-ways-out gap. Not run on it: the full suite, the other browser checks, t
 **`T-2-frame-tests.patch`: tests only, on 2f.** sha256 `3f7b3f71cfcf16627f710baa434a9d02a5dedae7cf186f4cf25a38bf6b61a33e`, tree `4fcbe31347136c5fb8477c29059ca1dea971f6a4`. The four faults the audit
 planted that nothing caught (a phone's save problem hidden; Log Out forgetting the full-screen choice; Log Out staying in full screen; the second
 lock on full screen in a secure exam). Each now fails a test; the two files pass, 24 of 24; lint 0; ledger 0. Not run: the full suite on it.
+
+**`T-3-grades-tests.patch`: tests only, after T-2.** sha256 `86133f85b36a8bfc60df7eeb047ffa545498568c1ee39da893f655b83d003030`, tree `ef288afe88988f8bd906ff730a07f12d1e55e97f`. Three more faults of the audit's in Grades: Continue
+opening the assignment but not its question; a Late Pass offered on a past marking period's work; one student's open Late Pass shown to the next to sign in. Each now fails a
+test; the two files pass, 33 of 33; lint 0. It also goes last on the landing list, on main `3c11bfcef` (tree `e07ea9ba`).
 
 **`SV-2e-larger-text-once.patch`: written, lands after 2f AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
 sha256 `9e2d52afccb65f6935b2c98d185f52fd4c96ad808c69a2f6adeaa6a0990d1f66`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
