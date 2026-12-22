@@ -27,17 +27,23 @@ applies as is, with no hand step.** Nothing is applied to main. Patches 1 to 3 (
 | --- | --- | --- | --- | --- |
 | 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `e01251b68db05d7d77f57503a5bd6b32f4ead6a8` |
 | 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `8aaae42140c6dc28b9443a55c18e155918df7833` |
-| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `8f96b92fd93817f47af2397a52f75cc31b7b81a2bee7ca17932609387f132ce0` | `74e228a48b8a43c0b43b43f7d3f6ae4cf5082f67` |
-| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `0286464355fcc99963d093554cd02d551bd18e2e` |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `b03b72b9a624aa12b75dfb104da34f2882af7e97d8b507940dc5198cc0ef20b2` | `8bb6162809c3d04608ddf315809e1dab9240f3b4` |
+| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `b471d6297eaeff7952f13bc8d7352d1daa31caf1` |
 
 At each of the four steps there: ledger with `--base` its parent, lint, `audit:theme-colors`, build and first-load budget, **exit 0
 each**; and the ledger for the whole set against main, exit 0. Patch 4 now carries its own ledger row inside the record patches 1 to 3
 make, so it goes on after them and no longer on main alone. Main has no such record, so no row of main's is touched.
 
-**Patch 3 was cut again, words only** (22 December 2026, 14:22 UTC): its ledger note and two sentences in its browser test now say what is known about the
-released test and no more. No code and no assertion changed; patch 4 is the same file and still applies as is. On the new final tree: ledger (3
-and 4 against their parents, and the set against main), lint, the 44 STAAR platform tests and the complete colour test (22,361 pairs, 0
-failing, 25 left) all exit 0. Theme audit, build and budget are from before the words changed.
+**Patch 3 was cut twice more; no product code changed.** First its words, to say no more of the released test than is known.
+Then (22 December 2026, 14:52 UTC) its browser test. The count had moved between runs (22,361 and 22,362) because the test read some
+surfaces too early: "Draft saved." and "Last Saved" come a few seconds after a point is plotted, so in Default and the first
+choices they were **never read**; nor, in Default, were an enabled Undo and the hint about arrow keys. The test now settles each surface
+first, pins the number of pairs on each of the 33 surfaces, and fails if any choice shows other words. The newly read pairs pass. Five
+runs, 22,380 pairs each time, exit 0; it exits 1 with the wait taken out, and with one control hidden.
+
+On the final tree above: ledger (each patch against its parent, and the set against main), lint, the 44 STAAR platform
+tests and the complete colour test, exit 0 each. Theme audit, build and budget are from before these two changes, which touch only a
+note and a hand-run test.
 
 Full `npm run test:platform`, all four together on `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`: **exit 0 on all
 four shards** (reported 22 December 2026, 14:11 UTC).
@@ -422,13 +428,13 @@ into the graphing calculator; the Notepad and drawing tools' own controls; phone
 `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`. **Ledger box a: it needs the owner's yes and does not have it yet.** Not applied.
 
 **The test.** `tests/browser/staarColourChoicesComplete.mjs` picks each of the ten choices in System Settings, in both themes,
-and reads 34 surfaces: every visible word, icon, box edge, focus ring, caret, tick, round button and graph part. It prints a table and
+and reads 33 surfaces: every visible word, icon, box edge, focus ring, caret, tick, round button and graph part. It prints a table and
 every failing pair, and is run by hand (about five minutes).
 
 | | Pairs measured | Failing | Left for the owner | Exit |
 | --- | --- | --- | --- | --- |
-| Main | 22,361 | **3,451** | 25 | 1 |
-| The three colour patches | 22,362 | **0** | 25 | 0 |
+| Main | 22,380 | **3,450** | 25 | 1 |
+| The three colour patches | 22,380 | **0** | 25 | 0 |
 
 The table for main: `review-accessibility/colour-choices-on-main.md`.
 
@@ -461,7 +467,7 @@ The two earlier colour patches, this one, and F30's, on `0bf98dfbd`. F30's ledge
 | Gate | Result |
 | --- | --- |
 | Ledger; lint; `audit:theme-colors`; build; first-load budget | exit 0 each |
-| The four hand-run browser tests; the existing STAAR journeys | exit 0 each; the complete test measured 22,362 pairs, 0 failing, 25 left |
+| The four hand-run browser tests; the existing STAAR journeys | exit 0 each; the complete test, as it was then, measured 22,362 pairs, 0 failing, 25 left |
 | Built files, fingerprints masked | 779 of 783 the same. The STAAR stylesheet, the graphing calculator's script and stylesheet, and the manifest differ. The three first-load totals are unchanged |
 | Full `npm run test:platform` | exit 0 on all four shards (Delivery) |
 

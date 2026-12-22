@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 new file mode 100644
-index 000000000..4a84a1c3d
+index 000000000..9cdb5ba3a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
 @@ -0,0 +1,20 @@
@@ -23,7 +23,7 @@ index 000000000..4a84a1c3d
 +
 +**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes (F28, lowest 1.42:1), which are known to match the released test on its white page only: how it draws a graph in its colour choices was not recorded; and, in Default, a used tile's fade (F36, lowest 1.62:1): the released test fades a used tile, by how much was not recorded, and the 35% is our own number. Computed from the colours, not drawn by the test: a system's second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default's dark theme, White on Black, White on Red and Yellow on Blue.
 +
-+`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 34 surfaces, in all ten choices and both themes: on main 3,451 of 22,361 fail; with the three patches none of 22,362 does but the 25 left. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
++`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 33 surfaces, in all ten choices and both themes: on main 3,450 of 22,380 fail; with the three patches none does but the 25 left. The number of pairs on each surface is pinned, and every choice must show the same words, so a pair that is not read is an error. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 new file mode 100644
 index 000000000..f5a57c9fb
@@ -230,10 +230,10 @@ index 55020d77e..7badb3130 100644
  /* ------------------------------------------------------------------ phone */
 diff --git a/tests/browser/staarColourChoicesComplete.mjs b/tests/browser/staarColourChoicesComplete.mjs
 new file mode 100644
-index 000000000..b2b27c560
+index 000000000..a6a4cff29
 --- /dev/null
 +++ b/tests/browser/staarColourChoicesComplete.mjs
-@@ -0,0 +1,407 @@
+@@ -0,0 +1,472 @@
 +/*
 + * EVERY COLOUR CHOICE, IN BOTH THEMES, ON EVERY STAAR SURFACE (accessibility
 + * review, F21, F22, F27, F28, F32 to F35).
@@ -263,9 +263,15 @@ index 000000000..b2b27c560
 + * A control that is switched off is not judged (WCAG 1.4.3 and 1.4.11 leave it
 + * out), nor is an emoji. Over a gradient, the worst of its colours counts.
 + *
++ * WHAT IS READ IS PINNED. READ holds how many pairs each surface has, and all
++ * twenty readings of a surface (ten choices, two themes) must have that number
++ * and the same words. A surface that was late, or a word that came and went,
++ * is an error and not a smaller count: a pair that is not read cannot fail.
++ * When the screen gains or loses something on purpose, change its number here.
++ *
 + * LEFT names what still fails and why, for the owner to decide. A named pair
 + * that no longer fails is an error too, so the list cannot go stale. Exit 0:
-+ * nothing fails but what LEFT names. Hand-run, about three minutes.
++ * nothing fails but what LEFT names. Hand-run, about five minutes.
 + */
 +import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 +
@@ -284,6 +290,43 @@ index 000000000..b2b27c560
 +  { id: 'F36, a used tile\'s focus ring', choice: 'default', kind: 'ring', surface: /^tiles/, words: /, used$/,
 +    why: 'The same fade takes the ring with it.' },
 +];
++
++/* How many pairs each surface has, the same in every choice and theme. */
++const READ = {
++  'the page and an empty answer': 73,
++  'a typed answer': 3,
++  'marked wrong': 34,
++  'marked right': 25,
++  'System Settings': 42,
++  'the not-answered warning': 6,
++  'Help': 18,
++  'Pause': 6,
++  'Notepad': 15,
++  'the question menu': 4,
++  'the Items strip': 21,
++  'References': 179,
++  'Line Reader': 4,
++  'Choose a Calculator': 7,
++  'the keypad calculator': 63,
++  'the graphing calculator, choice changed while open': 58,
++  'the graphing calculator, opened in the choice': 39,
++  'Work View': 27,
++  'Work View, Task': 1,
++  'Work View, Help': 6,
++  'Work View, Language tools': 5,
++  'select two, one ticked': 53,
++  'select two, marked': 49,
++  'drop-downs, closed': 36,
++  'a drop-down, open': 3,
++  'a drop-down, chosen': 6,
++  'tiles: one placed, one held': 42,
++  'a table, one ticked': 46,
++  'graph a line': 71,
++  'graph a system': 64,
++  'graph inequalities': 81,
++  'the review page': 26,
++  'the Submit Test confirmation': 6,
++};
 +
 +const STAND_INS = `
 +  { questionId: 'staar-select-two', ...teks('A.5A'), prompt: 'Which two say the same as 2w = 22?', studentActions: ['selectMultiple'], options: ['w = 11', 'w = 5', '$3w = 33$', 'w = 8'], correctChoices: ['w = 11', '$3w = 33$'], selectCount: 2 },
@@ -511,7 +554,7 @@ index 000000000..b2b27c560
 +  dropDown: { at: 2, each: async (page, read) => {
 +    const buttons = page.locator('.mm-rf-dropdown-button');
 +    await read('drop-downs, closed', QUESTION, true);
-+    await buttons.first().click(); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100);
++    await buttons.first().click(); await page.keyboard.press('End'); await page.waitForTimeout(100);
 +    await read('a drop-down, open', ['.mm-rf-menu']);
 +    await page.keyboard.press('Enter');
 +    await read('a drop-down, chosen', ['.mm-rf-sentences']);
@@ -521,7 +564,9 @@ index 000000000..b2b27c560
 +  graph: { at: 7, once: async (page) => {
 +    const plane = page.locator('.staar-question svg[data-mm-plane]').first();
 +    await plane.scrollIntoViewIfNeeded(); const box = await plane.boundingBox();
-+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4); await page.mouse.click(box.x + box.width * 0.65, box.y + box.height / 2); await page.waitForTimeout(300);
++    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4); await page.mouse.click(box.x + box.width * 0.65, box.y + box.height / 2);
++    // The draft is saved a few seconds after the last point, and the page then says so in two places.
++    await page.locator('[data-staar-saved]').waitFor(); await page.getByText('Draft saved.', { exact: true }).first().waitFor();
 +  }, each: (page, read) => read('graph a line', QUESTION, true) },
 +  system: { at: 8, each: (page, read) => read('graph a system', QUESTION) },
 +  inequalities: { at: 9, each: (page, read) => read('graph inequalities', QUESTION) },
@@ -562,7 +607,10 @@ index 000000000..b2b27c560
 +    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
 +    await page.waitForTimeout(1000);
 +    if (job.once) await job.once(page);
-+    for (const choice of CHOICES) {
++    // Once through first, not counted: what a student does in `each` (types, ticks, tabs) leaves things on the
++    // page (Undo, a hint about the arrow keys) that the first choice would otherwise be read without.
++    for (const [turn, choice] of [CHOICES[0], ...CHOICES].entries()) {
++      const counted = turn > 0;
 +      // The settings button is pressed by script: Work View and a calculator may lie over it.
 +      await page.locator('[data-staar-tool="settings"]').first().evaluate((button) => button.click());
 +      await page.locator(`${SHELL} input[value="${choice}"]`).evaluate((radio) => radio.click());
@@ -572,11 +620,13 @@ index 000000000..b2b27c560
 +        await page.waitForTimeout(120);
 +        if (rings) await page.keyboard.press('Shift');
 +        const found = await page.evaluate(measure, { roots, rings });
++        if (!counted) return;
 +        if (!found.length) broken.push(`${theme}, ${choice}, ${surface}: nothing was read`);
 +        for (const [kind, words, ratio, needed, colours] of found) pairs.push({ theme, choice, surface, kind, words, ratio, needed, colours });
 +      };
 +      // A round button, picked and not: its outline and its dot, from a picture of it.
 +      read.radios = async (surface, selector) => {
++        if (!counted) return;
 +        for (const picked of [true, false]) {
 +          const radio = page.locator(selector + (picked ? ':checked' : ':not(:checked)')).first();
 +          await page.evaluate(() => document.activeElement?.blur?.()); // eslint-disable-line no-undef
@@ -603,6 +653,22 @@ index 000000000..b2b27c560
 +
 +/* -------------------------------------------------------------- the report */
 +
++// Every reading of a surface has the same words, as many as READ says.
++const whole = !argument('only') && !argument('theme');
++const items = (surface, theme, choice) => pairs.filter((pair) => pair.surface === surface && pair.theme === theme && pair.choice === choice)
++  .map((pair) => `${pair.kind} "${pair.words.replace(/\d+:\d+/, '0:00')}"`).sort();
++const without = (some, others) => { const rest = [...others]; return some.filter((one) => { const at = rest.indexOf(one); if (at >= 0) rest.splice(at, 1); return at < 0; }); };
++for (const surface of new Set([...(whole ? Object.keys(READ) : []), ...pairs.map((pair) => pair.surface)])) {
++  const first = items(surface, themes[0], CHOICES[0]);
++  for (const theme of themes) {
++    for (const choice of CHOICES) {
++      const here = items(surface, theme, choice);
++      if (here.length !== READ[surface]) broken.push(`${theme}, ${choice}, ${surface}: ${here.length} pairs read, not ${READ[surface]}`);
++      const differ = [...without(first, here).map((one) => `without ${one}`), ...without(here, first).map((one) => `with ${one}`)];
++      if (differ.length) broken.push(`${theme}, ${choice}, ${surface}: not the same words as ${themes[0]}, ${CHOICES[0]}: ${differ.slice(0, 6).join(', ')}`);
++    }
++  }
++}
 +const matches = (left, pair) => (left.choice === 'any' || (left.choice === 'default') === (pair.choice === 'default')) && (!left.theme || left.theme === pair.theme)
 +  && left.kind === pair.kind && left.surface.test(pair.surface) && (!left.words || left.words.test(pair.words));
 +const low = pairs.filter((pair) => pair.ratio < pair.needed);
@@ -632,7 +698,6 @@ index 000000000..b2b27c560
 +};
 +const failing = low.filter((pair) => !pair.left);
 +if (failing.length) console.log(`\nFAILING PAIRS\n${grouped(failing).join('\n')}`);
-+const whole = !argument('only') && !argument('theme');
 +for (const left of LEFT) {
 +  const still = low.filter((pair) => pair.left === left);
 +  console.log(`\nLEFT, ${left.id}: ${left.why} ${still.length} pairs${still.length ? `, lowest ${Math.min(...still.map((pair) => pair.ratio))}:1` : ''}`);
