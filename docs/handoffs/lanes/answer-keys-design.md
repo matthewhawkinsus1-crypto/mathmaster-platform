@@ -42,14 +42,15 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
   - **Slice 1:** safe behind a switch, less useful alone than the page said. Measure the wait first with nothing changed on screen; add a server switch; wait for the integrator's fix on the blank-submit branch; handle a refused empty Submit.
   - **Confirmed:** the Exit Ticket shows right or wrong at once and the Quiz does not; the question, Test, lesson and bank counts; the server can mark all 136; option E's facts; the merge-rule warning.
   - **Not verified, and marked so on the pages:** the day estimates, the press timings, the "68 places", which production settings are on, the owner's GitHub plan, where Path questions count, the count of test files that read the banks.
-- **2026-12-22, lanes lead, on hold:** audit three is fact-checking both pages. **They do not go to the owner until its verdict.** Changed now, as asked: page 1 gives no where or when for what is exposed, and page 2 does not name the two published secure Tests (names sent by message).
+- **2026-12-22, lanes lead, on hold (since lifted by the audit's confirmation):** page 1 gives no where or when for what is exposed, and page 2 does not name the two published secure Tests (names sent by message).
 - **2026-12-22, lanes lead, expected from the audit:** the check cost is too low. It counts every run of the last seven days at about 152,700 minutes, near $4,000 a month at the listed price, and the week before had under a third as many runs. When the verdict comes, restate the cost as a range, with both weeks and where the price was read. Done; see the fact-check above.
 - **2026-12-22, lanes lead, standing instruction from the owner:** note anything that lacks commercial polish in the last section of this page, one table row each, newest first; fix nothing; no security weakness in a row. Pushed pages from this lane describe what is exposed in kind and count only, never a method; anything sharper goes to the lead by message.
-- **What this lane did about it:** its first push (`12066a96` to `616ce7c0`) went further than that, and later commits removed it. The earlier commits stay in the branch's history, because history is never rewritten here.
+- **What this lane did about it:** earlier versions of these pages said more than kind and count; the tip is corrected.
+- **2026-12-22, lanes lead:** audit three confirms both pages at `a1928ce56`. Three small edits asked for and made: a count on page 1, this section, and one sentence cut from page 2.
 
 ## Questions for the owner
 
-Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes. On hold until the audit's verdict.
+Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes.
 
 ## Polish notes
 

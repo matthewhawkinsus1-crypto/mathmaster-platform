@@ -32,7 +32,7 @@ Exit Ticket and Quiz questions have the same shape. Counts are Exit Ticket quest
 | Worked solutions | **Yes** | 95 |
 | Recipes for questions with changing numbers | **Yes** | 73 |
 | Stored graph and equation features | **Yes** | 38 |
-| Notes on common mistakes, and how close counts as right | Partly | about 18 |
+| Notes on common mistakes, and how close counts as right | Partly | 17 questions: 16 with notes, 1 with a set tolerance |
 | The question itself: wording, graph, options | No. The student has to see it | all |
 
 The last row has a limit no design removes. If a question shows a graph, the data that draws it is on the device.

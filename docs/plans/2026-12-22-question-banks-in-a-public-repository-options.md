@@ -107,7 +107,7 @@ New numbers in old designs stop a student looking the answer up. They do not sto
 3. **Then:** A, moving the lesson files and Path banks to the private repository. This matters most once the answer keys are off the browser (partner page: `docs/plans/2026-12-22-answer-keys-off-the-browser-design.md`). Until then a student has two ways to the same answers.
 4. **D only** if you also want the code itself private, and after the cost of the checks is settled.
 
-**What to tell another district:** *"While a secure Test is open, its answers are never sent to a student's device."* That is true today. Do not say "never": after a teacher releases them, the student is sent the right answers and worked solutions, by design. Several students can get the same version, so a released answer can be passed on. And do not say the questions are private until step 2 is done.
+**What to tell another district:** *"While a secure Test is open, its answers are never sent to a student's device."* That is true today. Do not say "never": after a teacher releases them, the student is sent the right answers and worked solutions, by design. And do not say the questions are private until step 2 is done.
 
 ## 5. Questions for you
 
