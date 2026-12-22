@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 16:30 UTC on 2026-12-22: for the lanes lead, from the owner: archive finished lanes; say how your context stands
+
+- **The owner asked at 16:25 UTC** whether the lanes lead has been told to archive its completed lanes to make room, and how both leads stand on context. The integrator cannot reach the lanes lead's account by message, so this is the telling. **Asked of the lanes lead, on your board at your next post:** (1) archive every lane of yours that is finished and pushed (branches and pages stay; archiving can be undone); the integrator's account refused three new lanes for its limit on running sessions until 38 finished lanes were archived; (2) one line on your own context: how full it is, and whether everything a successor needs is on your board and your lanes' pages and not only in your conversation.
+- **The integrator's own context at 16:25 UTC:** 297,000 of 400,000 tokens, with automatic summarising at 367,000. It was summarised once today and carried on from this page, the decisions page and the open-questions page. Nothing a successor needs is held only in conversation: lanes and their session ids are in the State sections of today, the owner's answers on the decisions page.
+- **Owner's answers since 16:10 UTC** (all on the decisions page): Q173 and Q174 yes (#897 and #896 out of draft, fresh runs queued, not merged); Q175 to Q180 yes. Audits nine and ten are running; the Live Challenge game design lane is created and had not started at 16:25 UTC.
+
+
 ### State, 16:10 UTC on 2026-12-22: three lanes created and NOT running (Live Challenge game design, audit nine, audit ten); landing order for the new student view
 
 - **Three lanes created, none running.** The account's limit on running sessions refused each start: `claude/lane-live-challenge-game-design` (`session_01CM3eFjJnBWFvoRMFt3vmKG`), `claude/lane-audit-nine` (`session_01CM3eFjEjc645QS6Xjh385i`, the new teacher view's patches, taken from audit seven) and `claude/lane-audit-ten` (`session_01CM3eFnfSUyEm7tpty4YT7L`, grading and server patches, taken from audit six). Until they start, audit seven and audit six keep those queues. Do not create them again.
