@@ -19,7 +19,8 @@ const { buildAssignmentV5PreflightModel } = await import('../../src/platform/pre
 const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
 // The app's own route for a pasted lesson: import it, then review it (LessonPreflightModal.jsx).
 const reviewLesson = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
-const { auditAssignmentPlaneSpace, planeSpaceQuestionErrors } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+const { auditAssignmentPlaneSpace, isOneTryRole, planeSpaceQuestionErrors } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
 const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
 const { planeSpaceWorkFacts } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceView.mjs');
 const { planeSpaceGrader } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
@@ -146,17 +147,37 @@ test('a block whose activity is not one the tool has is blocked, not quietly giv
   assert.ok(refused.errors.some((error) => /^Question 1: planeSpace mode must be one of: build, turn\.$/.test(error)), refused.errors.join(' | '));
 });
 
-test('Pre-Flight blocks a Plane Space item in a Quiz or Test section, and on a Test Cycle, and says why', () => {
-  for (const [role, word] of [['quiz', 'Quiz'], ['test', 'Test']]) {
-    const found = planeSpaceQuestionErrors({ ...BUILD, activityRole: role }, { questionNumber: 3 });
-    assert.equal(found.length, 1);
-    assert.match(found[0], new RegExp(`^Question 3 is a Plane Space item in a ${word} section\\. Plane Space shows how the planes meet as the student works`));
+test('Pre-Flight refuses a Plane Space item in an Exit Ticket, a Quiz or a Test: any section with one try (the owner, Q226)', () => {
+  for (const [role, words] of [['dol', 'an Exit Ticket'], ['quiz', 'a Quiz'], ['test', 'a Test']]) {
+    for (const item of [BUILD, TURN]) {
+      const found = planeSpaceQuestionErrors({ ...item, activityRole: role }, { questionNumber: 3 });
+      assert.equal(found.length, 1, `${role} ${item.mode}`);
+      assert.equal(found[0], `Question 3 is a Plane Space item in ${words} section, where a student has one try. Plane Space says how the planes meet as the student works, so it is given on Warm-Up, Classwork and Practice sections only. Move the question, or use the written question in its place.`);
+    }
   }
-  for (const role of ['warmup', 'classwork', 'practice', 'dol']) assert.deepEqual(planeSpaceQuestionErrors({ ...TURN, activityRole: role }), [], role);
+  for (const role of ['warmup', 'classwork', 'practice']) {
+    assert.deepEqual(planeSpaceQuestionErrors({ ...BUILD, activityRole: role }), [], role);
+    assert.deepEqual(planeSpaceQuestionErrors({ ...TURN, activityRole: role }), [], role);
+  }
+  // The rule is the role's own number of tries, not a list kept here: every one-try role is refused, no other is.
+  for (const [role, policy] of Object.entries(ACTIVITY_POLICIES)) {
+    assert.equal(isOneTryRole(role), policy.attempts === 1, role);
+    assert.equal(planeSpaceQuestionErrors({ ...BUILD, activityRole: role }).length, policy.attempts === 1 ? 1 : 0, role);
+  }
+  assert.deepEqual(Object.keys(ACTIVITY_POLICIES).filter(isOneTryRole).sort(), ['dol', 'quiz', 'test']);
   assert.match(planeSpaceQuestionErrors({ ...BUILD, activityRole: 'classwork', assessmentContext: { kind: 'unitTest' } })[0], /with an assessment context\. Plane Space is never on a secure test\.$/);
-  const blocked = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['quiz', [TURN]]]));
+  // Through the whole of Pre-Flight: an exit ticket with the tool in it cannot be given.
+  const blocked = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['dol', [TURN]]]));
   assert.equal(blocked.isValid, false);
-  assert.ok(blocked.errors.some((error) => error.startsWith('Question 2 is a Plane Space item in a Quiz section')), blocked.errors.join(' | '));
+  assert.ok(blocked.errors.some((error) => error.startsWith('Question 2 is a Plane Space item in an Exit Ticket section, where a student has one try.')), blocked.errors.join(' | '));
+  const quiz = buildAssignmentV5PreflightModel(assignmentWith([['quiz', [BUILD]]]));
+  assert.equal(quiz.isValid, false);
+  // And a lesson whose block sits on an exit ticket question is refused the same way after import.
+  const lesson = structuredClone(AUTHORED);
+  lesson.sections[0] = { ...lesson.sections[0], id: 'dol', role: 'dol', title: 'Exit Ticket' };
+  const refused = reviewLesson(lesson);
+  assert.equal(refused.isValid, false);
+  assert.equal(refused.errors.filter((error) => /is a Plane Space item in an Exit Ticket section/.test(error)).length, 2, refused.errors.join(' | '));
 });
 
 test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {
