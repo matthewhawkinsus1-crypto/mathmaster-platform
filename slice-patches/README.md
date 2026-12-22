@@ -11,7 +11,7 @@ Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
 | TIPS-RENAME | `main`, alone | **no switch** | **Yes. The owner's own yes is needed.** |
 
-Order: the first five, top to bottom. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
+Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for the 20 bytes; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
 ## NOTES-CLOZE needs the owner's yes on 20 bytes of first load
 
@@ -35,6 +35,8 @@ Each on its own checkout of the exact tree. 0 means passed.
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | **running, not finished** |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
+
+**The one red in WRITING-STANDARD's suite was this container, not the patch.** `over past pull requests, the affected set includes every test changed alongside the code` (`testsAffected.test.mjs`) reads 80 past merges, and this copy of the repository held only 13. It failed the same way on `main` alone. I fetched the full history and ran that file again: all 5 tests pass, on `main` and on this patch. I did not run the whole suite a second time.
 
 An earlier gate of this work was red, and rightly: the new switch had no row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Both switches have one now.
 
