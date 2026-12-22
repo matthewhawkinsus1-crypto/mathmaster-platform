@@ -618,6 +618,27 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
   assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
   assert.equal(knownB.ready, false);
+  // Line 23 for B (LINE23B, the switches lane's finding): the root administrator's staff record carries A, their
+  // own, a sound active district. For B it is not judged: NOTED, never READY, and with claimRequired on as well
+  // (before LINE23B it read NOT READY there, and could never clear: one administrator, one record). For A, READY.
+  const ADMIN_TOPIC = 'the root administrator\'s staff record exists and carries this district';
+  const ELSEWHERE = `not judged here: the root administrator's staff record carries the district "${A}", their own, and their sign-in is judged by readiness for that district. `
+    + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+  const line23 = (report) => { const entry = report.lines.find((each) => each.number === 23); return [entry.topic, entry.status, entry.why]; };
+  assert.deepEqual(line23(knownB), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forB.report), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forA.report).slice(0, 2), [ADMIN_TOPIC, 'ready']);
+  switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true, requestDistrictFromAccount: true, claimRequired: true });
+  let requiredB;
+  let requiredA;
+  try {
+    requiredB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+    requiredA = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: A, project: PROJECT }));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  assert.deepEqual(line23(requiredB), [ADMIN_TOPIC, 'noted', ELSEWHERE], 'claimRequired on: B does not judge the administrator');
+  assert.deepEqual(line23(requiredA).slice(0, 2), [ADMIN_TOPIC, 'ready'], 'claimRequired on: A does, and it is ready');
   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
   saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
 });

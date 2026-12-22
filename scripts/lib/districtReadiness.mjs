@@ -89,13 +89,17 @@
  *                                  is on, else NOTED. Counts only.
  *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
  *      requestDistrictFromAccount
- *  22. assignments in no class     counted; NOT READY once knownDistrictsFromRecords will be on.
+ *  22. assignments in no class     counted; once knownDistrictsFromRecords will be on, NOT READY while any of
+ *                                  them carries no district, or while the rules' flag does not read enforced
+ *                                  (the owner's choice (C), Q93: then each runs as its own district).
  *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
  *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
  *      carries this district       district, one naming another, or this district's. With claimRequired on, the
- *                                  administrator's sign-in is refused unless that record carries this district
- *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
- *                                  district's; otherwise NOT READY once claimRequired will be on, else NOTED.
+ *                                  administrator's sign-in is in the district that record names, and refused
+ *                                  with none (resolveSignedInRole asks the record, not the token; KG13). READY
+ *                                  with this district's. NOTED, not judged, when it names another sound, active
+ *                                  district (their own: no standing access here, decision Q4). Otherwise NOT
+ *                                  READY once claimRequired will be on, else NOTED.
  *  24. every staff account's own   every Auth account labelled a teacher (role claim 'teacher'), with its staff
  *      staff record carries this   record found as the server finds it (teacherDirectory/{verified email}). Not
  *      district                    this district's to judge: an account whose label, or whose record, names
@@ -686,45 +690,74 @@ export const readinessLines = (facts) => {
     lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
   }
 
-  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21). With knownDistrictsFromRecords on,
-  // an assignment in no class has no district and every trigger on it is refused (functions/lib/districtRequest.js
-  // assignmentAnchorsDistrict): a library item's stale per-student fields are no longer absorbed into private
-  // storage, it is never stamped, its answer-key shadow is not written, a release of one whose classes were all
-  // removed queues no Classroom passback. Off, it is the one known district, and they run. Judged once
-  // knownDistrictsFromRecords will be on (expected, else this checkout's); otherwise noted with its count.
+  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21; the owner's choice (C), Q93). With
+  // knownDistrictsFromRecords on, an assignment in no class runs as its own district only while the rules' flag
+  // reads enforced (functions/lib/districtRequest.js assignmentAnchorsDistrict); one carrying no district, or any
+  // while the flag does not read enforced, is refused by every trigger on it: a library item's stale per-student
+  // fields are no longer absorbed into private storage, it is never stamped, its answer-key shadow is not written,
+  // a release of one whose classes were all removed queues no Classroom passback. Off, it is the one known
+  // district, and they run. Judged once knownDistrictsFromRecords will be on (expected, else this checkout's);
+  // otherwise noted with its count. The flag as read (line 7), since that is what the server reads.
   const inNoClassFacts = facts.assignmentsInNoClass;
   const recordsKnown = typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true;
+  const flagEnforced = facts.rulesFlag?.exists === true && facts.rulesFlag.enforced === true;
   const noClassTopic = 'assignments in no class (before knownDistrictsFromRecords)';
   if (!inNoClassFacts) {
     lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
   } else if (!inNoClassFacts.inNoClass) {
     lines.push(line(22, noClassTopic, READINESS.READY, `none of ${plural(inNoClassFacts.assignments, 'assignment')} is in no class`));
   } else {
-    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
-      `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district either): `
-      + 'with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, '
-      + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
-      + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
+    const counted = `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district)`;
+    if (!inNoClassFacts.noDistrict && flagEnforced) {
+      lines.push(line(22, noClassTopic, READINESS.READY, `${counted}, and the rules' flag reads enforced: with knownDistrictsFromRecords on, each runs as its own district`));
+    } else {
+      const missing = [
+        inNoClassFacts.noDistrict ? `${inNoClassFacts.noDistrict === 1 ? 'one carries' : `${inNoClassFacts.noDistrict} carry`} no district (stamp them: scripts/backfill-district.mjs with --district, then count again)` : null,
+        flagEnforced ? null : "the rules' flag does not read enforced (line 7)",
+      ].filter(Boolean).join('; and ');
+      lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
+        `${counted}: with knownDistrictsFromRecords on, such an assignment runs as its own district only while the rules are enforced, and every trigger on one is refused otherwise `
+        + '(its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). '
+        + `Before it goes on: ${missing} (docs/plans/2026-12-21-assignment-district-without-a-class.md)`));
+    }
   }
 
   // 23. The root administrator's staff record, before claimRequired (the lead's order of 2026-12-21, from the
   // last-three-switches lane's emulator finding). With claimRequired on, resolveSignedInRole takes the
   // administrator's district from that record only (functions/accountsFunctions.js, KG13; the district on their
-  // token is not consulted), so with no record, a record with no district, or one naming another district, their
-  // sign-in is refused. Their sign-in writes the record when there is none, with no district; the backfill stamps
-  // it. Judged once claimRequired will be on (expected, else this checkout's); otherwise noted.
+  // token is not consulted), so with no record, or a record with no district, their sign-in is refused. Their
+  // sign-in writes the record when there is none, with no district; the backfill stamps it. Judged once
+  // claimRequired will be on (expected, else this checkout's); otherwise noted.
+  // Only the district the record names is judged (LINE23B, the lead's acceptance of 2026-12-21). Run for another
+  // district, a record naming a sound, active district is NOTED: the administrator's sign-in is in that district
+  // and does not depend on this one, and here they have no standing access (decision Q4: a logged, time-limited
+  // staff entry, enterDistrict, not built). A record naming a district with no record, an unsound one or one not
+  // active is NOT READY once claimRequired will be on: the server refuses that sign-in everywhere. The other
+  // district's record is the one line 2 read; nothing more is read.
   const admin = facts.rootAdministratorRecord;
   const adminTopic = 'the root administrator\'s staff record exists and carries this district';
+  const refused = (state) => line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
+    `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
+    + '(their own sign-in writes it, with no district) and carry their own district (the backfill stamps it: scripts/backfill-district.mjs)');
   if (admin?.found && admin.district === facts.district) {
     lines.push(line(23, adminTopic, READINESS.READY, `the root administrator's staff record carries "${facts.district}"`));
+  } else if (!admin) {
+    lines.push(refused('not read'));
+  } else if (!admin.found) {
+    lines.push(refused('the root administrator has no staff record'));
+  } else if (admin.district === null) {
+    lines.push(refused('the root administrator\'s staff record carries no district'));
   } else {
-    const state = !admin ? 'not read'
-      : !admin.found ? 'the root administrator has no staff record'
-        : admin.district === null ? 'the root administrator\'s staff record carries no district'
-          : `the root administrator's staff record carries the district "${admin.district}", not "${facts.district}"`;
-    lines.push(line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
-      `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
-      + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)'));
+    const theirs = (facts.others ?? []).find((other) => other?.id === admin.district);
+    const sound = theirs?.found === true && !(theirs.problems?.length) && theirs.status === 'active';
+    if (sound) {
+      lines.push(line(23, adminTopic, READINESS.NOTED,
+        `not judged here: the root administrator's staff record carries the district "${admin.district}", their own, and their sign-in is judged by readiness for that district. `
+        + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built'));
+    } else {
+      const why = !theirs ? 'which has no record' : !theirs.found ? 'whose record cannot be read' : theirs.problems?.length ? 'whose record is not valid' : `whose record says "${theirs.status}", not active`;
+      lines.push(refused(`the root administrator's staff record carries the district "${admin.district}", ${why}`));
+    }
   }
 
   // 24. Every staff account's own staff record (audit four's R5 verdict, the lead's order of 2026-12-21). With
