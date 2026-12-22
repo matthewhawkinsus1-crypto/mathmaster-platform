@@ -1,0 +1,9 @@
+[
+{"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
+{"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+{"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+{"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+{"key":"c8999156987fd445","at":"+546","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
+{"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+{"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
+]

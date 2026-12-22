@@ -29,6 +29,7 @@ import {
   whyThisStepReadingText,
   whyThisStepTranslationText,
 } from './exampleSlides.js';
+import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';
 
 /*
  * THE WORKED-EXAMPLE PLAYER (WE-A; docs/platform/WORKED_EXAMPLES.md section 4
@@ -82,6 +83,10 @@ import {
  * (only what is inside it is redrawn). The classes are styled in
  * SupportSheet.css, which the question's own chunk carries, so this chunk
  * still brings no stylesheet.
+ *
+ * ITS STEPS MOVE (MovingBoard.jsx), where the build says so
+ * (globalThis.__MOVING_EXPLANATIONS__, off as shipped) and the step carries a
+ * `stage`: the same move in parts. It is drawn in place of the still lines.
  *
  * Loaded on demand (ExampleDialog.jsx): nothing here is in a page that shows no
  * example. This chunk imports only React and its own slides (exampleSlides.js)
@@ -401,6 +406,9 @@ function ReplayBoard({ MathText, board }) {
   );
 }
 
+// Off as shipped: the build folds this to nothing, and MovingBoard.jsx with it.
+const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;
+
 export default function WorkedExamplePlayer({
   // The two components every slide is drawn with, handed over by the panel
   // (HintPanel.jsx), which has them already: importing them here would make
@@ -442,6 +450,7 @@ export default function WorkedExamplePlayer({
     const active = sheet?.ownerDocument?.activeElement;
     if (sheet && (active === sheet || active?.hasAttribute?.('data-support-sheet-close'))) next.focus({ preventScroll: true });
   }, []);
+  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });
   if (!slides.length) return null;
   const at = exampleSlideAt(slides, position);
   const slide = slides[at];
@@ -534,7 +543,7 @@ export default function WorkedExamplePlayer({
         {/* Redrawn with each step, so it slides in; the live region around it stays. */}
         <div key={at} className="mm-example-step" data-step-direction={direction}>
         <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
-        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
+        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
           <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
             {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
           </p>
@@ -577,6 +586,16 @@ export default function WorkedExamplePlayer({
           onSupportEvidence={onSupportEvidence}
         />
       ) : null}
+      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? (
+        <MovingControls
+          MathText={MathText}
+          moving={moving}
+          slides={slides}
+          // The reasons wait for "Why this step?", which asks for one of them.
+          hideWhys={Boolean(whyCheck) && !whyAnswer && !whyAnswers.has(exampleKey(example))}
+          buttonStyle={button}
+        />
+      ) : null}
       <div data-example-controls="" className="mm-example-controls">
         <button
           type="button"
@@ -588,6 +607,9 @@ export default function WorkedExamplePlayer({
           Back
         </button>
         <span data-example-progress="" style={{ ...muted, fontWeight: 700 }}>{at + 1} of {slides.length}</span>
+        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? (
+          <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
+        ) : null}
         <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
           {slide.last ? EXAMPLE_YOUR_TURN_LABEL : 'Next'}
         </button>

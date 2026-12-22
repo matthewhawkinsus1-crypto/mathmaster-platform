@@ -30,6 +30,16 @@
  */
 export const CALCULATOR_TECHNIQUES = false;
 
+/*
+ * MOVING_EXPLANATIONS: the steps of a worked example the tool itself plays move
+ * (docs/plans/2026-12-22-moving-mini-explanations-design.md). OFF as shipped.
+ * Only the browser reads it: vite.config.js defines
+ * globalThis.__MOVING_EXPLANATIONS__ from it, so off, no line of it is in the
+ * build. Off, an example is drawn as the still lines it has always been.
+ * tests/platform/movingExplanations.test.mjs holds both states.
+ */
+export const MOVING_EXPLANATIONS = false;
+
 /** For server code and tests (never folded by a build): is the feature on? */
 export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
 
