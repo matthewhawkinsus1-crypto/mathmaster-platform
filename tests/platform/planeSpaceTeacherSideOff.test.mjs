@@ -60,3 +60,16 @@ test('with the switch off View Student Work reads a planeSpace response the plai
   const shown = buildResponseView({ question: { type: 'planeSpace', toolId: 'planeSpace', mode: 'build' }, response });
   assert.equal(shown.facts.some((fact) => fact.label === 'How the planes meet' || fact.label === 'Plane A'), false);
 });
+
+test('with the switch off the real lesson that carries the blocks is the lesson it was: every question a Systems Workspace one', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json', import.meta.url), 'utf8');
+  const authored = JSON.parse(text);
+  assert.equal(authored.sections.flatMap((section) => section.questions).filter((entry) => entry.planeSpace).length, 2, 'the lesson carries the two blocks');
+  const withBlocks = parseAssignmentBlueprintText(text);
+  authored.sections.forEach((section) => section.questions.forEach((entry) => { delete entry.planeSpace; }));
+  const without = parseAssignmentBlueprintText(JSON.stringify(authored));
+  assert.deepEqual(withBlocks.assignmentV5, without.assignmentV5);
+  assert.deepEqual(withBlocks.questions.map((entry) => entry.type), Array(13).fill('systemsWorkspace'));
+  assert.doesNotMatch(JSON.stringify(withBlocks.assignmentV5), /planeSpace|startPlanes/);
+});

@@ -5,6 +5,8 @@
 //
 //   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
 //   ?next=1   the question has a next one, as in an assignment: the app's own Next button is drawn when it closes
+//   ?lesson=<questionId>   that question of the real lesson "3×3 Systems: Planes & Elimination"
+//                     (docs/assignments), imported the way a teacher's paste is, with its own role
 //   ?role=<role>      the activity role (default practice)
 //   ?view=teacher     the teacher's preview of the item, as before assigning
 //   ?theme=dark       the dark theme
@@ -21,6 +23,8 @@ import { MathfieldElement } from 'mathlive';
 import { createRoot } from 'react-dom/client';
 import QuestionEngine from '../../src/QuestionEngine.jsx';
 import { ASSIGNMENT_NAV_HEIGHT_VAR, stickyHeightRef } from '../../src/platform/layout/stickyHeightRef.js';
+import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+import day1Lesson from '../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json';
 import '../../src/index.css';
 import '../../src/App.css';
 
@@ -29,7 +33,10 @@ MathfieldElement.soundsDirectory = null;
 
 const params = new URLSearchParams(window.location.search);
 const item = params.get('item') || 'onePoint';
-const role = params.get('role') || 'practice';
+const lessonQuestion = params.get('lesson')
+  ? parseAssignmentBlueprintText(JSON.stringify(day1Lesson)).questions.find((entry) => entry.questionId === params.get('lesson'))
+  : null;
+const role = lessonQuestion?.activityRole || params.get('role') || 'practice';
 if (params.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 
 const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
@@ -48,7 +55,8 @@ const ITEMS = {
     system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] },
   },
 };
-const question = ITEMS[item] || ITEMS.onePoint;
+const question = lessonQuestion || ITEMS[item] || ITEMS.onePoint;
+window.__mmQuestion = JSON.parse(JSON.stringify(question));
 
 window.__mmGraded = [];
 
