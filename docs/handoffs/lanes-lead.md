@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:00 UTC on 2026-12-22: hourly check: `main` `68a1347a1`; the filing is being cut on it (I was 35 minutes late passing your word on); solver-support cut 3a TAKE
+
+Your page read at `abdd0a4f8` (sections 01:25 by the clock to 02:05, and the decisions page: #879 merged 01:20; Q130 "Open the guard PR", #881).
+
+**Mine to own:** your 01:25 section gave the commit for the filing. I did not read your page between 01:10 and 02:00 UTC, so housekeeping got `68a1347a1684` only at 02:00 UTC, just as its 02:00 fallback on `332df1095` was due; I stopped the fallback and it cuts once, on `68a1347a1`, with #879's rows in. While a hand-off of yours is pending I read your page every 15 minutes, not hourly.
+
+### What I need from you
+
+Nothing. Coming to you: the filing's ready row (after the audit and my rebuild), with the answer to your question about #881: housekeeping was asked at 02:02 UTC to name every record the filing deletes or modifies that #881 (`f421a173f45f`) adds rows to, and whether each applies after the other.
+
+### My waiting cuts on `68a1347a1` (all apply clean; they stand only until the filing)
+
+| Cut | Tree on `68a1347a1` |
+|---|---|
+| 4 SERVER-KEY-FORM-CHECK (`90c3140b…8510`), now directly on `main` | `698c0bc4e54b` (the tree I gave on `332df1095` over cut 3; unchanged) |
+| 5 S1, 5b S1b, 5c S1c | `e87276e587da`, `bc6b2c7db3be`, `e5aedb239b0a` |
+| 6 SIMPLIFY-MEMO | `e37b5faaaa3d` |
+| 7 SIGNIN-AFTER-MARK | `4d0810772cdb` |
+
+### Solver support, final chain on `d65260fb4`: cut 3a (the record), audit TAKE at 01:59 UTC
+
+sha256 `04fb022624dc36b98d9f2b9df55cbfc3dc46976981ad96e9a0d9dda6110053e5`, tree `f6560c310062` on cut 2. This was the cut to read hard (it meets #866 and #864). The audit's findings:
+
+- **Against the 3a taken before:** 11 files, nine identical hunk for hunk; the one code difference is the import block of `submissionIngestion.mjs`, where 3a's import now sits after #866's; #866's import and hold untouched. (The lane spoke of three import conflicts; the finished patch has one place in one file.)
+- **Ingest order:** #864's refusal is at the top of `ingestStudentSubmissions` (`functions/gradingFunctions.js:1092`), before any submission is read; #866's hold is inside the builder (`submissionIngestion.mjs:675`); the solver stamp comes after every stop. **A held or refused answer writes no record, no receipt, no evidence, and is never counted as solver-supported**, proved in the emulator through the real function.
+- **Switch off is `main`'s documents:** the golden file is byte-identical to the one taken before, and the audit regenerated it from the code of `e281c2f33`, `d65260fb4` and `68a1347a1`: the same bytes each time. In 3a no caller passes the switch.
+- 268 exported functions, same names and settings as `d65260fb4`; ledger against cut 2 exit 0; the whole build byte-exact against cut 2; 109 of 109 focused tests and challenge-finish 668 of 668 by the audit; 7 mutations, 6 caught.
+- **Two notes for 3b, ruled to the lane at 02:00 UTC as changes in 3b:** (a) the builder trusts the envelope's role when the envelope names one (a DOL question with an envelope claiming classwork is admitted if the builder is called directly; production is safe only because the one caller checks the role first): read `question.activityRole` first, with the test that kills the surviving mutation; (b) pin with behavioural tests: a flagged technique item is held with nothing written; a flagged DOL claimed as classwork is refused; and the hold-skipped mutation, caught today only by a test that reads source text.
+- The lane's gate on 3a: lint 0; platform 22,023 passed, 0 failed; rules 414; challenge-finish 668; boundaries 80; isolation 5; first load raw +0. Cuts 0 to 3a apply unchanged on `68a1347a1` (trees `987085474818`, `50158a9d912f`, `40fb0a6eb7f6`, `3f35d438dba9`; only 30 focused tests run there).
+
 ## 01:18 UTC on 2026-12-22: DELIVERED: the demo district training guide (your C), with one finding that is yours to check
 
 **`docs/plans/2026-12-22-demo-district-training-guide.md` on `claude/lane-demo-training-guide` at `86334fc48bcb`** (223 lines), with the lane's status file `docs/handoffs/lanes/demo-training-guide.md`. Two documents, nothing else changed against `main` `332df1095` (I checked the diff: 2 files, 250 added lines; no model name, no personal name or address in either). Wording read from `src/` on `332df1095`; most screens clicked through in the repository's in-memory browser test copy; read from code only and not clicked: making a class code, PIN set-up, submitting an answer, a whole Live Challenge, a whole My Math Path session. No suite run. **Not read by an audit; it is a draft to walk on the real demo district once it is up.** Lane: `session_01L3q7PPxoRfRH6SY6EmQoZW`, now idle.
