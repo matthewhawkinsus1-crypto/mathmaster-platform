@@ -1,14 +1,14 @@
 # FIRST-REVIEW-READ: a teacher's first review note on an assignment is refused
 
-Two options, each one patch on `main` d9b7ad8b57e4. Nothing here is applied to a branch.
+Two options, each one patch on `main` d9b7ad8b57e4 (both also apply on 73f7c5aeb7). Nothing here is applied to a branch.
 
 **Gates: still running when this page was written; not to be taken yet.**
 
 | Patch | Tree after it | sha256 |
 |---|---|---|
-| `option-browser.patch` | `ecd95f86671348aaa62f28d1b0a8ea0f71e70995` | `8059d58f32f7350e1cd7736f3e29074f28431b321c4d6b397e5fdca01e56ab6e` |
-| `option-rules.patch` (rules in force, and the district draft) | `f76adbf2336a11f57739c238e8862ed8c984ff7a` | `cf427fd00acdd32e98f55f99077e1fc0eac8934d1d31ee8eedcde96258e56559` |
-| `on-880-promoted-rules.patch`, on #880's head 7f193d5c404e | `2bec4da831923606e7c703453fe590ee084609dd` | `0e3a31834a113a64807810fd85425c89a41fabc4d8895d508b5bb51822b0552c` |
+| `option-browser.patch` | `24bc8da674513786c441f0e953509c494f5e63d5` | `bc6d7ba62a808cc75e9e1291bed3a62aded26bb1caf28ba417e6fc793bf5df4b` |
+| `option-rules.patch` (rules in force, and the district draft) | `9144fea8c53ebdb2088e876995aa8788aaaa7a5f` | `632dea466194f5029e6424d51eadbfe7f3c5a30a34d4e19ae161b69d19866c2d` |
+| `on-880-promoted-rules.patch`, on #880's head 7f193d5c404e | `627d242c6ba51b82a868d362c2cec99ad2b41109` | `427ce19141553f49ab07548b44b679bacfadae47baed1a168a22b71d3b3e6da6` |
 
 ## Recommendation: the browser option now, the rules hunk inside #880
 
@@ -40,6 +40,8 @@ A flag with a screenshot uploads the screenshot first (`:330`), so each refused 
 | browser option | clean | clean | saved and stored |
 
 The emulator words a refusal its own way. A live project's wording was not seen.
+
+**A test for each of the three callers, in every patch** (the review panel opening, with the assignment read beside it; the Repair Center opening; a save): they run the store's own load and save on the emulator under each set of rules. On `main` as it is, all three are red. With either option, all three are green. Putting the plain read back in the load alone turns both openings red; in the save alone, the save. A fourth test fails if a new screen starts opening reviews without a case here.
 
 **Since when:** the rule came in 1cbcba3183 and the store in 4406cd6650, both on 7 September 2026, and reached `main` the same day with #154 (24d58442e6). The store has read before writing from its first version, and the rule has asked for the owner from its first version, so this has never worked for an ordinary teacher on `main`.
 

@@ -1,6 +1,6 @@
-From 21beadc5e2d6fd277d71014a4967ca96d807b7bf Mon Sep 17 00:00:00 2001
+From 555f73387b17ae73b4a613450210f6a7acf9ae52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 09:39:09 +0000
+Date: Tue, 22 Dec 2026 10:20:34 +0000
 Subject: [PATCH] Rules: a teacher may read their own assignment review before
  it exists
 
@@ -13,11 +13,11 @@ is by its student. A stored review is decided by its ownerUid as before.
 
 The same change in the district draft.
 ---
- firestore.rules                      |  8 ++++-
- firestore.rules.district-draft       |  8 ++++-
- tests/firestore-rules.test.mjs       | 25 +++++++++++++
- tests/rules/firstReviewRead.test.mjs | 54 ++++++++++++++++++++++++++++
- 4 files changed, 93 insertions(+), 2 deletions(-)
+ firestore.rules                      |   8 +-
+ firestore.rules.district-draft       |   8 +-
+ tests/firestore-rules.test.mjs       |  25 +++++
+ tests/rules/firstReviewRead.test.mjs | 134 +++++++++++++++++++++++++++
+ 4 files changed, 173 insertions(+), 2 deletions(-)
  create mode 100644 tests/rules/firstReviewRead.test.mjs
 
 diff --git a/firestore.rules b/firestore.rules
@@ -107,10 +107,10 @@ index ecf6126c9c4c93b98056e13833c71cd9e1358168..51be51e0e51e8b1fecdc13307f2ccdf7
  await check('student CANNOT list teacher review notes', assertFails(getDocs(collection(student, 'assignmentQuestionReviews'))));
 diff --git a/tests/rules/firstReviewRead.test.mjs b/tests/rules/firstReviewRead.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6ec63e31714308f39a1345936b084436e33a277d
+index 0000000000000000000000000000000000000000..d7f13a13d3808d9a63ef0ca488edd3213fba3adc
 --- /dev/null
 +++ b/tests/rules/firstReviewRead.test.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,134 @@
 +// A TEACHER'S FIRST REVIEW OF AN ASSIGNMENT, in the rules in force and in the
 +// district draft (switch off, and enforced). The app reads the review before
 +// it exists (src/platform/preflight/assignmentQuestionReviewStore.js): the
@@ -118,7 +118,9 @@ index 0000000000000000000000000000000000000000..6ec63e31714308f39a1345936b084436
 +// The rules in force have more cases in tests/firestore-rules.test.mjs.
 +// The emulator only, made-up project ids, synthetic identities.
 +import test from 'node:test';
-+import { readFile } from 'node:fs/promises';
++import assert from 'node:assert/strict';
++import { readFile, readdir } from 'node:fs/promises';
++import { register } from 'node:module';
 +import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 +import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 +
@@ -165,6 +167,84 @@ index 0000000000000000000000000000000000000000..6ec63e31714308f39a1345936b084436
 +    await assertFails(getDoc(at(env.unauthenticatedContext().firestore(), 't-1__none')));
 +  });
 +}
++
++// THE THREE CALLERS, through the store's own load and save, on the real rules:
++// the review panel's opening (TeacherQuestionReviewPanel.jsx reads the review
++// and the assignment together, so one refusal loses both), the Repair Center's
++// opening (AssignmentQuestionEditor.jsx), and a save. Only src/firebase.js is
++// swapped, for the emulator's signed-in client, so no live project is loaded.
++register(`data:text/javascript,${encodeURIComponent(`
++export async function resolve(specifier, context, next) {
++  const store = /assignmentQuestionReviewStore\\.js\\?case=(\\d+)$/.exec(context.parentURL || '');
++  return store && specifier.endsWith('/firebase.js')
++    ? { shortCircuit: true, url: 'data:text/javascript,export const { db, auth } = globalThis.__reviewClients[' + store[1] + '];' }
++    : next(specifier, context);
++}`)}`);
++globalThis.__reviewClients = [];
++
++for (const [index, [file, enforced]] of CASES.entries()) {
++  test(`${file}${enforced ? ', enforced' : ''}: the review panel opens, the Repair Center opens and the first note saves`, async (t) => {
++    const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++    const env = await initializeTestEnvironment({
++      projectId: `demo-first-review-callers-${index}`,
++      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host, port: Number(port) },
++    });
++    t.after(() => env.cleanup());
++    await env.clearFirestore();
++    await env.withSecurityRulesDisabled(async (context) => {
++      const seed = context.firestore();
++      if (enforced) await setDoc(doc(seed, 'platformFlags/districtTenancy'), { enforced: true });
++      for (const id of ['a', 'b']) await setDoc(doc(seed, 'assignments', id), { title: `Lesson ${id}`, district: 'tx-desoto' });
++      await setDoc(doc(seed, 'assignmentQuestionReviews', 't-1__planted'), { ownerUid: 't-2', assignmentId: 'planted', teacherReviewContext: { flags: [{ note: 'theirs' }] }, district: 'tx-desoto' });
++      await setDoc(doc(seed, 'assignmentQuestionReviews', 't-1__elsewhere'), { ownerUid: 't-1', assignmentId: 'elsewhere', teacherReviewContext: { flags: [{ note: 'mine' }] }, district: 'tx-other' });
++    });
++    const db = env.authenticatedContext('t-1', { role: 'teacher', email: 't1@example.test', district: 'tx-desoto' }).firestore();
++    Object.assign(db, { callerDistrictReady: async () => {}, withCallerDistrict: (record) => ({ ...record, district: 'tx-desoto' }) });
++    globalThis.__reviewClients[index] = { db, auth: { currentUser: { uid: 't-1', email: 't1@example.test' } } };
++    const before = globalThis.__BROWSER_CARRIES_DISTRICT__;
++    globalThis.__BROWSER_CARRIES_DISTRICT__ = true;
++    t.after(() => { globalThis.__BROWSER_CARRIES_DISTRICT__ = before; });
++    const { loadAssignmentTeacherReviewContext: load, saveAssignmentTeacherReviewContext: save } = await import(`../../src/platform/preflight/assignmentQuestionReviewStore.js?case=${index}`);
++
++    await t.test('the review panel: the review and the assignment, together', async () => {
++      const [context, assignment] = await Promise.all([load('a'), getDoc(doc(db, 'assignments', 'a'))]);
++      assert.deepEqual(context.flags, []);
++      assert.equal(assignment.data().title, 'Lesson a');
++    });
++    await t.test('the Repair Center: the review alone', async () => { assert.deepEqual((await load('b')).flags, []); });
++    await t.test('a save with no review yet, then a later one that keeps when it began', async () => {
++      await save('a', { flags: [{ note: 'first' }] });
++      const ref = doc(db, 'assignmentQuestionReviews', 't-1__a');
++      const { createdAt } = (await getDoc(ref)).data();
++      await save('a', { flags: [{ note: 'second' }] });
++      const stored = (await getDoc(ref)).data();
++      assert.equal(stored.createdAt, createdAt);
++      assert.deepEqual((await load('a')).flags, [{ note: 'second' }]);
++    });
++    await t.test('a record of someone else under the teacher\'s id is neither shown nor saved over', async () => {
++      await assert.rejects(save('planted', { flags: [] }), { code: 'permission-denied' });
++      await env.withSecurityRulesDisabled(async (context) => {
++        assert.equal((await getDoc(doc(context.firestore(), 'assignmentQuestionReviews', 't-1__planted'))).data().ownerUid, 't-2');
++      });
++    });
++    await t.test('the teacher\'s own notes, stamped with another district: shown, or an error, never none', async () => {
++      if (enforced) await assert.rejects(load('elsewhere'), { code: 'permission-denied' });
++      else assert.deepEqual((await load('elsewhere')).flags, [{ note: 'mine' }]);
++    });
++  });
++}
++
++test('every screen that reads a review does it through the store, and these are the two that open one', async () => {
++  const files = (await readdir(new URL('../../src/', import.meta.url), { recursive: true })).filter((name) => /\.jsx?$/.test(name));
++  const naming = { store: [], loads: [] };
++  for (const name of files) {
++    const text = await readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8');
++    if (/['"]assignmentQuestionReviews['"]|ASSIGNMENT_QUESTION_REVIEWS_COLLECTION/.test(text)) naming.store.push(name);
++    if (/\bloadAssignmentTeacherReviewContext\(assignmentId\)/.test(text)) naming.loads.push(name);
++  }
++  assert.deepEqual(naming.store, ['platform/preflight/assignmentQuestionReviewStore.js']);
++  assert.deepEqual(naming.loads.sort(), ['AssignmentQuestionEditor.jsx', 'components/teacher/TeacherQuestionReviewPanel.jsx'], 'a new screen that opens a review: add its case above');
++});
 -- 
 2.43.0
 
