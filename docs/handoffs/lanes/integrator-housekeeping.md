@@ -11,6 +11,13 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 ## Log (newest first, UTC)
 
+### 2026-12-22 02:03 UTC: #881 (FINAL-STANDINGS-GUARD) and LEDGER-FILING-68A1347 are independent
+
+- **#881:** head `f421a173f45f782e1dec8390dab5a66b69665689` on `68a1347a1`. It shares no file with the filing.
+- **Its ledger rows:** 5, in three new records, none of which is on main: `src/components/liveChallenge/LiveChallengeStudent.jsx.json` (3), `src/platform/liveChallenge/challengeFinalRepair.js.json` (1), `src/platform/liveChallenge/challengeFinalStandingsRead.js.json` (1). The filing empties, deletes and modifies none of them.
+- **Both orders apply** and give the same tree, `24f10056013c351e3d411b9140cd996fe70cafb9`. `--check` exits 0 either way, and `switchLedger.test.mjs` is 14/14 on the combined tree.
+- **After #881 merges,** its 5 rows print as `ON THE BASE` notes (exit 0) until a later filing. They are not in this one.
+
 ### 2026-12-22 02:03 UTC: LEDGER-FILING-68A1347 delivered (one cut, #879 included)
 
 - **Patch:** `slice-patches/LEDGER-FILING-68A1347.patch`, sha256 `0585c96e7fcdac30611d84c9004d1f6b9a693a7b48a85cbecb99d239fd57a969`.
