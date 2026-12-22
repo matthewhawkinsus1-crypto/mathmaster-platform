@@ -30,7 +30,9 @@ I read every diff. Nothing is wrong in what they do so far. These are my runs, o
   No test in the patch holds this. **Suggested, not owed:** put `authorizedTeacher()` before `teachesPresenceStudent(studentId)`, as `studentCcmrPlans` does, and add the list as a case.
 - **Planted faults:** red for any error swallowed, a whole class refused, the Spotlight filter, any screenshot error swallowed, the stored list ignored, the class not asked.
   **One green, owed on `CLASS-GRADES-ONE-MOVED`:** with `gradebookNavigation.js` put back as it was, the hub gets a list where it now expects `{ students, notOpened }`, so a class's progress would not show, and all 211 related tests pass. One case has to hold what `loadClassGradeRecords` returns.
-- **Still to come:** the full rules suites (main and #880), planted faults in the rules, the full platform suite and `tests/tools`, three Live Challenge browser drivers.
+- **The rules, on main:** the full rules suite passes with both rules patches in, 433 of 433. For each of the five changed lines I let any teacher in, then took the new clause out: all ten go red (2 to 7 tests each). Leaving the image on a removed scratchpad page goes red too.
+- **What the two rules patches open, for the owner's yes:** the teacher named on a student's roster row can read that student's scratchpads, mastery, retention schedule and evidence history, including work done under an earlier teacher. Read only. An earlier teacher, a teacher of another class, another student and a visitor stay refused. They need a rules deploy.
+- **Still to come:** the rules suite on #880, the full platform suite and `tests/tools`, three Live Challenge browser drivers.
 
 ## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
 
