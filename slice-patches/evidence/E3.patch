@@ -1,0 +1,1379 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 9582463d84ba9d0647407d51133502fe1e04af94..31439f537a31d94025d1a92650de4ed0e5c39bf2 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -176,7 +176,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+-| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. It guards `suggestMyGoals`, `setMyGoal`, `getMyGoal` (S1) and the teacher's `getGoalEvidenceReport` (E1), and draws the student's My goal panel on My Math Path's My Progress (E2): the build reads it as `globalThis.__STUDENT_GOALS__` (`vite.config.js`), so off, the panel is in no built file and every built file is byte for byte what it was. The setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list), `studentGoalPanelFold.test.mjs` (the build constant equal to the profile; the screen built both ways), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
++| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. It guards `suggestMyGoals`, `setMyGoal`, `getMyGoal` (S1) and the teacher's `getGoalEvidenceReport` (E1), and draws the student's My goal panel on My Math Path's My Progress (E2): the build reads it as `globalThis.__STUDENT_GOALS__` (`vite.config.js`), so off, the panel is in no built file and every built file is byte for byte what it was. The same constant holds the teacher's goal evidence page, reached from the Standards dashboard by a class's own teacher (E3). The setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list), `studentGoalPanelFold.test.mjs` (the build constant equal to the profile; both screens built both ways), `studentGoalPanelFirstLoad.test.mjs` (no first-load file changes with it on), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ 
+ ## Outside functions/ and src/
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 4a2eee9a508c9dd82341d68814e7ec096fd77d40..083032a80c68bf32a937a98a29fd567b95dc3b09 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -385,3 +385,81 @@ Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `st
+ | Target kept when the skill changes | changing the skill clears how far |
+ | One panel for every student | the panel is one student's |
+ | Aim worded from no level | Mastered is offered only where it can be reached, and once |
++
++
++## E3: the teacher's goal evidence page, from the Standards dashboard
++
++No server function is new or changed: the page asks E1's `getGoalEvidenceReport` and nothing else. It stores nothing.
++
++- **`TexasStandardsDashboard.jsx`** (b): a "Goals" button and the page, both inside a test of `globalThis.__STUDENT_GOALS__`. The
++  classes are the ones the dashboard already has, narrowed to those whose teacher of record is the signed-in teacher. No class
++  list of any other screen is touched.
++- **`goals/GoalEvidencePage.jsx`, `goalEvidenceModel.js`, `goalEvidenceService.js`** (b): new, reached only from there.
++- **`vite.config.js`**: the three added to E2's line about modules that run nothing when imported. (No ledger row: not `src/`.)
++
++**First load: nothing, on or off.** Off, every file of the whole browser build is identical to S1c's. On, every first-load file is identical but
++for the content hashes in file names (`studentGoalPanelFirstLoad.test.mjs`, both screens together).
++
++**The copy is built, not hidden.** It is an element of its own beside the app, drawn from `printedCopy()`, which holds only what the
++teacher chose; while the page shows a report, any print, the browser's own included, prints that and nothing else. So a print
++style cannot let a name through: with "No" chosen there is no name in it to let through. The rows carry no `studentId` at all.
++
++What it does that the plan left open:
++
++- **The page takes the dashboard's place** while it is open, with a Back button, so the dashboard's own percentages are not beside it.
++- **The students choice goes back to No after each print**, and with the class or the dates.
++- **With initials or names on a copy, every skill has its entry.** The floor of 3 is for copies without students.
++- **One small skill or ten, the copy says the same words**, with no count, code or level.
++- **A copy says "Unpublished assignments are not listed."**, the screen "Assignments you have unpublished are not listed.": a copy's reader
++  may be someone else.
++- **The dates on a copy carry the year.**
++
++In a real browser, run by hand: `tests/browser/goalEvidencePage.mjs` prints real PDFs and reads them back; `tests/browser/goalJourney.mjs` takes
++one goal through both screens and the real functions on the Firestore emulator, with the real mastery trigger.
++
++Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`, `studentGoalPanelFold.test.mjs`,
++`studentGoalPanelFirstLoad.test.mjs`):
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| The button shown to root for another teacher's class | a teacher is offered their own classes only, root included |
++| A class with no teacher offered to someone with no address | a teacher is offered their own classes only, root included |
++| The page handed every class on the screen | the dashboard reaches the page only inside a test of the constant, for |
++| The button outside the fold | built with goals off, the Standards dashboard is exactly what it is wi; the dashboard reaches the page only inside a test of the constant, for |
++| The page outside the fold | built with goals off, the Standards dashboard is exactly what it is wi; the dashboard reaches the page only inside a test of the constant, for |
++| A name in the title | a copy with no choice made has no student on it; with initials or names chosen, the copy has those and still never a st; and 2 more |
++| The page title not put back | the students choice starts at No, is on the copy before any print, and |
++| The title not set for a print | the students choice starts at No, is on the copy before any print, and |
++| Students printed by default | the students choice starts at No, is on the copy before any print, and |
++| Students put on every copy | a copy with no choice made has no student on it; with initials or names chosen, the copy has those and still never a st; and 2 more |
++| Any other choice taken as names | with initials or names chosen, the copy has those and still never a st |
++| The choice kept after a print | the students choice starts at No, is on the copy before any print, and |
++| Names given for initials | with initials or names chosen, the copy has those and still never a st |
++| A nameless student named by id | with initials or names chosen, the copy has those and still never a st; the page shows the report as the server gave it, says it is not a rati |
++| The student id left in a row | with initials or names chosen, the copy has those and still never a st |
++| The floor at 2 | on a copy without students, a skill fewer than 3 chose has no entry, l |
++| The floor removed | on a copy without students, a skill fewer than 3 chose has no entry, l |
++| The small skills named | on a copy without students, a skill fewer than 3 chose has no entry, l |
++| The small skills not said | on a copy without students, a skill fewer than 3 chose has no entry, l |
++| "not a rating" off the screen | the page shows the report as the server gave it, says it is not a rati |
++| "not a rating" off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
++| The T-TESS line off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit; the page shows the report as the server gave it, says it is not a rati |
++| The T-TESS line on the screen | the page shows the report as the server gave it, says it is not a rati |
++| The T-TESS line worded differently | both "not a rating" lines and the one T-TESS line are on the copy, wit |
++| Totals shown past the limit | a level the history no longer keeps, and each limit, is said plainly |
++| A limit not said | a level the history no longer keeps, and each limit, is said plainly |
++| "I" said about an assignment | no assignment is described with "I" |
++| Created said as opened | no assignment is described with "I" |
++| One class shown for another | each class has a report component of its own |
++| A late answer shown | changing the dates takes the old report away, screen and copy, until t |
++| The old report left up while another loads | changing the dates takes the old report away, screen and copy, until t |
++| A failure asked for again by itself | dates are asked for as chosen |
++| A refusal offers Try again | dates are asked for as chosen |
++| The dates not sent | dates are asked for as chosen |
++| The notes left off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
++| Unpublished not said | the page shows the report as the server gave it, says it is not a rati |
++| "you" on the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
++| A percentage shown | both "not a rating" lines and the one T-TESS line are on the copy, wit; the page shows the report as the server gave it, says it is not a rati |
++| A level no longer on record hidden | a level the history no longer keeps, and each limit, is said plainly |
++| A combined goal has no words | with initials or names chosen, the copy has those and still never a st |
++| The page modules not marked | built with goals off, the Standards dashboard is exactly what it is wi |
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f71bcae924146e153731210c286b10a9dd137ab8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"48951d0305f30c3d","at":"+28,5","box":"b","what":"E3: the page's imports; unused with the switch off, and the build drops them (every built file identical)"},
++{"key":"581025442ca9c72c","at":"+341,6","box":"b","what":"E3: the page in the dashboard's place, inside a test of the build constant __STUDENT_GOALS__ (off); handed only the classes whose teacher of record is signed in"},
++{"key":"acd482b241f35a5f","at":"+374","box":"b","what":"E3: the Goals button, inside the same test (off), and only for a teacher with a class of their own on this screen; off, it is today's list of buttons"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fcbaee6d2d6e1ac3437576f19a00fd16325857c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8513cab86f445f80","at":"+1,223 (added)","box":"b","what":"E3's page and its printed copy: reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..24a39e4726c4a508f035e1afb38c53a15c5d53e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d22591c11afd5acb","at":"+1,126 (added)","box":"b","what":"E3's words and what a printed copy holds: imported only by the page and its fold; in no built file with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/goalEvidenceService.js.json b/docs/plans/switch-ledger/src/services/goalEvidenceService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..da8a168a1c8659b45f36e7aae1f70fcd05cc0fe2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/goalEvidenceService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"75bacfe71327a6a2","at":"+1,10 (added)","box":"b","what":"E3's call of getGoalEvidenceReport: imported only by the page and its fold; in no built file with the switch off"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb8be6b0b90c4e34c1f012956114c635c..8bd43bebc8c61e61c46d5a22ced6e73ce9c3fe55 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -25,6 +25,11 @@ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMaste
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
++// The goals of a class, for its own teacher: only in a build with student goals on (globalThis.__STUDENT_GOALS__,
++// vite.config.js). Off, nothing below uses these three and the build drops them, so this file builds as it did.
++import GoalEvidencePage from './components/teacher/goals/GoalEvidencePage.jsx';
++import { classesOfTeacher } from './platform/teacher/goalEvidenceModel.js';
++import { signedInEmail } from './services/goalEvidenceService.js';
+ 
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
+ const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+@@ -333,6 +338,12 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     ['pathway', 'TEKS Pathway'],
+   ];
+ 
++  // Its own classes among the ones this screen was given, whoever is signed in: root is offered its own classes' goals
++  // and nobody else's (the server refuses the rest).
++  if (globalThis.__STUDENT_GOALS__ && view === 'goals') {
++    return <GoalEvidencePage classes={classesOfTeacher(classOptions, signedInEmail())} startAt={classId} onClose={() => setView('matrix')} />;
++  }
++
+   return (
+     <div style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+@@ -360,7 +371,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
+-        {viewButtons.map(([key, label]) => (
++        {(globalThis.__STUDENT_GOALS__ && classesOfTeacher(classOptions, signedInEmail()).length ? [...viewButtons, ['goals', 'Goals']] : viewButtons).map(([key, label]) => (
+           <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
+         ))}
+         <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+diff --git a/src/components/teacher/goals/GoalEvidencePage.jsx b/src/components/teacher/goals/GoalEvidencePage.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..35567baab24b73956dad6ca30c819ddc4dc30fe1
+--- /dev/null
++++ b/src/components/teacher/goals/GoalEvidencePage.jsx
+@@ -0,0 +1,223 @@
++import React, { useEffect, useMemo, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
++import {
++  INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
++} from '../../../platform/teacher/goalEvidenceModel.js';
++import { fetchGoalEvidence } from '../../../services/goalEvidenceService.js';
++
++// GOALS: one class's goals, for its own teacher (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
++// claude/lane-goal-setting-build; the owner's Q140). Reached from the Standards dashboard, only in a build with student
++// goals on. It reads one report and stores nothing: not the notes, the choice of students, or that a copy was made.
++//
++// THE PRINTED COPY is its own element beside the app (portalled to the body), drawn from printedCopy(): while this page
++// shows a report, any print, the button's or the browser's own, prints that element and nothing else. The students
++// choice starts at No and goes back to No after each print.
++
++const CARD = { boxSizing: 'border-box', minWidth: 0, padding: 16, marginTop: 14, border: '1px solid var(--mm-border-soft)', borderRadius: 12, background: 'var(--mm-surface)' };
++const TEXT = { margin: '0 0 8px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55, overflowWrap: 'anywhere' };
++const MUTED = { ...TEXT, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' };
++const H3 = { margin: '0 0 10px', color: 'var(--mm-text-strong)', fontSize: 'calc(17 * var(--mm-px))' };
++const LABEL = { ...MUTED, margin: 0, fontWeight: 850 };
++const BUTTON = { minHeight: 44, minWidth: 44, padding: '10px 16px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' };
++const FIELD = { boxSizing: 'border-box', minHeight: 44, maxWidth: '100%', padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' };
++const ROW = { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' };
++const CELL = { padding: '9px 10px', textAlign: 'left', verticalAlign: 'top', borderTop: '1px solid var(--mm-border-soft)' };
++
++// Paper is black on white whatever the theme.
++const COPY_STYLE = `
++.goal-evidence-copy { display: none; }
++@media print {
++  body:has(> .goal-evidence-copy) > :not(.goal-evidence-copy) { display: none !important; }
++  body > .goal-evidence-copy { display: block !important; font-size: 11pt; line-height: 1.45; }
++  .goal-evidence-copy, .goal-evidence-copy * { color: #000 !important; background: #fff !important; visibility: visible !important; }
++  .goal-evidence-copy h1 { font-size: 17pt; margin: 0 0 4pt; letter-spacing: normal; }
++  .goal-evidence-copy h2 { font-size: 12.5pt; margin: 12pt 0 3pt; break-after: avoid; }
++  .goal-evidence-copy p, .goal-evidence-copy li { margin: 0 0 3pt; overflow-wrap: anywhere; }
++  .goal-evidence-copy section, .goal-evidence-copy tr { break-inside: avoid; }
++  .goal-evidence-copy table { width: 100%; border-collapse: collapse; }
++  .goal-evidence-copy th, .goal-evidence-copy td { padding: 3pt 6pt; border-top: 1px solid #999; text-align: left; vertical-align: top; }
++  .goal-evidence-copy .goal-evidence-notes { white-space: pre-wrap; }
++}`;
++
++function Skill({ entry, Heading }) {
++  return (
++    <section style={{ marginBottom: 14 }}>
++      <Heading>{entry.heading} ({entry.students})</Heading>
++      <p><strong>Where they started:</strong> {entry.started}</p>
++      <p><strong>Class work on this skill:</strong>{entry.classWork.length ? '' : ' Nothing recorded'}</p>
++      {entry.classWork.length > 0 && <ul>{entry.classWork.map((line, index) => <li key={`${index} ${line}`}>{line}</li>)}</ul>}
++      <p><strong>Where they are now:</strong> {entry.now}</p>
++    </section>
++  );
++}
++
++/** Rows of { who, skill, set, change, result }: they carry no student id, so neither does their place in the list. */
++function Students({ rows, cell, label, minWidth }) {
++  return (
++    <table aria-label={label} style={{ width: '100%', minWidth, borderCollapse: 'collapse' }}>
++      <thead><tr>{['Student', 'Skill', 'Level', 'Result', 'Set on'].map((name) => <th key={name} scope="col" style={cell}>{name}</th>)}</tr></thead>
++      <tbody>{rows.map((row, index) => <tr key={index}>{[row.who, row.skill, row.change, row.result, row.set].map((value, column) => <td key={column} style={cell}>{value}</td>)}</tr>)}</tbody>
++    </table>
++  );
++}
++
++function Copy({ copy }) {
++  return (
++    <div className="goal-evidence-copy" aria-hidden="true">
++      <style>{COPY_STYLE}</style>
++      <h1>{copy.title}</h1>
++      <p>{copy.dates}</p>
++      <p>{copy.notARating}</p>
++      {copy.counts && <p>{copy.counts}</p>}
++      {copy.totals.length > 0 && <ul>{copy.totals.map((line) => <li key={line}>{line}</li>)}</ul>}
++      {copy.skills.map((entry) => <Skill key={entry.standard} entry={entry} Heading="h2" />)}
++      {copy.smallSkills && <p>{copy.smallSkills}</p>}
++      {copy.inOrder && <p>{copy.inOrder}</p>}
++      {copy.students.length > 0 && <><h2>Students</h2><Students rows={copy.students} /></>}
++      {[...copy.limits, ...copy.pageNotes].map((line) => <p key={line}>{line}</p>)}
++      {copy.notes && <><h2>My notes</h2><p className="goal-evidence-notes">{copy.notes}</p></>}
++      <p>{copy.evidence}</p>
++    </div>
++  );
++}
++
++/** One class's report. Its own component, by class (`key`), so nothing of one class is ever shown, or printed, for another. */
++function ClassGoals({ classId, classLabel, load }) {
++  const [asked, setAsked] = useState({ from: null, to: null, attempt: 0 });
++  const [state, setState] = useState({ status: 'loading' });
++  const [dates, setDates] = useState({ from: '', to: '' });
++  const [include, setInclude] = useState('no');
++  const [notes, setNotes] = useState('');
++
++  useEffect(() => {
++    let left = false;
++    setState({ status: 'loading' });
++    load({ classId, from: asked.from, to: asked.to }).then(
++      (report) => {
++        if (left) return;
++        setState({ status: 'ready', report });
++        setDates({ from: report.dates.from || '', to: report.dates.to || '' });
++      },
++      (error) => {
++        console.warn('The goals report could not load:', error);
++        if (!left) setState({ status: 'failed', refused: /failed-precondition|permission-denied|invalid-argument|not-found/.test(error?.code || ''), message: error?.message });
++      },
++    );
++    return () => { left = true; };
++  }, [load, classId, asked]);
++
++  const report = state.status === 'ready' ? state.report : null;
++  const copy = useMemo(() => (report ? printedCopy(report, { classLabel, include, notes }) : null), [report, classLabel, include, notes]);
++  const title = copy?.title || null;
++
++  // The browser takes the page's title for the paper's heading and the PDF's file name.
++  useEffect(() => {
++    if (!title) return undefined;
++    let before = null;
++    const start = () => { if (before === null) before = document.title; document.title = title; };
++    const end = () => { if (before !== null) document.title = before; before = null; setInclude('no'); };
++    window.addEventListener('beforeprint', start);
++    window.addEventListener('afterprint', end);
++    return () => {
++      window.removeEventListener('beforeprint', start);
++      window.removeEventListener('afterprint', end);
++      if (before !== null) document.title = before;
++    };
++  }, [title]);
++
++  if (state.status === 'loading') return <p role="status" style={{ ...MUTED, marginTop: 14 }}>Loading the goals of {classLabel}…</p>;
++  if (state.status === 'failed') {
++    return (
++      <div role="alert" style={{ ...CARD, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
++        <p style={{ ...TEXT, color: 'inherit' }}>{state.refused && state.message ? state.message : 'The goals of this class could not be loaded. Check your connection and try again.'}</p>
++        {(!state.refused || asked.from || asked.to) && <button type="button" onClick={() => setAsked({ from: null, to: null, attempt: asked.attempt + 1 })} style={BUTTON}>Try again</button>}
++      </div>
++    );
++  }
++
++  const yearOf = report.dates.to;
++  const limits = limitLines(report);
++  return (
++    <div data-goal-evidence={classId}>
++      <div style={{ ...ROW, marginTop: 14 }}>
++        <p style={{ ...TEXT, margin: 0, flex: '1 1 200px' }}><strong>Dates: {datesLine(report.dates)}</strong></p>
++        <label style={LABEL}>From<br /><input type="date" value={dates.from} onChange={(event) => setDates({ ...dates, from: event.target.value })} style={FIELD} /></label>
++        <label style={LABEL}>To<br /><input type="date" value={dates.to} onChange={(event) => setDates({ ...dates, to: event.target.value })} style={FIELD} /></label>
++        <button type="button" onClick={() => setAsked({ from: dates.from || null, to: dates.to || null, attempt: asked.attempt + 1 })} style={BUTTON}>Change dates</button>
++      </div>
++
++      {report.totals && (
++        <div style={CARD}>
++          <p style={TEXT}>{countsLine(report)}</p>
++          <ul style={{ ...TEXT, margin: 0, paddingLeft: 20 }}>{totalLines(report.totals).map((line) => <li key={line}>{line}</li>)}</ul>
++        </div>
++      )}
++      {limits.length > 0 && <div role="note" style={{ ...CARD, background: 'var(--mm-warning-bg)' }}>{limits.map((line) => <p key={line} style={{ ...TEXT, color: 'var(--mm-warning-text)' }}>{line}</p>)}</div>}
++
++      {report.skills?.length > 0 && (
++        <div style={{ ...CARD, ...TEXT, margin: '14px 0 0' }}>
++          {report.skills.map((skill) => <Skill key={skill.standard} entry={skillEntry(skill, { yearOf })} Heading={SkillHeading} />)}
++          <p style={{ ...MUTED, margin: 0 }}>{IN_ORDER}</p>
++        </div>
++      )}
++
++      {report.students?.length > 0 && (
++        <div style={CARD}>
++          <h3 style={H3}>Students</h3>
++          <p style={MUTED}>On this screen only, unless you choose to print them. A student with more than one goal in these dates has a row for each.</p>
++          <div role="region" aria-label="Students' goals" tabIndex={0} style={{ overflowX: 'auto' }}>
++            <Students label="Students' goals" minWidth={620} cell={{ ...CELL, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }} rows={report.students.map((row) => studentRow(row, { yearOf }))} />
++          </div>
++        </div>
++      )}
++
++      {report.totals && (
++        <div style={CARD}>
++          <h3 style={H3}>A copy to print or save</h3>
++          <label style={{ ...LABEL, display: 'block' }}>
++            My notes for this copy
++            <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={2000} style={{ ...FIELD, display: 'block', width: '100%', marginTop: 6 }} />
++          </label>
++          <p style={{ ...MUTED, marginTop: 6 }}>Not saved in MathMaster. Leave out students&apos; names if you will share this copy.</p>
++          <fieldset style={{ margin: '0 0 12px', padding: 0, border: 0 }}>
++            <legend style={{ ...LABEL, padding: 0 }}>Include students</legend>
++            <div style={{ ...ROW, gap: 4 }}>
++              {INCLUDE_CHOICES.map(([value, words]) => (
++                <label key={value} style={{ ...TEXT, display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, margin: 0, padding: '0 12px 0 0', cursor: 'pointer' }}>
++                  <input type="radio" name="goal-copy-students" checked={include === value} onChange={() => setInclude(value)} style={{ width: 20, height: 20, margin: 0 }} />{words}
++                </label>
++              ))}
++            </div>
++          </fieldset>
++          <button type="button" onClick={() => window.print()} style={BUTTON}>Print or save as PDF</button>
++        </div>
++      )}
++      <div style={{ marginTop: 14 }}>{PAGE_NOTES.map((line) => <p key={line} style={MUTED}>{line}</p>)}</div>
++      {copy && createPortal(<Copy copy={copy} />, document.body)}
++    </div>
++  );
++}
++function SkillHeading({ children }) { return <h3 style={H3}>{children}</h3>; }
++
++export default function GoalEvidencePage({ classes, startAt = null, onClose, load = fetchGoalEvidence }) {
++  const [classId, setClassId] = useState(() => (classes.some((entry) => entry.classId === startAt) ? startAt : classes[0]?.classId));
++  const chosen = classes.find((entry) => entry.classId === classId) || classes[0];
++  const heading = useRef(null);
++  useEffect(() => { heading.current?.focus?.(); }, []);
++  return (
++    <div data-goal-evidence-page style={{ padding: 18, border: '1px solid var(--mm-border-soft)', borderRadius: 12, background: 'var(--mm-surface)', textAlign: 'left' }}>
++      <button type="button" onClick={onClose} style={BUTTON}>Back to TEKS &amp; Mastery</button>
++      <h2 ref={heading} tabIndex={-1} style={{ margin: '14px 0 6px' }}>Goals{chosen ? `: ${classWords(chosen)}` : ''}</h2>
++      <p style={TEXT}>{NOT_A_RATING}</p>
++      {classes.length > 1 && (
++        <label style={LABEL}>Class<br />
++          <select value={chosen.classId} onChange={(event) => setClassId(event.target.value)} style={FIELD}>
++            {classes.map((entry) => <option key={entry.classId} value={entry.classId}>{classWords(entry)}</option>)}
++          </select>
++        </label>
++      )}
++      {!chosen && <p style={TEXT}>None of the classes on this screen is yours.</p>}
++      {chosen && <ClassGoals key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} load={load} />}
++    </div>
++  );
++}
+diff --git a/src/platform/teacher/goalEvidenceModel.js b/src/platform/teacher/goalEvidenceModel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..66168ef199182b433496f422b2f4b01da9269928
+--- /dev/null
++++ b/src/platform/teacher/goalEvidenceModel.js
+@@ -0,0 +1,126 @@
++/*
++ * THE TEACHER'S GOAL EVIDENCE PAGE: ITS WORDS, AND WHAT A PRINTED COPY HOLDS
++ * (docs/plans/2026-12-22-teacher-goal-evidence-page.md on claude/lane-goal-setting-build; the owner's Q140).
++ *
++ * The report is the server's (getGoalEvidenceReport; the rule is functions/shared/goalEvidence.mjs) and is only put
++ * into words here: nothing is counted again, and no percentage, average or rating is made from it.
++ *
++ * THE COPY IS BUILT, NOT HIDDEN (printedCopy). It holds only what the teacher chose for it, so there is nothing on it
++ * for a print style, or the browser's own Print, to let through: no student unless chosen, never a student's id (it can
++ * be a district number), and on a copy without students no skill fewer than three chose.
++ *
++ * Fetched later, never in a first load, goals on or off (studentGoalPanelFirstLoad.test.mjs). Pure: no React, no network.
++ */
++import { studentLabelForTeks } from '../path/skillLabels.js';
++
++export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
++/** On the printed copy only (the owner's Q140, item 5): this line and nothing more about T-TESS. */
++export const EVIDENCE_LINE = 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.';
++export const IN_ORDER = 'Shown in the order things happened. It does not say one caused the other.';
++export const SMALL_SKILLS = 'Other skills, fewer than 3 students each';
++export const PAGE_NOTES = Object.freeze([
++  'Assignments you have unpublished are not listed.',
++  'Students who have left the class, or whose account is turned off or was combined with another, are not shown.',
++  'Print a copy before students change class or the year ends: a student who moves takes their goals off this page.',
++]);
++/** The same two facts on a copy, whose reader may be someone else: no "you", and no "I" about an assignment. */
++const COPY_NOTES = Object.freeze(['Unpublished assignments are not listed.', PAGE_NOTES[1]]);
++export const NO_NAME = 'No name on file';
++/** On a copy without students, a skill needs this many students to have an entry of its own (the owner's Q140, item 2). */
++const COPY_FLOOR = 3;
++
++export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
++
++const counted = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
++/** "Jan 12" of a day key ("2027-01-12"), with the year when it is not `yearOf`'s. A key is a day, not a moment: UTC. */
++export const dayWords = (key, { yearOf = null } = {}) => (/^\d{4}-\d{2}-\d{2}$/.test(String(key || ''))
++  ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(String(yearOf || '').slice(0, 4) === key.slice(0, 4) ? {} : { year: 'numeric' }) }).format(new Date(`${key}T00:00:00Z`))
++  : '');
++export const datesLine = ({ from, to } = {}) => (from ? `${dayWords(from, { yearOf: to })} to ${dayWords(to)}` : `Up to ${dayWords(to)}`);
++
++/** The classes on this screen whose teacher of record is the signed-in teacher: root's own too, nobody else's. */
++export const classesOfTeacher = (classes, email) => {
++  const me = String(email || '').trim().toLowerCase();
++  return me ? (Array.isArray(classes) ? classes : []).filter((entry) => String(entry?.teacherOfRecord || '').trim().toLowerCase() === me) : [];
++};
++export const classWords = (entry) => {
++  const name = String(entry?.name || '').trim();
++  const period = String(entry?.period || '').trim();
++  return name && period && !name.includes(period) ? `${period}, ${name}` : name || period || 'This class';
++};
++
++export const countsLine = ({ studentsInClass, totals }) => `${counted(studentsInClass, 'student')} in the class. ${totals.students} set a goal in these dates.`;
++/** The four numbers, which add up to the students who set a goal. */
++export const totalLines = (totals) => [
++  `${totals.reached} reached their goal`,
++  `${totals.movedUp} moved up, but not all the way to their goal`,
++  `${totals.notYet} not yet`,
++  `${totals.running} still running`,
++];
++
++const levelsWords = (levels) => levels.map(({ level, students }) => `${students} ${level || 'with a level no longer on record'}`).join(', ');
++/** Class work as its record says it: never "I" about an assignment, whose record does not say who gave it. */
++export const classWorkLine = (entry, { yearOf = null } = {}) => {
++  const day = dayWords(entry.day, { yearOf });
++  if (entry.kind === 'myRecommendation') return `${day}: I recommended it on My Path to ${counted(entry.students, 'student')}`;
++  return `${day}: ${entry.title || 'An assignment with no title'}, ${entry.dated} (${entry.questions} of ${counted(entry.of, 'question')})`;
++};
++export const skillEntry = (skill, { yearOf = null } = {}) => ({
++  standard: skill.standard,
++  heading: `${skill.standard} ${studentLabelForTeks(skill.standard)}`,
++  students: counted(skill.students, 'student'),
++  started: levelsWords(skill.started),
++  classWork: skill.classWork.map((entry) => classWorkLine(entry, { yearOf })),
++  now: levelsWords(skill.now),
++});
++
++const RESULTS = Object.freeze({
++  reached: 'Reached', movedUp: 'Moved up, but not all the way', notYet: 'Not yet', active: 'Still running', switched: 'Ended when two accounts were combined',
++});
++const change = ({ started, now, status }) => {
++  if (status === 'switched') return started || '';
++  if (!now) return `${started}, level now no longer on record`;
++  return now === started ? `${started}, no change` : `${started} to ${now}`;
++};
++/** "Rosa Maria Lopez" is "R. M. L." */
++export const initialsOf = (name) => (String(name || '').match(/[\p{L}\p{N}][^\s-]*/gu) || []).map((word) => `${[...word][0].toUpperCase()}.`).join(' ') || NO_NAME;
++/** A student's goal as a row: no student id in it, here or on a copy. */
++export const studentRow = (row, { as = 'names', yearOf = null } = {}) => ({
++  who: as === 'initials' ? initialsOf(row.name) : row.name || NO_NAME,
++  skill: row.standard,
++  set: dayWords(row.setOn, { yearOf }),
++  change: change(row),
++  result: RESULTS[row.status] || '',
++});
++
++/** What a limit or a missing date left out, said plainly. */
++export const limitLines = ({ limits = {}, undatedClassWork = false } = {}) => [
++  limits.goals ? 'This class has more than 500 goals, so no totals, skills or students are shown: any 500 of them would be an arbitrary 500.' : null,
++  limits.recommendations ? 'This class has more than 500 My Path recommendations, so none are listed.' : null,
++  limits.assignments ? 'This class has more than 200 assignments, so the class work may be incomplete.' : null,
++  undatedClassWork ? 'An assignment on one of these skills has no date on record, so it is not listed.' : null,
++].filter(Boolean);
++
++/** Everything on a printed copy. `include`: 'no' (always the starting choice), 'initials' or 'names'. */
++export const printedCopy = (report, { classLabel, include = 'no', notes = '' }) => {
++  const yearOf = report.dates.to;
++  const withStudents = include === 'initials' || include === 'names';
++  const skills = report.skills || [];
++  const shown = withStudents ? skills : skills.filter((skill) => skill.students >= COPY_FLOOR);
++  return {
++    title: `Goals: ${classLabel}`,
++    dates: datesLine(report.dates),
++    notARating: NOT_A_RATING,
++    counts: report.totals ? countsLine(report) : null,
++    totals: report.totals ? totalLines(report.totals) : [],
++    skills: shown.map((skill) => skillEntry(skill, { yearOf })),
++    // The same words for one such skill or ten: a count, a code or a level could point to one child.
++    smallSkills: shown.length < skills.length ? SMALL_SKILLS : null,
++    inOrder: shown.length ? IN_ORDER : null,
++    students: withStudents ? (report.students || []).map((row) => studentRow(row, { as: include, yearOf })) : [],
++    limits: limitLines(report),
++    pageNotes: COPY_NOTES,
++    notes: String(notes).trim(),
++    evidence: EVIDENCE_LINE,
++  };
++};
+diff --git a/src/services/goalEvidenceService.js b/src/services/goalEvidenceService.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b630c340d24cd06f0b2756bdeeb1d52d6ae47eb
+--- /dev/null
++++ b/src/services/goalEvidenceService.js
+@@ -0,0 +1,10 @@
++// THE TEACHER'S GOAL EVIDENCE REPORT: the one callable the page asks (getGoalEvidenceReport, functions/mathPathFunctions.js),
++// which answers only the class's own teacher of record and only reads. Fetched with the Standards dashboard, never in a first load.
++import { httpsCallable } from 'firebase/functions';
++import { auth, functions } from '../firebase.js';
++
++/** The signed-in teacher's own address: which classes the page is offered for. The server checks it again, verified. */
++export const signedInEmail = () => auth?.currentUser?.email || '';
++
++export const fetchGoalEvidence = async ({ classId, from = null, to = null }) => (
++  await httpsCallable(functions, 'getGoalEvidenceReport')({ classId, ...(from ? { from } : {}), ...(to ? { to } : {}) })).data;
+diff --git a/tests/browser/goalEvidencePage.mjs b/tests/browser/goalEvidencePage.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5e281f4379dce075c7dbe3cefb81b0db5127dbb
+--- /dev/null
++++ b/tests/browser/goalEvidencePage.mjs
+@@ -0,0 +1,130 @@
++// The teacher's goal evidence page in a real browser: who is offered it, what a printer gets, and how it fits.
++//
++// HOW TO RUN (it serves the screens itself; needs pdftotext and pdfinfo):
++//   node tests/browser/goalEvidencePage.mjs [folder for pictures]
++//
++// The reports are the server rule's own answers (functions/shared/goalEvidence.mjs) over made-up goals. WHAT IT CHECKS:
++//   1. The Goals button is there for a class's own teacher, and not for root or anyone else on another's class.
++//   2. PAPER, by the browser's own Print: only the copy; no student until chosen, then initials or names, never an id;
++//      the choice back at No after a print; the PDF's title names the class only; the T-TESS line on paper, not on screen.
++//   3. A copy without students: a skill fewer than 3 chose is not named; with only such skills, none is.
++//   4. Switching class while the first class's report is on its way never shows its students.
++//   5. No sideways scroll, no control under 44 px, text at 4.5 to 1: phone and desk, light and dark. No page error.
++import path from 'node:path';
++import { assignmentEvidence, buildGoalEvidence } from '../../functions/shared/goalEvidence.mjs';
++import { goalEndsAt, goalLastWeek } from '../../functions/shared/studentGoals.mjs';
++import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
++import { checks, chromium, fit, openScreens, printed, serveScreens } from './goalScreensSupport.mjs';
++
++const pictures = process.argv[2] || null;
++const DAY = 86400000;
++const NOW = Date.now();
++const TEACHER = { role: 'teacher', email: 'goals@example.test' };
++const ROOT = { role: 'teacher', email: 'root@example.test' };
++const PEOPLE = { c1: ['Rosa Maria Lopez', 'Dev Kapoor', 'Ana Diaz', 'Lee Park', 'Sam Osei'], c2: ['Mia Chen', 'Omar Haddad'] };
++const students = Object.entries(PEOPLE).flatMap(([classId, names]) => names.map((displayName, index) => ({ id: `22145${classId.slice(1)}${index}`, displayName, classId })));
++const reportFor = (classId) => {
++  const roster = students.filter((student) => student.classId === classId);
++  const goals = roster.map((student, index) => {
++    const startsAt = NOW - (index === 1 ? 5 : 40) * DAY;
++    return { id: `g${student.id}`, studentId: student.id, classId, standard: index < 3 ? 'A.3C' : 'A.5A', target: 'oneLevel', start: { status: 'Developing' }, startsAt, endsAt: goalEndsAt(startsAt), status: 'active' };
++  });
++  return { success: true, classId, ...buildGoalEvidence({
++    now: NOW, students: roster, goals, teacherEmail: TEACHER.email,
++    histories: Object.fromEntries(goals.map((goal, index) => [goal.studentId, { weeks: { [goalLastWeek(goal)]: { skills: { [goal.standard]: [70, MASTERY_STATUS_CODE[index ? 'Developing' : 'Secure']] } } } }])),
++    assignments: [assignmentEvidence({ id: 'a', assignment: { title: 'Slope from tables', releaseAt: new Date(NOW - 30 * DAY).toISOString(), sections: [{ questions: [{ standards: { primary: ['A.3C'] } }, {}] }] } })],
++    recommendations: [{ studentId: roster[0].id, teacherEmail: TEACHER.email, teksCode: 'A.3C', action: 'recommend', createdAt: new Date(NOW - 20 * DAY).toISOString() }],
++  }) };
++};
++const wait = {};
++const answer = async (name, { data }) => {
++  if (name !== 'getGoalEvidenceReport') throw Object.assign(new Error(`${name} is not this page's`), { code: 'internal' });
++  await wait[data.classId];
++  return reportFor(data.classId);
++};
++const CLASSES = [
++  { classId: 'c1', name: 'Grade 8 Math', period: 'Period 3', teacherOfRecord: TEACHER.email },
++  { classId: 'c2', name: 'Grade 8 Math', period: 'Period 5', teacherOfRecord: TEACHER.email },
++];
++const props = { classes: CLASSES, allStudents: students.map((student) => ({ ...student, status: 'active' })), assignments: [] };
++const names = students.map((student) => student.displayName);
++const ids = students.map((student) => student.id);
++const has = (text, words) => words.filter((word) => text.includes(word));
++
++const { check, done } = checks();
++const screens = await serveScreens(5232);
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++try {
++  const { page, errors, show, close } = await openScreens(browser, screens.origin, answer);
++  const button = page.getByRole('button', { name: 'Goals', exact: true });
++  await show(ROOT, props);
++  await page.getByRole('button', { name: 'TEKS Registry' }).waitFor();
++  check(await button.count() === 0, 'root is not offered the goals of another teacher\'s classes');
++  await show(ROOT, { ...props, classes: [CLASSES[0], { ...CLASSES[1], teacherOfRecord: ROOT.email }] });
++  await button.click();
++  await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
++  check(await page.getByRole('combobox').count() === 0, 'root as a class\'s own teacher sees that class, and is offered no other');
++
++  await show(TEACHER, props);
++  await button.click();
++  await page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
++  const screen = await page.locator('[data-goal-evidence-page]').innerText();
++  check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves T-TESS to the copy');
++  check(screen.includes('This page is not a rating, of a student or of a teacher.'), 'the screen says it is not a rating');
++
++  let copy = await printed(page, pictures && path.join(pictures, 'copy-without-students.pdf'));
++  check(!has(copy.text, [...names, ...ids, 'R. M. L.']).length, `by default no student is on the paper: ${copy.text.slice(0, 120)}…`);
++  check(copy.text.includes('This page is not a rating') && copy.text.includes('I may use this page as my own evidence, for example for T-TESS. It is not a rating.'), 'both "not a rating" lines and the T-TESS line are on the paper');
++  check(!/Back to TEKS|Include students|My notes for this copy|Print or save/.test(copy.text), 'nothing of the screen is on the paper');
++  check(copy.text.includes('A.3C') && !copy.text.includes('A.5A') && copy.text.includes('Other skills, fewer than 3 students each'), 'a skill 2 students chose is not named');
++  check(copy.title === 'Goals: Period 3, Grade 8 Math', `the PDF is titled by the class only: "${copy.title}"`);
++
++  await page.getByLabel('Initials').check();
++  copy = await printed(page);
++  check(copy.text.includes('R. M. L.') && !has(copy.text, [...names, ...ids]).length, 'with Initials chosen: initials, no name, no id');
++  check(await page.getByLabel('No', { exact: true }).isChecked(), 'the choice is back at No after a print');
++  copy = await printed(page);
++  check(!copy.text.includes('R. M. L.'), 'and the next print has no student');
++  await page.getByLabel('Names').check();
++  await page.getByLabel('My notes for this copy').fill('We regrouped after this.');
++  copy = await printed(page, pictures && path.join(pictures, 'copy-with-names.pdf'));
++  check(has(copy.text, PEOPLE.c1).length === 5 && !has(copy.text, [...PEOPLE.c2, ...ids]).length && copy.text.includes('We regrouped after this.'), 'with Names chosen: this class\'s names, no id, and the notes');
++  check(!has(copy.title, names).length, 'no student in the PDF\'s title');
++
++  let release;
++  wait.c1 = new Promise((resolve) => { release = resolve; });
++  await page.getByRole('combobox').selectOption('c2');
++  await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
++  check(!has(await page.locator('body').innerText(), PEOPLE.c1).length, 'the second class shows none of the first\'s students');
++  copy = await printed(page);
++  check(copy.text.includes('Other skills, fewer than 3 students each') && !/A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy where every skill is small names no skill and no level');
++  await page.getByRole('combobox').selectOption('c1');
++  await page.getByText('Loading the goals of Period 3').waitFor();
++  check(!has(await page.locator('body').textContent(), names).length, 'while a class loads, no student is on the page or its copy');
++  await page.getByRole('combobox').selectOption('c2');
++  release();
++  await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
++  await page.waitForTimeout(500);
++  check(!has(await page.locator('body').textContent(), PEOPLE.c1).length, 'the first class\'s late answer is never shown');
++  await page.getByRole('button', { name: /Back to TEKS/ }).click();
++  await page.getByRole('button', { name: 'TEKS Registry' }).waitFor();
++  check(await page.locator('.goal-evidence-copy').count() === 0, 'leaving the page leaves no copy behind, so other screens print as before');
++  check(!errors.length, `no page error ${errors.join(' | ')}`);
++  await close();
++
++  for (const [name, viewport, colorScheme] of [['phone light', { width: 375, height: 812 }, 'light'], ['phone dark', { width: 375, height: 812 }, 'dark'], ['desk light', { width: 1366, height: 900 }, 'light'], ['desk dark', { width: 1366, height: 900 }, 'dark']]) {
++    const at = await openScreens(browser, screens.origin, answer, { viewport, colorScheme });
++    await at.show(TEACHER, props);
++    await at.page.getByRole('button', { name: 'Goals', exact: true }).click();
++    await at.page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
++    const seen = await fit(at.page, '[data-goal-evidence-page]');
++    check(seen.sideways <= 0 && !seen.small.length && !seen.dim.length && !at.errors.length, `${name}: fits, 44 px, readable ${JSON.stringify(seen)}`);
++    check((await at.page.evaluate(() => document.activeElement.textContent)).startsWith('Goals'), `${name}: focus is on the page's heading`);
++    if (pictures) await at.page.locator('[data-goal-evidence-page]').screenshot({ path: path.join(pictures, `${name.replace(' ', '-')}.png`) });
++    await at.close();
++  }
++} finally {
++  await browser.close();
++  await screens.close();
++}
++process.exit(done());
+diff --git a/tests/browser/goalJourney.mjs b/tests/browser/goalJourney.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d6bd2ec1b591af9c2e7ff29b72bbf1025d20fe7
+--- /dev/null
++++ b/tests/browser/goalJourney.mjs
+@@ -0,0 +1,114 @@
++// ONE GOAL, THROUGH BOTH SCREENS AND THE REAL FUNCTIONS: a student sets a goal, does some work, and their teacher sees it
++// and prints a copy (the goal-setting plan's slice E3).
++//
++// HOW TO RUN (Firestore emulator only; it serves the screens itself):
++//   npx firebase emulators:exec --only firestore --project mathmaster-finish-harness --config tests/browser/emulator/firebase.json \
++//     "node --import ./tests/integration/support/emulatorTransactions.mjs tests/browser/goalJourney.mjs"
++//
++// The screens' callables are answered by the deployed functions themselves (functions/platformEntry.js), with student
++// goals and district stamping stood in as on; the shipped switches are not touched. The student's work is answers on
++// record, scored by the real mastery trigger. The page is asked for as the student and as the teacher, and as two people
++// who must be refused.
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { checks, chromium, openScreens, printed, root, serveScreens } from './goalScreensSupport.mjs';
++
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run it in the Firestore emulator (see the top of this file).');
++const functionsRequire = createRequire(path.join(root, 'functions/index.js'));
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++const { goalEndsAt } = await import('../../functions/shared/studentGoals.mjs');
++const { goalDay } = await import('../../src/platform/student/studentGoalModel.js');
++standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: true });
++tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++
++const DISTRICT = resolveDistrictProfile().id;
++const DAY = 86400000;
++const TEACHER = { role: 'teacher', email: 'gj.teacher@example.test' };
++const STUDENT = { role: 'student', studentId: '9914501' };
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++let answers = 0;
++/** One answer of the student's on 8.5I, as grading records it, then scored by the trigger. */
++const answerQuestion = async ({ correct, at }) => {
++  answers += 1;
++  const ref = db.doc(`grades/${STUDENT.studentId}/evidenceEvents/gj-${answers}`);
++  await ref.set({ eventKey: ref.id, studentId: STUDENT.studentId, occurredAt: at, alignmentKeys: ['texas:8.5I'], performance: { score: correct ? 1 : 0, isCorrect: correct, attemptNumber: 1, isMathematicallyIndependent: true }, source: { kind: 'assignment', activityRole: 'practice' }, rigor: { dok: 2 }, supportUsage: {}, [tenancy.DISTRICT_FIELD]: DISTRICT });
++  await backend.updateMyMathPathMasteryFromEvidence.run({ params: { studentId: STUDENT.studentId, eventId: ref.id }, data: await ref.get() });
++};
++await put('classes/gj-class', { classId: 'gj-class', name: 'Grade 8 Math', period: 'Period 3', teacherOfRecord: TEACHER.email, status: 'active', course: 'grade8' });
++await put(`grades/${STUDENT.studentId}`, { classId: 'gj-class', status: 'active', displayName: 'Rosa Maria Lopez', assignedTeacherEmail: TEACHER.email });
++await put('assignments/gj-lesson', { title: 'Slope from tables', assignedClassIds: ['gj-class'], releaseAt: new Date(Date.now() - 60000).toISOString(), sections: [{ questions: [{ alignments: [{ framework: 'teks', code: '8.5I', role: 'primary' }] }, { alignments: [{ framework: 'teks', code: '8.5I', role: 'primary' }], teacherExcluded: true }] }] });
++for (const [index, correct] of [true, false, true, false, true].entries()) await answerQuestion({ correct, at: Date.now() - (6 - index) * DAY }); // eslint-disable-line no-await-in-loop
++
++const calls = [];
++const answer = async (name, { as, data }) => {
++  calls.push(name);
++  const token = as.role === 'student' ? { role: 'student', studentId: as.studentId } : { role: 'teacher', email: as.email, email_verified: true };
++  try { return await backend[name].run({ auth: { uid: as.studentId || as.email, token: { ...token, [tenancy.DISTRICT_FIELD]: DISTRICT } }, data }); } catch (error) {
++    throw Object.assign(new Error(error.message), { code: error.code, details: error.details });
++  }
++};
++const { check, done } = checks();
++const screens = await serveScreens(5233);
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++try {
++  const { page, errors, show, close } = await openScreens(browser, screens.origin, answer);
++  await show(STUDENT);
++  await page.getByRole('button', { name: 'Set a goal' }).click();
++  const skill = page.getByRole('radio').first();
++  await skill.waitFor();
++  const offer = await page.locator('[data-goal-step]').innerText();
++  check(/5 tries, 3 right/.test(offer), `the student is offered the skill they have worked on: ${/You are at.*right\./.exec(offer)?.[0]}`);
++  await skill.check();
++  await page.getByRole('button', { name: 'Next' }).click();
++  await page.getByRole('radio').first().check();
++  await page.getByRole('button', { name: 'Next' }).click();
++  await page.getByLabel('get one wrong').check();
++  await page.getByLabel('use Ask my teacher').check();
++  await page.evaluate(() => { const button = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Set my goal'); button.click(); button.click(); });
++  await page.locator('[data-goal-running]').waitFor();
++  const stored = (await db.collection('studentGoals').where('studentId', '==', STUDENT.studentId).get()).docs.map((doc) => doc.data());
++  check(stored.length === 1 && stored[0].standard === '8.5I' && stored[0][tenancy.DISTRICT_FIELD] === DISTRICT, 'one goal is on record, with its district, though Set was pressed twice');
++  const card = await page.locator('[data-goal-running]').innerText();
++  check(card.includes(`You can set a new goal on ${goalDay(goalEndsAt(stored[0].startsAt))}.`) && stored[0].endsAt === goalEndsAt(stored[0].startsAt), 'the day on the card is the day on record');
++
++  const start = stored[0].start.status;
++  for (let count = 0; count < 8; count += 1) await answerQuestion({ correct: true, at: Date.now() }); // eslint-disable-line no-await-in-loop
++  await show(STUDENT);
++  await page.locator('[data-goal-running]').waitFor();
++  const later = await page.locator('[data-goal-running]').innerText();
++  const now = /Now: ([^.]+)\./.exec(later)[1];
++  check(now !== start && /This week: \d+ tries/.test(later), `after eight right answers the student's card moved: ${start} to ${now}`);
++
++  const dashboard = { classes: [{ classId: 'gj-class', name: 'Grade 8 Math', period: 'Period 3', teacherOfRecord: TEACHER.email }], allStudents: [{ id: STUDENT.studentId, displayName: 'Rosa Maria Lopez', classId: 'gj-class', status: 'active' }], assignments: [] };
++  const before = JSON.stringify((await db.collection('studentGoals').get()).docs.map((doc) => doc.data()));
++  await show(TEACHER, dashboard);
++  await page.getByRole('button', { name: 'Goals', exact: true }).click();
++  const report = page.locator('[data-goal-evidence]');
++  await report.getByText('1 student in the class').waitFor();
++  const seen = await report.innerText();
++  check(seen.includes('Rosa Maria Lopez') && seen.includes(`${start} to ${now}`) && seen.includes('1 still running'), 'the teacher sees the same goal and the same levels');
++  check(seen.includes('Slope from tables, opened (1 of 1 question)'), 'and the class work on it, without the question the teacher excluded');
++  check(JSON.stringify((await db.collection('studentGoals').get()).docs.map((doc) => doc.data())) === before, 'opening the page changed no goal');
++  let copy = await printed(page);
++  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS'), 'the copy: no student, no id, and one student\'s skill is not named');
++  await page.getByLabel('Initials').check();
++  copy = await printed(page);
++  check(copy.text.includes('R. M. L.') && !/Rosa|9914501/.test(copy.text), 'with Initials: initials only');
++
++  const refused = async (who) => { try { await answer('getGoalEvidenceReport', { as: who, data: { classId: 'gj-class' } }); return false; } catch (error) { return error.code === 'permission-denied'; } };
++  check(await refused({ role: 'teacher', email: 'another@example.test' }), 'another teacher is refused by the server');
++  check(await refused(STUDENT), 'a student is refused by the server');
++  check(!errors.length, `no page error ${errors.join(' | ')}`);
++  await close();
++} finally {
++  await browser.close();
++  await screens.close();
++}
++process.exit(done());
+diff --git a/tests/browser/goalScreens.html b/tests/browser/goalScreens.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..89940a53167face6390df36eb02f6fb42cfdbed8
+--- /dev/null
++++ b/tests/browser/goalScreens.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Goals screens check</title></head>
++  <body style="margin:0">
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/goalScreensMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/goalScreens.vite.config.mjs b/tests/browser/goalScreens.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9346a6c2c55a04d9b531da78554e30de3cc5ba1
+--- /dev/null
++++ b/tests/browser/goalScreens.vite.config.mjs
+@@ -0,0 +1,30 @@
++/*
++ * The app's own Vite config with student goals ON, for the two browser checks of the goals screens
++ * (tests/browser/goalEvidencePage.mjs, tests/browser/goalJourney.mjs). Firebase is replaced by a stand-in whose
++ * callables ask the page's own origin ("/__goals/<function>"), which each check answers itself: the first from the
++ * server's rule, the second from the real functions on the Firestore emulator. The shipped switch is not touched.
++ *
++ *   npx vite --config tests/browser/goalScreens.vite.config.mjs --host 127.0.0.1 --port 5232 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const standIn = path.join(root, 'tests/browser/goalScreensFirebase.js');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    cacheDir: path.join(root, 'node_modules/.vite-goal-screens'),
++    define: { ...base.define, 'globalThis.__STUDENT_GOALS__': 'true' },
++    resolve: { ...base.resolve, alias: [
++      { find: /^(?:\.\.?\/)+firebase(?:App)?(?:\.js)?$/, replacement: standIn },
++      { find: /^firebase\/functions$/, replacement: standIn },
++      ...base.resolve.alias,
++    ] },
++  };
++});
+diff --git a/tests/browser/goalScreensFirebase.js b/tests/browser/goalScreensFirebase.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..23a25892c77e715565c09a7647eba23789a4043c
+--- /dev/null
++++ b/tests/browser/goalScreensFirebase.js
+@@ -0,0 +1,15 @@
++// Stands in for src/firebase.js and firebase/functions in the goals screens' browser checks (goalScreens.vite.config.mjs).
++// A callable posts to this page's own origin; the check answers. `as` says who is signed in (goalScreensMain.jsx).
++export const app = null;
++export const db = null;
++export const functions = null;
++export const storage = null;
++export const auth = { get currentUser() { return { email: window.__mmSignedIn?.email || null }; } };
++export const getFunctions = () => null;
++export const connectFunctionsEmulator = () => {};
++export const httpsCallable = (_functions, name) => async (data) => {
++  const response = await fetch(`/__goals/${name}`, { method: 'POST', body: JSON.stringify({ as: window.__mmSignedIn, data }) });
++  const answer = await response.json();
++  if (answer.error) throw Object.assign(new Error(answer.error.message), { code: `functions/${answer.error.code}`, details: answer.error.details });
++  return { data: answer.data };
++};
+diff --git a/tests/browser/goalScreensMain.jsx b/tests/browser/goalScreensMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..d15b526670666f1709182dac0067593ac1435e9d
+--- /dev/null
++++ b/tests/browser/goalScreensMain.jsx
+@@ -0,0 +1,23 @@
++// The two real screens with goals on: the student's My Progress (MyMathPathExperience) and the teacher's Standards
++// dashboard. The check says who is signed in and what the dashboard is given: window.__mmShow(person, props).
++import React, { useEffect, useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../src/index.css';
++import '../../src/App.css';
++import { MyMathPathExperience } from '../../src/components/student/MyMathPathApp.jsx';
++import TexasStandardsDashboard from '../../src/TexasStandardsDashboard.jsx';
++
++let notify = null;
++window.__mmShow = (person, props = {}) => { window.__mmSignedIn = person; notify({ person, props, at: Date.now() }); };
++const noRecord = async () => [];
++
++function Screens() {
++  const [shown, setShown] = useState(null);
++  useEffect(() => { notify = setShown; window.__mmReady = true; }, []);
++  if (!shown) return null;
++  const { person, props, at } = shown;
++  return person.role === 'student'
++    ? <MyMathPathExperience key={at} studentId={person.studentId} studentName="Ava" initialTab="progress" coverageOverride={{}} {...props} />
++    : <main style={{ padding: 16 }}><TexasStandardsDashboard key={at} loadServerMastery={noRecord} {...props} /></main>;
++}
++createRoot(document.getElementById('root')).render(<Screens />);
+diff --git a/tests/browser/goalScreensSupport.mjs b/tests/browser/goalScreensSupport.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..42c24734f049544b7286db04b170b79949128e24
+--- /dev/null
++++ b/tests/browser/goalScreensSupport.mjs
+@@ -0,0 +1,73 @@
++// What the goals screens' two browser checks share: the real screens served with goals on (goalScreens.vite.config.mjs),
++// a page whose callables the check answers, what a printer would get, and how the screen fits.
++import { execFileSync } from 'node:child_process';
++import { writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
++
++export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++export const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++export const serveScreens = async (port) => {
++  const server = await createServer({ configFile: path.join(root, 'tests/browser/goalScreens.vite.config.mjs'), root, logLevel: 'error', server: { host: '127.0.0.1', port, strictPort: true, hmr: false } });
++  await server.listen();
++  return { origin: `http://127.0.0.1:${port}`, close: () => server.close() };
++};
++
++export const checks = () => {
++  const failed = [];
++  const check = (ok, words) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}`); if (!ok) failed.push(words); };
++  return { check, done: () => { console.log(failed.length ? `\n${failed.length} problem(s)` : '\nAll checks passed.'); return failed.length ? 1 : 0; } };
++};
++
++/** A page of the screens. `answer(name, { as, data })` answers a callable, or throws { code, message, details }. */
++export const openScreens = async (browser, origin, answer, options = {}) => {
++  const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2, ...options });
++  const errors = [];
++  await context.route('**/*', async (route) => {
++    const url = new URL(route.request().url());
++    if (url.origin !== origin) return url.protocol === 'data:' || url.protocol === 'blob:' ? route.continue() : route.abort();
++    if (!url.pathname.startsWith('/__goals/')) return route.continue();
++    let body;
++    try { body = { data: await answer(url.pathname.slice('/__goals/'.length), JSON.parse(route.request().postData())) }; } catch (error) {
++      body = { error: { code: error.code || 'internal', message: error.message, details: error.details } };
++    }
++    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }).catch(() => {});
++  });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => errors.push(error.message));
++  // The stand-in has no database, so My Progress's own cards cannot load beside the goal panel.
++  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/^Failed to load resource|^My Progress could not load:/.test(message.text())) errors.push(message.text().slice(0, 200)); });
++  await page.goto(`${origin}/tests/browser/goalScreens.html`);
++  await page.waitForFunction(() => window.__mmReady === true);
++  if (options.colorScheme) await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, options.colorScheme);
++  return { page, errors, show: (person, props) => page.evaluate(([who, what]) => window.__mmShow(who, what), [person, props]), close: () => context.close() };
++};
++
++/** What the browser's own Print gives: the text on the paper, and the title a PDF would be saved under. */
++export const printed = async (page, saveAs = null) => {
++  const file = saveAs || path.join(os.tmpdir(), `goals-copy-${process.pid}.pdf`);
++  writeFileSync(file, await page.pdf({ format: 'Letter', margin: { top: '0.5in', bottom: '0.5in', left: '0.5in', right: '0.5in' } }));
++  const text = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ').trim();
++  const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' });
++  return { text, title: /^Title:\s*(.*)$/m.exec(info)?.[1]?.trim() || '', pages: Number(/^Pages:\s*(\d+)/m.exec(info)[1]) };
++};
++
++/** Sideways scroll, controls under 44 px, and text under 4.5 to 1, inside `selector`. */
++export const fit = (page, selector) => page.evaluate((within) => {
++  const inside = document.querySelector(within);
++  const rgb = (value) => (value.match(/[\d.]+/g) || []).map(Number);
++  const light = ([r, g, b]) => [r, g, b].map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)).reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++  const behind = (node) => { for (let at = node; at; at = at.parentElement) { const color = rgb(getComputedStyle(at).backgroundColor); if (color.length === 3 || color[3] === 1) return color; } return [255, 255, 255]; };
++  const dim = [];
++  for (const node of inside.querySelectorAll('*')) {
++    if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())) continue;
++    const [a, b] = [light(rgb(getComputedStyle(node).color)), light(behind(node))].sort((x, y) => y - x);
++    if ((a + 0.05) / (b + 0.05) < 4.5) dim.push(node.textContent.trim().slice(0, 40));
++  }
++  const small = [...inside.querySelectorAll('button, input, select, textarea')].map((node) => (node.type === 'radio' ? node.closest('label') : node))
++    .filter((node) => { const box = node.getBoundingClientRect(); return box.height < 43.5 || box.width < 43.5; }).map((node) => (node.textContent || node.type).slice(0, 30));
++  return { sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, small, dim };
++}, selector);
+diff --git a/tests/platform/goalEvidencePage.test.mjs b/tests/platform/goalEvidencePage.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..26169ef197c0baaf15da8d345da47091b0c0738d
+--- /dev/null
++++ b/tests/platform/goalEvidencePage.test.mjs
+@@ -0,0 +1,265 @@
++// THE TEACHER'S GOAL EVIDENCE PAGE (reached from the Standards dashboard; the goal-setting plan's slice E3, the owner's
++// Q140). The reports here are the server rule's own answers (functions/shared/goalEvidence.mjs buildGoalEvidence) over
++// made-up goals, never answers written by hand. The page is the real one, its hooks kept from render to render. What a
++// printer really gets, in a real browser: tests/browser/goalEvidencePage.mjs. That goals off builds what was built
++// before, and goals on adds nothing to a first load: studentGoalPanelFold.test.mjs, studentGoalPanelFirstLoad.test.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { assignmentEvidence, buildGoalEvidence } from '../../functions/shared/goalEvidence.mjs';
++import { GOAL_STATUS, goalEndsAt, goalLastWeek } from '../../functions/shared/studentGoals.mjs';
++import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
++import {
++  EVIDENCE_LINE, IN_ORDER, NOT_A_RATING, NO_NAME, SMALL_SKILLS, classWorkLine, classesOfTeacher, datesLine, initialsOf, limitLines, printedCopy, studentRow,
++} from '../../src/platform/teacher/goalEvidenceModel.js';
++
++const at = (iso) => Date.parse(iso);
++const NOW = at('2027-03-06T18:00:00Z');
++const TEACHER = 'goals@example.test';
++const START = at('2027-01-12T15:00:00Z');
++const goalOf = (studentId, over = {}) => {
++  const startsAt = over.startsAt ?? START;
++  return { id: `g-${studentId}`, studentId, classId: 'c1', standard: '8.5I', target: 'oneLevel', start: { status: 'Developing', estimate: 61 }, startsAt, endsAt: goalEndsAt(startsAt), status: GOAL_STATUS.ACTIVE, ...over };
++};
++const historyAt = (goal, level) => ({ weeks: { [goalLastWeek(goal)]: { skills: { [goal.standard]: [72, MASTERY_STATUS_CODE[level]] } } } });
++// Ids that look like district numbers: none may reach a copy.
++const NAMES = { 2214501: 'Rosa Maria Lopez', 2214502: 'Dev Kapoor', 2214503: 'Ana Diaz', 2214504: 'Lee Park', 2214505: null };
++const IDS = Object.keys(NAMES);
++const students = IDS.map((id) => ({ id, ...(NAMES[id] ? { displayName: NAMES[id] } : {}) }));
++const reportOf = ({ goals, levels = {}, ...over } = {}) => buildGoalEvidence({
++  now: NOW, dates: { to: '2027-03-06' }, students, goals, teacherEmail: TEACHER,
++  histories: Object.fromEntries(goals.map((goal) => [goal.studentId, historyAt(goal, levels[goal.studentId] || 'Developing')])), ...over,
++});
++const SLOPE = assignmentEvidence({ id: 'a1', assignment: { title: 'Slope from tables', releaseAt: '2027-01-14T15:00:00Z', sections: [{ questions: [{ standards: { primary: ['8.5I'] } }, { standards: { primary: ['8.7C'] } }] }] } });
++const recommended = (studentId) => ({ studentId, teacherEmail: TEACHER, teksCode: '8.5I', action: 'recommend', createdAt: '2027-01-20T15:00:00Z' });
++/** Three students on 8.5I, one alone on 8.7C, one goal ended by a combine. */
++const full = () => reportOf({
++  goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[2]), goalOf(IDS[3], { standard: '8.7C' }), goalOf(IDS[4], { status: GOAL_STATUS.SWITCHED })],
++  levels: { [IDS[0]]: 'Secure' }, assignments: [SLOPE], recommendations: [recommended(IDS[0]), recommended(IDS[1])],
++});
++const copyOf = (report, over = {}) => printedCopy(report, { classLabel: 'Period 3, Grade 8 Math', ...over });
++const PERCENT = /%|percent|average|estimate|score/i;
++
++/* ------------------------------------------------------------- the copy */
++test('a copy with no choice made has no student on it: no name, no initials, no id, whatever the screen shows', () => {
++  const report = full();
++  const text = JSON.stringify(copyOf(report));
++  assert.deepEqual(copyOf(report).students, []);
++  for (const id of IDS) assert.equal(text.includes(id), false, `id ${id}`);
++  for (const name of Object.values(NAMES).filter(Boolean)) for (const part of name.split(' ')) assert.doesNotMatch(text, new RegExp(`\\b${part}\\b`), part);
++});
++
++test('with initials or names chosen, the copy has those and still never a student id; a student with no name on file is not named by it', () => {
++  const report = full();
++  const initials = copyOf(report, { include: 'initials' });
++  assert.deepEqual(initials.students.map(({ who }) => who), ['R. M. L.', 'D. K.', 'A. D.', 'L. P.', NO_NAME]);
++  assert.doesNotMatch(JSON.stringify(initials), /Rosa|Lopez|Kapoor/);
++  const names = copyOf(report, { include: 'names' });
++  assert.deepEqual(names.students.map(({ who }) => who), ['Rosa Maria Lopez', 'Dev Kapoor', 'Ana Diaz', 'Lee Park', NO_NAME]);
++  for (const copy of [initials, names]) for (const id of IDS) assert.equal(JSON.stringify(copy).includes(id), false, `id ${id}`);
++  assert.deepEqual(names.students[0], { who: 'Rosa Maria Lopez', skill: '8.5I', set: 'Jan 12', change: 'Developing to Secure', result: 'Reached' });
++  assert.deepEqual([names.students[1].change, names.students[1].result], ['Developing, no change', 'Not yet']);
++  assert.equal(names.students[4].result, 'Ended when two accounts were combined');
++  assert.equal(names.skills.length, 2, 'with students on the copy every skill has its entry');
++  assert.equal(initialsOf('Ñandú O’Brien-Smith'), 'Ñ. O. S.');
++  assert.equal(copyOf(report, { include: 'anything else' }).students.length, 0, 'only the two choices put students on it');
++});
++
++test('on a copy without students, a skill fewer than 3 chose has no entry, level or code: one such skill, several, or every one', () => {
++  const one = copyOf(full());
++  assert.deepEqual([one.skills.map(({ standard }) => standard), one.smallSkills], [['8.5I'], SMALL_SKILLS]);
++  assert.equal(JSON.stringify(one).includes('8.7C'), false);
++
++  const several = copyOf(reportOf({ goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[2]), goalOf(IDS[3], { standard: '8.7C' }), goalOf(IDS[4], { standard: '8.4C' })] }));
++  assert.equal(several.smallSkills, one.smallSkills, 'the same words however many there are');
++
++  const every = copyOf(reportOf({ goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[3], { standard: '8.7C' })], levels: { [IDS[0]]: 'Secure' } }));
++  assert.deepEqual([every.skills, every.smallSkills, every.inOrder], [[], SMALL_SKILLS, null]);
++  assert.doesNotMatch(JSON.stringify(every), /8\.5I|8\.7C|Developing|Secure/, 'no level and no code');
++  assert.equal(copyOf(reportOf({ goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[2])] })).smallSkills, null, 'nothing said when there are none');
++});
++
++test('both "not a rating" lines and the one T-TESS line are on the copy, with the teacher\'s notes; no student is in its title', () => {
++  const copy = copyOf(full(), { include: 'names', notes: '  I regrouped them after this.  ' });
++  assert.deepEqual([copy.notARating, copy.evidence, copy.notes], [NOT_A_RATING, EVIDENCE_LINE, 'I regrouped them after this.']);
++  assert.match(NOT_A_RATING, /This page is not a rating, of a student or of a teacher\./);
++  assert.equal(EVIDENCE_LINE, 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.');
++  assert.equal(copy.title, 'Goals: Period 3, Grade 8 Math');
++  assert.equal(copy.dates, 'Jan 12 to Mar 6, 2027', 'a copy is kept: the year is on it');
++  assert.doesNotMatch(JSON.stringify(copy), PERCENT);
++  assert.ok(copy.pageNotes.includes('Unpublished assignments are not listed.'));
++  assert.doesNotMatch(JSON.stringify(copyOf(full())), /\byou\b/i, 'its reader may be someone else');
++});
++
++/* ------------------------------------------------------------- the words */
++test('no assignment is described with "I"; a My Path recommendation of the teacher\'s own is; the day says opened or created', () => {
++  const [skill] = full().skills;
++  assert.deepEqual(copyOf(full()).skills[0].classWork, ['Jan 14: Slope from tables, opened (1 of 2 questions)', 'Jan 20: I recommended it on My Path to 2 students']);
++  const [assignment] = skill.classWork;
++  assert.doesNotMatch(classWorkLine(assignment), /\bI\b|gave|given/);
++  assert.match(classWorkLine({ ...assignment, dated: 'created', title: '' }), /An assignment with no title, created/);
++  assert.equal(datesLine({ from: '2026-10-05', to: '2027-03-06' }), 'Oct 5, 2026 to Mar 6, 2027');
++  assert.equal(datesLine({ from: null, to: '2027-03-06' }), 'Up to Mar 6, 2027');
++});
++
++test('a level the history no longer keeps, and each limit, is said plainly', () => {
++  assert.equal(studentRow({ name: 'A B', started: 'Developing', now: null, status: 'reached' }).change, 'Developing, level now no longer on record');
++  assert.deepEqual(limitLines({ limits: {}, undatedClassWork: false }), []);
++  assert.deepEqual(limitLines({ limits: { goals: true, recommendations: true, assignments: true }, undatedClassWork: true }).map((line) => /500 goals|500 My Path|200 assignments|no date/.exec(line)[0]), ['500 goals', '500 My Path', '200 assignments', 'no date']);
++  const past = copyOf(reportOf({ goals: [goalOf(IDS[0])], tooMany: { goals: true } }), { include: 'names' });
++  assert.deepEqual([past.totals, past.counts, past.skills, past.students, past.limits.length], [[], null, [], [], 1], 'past the limit no number is shown');
++});
++
++test('a teacher is offered their own classes only, root included: never another\'s, never one with no teacher, never with no address', () => {
++  const classes = [{ classId: 'mine', teacherOfRecord: 'Goals@Example.test ' }, { classId: 'theirs', teacherOfRecord: 'other@example.test' }, { classId: 'none', teacherOfRecord: '' }, { classId: 'missing' }];
++  assert.deepEqual(classesOfTeacher(classes, TEACHER).map(({ classId }) => classId), ['mine']);
++  assert.deepEqual(classesOfTeacher(classes, ''), []);
++  assert.deepEqual(classesOfTeacher(classes, undefined), []);
++});
++
++/* ------------------------------------------------------------- the page */
++let loader = null;
++let Page = null;
++let mount = null;
++const listeners = new Map();
++before(async () => {
++  globalThis.document = { body: {}, title: 'MathMaster' };
++  globalThis.window = {
++    addEventListener: (name, run) => listeners.set(name, run), removeEventListener: (name) => listeners.delete(name), print: () => { listeners.get('beforeprint')?.(); globalThis.window.printed.push(globalThis.document.title); listeners.get('afterprint')?.(); }, printed: [],
++  };
++  loader = await startRerenderingLoader();
++  Page = (await loader.ssrLoadModule('/src/components/teacher/goals/GoalEvidencePage.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.document; delete globalThis.window; });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object') { if (match(node)) found.push(node); all(node.props?.children, match, found); }
++  return found;
++};
++const drawn = (node) => {
++  if (Array.isArray(node)) return node.map(drawn);
++  if (!node || typeof node !== 'object') return node;
++  if (typeof node.type === 'function') return drawn(node.type(node.props));
++  return { ...node, props: { ...node.props, children: drawn(node.props?.children) } };
++};
++const textOf = (node) => (node == null || typeof node === 'boolean' ? '' : typeof node !== 'object' ? String(node) : Array.isArray(node) ? node.map(textOf).join(' ') : node.type === 'style' ? '' : textOf(node.props?.children));
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
++const CLASSES = [{ classId: 'c1', name: 'Grade 8 Math', period: 'Period 3' }, { classId: 'c2', name: 'Grade 8 Math', period: 'Period 5' }];
++/** The page, and the report component it draws, a new one for each class (its `key`, which the shim does not keep: held below). */
++const openPage = (load, props = {}) => {
++  const page = mount(Page, { classes: CLASSES, onClose: () => {}, load, ...props });
++  let shown = null;
++  const report = () => {
++    const [element] = all(page.output, (node) => typeof node.type === 'function' && node.props.load === load);
++    if (shown?.key !== element.props.classId) { shown?.view.unmount(); shown = { key: element.props.classId, view: mount(element.type, element.props) }; }
++    return shown.view;
++  };
++  report();
++  return {
++    choose: (classId) => { all(page.output, (node) => node.type === 'select')[0].props.onChange({ target: { value: classId } }); report(); },
++    get tree() { return drawn(report().output); },
++    copy() { return textOf(all(this.tree, (node) => node.props?.className === 'goal-evidence-copy')).replace(/\s+/g, ' '); },
++    get screen() { return textOf(all(this.tree, (node) => node.props?.['data-goal-evidence'])[0]?.props.children.filter((child) => !textOf(child).includes(EVIDENCE_LINE)) ?? this.tree).replace(/\s+/g, ' '); },
++    include(words) { const label = all(this.tree, (node) => node.type === 'label' && textOf(node).trim() === words)[0]; all(label, (node) => node.type === 'input')[0].props.onChange(); },
++    chosen() { return all(this.tree, (node) => node.props?.name === 'goal-copy-students' && node.props.checked).length === 1 && textOf(all(this.tree, (node) => node.type === 'label' && all(node, (input) => input.props?.checked).length)).trim(); },
++    press(words) { all(this.tree, (node) => node.type === 'button' && textOf(node).trim() === words)[0].props.onClick(); },
++  };
++};
++
++test('the page shows the report as the server gave it, says it is not a rating, and leaves the T-TESS line to the copy', async () => {
++  const asked = [];
++  const page = openPage(async (request) => { asked.push(request); return full(); });
++  await settle();
++  assert.deepEqual(asked, [{ classId: 'c1', from: null, to: null }]);
++  for (const words of ['5 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
++  assert.equal(page.screen.includes('T-TESS'), false);
++  assert.doesNotMatch(page.screen, PERCENT);
++  for (const id of IDS) assert.equal(page.screen.includes(id), false, 'not on the screen either');
++  assert.ok(page.copy().includes(EVIDENCE_LINE));
++  const outer = mount(Page, { classes: CLASSES, onClose: () => {}, load: async () => full() });
++  assert.ok(textOf(outer.output).includes(NOT_A_RATING), 'on the screen');
++});
++
++test('the students choice starts at No, is on the copy before any print, and goes back to No after one; the printed title names the class only', async () => {
++  const page = openPage(async () => full());
++  await settle();
++  assert.equal(page.chosen(), 'No');
++  assert.equal(page.copy().includes('Rosa'), false);
++  page.include('Names');
++  assert.ok(page.copy().includes('Rosa Maria Lopez'), 'what the browser\'s own Print would print');
++  globalThis.window.printed.length = 0;
++  page.press('Print or save as PDF');
++  assert.deepEqual(globalThis.window.printed, ['Goals: Period 3, Grade 8 Math']);
++  assert.equal(globalThis.document.title, 'MathMaster', 'put back');
++  assert.equal(page.chosen(), 'No');
++  assert.equal(page.copy().includes('Rosa'), false);
++});
++
++test('each class has a report component of its own', () => {
++  assert.match(readFileSync(new URL('../../src/components/teacher/goals/GoalEvidencePage.jsx', import.meta.url), 'utf8'), /<ClassGoals key=\{chosen\.classId\} classId=\{chosen\.classId\}/);
++});
++
++test('switching class while a report loads never shows the first class\'s students, whichever answer comes first', async () => {
++  const waiting = {};
++  const page = openPage(({ classId }) => new Promise((resolve) => { waiting[classId] = resolve; }));
++  page.choose('c2');
++  assert.match(textOf(page.tree), /Loading the goals of\s+Period 5, Grade 8 Math/);
++  waiting.c1(full());
++  await settle();
++  assert.doesNotMatch(textOf(page.tree), /Rosa/, 'the first class\'s answer is dropped');
++  waiting.c2(reportOf({ goals: [goalOf(IDS[1])] }));
++  await settle();
++  assert.ok(page.screen.includes('Dev Kapoor'));
++  page.choose('c1');
++  assert.doesNotMatch(textOf(page.tree), /Dev|Rosa/, 'nor while the next one loads: no screen and no copy of it');
++});
++
++test('changing the dates takes the old report away, screen and copy, until the new one is here; an earlier answer that comes late is dropped', async () => {
++  const waiting = [];
++  const page = openPage(() => new Promise((resolve) => { waiting.push(resolve); }));
++  waiting[0](full());
++  await settle();
++  const change = all(page.tree, (node) => node.type === 'button' && textOf(node) === 'Change dates')[0].props.onClick;
++  change();
++  assert.match(textOf(page.tree), /Loading/);
++  assert.doesNotMatch(textOf(page.tree), /Rosa|T-TESS/, 'no screen and no copy of the old dates');
++  change();
++  waiting[2](reportOf({ goals: [goalOf(IDS[1])] }));
++  await settle();
++  waiting[1](full());
++  await settle();
++  assert.ok(page.screen.includes('Dev Kapoor') && !page.screen.includes('Rosa'), 'the last dates asked for');
++});
++
++test('dates are asked for as chosen; a refusal says the server\'s words; a dropped connection waits for Try again', async () => {
++  const asked = [];
++  let answer = async () => full();
++  const page = openPage((request) => { asked.push(request); return answer(); });
++  await settle();
++  all(page.tree, (node) => node.props?.type === 'date')[0].props.onChange({ target: { value: '2027-02-01' } });
++  page.press('Change dates');
++  await settle();
++  assert.deepEqual(asked[1], { classId: 'c1', from: '2027-02-01', to: '2027-03-06' });
++  const warn = console.warn;
++  console.warn = () => {};
++  try {
++    const refusal = 'Only the class\'s own teacher can see its students\' goals.';
++    answer = async () => { throw Object.assign(new Error(refusal), { code: 'functions/permission-denied' }); };
++    const refused = openPage(() => answer());
++    await settle();
++    assert.ok(textOf(refused.tree).includes(refusal));
++    assert.equal(all(refused.tree, (node) => node.type === 'button').length, 0, 'nothing to press: asking again changes nothing');
++    let calls = 0;
++    const dropped = openPage(async () => { calls += 1; throw Object.assign(new Error('internal'), { code: 'functions/internal' }); });
++    await settle();
++    await settle();
++    assert.equal(calls, 1, 'it does not ask again by itself');
++    assert.match(textOf(dropped.tree), /could not be loaded/);
++    dropped.press('Try again');
++    await settle();
++    assert.equal(calls, 2);
++  } finally { console.warn = warn; }
++});
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+index c8dc7038cb70e10358ce231cb4909cdf26563c2f..2c235f47c08659a2b2608d604007011f2e2fc608 100644
+--- a/tests/platform/studentGoalPanelFold.test.mjs
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -1,4 +1,5 @@
+-// "MY GOAL" IS IN NO BUILD WITH GOALS OFF, AND IS NEVER A TEACHER'S TO DRAW (the goal-setting plan's slice E2).
++// THE GOALS SCREENS ARE IN NO BUILD WITH GOALS OFF (the student's "My goal" panel, the goal-setting plan's slice E2, and
++// the teacher's goal evidence page, slice E3), AND THE STUDENT'S IS NEVER A TEACHER'S TO DRAW.
+ //
+ // 1. ONE TRUE/FALSE. The build's constant (globalThis.__STUDENT_GOALS__), the later screens' copy of the switch
+ //    (LATER_DISTRICT_SWITCHES.studentGoals) and the district profile are equal: the constant is read from the profile.
+@@ -24,6 +25,7 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8');
+ const SLOT = 'src/components/student/goals/goalPanelSlot.js';
+ const PROGRESS = 'src/components/student/MyMathPathProgress.jsx';
+ const HOST = 'src/components/student/MyMathPathApp.jsx';
++const DASHBOARD = 'src/TexasStandardsDashboard.jsx';
+ 
+ const walk = (node, visit, parents = []) => {
+   if (!node || typeof node.type !== 'string') return;
+@@ -50,18 +52,20 @@ test('one true/false: the build constant, the later screens\' copy and the distr
+   assert.equal(inProfile, false, 'turning student goals on is the owner\'s decision, by number');
+ });
+ 
+-test('built with goals off, My Progress is exactly what it is without the panel; with goals on, the panel is in it', async () => {
++/** One screen built with the app's own settings, goals on or off: its code. */
++const built = async ({ entry, goals, plugins = [] }) => {
+   const { default: config } = await import('../../vite.config.js');
+   const app = await config({ command: 'build', mode: 'production' });
+-  const built = async ({ goals, plugins = [] }) => {
+-    const { output } = await build({
+-      configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
+-      define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
+-      build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(PROGRESS, root)), formats: ['es'], fileName: 'progress' },
+-        rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
+-    }).then((result) => (Array.isArray(result) ? result[0] : result));
+-    return output.map((file) => file.code || '').join('\n');
+-  };
++  const { output } = await build({
++    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
++    define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
++    build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(entry, root)), formats: ['es'], fileName: 'screen' },
++      rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
++  }).then((result) => (Array.isArray(result) ? result[0] : result));
++  return output.map((file) => file.code || '').join('\n');
++};
++
++test('built with goals off, My Progress is exactly what it is without the panel; with goals on, the panel is in it', async () => {
+   // Without the panel: the same screen with the slot's import and the fold's first half taken out of its source.
+   const without = { name: 'no-goal-panel', enforce: 'pre', transform: (code, id) => {
+     if (!id.endsWith(PROGRESS)) return null;
+@@ -69,13 +73,44 @@ test('built with goals off, My Progress is exactly what it is without the panel;
+     assert.doesNotMatch(plain.replace(/^\/\/.*$/gm, ''), /GoalPanel|STUDENT_GOALS|myGoal/, 'the panel is out of the source');
+     return plain;
+   } };
+-  const off = await built({ goals: false });
+-  assert.equal(off, await built({ goals: false, plugins: [without] }));
+-  const on = await built({ goals: true });
++  const off = await built({ entry: PROGRESS, goals: false });
++  assert.equal(off, await built({ entry: PROGRESS, goals: false, plugins: [without] }));
++  const on = await built({ entry: PROGRESS, goals: true });
+   assert.ok(on.includes('Set my goal') && on.includes('getMyGoal'), 'the panel and its calls');
+   assert.doesNotMatch(off, /Set my goal|getMyGoal|feelStuck/);
+ });
+ 
++test('built with goals off, the Standards dashboard is exactly what it is without the evidence page; with goals on, the page is in it', async () => {
++  const without = { name: 'no-goals-page', enforce: 'pre', transform: (code, id) => {
++    if (!id.endsWith(DASHBOARD)) return null;
++    const plain = code
++      .replace(/^import .*(?:GoalEvidencePage\.jsx|goalEvidenceModel\.js|goalEvidenceService\.js)';\n/gm, '')
++      .replace(/  if \(globalThis\.__STUDENT_GOALS__ && view === 'goals'\) \{\n[^\n]*\n  \}\n/, '')
++      .replace(/\(globalThis\.__STUDENT_GOALS__ && [^\n]*? : viewButtons\)\.map/, 'viewButtons.map');
++    assert.doesNotMatch(plain.replace(/^\s*\/\/.*$/gm, ''), /[gG]oal/, 'the page is out of the source');
++    return plain;
++  } };
++  const off = await built({ entry: DASHBOARD, goals: false });
++  assert.equal(off, await built({ entry: DASHBOARD, goals: false, plugins: [without] }));
++  const on = await built({ entry: DASHBOARD, goals: true });
++  assert.ok(on.includes('getGoalEvidenceReport') && on.includes('Print or save as PDF'), 'the page and its call');
++  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS/);
++});
++
++test('the dashboard reaches the page only inside a test of the constant, for the teacher\'s own classes', () => {
++  const source = read(DASHBOARD);
++  const uses = [];
++  walk(parse(DASHBOARD), (node, parents) => {
++    if (['Identifier', 'JSXIdentifier'].includes(node.type) && ['GoalEvidencePage', 'classesOfTeacher', 'signedInEmail'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration')) {
++      uses.push(node.name);
++      assert.ok(parents.some((parent) => ['IfStatement', 'ConditionalExpression'].includes(parent.type) && isSwitch(conditions(parent.test)[0])), `${node.name} is inside the fold`);
++    }
++  });
++  assert.deepEqual(uses.sort(), ['GoalEvidencePage', 'classesOfTeacher', 'classesOfTeacher', 'signedInEmail', 'signedInEmail']);
++  assert.match(source, /classes=\{classesOfTeacher\(classOptions, signedInEmail\(\)\)\}/, 'the page is handed those classes only');
++  assert.match(source, /__STUDENT_GOALS__ && classesOfTeacher\(classOptions, signedInEmail\(\)\)\.length \? \[\.\.\.viewButtons, \['goals', 'Goals'\]\] : viewButtons\)/, 'and the button is there only when there is one');
++});
++
+ test('everything that reaches the panel is inside the fold', () => {
+   let uses = 0;
+   walk(parse(PROGRESS), (node, parents) => {
+@@ -101,6 +136,9 @@ test('everything that reaches the panel is inside the fold', () => {
+   for (const file of ['src/platform/student/studentGoalModel.js', 'src/services/studentGoalService.js', 'src/components/student/goals/MyGoalPanel.jsx', SLOT]) {
+     assert.doesNotMatch(read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''), /districtFeatureRefusal|masteryStatusRank|WEEK_TIME_ZONE/, file);
+   }
++  assert.deepEqual(importers('GoalEvidencePage\\.jsx'), [DASHBOARD]);
++  assert.deepEqual(importers('goalEvidenceService\\.js'), [DASHBOARD, 'src/components/teacher/goals/GoalEvidencePage.jsx']);
++  assert.deepEqual(importers('goalEvidenceModel\\.js'), [DASHBOARD, 'src/components/teacher/goals/GoalEvidencePage.jsx']);
+ });
+ 
+ test('the host hands the panel its student only as the signed-in student: never read-only, never the simulator', () => {
+diff --git a/vite.config.js b/vite.config.js
+index 6b2ab8a2ce2127ffa83c1f95f92c941f8366cc3c..e9951b912e97ad8a8483fd2ee158d17673be72de 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -74,7 +74,7 @@ export default defineConfig(() => {
+       // top-level constants stay in the Path screen's file and every file name
+       // that follows from it moves. Read by the build only; with the switch on it
+       // changes nothing, as all of them are used.
+-      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
++      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does

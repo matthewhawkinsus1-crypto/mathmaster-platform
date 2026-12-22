@@ -11,6 +11,57 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 14:55 UTC: E3 delivered (`slice-patches/evidence/E3.patch`), ready for the audit
+
+The teacher's goal evidence page, from the Standards dashboard. **No server function is new or changed;** it asks E1's `getGoalEvidenceReport` and
+nothing else, and stores nothing. Off. No rules, no index. The class lists of other screens are not touched: it takes the classes that
+screen already has.
+
+| Slice | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- |
+| E3 | E2 `d537e84296290e5b14c8cfa5731a648a404a8284` (tree `a3814ff31d93`) | `cf30836d88aa6ad3dc76da15d4afe55896c91e71` | `25bbf7d81959785fcfee386f6ba64d67446a8af4` | `673eca632d2151f1d556b9247c70d04e4ee6a3afe90fd985663a19f21bedb733` |
+
+It also applies as it is with S1-GOAL-NOTE-CORRECTION underneath (tree then `62d27163b572`, one notes file apart).
+**Pictures and two printed copies,** made-up students: `slice-patches/evidence/E3-pictures/`.
+
+**Exit codes on the delivered tree,** which holds the goal rule's fix, E1, E2 and E3:
+
+| Suite | Exit | Result |
+| --- | --- | --- |
+| lint | 0 | |
+| platform, whole | 0 | 22,146 tests: 22,143 passed, 0 failed, 3 skipped (existing) |
+| build; build:firebase; first-load budget | 0; 0; 0 | within baseline, baseline not touched |
+| callable boundaries | 0 | 101 of 101 |
+| callable isolation | 0 | 5 of 5 |
+| challenge-finish (E1's and the fix's emulator tests are in it) | 0 | 677 of 677 |
+| rules | 0 | 420 of 420 in its second part |
+| ledger, `--base` E2 | 0 | 6 hunks, all (b), none unexplained |
+| browser check, by hand | 0 | 28 of 28 |
+| journey on the Firestore emulator, by hand | 0 | 12 of 12 |
+
+**First load.** Off: all 783 files identical to the base's. On, by content: 0 of 19, 0 of 193 and 0 of 232 files differ; raw gzip +4, +33 and +18, from file
+names only; 742 assets both ways.
+
+**The audit's notes for E3, and where each is held** (`goalEvidencePage.test.mjs` and `tests/browser/goalEvidencePage.mjs`, which prints real PDFs and reads them back):
+- **`studentId` never on the printed copy:** the rows do not carry it at all, on the screen either.
+- **"Assignments you have unpublished are not listed."** is on the screen. The copy says "Unpublished assignments are not listed.", as its reader may be someone else.
+- **No name in the printed title or file name:** it is "Goals: Period 3, Grade 8 Math", the class only.
+- **Switching class while a report loads** never shows the first class's students, whichever answer comes first; the same for changing dates.
+- **The button is never shown to root for another's class;** root sees it for a class root teaches.
+- **One small skill, several, or only small ones** on a copy without students: the same line, with no count, code or level.
+
+**The copy is built, not hidden.** It is an element of its own holding only what the teacher chose, so the browser's own Print cannot show more. The
+students choice starts at No and goes back to No after each print.
+
+**The journey:** a student sets a goal (Set pressed twice, one goal), answers eight questions scored by the real trigger, and their teacher sees the same goal and
+levels and prints it, through the real functions. Another teacher and a student are refused.
+
+**Choices the plan left open, for the audit:** the page takes the dashboard's place while open, so the dashboard's percentages are not beside it; with initials or
+names on a copy every skill has its entry (the floor of 3 is for copies without students); dates on a copy carry the year.
+
+**Mutants:** 41, all red; the table is in the lane notes, section E3. **Not run:** the CI browser journeys, and the emulator suites not listed.
+**Not for `main` before Friday 8 January 2027.** Turning goals on is not part of any slice. S2 does not start.
+
 ## 2026-12-22 14:23 UTC: S1-GOAL-NOTE-CORRECTION (`slice-patches/S1-GOAL-NOTE-CORRECTION.patch`), one page of notes
 
 The wrong Live Challenge example in the fix's own notes, replaced by the two cases that really give 86 and Mastered, and the sentence that a Live
