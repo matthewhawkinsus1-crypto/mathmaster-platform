@@ -151,7 +151,13 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
   - *Guard 1 (D3):* go ahead with every file listed. The server function keeps its name and refuses with the sentence; the button goes; the two operator documents stop telling anyone to press it. The two related controls are left alone and described here for the owner. The patch is marked "words wait for Q233".
   - *Guard 2 (D4):* go ahead, both tools named. 2A after the blank-submit re-cut (its sha comes from the lanes lead), 2B after PLANE-SPACE-5.
   - *Order:* account linking, then guard 1, then guard 2. One heavy run at a time.
-- The four owner questions below are **Q233**.
+- **Q233, the owner's yes to all four** (about 22:20 UTC on 2026-12-22, on the integrator's decisions page): the old refresh button is removed; both sentences as written; calculator technique items get the same refusal as Plane Space.
+- **Guard 2 must read more** (the integrator's page, 22:22 to 22:40 UTC, from its audit eleven). Each gets its own test:
+  - a question's `variants`: the rule reads every variant;
+  - the role: the rule reads an unknown role word the way the student's screen does, not as Classwork;
+  - repairs and content upgrades of a live copy: the check at Submit and at the bell covers them once the first two hold.
+  - The integrator's blank-submit lane (Q235) is in `functions/authoringFunctions.js`. A check of mine there goes on the line after its call; the second patch is cut on the first.
+- **Open with the owner, Q237:** does Section Recovery count as one try for this rule? Either answer will be one line.
 
 ## Polish notes
 
