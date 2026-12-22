@@ -41,6 +41,18 @@ Shown two ways: in node, nothing is asked before the first frame or before the i
 
 The Late Pass line arrives a moment after the rest, so the cards under it move down once.
 
+## Departures from the approved design, all known ones
+
+1. Missing work: the mock-up says it "counts as 0 until it is done". MathMaster's number leaves missing work out, so today's words are kept: "N missing — your Classroom grade may be lower".
+2. The three attention numbers (today's `WorkAtAGlance`) are kept on Home; they draw nothing when all are none.
+3. The TEAMS estimate's own disclaimer is printed on the laptop card, and not on the phone's, which has the number and "Projected · TEAMS" only.
+4. "Raise my grade", "Open in Grades" and "See all grades" all open today's Grades: its new tabs are a later slice.
+5. "What changed" is an "N updates" button that opens in place.
+6. When nothing is due in seven days, the table shows the next work under "Due later".
+7. The Late Pass line arrives a moment after the rest (the integrator's ruling), and the cards under it move down once.
+8. The goal's place draws nothing: no goal is passed in yet.
+9. Two header bars show, the frame's and today's identity bar, until slice 1c.
+
 ## Not checked
 
 As SV-3. Also: a live challenge and an open exit ticket on Home are proven in node or by the model, not in the browser; the goal slot is empty. The harness does not reopen the lesson itself when a pass is used, so its row moving to To do is not seen there.

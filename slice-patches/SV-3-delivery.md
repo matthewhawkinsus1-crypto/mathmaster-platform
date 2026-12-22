@@ -46,6 +46,15 @@ Off, nothing is added. On, the screens themselves load when opened; the added by
 
 Two, both already allowed to a student: the student's own Late Pass uses, and the class's Late Pass policy. Both are made once when Assignments opens. The assignment page makes the same two, once, only when the assignment is closed. Each is made again after a pass is used.
 
+## Departures from the approved design, all known ones
+
+1. "Ask my teacher" is not on the assignment page: no question is open there (the integrator's ruling).
+2. There is no "Hide grade" button until the frame lane passes one in; grades show until then (the integrator's ruling).
+3. "Can reopen" with no pass in hand still lists the work, with "See results", and says the student does not have a pass right now. Work already at 100% is listed too, because the list is the one the Late Pass step itself offers.
+4. "Review" on a section shows only once the assignment is closed.
+5. The Weekly Math Path row is on Assignments only when this visit has already loaded the week's progress (Home loads it).
+6. A number pressed on Home (late, due today, second chances) opens Assignments filtered across all tabs, not one tab.
+
 ## Not checked
 
 The deployed rules or functions (the harness's stand-ins only); a real Chromebook or phone; a real screen reader; Playwright here is 1.63.0, CI's is 1.55.0. The browser harness has no answers service, so solutions after a Late Pass are proven in node with the real `ReviewMyWork`, not in the browser. Held grades are proven in node, not in the browser.
