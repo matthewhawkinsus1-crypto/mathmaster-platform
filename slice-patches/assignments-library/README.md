@@ -13,14 +13,14 @@
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
-| `ASSIGNMENT-MENU-EDIT-QUESTIONS` | `3c11bfcef` | `3ce80a651a91482a155e9543d1adb335c4567b7896e751ae2bf6238d356451fd` | `f27843bec6ee76ddcd36cc0dccdf6d7e9edd3f39` |
-| `ASSIGNMENT-MENU-FITS` | `3c11bfcef` | `42d764afa3c6f40baea486a38c8f22e174fc4209412e6adff3fbe8507a04c6c8` | `fe29992415779511d394c2a2bb4a9063efc2a40a` |
-| `PACING-PLAIN-WORDS` | `3c11bfcef` | `d2ab7d1adc6248718561127638a1cdaccf5361409038e0fd7257b1106ba88f94` | `e7adee5dbdfe0db5e57f38beb170a811d3876965` |
-| `REVIEW-FIRST-BOX-QUIET` | `3c11bfcef` | `021537b3c5cf69545828b0a600cd42ab10391fcb6469a6a0d46802bc28c1eebb` | `733eee5c2450a47e253236b36096926fea9d1d13` |
-| `REVIEW-FIRST-BOX-WORDS` | `3c11bfcef` | `6d1556481c59b46941dad029228486842b702ead0959c2758bae3ba9fa3aa5d6` | `dd3912a4d9030a9445250dc908705e82778016ff` |
+| `ASSIGNMENT-MENU-FITS` | `870b3d781` | `c6cbdd515e64738cc06011fd3d29970eba4f0b7ed372f882bd80061babbed3de` | `6328e111c6364c532f650da3d1600cc32aeb319b` |
+| `ASSIGNMENT-MENU-EDIT-QUESTIONS` | `870b3d781` | `fe26a2397e74b08ae36c271bdcecbe950547468bbd5706c5df233367bbd17d4c` | `70a12a463f50b837cb9b40a0f8ea44cf31305498` |
+| `REVIEW-FIRST-BOX-QUIET` | `870b3d781` | `f613ec960deb34dd827f8d6a02f5a8352fd572accc562464c1264e219113186a` | `f107b91c76303c59d4b3ab47567aae5661ebe623` |
+| `REVIEW-FIRST-BOX-WORDS` | `870b3d781` | `c8b54a4b7a7fa7eaada4d686baee4dde948cc67235cca1e14b70d2e5667e1acd` | `b1a7d163099291b1d42315f3f00d7db1b1b42210` |
+| `PACING-PLAIN-WORDS` | `870b3d781` | `8685ec75aaa61a7f6ea67e9b08750d717944ca57631753418c7ba7fe75d1e3d5` | `e2c2f2d7f305660ab2c1be3e05732902c2cf0ea5` |
 | `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
 
-`3c11bfcef` is main. `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
+`870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
 **Two pairs meet.** The two menu patches, and the two first-box patches, change different lines of one product file and merge there without a conflict. Each pair adds the same new ledger record, so the second of a pair conflicts in that record only: keep every entry.
 

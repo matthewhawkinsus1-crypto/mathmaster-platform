@@ -1,4 +1,4 @@
-From a64348ad4ab2ab284875605fdf69914581d39af1 Mon Sep 17 00:00:00 2001
+From 59aff423d7b803cb9285d54c46765a315b7a7367 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:03 +0000
 Subject: [PATCH 1/2] The review does not open with an alarm on a good lesson
@@ -108,7 +108,7 @@ index 000000000..64cb6f2c3
 2.43.0
 
 
-From c28aeeed205ee2eace761b30f543d6f4172b6b98 Mon Sep 17 00:00:00 2001
+From 56a1da014826a742381523d4396aec91f876e6e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:03 +0000
 Subject: [PATCH 2/2] Switch ledger: The review does not open with an alarm on

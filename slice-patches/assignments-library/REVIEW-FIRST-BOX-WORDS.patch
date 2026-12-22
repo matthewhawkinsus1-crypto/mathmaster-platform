@@ -1,4 +1,4 @@
-From bc04d6c8b16043eda9bbeb0f9a4094c0e7153d77 Mon Sep 17 00:00:00 2001
+From 35771129e7e3e683b55809eaf3a838ed326a3be4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:04 +0000
 Subject: [PATCH 1/2] The review describes a lesson without pictures in a
@@ -83,7 +83,7 @@ index ebd34e165..3968b96c6 100644
 2.43.0
 
 
-From 6090efc23746432bafd5ef8a198c6a6337987bd4 Mon Sep 17 00:00:00 2001
+From 9601bdce8182795b433a748af506724c425086cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:05 +0000
 Subject: [PATCH 2/2] Switch ledger: The review describes a lesson without

@@ -1,4 +1,4 @@
-From 399381d47b4a0fdd5b5190653851f5f529199dca Mon Sep 17 00:00:00 2001
+From 82b33f9a5626213175019671974575a5df95f2f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:05 +0000
 Subject: [PATCH 1/2] Curriculum Pacing speaks to a teacher
@@ -183,7 +183,7 @@ index 000000000..9b968d767
 2.43.0
 
 
-From e3bdb4ad49bda44e82ab2dae5f7fc82bdeb31c27 Mon Sep 17 00:00:00 2001
+From f133ff57cb5cadff661972a7753ef9716b72d388 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:06 +0000
 Subject: [PATCH 2/2] Switch ledger: Curriculum Pacing speaks to a teacher
