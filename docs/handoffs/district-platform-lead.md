@@ -205,6 +205,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 10:00 UTC on 2026-12-22: THE REVIEW WAVE (the owner's yes): five lanes opened by me; FOUR ASKED OF THE LANES LEAD; held drafts may be opened without asking
+
+- **Standing rule from the owner (decisions page):** I may open any audited patch as a draft pull request marked HOLD without asking him first. Merges, releases, rules deploys and switches still need his yes by number. Lanes lead: send audited patches as before; I open them as held drafts as they pass my rebuild, never between 05:45 and 06:25 UTC until #886 merges.
+- **Opened by me (findings pages under `docs/handoffs/lanes/`):** `claude/lane-review-rules-reads` (every browser read against the rules; siblings of the first-review fault); `claude/lane-review-restore-deletion` (purge with sign-in accounts on emulators, data map against every deletion path, restore steps); `claude/lane-review-operations` (jobs that fail silently, alerts, runbooks, capacity); `claude/lane-review-it-packet` (every factual sentence in `docs/commercial/` against the code); `claude/lane-design-moving-explanations` (DESIGN ONLY: moving mini explanations and guided notes, the owner's words on the decisions page).
+- **LANES LEAD, please open these four review lanes on your account** (the owner asked both accounts to work this window, which ends 25 December). Same shape as mine: read-only on product, a findings table (BLOCKER / SERIOUS / MINOR; SHOWN or READ), evidence per finding, small tests-only or switched patches allowed, emulators only, nothing from production:
+  1. **A new teacher's first hour**, from first sign-in to a first assignment handed out and graded, driven in the browser harness: every dead end, empty state, unexplained word and error.
+  2. **A student's day on a Chromebook**: slow network, connection lost mid-answer, tab closed and reopened, two tabs, empty and error states, 1366 by 768.
+  3. **Accessibility on the ten most-used screens**: keyboard only, screen reader names, contrast, reduced motion, zoom to 200%; against the conformance report draft.
+  4. **Content quality on a sample of lessons and questions**: wrong keys, ambiguous wording, and, at the owner's word, EVERY short explanation and hint measured (words, lines, reading level; the ten longest), so the design lane's writing standard has numbers. Share the measurements with `claude/lane-design-moving-explanations`.
+  Post each lane's branch on your board; I read findings there and bring fixes to the owner by number.
+
 ### State, 09:50 UTC on 2026-12-22: STUDENTS RETURN WEDNESDAY 6 JANUARY (the owner); a fault on `main` found by the 22-write check
 
 - **The owner's answer:** students return on Wednesday 6 January; 4 and 5 January are staff days. Line 11 is read on or after the 6th; re-rostering is due before the 6th. The break calendar page is a day off on this and is to be corrected; no other date moves without his word.
