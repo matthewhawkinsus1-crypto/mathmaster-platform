@@ -436,12 +436,14 @@ The table for main: `review-accessibility/colour-choices-on-main.md`.
 - F35, **in Default too**: darker red for "Not quite" and the keypad's C, a lighter teal in the dark theme, grey edges on the boxes a
   student types in, and the graph's 0 no longer magenta. On ordinary lessons F2 and F29 are as they were.
 
+The owner's sheet, with pictures: `review-accessibility/owner-sheet.md`.
+
 **Left, for the owner**, named in the test with the reasons. It fails if one of them stops failing, so the list stays true.
 
 | # | What | Lowest | The decision |
 | --- | --- | --- | --- |
-| F28 | A graph's teal line and points and its magenta axes | 1.42:1 | They copy the released STAAR test. Readable, or the same as the test? |
-| F36 (new, MINOR) | In Default, a tile already placed is faded to 35%, its focus ring too | 1.62:1 | The same question. In a colour choice the patch gives it a dashed edge instead |
+| F28 | A graph's teal line and points and its magenta axes | 1.42:1 | They copy the released STAAR test's light page. Readable on a dark page, or the same teal everywhere? A system's second line, purple, fails there too (1.24 to 2.61:1, worked out, not drawn by the test) |
+| F36 (new, MINOR) | In Default, a tile already placed is faded to 35%, its focus ring too | 1.62:1 | The notes on the released test say a used tile fades, not by how much: **the 35% is ours**. I first said it was copied; the test's own list in patch 3 still says so. In a colour choice the patch gives it a dashed edge instead |
 
 **Corrections to what I said before.** F32 was overstated: I had changed the choice with the calculator open and did not say so. And
 the second patch, as first published, **failed `npm run audit:theme-colors`** over one redundant line; I had not run that
