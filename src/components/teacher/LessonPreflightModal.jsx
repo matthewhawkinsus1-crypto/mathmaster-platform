@@ -1794,17 +1794,17 @@ export const LessonPreflightModal = ({
 
       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
         <fieldset style={fieldsetStyle}>
-          <legend style={legendStyle}>Guided Notes by section</legend>
+          <legend style={legendStyle}>Tips by section</legend>
           <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise builds tool/workflow-aware guidance. Authored only hides the panel unless the assignment includes meaningful notes. Off removes the panel entirely.
+            Tips should teach the mathematics, not narrate the interface. Automatic uses authored tips when present and otherwise builds tool/workflow-aware tips. Authored only hides the panel unless the assignment includes meaningful tips. Off removes the panel entirely.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 12 }}>
             {activityRoles.filter((role) => ['classwork', 'practice'].includes(role)).map((role) => (
               <label key={role} style={labelStyle}>
-                {humanRole(role)} Guided Notes
+                {humanRole(role)} Tips
                 <select value={guidedNotesMode(role)} onChange={(event) => setGuidedNotesMode(role, event.target.value)} style={inputStyle}>
                   <option value="automatic">Automatic — authored or MathMaster-derived</option>
-                  <option value="authoredOnly">Only when meaningful notes are authored</option>
+                  <option value="authoredOnly">Only when meaningful tips are authored</option>
                   <option value="off">Off</option>
                 </select>
               </label>

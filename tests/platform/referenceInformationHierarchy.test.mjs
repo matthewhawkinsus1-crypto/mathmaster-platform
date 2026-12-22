@@ -111,7 +111,12 @@ test('Guided Notes are optional help: off the page until the student opens Notes
   // and the Notes button is offered only where there is something to show.
   const coach = await read('src/GuidedClassworkCoach.jsx');
   assert.doesNotMatch(coach, /guided-collapsed|aria-expanded/);
-  assert.match(coach, /Guided Notes · Step/);
+  assert.match(coach, /Tips · Step/);
+  // "Tips" on every screen; the code and the saved settings keep guidedNotes.
+  for (const file of ['../../src/GuidedClassworkCoach.jsx', '../../src/components/teacher/LessonPreflightModal.jsx', '../../src/LoginScreen.jsx']) {
+    const shown = (await readFile(new URL(file, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(shown, /guided notes/i, file);
+  }
   const engine = await read('src/QuestionEngine.jsx');
   assert.match(engine, /const \[notesOpen, setNotesOpen\] = useState\(false\);/, 'closed until asked for');
   // Something to show: a card of the lesson's (unless none of them has a built-in card), or a note for this question.
