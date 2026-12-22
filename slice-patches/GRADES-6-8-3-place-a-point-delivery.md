@@ -38,7 +38,7 @@ Number Line and Intervals gets a mode where the student places named points.
 - **Planted faults:** 20 of 20 turned a test red, then 2 of 2 for audit ten's two points, and 3 of 3 for the reload.
 - **A real browser**, switch on, all six questions by keyboard alone: every point landed where it should, at 1366x768 and 390 wide, with no sideways scroll. I looked at dark mode too.
 - **A trial with both switches on** and all the drafts in the bank: the bank-wide key check passes. Only the tests that pin the bank's counts, and the tests that pin "off", fail.
-- **Suite:** running; the result will be added here. **Lint** and the **ledger** exit 0.
+- **Suite:** 22,161 pass, 0 fail, 2 skipped. **Lint** and the **ledger** exit 0.
 
 ## To turn it on
 
