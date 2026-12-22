@@ -16,7 +16,9 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 ## Verdicts and rulings received
 
-None yet.
+None on the design yet.
+
+**Standing instruction from the owner for every lane, relayed by the lanes lead (22 December, 21:46 UTC):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." The lead adds: newest rows at the top, push the page whenever a row is added, keep the heading even when empty, fix a row only if it is in this lane's own files, and never put a security weakness here.
 
 ## Questions for the owner
 
@@ -27,22 +29,22 @@ CR1 to CR7, in part 5 of the design page, each with a recommendation. **Only CR1
 - **Slice 1:** none on the reserved list as given to this lane. The full list is in part 3 of the design.
 - **Slice 2 (later):** `functions/shared/districtTenancy.mjs`, `functions/shared/districtFeatures.mjs`, `functions/shared/platformRoles.mjs`, `functions/shared/classModel.mjs`, `functions/accountsFunctions.js`, `firestore.rules`, and the class screens.
 
-## Polish notes (raised only, nothing fixed)
+## Polish notes
 
-All seen in the demo school at 1366 by 768.
+Raised only, nothing fixed. Seen at 1366 by 768 in the local demo school (demo branch at `bed2fbb92`). Administration was reached with `&rootAdmin=1`.
 
-| # | Where | What |
-| --- | --- | --- |
-| 1 | Administration, Accounts & sign-in, "Create student account" | **The example text in the first and last name boxes is a real person's name.** `src/SignInAccess.jsx`, near line 327 |
-| 2 | TEKS & Mastery, Demand & Complexity (Algebra II, Period 3) | **Says DOK 1, 2 and 3 were "Never asked of this class". Item Analysis shows about 30 students answering them.** Not traced |
-| 3 | Curriculum Pacing | **"2026-27 district calendar is active" shows the first district's calendar to any visitor.** The calendars are in `src/curriculum/calendars/` |
-| 4 | Weekly Path, "This week" | Every student has 0 of 4 sessions and 0%, and reads "On Track". `src/platform/path/weeklyPathGoal.js:468` uses those words when nothing is known |
-| 5 | Administration | Opens on "Failures, last 14 days" and a "Run migration" button |
-| 6 | TEKS & Mastery | Opens on Algebra I even though the class in session is Algebra II |
-| 7 | TEKS & Mastery | Performance labels "Masters" and "Meets" are state test words |
-| 8 | Item Analysis | Results columns are cut off at the right. "guidedPractice", "multiAnswer" and "developing · B2" are program words. Questions nobody reached show 0% |
-| 9 | Analytics; one student's panel | "Establishing baseline" and "0 skills with evidence" for students with finished, scored work |
-| 10 | Teacher screens, old view | The heading reads "Instructor Dashboard: Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" on every page, and takes about a sixth of the height |
-| 11 | Demo Experience | "1 students"; "Live JSON assignments" |
-| 12 | Sign-in | Nothing tells a coordinator which side to choose |
-| 13 | New teacher view | The standards report is a tab named "Mastery", a level down from the menu, so a visitor looking for reports will not see it from Home. Read in the code, not opened |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Administration, Accounts & sign-in, "Create student account" | The grey example text in the first and last name boxes is a real person's name | yes | administrator, visitor | `src/SignInAccess.jsx`, near 327 | yes, the demo school |
+| TEKS & Mastery, Algebra II, class Period 3, Demand & Complexity | "Never asked of this class" for DOK 1, 2 and 3, while Item Analysis beside it shows about 30 students answering them. Not traced: demo data or product | yes | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx` | yes, the demo school |
+| Curriculum Pacing, a class | "2026-27 district calendar is active": it is the first district's calendar, whoever is looking | yes | teacher, visitor | `src/curriculum/calendars/` | yes, the demo school |
+| Weekly Path, a class, "This week" | Every student has 0 of 4 sessions and 0%, and reads "On Track" | yes | teacher, visitor | `src/platform/path/weeklyPathGoal.js:468` | yes, the demo school |
+| Administration (opens first) | "Failures, last 14 days" and a "Run migration" button above the classes | yes | administrator, visitor | not known | yes, the demo school |
+| TEKS & Mastery | Opens on Algebra I although the class in session is Algebra II, so most rows say "Insufficient" | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx` | yes, the demo school |
+| TEKS & Mastery, Student Matrix | Performance labels "Masters" and "Meets" are state test words | no | teacher, visitor | `src/masteryEngine.js` | yes, the demo school |
+| TEKS & Mastery, Item Analysis | Results columns cut off at the right. "guidedPractice", "multiAnswer", "developing · B2" are program words. Questions nobody reached show 0% | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx` | yes, the demo school |
+| Analytics; Students, one student's panel | "Establishing baseline" and "0 skills with evidence" for students with finished, scored work | yes | teacher, visitor | not known | yes, the demo school |
+| Every teacher screen, old view | "Instructor Dashboard" and a long list of features head every page and take a large part of the height | yes | teacher, visitor | not known | yes, the demo school |
+| Demo Experience, Overview | "1 students"; "Live JSON assignments" | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx` | yes, the demo school |
+| Sign-in, signed out | "I'm a student" and "I'm a teacher" only: a coordinator cannot tell which to choose | no | visitor | not known | yes, the demo school |
+| New teacher view, from Home | The standards report is a tab named "Mastery" under Grading, not visible from Home. Read in the code, not opened | no | teacher, visitor | `src/platform/teacher/nextView/teacherPlaces.js:72` | yes, the demo school |
