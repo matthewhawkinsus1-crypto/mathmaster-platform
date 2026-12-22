@@ -27,8 +27,14 @@ No audit verdict yet.
 
 ## Latest, newest first
 
+- **2026-12-22, 23:55 UTC: A1's full platform suite is clean.** Run on tree `5f4caac37`, four shards one after another: 5,366, 5,609, 5,461 and 5,676 tests, 22,112 in all.
+  - 22,108 passed, 3 were skipped and 1 failed: `testsAffected.test.mjs`, which reads 80 past merges. This clone held too few, and it failed the same way on plain main. With 600 more commits fetched, that file passes on both, 5 of 5.
+  - The 3 skipped: one needs a commit this clone did not have; two are the "real callable" tests, which print no reason.
+  - Both drafts still apply on main `870b3d781`. None of the six files changed there.
+  - **Not run on A1:** the emulator suites and a real browser. **A2 and group B** have not had the full suite.
+
 - **2026-12-22, 22:25 UTC: A1's heavy runs, and group B at no cost to the first load.**
-  - **A1:** lint exit 0, build exit 0, first load 0 bytes by content, budget check exit 0. **The full platform suite is still running;** its result follows here.
+  - **A1:** lint exit 0, build exit 0, first load 0 bytes by content, budget check exit 0. The full platform suite is in the entry above.
   - **Server functions:** A1 reaches 97 and A2 reaches 102, by the release tool's import graph. The names are in `checker-findings-build/server-functions.txt`.
   - **Group B's draft now takes 5 bytes off the first load** (it added 69). The one-letter inequality reader is written more tightly; 247,438 texts read the same as before. It is in scratch only.
   - **Group B would move one existing expectation:** `solverRace.test.mjs:556` pins that lessons and My Math Path accept an unsolved inequality. It guarded the scope of the 17 December change; it is not a ruling of its own.
@@ -54,7 +60,7 @@ No audit verdict yet.
 
   - One expectation moved, in A1, with its reason beside it: `7(3-√7)/2` and `7/2(3-√7)`.
   - Two mutations in A1's first round were dropped: one showed a line that did nothing, now removed; the other cannot change a verdict.
-  - **Not run:** the full platform suite, the emulator suites, a real browser. The server functions are listed above.
+  - **Not run at that time:** the full platform suite, the emulator suites, a real browser.
   - **Group B:** `docs/plans/2026-12-22-solved-inequality-owner-page.md`. 78 boxes. The draft adds 69 bytes to the first load, still to be offset.
   - **Correction to my first message to the lead:** an unsolved step is not a right answer in Solver Race. It earns part credit. The owner required solved form there on 17 December.
 
