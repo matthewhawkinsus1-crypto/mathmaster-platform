@@ -1,0 +1,211 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-first-hour-open-administration.md b/docs/plans/switch-ledger/notes/teacher-first-hour-open-administration.md
+new file mode 100644
+index 000000000..6a41416ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-first-hour-open-administration.md
+@@ -0,0 +1,19 @@
++# "Open Administration" for a teacher who is not the administrator (review: a new teacher's first hour, finding 3), form F
++
++**All five hunks are box a. The owner said yes to the words (Q166 and Q170), as told by the lanes lead.** No switch: it acts at once. This replaces the first, audited cut, which added 28 compressed bytes to a teacher's first load.
++
++**What a teacher sees change.**
++
++- Home, "Needs your attention", when no class exists: the text ends "Only an administrator can create one." It ended "Until one exists, every screen is guessing from class period labels."
++- The same list, students on no roster: "so an administrator must choose which one they belong to." It said "so MathMaster cannot tell which one they belong to."
++- For a teacher who is not the root administrator, those two rows no longer have an "Open Administration" button. It did nothing: that screen is drawn only for the root administrator.
++- A student's page, for the same teacher: the button "Class membership is managed in Administration", which did nothing either, is now the sentence "Your administrator manages class membership".
++- The class bar, students on no roster: the same words, "so an administrator must choose which one they belong to." **The integrator asked for this line to be brought into line here**, because this patch lands after the teacher-boundary slice 1c.
++
++**The administrator** keeps every button and reads the two new sentences too.
++
++**Why the words are in the alert itself.** A sentence added only for some readers costs bytes on the first load. Changing the alert's own words does not.
++
++**Left alone on purpose.** The class bar's first line. Slice 1c already says "Ask your administrator to create a class" there to an ordinary teacher, which agrees with "Only an administrator can create one." Journey M now holds that nothing on Home tells an ordinary teacher to create a class. The Path simulator still says "in Administration".
++
++**Tests.** Journey M in `tests/browser/teacherWorkflow/journeys.mjs`, which CI already runs, and `tests/platform/teacherAdministratorWords.test.mjs`. Both are red without this patch.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 56e4fa06a..3a3c736c8 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"269c8ced8107e5a0","at":"+716","box":"a","what":"Owner-approved words (Q166, Q170, as told by the lanes lead). Home gives an 'Open Administration' button only to the root administrator, the one account that has that screen; for anyone else it did nothing. Test: tests/browser/teacherWorkflow/journeys.mjs, journey M"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+index 062c3d200..e62eb32f2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"4040bf7f830fdfcf","at":"+113","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"4fae741cb8fefbab","at":"+58,6","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"d2f49ad80dfbb097","at":"+97,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"ded9e7b5f4c05aef","at":"+233","box":"a","what":"Owner-approved words (Q170, as told by the lanes lead), put here too at the integrator's request: the class bar says of students on no roster 'so an administrator must choose which one they belong to', as Home does. Test: tests/platform/teacherAdministratorWords.test.mjs"},
+ {"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 000000000..e322c5b4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"247e0ca8ef6d10ba","at":"+279","box":"a","what":"Owner-approved words (Q166, Q170, as told by the lanes lead). The student page says who manages class membership, in place of a button that did nothing for an ordinary teacher. Test: tests/browser/teacherWorkflow/journeys.mjs, journey M"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+new file mode 100644
+index 000000000..c73a3bfa8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9b37175dbf052ce7","at":"+275","box":"a","what":"Owner-approved words (Q166, Q170, as told by the lanes lead). No classes yet: 'Only an administrator can create one.' Read by every teacher and the administrator. Test: tests/platform/teacherAdministratorWords.test.mjs, and journey M"},
++{"key":"f252c318a8dd9dcd","at":"+284","box":"a","what":"Owner-approved words (Q166, Q170, as told by the lanes lead). Students on no roster: 'an administrator must choose which one they belong to'. Read by every teacher and the administrator. Test: tests/platform/teacherAdministratorWords.test.mjs"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 1d4d10c12..c30a26700 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -713,7 +713,7 @@ export default function TeacherWorkspace({
+       onRecommendPersonalPath={handlePersonalPathRecommendation}
+       pathInterventionBusyStudentId={pathInterventionBusyStudentId}
+       onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
+-      onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
++      onOpenAdministration={rootAdminUiEligible && (() => setTeacherWorkspaceMode('administration'))}
+       onUnlockDOL={handleUnlockDOLForClass}
+       dolUnlockBusyKey={dolUnlockBusyKey}
+       onGrantDOLAttempt={handleGrantDOLAttemptForClass}
+diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
+index 92ddd7254..c1b9b0f51 100644
+--- a/src/components/teacher/ClassContextBar.jsx
++++ b/src/components/teacher/ClassContextBar.jsx
+@@ -230,7 +230,7 @@ export default function ClassContextBar({
+       {unplaceable.length > 0 && (
+         <div style={{ flexBasis: '100%', marginTop: 2, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+           <strong>{unplaceable.length} student{unplaceable.length === 1 ? ' is' : 's are'} not on any class roster.</strong>{' '}
+-          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.
++          Their class period is used by more than one class, so an administrator must choose which one they belong to.
+           {isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.
+         </div>
+       )}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b24..3bfb992a1 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -276,7 +276,7 @@ export default function StudentsRoster({
+             {isRootAdmin ? (
+               <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>
+             ) : (
+-              <button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800 }}>Class membership is managed in Administration</button>
++              <span style={{ color: 'var(--mm-text-muted)', fontWeight: 700 }}>Your administrator manages class membership</span>
+             )}
+             <button type="button" onClick={() => onGenerateIEPReport(selected)} style={{ padding: '9px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button>
+           </div>
+diff --git a/src/platform/teacher/needsAttention.js b/src/platform/teacher/needsAttention.js
+index beadb9883..68bd1bb41 100644
+--- a/src/platform/teacher/needsAttention.js
++++ b/src/platform/teacher/needsAttention.js
+@@ -272,7 +272,7 @@ export const systemFindings = ({
+       'noClasses',
+       URGENCY.TODAY,
+       'No classes have been created yet',
+-      'Rosters, pacing, grades and weekly goals all belong to a class. Until one exists, every screen is guessing from class period labels.',
++      'Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.',
+     );
+   }
+ 
+@@ -281,7 +281,7 @@ export const systemFindings = ({
+       'unplaceableStudents',
+       URGENCY.TODAY,
+       `${unplaceable.length} student${unplaceable.length === 1 ? '' : 's'} on no class roster`,
+-      `${unplaceable.map((student) => formatStudentLabel(student, { lastFirst: false })).slice(0, 6).join(', ')}${unplaceable.length > 6 ? ` and ${unplaceable.length - 6} more` : ''}. Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.`,
++      `${unplaceable.map((student) => formatStudentLabel(student, { lastFirst: false })).slice(0, 6).join(', ')}${unplaceable.length > 6 ? ` and ${unplaceable.length - 6} more` : ''}. Their class period is used by more than one class, so an administrator must choose which one they belong to.`,
+     );
+   }
+ 
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index c70aed9b5..e77109c63 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -385,6 +385,46 @@ const journeys = {
+     expect('retry', downloads === 1, 'the retry downloads once');
+     expect('retry', /exported 1 time/.test(await text(row())), 'a retry is the same export');
+   },
++
++  // "Open Administration" is offered only to the one account that has that
++  // screen; an ordinary teacher is told whom to ask. The school is emptied of
++  // classes, as a new district is on its first day.
++  async M(page) {
++    const PAGE_AGAIN = PAGE.replace('?reset=1', '');
++    const openStudent = async () => {
++      await sidebar(page, 'Students');
++      await page.getByRole('button', { name: 'Open', exact: true }).first().click();
++      await page.getByRole('tab', { name: 'My Math Path' }).waitFor();
++    };
++    const withoutClasses = async (query) => {
++      await page.evaluate(() => {
++        const key = 'mm-teacher-workflow-harness-db-v1';
++        localStorage.setItem(key, JSON.stringify(JSON.parse(localStorage.getItem(key)).filter(([name]) => !name.startsWith('classes/'))));
++      });
++      await page.goto(`${PAGE_AGAIN}${query}`, { waitUntil: 'domcontentloaded' });
++      await page.getByText('No classes have been created yet').waitFor({ timeout: 30000 });
++      return page.locator('li', { hasText: 'No classes have been created yet' });
++    };
++
++    await openStudent();
++    expect('M', await page.getByRole('button', { name: /Administration/ }).count() === 0, 'no Administration button on the student page');
++    expect('M', await page.getByText('Your administrator manages class membership').isVisible(), 'the student page says who manages class membership');
++    const teacherRow = await withoutClasses('');
++    expect('M', await teacherRow.getByRole('button').count() === 0, 'Home offers an ordinary teacher no button for a missing class');
++    expect('M', /Only an administrator can create one/.test(await text(teacherRow)), 'Home says whom to ask');
++
++    // The class bar's first line and the row below it must tell the same story.
++    const told = await text(page.locator('body'));
++    const order = told.match(/[^.!?]*(?:^|[.!?]\s*)(?:Create a class|Give them a class)[^.!?]*[.!?]/);
++    expect('M', told.includes('Ask your administrator to create a class'), 'the class bar tells an ordinary teacher whom to ask');
++    expect('M', !order, `no sentence tells an ordinary teacher to create a class (${order ? order[0].slice(-120) : ''})`);
++
++    const rootRow = await withoutClasses('?rootAdmin=1');
++    expect('M', !/Ask your administrator/.test(await text(rootRow)), 'the root administrator is not sent to themselves');
++    await rootRow.getByRole('button', { name: 'Open Administration' }).click();
++    await page.getByText('MathMaster Administration').first().waitFor();
++    expect('M', await page.getByText('MathMaster Administration').first().isVisible(), 'the root administrator’s button opens Administration');
++  },
+ };
+ 
+ async function exportFrom(page, trigger, onReview = null) {
+diff --git a/tests/platform/teacherAdministratorWords.test.mjs b/tests/platform/teacherAdministratorWords.test.mjs
+new file mode 100644
+index 000000000..3a2a4092a
+--- /dev/null
++++ b/tests/platform/teacherAdministratorWords.test.mjs
+@@ -0,0 +1,28 @@
++/*
++ * What Home says when only an administrator can put it right: no class exists, or students are on no roster.
++ * Every teacher reads the same words, the administrator too, so they name who does it and never say "ask".
++ */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import { systemFindings } from '../../src/platform/teacher/needsAttention.js';
++
++test('a school with no classes: Home says only an administrator can create one', () => {
++  const [row, ...rest] = systemFindings({ classCount: 0 });
++  assert.equal(rest.length, 0);
++  assert.equal(row.rule, 'noClasses');
++  assert.match(row.detail, /Only an administrator can create one\.$/);
++});
++
++test('students on no roster: Home says an administrator must choose their class', () => {
++  const [row, ...rest] = systemFindings({ classCount: 2, unplaceable: [{ id: '910001', firstName: 'Ada', lastName: 'Demo' }] });
++  assert.equal(rest.length, 0);
++  assert.equal(row.rule, 'unplaceableStudents');
++  assert.match(row.detail, /an administrator must choose which one they belong to\.$/);
++});
++
++test('the class bar says the same of students on no roster', () => {
++  const bar = readFileSync(new URL('../../src/components/teacher/ClassContextBar.jsx', import.meta.url), 'utf8');
++  assert.match(bar, /so an administrator must choose which one they belong to\./);
++  assert.doesNotMatch(bar, /MathMaster cannot tell which one/);
++});

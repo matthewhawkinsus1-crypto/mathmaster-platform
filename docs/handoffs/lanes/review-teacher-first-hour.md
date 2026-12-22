@@ -355,10 +355,10 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - sha256 `29ddb4d635283979bb978df07364ad0133f5a505022db524af328a0c7f7ed382`. The lead's audit says take it; the lead reports the owner's yes to the words (Q166), and to the added bytes only if no form adds none. The file stays as the record of what was audited.
 - Replaced by form F, next. My one run of all journeys on this first cut was not green (two timeouts, then green alone); the audit had 26 of 26 in one run.
 
-### `slice-patches/open-administration-form-f.patch` (finding 3), the one to use
+### `slice-patches/open-administration-form-f.patch` (finding 3), as audited
 
 - **The lead's audit: TAKE, no change.**
-- **Cut again on 22 December over main `32a5b9bb4` with #901 (slice 1c) merged in**, at the lead's word. The class bar's sentence on students with no roster now has the approved words too, at the integrator's request. It is in its full gates and will replace this file when they pass.
+- **Replaced by the cut over #901, next.** This file stays as the record of what was audited.
 - **The class bar's first line (`ClassContextBar.jsx:108`).** On main `53cb8403c` with form F, an ordinary teacher in a school with no classes reads "Create a class in Administration so rosters…" and, lower down, "Only an administrator can create one." With 1c underneath, the first line is already "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live.", and the two agree. Shown both ways with one new journey step: red without 1c, green with it.
 - sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
 - On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
@@ -366,6 +366,16 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - First load: 16 compressed bytes fewer for the teacher, 0 for sign-in and the student.
 - Three mutations turn journey M red: the button for everyone, for nobody, and the words dropped. The new words test is red under the last.
 - In the new teacher view these words are not shown at all (finding 37).
+
+### `slice-patches/open-administration-form-f-over-901.patch` (finding 3), the one to use
+
+- sha256 `eddd1a0fd9ed1d1f551d72dee08b986d9e29db38dfac2ed64c3b4cef938a34bb`. 5 hunks, all box a. Words: Q166 and Q170, as told by the lead. **Waits for the lead's audit as a delta.**
+- Base: main `32a5b9bb4` with #901's branch (`b73bf72a2`) merged in, tree `9ddb240cb937b06427102ca1cbed62623d010f25`. Tree with the patch: `63f6f0d9244720a56b792c23ad7e67ad560f7361`.
+- Journeys 0 (26 of 26 in one run; L and N belong to the two assign-to-class patches), 1c's own journeys 0, build, budget, build:firebase 0, lint 0, ledger 0, platform shards 0, 0, 0, 0 (22,110 pass, 0 fail, 2 skipped).
+- First load: 17 compressed bytes fewer for the teacher, 0 for sign-in and the student.
+- Against the audited form F: the class bar's sentence on students with no roster has the approved words, at the integrator's request (`ClassContextBar.jsx:233`); journey M also holds that nothing on Home tells an ordinary teacher to create a class; the words test has a case for the class bar.
+- Five mutations are caught: the button for everyone, for nobody, Home's words dropped, the class bar telling everyone to create a class, and the class bar's old words.
+- It also applies after #922's change on this base, and the focus patch applies after both.
 
 ### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane), second cut
 
@@ -381,7 +391,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 Only two ledger records collide with 1c; the code does not. For that order use these two, in turn:
 
 - `slice-patches/assign-to-class-dead-end-on-1c.patch`, sha256 `3b012eda26516a5f5de03e47c0416df2d2de7fe0dd5466df26b7527bb75049e5`.
-- `slice-patches/open-administration-form-f-on-1c.patch`, sha256 `85d63b1e2d1bd29323a0ea9cd1654116e912ce0e9d5748a9236c62e877c9caa8`; tree of all three on main `53cb8403c`: `ed22f95924c5c55c79e7a2c7a144a66be0f74d6a`.
+- (Replaced by the cut over #901, above.) `slice-patches/open-administration-form-f-on-1c.patch`, sha256 `85d63b1e2d1bd29323a0ea9cd1654116e912ce0e9d5748a9236c62e877c9caa8`; tree of all three on main `53cb8403c`: `ed22f95924c5c55c79e7a2c7a144a66be0f74d6a`.
 - Run on that tree: all journeys 0 (28 of 28 in one run), 1c's own journeys 0, build 0, budget 0, each ledger 0, `switchLedger.test.mjs` 0, first load 16 bytes fewer. The full platform suite, lint and build:firebase were run on the same tree with the focus patch on top (`af156f8cc4dd`): all 0.
 
 **Forms measured on `d542afea7`, compressed bytes added to the teacher's first load (sign-in and the student's Home: 0 in every form):**
