@@ -6,6 +6,7 @@
 //   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
 //   ?next=1   the question has a next one, as in an assignment: the app's own Next button is drawn when it closes
 //   ?role=<role>      the activity role (default practice)
+//   ?view=teacher     the teacher's preview of the item, as before assigning
 //   ?theme=dark       the dark theme
 //   ?contrast=high    the high-contrast support
 //   ?shell=app        the assignment's own bars around the question, as
@@ -43,7 +44,8 @@ const ITEMS = {
   turn: {
     questionId: 'planes-turn', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn',
     prompt: 'Turn the planes, one move at a time, until each equation names one letter alone.',
-    system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]],
+    // Named, as a stored question holds them (the build items above use a list, which is read the same).
+    system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] },
   },
 };
 const question = ITEMS[item] || ITEMS.onePoint;
@@ -59,7 +61,7 @@ const engine = (
     maximumAttempts={3}
     assignmentId="assignment-plane-space"
     assignmentCalculatorMode={null}
-    executionScope="student"
+    executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
     studentProfile={{}}
     onNextQuestion={params.get('next') ? () => { window.__mmNext = (window.__mmNext || 0) + 1; } : null}
     onGrade={async (isCorrect, details, parts, supportUsage, responseKey, facts) => {

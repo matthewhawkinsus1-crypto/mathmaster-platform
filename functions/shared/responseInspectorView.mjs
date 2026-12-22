@@ -34,6 +34,8 @@ import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
 import { isToolResponse, readToolWork } from './serverGrading/toolResponseContract.mjs';
 import { graderReading } from './responseInspectorReasons.mjs';
 import { followThroughKeys, followThroughOf, followThroughValue } from './followThrough.mjs';
+import { PLANE_SPACE, PLANE_SPACE_TOOL } from './learningDesignSwitches.mjs';
+import { planeSpaceWorkFacts } from './toolMath/planeSpace/planeSpaceView.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -569,7 +571,10 @@ export const buildResponseView = ({
       ...base,
       kind: stepAlgebra ? 'steps' : 'tool',
       rows: toolRows({ result }),
-      facts: work.ok && !stepAlgebra ? workFacts(work.work) : [],
+      // Plane Space (only with its switch on): the equations built and each move made, not rows of numbers.
+      facts: work.ok && !stepAlgebra
+        ? ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && response.toolId === PLANE_SPACE_TOOL && planeSpaceWorkFacts(question, work.work)) || workFacts(work.work)
+        : [],
       savedFacts: stepAlgebra ? [] : savedWorkFacts(workspace),
       final: work.ok && stepAlgebra ? stepAlgebraFinal(work.work) : [],
       steps,

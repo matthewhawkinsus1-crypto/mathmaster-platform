@@ -320,3 +320,22 @@ test('a question is checked before a student can meet it', () => {
   assert.equal(turnSystemOf({ system: [[1, 1, 1, 6]] }), null);
   assert.equal(turnSystemOf({}), null);
 });
+
+test('a question may name its planes A, B, C (the form Firestore can store) or list them', async () => {
+  const { namedPlanes, planesByName, buildStartOf, turnSystemOf, planeSpaceQuestionProblems } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
+  const rows = [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]];
+  const byName = { A: rows[0], B: rows[1], C: rows[2] };
+  assert.deepEqual(namedPlanes(byName), rows);
+  assert.deepEqual(namedPlanes(rows), rows);
+  assert.deepEqual(planesByName(rows), byName);
+  assert.deepEqual(turnSystemOf({ system: byName }), rows);
+  assert.deepEqual(turnSystemOf({ system: byName }), turnSystemOf({ system: rows }));
+  assert.deepEqual(buildStartOf({ startPlanes: { A: [1, 0, 0, 1], B: [0, 1, 0, 2], C: [0, 0, 1, 3] } }), [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]);
+  assert.deepEqual(planeSpaceQuestionProblems({ mode: 'turn', system: byName }), []);
+  // Not three named planes: refused, never guessed at.
+  for (const bad of [{ A: rows[0], B: rows[1] }, { A: rows[0], B: rows[1], C: rows[2], D: rows[0] }, { A: rows[0], B: rows[1], C: 'x' }, { a: rows[0], b: rows[1], c: rows[2] }, 'planes', 7, null]) {
+    assert.equal(turnSystemOf({ system: bad }), null, JSON.stringify(bad));
+    assert.equal(planeSpaceQuestionProblems({ mode: 'turn', system: bad }).length, 1);
+    assert.equal(planeSpaceQuestionProblems({ mode: 'build', goal: 'onePoint', startPlanes: bad ?? 'x' }).length, 1);
+  }
+});

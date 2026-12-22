@@ -1,0 +1,221 @@
+/*
+ * PLANE SPACE, THE TEACHER'S SIDE — WITH THE SWITCH ON.
+ *
+ * Review before assigning: a lesson question that carries a `planeSpace` block
+ * is compiled to the tool; Pre-Flight blocks one that cannot be given and says
+ * why in words a teacher can act on. View Student Work: what the student
+ * built, and every move with the equation it made.
+ *
+ * The build constant is set before anything is imported (this file is its own
+ * process). The off side of each of these is in planeSpaceTeacherSideOff.test.mjs.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+globalThis.__PLANE_SPACE__ = true;
+
+const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
+const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
+const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
+// The app's own route for a pasted lesson: import it, then review it (LessonPreflightModal.jsx).
+const reviewLesson = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
+const { auditAssignmentPlaneSpace, planeSpaceQuestionErrors } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
+const { planeSpaceWorkFacts } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceView.mjs');
+const { planeSpaceGrader } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
+const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
+
+const TEKS = [{ framework: 'teks', code: 'A2.3B', role: 'primary', evidenceLevel: 'assessed' }];
+// As a stored question holds them: named, because Firestore holds no array inside an array.
+const START = { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] };
+const SYSTEM = { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] };
+const named = (rows) => ({ A: rows[0], B: rows[1], C: rows[2] });
+const BUILD = { type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: START, prompt: 'Tilt the planes until all three meet in exactly one point.' };
+const TURN = { type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', system: SYSTEM, prompt: 'Turn the planes until each is a flat wall.' };
+
+const assignmentWith = (sections, extra = {}) => ({
+  schemaVersion: 5,
+  assignment: { title: 'Three planes', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
+  variantPolicy: { mode: 'shared' },
+  toolPolicy: { calculator: 'inherit' },
+  ...extra,
+  sections: sections.map(([role, questions]) => ({
+    id: role, role, title: role,
+    questions: questions.map((question, index) => ({ questionId: `${role}-${index + 1}`, dok: 2, alignments: TEKS, ...question })),
+  })),
+});
+
+/* --------------------------------------------------------- the authoring route */
+const AUTHORED = {
+  schemaVersion: 5,
+  assignment: { title: 'Three planes', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
+  sections: [{
+    id: 'classwork', role: 'classwork', title: 'Classwork',
+    questions: [
+      {
+        questionId: 'planes-1', dok: 2, alignments: TEKS, studentActions: ['connectRepresentations'],
+        equations: ['x + y + z = 6', '2x - y + z = 3', 'x + 2y - z = 2'], variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' },
+        prompt: 'What does a solution to all three equations represent?',
+        answerFields: [{ id: 'meaning', type: 'choice', inputProfile: 'choice', label: 'A solution is', options: ['A point on all three planes.', 'A point on two planes.'], answer: 'A point on all three planes.' }],
+        planeSpace: { activity: 'build', goal: 'onePoint', startPlanes: START, prompt: 'Build it: tilt the planes until all three meet in exactly one point.' },
+      },
+      {
+        questionId: 'planes-2', dok: 3, alignments: TEKS, studentActions: ['connectRepresentations'],
+        equations: ['x + y + z = 6', '2x - y + z = 3', 'x + 2y - z = 2'], variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' },
+        prompt: 'What does the model show?',
+        answerFields: [{ id: 'kind', type: 'choice', inputProfile: 'choice', label: 'The model shows', options: ['One common point.', 'No common point.'], answer: 'One common point.' }],
+        planeSpace: { activity: 'turn', system: SYSTEM, prompt: 'Turn the planes until each is a flat wall.' },
+      },
+    ],
+  }],
+};
+
+test('a lesson question with a planeSpace block is compiled to the tool, with the block\'s own words and no answer', () => {
+  const { questions } = parseAssignmentBlueprintText(JSON.stringify(AUTHORED));
+  const [build, turn] = questions;
+  assert.equal(build.type, 'planeSpace');
+  assert.equal(build.toolId, 'planeSpace');
+  assert.equal(build.mode, 'build');
+  assert.equal(build.goal, 'onePoint');
+  assert.deepEqual(build.startPlanes, START);
+  assert.deepEqual(planeSpaceQuestionErrors(build), []);
+  assert.deepEqual(planeSpaceQuestionErrors(turn), []);
+  assert.equal(build.prompt, 'Build it: tilt the planes until all three meet in exactly one point.');
+  assert.equal(build.questionId, 'planes-1');
+  assert.equal(build.activityRole, 'classwork');
+  assert.equal(turn.mode, 'turn');
+  assert.deepEqual(turn.system, SYSTEM);
+  assert.equal(turn.prompt, 'Turn the planes until each is a flat wall.');
+  // Nothing of the multiple-choice form, and no key of any kind, travels with the compiled item.
+  for (const question of questions) {
+    for (const key of ['answerFields', 'answer', 'equations', 'spatialModel', 'planeSpace', 'expected', 'solution']) assert.equal(key in question, false, `${question.questionId} carries no ${key}`);
+    assert.doesNotMatch(JSON.stringify(question), /A point on all three|One common point/);
+  }
+});
+
+/* ------------------------------------------------------------------ Pre-Flight */
+test('Pre-Flight passes Plane Space items that can be given', () => {
+  const model = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['practice', [TURN]]]));
+  assert.deepEqual(model.errors, [], model.errors.join(' | '));
+  assert.equal(model.isValid, true);
+});
+
+test('a lesson that carries the blocks is imported, reviewed and passed, and what is stored is the tool\'s item', () => {
+  const model = reviewLesson(AUTHORED);
+  assert.deepEqual(model.errors, [], model.errors.join(' | '));
+  assert.equal(model.isValid, true);
+  const stored = parseAssignmentBlueprintText(JSON.stringify(AUTHORED)).assignmentV5.sections[0].questions;
+  assert.deepEqual(stored.map((question) => question.type), ['planeSpace', 'planeSpace']);
+  assert.deepEqual(stored[0].startPlanes, START);
+  assert.deepEqual(stored[1].system, SYSTEM);
+  assert.doesNotMatch(JSON.stringify(stored), /answerFields|A point on all three|One common point/);
+  // Firestore holds no array inside an array: the stored item has none.
+  const nested = (value) => (Array.isArray(value) ? value.some((item) => Array.isArray(item) || nested(item)) : Boolean(value) && typeof value === 'object' && Object.values(value).some(nested));
+  assert.equal(nested(stored), false);
+});
+
+test('planes written as a list of lists cannot be stored, and Pre-Flight says so rather than guessing', () => {
+  const listed = structuredClone(AUTHORED);
+  listed.sections[0].questions[0].planeSpace.startPlanes = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
+  const refused = reviewLesson(listed);
+  assert.equal(refused.isValid, false);
+  assert.ok(refused.errors.some((error) => /Firestore cannot save an array directly inside another array/.test(error)), refused.errors.join(' | '));
+});
+
+test('a block whose activity is not one the tool has is blocked, not quietly given as a build', () => {
+  const odd = structuredClone(AUTHORED);
+  odd.sections[0].questions[0].planeSpace.activity = 'spin';
+  const refused = reviewLesson(odd);
+  assert.equal(refused.isValid, false);
+  assert.ok(refused.errors.some((error) => /^Question 1: planeSpace mode must be one of: build, turn\.$/.test(error)), refused.errors.join(' | '));
+});
+
+test('Pre-Flight blocks a Plane Space item in a Quiz or Test section, and on a Test Cycle, and says why', () => {
+  for (const [role, word] of [['quiz', 'Quiz'], ['test', 'Test']]) {
+    const found = planeSpaceQuestionErrors({ ...BUILD, activityRole: role }, { questionNumber: 3 });
+    assert.equal(found.length, 1);
+    assert.match(found[0], new RegExp(`^Question 3 is a Plane Space item in a ${word} section\\. Plane Space shows how the planes meet as the student works`));
+  }
+  for (const role of ['warmup', 'classwork', 'practice', 'dol']) assert.deepEqual(planeSpaceQuestionErrors({ ...TURN, activityRole: role }), [], role);
+  assert.match(planeSpaceQuestionErrors({ ...BUILD, activityRole: 'classwork', assessmentContext: { kind: 'unitTest' } })[0], /with an assessment context\. Plane Space is never on a secure test\.$/);
+  const blocked = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['quiz', [TURN]]]));
+  assert.equal(blocked.isValid, false);
+  assert.ok(blocked.errors.some((error) => error.startsWith('Question 2 is a Plane Space item in a Quiz section')), blocked.errors.join(' | '));
+});
+
+test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {
+  const cases = [
+    [{ ...BUILD, goal: 'somethingElse' }, /goal/i],
+    [{ ...BUILD, startPlanes: named([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /already/i],
+    [{ ...BUILD, startPlanes: named([[9, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /./],
+    [{ ...TURN, system: named([[1, 1, 1, 6], [2, 2, 2, 12], [1, 2, -1, 2]]) }, /./],
+    [{ ...TURN, system: named([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /already/i],
+    [{ ...TURN, system: named([[2, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /whole/i],
+  ];
+  for (const [item, words] of cases) {
+    const { errors, findings } = auditAssignmentPlaneSpace({}, [{ ...item, questionId: 'q', activityRole: 'classwork' }]);
+    assert.ok(errors.length >= 1, JSON.stringify(item));
+    assert.match(errors[0], /^Question 1: /);
+    assert.match(errors[0], words, errors[0]);
+    assert.equal(findings[0].questionId, 'q');
+  }
+});
+
+test('an excluded Plane Space item is not judged for delivery, and other items are not judged at all', () => {
+  assert.deepEqual(auditAssignmentPlaneSpace({}, [{ ...BUILD, goal: 'nope', teacherExcluded: true }]).errors, []);
+  assert.deepEqual(auditAssignmentPlaneSpace({}, [{ type: 'stepAlgebra2', toolId: 'stepAlgebra2', activityRole: 'test' }]).errors, []);
+});
+
+/* ---------------------------------------------------------- View Student Work */
+const view = (question, work) => {
+  const result = gradeToolCheck(planeSpaceGrader(), question, work);
+  return buildResponseView({ question, response: result.toolResponse, result });
+};
+
+test('View Student Work shows a build as its three equations and how the planes meet', () => {
+  const question = { ...BUILD, questionId: 'b' };
+  const shown = view(question, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]] });
+  assert.equal(shown.kind, 'tool');
+  assert.deepEqual(shown.facts.slice(0, 3), [
+    { label: 'Plane A', value: 'x = 1' },
+    { label: 'Plane B', value: 'y = 2' },
+    { label: 'Plane C', value: 'x + y = 3' },
+  ]);
+  assert.equal(shown.facts[3].label, 'How the planes meet');
+  assert.match(shown.facts[3].value, /A and B meet in a line\..*All three share a whole line\./);
+  // The verdict rows are the grader's own parts, beside it.
+  assert.ok(shown.rows.some((row) => row.result?.status === 'incorrect'));
+});
+
+test('View Student Work lists every move with the equation it made, and names a refused move', () => {
+  const question = { ...TURN, questionId: 't' };
+  const done = view(question, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }, { type: 'scale', target: 1, k: -1 }] });
+  assert.deepEqual(done.facts, [
+    { label: 'Started from', value: 'A: x + y + z = 6; B: 2x \u2212 y + z = 3; C: x + 2y \u2212 z = 2' },
+    { label: 'Move 1', value: 'B \u2192 B \u2212 2\u00b7A, which makes B: \u22123y \u2212 z = \u22129' },
+    { label: 'Move 2', value: `${done.facts[2].value}` },
+    { label: 'Ended on', value: 'A: x + y + z = 6; B: 3y + z = 9; C: x + 2y \u2212 z = 2' },
+  ]);
+  assert.match(done.facts[2].value, /which makes B: 3y \+ z = 9$/);
+
+  const refused = view(question, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }, { type: 'scale', target: 1, k: 0 }, { type: 'add', target: 2, source: 0, k: -1 }] });
+  assert.equal(refused.facts.length, 4, 'nothing after the refused move is listed as done');
+  assert.equal(refused.facts[2].value, 'Refused: an equation cannot be multiplied by 0. Nothing after it was done.');
+  assert.equal(refused.facts[3].value, 'A: x + y + z = 6; B: \u22123y \u2212 z = \u22129; C: x + 2y \u2212 z = 2');
+
+  const none = view(question, { moves: [] });
+  assert.equal(none.facts.at(-1).value, 'No move was made.');
+});
+
+test('work that is not this tool\'s falls back to the plain reading, and nothing throws', () => {
+  assert.equal(planeSpaceWorkFacts(BUILD, { planes: 'nonsense' }), null);
+  assert.equal(planeSpaceWorkFacts(BUILD, null), null);
+  assert.equal(planeSpaceWorkFacts(TURN, { moves: 'nonsense' }), null);
+  assert.equal(planeSpaceWorkFacts({ ...TURN, system: null }, { moves: [] }), null);
+  assert.equal(planeSpaceWorkFacts(null, null), null);
+  // A question built in memory with a list of three is read the same as a stored one.
+  assert.deepEqual(planeSpaceWorkFacts({ ...TURN, system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]] }, { moves: [] }), planeSpaceWorkFacts(TURN, { moves: [] }));
+  const long = planeSpaceWorkFacts(TURN, { moves: Array.from({ length: 41 }, () => ({ type: 'scale', target: 0, k: -1 })) });
+  assert.equal(long.length, 3);
+  assert.match(long[1].value, /^Refused: .*\(41 were sent\)\.$/);
+});

@@ -22,5 +22,5 @@ export const planeSpaceLabSample = () => ({
   mode: 'build',
   goal: 'onePoint',
   prompt: 'These three planes never meet. Tilt them until all three meet in exactly one point.',
-  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]],
+  startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] },
 });
