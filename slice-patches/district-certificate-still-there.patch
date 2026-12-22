@@ -1,0 +1,63 @@
+diff --git a/scripts/lib/districtAccountPurge.mjs b/scripts/lib/districtAccountPurge.mjs
+index c02f7be03..20b3e27e7 100644
+--- a/scripts/lib/districtAccountPurge.mjs
++++ b/scripts/lib/districtAccountPurge.mjs
+@@ -472,16 +472,23 @@ export const purgeDistrictAccounts = async ({
+   }
+ 
+   // ---- List again: is anything provably the district's still there? ----
+-  const after = sortOut(await listAccounts(auth), await listFiles(bucket), identities);
+-  const remaining = [...after.accounts.map((entry) => `account ${entry.user.uid}`), ...after.files.map((entry) => `file ${entry.file.name}`)];
++  const accountsNow = await listAccounts(auth);
++  const filesNow = await listFiles(bucket);
++  const after = sortOut(accountsNow, filesNow, identities);
++  // STILL THERE is every account and file that exists and was planned, provable or not: one that stopped being
++  // provable during a run is not deleted, and must not be counted as deleted or leave the certificate complete.
++  const existingAccounts = new Set(accountsNow.map((user) => user.uid));
++  const existingFiles = new Set(filesNow.map((file) => file.name));
++  const stillAccounts = [...new Set([...after.accounts.map((entry) => entry.user.uid), ...(journal.accounts ?? []).filter((uid) => existingAccounts.has(uid))])].sort();
++  const stillFiles = [...new Set([...after.files.map((entry) => entry.file.name), ...(journal.files ?? []).filter((name) => existingFiles.has(name))])].sort();
++  const remaining = [...stillAccounts.map((uid) => `account ${uid}`), ...stillFiles.map((name) => `file ${name}`)];
+   const allPlanned = [...(journal.accounts ?? []), ...(journal.files ?? [])];
+   // Counted from the plan the run began with, less what is still there: the same whether or not it was resumed.
+-  const stillThere = new Set([...after.accounts.map((entry) => entry.user.uid), ...after.files.map((entry) => entry.file.name)]);
+-  const gone = (names) => names.filter((name) => !stillThere.has(name));
++  const gone = (names, existing) => names.filter((name) => !existing.has(name));
+   const deleted = {
+-    studentAccounts: gone(journal.accounts ?? []).filter((uid) => !identities.teachersByUid.has(uid)).length,
+-    teacherAccounts: gone(journal.accounts ?? []).filter((uid) => identities.teachersByUid.has(uid)).length,
+-    files: gone(journal.files ?? []).length,
++    studentAccounts: gone(journal.accounts ?? [], existingAccounts).filter((uid) => !identities.teachersByUid.has(uid)).length,
++    teacherAccounts: gone(journal.accounts ?? [], existingAccounts).filter((uid) => identities.teachersByUid.has(uid)).length,
++    files: gone(journal.files ?? [], existingFiles).length,
+   };
+   const certificate = {
+     kind: ACCOUNT_DELETION_CERTIFICATE_KIND,
+diff --git a/tests/platform/districtAccountPurge.test.mjs b/tests/platform/districtAccountPurge.test.mjs
+index 77c88ddb5..cd7c986a9 100644
+--- a/tests/platform/districtAccountPurge.test.mjs
++++ b/tests/platform/districtAccountPurge.test.mjs
+@@ -456,6 +456,23 @@ test('a run that is cut off is finished with resume, with the same export, and r
+   assert.ok(OURS.every((uid) => !services.auth.users.has(uid)));
+ });
+ 
++test('a planned account that stopped being provable and is still there is never counted as deleted: after a resume the certificate is NOT COMPLETE', async () => {
++  const services = world();
++  const exportDir = await exportOf(services.db);
++  const outDir = newDirectory('certificate');
++  services.auth.failDeleteAfter = 1;
++  await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
++  services.auth.failDeleteAfter = undefined;
++  const planned = JSON.parse(fs.readFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), 'utf8')).accounts;
++  const left = planned.filter((uid) => services.auth.users.has(uid)).find((uid) => uid.startsWith('student:'));
++  const user = services.auth.users.get(left);
++  user.customClaims = { ...user.customClaims, district: 'north-test' };
++  const result = await run(services, exportDir, { outDir, resume: true });
++  assert.ok(services.auth.users.has(left), 'it is not deleted');
++  assert.deepEqual([result.outcome, result.certificate.complete, result.certificate.remaining], ['deleted-incomplete', false, [`account ${left}`]]);
++  assert.deepEqual([result.certificate.deleted.studentAccounts, result.certificate.deleted.teacherAccounts], [1, 1]);
++});
++
+ test('a resume refuses an account the export now proves that the interrupted run did not plan', async () => {
+   const services = world();
+   const exportDir = await exportOf(services.db);

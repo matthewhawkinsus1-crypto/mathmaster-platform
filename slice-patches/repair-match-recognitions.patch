@@ -1,0 +1,291 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+index 4f17a2e40..42d8db08f 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"166467ce6dedb48e","at":"+117,7","box":"d","what":"a permanent deletion now takes the student's name out of a finished match's recognitions, on the room and its result (restore/deletion review, finding 5)"},
++{"key":"6cea101fa35f95e1","at":"+418","box":"c","what":"the rewrite function is also exported, for the operator tool that repairs names earlier deletions left (scripts/repair-match-recognitions.mjs)"},
+ {"key":"a730691fd5c44dba","at":"+13,3","box":"c","what":"the header comment naming those two records"},
+ {"key":"c2cb367625b95c6e","at":"+51","box":"d","what":"the collection name the fix reads"},
+ {"key":"d60dcdcafa804ed7","at":"+99,14","box":"d","what":"the change to one document's recognitions: the deleted player's alias and key become the deletion's placeholders"}
+diff --git a/functions/lib/studentSharedRecordScrub.js b/functions/lib/studentSharedRecordScrub.js
+index 220ab0b2c..db36ef54c 100644
+--- a/functions/lib/studentSharedRecordScrub.js
++++ b/functions/lib/studentSharedRecordScrub.js
+@@ -415,4 +415,4 @@ async function scrubStudentsFromSharedRecords({ db, students, projectionDigest =
+   await removeFromDistrictStatus({ db, students: listed, FieldValue });
+ }
+ 
+-module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces };
++module.exports = { recognitionsWithout, scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces };
+diff --git a/scripts/lib/matchRecognitionRepair.mjs b/scripts/lib/matchRecognitionRepair.mjs
+new file mode 100644
+index 000000000..db2bf8b84
+--- /dev/null
++++ b/scripts/lib/matchRecognitionRepair.mjs
+@@ -0,0 +1,86 @@
++// NAMES A DELETION LEFT ON FINISHED LIVE CHALLENGE MATCHES. A finished match keeps its recognitions (aliases and
++// player keys side by side) on liveChallengeMatchResults/{room} and liveChallengeRooms/{room}. Deletions made before
++// the room scrub covered them took the player out of the result's standings and left the name. This finds those
++// entries and rewrites them as that scrub now does (recognitionsWithout, the same function).
++//
++// WHOSE NAME IS LEFT: a player key in a recognition that is in NO standing of the match's result and is not already a
++// deletion's placeholder. The standings of a result list every player of the match, so only a deletion takes one out.
++// A match whose result has no standings list cannot be judged and is left, and counted.
++import { createHash, randomBytes } from 'node:crypto';
++import { createRequire } from 'node:module';
++
++export const RESULTS = 'liveChallengeMatchResults';
++export const ROOMS = 'liveChallengeRooms';
++const PLACEHOLDER = 'deleted-student:';
++
++const scrubRule = () => createRequire(import.meta.url)('../../functions/lib/studentSharedRecordScrub.js').recognitionsWithout;
++
++const standingKeys = (result) => (Array.isArray(result?.standings) ? new Set(result.standings.map((row) => String(row?.playerKey ?? ''))) : null);
++const orphanKeys = (held, standing) => [...new Set((Array.isArray(held?.recognitions) ? held.recognitions : [])
++  .flatMap((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys.map(String) : []))
++  .filter((key) => !standing.has(key) && !key.startsWith(PLACEHOLDER)))].sort();
++/** 'ours' | 'another' | 'unstamped' */
++const districtOf = (data, district) => {
++  const stamped = typeof data?.district === 'string' ? data.district : '';
++  if (!stamped) return 'unstamped';
++  return stamped === district ? 'ours' : 'another';
++};
++
++/** Reads only. { documents: [{ path, keys }], unjudged, unstamped, anotherDistrict } */
++export const findNamesLeft = async ({ db, district, includeUnstamped = false }) => {
++  const found = { documents: [], unjudged: 0, unstamped: 0, anotherDistrict: 0 };
++  const [results, rooms] = await Promise.all([db.collection(RESULTS).get(), db.collection(ROOMS).get()]);
++  const resultById = new Map(results.docs.map((doc) => [doc.id, doc.data() ?? {}]));
++  const judge = (collection, id, data) => {
++    if (!Array.isArray(data.recognitions) || !data.recognitions.length) return;
++    const standing = standingKeys(resultById.get(id));
++    const keys = orphanKeys(data, standing ?? new Set());
++    if (!keys.length) return;
++    const whose = districtOf(data, district);
++    if (whose === 'another') found.anotherDistrict += 1;
++    else if (whose === 'unstamped' && !includeUnstamped) found.unstamped += 1;
++    else if (standing === null) found.unjudged += 1;
++    else found.documents.push({ path: `${collection}/${id}`, keys });
++  };
++  for (const [id, data] of resultById) judge(RESULTS, id, data);
++  for (const doc of rooms.docs) judge(ROOMS, doc.id, doc.data() ?? {});
++  found.documents.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
++  return found;
++};
++
++export const repairSha256 = ({ project, district, documents }) => createHash('sha256').update(JSON.stringify({ project, district, documents })).digest('hex');
++
++export const summaryOf = (documents) => ({
++  results: documents.filter((entry) => entry.path.startsWith(`${RESULTS}/`)).length,
++  rooms: documents.filter((entry) => entry.path.startsWith(`${ROOMS}/`)).length,
++  names: documents.reduce((sum, entry) => sum + entry.keys.length, 0),
++});
++
++/** Rewrites each listed document in a transaction, from the document and its result as they are then. */
++export const repairNamesLeft = async ({ db, documents }) => {
++  const recognitionsWithout = scrubRule();
++  // One placeholder for one player, the same on the room and on its result.
++  const placeholders = new Map();
++  const placeholderFor = (key) => {
++    if (!placeholders.has(key)) placeholders.set(key, `${PLACEHOLDER}${randomBytes(8).toString('hex')}`);
++    return placeholders.get(key);
++  };
++  const done = [];
++  for (const { path: at, keys } of documents) {
++    const [collection, id] = at.split('/');
++    const ref = db.collection(collection).doc(id);
++    // eslint-disable-next-line no-await-in-loop
++    const rewritten = await db.runTransaction(async (transaction) => {
++      const [snapshot, result] = await Promise.all([transaction.get(ref), transaction.get(db.collection(RESULTS).doc(id))]);
++      const standing = standingKeys(result.data());
++      if (!snapshot.exists || standing === null) return [];
++      let data = snapshot.data();
++      const still = orphanKeys(data, standing).filter((key) => keys.includes(key));
++      for (const key of still) data = { ...data, ...recognitionsWithout(data, new Set([key]), placeholderFor(key)) };
++      if (still.length) transaction.update(ref, { recognitions: data.recognitions });
++      return still;
++    });
++    if (rewritten.length) done.push({ path: at, keys: rewritten });
++  }
++  return done;
++};
+diff --git a/scripts/repair-match-recognitions.mjs b/scripts/repair-match-recognitions.mjs
+new file mode 100644
+index 000000000..e7c9b48e4
+--- /dev/null
++++ b/scripts/repair-match-recognitions.mjs
+@@ -0,0 +1,93 @@
++#!/usr/bin/env node
++/*
++ * TAKE DELETED STUDENTS' NAMES OFF FINISHED LIVE CHALLENGE MATCHES, after deletions that left them there
++ * (scripts/lib/matchRecognitionRepair.mjs says which names). It rewrites only the recognitions of
++ * liveChallengeMatchResults and liveChallengeRooms: the name becomes "A deleted student". There is no undo.
++ *
++ *   node scripts/repair-match-recognitions.mjs --project <id> --confirm-project <id> --district <id> [--assume-current-district]
++ *       # LOOKS ONLY. Counts, and the sha256 of exactly what it would rewrite. Writes nothing.
++ *
++ *   ... the same ... --execute --plan <sha256> --operator "<your full name>" --out <new-directory>
++ *       # rewrites that, only if it is unchanged; writes a receipt (counts) to --out.
++ *
++ * --assume-current-district also takes matches with no district stamp; refused if another district has a record.
++ * Safe to run again: a second run finds nothing.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { findNamesLeft, repairNamesLeft, repairSha256, summaryOf } from './lib/matchRecognitionRepair.mjs';
++
++export const RECEIPT_FILE = 'match-recognition-repair-receipt.json';
++
++const args = readArguments(process.argv.slice(2), { flags: ['--execute', '--assume-current-district'], values: ['--project', '--confirm-project', '--district', '--plan', '--operator', '--out'] });
++const project = args.values['--project'] ?? '';
++const district = args.values['--district'] ?? '';
++const out = args.values['--out'];
++const execute = args.flags.has('--execute');
++const includeUnstamped = args.flags.has('--assume-current-district');
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!district) problems.push('--district <id> is needed, typed out.');
++if (execute && !/^[0-9a-f]{64}$/.test(args.values['--plan'] ?? '')) problems.push('--execute needs --plan <sha256>, the one the look printed.');
++if (execute && !String(args.values['--operator'] ?? '').trim()) problems.push('--execute needs --operator "<your full name>".');
++if (execute && !out) problems.push('--execute needs --out <new-directory> for the receipt.');
++if (!execute && ['--plan', '--operator', '--out'].some((flag) => args.values[flag] !== undefined)) problems.push('--plan, --operator and --out mean nothing without --execute.');
++if (out && outputPlaceProblem(out)) problems.push(outputPlaceProblem(out));
++if (out && fs.existsSync(out) && fs.readdirSync(out).length) problems.push('--out is not empty: give a new directory.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/repair-match-recognitions.mjs.');
++  process.exit(2);
++}
++
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++
++try {
++  console.log(decision.notice);
++  const { db } = openDatabase(project);
++  if (includeUnstamped) {
++    const others = (await db.collection('districts').listDocuments()).map((ref) => ref.id).filter((id) => id !== district);
++    if (others.length) throw new Error(`--assume-current-district: ${others.length} other district(s) have records, so an unstamped match may be theirs`);
++  }
++  const found = await findNamesLeft({ db, district, includeUnstamped });
++  const counts = summaryOf(found.documents);
++  console.log(`${counts.names} name(s) of deleted students on ${counts.results} match result(s) and ${counts.rooms} room(s).`);
++  if (found.unstamped) console.log(`${found.unstamped} more document(s) hold such a name and have no district stamp: not touched without --assume-current-district.`);
++  if (found.unjudged) console.log(`${found.unjudged} document(s) have no result standings to judge by: not touched.`);
++  if (found.anotherDistrict) console.log(`${found.anotherDistrict} document(s) of another district: not touched.`);
++  const sha = repairSha256({ project, district, documents: found.documents });
++  if (!execute) {
++    console.log(found.documents.length
++      ? `\nLOOKED ONLY. Nothing was written. To rewrite exactly these, add: --execute --plan ${sha} --operator "<your full name>" --out <new-directory>`
++      : '\nLOOKED ONLY. Nothing to rewrite.');
++    process.exit(0);
++  }
++  if (sha !== args.values['--plan']) throw new Error('what would be rewritten now is not what --plan was printed for. Nothing was written. Look again');
++  const startedAt = new Date().toISOString();
++  const done = await repairNamesLeft({ db, documents: found.documents });
++  const after = await findNamesLeft({ db, district, includeUnstamped });
++  fs.mkdirSync(out, { recursive: true, mode: 0o700 });
++  fs.writeFileSync(path.join(out, RECEIPT_FILE), `${JSON.stringify({
++    kind: 'mathmaster-match-recognition-repair-receipt', project, district, planSha256: sha, operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
++    tool: toolVersion('scripts/repair-match-recognitions.mjs'), startedAt, completedAt: new Date().toISOString(), includedUnstamped: includeUnstamped,
++    rewritten: summaryOf(done), stillThere: summaryOf(after.documents), unjudged: after.unjudged, unstampedLeft: after.unstamped,
++  }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++  const rewritten = summaryOf(done);
++  console.log(`Rewrote ${rewritten.names} name(s) on ${rewritten.results} match result(s) and ${rewritten.rooms} room(s). Receipt: ${path.join(out, RECEIPT_FILE)}`);
++  if (after.documents.length) {
++    console.error(`NOT DONE: ${after.documents.length} document(s) still hold such a name. Look again and run again.`);
++    process.exit(1);
++  }
++} catch (error) {
++  console.error(`Stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 56c281ffe..70cf3ecd0 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -1114,6 +1114,62 @@ test('32. --verify sees a deleted player\'s name left on a finished match, which
+   assert.equal(verifyLines(left.stdout)[3].why, 'a finished match still carries the name of a player no longer in it: liveChallengeRooms (1)');
+ });
+ 
++test('37. names a deletion left on finished matches: looked at without writing, rewritten only for the plan reviewed, another district\'s and unjudgeable ones left, a second run finds nothing, --verify line 3 then passes', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  // As a deletion made before the room scrub leaves a match: the player gone from the standings, the name kept.
++  const entry = (keys, aliases) => ({ id: 'steadiest', title: 'Steadiest', aliases, playerKeys: keys });
++  const match = async (id, stamp, result = { standings: [{ playerKey: 'pk-still-here', alias: 'Classmate Alias' }] }) => {
++    const recognitions = [entry(['pk-gone-1', 'pk-still-here'], ['Gone Name', 'Classmate Alias'])];
++    await db.doc(`liveChallengeMatchResults/${id}`).set({ ...stamp, ...result, recognitions });
++    await db.doc(`liveChallengeRooms/${id}`).set({ ...stamp, status: 'finished', recognitions });
++  };
++  await match('zz-repair-ours', { district: CURRENT_DISTRICT_ID });
++  await match('zz-repair-unstamped', {});
++  await match('zz-repair-theirs', { district: 'north-test' });
++  await match('zz-repair-unjudged', { district: CURRENT_DISTRICT_ID }, {});
++  const tool = (extra = []) => spawnSync(process.execPath, ['scripts/repair-match-recognitions.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, ...extra], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  const holding = async (id) => Promise.all(['liveChallengeMatchResults', 'liveChallengeRooms'].map(async (collection) => JSON.stringify((await db.doc(`${collection}/${id}`).get()).data().recognitions).includes('Gone Name')));
++  const before = await everything();
++  const narrow = tool();
++  assert.equal(narrow.status, 0, narrow.stdout + narrow.stderr);
++  assert.match(narrow.stdout, /^2 name\(s\) of deleted students on 1 match result\(s\) and 1 room\(s\)\./m);
++  assert.match(narrow.stdout, /2 more document\(s\) hold such a name and have no district stamp/);
++  const look = tool(['--assume-current-district']);
++  assert.match(look.stdout, /4 name\(s\) of deleted students on 2 match result\(s\) and 2 room\(s\)\./);
++  assert.match(look.stdout, /^2 document\(s\) have no result standings to judge by/m);
++  assert.doesNotMatch(look.stdout + look.stderr, /Gone Name|Classmate|pk-gone/);
++  assert.deepEqual(await everything(), before, 'looking writes nothing');
++  const plan37 = /--plan ([0-9a-f]{64})/.exec(look.stdout)[1];
++  const receiptDir = path.join(scratch(), 'repair');
++  const go = (planSha, dir) => tool(['--assume-current-district', '--execute', '--plan', planSha, '--operator', 'Made Up Operator', '--out', dir]);
++  const wrong = go('0'.repeat(64), receiptDir);
++  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
++  assert.deepEqual(await everything(), before);
++  const done = go(plan37, receiptDir);
++  assert.equal(done.status, 0, done.stdout + done.stderr);
++  assert.match(done.stdout, /Rewrote 4 name\(s\) on 2 match result\(s\) and 2 room\(s\)\./);
++  assert.deepEqual([await holding('zz-repair-ours'), await holding('zz-repair-unstamped'), await holding('zz-repair-theirs'), await holding('zz-repair-unjudged')], [[false, false], [false, false], [true, true], [true, true]]);
++  const [result, room] = await Promise.all(['liveChallengeMatchResults', 'liveChallengeRooms'].map(async (collection) => (await db.doc(`${collection}/zz-repair-ours`).get()).data().recognitions[0]));
++  assert.deepEqual(result.aliases, ['A deleted student', 'Classmate Alias']);
++  assert.match(result.playerKeys[0], /^deleted-student:[0-9a-f]{16}$/);
++  assert.deepEqual([result.playerKeys[1], room.playerKeys], ['pk-still-here', result.playerKeys], 'the same placeholder on both');
++  const receipt = JSON.parse(fs.readFileSync(path.join(receiptDir, 'match-recognition-repair-receipt.json'), 'utf8'));
++  assert.deepEqual([receipt.rewritten, receipt.stillThere.names, receipt.unjudged], [{ results: 2, rooms: 2, names: 4 }, 0, 2]);
++  assert.doesNotMatch(JSON.stringify(receipt), /Gone Name|pk-gone/);
++  assert.match(tool(['--assume-current-district']).stdout, /^0 name\(s\)/m);
++  for (const id of ['zz-repair-theirs', 'zz-repair-unjudged']) {
++    await db.doc(`liveChallengeMatchResults/${id}`).delete(); // eslint-disable-line no-await-in-loop
++    await db.doc(`liveChallengeRooms/${id}`).delete(); // eslint-disable-line no-await-in-loop
++  }
++  assert.equal(verifyLines(run([...VERIFY(sha), '--out', out]).stdout)[3].status, 'PASS');
++  await db.collection('districts').doc('north-test').set({ name: 'Another' });
++  assert.equal(tool(['--assume-current-district']).status, 1);
++  await db.collection('districts').doc('north-test').delete();
++});
++
+ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
+   await seedWorldWithoutTheKnownLeftover();
+   // A clean plan first (no other district yet), to try the run and --verify against once one appears.
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 201729e7e..0738d10c0 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -52,6 +52,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/purge-district-data.mjs': 'refuses',
+   'scripts/count-leftover-accounts.mjs': 'refuses',
+   'scripts/purge-students.mjs': 'refuses',
++  'scripts/repair-match-recognitions.mjs': 'refuses',
+   // An offline dry run from the lesson file, which writes its report under
+   // recovery-reports/ (git-ignored) in this repository: not run here, so the
+   // test leaves no file behind. It opens no project without --project.

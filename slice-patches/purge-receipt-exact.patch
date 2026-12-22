@@ -1,5 +1,5 @@
 diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
-index cad6a14b0..8042cae14 100644
+index de4d9352a..8c042b577 100644
 --- a/scripts/lib/studentPurge.mjs
 +++ b/scripts/lib/studentPurge.mjs
 @@ -221,8 +221,9 @@ export const planSignInAccountsLine = (total) => (total === null
@@ -39,7 +39,7 @@ index cad6a14b0..8042cae14 100644
      signInAccountsAsPlanned: signInAccounts.asPlanned,
    }, null, 2)}\n`);
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index b3c870e21..aded7cb47 100644
+index c5d7402b1..56c281ffe 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
 @@ -328,7 +328,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
@@ -52,26 +52,25 @@ index b3c870e21..aded7cb47 100644
    const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
    assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
 diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
-index c8683e6ed..e2278ff6a 100644
+index 01a2f7fad..2ab0a38ee 100644
 --- a/tests/platform/studentPurge.test.mjs
 +++ b/tests/platform/studentPurge.test.mjs
-@@ -1299,9 +1299,10 @@ test('DEACT item 3: after a stop and --resume the total covers every student fin
+@@ -1299,9 +1299,9 @@ test('DEACT item 3: after a stop and --resume the total covers every student fin
    const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
    world.failing = undefined;
    // Part-way: stu-1 (2) and stu-3 (1) finished; the plan said 3 for them, 4 for all.
 -  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
 -  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
 -  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, true, 4, 3]);
-+  // stu-2 failed: the rule deletes accounts before it finishes anybody, so this count is not exact.
 +  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, unfinished: 1, planned: 4, asPlanned: 3 });
 +  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: at least 3; 1 student(s) failed and are not finished: accounts the run deleted for them are not counted; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
 +  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, false, 4, 3]);
    const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
    assert.equal(resumed.finishedAll, true);
    // Every run: the first run's two students and the resume's one, not only the last run's. stu-2 failed in the first
-@@ -1385,3 +1386,17 @@ test('accounts that cannot be listed refuse the plan and leave --out as it was f
-   await assert.rejects(runStudentPurge(base(w, { outDir, auth: failing })), /did not answer/);
-   assert.equal(fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0, false);
+@@ -1398,3 +1398,17 @@ test('accounts that cannot be read at --verify fail line 5, whatever is acknowle
+     assert.equal(checked.pass, false);
+   }
  });
 +
 +test('a run with a student that failed never calls its account count exact: the rule may have deleted theirs before it failed', async () => {

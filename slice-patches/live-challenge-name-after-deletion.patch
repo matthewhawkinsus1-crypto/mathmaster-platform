@@ -76,39 +76,30 @@ index 38964c90e..220ab0b2c 100644
        // eslint-disable-next-line no-await-in-loop
        const records = await roomRef.collection(recordName).get();
 diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
-index e813b6fa9..cad6a14b0 100644
+index a9a397cf4..de4d9352a 100644
 --- a/scripts/lib/studentPurge.mjs
 +++ b/scripts/lib/studentPurge.mjs
-@@ -815,6 +815,28 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
-   return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
+@@ -839,9 +839,18 @@ export const keptFinishedMatches = async (db) => {
  };
+ export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming }) => `kept, not deleted: finished Live Challenge records with recognition lists: ${results} match result(s) and ${rooms} room(s). `
+   + (resultsNaming + roomsNaming
+-    ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
++    ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it).`
+     : 'None names a deleted player.');
  
 +/**
-+ * A finished Live Challenge match names its recognised players beside their player keys, on its result and on the room.
-+ * A deleted player is gone from the result's standings, so a key that is in no standing and is not the deletion's
-+ * placeholder is a name left behind. Counts documents only: { liveChallengeMatchResults, liveChallengeRooms }.
++ * Of those, the documents still carrying a deleted player's name: what line 3 fails on.
++ * { liveChallengeMatchResults, liveChallengeRooms }.
 + */
 +export const namesLeftOnMatches = async (db) => {
-+  const left = { liveChallengeMatchResults: 0, liveChallengeRooms: 0 };
-+  const results = await db.collection('liveChallengeMatchResults').get();
-+  for (const result of results.docs) {
-+    const data = result.data() ?? {};
-+    const standing = new Set((Array.isArray(data.standings) ? data.standings : []).map((row) => String(row?.playerKey ?? '')));
-+    const orphaned = (held) => (Array.isArray(held?.recognitions) ? held.recognitions : [])
-+      .some((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys : [])
-+        .some((key) => !standing.has(String(key)) && !String(key).startsWith('deleted-student:')));
-+    if (orphaned(data)) left.liveChallengeMatchResults += 1;
-+    // eslint-disable-next-line no-await-in-loop
-+    const room = await db.collection('liveChallengeRooms').doc(result.id).get();
-+    if (room.exists && orphaned(room.data())) left.liveChallengeRooms += 1;
-+  }
-+  return left;
++  const kept = await keptFinishedMatches(db);
++  return { liveChallengeMatchResults: kept.resultsNaming, liveChallengeRooms: kept.roomsNaming };
 +};
 +
  /**
   * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
   * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
-@@ -919,9 +941,15 @@ export const verifyStudentPurge = async ({
+@@ -946,9 +955,15 @@ export const verifyStudentPurge = async ({
      if (!found || typeof found.byCollection !== 'object' || found.byCollection === null) throw new Error('the search gave no counts (byCollection)');
      const named = Object.entries(found.byCollection).filter(([, count]) => count);
      const total = named.reduce((sum, [, count]) => sum + count, 0);
@@ -210,11 +201,11 @@ index 39dc3914e..a15f6cb49 100644
     "schemaVersion": 1,
     "standings": [
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 5e199d45e..b3c870e21 100644
+index 2b9f708b4..c5d7402b1 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
-@@ -1033,6 +1033,22 @@ test('33. the standalone count, beside a purge made without it: before the purge
-   assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+@@ -1098,6 +1098,22 @@ test('38. --verify reports the finished match records it keeps, and how many sti
+   assert.doesNotMatch(verified.stdout, /Gone Name|Here Name|pk-gone|zz-kept/);
  });
  
 +test('32. --verify sees a deleted player\'s name left on a finished match, which holds no id to search for; the deletion\'s placeholder passes', async () => {

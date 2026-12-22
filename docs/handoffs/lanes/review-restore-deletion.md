@@ -14,8 +14,22 @@
 ## For the owner: names left after the fresh-start purge, as the tools stand today
 
 1. **What stays:** finished Live Challenge records, in `liveChallengeMatchResults` and `liveChallengeRooms`: the recognition lists still hold each recognised student's **name as shown in that match** (the real name where the teacher chose a name setting, otherwise the nickname) beside a random per-match player key. No student ID.
-2. **Would your scratch-copy rehearsal show it? No.** No `--verify` line on the commit you are rehearsing looks for it, and the purge plan's report does not list those records as kept. (With `live-challenge-name-after-deletion.patch`, line 3 would fail on them.)
+2. **Would your scratch-copy rehearsal show it? Not on a commit without `verify-kept-matches.patch`.** No `--verify` line looks for it, and the purge plan's report does not list those records as kept. With that patch, `--verify` prints under line 3 how many are kept and how many still hold a deleted player's name; it is information and fails nothing.
 3. **The repair** is `scripts/repair-match-recognitions.mjs` (`slice-patches/repair-match-recognitions.patch`): it looks without writing, then rewrites those names to "A deleted student". Run it after the purge is verified.
+
+## Patches: what applies on what
+
+| Order | Patch in `slice-patches/` | Goes in | sha256 (first 12) | Tree with everything above it |
+|---|---|---|---|---|
+| 1 | `purge-leftover-accounts` | before the live purge | `acb79cb1c1c7` | `4f524b51048d` |
+| 2 | `verify-kept-matches` | before the live purge | `10e626f0487e` | `5ca229b7be83` |
+| 3 | `live-challenge-name-after-deletion` | after the live purge is verified | `2ada6e09f54b` | `954ae0132283` |
+| 4 | `purge-receipt-exact` | after | `4473632270d6` | `32457fb4e520` |
+| 5 | `repair-match-recognitions` | after | `8b7afd268a8c` | `ecb566f40021` |
+| A | `district-google-accounts` (independent) | before that tool's first real run | `0cdb592ff899` | `5e5ae25233ab` |
+| B | `district-certificate-still-there` (on A) | before that tool's first real run | `185c5eaa6545` | `8dfdeb9f620f` |
+
+Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`: 1 passed (22091, 0 fail). The runs for 2, B and the whole 1 to 5 stack are in progress. Targeted on the 1 to 5 stack: student-purge emulator 38 of 38, deletion 48 of 48, related platform files 103 pass, 0 fail, ledger and lint clean. The per-finding sections below may quote earlier cuts; this table is current.
 
 ## The table
 
@@ -309,6 +323,8 @@ The last command creates a second database **in the live project** (the backup c
 - A name counts as left when its player key is in no standing of the match's result and is not already a placeholder. A result lists every player of the match, so only a deletion takes one out.
 - District-scoped: another district's records are never touched; records with no district stamp only with `--assume-current-district`, refused if another district has a record. A match whose result has no standings list is left and counted.
 - Not checked: whether any other record holds such a name. This lane's probes found these two. Deletions on the real project have not been looked at.
+
+**The resumed account certificate (finding 1's tool), `district-certificate-still-there.patch`.** Already on `main`: if an account stops being provable during a run, the run stops; after `--resume` the certificate counted it as deleted and said complete while it still existed (audit four, shown). Now anything planned that still exists is listed under "Still there" and the certificate is NOT COMPLETE. A unit test, red with the fix removed.
 
 ## Polish notes
 

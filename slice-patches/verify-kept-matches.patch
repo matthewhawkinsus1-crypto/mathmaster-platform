@@ -1,0 +1,80 @@
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index e813b6fa9..a9a397cf4 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -815,6 +815,33 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
+   return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
+ };
+ 
++/**
++ * The finished Live Challenge match results and rooms that hold recognition lists, which the deletion keeps, and how
++ * many of each still name a player who is in no standing of the match (so has been deleted). Counts only.
++ */
++export const keptFinishedMatches = async (db) => {
++  const kept = { results: 0, resultsNaming: 0, rooms: 0, roomsNaming: 0 };
++  const results = await db.collection('liveChallengeMatchResults').get();
++  for (const result of results.docs) {
++    const data = result.data() ?? {};
++    const standing = new Set((Array.isArray(data.standings) ? data.standings : []).map((row) => String(row?.playerKey ?? '')));
++    const keysOf = (held) => (Array.isArray(held?.recognitions) ? held.recognitions : [])
++      .flatMap((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys.map(String) : []));
++    const names = (held) => keysOf(held).some((key) => !standing.has(key) && !key.startsWith('deleted-student:'));
++    // eslint-disable-next-line no-await-in-loop
++    const room = (await db.collection('liveChallengeRooms').doc(result.id).get()).data();
++    if (keysOf(data).length) kept.results += 1;
++    if (names(data)) kept.resultsNaming += 1;
++    if (keysOf(room).length) kept.rooms += 1;
++    if (names(room)) kept.roomsNaming += 1;
++  }
++  return kept;
++};
++export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming }) => `kept, not deleted: finished Live Challenge records with recognition lists: ${results} match result(s) and ${rooms} room(s). `
++  + (resultsNaming + roomsNaming
++    ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
++    : 'None names a deleted player.');
++
+ /**
+  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+  * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
+@@ -925,6 +952,13 @@ export const verifyStudentPurge = async ({
+   } catch (error) {
+     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+   }
++  // Information under line 3: the finished Live Challenge records, which the deletion keeps. The search above is for
++  // ids; a name shown in a match carries none.
++  try {
++    lines.at(-1).info = [keptMatchesLine(await keptFinishedMatches(db))];
++  } catch (error) {
++    lines.at(-1).info = [`finished Live Challenge records are kept; they could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
++  }
+ 
+   // 4. The teachers' content: no collection the plan deletes nothing from has lost a document (a FAIL); then, as
+   // information, what became of the collections it rewrites, and whether those it never writes changed since the plan.
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index f0b2b2e68..2b9f708b4 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -1081,6 +1081,23 @@ test('36. a --students-file plan is not the whole district; the standalone count
+   }
+ });
+ 
++test('38. --verify reports the finished match records it keeps, and how many still name a deleted player; counts only', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  const counted = () => /information: kept, not deleted: finished Live Challenge records with recognition lists: (\d+) match result\(s\) and (\d+) room\(s\)\./.exec(run([...VERIFY(sha), '--out', out]).stdout).slice(1).map(Number);
++  const [resultsBefore, roomsBefore] = counted();
++  const recognitions = (keys, aliases) => [{ id: 'steadiest', aliases, playerKeys: keys }];
++  await db.doc('liveChallengeMatchResults/zz-kept-1').set({ standings: [{ playerKey: 'pk-here' }], recognitions: recognitions(['pk-gone', 'pk-here'], ['Gone Name', 'Here Name']) });
++  await db.doc('liveChallengeRooms/zz-kept-1').set({ status: 'finished', recognitions: recognitions(['pk-gone'], ['Gone Name']) });
++  await db.doc('liveChallengeMatchResults/zz-kept-2').set({ standings: [{ playerKey: 'pk-here' }], recognitions: recognitions(['pk-here', 'deleted-student:0123456789abcdef'], ['Here Name', 'A deleted student']) });
++  const verified = run([...VERIFY(sha), '--out', out]);
++  assert.match(verified.stdout, /1 result\(s\) and 1 room\(s\) STILL HOLD THE NAME/);
++  assert.deepEqual(counted(), [resultsBefore + 2, roomsBefore + 1]);
++  assert.doesNotMatch(verified.stdout, /Gone Name|Here Name|pk-gone|zz-kept/);
++});
++
+ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
+   await seedWorldWithoutTheKnownLeftover();
+   // A clean plan first (no other district yet), to try the run and --verify against once one appears.
