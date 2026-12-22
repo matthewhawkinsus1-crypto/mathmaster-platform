@@ -37,6 +37,7 @@ import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../plat
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
 import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
 import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
+import { latePassLeftText } from '../../../platform/student/nextView/studentNextWork.js';
 import useStudentLatePasses from '../../../platform/student/nextView/useStudentLatePasses.js';
 import '../../rewards/rewards.css';
 import './studentGradesNext.css';
@@ -387,7 +388,8 @@ export default function StudentGradesNext({
   const [latePassFor, setLatePassFor] = useState(null);
   const latePassUsed = useRef(false);
   const [passes, reloadPasses] = useStudentLatePasses(latePassTab);
-  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, entry])), [passes]);
+  const hideCountdowns = supportPresentation.hideCountdowns === true;
+  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, { left: latePassLeftText(entry, { hideCountdowns }) }])), [passes, hideCountdowns]);
   // What a pass could add is only what the TEAMS answer promises for that lesson.
   const latePassGains = useMemo(() => Object.fromEntries((passes ? buildTeamsNextSteps(shown, { now: new Date() })?.stepsFor(TEAMS_PATH.IMPACT) || [] : [])
     .filter((step) => step.kind === TEAMS_LATE_PASS_KIND && step.gainLabel).map((step) => [step.action.target.assignmentId, step.gainLabel])), [passes, shown]);
@@ -493,7 +495,7 @@ export default function StudentGradesNext({
   };
   const latePasses = passes && (
     <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your Late Passes…</p>}>
-      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
+      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} hideCountdowns={hideCountdowns} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
     </Suspense>
   );
   const body = {

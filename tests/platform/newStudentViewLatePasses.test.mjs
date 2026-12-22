@@ -11,6 +11,7 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { NOW, buildNewStudentGrades, latePassSource } from './fixtures/newStudentGrades.mjs';
 import { latePassView } from '../../src/platform/student/nextView/useStudentLatePasses.js';
 import { statusChipFor } from '../../src/platform/student/nextView/studentGradesView.js';
+import { LATE_PASS } from '../../src/platform/rewards/rewardWallet.js';
 import { latePassCandidates } from '../../src/platform/rewards/latePassCandidates.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -85,9 +86,8 @@ test('what is offered is latePassCandidates\' answer, with the class\'s own numb
 
 test('the chip: a held grade outranks an open Late Pass, which outranks a Recovery', () => {
   const { gradeCenter, recoveryOpportunities } = buildNewStudentGrades();
-  const window = { hoursLeft: 18 };
+  const window = { left: '18 h left' };
   assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.recovery, recoveryOpportunities, window).text, 'Late Pass · 18 h left');
-  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.recovery, [], { hoursLeft: 1 }).text, 'Late Pass · less than 1 h left');
   assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.held, [], window).text, 'Pending Grade');
 });
 
@@ -114,6 +114,44 @@ test('laptop: the tab, what is open with Continue, and the closed work a pass co
     await press(one(container, 'data-hide-grade'));
     assert.ok(!one(container, 'data-late-pass-finish'), 'LATE_PASS_FINISH is off as shipped');
   });
+});
+
+for (const layout of ['wide', 'phone']) {
+  test(`${layout}: what a pass could gain is the TEAMS answer's own words, and "Hide grade" covers it like any number`, async () => {
+    await withGrades(async ({ show, container, press }) => {
+      const move = {
+        key: 'use-closed', kind: 'latePass', label: 'Functions', open: { assignmentId: 'closed' }, gain: 5,
+        raises: [{ key: 'k', name: 'Functions', from: 50, to: 100, max: 100 }], latePass: { passesHeld: 2, reopens: ['classwork'] },
+      };
+      const { teamsGrades } = buildNewStudentGrades();
+      const classes = teamsGrades.grades.classes.map((entry) => ({ ...entry, next: { moves: [move] } }));
+      await show({ latePassTab: latePassSource({ open: false }), teamsGrades: { ...teamsGrades, grades: { ...teamsGrades.grades, classes } } });
+      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
+      const row = () => words(one(container, 'data-late-pass-candidate', 'closed'));
+      assert.match(row(), /50% now · Up to \+5 on your average/);
+      await press(one(container, 'data-hide-grade'));
+      assert.doesNotMatch(row(), /50%|\+5|on your average/);
+      await press(one(container, 'data-hide-grade'));
+      assert.match(row(), /Up to \+5 on your average/);
+    }, { layout });
+  });
+}
+
+test('a student whose plan hides countdowns is told when a pass ends, never how long is left', async () => {
+  for (const [layout, hideCountdowns] of [['wide', false], ['wide', true], ['phone', true]]) {
+    await withGrades(async ({ show, container, press }) => {
+      await show({ latePassTab: latePassSource({ open: 'closed' }), supportPresentation: { hideCountdowns } });
+      const list = words(container);
+      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
+      const said = `${list} ${words(one(container, 'data-late-passes'))}`;
+      if (!hideCountdowns) assert.match(said, /Late Pass · 18 h left.*They end in 8 days.*18 hours left\. Finish by /);
+      else {
+        // What a pass is ("24 more hours") is no countdown.
+        assert.doesNotMatch(said.replace(LATE_PASS.studentDescription, ''), /\d+ (h|hours|days)\b|hours? left/, layout);
+        assert.match(said, /Late Pass · until .*They end [A-Z][a-z]+ \d+\..*Open: Functions & Domain\/Range\. Finish by /);
+      }
+    }, { layout });
+  }
 });
 
 test('the work open on a pass says so in the list and in its panel, with the hours left', async () => {

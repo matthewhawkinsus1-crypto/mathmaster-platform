@@ -78,6 +78,12 @@ test('the rail draws the six places as links, marks the current one, and opens a
     const ctrl = await press(links[3], { ctrlKey: true });
     assert.equal(ctrl.defaultPrevented, false);
     assert.deepEqual(opened, [LEVEL.HOME]);
+    // From what is open below it (a Test Cycle in Assignments) the current place's own link leads back to it.
+    for (const variant of ['rail', 'bar']) {
+      await draw(React.createElement(parts.StudentFramePlaces, { variant, current: LEVEL.ASSIGNMENTS, onPlaceItself: false, onOpen: (id) => opened.push(id) }));
+      await press(find(container, withAttr('data-place', LEVEL.ASSIGNMENTS))[0]);
+    }
+    assert.deepEqual(opened.splice(1), [LEVEL.ASSIGNMENTS, LEVEL.ASSIGNMENTS]);
   });
 });
 
@@ -184,6 +190,12 @@ test('the More sheet has every place the bar lacks, the account, the save status
     assert.match(dialog.textContent, /Riley Moreno.*Algebra I · Period 2 · ✓ All work saved/);
     await press(rows[1]);
     assert.deepEqual(events.splice(0), ['close', LEVEL.SECURE_EXAMS]);
+    await draw(sheet({ current: LEVEL.SECURE_EXAMS, logoutRisk: { message: LOGOUT_RISK_MESSAGE } }));
+    await press(find(container, withAttr('data-place', LEVEL.SECURE_EXAMS))[0]);
+    assert.deepEqual(events.splice(0), ['close'], 'on Tests itself, Tests only closes the sheet');
+    await draw(sheet({ current: LEVEL.SECURE_EXAMS, onPlaceItself: false, logoutRisk: { message: LOGOUT_RISK_MESSAGE } }));
+    await press(find(container, withAttr('data-place', LEVEL.SECURE_EXAMS))[0]);
+    assert.deepEqual(events.splice(0), ['close', LEVEL.SECURE_EXAMS], 'and leads back to it from what is open below it');
     await press(buttonSaying(container, 'Log Out'));
     assert.deepEqual(events, [], 'with work unsent, it asks first');
     await press(buttonSaying(container, 'Log out anyway'));

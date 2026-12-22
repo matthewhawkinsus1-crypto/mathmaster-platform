@@ -67,6 +67,23 @@ const withGrades = (layout, run) => withVite(async (page) => {
   for (const later of ['next/StudentReportCardNext.jsx', 'MyYear.jsx']) await page.server.ssrLoadModule(`/src/components/student/${later}`);
   await run({ ...page, show: (props) => page.draw(page.React.createElement(Grades, { ...buildNewStudentGrades(), ...props })) });
 }, { layout });
+// A marking period that is over: its own number, and one graded assignment.
+const withPastPeriod = () => {
+  const { gradeCenter } = buildNewStudentGrades();
+  return { gradeCenter: { ...gradeCenter, pastPeriodGroups: [{ period: { id: 'mp1', label: 'Marking period 1' }, summary: { ...gradeCenter.currentSummary, score: 77 }, entries: [gradeCenter.entriesByAssignmentId.closed] }] } };
+};
+// The held assignment as a retested Test Cycle with an approved correction: every other place a grade is written on it.
+const RETESTED = { isTestCycle: true, testCycle: { originalTestGrade: 58, rawRetestGrade: 82 }, workloadReceipt: { text: '6 required questions', progressText: '6 of 6 done', reasons: [], gradeCorrection: { approvedGrade: 64 } } };
+const withRetested = (status) => {
+  const { gradeCenter } = buildNewStudentGrades();
+  const change = (entry) => (entry.assignmentId === 'held' ? { ...entry, ...RETESTED, ...status } : entry);
+  return { gradeCenter: {
+    ...gradeCenter,
+    entries: gradeCenter.entries.map(change),
+    entriesByAssignmentId: { ...gradeCenter.entriesByAssignmentId, held: change(gradeCenter.entriesByAssignmentId.held) },
+    periodGroups: gradeCenter.periodGroups.map((group) => ({ ...group, entries: group.entries.map(change) })),
+  } };
+};
 const tab = (node, id) => one(node, 'data-grades-tab', id);
 
 test('a held grade has no number in any cell, whatever its sections marked; missing work is never a 0', () => {
@@ -109,10 +126,28 @@ for (const layout of ['wide', 'tablet', 'phone']) {
     });
   });
 
+  test(`${layout}: a held Test Cycle shows neither how its grade is made nor the approved one, and a hidden one no number of either`, async () => {
+    await withGrades(layout, async ({ show, container, press }) => {
+      const detail = () => words(layout === 'phone' ? one(container, 'data-open-grade', 'held').parentNode : one(container, 'data-grade-panel', 'held'));
+      await show(withRetested({}));
+      await press(one(container, 'data-open-grade', 'held'));
+      assert.match(detail(), /6 of 6 done/);
+      assert.doesNotMatch(detail(), /(?<!\d)(58|82|70|64)(?!\d)|Retest|Approved grade/);
+      // The same two, released: this is what the hold keeps back.
+      await show(withRetested({ status: GRADE_STATUS.GRADED, displayGrade: 70 }));
+      assert.match(detail(), /58%.*82%/);
+      assert.match(detail(), /Approved grade: 64%/);
+      await press(one(container, 'data-hide-grade'));
+      assert.doesNotMatch(detail(), /(?<!\d)(58|82|70|64)(?!\d)/);
+      await press(one(container, 'data-hide-grade'));
+    });
+  });
+
   test(`${layout}: "Hide grade" masks every number on every tab, and shows them again`, async () => {
     await withGrades(layout, async ({ show, container, press, settle }) => {
-      await show();
+      await show(withPastPeriod());
       assert.match(words(container), /44%/);
+      if (layout === 'phone') assert.match(words(container), /Marking period 1 77%/);
       await press(one(container, 'data-hide-grade'));
       for (const id of ['all', 'raise', 'missing', 'teams', 'past'].filter((name) => tab(container, name))) {
         await press(tab(container, id));
@@ -123,7 +158,8 @@ for (const layout of ['wide', 'tablet', 'phone']) {
         const shares = all(container, 'data-section').map((section) => section.childNodes[2]).filter(Boolean);
         for (const share of shares) if (/%/.test(share.textContent)) share.textContent = '';
         if (id !== 'teams') assert.doesNotMatch(words(container), /\d%/, id);
-        else assert.doesNotMatch(words(container), /\b(68|61)\b/, 'the TEAMS average and the projected number');
+        // TEAMS' own numbers carry no percent sign, and stand beside every tab.
+        assert.doesNotMatch(words(container), /(?<!\d)(68|61)(?!\d)/, `${id}: the TEAMS average and the projected number`);
         if (id === 'all') await press(one(container, 'data-open-grade', 'closed'));
       }
       // Wherever the student is, the way to show them again is on the page.

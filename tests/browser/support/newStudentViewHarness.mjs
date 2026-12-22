@@ -33,8 +33,8 @@ export const startNewStudentView = async () => {
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch(launchOptions);
 
-  /** A student's page on the new view: `params` are the fixture's own (p3StartMin, p3EndMin). Nothing leaves the machine. */
-  const openStudent = async ({ studentId, params = {}, ...options }) => {
+  /** A student's page on the new view, or on today's (`today`): `params` are the fixture's own (p3StartMin, p3EndMin). Nothing leaves the machine. */
+  const openStudent = async ({ studentId, params = {}, today = false, ...options }) => {
     const context = await newSchoolContext(browser, { colorScheme: 'light', reducedMotion: 'reduce', ...options });
     await context.route('**/*', (route) => {
       const url = route.request().url();
@@ -44,11 +44,11 @@ export const startNewStudentView = async () => {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const url = (extra = {}) => `${origin}/tests/browser/teacherWorkflow/index.html?${new URLSearchParams({ as: 'student', studentId, studentView: 'new', ...params, ...extra })}`;
+    const url = (extra = {}) => `${origin}/tests/browser/teacherWorkflow/index.html?${new URLSearchParams({ as: 'student', studentId, ...(today ? { classic: '1' } : { studentView: 'new' }), ...params, ...extra })}`;
     const load = async (extra) => {
       // The first page waits for the harness to bundle the app.
       await page.goto(url(extra), { waitUntil: 'load', timeout: 180000 });
-      await page.waitForSelector('[data-student-frame-places] .sv-place', { timeout: 90000 });
+      await page.waitForSelector(today ? '.mm-student-nav' : '[data-student-frame-places] .sv-place', { timeout: 90000 });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
     };

@@ -232,7 +232,7 @@ const scenes = {
       const sheetBox = await box(page, '.sv-sheet');
       const barBox = await box(page, '.sv-bar');
       check(Math.abs(sheetBox.bottom - barBox.top) < 1.5, 'phone: the sheet sits on the bar', { sheetBox, barBox });
-      const small = await page.evaluate(() => [...document.querySelectorAll('.sv-top button, .sv-bar .sv-place, .sv-sheet a, .sv-sheet button')].map((node) => [node.textContent || node.getAttribute('aria-label'), node.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([name, r]) => `${name} ${r.width}x${r.height}`));
+      const small = await page.evaluate(() => [...document.querySelectorAll('.sv-top button, .sv-bar .sv-place, .sv-sheet a, .sv-sheet button')].filter((node) => node.getClientRects().length).map((node) => [node.textContent || node.getAttribute('aria-label'), node.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([name, r]) => `${name} ${r.width}x${r.height}`));
       check(small.length === 0, 'phone: every target is at least 44px', small);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(200);
@@ -273,6 +273,60 @@ const scenes = {
       await context.close();
     }
   },
+  // The skip link is the first Tab stop, and every page opens at its top with focus on its heading.
+  top: async () => {
+    for (const [name, size] of [['phone', { ...PHONE, viewport: { width: 390, height: 844 } }], ['laptop', LAPTOP]]) {
+      const { context, page, errors } = await openStudent({ studentId: PLAIN, ...size });
+      const at = () => page.evaluate(() => {
+        const node = document.activeElement;
+        return { y: window.scrollY, on: node?.tagName, words: node?.textContent.trim(), shown: node?.getBoundingClientRect().top < window.innerHeight };
+      });
+      await page.keyboard.press('Tab');
+      check(await page.evaluate(() => document.activeElement?.matches('.mm-skip-link')), `top ${name}: the first Tab is "Skip to main content"`, await at());
+      await page.keyboard.press('Enter');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[data-authenticated-student-shell]')));
+      await page.keyboard.press('Tab');
+      check(inside && await page.evaluate(() => !document.activeElement?.closest('.sv-top, .sv-rail, .sv-bar')), `top ${name}: Enter on it goes past the places, into the page`, await at());
+      const deep = async () => { await page.evaluate(() => { document.body.style.minHeight = '3000px'; window.scrollTo(0, 700); }); await page.waitForTimeout(150); return page.evaluate(() => window.scrollY); };
+      for (const [place, heading] of [['assignments', /^Assignments$/], ['grades', /Grades$/], ['rewards', /Rewards/], ['mathPath', /Path/], ['secureExams', /Tests/], ['home', /^Home$/]]) {
+        const from = await deep();
+        const link = page.locator(`a[data-place="${place}"], button[data-place="${place}"]`);
+        if (!await link.count()) await page.locator('.sv-bar [data-place="more"]').click();
+        await link.last().click();
+        await page.waitForTimeout(1500);
+        const now = await at();
+        check(from > 500 && now.y === 0 && now.on === 'H1' && heading.test(now.words), `top ${name}: ${place} opens at its top, focus on its heading`, { from, ...now });
+      }
+      await page.locator('.sv-rail [data-place="assignments"], .sv-bar [data-place="assignments"]').first().click();
+      await page.waitForTimeout(800);
+      await deep();
+const row = page.locator('[data-next-row]').first();
+      await (await row.evaluate((node) => node.tagName) === 'BUTTON' ? row : row.locator('.svn-button--open').first()).click();
+      await page.waitForTimeout(1500);
+      { const now = await at(); check(now.y === 0 && now.on === 'H1', `top ${name}: an assignment opened from the list too`, now); }
+      // The current place is lit, and its own link leads back to it from what is open below it.
+      const own = page.locator('.sv-rail [data-place="assignments"], .sv-bar [data-place="assignments"]').first();
+      const lit = await own.getAttribute('aria-current');
+      await own.click();
+      await page.waitForTimeout(1000);
+      check(lit === 'page' && /^Assignments$/.test((await at()).words) && await page.locator('[data-next-row]').count() > 0, `top ${name}: from an open assignment, "Assignments" goes back to the list`, { lit, ...await at() });
+      check(errors.length === 0, `top ${name}: no page error`, errors);
+      await context.close();
+    }
+  },
+  // On a phone the way to an open Warm-Up shows once: Home's own bar has it there, the chip everywhere else.
+  once: async () => {
+    const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...PHONE, viewport: { width: 390, height: 844 } });
+    for (const place of ['home', 'assignments', 'grades', 'mathPath', 'rewards', 'secureExams', 'home']) {
+      const link = page.locator(`.sv-bar [data-place="${place}"], .sv-sheet [data-place="${place}"]`);
+      if (!await link.count()) await page.locator('.sv-bar [data-place="more"]').click();
+      await link.last().click();
+      await page.waitForTimeout(1200);
+      const ways = { chip: await shown(page, '.sv-top .sv-live'), bar: await shown(page, '[data-next-live-bar]') };
+      check(ways.chip + ways.bar === 1 && (ways.bar === 1) === (place === 'home'), `once: ${place} at 390 has one way to the Warm-Up`, ways);
+    }
+    await context.close();
+  },
   dark: async () => {
     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...LAPTOP, colorScheme: 'dark' });
     await page.locator('.sv-account__me').click();
@@ -280,6 +334,15 @@ const scenes = {
     await shot(page, 'laptop-account-dark');
     await page.mouse.click(300, 500);
     check(await page.locator('[data-student-account="open"]').count() === 0, 'dark: a press elsewhere closes the account panel');
+    // App.css edges a high-contrast student's buttons in black, which a dark page hides: the frame's are the strong text colour.
+    const edges = await page.evaluate(() => {
+      document.querySelectorAll('.sv-top, .sv-rail').forEach((node) => node.classList.add('mathmaster-support-high-contrast'));
+      const strong = document.createElement('i'); strong.style.color = 'var(--mm-text-strong)'; document.querySelector('.sv-top').append(strong);
+      const want = getComputedStyle(strong).color;
+      const nodes = [...document.querySelectorAll('.sv-top button, .sv-rail .sv-place')].filter((node) => node.getClientRects().length);
+      return { want, count: nodes.length, other: nodes.map((node) => getComputedStyle(node).borderTopColor).filter((color) => color !== want) };
+    });
+    check(edges.count > 7 && edges.other.length === 0 && edges.want !== 'rgb(0, 0, 0)', 'dark: with high contrast every edge in the frame is the strong text colour', edges);
     await context.close();
   },
   exam: async () => {

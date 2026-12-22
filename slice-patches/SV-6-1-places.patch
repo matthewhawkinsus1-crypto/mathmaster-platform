@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 853ed9cee..673d6a8dc 100644
+index 108f70cc0..13ef98225 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -679,6 +679,11 @@ jobs:
+@@ -684,6 +684,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewGrades.mjs
@@ -55,10 +55,10 @@ index 000000000..f475229f6
 +- **"Hide grade" on the places** (`WeeklyPathGoalPanel.jsx`, `TestCycleCard.jsx`, `SecureExamReview.jsx`): each number is
 +  `{switch ? mathmasterPlace?.placeGrade(x) ?? x : x}`. The off side is today's `{x}`; a test holds the three copies equal.
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 59ee3933c..4a3e3d32e 100644
+index 234851670..83ab1912f 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -316,6 +316,10 @@ export const CI_AREAS = {
+@@ -322,6 +322,10 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
      'tests/browser/newStudentViewGrades.mjs',
@@ -438,10 +438,10 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..92d759b20
+index 000000000..1b76a2702
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
-@@ -0,0 +1,481 @@
+@@ -0,0 +1,483 @@
 +/*
 + * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
 + * VIEW, IN A BROWSER (the student view build, slice 6).
@@ -829,9 +829,11 @@ index 000000000..92d759b20
 +// The harness's Unit 4 Test is released already. This serves its card at the Test, not started.
 +const classTestReady = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
 +  const response = await route.fetch();
-+  const [was, source] = ['examSessionId: null,', await response.text()];
++  const [was, source] = ['examSessionId: testSessionId,', await response.text()];
 +  if (!source.includes(was)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
-+  await route.fulfill({ response, body: source.replace(was, "examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',") });
++  // The card's own is the last; the one before it is the record it is worked out from.
++  const at = source.lastIndexOf(was);
++  await route.fulfill({ response, body: `${source.slice(0, at)}examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',${source.slice(at + was.length)}` });
 +});
 +const tryToLeave = async (kind, size) => {
 +  const attempt = async (today) => {

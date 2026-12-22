@@ -8,9 +8,12 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 22 December
 
-**Slice 6 is WORKING, NOT GATED: the full platform suite is running on this cut.** Cut again on `main` `4d3a1e29f`. Passed on it:
-lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 4,907 student-view and related
-node tests; and every part of its browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. **Slice 7 is not built:** it waits for question 2 below.
+**Slice 6 is GATED on the copy of 79088cd2d** (`main` `4d3a1e29f`): full platform suite 22,223 tests, 22,221 passed, 0 failed, 2 skipped,
+exit 0. It is now cut on `main` `32a5b9bb4` and the frame lane's newer patches. The app's lines are the same; `SV-6-1` differs in one step of
+its browser driver, which read a line of the harness that SV-0 changed. On this cut: lint, the switch ledger (exit 0), exact builds with
+the switch off, 4,914 student-view and related node tests, and every part of its browser driver, at 1366 x 768 and 390 wide, light and
+dark, by keyboard. The full suite is running on this cut too. It rests on patches of other lanes that are not all gated yet: the frame
+lane's 1c to 2d, `05-D`, `05-E`, `05-F` and the hide join. **Slice 7 is not built:** it waits for question 2 below.
 
 **Two faults of this lane, fixed in this cut:**
 
@@ -30,19 +33,19 @@ and names each place, at both widths, hidden and shown again. Each mark taken ou
 its full run was stopped before them. They now read the line as it ships, with the switch off, and pass.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
-in the combined copy, with the join, row 15.
+in the combined copy, with the join.
 
 ## The patches
 
-Under `slice-patches/`, on rows 1 to 18 of the combined copy below (tree `6f077c847`). Checked in a clean worktree with
+Under `slice-patches/`, on rows 1 to 21 of the combined copy below (tree `500feb802`). Checked in a clean worktree with
 `git apply --index`.
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | `ae76998eda95e60d4bb8e95e4568e63293070773` |
-| 6 | `SV-6-2-mount.patch` | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `5adaa1e7cccdd7d9e7dc41ffcdeaf9796143c95b` |
+| 6 | `SV-6-1-places.patch` | `985cffa650cc9532724c93e11bbf0e02523cda9f2918a77c5533bd95a5d3626d` | `a7ee19b7156f7b453217bb9f8dc40650936d391e` |
+| 6 | `SV-6-2-mount.patch` | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `dcca3f4f733c61c3623f34d4c126acb8734c7502` |
 
-`SV-6-3-first-load-check.patch` (`3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d`) goes on top of the whole copy, tree `1963f02ba`. With the switch on, the first-load check
+`SV-6-3-first-load-check.patch` (`3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d`) goes on top of the whole copy, tree `b8c45a5ce`. With the switch on, the first-load check
 counts the frame and the new Home, which it did not see. With the switch off its output is the same. Five planted faults red.
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
@@ -50,47 +53,53 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 ## The combined copy
 
-This branch's files, apart from `slice-patches/` and this page, are `main` `4d3a1e29f` with every student-view lane's current patch
+This branch's files, apart from `slice-patches/` and this page, are `main` `32a5b9bb4` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `1963f02bae84977c2a8571fae5e2ec8c65c2c9a8`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `b8c45a5ce7cedde5c49387fd31fe05aeb9ed7779`.
 
 | # | Patch | From | sha256 | Tree after it | Conflicts |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `SV-3-1-screens.patch` | screens `8f28d33bb` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `4ace0da0d25b` | none |
-| 2 | `SV-3-2-mount.patch` | screens `8f28d33bb` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `d6710d309833` | none |
-| 3 | `SV-3-3-hide-guard.patch` | screens `8f28d33bb` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `6a57c087eb1d` | none |
-| 4 | `SV-3-4-audit.patch` | screens `8f28d33bb` | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` | `295d98ea2aaf` | none |
-| 5 | `SV-4-1-screen.patch` | screens `8f28d33bb` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `575dbec2404b` | none |
-| 6 | `SV-4-2-mount.patch` | screens `8f28d33bb` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | `00982edef6a9` | none |
-| 7 | `SV-4-2b-estimate.patch` | screens `8f28d33bb` | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` | `db8b3bdd9cfd` | none |
-| 8 | `05-A-on-SV-4.patch` | question frame `34b83401a` | `83cf6c7172848b96083aea110ff477e0d5c91a4536357525b4c3a1146edfccbc` | `066255c56505` | none |
-| 9 | `05-C-frame-chrome-up-place.patch` | question frame `34b83401a` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | `bba948d42f7f` | none |
-| 10 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `cc9ceee75` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | `4d07d344a685` | none |
-| 11 | `SV-2a-late-pass-move.patch` | frame `cc9ceee75` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | `a41f4a49d880` | none |
-| 12 | `SV-2b-grades.patch` | frame `cc9ceee75` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | `f8921a5bc7ed` | none |
-| 13 | `SV-2c-late-passes.patch` | frame `cc9ceee75` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | `b20ed07c9729` | none |
-| 14 | `SV-2d-hand-over-the-way-out.patch` | frame `cc9ceee75` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | `31b8f3564f9f` | none |
-| 15 | `SV-2b-join-hide.patch` | screens `d83c0dc3a` | `7dcd9c134b97562ac73f98722be5deeae9ac85eb8dc0bdb733a614c0b4c5d8bd` | `4f0ed375fb75` | none: their new cut. It also goes on right after 2b |
-| 16 | `05-D-one-full-screen.patch` | question frame `34b83401a` | `d9b06d2c6cd62acdf430e51f72daeed71359f47d897061495c47a780e4f43d27` | `4e979ea67c99` | none |
-| 17 | `05-E-short-window.patch` | question frame `34b83401a` | `622f39736f9b8064c349ab91542df366690031842427e4b89a123c346a485029` | `9340ea97b887` | none |
-| 18 | `05-F-follow-ups.patch` | question frame `34b83401a` | `40b1c2b147a63db385eeaba784dfdf6faf55fcfb91f683150054ae07ef958c3f` | `6f077c847c39` | none |
-| 19 | `SV-6-1-places.patch` | this lane | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | `ae76998eda95` | none |
-| 20 | `SV-6-2-mount.patch` | this lane | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `5adaa1e7cccd` | none |
-| 21 | `base-SV-4-3-on-SV-6.patch` | this lane | `552afedb1a35bcc34c44cfe21d5a1b8d6f77e53eec3cb61da363a1b668e24b08` | `8d91cc920720` | their `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line. This is it with the old line replaced, cut again for `SV-4-2b` |
-| 22 | `SV-6-3-first-load-check.patch` | this lane | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | `1963f02bae84` | none |
+| 1 | `SV-0-secure-test-takes-the-frame-away.patch` | frame `67a3d825e` | `52fde61b878072761c9ddbb1f050f3f19f75a4d45002a1b6cd00be05703180b7` | `6fa297d73bbd` | none |
+| 2 | `TV-1-no-places-over-a-practice-test.patch` | frame `67a3d825e` | `6a615e9457ff2eff25a45fcac855305ab68723b55added2d5aecb69f5dd04e39` | `d116438e4a3f` | none |
+| 3 | `T-1-secure-navigation-check.patch` | frame `67a3d825e` | `8ae4454d87a8cdbb3ec200829966e37e9312ee5c2e49cf907988d9b2633a4bb8` | `bf8594bc34a3` | none |
+| 4 | `SV-3-1-screens.patch` | screens `d83c0dc3a` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `25961aa511c9` | none |
+| 5 | `base-SV-3-2-mount.patch` | screens `d83c0dc3a` | `172a07c1d754e8e0e4f3bdc1888da25625a7f2372d09d8569f796cbd600513c1` | `97a72f0db33f` | with SV-0 and TV-1: the test list, one ledger record. The screens lane's `SV-3-2-mount` with both sides kept |
+| 6 | `SV-3-3-hide-guard.patch` | screens `d83c0dc3a` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `a2957966464d` | none |
+| 7 | `SV-3-4-audit.patch` | screens `d83c0dc3a` | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` | `e2d88e714570` | none |
+| 8 | `SV-4-1-screen.patch` | screens `d83c0dc3a` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `f41137a3a699` | none |
+| 9 | `base-SV-4-2-mount.patch` | screens `d83c0dc3a` | `998116e116ae4c9ea04b0cdd74892a39fddedf7f493687f17b4fc7c0f3d1ec57` | `0ca7b2e82120` | with SV-0: the test list. The screens lane's `SV-4-2-mount` with both sides kept |
+| 10 | `SV-4-2b-estimate.patch` | screens `d83c0dc3a` | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` | `1494b09497d0` | none |
+| 11 | `base-05-A-on-SV-4.patch` | question frame `34b83401a` | `d44a116fcb94a5e69bae517b331f701695feab9aea4e03bdced4d5c2749b117f` | `c5b51eed2b17` | with T-1 and `main`: the workflow's list, one ledger record. The question frame lane's `05-A-on-SV-4` with both sides kept |
+| 12 | `base-05-C-frame-chrome-up-place.patch` | question frame `34b83401a` | `b630ba337abd8ae1ca17cb5087319d6679e13048717c526868160a6e56634c30` | `35261e67ff3b` | with SV-0: one ledger record. The question frame lane's `05-C-frame-chrome-up-place` with both sides kept |
+| 13 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `67a3d825e` | `3e066bd02fe809c05a831acd4f8b8c4acef77efb2b24c563f20c7ffeec26eebf` | `7bf8028aaa3b` | none |
+| 14 | `SV-2a-late-pass-for-the-new-view.patch` | frame `67a3d825e` | `4fd14e1d6347543452546d42a36ce7bf3cfa6b783edefe422bbff45054b4987a` | `7638a32fbbb9` | none |
+| 15 | `SV-2b-grades.patch` | frame `67a3d825e` | `4fef9e05cd2e15725f70eac690742d388f2b07967889f9b4fb1c493e3676f2ad` | `09c38821c5f3` | none |
+| 16 | `SV-2c-late-passes.patch` | frame `67a3d825e` | `b4eb9151daf56fc3010b23f2c8b9fdd99fdb7ccc25df14a8e50d61271e50b987` | `6cf3afea0621` | none |
+| 17 | `SV-2d-hand-over-the-way-out.patch` | frame `67a3d825e` | `bf660996ef1e4a80faa9087d6629b8cc0b8fedf136c20f922f1f5ddbf4f6c603` | `ce4877abb9c9` | none |
+| 18 | `SV-2b-join-hide.patch` | screens `d83c0dc3a` | `7dcd9c134b97562ac73f98722be5deeae9ac85eb8dc0bdb733a614c0b4c5d8bd` | `20fe62be2a4a` | none |
+| 19 | `base-05-D-one-full-screen.patch` | question frame `34b83401a` | `c824a6194d8ab57dedf0bc534d37149965ab00043b3552b741315a6bb7dd2d1e` | `e331ac96bd2c` | with 1c: one line of its browser check, said twice. The question frame lane's `05-D-one-full-screen` with both sides kept |
+| 20 | `05-E-short-window.patch` | question frame `34b83401a` | `622f39736f9b8064c349ab91542df366690031842427e4b89a123c346a485029` | `ba14d022f7e3` | none |
+| 21 | `05-F-follow-ups.patch` | question frame `34b83401a` | `40b1c2b147a63db385eeaba784dfdf6faf55fcfb91f683150054ae07ef958c3f` | `500feb802b42` | none |
+| 22 | `SV-6-1-places.patch` | this lane | `985cffa650cc9532724c93e11bbf0e02523cda9f2918a77c5533bd95a5d3626d` | `a7ee19b7156f` | none |
+| 23 | `SV-6-2-mount.patch` | this lane | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `dcca3f4f733c` | none |
+| 24 | `base-SV-4-3-on-SV-6.patch` | this lane | `9b680564082ba58eda406f15fa1413461aed21f11914b3c29f298196d5382e52` | `39e6b49d1ceb` | their `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line. This is it with the old line replaced, cut again for `SV-4-2b` and 1c |
+| 25 | `SV-6-3-first-load-check.patch` | this lane | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | `b8c45a5ce7ce` | none |
 
-**Checked on 22 December, on the whole copy:** 4,907 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
-every part of this lane's browser driver. The full platform suite is running.
+Rows 1 to 17 give the frame lane's own published trees (`35261e67` before 1c, `ce4877ab` after 2d). A row named `base-` is another lane's
+patch with both sides of a clash kept; all of these clashes are in ledger records, test lists or browser checks, none in the app's code.
 
-**With the switch off, the copy is `main` except one file.** `StudentRewardsCenter.js`, fetched on demand, is 149 bytes larger as
-written: the frame lane's 2a moves the open Late Passes to a file of their own, as its ledger records say. Slice 6 and `SV-4-3` add no
-difference.
+**Checked on 22 December, on the whole copy:** 4,914 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
+every part of this lane's browser driver. The full platform suite is running. The other lanes' browser drivers were not run here.
 
-**What this copy brings:** the untrue sentence on the assignment page is gone (`SV-3-4`); `05-D`, `05-E` and `05-F` are in, and go on 1c with 2a to
-2d without a clash. The first-load sizes and the timings below were measured on the copy before it.
+**With the switch off, the copy is `main` + TV-1, byte for byte** (`diff -r`). TV-1 is the owner's yes to Q189: today's navigation is not drawn
+over a running practice test. The one Rewards file that differed before no longer does.
 
-**Still to come:** the frame lane's next 1c, and `05-D` cut again on it: until then a phone has no Log Out while a question is open. `SV-4-3`,
-which the screens lane may cut again with its work on the time to Home. `05-G` waits for `A11Y-M`.
+**What this copy brings:** the frame lane's SV-0, TV-1 and T-1 first, and its new 1c to 2d. The rail's "Assignments" now goes to the list from a
+Test Cycle page, a Corrections page and a Recovery (tried here, by keyboard; on a phone the bar is hidden in a Recovery question). The
+first-load sizes and the timings below were measured two copies ago.
+
+**Still to come:** `05-D` cut again on the new 1c: until then a phone has no Log Out while a question is open. `SV-4-3`, which the screens
+lane may cut again with its work on the time to Home. `05-G` waits for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.

@@ -3,7 +3,9 @@
  * swaps it in): the REAL module, except for the one Test Cycle of the
  * `&innerScreens=1` scenario (innerScreensFixture.js), which the MOCK_LOCAL
  * sandbox could not show in Corrections. Every other assignment, and every
- * other harness page, gets the real service's own answer.
+ * other harness page, gets the real service's own answer. A page that writes
+ * `harness/openTest` ({ examSessionId }, a sandbox session) has that Test open
+ * on the card instead (newStudentViewSecureTest.mjs).
  */
 import {
   getStudentTestCycle as realGetStudentTestCycle,
@@ -28,7 +30,7 @@ const signedInStudent = () => (typeof window !== 'undefined' ? window.__mmHarnes
 const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
 
 export const getStudentTestCycle = (args = {}) => (scenarioCycle(args.assignmentId)
-  ? answer(innerScreensCard({ studentId: signedInStudent() }))
+  ? answer(innerScreensCard({ studentId: signedInStudent(), testSessionId: harnessStore.get('harness/openTest')?.examSessionId || null }))
   : realGetStudentTestCycle(args));
 
 export const issueTestCycleCorrectionQuestion = (args = {}) => (scenarioCycle(args.assignmentId)

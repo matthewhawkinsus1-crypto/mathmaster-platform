@@ -179,13 +179,14 @@ const withChrome = async (run, { wide = false } = {}) => {
     const caught = [];
     const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error), onUncaughtError: (error) => caught.push(error) });
     const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
-    const draw = async (frame) => { await React.act(async () => { reactRoot.render(React.createElement(StudentFrameChrome, { frame })); }); };
+    // `beside`: what else is on the page, given what the frame's files say to it.
+    const draw = async (frame, beside = null) => { await React.act(async () => { reactRoot.render(React.createElement(React.Fragment, null, React.createElement(StudentFrameChrome, { frame }), beside)); }); };
     const press = async (node) => {
       const event = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
       await React.act(async () => { propsOf(node).onClick(event); });
     };
     try {
-      await run({ draw, press, container, caught });
+      await run({ draw, press, container, caught, server });
     } finally {
       await React.act(async () => { reactRoot.unmount(); });
     }
@@ -232,7 +233,38 @@ test('after App\'s state moves, the chrome draws and goes by the new render\'s r
     await press(up);
     assert.deepEqual(fromHome.calls, [['navigateStudent', LEVEL.HOME]]);
     assert.deepEqual(fromGrades.calls, []);
+    // A Test Cycle is inside Assignments: Assignments is lit, and its own link goes to the list. On the list it goes nowhere.
+    const cycle = routesFor('cycle', { studentDashboardMode: 'testCycle', activeTestCycleOrigin: LEVEL.ASSIGNMENTS });
+    await draw(frameWith(cycle));
+    assert.deepEqual(current(container), [LEVEL.ASSIGNMENTS]);
+    const ownLink = () => placeLinks(container).find((link) => link.getAttribute('data-place') === LEVEL.ASSIGNMENTS);
+    await press(ownLink());
+    assert.deepEqual(cycle.calls, [['navigateStudent', LEVEL.ASSIGNMENTS]]);
+    const list = routesFor('list', { studentDashboardMode: 'assignmentsCenter' });
+    await draw(frameWith(list));
+    assert.deepEqual(current(container), [LEVEL.ASSIGNMENTS]);
+    await press(ownLink());
+    assert.deepEqual(list.calls, []);
     assert.deepEqual(caught, []);
+  });
+});
+
+test('what is drawn in the frame\'s place is told who is signed in and how to log out; nobody during a secure exam', async () => {
+  await withChrome(async ({ draw, server }) => {
+    const { createElement } = (await import('react')).default;
+    const { useStudentFrameAccount } = await server.ssrLoadModule('/src/app/student/next/studentFrameAccount.js');
+    let told = null;
+    const Strip = () => { told = useStudentFrameAccount(); return null; };
+    const out = [];
+    const show = (extra) => draw(frameWith(routesFor('who', {}), extra), createElement(Strip));
+    await show({ account: account({ onLogout: () => out.push('first'), logoutRisk: { message: 'Not sent yet' } }) });
+    assert.deepEqual([told.name, told.logoutRisk], ['Riley Moreno', { message: 'Not sent yet' }]);
+    await show({ account: account({ onLogout: () => out.push('latest') }) });
+    assert.equal(told.logoutRisk, null);
+    told.onLogout();
+    assert.deepEqual(out, ['latest'], 'the newest render\'s way out');
+    await show({ account: account({ onLogout: () => {} }), secureExam: 'exam-session-1' });
+    assert.equal(told, null);
   });
 });
 
@@ -252,7 +284,7 @@ test('with the switch on and no routes yet, the chrome draws no navigation and d
 
 test('during a secure exam the chrome draws nothing, routes or not: a rail is a way out of a locked test', async () => {
   await withChrome(async ({ draw, container, caught }) => {
-    await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
+    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
     assert.equal(elements(container).length, 0);
     assert.deepEqual(caught, []);
   });
@@ -384,6 +416,10 @@ test('Up from an open grade closes it and goes nowhere else', async () => {
     const [up] = ups();
     await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
     assert.deepEqual([closed, routes.calls], [1, []]);
+    // The place's own link leads back to it from what is open below it, the same way.
+    const [place] = find(container, (element) => element.getAttribute('data-place') === LEVEL.GRADES);
+    await React.act(async () => { place[Object.keys(place).find((key) => key.startsWith('__reactProps$'))].onClick({ button: 0, preventDefault() {} }); });
+    assert.deepEqual([closed, routes.calls], [2, []]);
     await draw(null);
     assert.equal(ups().length, 0, 'the screen closed it: Grades is the place again');
     await React.act(async () => { reactRoot.unmount(); });

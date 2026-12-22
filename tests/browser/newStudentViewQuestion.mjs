@@ -526,7 +526,7 @@ const frame = () => [
     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
     ways = await visibleWaysOut(page);
-    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
+    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which stays on screen (slice 1c)', ways.join());
     // Round the whole page with Tab and back: what has focus is never under the strip.
     const hidden = [];
     for (const key of ['Tab', 'Shift+Tab']) {

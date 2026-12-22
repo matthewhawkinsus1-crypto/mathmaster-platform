@@ -41,7 +41,7 @@
  *
  * Plain JS (createElement, no JSX), as the slot is.
  */
-import { Fragment, createElement as h, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Fragment, createElement as h, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   StudentFrameAccount, StudentFrameBreadcrumb, StudentFramePlaces, StudentFramePoints, StudentFullScreenButton, StudentLiveChip, StudentMoreSheet, StudentUpPlace,
 } from './StudentFrameParts.jsx';
@@ -59,6 +59,7 @@ import { studentFrameLevelFor } from '../../../platform/student/nextView/student
 import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
 import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
 import { useQuestionFrame } from './questionFrameStore.js';
+import { useTellFrameAccount } from './studentFrameAccount.js';
 import '../../../components/student/next/studentNext.css';
 
 /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
@@ -152,6 +153,14 @@ export default function StudentFrameChrome({ frame = null }) {
     [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
   );
   const view = studentFrameView(frame, layout, { inside, waysToRaise });
+  // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
+  // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
+  const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
+  const lastPage = useRef(null);
+  useLayoutEffect(() => {
+    if (page && lastPage.current && page !== lastPage.current) window.scrollTo(0, 0);
+    lastPage.current = page;
+  }, [page]);
   const drawsBar = Boolean(view && view.phone);
   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
@@ -220,6 +229,10 @@ export default function StudentFrameChrome({ frame = null }) {
   // A sheet left open when the window widens, or when a secure exam starts, does not come back by itself.
   useEffect(() => { if (more && !moreOpen) setMore(false); }, [more, moreOpen]);
 
+  const who = studentFrameAccountFor(account);
+  const logOut = drawsTop && account?.onLogout ? () => { fullScreen.leave({ keep: true }); account.onLogout(); } : null;
+  useTellFrameAccount({ name: who?.name, onLogout: logOut, logoutRisk: account?.logoutRisk });
+
   if (!view) return null;
   const { routes } = frame;
   const go = (level) => {
@@ -231,12 +244,11 @@ export default function StudentFrameChrome({ frame = null }) {
   // "Pressing it leaves full screen and goes up" (the design, "Full screen"). The saved choice stays.
   const goUp = (level) => { fullScreen.leave({ keep: true }); go(level); };
   const supportClass = view.support.classNames.join(' ');
-  const who = studentFrameAccountFor(account);
-  const logOut = account?.onLogout ? () => { fullScreen.leave({ keep: true }); account.onLogout(); } : null;
   const openLive = live?.open ? (section) => { setMore(false); live.open(section.assignmentId, section.questionIndex); } : null;
+  const onPlaceItself = view.where.level === view.place.id && !view.below;
   const places = (variant) => h(StudentFramePlaces, {
     variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
-    onMore: () => setMore((open) => !open), moreOpen,
+    onMore: () => setMore((open) => !open), moreOpen, onPlaceItself,
   });
   const section = live ? studentLiveSection({ warmup: live.warmup, exitTicket, activeView: frame.activeView, activeAssignmentId: live.activeAssignmentId, currentQuestionIndex: live.currentQuestionIndex }) : null;
 
@@ -267,7 +279,7 @@ export default function StudentFrameChrome({ frame = null }) {
     !view.phone && places('rail'),
     view.phone && places('bar'),
     moreOpen && h(StudentMoreSheet, {
-      current: view.place.id, name: who?.name, context: who?.context, save: frame.saveStatus?.text ? frame.saveStatus : null, className: supportClass, pathFor: frame.pathFor,
+      current: view.place.id, name: who?.name, context: who?.context, save: frame.saveStatus?.text ? frame.saveStatus : null, className: supportClass, pathFor: frame.pathFor, onPlaceItself,
       notes: { [LEVEL.REWARDS]: studentRewardsNote(account?.classPoints, who?.points ?? null, live?.now), [LEVEL.SECURE_EXAMS]: 'Course tests · college & career practice' },
       onOpen: go, onClose: () => setMore(false), onLogout: logOut, logoutRisk: account?.logoutRisk,
     }),

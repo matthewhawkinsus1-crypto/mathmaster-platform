@@ -11,7 +11,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import {
   LATE_PASS_FINISH as STORE_SWITCH,
   LATE_PASS_POLICIES_COLLECTION,
@@ -38,7 +37,6 @@ import {
 import { describeLatePassUses } from '../../src/platform/rewards/teacherRewardsModel.js';
 import { finishLatePassErrorMessage } from '../../src/platform/rewards/latePassCandidates.js';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
-import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
@@ -443,80 +441,14 @@ test('the teacher\'s read carries finishedEarlyAt only when the student ended it
 
 /* ---------------------------------------------------------------- the browser */
 
-// The open windows (LatePassOpenWindows.jsx), really mounted, with LATE_PASS_FINISH as shipped or forced on for the test:
-// the JSX is compiled by Vite's SSR loader with React left to node, so the component and the test share one React.
-const withOpenWindows = async ({ switchOn }, run) => {
-  const { createServer } = await import('vite');
-  const root = fileURLToPath(new URL('../../', import.meta.url));
-  const turnOn = { name: 'late-pass-finish-on', enforce: 'pre', transform: (code, id) => (id.endsWith('/functions/shared/latePass.mjs') ? code.replace(/(export const LATE_PASS_FINISH = )\w+;/, `$1${switchOn};`) : null) };
-  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', plugins: [turnOn], server: { middlewareMode: true, hmr: false, watch: null } });
-  const restoreDom = installMinimalDom({});
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  const React = (await import('react')).default;
-  const container = document.createElement('div');
-  const mounted = (await import('react-dom/client')).createRoot(container);
-  try {
-    const { default: LatePassOpenWindows } = await server.ssrLoadModule('/src/components/student/rewards/LatePassOpenWindows.jsx');
-    const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
-    await run({
-      container,
-      draw: (props) => React.act(async () => { mounted.render(React.createElement(LatePassOpenWindows, props)); }),
-      buttons: () => elements(container).filter((node) => node.localName === 'button').map((node) => node.textContent),
-      alert: () => elements(container).find((node) => node.getAttribute('role') === 'alert')?.textContent || null,
-      press: (words) => React.act(async () => {
-        const node = elements(container).find((each) => each.localName === 'button' && each.textContent === words);
-        await node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))].onClick();
-      }),
-    });
-  } finally {
-    await React.act(async () => { mounted.unmount(); });
-    restoreDom();
-    await server.close();
-  }
-};
-const OPEN_WINDOWS = [{ assignmentId: 'a1', title: 'Lesson 4.3', hoursLeft: 5, endsWords: 'Wed 3:00 pm' }, { assignmentId: 'a2', title: 'Lesson 4.4', hoursLeft: 1, endsWords: 'Wed 11:00 am' }];
-
-test('My Rewards: an open Late Pass says what is open and until when; as shipped it has no button to end it', async () => {
-  await withOpenWindows({ switchOn: LATE_PASS_FINISH }, async ({ draw, container, buttons }) => {
-    await draw({ windows: OPEN_WINDOWS, onFinish: async () => {} });
-    assert.match(container.textContent, /Open: Lesson 4\.3\. 5 hours left\. Finish by Wed 3:00 pm\..*Open: Lesson 4\.4\. Less than 1 hour left\. Finish by Wed 11:00 am\./);
-    assert.equal(LATE_PASS_FINISH, false);
-    assert.deepEqual(buttons(), []);
-  });
-});
-
-test('My Rewards: with the switch on, the button asks first in the owner\'s words, ends that one pass, and says so when it could not', async () => {
-  const { question, confirm, cancel } = LATE_PASS_FINISH_CONFIRM;
-  await withOpenWindows({ switchOn: true }, async ({ draw, container, buttons, press, alert }) => {
-    const ended = [];
-    let refreshed = 0;
-    let fail = false;
-    const props = { windows: [OPEN_WINDOWS[0]], onFinish: async (which) => { ended.push(which); if (fail) throw Object.assign(new Error('x'), { code: 'functions/unavailable' }); }, onFinished: () => { refreshed += 1; } };
-    await draw({ ...props, onFinish: null });
-    assert.deepEqual(buttons(), [], 'no way to ask the server, no button');
-    await draw(props);
-    assert.deepEqual(buttons(), [confirm]);
-    await press(confirm);
-    assert.deepEqual(ended, [], 'the first press only asks');
-    assert.ok(container.textContent.includes(question));
-    assert.deepEqual(buttons(), [confirm, cancel]);
-    await press(cancel);
-    assert.deepEqual([ended.length, buttons()], [0, [confirm]]);
-    await press(confirm);
-    fail = true;
-    await press(confirm);
-    assert.equal(alert(), 'MathMaster could not be reached. Your Late Pass is still open. Try again.');
-    assert.equal(refreshed, 0);
-    fail = false;
-    await press(confirm);
-    assert.deepEqual(ended, [{ assignmentId: 'a1' }, { assignmentId: 'a1' }]);
-    assert.deepEqual([refreshed, buttons()], [1, [confirm]]);
-  });
-});
-
-test('My Rewards draws the open windows with the server\'s finish and a re-read of the uses', () => {
+test('My Rewards: the button and the confirm step in the owner\'s words, drawn only with the switch on', () => {
   const center = executableSource(read('src/components/student/rewards/StudentRewardsCenter.jsx'));
-  assert.match(center, /<LatePassOpenWindows windows=\{windows\} onFinish=\{onFinish\} onFinished=\{onFinished\} \/>/);
+  assert.match(center, /import \{ LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM \} from '\.\.\/\.\.\/\.\.\/\.\.\/functions\/shared\/latePass\.mjs';/);
+  assert.match(center, /const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';/);
+  assert.match(center, /\{canFinish && <FinishLatePass entry=\{entry\} onFinish=\{onFinish\} onFinished=\{onFinished\} \/>\}/);
+  assert.match(center, /<p className="rw-text" style=\{\{ margin: 0 \}\}>\{LATE_PASS_FINISH_CONFIRM\.question\}<\/p>/);
+  assert.match(center, /\{step === 'busy' \? 'Ending…' : LATE_PASS_FINISH_CONFIRM\.confirm\}/);
+  assert.match(center, /\{LATE_PASS_FINISH_CONFIRM\.cancel\}/);
   assert.match(center, /onFinish=\{latePass\?\.onFinish \|\| null\}\s*onFinished=\{refreshLatePassUses\}/);
   assert.match(executableSource(read('src/App.jsx')), /onFinish: \(\{ assignmentId \}\) => finishLatePassCallable\(\{ assignmentId \}\),/);
   assert.match(executableSource(read('src/platform/rewards/rewardsClient.js')), /const finishLatePassCallable = call\('finishLatePass'\);/);

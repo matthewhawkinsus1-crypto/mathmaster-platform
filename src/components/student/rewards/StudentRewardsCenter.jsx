@@ -5,7 +5,6 @@ import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
 import UsePracticePassDialog from './UsePracticePassDialog.jsx';
 import RewardHistory from './RewardHistory.jsx';
 import ClassRewardsShelf from './ClassRewardsShelf.jsx';
-import LatePassOpenWindows from './LatePassOpenWindows.jsx';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
 import { SR_ONLY_STYLE } from '../../../ui/srOnly.js';
 import {
@@ -18,7 +17,8 @@ import {
   grantReason,
 } from '../../../platform/rewards/rewardWallet.js';
 import { useStudentClassRewards } from '../../../platform/rewards/useClassRewards.js';
-import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
+import { finishLatePassErrorMessage, latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
+import { LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM } from '../../../../functions/shared/latePass.mjs';
 import '../../rewards/rewards.css';
 
 // The Late Pass dialog is fetched only when a student opens it.
@@ -112,7 +112,58 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
  * nobody gave them would be a promise. The open window comes first, because
  * that is the work to do now.
  */
+/*
+ * "I'M DONE" (LP2, owner 2026-12-18): end this open Late Pass now, after a
+ * confirm step in the owner's words. Drawn only with LATE_PASS_FINISH on
+ * (latePass.mjs, off as shipped) and a way to ask the server (`onFinish`).
+ */
+function FinishLatePass({ entry, onFinish, onFinished }) {
+  const [step, setStep] = useState('idle');
+  const [error, setError] = useState(null);
+  const inFlight = useRef(false);
+  const finish = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setStep('busy');
+    setError(null);
+    try {
+      await onFinish({ assignmentId: entry.assignmentId });
+      setStep('idle');
+      if (onFinished) onFinished();
+    } catch (failure) {
+      setError(finishLatePassErrorMessage(failure));
+      setStep('confirm');
+    } finally {
+      inFlight.current = false;
+    }
+  };
+  if (step === 'idle') {
+    return (
+      <div className="rw-actions" style={{ marginTop: 6 }}>
+        <button type="button" className="rw-button rw-button--quiet rw-button--small" data-late-pass-finish={entry.assignmentId} onClick={() => setStep('confirm')}>
+          {LATE_PASS_FINISH_CONFIRM.confirm}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div role="group" aria-label={`End your Late Pass on ${entry.title}`} data-late-pass-finish-confirm={entry.assignmentId} style={{ marginTop: 6 }}>
+      <p className="rw-text" style={{ margin: 0 }}>{LATE_PASS_FINISH_CONFIRM.question}</p>
+      {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
+      <div className="rw-actions">
+        <button type="button" className="rw-button rw-button--small" disabled={step === 'busy'} onClick={finish}>
+          {step === 'busy' ? 'Ending…' : LATE_PASS_FINISH_CONFIRM.confirm}
+        </button>
+        <button type="button" className="rw-button rw-button--quiet rw-button--small" disabled={step === 'busy'} onClick={() => { setStep('idle'); setError(null); }}>
+          {LATE_PASS_FINISH_CONFIRM.cancel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs, onFinish = null, onFinished = null }) {
+  const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
   const passes = wallet.latePasses || { count: 0, nextExpiry: null };
   return (
     <section aria-labelledby="late-pass-heading" className="rw-card rw-card--pass" data-qa="late-pass-card">
@@ -126,7 +177,14 @@ function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, no
           </div>
         </div>
       </div>
-      <LatePassOpenWindows windows={windows} onFinish={onFinish} onFinished={onFinished} />
+      {windows.map((entry) => (
+        <React.Fragment key={entry.assignmentId}>
+          <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
+            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
+          </p>
+          {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
+        </React.Fragment>
+      ))}
       <p className="rw-text">{LATE_PASS.studentDescription}</p>
       {passes.count > 0 && passes.nextExpiry && (
         <p className="rw-muted" style={{ marginTop: 8 }}>{`They end ${describeExpiry(passes.nextExpiry, nowMs)}. Save them for when something gets in the way.`}</p>

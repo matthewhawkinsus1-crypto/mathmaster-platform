@@ -1,0 +1,42 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index a2480dbde..68b1c7f94 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"}
++{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"79df475a907c1888","at":"+42","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
++{"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
++{"key":"ac98234e6aa121ea","at":"+128","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"}
+ ]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index bfc21b3c8..7941143dd 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -39,6 +39,7 @@ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student
+ import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
+ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
+ import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
++import { useQuestionFrame } from './questionFrameStore.js';
+ import '../../../components/student/next/studentNext.css';
+ 
+ /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
+@@ -88,6 +89,8 @@ export default function StudentFrameChrome({ frame = null }) {
+     return () => { delete root.dataset.studentLayout; };
+   }, [layout]);
+ 
++  // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
++  const question = useQuestionFrame();
+   const view = studentFrameView(frame, layout);
+   const drawsBar = Boolean(view && view.phone);
+   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
+@@ -123,7 +126,7 @@ export default function StudentFrameChrome({ frame = null }) {
+     h(
+       'header',
+       { className: supportClass ? `sv-top ${supportClass}` : 'sv-top', 'data-student-frame-top': layout },
+-      h(StudentUpPlace, { up: view.up, onUp: go }),
++      h(StudentUpPlace, question?.up ? { up: question.up, onUp: question.leave } : { up: view.up, onUp: go }),
+       view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
+       h('div', { className: 'sv-top__grow' }),
+       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),

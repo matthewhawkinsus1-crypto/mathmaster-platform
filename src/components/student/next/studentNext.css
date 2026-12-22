@@ -141,6 +141,8 @@ html[data-student-layout='phone'] .sv-top .sv-saved { order: 1; flex: 1 0 100%; 
 }
 .sv-live:is(button) { cursor: pointer; }
 html[data-student-layout='phone'] .sv-live { min-height: 44px; font-size: calc(16 * var(--mm-px)); }
+/* Phone Home has the open section in a bar of its own, with Start (StudentNextHome.jsx): while that bar is drawn the chip is not. */
+html[data-student-view='new'][data-student-layout='phone']:has([data-next-live-bar]) .sv-top .sv-live { display: none; }
 .sv-live__dot { width: 9px; height: 9px; border-radius: 999px; background: currentColor; }
 .sv-points {
   display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; min-height: 32px; padding: 2px 11px;
@@ -251,6 +253,15 @@ html[data-student-layout='phone'] .sv-account__confirm {
 .sv-rail.mathmaster-support-high-contrast,
 .sv-top.mathmaster-support-high-contrast,
 .sv-bar.mathmaster-support-high-contrast { border-color: var(--mm-text-strong); }
+/* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
+.mathmaster-support-high-contrast .sv-place,
+.mathmaster-support-high-contrast .sv-up,
+.mathmaster-support-high-contrast .sv-live,
+.mathmaster-support-high-contrast .sv-tool,
+.mathmaster-support-high-contrast .sv-account__me,
+.mathmaster-support-high-contrast .sv-account__panel button,
+.mathmaster-support-high-contrast .sv-account__confirm button,
+.sv-sheet.mathmaster-support-high-contrast button { border-color: var(--mm-text-strong) !important; }
 .mathmaster-support-high-contrast .sv-place[aria-current='page'] { outline: 2px solid var(--mm-text-strong); outline-offset: -2px; }
 
 /* The frame has no animation it needs: nothing here slides. */

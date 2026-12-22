@@ -385,9 +385,11 @@ const WAYS_OUT = /^(Home|Assignments|Grades|My (Math )?Path|Rewards|My Rewards|T
 // The harness's Unit 4 Test is released already. This serves its card at the Test, not started.
 const classTestReady = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
   const response = await route.fetch();
-  const [was, source] = ['examSessionId: null,', await response.text()];
+  const [was, source] = ['examSessionId: testSessionId,', await response.text()];
   if (!source.includes(was)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
-  await route.fulfill({ response, body: source.replace(was, "examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',") });
+  // The card's own is the last; the one before it is the record it is worked out from.
+  const at = source.lastIndexOf(was);
+  await route.fulfill({ response, body: `${source.slice(0, at)}examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',${source.slice(at + was.length)}` });
 });
 const tryToLeave = async (kind, size) => {
   const attempt = async (today) => {
