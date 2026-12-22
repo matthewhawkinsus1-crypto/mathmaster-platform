@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q181 | Integrator | Should "Hide grade" in the new student view also cover My Path's "Grade so far" and Test Cycle scores? | Yes. | The student view places lane builds it into its slice. |
+| Q182 | Integrator | Merge #899 (Live Challenge sound: music and the end-of-round announcer on the teacher's computer, effects on each student's; no switch) when its checks are green? | Yes. Listen once in a real room before it is released. | Nothing else. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
