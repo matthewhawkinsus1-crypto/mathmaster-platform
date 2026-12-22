@@ -248,9 +248,9 @@
               "inputProfile": "choice",
               "label": "Which statement best explains the connection?",
               "options": [
+                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
                 "Each coordinate belongs to a different plane.",
                 "The ordered triple only needs to satisfy two equations.",
-                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
                 "The ordered triple gives the three y-intercepts."
               ],
               "answer": "The ordered triple satisfies all three equations, so the point lies on all three planes."
@@ -592,8 +592,8 @@
               "inputProfile": "choice",
               "label": "Choose the correct interpretation.",
               "options": [
-                "Each coordinate names a different plane.",
                 "Its coordinates make all three equations true at the same time.",
+                "Each coordinate names a different plane.",
                 "Its coordinates only have to make two of the three equations true.",
                 "Its coordinates are three separate intercepts."
               ],

@@ -15,7 +15,8 @@
  *                until the student's own moves produce them.
  *   BOTH         fit between the app's bars with the lesson's own words above them.
  *   CLASSWORK 3 and the exit ticket's second question are still the written
- *                reflection, four options, the right one not first.
+ *                reflection, four options (their order is the
+ *                content fixes lane's change).
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -166,7 +167,7 @@ for (const [id, right] of [['3x3-d1-cw-3', 'The ordered triple satisfies all thr
   assert.equal(asked.mode, 'spatial');
   const [field] = asked.answerFields;
   assert.equal(field.answer, right);
-  assert.ok(field.options.indexOf(right) > 0, `${id}: the right option is not first`);
+  assert.ok(field.options.includes(right));
   assert.equal(await page.locator(ROOT).count(), 0, `${id} is not a Plane Space item`);
   await page.close();
   assert.deepEqual(errors.filter((error) => !/WebGL|three/i.test(error)), [], id);

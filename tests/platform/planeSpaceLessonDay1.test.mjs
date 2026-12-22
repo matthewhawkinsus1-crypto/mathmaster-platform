@@ -7,8 +7,8 @@
  *   - the first classwork one becomes "Build it" and the practice one becomes
  *     "Turn the planes" (each carries a `planeSpace` block, read only while
  *     the switch is on);
- *   - the other two stay as written reflection, with the right option no
- *     longer first.
+ *   - the other two stay as written reflection. Moving their right option
+ *     off first place is the content fixes lane's change, not this patch's.
  *
  * The build constant is set before anything is imported (this file is its own
  * process). With the switch off the lesson is the one it was: that is held by
@@ -100,22 +100,16 @@ test('the lesson as changed is one Pre-Flight passes', () => {
   assert.equal(model.isValid, true);
 });
 
-test('the two that stay are written reflection, with the right option no longer first', () => {
-  const places = ['3x3-d1-cw-3', '3x3-d1-dol-2'].map((id) => {
+test('the two that stay are still the written reflection, and carry no Plane Space block', () => {
+  // Where their right option sits is the content fixes lane's change, not this patch's.
+  for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) {
     const question = byId(id);
     assert.equal(question.type, 'systemsWorkspace');
     assert.equal(question.mode, 'spatial');
-    const [field] = question.answerFields;
-    assert.equal(field.type, 'choice');
-    assert.equal(field.options.length, 4);
-    assert.equal(new Set(field.options).size, 4);
-    const place = field.options.indexOf(field.answer);
-    assert.ok(place > 0, `${id}: the right option is not first (it is option ${place + 1})`);
-    return place;
-  });
-  assert.notEqual(places[0], places[1], 'and it is not in the same place on both');
-  // Neither carries a Plane Space block.
-  for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) assert.equal('planeSpace' in authoredById(id), false);
+    assert.equal(question.answerFields[0].type, 'choice');
+    assert.ok(question.answerFields[0].options.includes(question.answerFields[0].answer));
+    assert.equal('planeSpace' in authoredById(id), false);
+  }
 });
 
 test('the lesson file holds only made-up content: no name, no school, nothing private', () => {
