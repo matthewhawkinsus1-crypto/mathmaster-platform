@@ -12,7 +12,7 @@ The checker asks only whether two inequalities have the same solutions, and an i
 
 **Should these boxes want the letter alone on one side, such as `m > 175` or `175 < m`?**
 
-**Recommended: yes.** You decided the same for Solver Race on 17 December: "Require solved form for inequalities."
+**Recommended: yes.** You decided the same for Solver Race on 17 December: "Require solved form for inequalities." That decision was carried out in Solver Race only, and a test was written to keep lessons and My Math Path as they were. A yes here extends it to them.
 
 ## What a student would see
 
@@ -33,6 +33,7 @@ The checker asks only whether two inequalities have the same solutions, and an i
 
 **78 boxes in 56 questions: 37 boxes in 27 lesson questions, and 41 boxes in 29 on My Math Path.** Neither secure test has one.
 
+- **Up to 20 more answers inside graphing tools follow the same rule:** a domain or range such as `y ≥ -8`, in 15 lesson questions and 5 on My Math Path. Only a rearranged answer such as `2y ≥ -16` changes. I counted these from their keys and did not grade them one by one.
 - **In 17 of the 78, I found a line on the page that a student can copy and be marked right.** In the others only a rearranged answer such as `2x > 8` changes.
 - **No finished answer is lost.** I graded every key, turned round, as a fraction, as a decimal and in brackets.
 - **Work already marked is not marked again.**
@@ -58,8 +59,10 @@ Every verdict, part credit and step count is the same before and after. The last
 ## For the integrator
 
 - **Files:** `functions/shared/answerEquivalence.mjs` and `src/platform/interaction/answerShapeGuard.js`. Not `linearInequalityEquivalence.mjs`, which Solver Race calls at `solverRaceEquivalence.mjs:344`, `:406` and `:466`.
-- **First load:** the draft adds 69 bytes to the student and teacher homes. Group A leaves 5 to spare, so 64 more must come out before this can be cut.
+- **First load:** 5 bytes smaller on the student and teacher homes, on top of group A (10 smaller than main). The first draft added 69. The reader for one-letter inequalities, in the same file, built three long patterns where one split does; the shorter form pays for the new rule. It gave the same reading as the old one on 247,438 texts.
+- **One existing expectation must move, and only with the owner's yes:** `solverRace.test.mjs:556` pins that lessons and My Math Path accept `2*x < 10` for `x < 5`. Its other lines stay true: the shared function is unchanged, and Inequality Rush does not use this comparison.
 - **How it was tried:** a scratch copy on top of group A, on 214,631 answers in 3,886 boxes. No key is refused, and the lesson screen and the server agree.
+- **Tests tried on the draft:** six files, 112 tests, 111 pass; the one failure is the expectation above. The draft has no tests of its own yet.
 - **Not run:** a real browser, the full platform suite, the emulator suites. The table of what a student sees comes from the code, not from a screen.
 
 ## The 56 questions
