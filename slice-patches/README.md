@@ -2,7 +2,7 @@
 
 Cut on main `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree
 `1fb6268768d277e16d63d7d7aa2ba56172a9791b`). Nothing here is merged or
-deployed. P1 to P24 and the held flip are one stack: apply in order. X1 stands
+deployed. P1 to P25 and the held flip are one stack: apply in order. X1 stands
 alone on main. Checksums: `SHA256SUMS`.
 
 | Patch | What a teacher in the new view sees | Applies on | Tree after |
@@ -31,7 +31,8 @@ alone on main. Checksums: `SHA256SUMS`.
 | `P22-teks` | The lesson review lists each question's TEKS, and names it beside the question previewed | P21 | `2754c43625eb` |
 | `P23-motion` | "Opening…" has no animation where the system asks for less motion. Goes in with P16: without it one platform test fails | P22 | `e51f5537d52a` |
 | `P24-no-class-words` | With no classes in hand, Class grid, Attendance, Points & passes and the TEAMS tabs say to reload, not that none exist; four checks the audit asked for | P23 | `ebee07ce89b6` |
-| `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P24 | `a17e6a22138b` |
+| `P25-no-vendor-names` | Five sentences every district reads name no other product (three said TEAMS, two Google Classroom), in both views, Classic too. The owner's yes; the owner sees the bytes before it merges | P24 | `571dfd83d050` |
+| `HELD-default-flip` | **HELD. The owner said not yet.** Visible to every teacher: the new view is the default; Classic is a saved choice | P25 | `8567a216197f` |
 | `T1-tablet` | **Goes first.** An upright iPad: every screen starts at the top (it began 558px down), and the tabs are all in sight | main | `dbe91dc17490` |
 | `X1-extension-names` | The browser extension names each screen as both views do | main | `d62f34e7ea2d` |
 
@@ -41,9 +42,9 @@ changes a screen in Classic.
 
 P3, P4, P5 and the held flip were cut again on 2026-12-22 (a Find word, and two
 lines a test reads); checksums from before that are void. The held flip is always cut on
-the last patch (now P24); every earlier copy is void.
+the last patch (now P25); every earlier copy is void.
 
-The 25 patches were applied in order with `git am` on a clean checkout: every
+The 26 patches were applied in order with `git am` on a clean checkout: every
 tree matches this table. P1 to P21 also merge into main `4d3a1e29f` with no
 conflict. With the reads lane's `TEACHER-SEES-OWN-CLASSES` only the test file
 `tests/browser/teacherWorkflow/fixture.js` overlaps.
@@ -57,6 +58,14 @@ whichever lands second is cut again.
 the code merges by itself. Keep the records of both sides, then run
 `node scripts/switch-ledger.mjs` to check.
 
-Full platform suite on the held flip (tree `a17e6a22138b`, all 24 patches in
+Full platform suite on the held flip as cut on P24 (tree `a17e6a22138b`, all 24 patches in
 it): 22,118 tests, 22,116 pass, 0 fail, 2 skipped. On main `32a5b9bb4` the
 stack still merges with that one ledger file to combine; T1 and X1 apply.
+
+First load, by content, as written and as downloaded, `P25-no-vendor-names`:
+
+| Path | Before (P24) | After (P25) | Change |
+|---|---|---|---|
+| Sign-in | 423,015 / 131,888 | 423,015 / 131,888 | 0 / 0 |
+| Student Home | 2,070,696 / 670,278 | 2,070,696 / 670,278 | 0 / 0 |
+| Teacher Home | 2,417,058 / 780,252 | 2,417,050 / 780,250 | -8 / -2 |

@@ -1,0 +1,194 @@
+From 544fcd42e36e860ec7b01a450f73b85f46519c80 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:37:39 +0000
+Subject: [PATCH] Five sentences every district reads name no other product
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../switch-ledger/notes/teacher-view-standard.md   |  8 ++++++++
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json |  4 +++-
+ .../src/app/teacher/TeacherWorkspace.jsx.json      |  1 +
+ .../rewards/PracticePassLimitSetting.jsx.json      |  3 +++
+ .../src/components/teacher/PathSimulator.jsx.json  |  3 +++
+ src/SignInAccess.jsx                               |  4 ++--
+ src/app/teacher/TeacherWorkspace.jsx               |  2 +-
+ .../rewards/PracticePassLimitSetting.jsx           |  2 +-
+ src/components/teacher/PathSimulator.jsx           |  2 +-
+ .../browser/teacherWorkflow/districtIdJourneys.mjs |  2 +-
+ .../browser/teacherWorkflow/plainDistrictWalk.mjs  | 14 +-------------
+ 11 files changed, 25 insertions(+), 20 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 5e2e3de5e..3a14a8157 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -221,3 +221,11 @@ Attendance, Points & passes and the TEAMS tabs no longer say that no class
+ exists: they say to reload, then to ask the administrator, as Home does. Checks
+ that audit nine asked for: no daily jobs with no class, what Home knows of held
+ Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
++
++## Patch 25: five sentences without a vendor's name
++
++The owner's yes. Five sentences that every district reads named TEAMS (three)
++or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
++Tools Lab and the path simulator. They now say the same with no name, in both
++views, so no district check is needed. The walk of a district with every
++feature off keeps no list of exceptions any more.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 2d5ba7c5d..70752b41f 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++{"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 6c834f8ce..f2ee2abb9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json b/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json
+new file mode 100644
+index 000000000..8c76f966e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"161daf57616e79e0","at":"+54","box":"a","what":"Both views, every teacher: a gradebook, not a vendor's name. The owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+new file mode 100644
+index 000000000..9eb454e23
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 79760cc88..67e8ab98d 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -293,7 +293,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       </p>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
+         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
+-        <strong>district ID</strong>, the only number grade exports to TEAMS use. They are usually the same. If a district ID is wrong,
++        <strong>district ID</strong>, the only number grade exports use. They are usually the same. If a district ID is wrong,
+         use <em>Edit district ID</em> on the student&apos;s row: it changes only the number grade exports use.
+       </p>
+ 
+@@ -403,7 +403,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         {!loading && noDistrictIdCount > 0 && (
+           <p data-district-id-diagnostic style={{ margin: '0 0 12px', padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+             <strong>{noDistrictIdCount} student{noDistrictIdCount === 1 ? ' has' : 's have'} no usable district ID on file.</strong>{' '}
+-            Their grades cannot be exported to TEAMS until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
++            Their grades cannot be exported until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
+           </p>
+         )}
+ 
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 070ebefeb..c1763f2a9 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1657,7 +1657,7 @@ export default function TeacherWorkspace({
+               <h2 style={{ marginTop: 0 }}>Math Tools Lab</h2>
+               <p style={{ color: 'var(--mm-ink-muted)', marginTop: '-4px' }}>
+                 A preview bench for the interactive tools. These run standalone — nothing here is graded,
+-                saved to a student record, or published to Google Classroom, so it is safe to experiment.
++                saved to a student record, or published to students, so it is safe to experiment.
+               </p>
+               <MathToolsLab />
+             </div>
+diff --git a/src/components/rewards/PracticePassLimitSetting.jsx b/src/components/rewards/PracticePassLimitSetting.jsx
+index c1d9e7bf1..9ace832ee 100644
+--- a/src/components/rewards/PracticePassLimitSetting.jsx
++++ b/src/components/rewards/PracticePassLimitSetting.jsx
+@@ -51,7 +51,7 @@ export default function PracticePassLimitSetting({ classId, className = '' }) {
+   return (
+     <section aria-labelledby={`practice-pass-limit-${classId}`} className="rw-card" data-qa="practice-pass-limit" data-practice-pass-limit={classId}>
+       <h2 id={`practice-pass-limit-${classId}`}>Practice Passes{className ? ` — ${className}` : ''}</h2>
+-      <p className="rw-text">How many Practice Passes a student may use in one marking period. This applies whether or not the class sends grades to TEAMS.</p>
++      <p className="rw-text">How many Practice Passes a student may use in one marking period. This applies whether or not the class sends grades to a gradebook.</p>
+       {failed && <p className="rw-feedback rw-feedback--info" role="status">The setting could not load. Check again in a minute.</p>}
+       {limit === null && !failed && <p className="rw-muted" role="status">Loading…</p>}
+       {limit !== null && (
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 076dcbee0..e3c7b8ac1 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -493,7 +493,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+         <span style={{ fontSize: 'calc(18 * var(--mm-px))' }} aria-hidden="true">🧪</span>
+         <span>Teacher Simulation — no student data is affected.</span>
+         <span style={{ fontWeight: 500, opacity: 0.9, fontSize: 'calc(13 * var(--mm-px))' }}>
+-          Nothing here reaches grades, analytics, Google Classroom, or any student&apos;s path.
++          Nothing here reaches grades, analytics, any other system, or any student&apos;s path.
+         </span>
+       </div>
+ 
+diff --git a/tests/browser/teacherWorkflow/districtIdJourneys.mjs b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
+index 9b5c5351e..cbb2a6714 100644
+--- a/tests/browser/teacherWorkflow/districtIdJourneys.mjs
++++ b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
+@@ -146,7 +146,7 @@ const run = async (page, context, viewport) => {
+   // D1 ------------------------------------------------------------------------
+   await sidebar(page, 'Student Access');
+   const intro = await text(page.locator('body'));
+-  expect('D1', /Each student has a MathMaster ID — they sign in with it, and all of their work stays attached to it — and a district ID, the only number grade exports to TEAMS use\./.test(intro), 'Student Access says which ID is for what');
++  expect('D1', /Each student has a MathMaster ID — they sign in with it, and all of their work stays attached to it — and a district ID, the only number grade exports use\./.test(intro), 'Student Access says which ID is for what');
+   let row = await findInAccess(page, ACCOUNT);
+   expect('D1', row.includes(`${CASE.lastName}, ${CASE.firstName} · MathMaster ID ${ACCOUNT}`), `her row names her MathMaster ID (${row.slice(0, 200)})`);
+   expect('D1', row.includes('District ID: same as the MathMaster ID'), 'before: her district ID is the same number');
+diff --git a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
+index 9317afab9..0013fff73 100644
+--- a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
++++ b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
+@@ -17,17 +17,6 @@ const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/t
+ const PRINT = process.argv.includes('--print');
+ const SHOTS = process.env.SHOTS_DIR || null;
+ const NOT_HERE = /\bTEAMS\b|Frontline|SchoolStatus|Google Classroom|Discipline Tracker/;
+-// Sentences shared with the classic view that still name a system this district lacks. Asking the district in these
+-// two files adds bytes to every student's first load, and the third is in the workspace's own: the owner's to weigh.
+-// Listed so that nothing else joins them.
+-const KNOWN = [
+-  /^How many Practice Passes a student may use in one marking period\. This applies whether or not/,
+-  /^Each student has a MathMaster ID/,
+-  /no usable district ID on file\. Their grades cannot be exported to TEAMS/,
+-  /^A preview bench for the interactive tools\./,
+-  /^Nothing here reaches grades, analytics, Google Classroom, or any student/,
+-];
+-const known = new Set();
+ const findings = [];
+ const seen = [];
+ 
+@@ -54,7 +43,7 @@ const check = async (page, at, root) => {
+   const screen = await read(page, root);
+   seen.push(`${at}: ${screen.words} words; ${screen.headings.slice(0, 2).join(' / ') || '(no heading)'}`);
+   if (screen.words < 6) findings.push(`${at}: blank`);
+-  screen.names.filter((line) => { const listed = KNOWN.some((entry) => entry.test(line)); if (listed) known.add(line); return !listed; }).forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
++  screen.names.forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
+   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `plain-${at.replace(/\W+/g, '-')}.png`) });
+   // Folded again: a tool a fold holds can be drawn over the page.
+   await page.evaluate((selector) => document.querySelectorAll(`${selector} details[open]`).forEach((item) => { item.open = false; }), root);
+@@ -112,6 +101,5 @@ await Promise.all([walkNew(browser, null), walkNew(browser, 'c-alg1-p1'), walkCl
+ await browser.close();
+ if (PRINT) seen.forEach((line) => console.log(`     ${line}`));
+ findings.forEach((line) => console.log(`FAIL ${line}`));
+-known.forEach((line) => console.log(`known ${line}`));
+ console.log(`${seen.length} screens walked, ${findings.length} findings.`);
+ process.exit(findings.length ? 1 : 0);
+-- 
+2.43.0
+

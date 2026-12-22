@@ -142,7 +142,7 @@ None of these is something Classic has and the new view lacks.
 
 ## Added since the first cut
 
-- **Patch 12, a district without TEAMS.** The TEAMS screen fell back to a Sync tab such a district does not have, so no grade file could be downloaded. It now opens on the files. A walk of every tab of both views with every district feature off (72 screens) finds nothing empty, mistitled or naming TEAMS, except five sentences both views share: the Practice Pass limit, two in Student Access, Math Tools Lab and Path Simulator. Asking the district there adds a few bytes to every student's first load, so they are listed, not changed. **The owner's to weigh.**
+- **Patch 12, a district without TEAMS.** The TEAMS screen fell back to a Sync tab such a district does not have, so no grade file could be downloaded. It now opens on the files. A walk of every tab of both views with every district feature off (72 screens) finds nothing empty, mistitled or naming TEAMS, except five sentences both views share: the Practice Pass limit, two in Student Access, Math Tools Lab and Path Simulator. Asking the district there adds a few bytes to every student's first load, so they were listed, not changed. Patch 25 changes them.
 - **Patch 13, a class with two TEAMS sections.** A lesson counts as "in TEAMS" only when both sections have it.
 - **Patch 14, Home without the undrawn classic Home.** See the bytes above.
 - **Patch 15, CI.** The new view's journeys run in a job of their own. The tablet widths journey is in `T1-tablet`; a step for it is added when T1 lands.
@@ -152,6 +152,7 @@ None of these is something Classic has and the new view lacks.
 - **Patch 22, the TEKS of each question.** Asked for by the lead for a visiting coordinator. A closed list at the top of the review's Check step, and the code beside the question previewed. All 67 lesson files in the repository have a TEKS on every question: [the list](lesson-teks-count.md).
 - **Patch 23.** Patch 16's "Opening…" waited by an animation and said nothing about people who ask for less motion; the full suite caught it. It goes in with 16.
 - **Patch 24.** When the classes cannot be read they arrive as none, and four screens said no class exists. They now say to reload, then to ask the administrator. With it, checks audit nine asked for.
+- **Patch 25, no other product's name.** The owner's yes. The five shared sentences now say the same without a name, so no district check and no added bytes: students and sign-in 0, teacher Home 2 bytes fewer. Three had named TEAMS and two Google Classroom (patch 12's line said TEAMS for all five). Classic changes too, in these five sentences only.
 
 **Asked for and not done here:** the "goals" results in Find, Back skipping Mastery and Mastery not answering while Goals is open. The Goals page is not on main, so these belong on top of the patch that adds it. Help, contact, privacy and terms: their place is the account menu, above Log out, once the pages exist.
 

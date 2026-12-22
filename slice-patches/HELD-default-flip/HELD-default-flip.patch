@@ -1,6 +1,6 @@
-From 69fbb67abd4c8dbf00f2f715308740a351615717 Mon Sep 17 00:00:00 2001
+From bf90c91406af5619d24d1d2425587d9a3cd6f875 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:56:35 +0000
+Date: Tue, 22 Dec 2026 20:37:42 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -23,13 +23,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index 5e2e3de5e..36c34bf23 100644
+index 3a14a8157..faec51f91 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -221,3 +221,19 @@ Attendance, Points & passes and the TEAMS tabs no longer say that no class
- exists: they say to reload, then to ask the administrator, as Home does. Checks
- that audit nine asked for: no daily jobs with no class, what Home knows of held
- Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
+@@ -229,3 +229,19 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
+ Tools Lab and the path simulator. They now say the same with no name, in both
+ views, so no district check is needed. The walk of a district with every
+ feature off keeps no list of exceptions any more.
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
@@ -56,10 +56,10 @@ index 000000000..e96433e6a
 +{"key":"6163a59a9691aa78","at":"+7","box":"c","what":"A comment"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 6c834f8ce..7f03666e1 100644
+index f2ee2abb9..52334f703 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -11,6 +11,7 @@
+@@ -12,6 +12,7 @@
  {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
  {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
@@ -114,7 +114,7 @@ index 53ffa5b13..e31ecff6b 100644
   * choice crashed the page again on every reload.
   *
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 070ebefeb..0d30db5b3 100644
+index c1763f2a9..bada10669 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -1059,7 +1059,7 @@ export default function TeacherWorkspace({
