@@ -22,6 +22,23 @@ const fullAssignmentRepair = require("./lib/fullAssignmentRepair");
 const assignmentContentVersion = require("./lib/assignmentContentVersion");
 const assignmentContentTrackerMigration = require("./lib/assignmentContentTrackerMigration");
 const teacherQuestionRepair = require("./lib/teacherQuestionRepair");
+// A new or changed key written outside its box's form is refused, by the check Pre-Flight's screens share.
+const answerFormKeyGate = require("./lib/answerFormKeyGate");
+
+/** The check for this call's replacements (loaded only when one carries answerForm); a check that will not load refuses the call. */
+async function answerFormCheckOrRefuse(replacements) {
+  try {
+    return await answerFormKeyGate.answerFormCheckFor(replacements);
+  } catch {
+    throw new HttpsError("unavailable", answerFormKeyGate.ANSWER_FORM_CHECK_UNAVAILABLE);
+  }
+}
+
+/** Refuse, before anything is written, a new or changed key outside its box's form. */
+function refuseKeysOutsideTheirForm(check, pairs) {
+  const refusal = answerFormKeyGate.answerFormRefusalFor(check, pairs);
+  if (refusal) throw new HttpsError("invalid-argument", refusal.message, refusal.details);
+}
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
  *
@@ -413,6 +430,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "Choose a Library assignment to repair.");
+  const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
   const assignmentRef = db.collection("assignments").doc(assignmentId);
   const auditRef = db.collection("assignmentRepairAudits").doc();
   const historyRef = db.collection("assignmentRepairHistory").doc();
@@ -424,6 +442,10 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
       if (!snapshot.exists) throw new HttpsError("not-found", "That Library assignment no longer exists.");
       const stored = { id: snapshot.id, ...snapshot.data() };
       const prepared = fullAssignmentRepair.prepareCommit({ assignment: stored, request: request.data });
+      // Each replacement against the stored question it replaces, before the first write.
+      refuseKeysOutsideTheirForm(answerFormCheck, prepared.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
+        { questionId, question: afterQuestion, previous: beforeQuestion }
+      )));
       // Only authored question containers and the revision are written. This
       // allow-list excludes publication, grades, submissions and historical data.
       const update = { assignmentRevision: prepared.toRevision };
@@ -1374,6 +1396,7 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
   if (!replacements.length) {
     throw new HttpsError("invalid-argument", "Provide at least one corrected question to apply.");
   }
+  const answerFormCheck = await answerFormCheckOrRefuse(replacements);
 
   const initialSnapshot = await db.collection("assignments").doc(assignmentId).get();
   if (!initialSnapshot.exists) {
@@ -1444,6 +1467,17 @@ exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQu
         // live student history on an unassigned assignment to protect, so
         // there is nothing here to re-check beyond requireTeacher, already
         // enforced by requireTeacherQuestionRepairAuthority above.
+      }
+
+      // Each corrected question against the stored one, as read in this
+      // transaction at baseRevision, before the first write.
+      if (answerFormCheck) {
+        const storedById = new Map(fullAssignmentRepair.questionLocations(liveAssignment)
+          .map((location) => [String(location.question?.questionId || "").trim(), location.question]));
+        refuseKeysOutsideTheirForm(answerFormCheck, replacements.map((entry) => {
+          const questionId = String(entry?.questionId || "").trim();
+          return { questionId, question: entry?.question, previous: storedById.get(questionId) || null };
+        }));
       }
 
       const trackerDocs = await loadSavedAssignmentTrackersInTransaction(
@@ -1617,6 +1651,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
   if (!assignmentId) {
     throw new HttpsError("invalid-argument", "Choose an assignment before creating a corrected content release.");
   }
+  const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
 
   const sourceRef = db.collection("assignments").doc(assignmentId);
   const releaseRef = db.collection("assignments").doc();
@@ -1642,6 +1677,10 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
           "Select at least one approved assignment repair before creating a corrected content release."
         );
       }
+      // Each replacement against the stored question it corrects, before the first write.
+      refuseKeysOutsideTheirForm(answerFormCheck, reviewed.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
+        { questionId, question: afterQuestion, previous: beforeQuestion }
+      )));
 
       const rawLineage = stored.contentLineage && typeof stored.contentLineage === "object"
         ? stored.contentLineage

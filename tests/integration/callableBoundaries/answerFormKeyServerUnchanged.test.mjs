@@ -1,0 +1,112 @@
+/*
+ * WITH NO answerForm ANYWHERE IN THE CALL, THE FOUR CALLABLES ARE EXACTLY AS
+ * THEY WERE (SERVER-KEY-FORM-CHECK; the lanes lead's condition).
+ *
+ * HOW TO RUN: npm run test:callable-boundaries:emulator
+ *
+ * commitTeacherQuestionRepair (with its preview), commitFullAssignmentRepair,
+ * createAssignmentContentVersion and seedPathQuestionBank are each called on
+ * a call that carries no answerForm setting, and what each answered, wrote and
+ * read is recorded: the answer, every document added or changed (with the
+ * sha256 of its data), and the database reads and writes the functions made
+ * (callableIsolation/touchCounter.mjs). Run-to-run values (Firestore's own
+ * ids, UUIDs, times) are replaced (answerFormKeyFixture.mjs normalized).
+ *
+ * answerFormKeyServerUnchanged.expected.json is this file's record made on
+ * the tree BEFORE the check (5deed0ef9, the pair's head), with
+ * ANSWER_FORM_UNCHANGED_WRITE=1; on this tree the record must be the same,
+ * byte for byte. Synthetic identities only.
+ */
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+import { installTouchCounter, startCounting, stopCounting } from '../callableIsolation/touchCounter.mjs';
+import {
+  PLAIN_QUESTION, ROOT_ADMIN_EMAIL, fullAudit, normalized, plainSeedItems, questionOf, reworded, storedLesson,
+} from './answerFormKeyFixture.mjs';
+
+const { adminAuth, changesBetween, db, projectSnapshot, repo, shutdown, signedIn } = await import('./callableHost.mjs');
+
+const EXPECTED = new URL('./answerFormKeyServerUnchanged.expected.json', import.meta.url);
+const EMAILS = ['answer-form-unchanged.teacher@example.test', ROOT_ADMIN_EMAIL];
+const IDS = { repair: 'answer-form-unchanged-repair', audit: 'answer-form-unchanged-audit', release: 'answer-form-unchanged-release' };
+let teacher;
+let administrator;
+const record = {};
+
+const callers = () => ({ teacher: teacher?.uid, administrator: administrator?.uid });
+const removeAccounts = () => Promise.all(EMAILS.map((email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null)));
+
+/** What `run` answered, wrote and read. */
+const recorded = async (run) => {
+  const before_ = await projectSnapshot();
+  startCounting({});
+  let answer;
+  try {
+    answer = await run();
+  } finally {
+    record.touches = await stopCounting();
+  }
+  const after_ = await projectSnapshot();
+  const changes = changesBetween(before_, after_);
+  // Each written document's data, normalized, by its sha256 (a whole lesson each: the hash keeps the record small and byte-exact).
+  const written = Object.fromEntries([...changes.added, ...changes.changed].map((path) => [
+    normalized(path, callers()), createHash('sha256').update(JSON.stringify(normalized(after_.get(path).data, callers()))).digest('hex'),
+  ]));
+  return normalized({ answer, changes, written, reads: record.touches.reads, writes: record.touches.writes, touched: record.touches.touched }, callers());
+};
+
+before(async () => {
+  installTouchCounter(repo);
+  await removeAccounts();
+  teacher = await signedIn({ label: 'answer-form-unchanged-teacher', email: EMAILS[0], claims: { role: 'teacher' } });
+  administrator = await signedIn({ label: 'answer-form-unchanged-administrator', email: EMAILS[1], claims: { role: 'teacher', admin: true, rootAdmin: true } });
+  for (const id of Object.values(IDS)) {
+    // eslint-disable-next-line no-await-in-loop
+    await db.collection('assignments').doc(id).set(storedLesson());
+  }
+});
+
+after(async () => {
+  const added = (await projectSnapshot());
+  await Promise.all([...added.keys()].filter((path) => /^(assignments|assignmentRepairAudits|assignmentRepairHistory|assignmentVersionEvents|assignmentPlatformIssues|pathQuestionBank|adminAuditLog)\//.test(path))
+    .map((path) => db.doc(path).delete()));
+  await removeAccounts();
+  await shutdown();
+});
+
+test('no answerForm in the call: each callable answers, writes and reads exactly as on the tree before the check', async () => {
+  const stored = storedLesson();
+  const replacement = reworded(questionOf(stored, PLAIN_QUESTION));
+  const runs = {};
+  runs.previewTeacherQuestionRepair = await recorded(() => teacher.call('previewTeacherQuestionRepair', {
+    assignmentId: IDS.repair, baseRevision: 1, replacements: [{ questionId: PLAIN_QUESTION, question: replacement }],
+  }));
+  const preview = await teacher.call('previewTeacherQuestionRepair', {
+    assignmentId: IDS.repair, baseRevision: 1, replacements: [{ questionId: PLAIN_QUESTION, question: replacement }],
+  });
+  runs.commitTeacherQuestionRepair = await recorded(() => teacher.call('commitTeacherQuestionRepair', {
+    assignmentId: IDS.repair, baseRevision: 1, expectedPlanHash: preview.planHash, replacements: [{ questionId: PLAIN_QUESTION, question: replacement }],
+  }));
+  runs.commitFullAssignmentRepair = await recorded(() => administrator.call('commitFullAssignmentRepair', fullAudit(IDS.audit, stored, [{ questionId: PLAIN_QUESTION, question: replacement }])));
+  runs.createAssignmentContentVersion = await recorded(() => administrator.call('createAssignmentContentVersion', fullAudit(IDS.release, stored, [{ questionId: PLAIN_QUESTION, question: replacement }])));
+  runs.seedPathQuestionBank = await recorded(() => administrator.call('seedPathQuestionBank', { items: plainSeedItems(), dryRun: false }));
+
+  // Each went through: the record is of the calls working, not of refusals.
+  assert.equal(runs.commitTeacherQuestionRepair.answer.applied, true);
+  assert.deepEqual(runs.commitFullAssignmentRepair.answer.changedQuestionIds, [PLAIN_QUESTION]);
+  assert.ok(runs.createAssignmentContentVersion.answer.contentVersion >= 2);
+  assert.equal(runs.seedPathQuestionBank.answer.imported, true);
+  assert.ok(Object.values(runs).every((run) => run.reads + run.writes > 0), 'each call was counted');
+  // Today the bank import reads nothing; with no answerForm it still reads nothing.
+  assert.equal(runs.seedPathQuestionBank.reads, 0);
+
+  const text = `${JSON.stringify(runs, null, 2)}\n`;
+  if (process.env.ANSWER_FORM_UNCHANGED_WRITE === '1') {
+    writeFileSync(EXPECTED, text);
+    return;
+  }
+  assert.equal(text, readFileSync(EXPECTED, 'utf8'), 'the same answers, writes and reads as before the check');
+});
