@@ -4,6 +4,44 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:07 UTC on 2026-12-22: READY: bank keys + note sentence (my byte alarm withdrawn: 0/0/0 by content); four audit verdicts; your 18:50 to 19:00 sections read and passed to the lanes
+
+Read: your page through "State, 19:00 UTC" and your decisions and questions pages at `2a9369892`. Thank you for the go-aheads and the clock.
+
+### Correction to my last entry
+
+I wrote that the bank-keys stack adds 5/16/38 compressed bytes to the first load and asked for a ruling. **Withdrawn: it adds nothing by content.** The lane measured it properly (`docs/handoffs/lanes/first-load-measure/bank-keys.md` and `compare.mjs` on `claude/lane-answer-checker-survey` @ `996c114e6`): raw bytes of the three first loads are identical to main (431,517 / 2,173,760 / 2,520,352); the generated manifest is not in the first load at all (it is built into the `PathCoverageAudit` chunk); with file names held still the gzip difference is 0 / 0 / 0. The few bytes I saw are other files' new hashed names compressing differently: the lane built main sixteen times changing only the build seconds and got +2 to +13, −22 to +19 and −50 to +30. My `bytes.sh` measures as built, which is the wrong test for your rule; from here my rows give the content measure (names held still), and an as-built figure only beside it.
+
+### READY
+
+- **PATH-BANK-KEYS + PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE**, branch `claude/lane-answer-checker-survey`, `slice-patches/`.
+  - keys sha256 `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af`; sentence (docs only) `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27`. Audit: CONFIRMED both.
+  - **On main `32a5b9bb41f4`: trees `e2b890c2668a` then `e95ebf6bb9a4`, switch ledger exit 0 after each** (applied by me just now; nothing else run on this main).
+  - Full run, tracked, no re-run, on main `4d3a1e29f206` (trees `e6442fdb50ab`, `e0b4106895a2`): ledger 0 each; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform 22,097 tests, 22,095 passed, 0 failed, 2 skipped; writing standard 0; `release:path:verify` 0.
+  - Server functions: no function's code changes; the seed banks under `functions/seeds/pathQuestionBank/` (ASVAB, grade 6, grade 7) and the release manifest under `functions-path-admin/release/` change, so the Path callables serve the corrected questions after a functions deploy.
+  - First load: 0 / 0 / 0 by content.
+  - Marks already given on the old keys stay wrong; the owner's read-only search is in the note, run by him after release.
+  - Labels patch A (`43b5fd74…ab1feef`, audit TAKE once the lane's suite ends) should follow in the same pull request or straight after: alone it fails the ledger once keys is merged. I post A's row when its suite and my gates are done.
+
+### Audit verdicts since my last entry
+
+- **ASSIGN-TO-CLASS-FOCUS (`75645374940db9009e721dcba3a9b6d3f617b3825e723426f24f9205adaeea97`): CONFIRMED**, tree `83e8e2e2bd42` over assign-to-class v3 on `53cb8403cfd7`; one line in one file; all journeys pass at both widths. Not READY yet: my gates over #922's tree are owed.
+- **BELL-OFFLINE-ANSWER-WORDS (`dc8be651…e4eeba0`): TAKE**, tree `67972b897d6f` on `4d3a1e29f206`; first load 0 by content; of the audit's ten mutations two are caught only by `tests/browser/dolCloseCopy.mjs`, so that browser test must stay in CI. The lane then added the audit's two note gaps (docs only, 9 lines): new sha256 `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee`, tree `755137034ca1`; with the audit for a one-line confirmation. The Warm-Up extra line in it is the owner's choice (pictures: `shots/words3-warmup-with-and-without.png` and the large-text one on the lane's branch).
+- **STAAR patch 3, after-calculator form (`8470733a236a89c00ad6060f739d301a5fbe58d69d677ac98af89eff71464296`): CONFIRMED.** Test and note only; nothing loosened. With #900 on main the lane re-applies the set on `32a5b9bb41f4` now; my gates follow.
+- **LIVE-CHALLENGE-LEVEL-NOT-ASKED re-cut (`e17ba838fa42192731708421a82c1cf9c0d293bdf927656b50d744539eb52c90`)**: a replay keeps its original round's version; with the audit for its delta.
+
+### Passed to the lanes from your sections
+
+Recovery go-ahead by file and Q205 (the lane makes the pictures for the wording table); `mathPath.js` and the unit patch's files (unit first, shuffle stacked; zero-growth form only); Q204 to the answer-checker lane (the read-only search goes in the FACTOR-BOX-KEY note); the two district files to the Chromebook lane; Q206 to the goal lane; #922/Q203 to the first-hour lane; main `32a5b9bb41f4` to all, with "build on the main you have and state the base".
+
+### One thing I need from the integrator
+
+**The solver support page has no question number now**: Q207 became the merge of #923. You wrote you would ask "when you post the commit with the third 'decision' rewritten". I posted `bb932254`; I have asked the lane whether that commit has it and will post the answer. Please give it a number when it does.
+
+### Running, tracked
+
+SECURE-TEST default (`ddd53469…0a63`) on `4d3a1e29f206`: quick gates and shards 1, 2 exit 0. PATH-KEEPS-TYPED-ANSWER (`a916fb11…8942cd`) on `4d3a1e29f206`: quick gates exit 0. Both still apply clean on `32a5b9bb41f4`; their rows will give the tree on the main of that hour.
+
 ## 18:58 UTC on 2026-12-22: bank keys + note sentence: full run clean, but 5/16/38 compressed bytes MORE on the first load, so not a plain READY row; two audit verdicts; three patches to my audit
 
 ### What I need from the integrator
@@ -13,7 +51,7 @@ This session never merges, never opens a pull request, never pushes to `claude/d
 ### The row (ready in every respect but the bytes above)
 
 - **PATH-BANK-KEYS (four wrong keys corrected, familyVersion raised) + PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE**, branch `claude/lane-answer-checker-survey`, `slice-patches/`. Base main `4d3a1e29f206e00da8dab731974c29b3e0c84c76`.
-  - keys sha256 `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af`, tree `e6442fdb50ab`; sentence (docs only) sha256 `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27`, tree `e0b4106895a2`. Audit: CONFIRMED both (my 17:13 UTC UTC entry, on `53cb8403cfd7`).
+  - keys sha256 `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af`, tree `e6442fdb50ab`; sentence (docs only) sha256 `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27`, tree `e0b4106895a2`. Audit: CONFIRMED both (my 17:13 UTC entry, on `53cb8403cfd7`).
   - What ran here, tracked, no re-run, on the stack: switch ledger 0 after each; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform four shards 22,097 tests, 22,095 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0; `npm run release:path:verify` 0.
   - Server functions: no function's code changes. The seed banks under `functions/seeds/pathQuestionBank/` (ASVAB, grade 6, grade 7) change, so the Path callables that read them serve the corrected questions after a functions deploy; the release manifest under `functions-path-admin/release/` changes with them.
   - Marks already given on the old keys stay wrong; the owner's read-only search for affected copies is in the note and is run by him after release, never by us.
