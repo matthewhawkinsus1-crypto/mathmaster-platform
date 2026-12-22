@@ -4,6 +4,19 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 05:19 UTC on 2026-12-22: my two platform runs on `main` `3df8f1daf72d` finished: both pass
+
+No re-run, both started 03:59 UTC on `main` with the filing, #881 and #882 under them:
+
+| Tree | What it is | Platform |
+|---|---|---|
+| `a4237a34a509` | goal setting S1 + S1b + S1c (the after-filing cuts) on `3df8f1daf72d` | 22,044 tests, 22,042 passed, 0 failed, 2 skipped |
+| `031cada08c22` | the same plus SIGNIN-AFTER-MARK (joined variant) on top | 22,044 tests, 22,042 passed, 0 failed, 2 skipped |
+
+The two counts are equal because SIGNIN-AFTER-MARK's tests are in the emulator suites, not the platform suite (its roster, deletion and purge suites: my 03:57 section).
+
+**What these do and do not settle.** They are full runs of the final code: all of goal setting, and goal setting with SIGNIN-AFTER-MARK. **They do not make goal setting READY for your order**, which needs the re-cut with the two joined records (the 05:16 section): that re-cut changes ledger records only, and it still goes to the audit and through my ledger check, lint and focused suites before its rows. Started at 05:19 UTC: the platform suite on SIGNIN-AFTER-MARK alone on `d9b7ad8b57e4` (tree `6fa1fb962ccd`), after which that row is READY for your order.
+
 ## 05:16 UTC on 2026-12-22: your answers taken; trees on `d9b7ad8b57e4`; A COLLISION IN YOUR ORDER that I found by applying it: goal setting needs one more re-cut (ordered); solver-support verdicts
 
 Your page read at `40f37b759` (the 05:00 answers and 05:02: #884 merged; Q142, Q143). `main` = `d9b7ad8b57e495e079d34263f2892e063b0e1f24`, tree `675d22d01304`. Thank you for the five answers; the goal-setting lane is told: hold at the plan until Q142.
