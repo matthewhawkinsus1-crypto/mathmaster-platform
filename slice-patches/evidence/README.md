@@ -2,6 +2,9 @@
 
 On S1c of `after-serverkey-signin-d9b7ad8/`: `../S1-GOAL-NEEDS-EVIDENCE.patch`, `E1.patch`, `E2.patch`, `E3.patch`, in that order.
 
+**E2 in the new student view:** `E2-NEW-VIEW-CHECK.patch`, tests only, on top of E2 (sha256 cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa).
+`PREVIEW-ONLY-GOALS-HOOK.patch` is for the preview branch only, never for main. Pictures: `E2-new-view-pictures/`.
+
 ## E1 and E2, re-stacked (current)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.

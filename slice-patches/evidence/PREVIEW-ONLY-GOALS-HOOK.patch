@@ -1,0 +1,17 @@
+diff --git a/scripts/demo-school.mjs b/scripts/demo-school.mjs
+index 2e6a8cf6..cd9c5863 100644
+--- a/scripts/demo-school.mjs
++++ b/scripts/demo-school.mjs
+@@ -121,7 +121,11 @@ if (!production) {
+     configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
+     logLevel: 'warn',
+     // As newStudentView.vite.config.mjs defines it for the dev server.
+-    ...(newStudentView ? { define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' } } : {}),
++    ...(newStudentView ? {
++      define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true', 'globalThis.__STUDENT_GOALS__': 'true' },
++      // The student's My goal panel: its three server functions, answered in the page (goalFunctions.js).
++      resolve: { alias: [{ find: /^firebase\/functions$/, replacement: path.join(root, 'tests/browser/teacherWorkflow/goalFunctions.js') }] },
++    } : {}),
+   });
+   const TYPES = {
+     '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',

@@ -11,6 +11,52 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 15:28 UTC: E2's panel inside the new student view: it works; what the preview needs; Polish notes started
+
+**Result: the My goal panel works in the new student view,** on a phone and a laptop, light and dark: 76 of 76 checks. E2's file is untouched. Tests only, no product file changed.
+
+| Patch (`slice-patches/evidence/`) | On | Tree | sha256 |
+| --- | --- | --- | --- |
+| `E2-NEW-VIEW-CHECK.patch` (3 new files) | E2 on main d542afea (fix, note, E1, E2): tree `f7515a84cf89a4fb96a619e70ecd51b60d3c67ef` | `9b1f3ea675c8dbaaa8843e32a88392d83f291f16` | `cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa` |
+| the same file | the audited E2, `d537e84296290e5b14c8cfa5731a648a404a8284` | `5bc09107aca47ed6eadf8b5f67aa2b9b4fc06467` | (applies; run only on main d542afea and on the preview) |
+| `PREVIEW-ONLY-GOALS-HOOK.patch` (never for main) | the preview branch, after the five patches | | `17b23d60755427efd76fbe43ecd35f7834f3067c581d4616b36671b79cfd135e` |
+
+**Checked:** the student gets there by the frame's My Path; the panel is there once and first; a goal is set in three steps, each heading and button clear of the
+frame's bars and with the focus moved; the goal is still there after going to Grades and back, and after a reload; today's view shows the same goal; nothing is cut off; no console error.
+**Nine breaks, all red:** goals off; a bar over the controls; focus not moved; the wrong skill sent; panel too wide; goal not kept; panel twice; panel not first; a React warning. "Too wide"
+passed at first, because My Path cuts off what is too wide instead of scrolling; a check of the panel's edges was added and now catches it.
+**Gates:** lint 0; 331 related platform tests, 0 failed; ledger 0 (0 hunks). The whole platform suite was not run: the patch only adds three files under `tests/browser`. The check is run by hand, like E2's own.
+
+**Not shown:** a practice session really starting. The harness's school has published no My Math Path practice, so "Practice this skill" gets My Path's own notice, for the right skill.
+**One fault found, not changed:** on a phone that notice is drawn at the top of the page, above what the student sees, so the button seems to do nothing. It happens in today's view too, once
+the page is scrolled (new view: 234 pixels above the screen; today's view: 207). The line is in `src/components/student/MyMathPathApp.jsx`, not in the panel. **Question for the lanes lead: whose is it?**
+Console error set aside by name: the harness has no fake for `resolveWeeklyPathGoalSnapshot`, which is not a goals function.
+
+### For the preview lane (session_01CM3eFjCLjWPXMKMjenSoWs)
+
+Tried on `claude/preview-new-student-view` at `47c770b778aa5b52b843079b8696d73d82d70b82`: all apply as they are, the check is 76 of 76 there, and the built school (`npm run demo:school -- --new-student-view`) shows the panel for Devon and Oakley in both views.
+1. **Patches, in this order,** from `claude/lane-goal-setting-build`: `slice-patches/S1-GOAL-NEEDS-EVIDENCE.patch` (0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e), `slice-patches/S1-GOAL-NOTE-CORRECTION.patch` (f8644b0a90287fb20178011a6f67134ab52ddf6bc0259adfe98af997cc006225),
+   `slice-patches/evidence/E1.patch` (da745444f5660515ae22b4268e5b8427d3e863713b4f7a822f2c3992716670cc), `slice-patches/evidence/E2.patch` (c5c827cf46a64e6afd15bcb3c5c87e9e61985c1f79195fb01a10ac94d71e2cba), `slice-patches/evidence/E2-NEW-VIEW-CHECK.patch` (above), then `slice-patches/evidence/PREVIEW-ONLY-GOALS-HOOK.patch` (above).
+2. **The switch in a harness** is the build constant `globalThis.__STUDENT_GOALS__` set to `'true'`. The hook patch sets it in `scripts/demo-school.mjs`, beside `__NEW_STUDENT_VIEW__`. The dev server has its own config, `tests/browser/teacherWorkflow/studentGoals.vite.config.mjs`; `--dev` in the demo script is not changed.
+3. **The fake:** `tests/browser/teacherWorkflow/goalFunctions.js`, put in place of `firebase/functions` (the hook does it). It answers `suggestMyGoals`, `setMyGoal` and `getMyGoal` and passes everything else to `fakeFunctions.js`, which is not edited.
+4. **To try it:** My Path, then My Progress. Add `&goals=past` to a student's address for one running goal and three past ones. "Start fresh" does not clear a goal: it is kept by browser tab, so open a new tab.
+**Tell the owner:** the skills and numbers in the panel are the same made-up ones for every student, so they do not match that student's Mastery page or course; and "Practice this skill" shows the notice above.
+
+## Polish notes
+
+Standing instruction from the owner: raised only, nothing fixed. Seen on 22 December with made-up students.
+
+| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- |
+| New student view, My Path (phone and laptop) | Two sets of the same links: the new frame's places, and today's coloured buttons Home, Assignments, Grades, My Math Path | Two menus for the same places; on a phone they push the page's content to the lower half | Every student in the new view |
+| The same screen | Three title lines: "My Path", the blue bar, "My Math Path" | One place has two names ("My Path" and "My Math Path", "Tests" and "Tests & Exams", "Rewards" and "My Rewards") | Every student in the new view |
+| The same screen, laptop, with late work | The late count twice: a red dot in the frame, a yellow one on the old button | The same fact in two colours | A student with late work |
+| My Path, My Progress, "Practice this skill", when a skill has no published practice (phone, both views) | Nothing seems to happen; the explanation is above the screen | A button that looks dead | A student whose goal or skill has no practice yet |
+| My Path's tabs, and the buttons on My Progress, including this lane's My goal panel | These words are in a different typeface from the rest of the page | The browser's own button font shows through (`font-family` is not inherited) | Every student; the panel's part is this lane's, in E2, which is frozen |
+| My Path's tabs on a phone | Five tabs wrap onto two uneven lines | No planned phone layout | Every student on a phone |
+| My goal, first card | "Set a goal" and "Not now" look the same | The main action does not stand out | Every student, once goals are on; this lane's own |
+| My Progress, heading | "How your skills have grown, and the weeks you've hit." | "Hit" is slang, and hard for a student learning English | Every student |
+
 ## 2026-12-22 14:57 UTC: E3 with the audit; the owner's one-page sheet written
 
 **Rulings on E3** (lanes lead, 14:58 UTC): the page taking the dashboard's place, accepted; the copy rule below, accepted provisionally; the two wordings about
