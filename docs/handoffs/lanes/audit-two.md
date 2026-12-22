@@ -10,7 +10,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
-| Design page: the parent login, section 8 (`ebf63a25ce1e`) | **Corrections, not CONFIRMED** (list below) |
+| Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
+| The same page, first read (`ebf63a25ce1e`) | Corrections; all made but for the two above |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
 | REVIEW-ASKS-FIRST, re-cut `1aeaba4d5d9b…` | **CONFIRMED: TAKE**, once the owner says yes to the layout |
 | OLDER-LESSON-WORDS, re-cut `e3ec1512ebf3…` | **CONFIRMED: TAKE, words to the owner** |
@@ -44,6 +45,23 @@ Branch `claude/lane-polish-fixes-assignments-library` at `60547c5e4`, each alone
 
 - **REVIEW-ASKS-FIRST**, sha256 `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba`, tree `a817c4d8f6f5`: **stands. TAKE, once the owner says yes to the layout.** Against the cut I read, the product change is my heading-level change as written, with its comment. The tests change as I asked, plus the lane's own check that the panel obeys the level it is given. That check is needed: with the panel's level fixed at 3 again, it is the one that goes red. With the level not passed, two tests go red. 629 of 629 in the test files that name the changed files.
 - **OLDER-LESSON-WORDS**, sha256 `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6`, tree `db066fb5e64a`: **stands. TAKE, words to the owner.** The only change is the two comment lines in `tests/browser/accessibilityTeacherScreens.mjs`.
+
+## THE PARENT LOGIN DESIGN, corrected: CONFIRMED but for two sentences
+
+`docs/plans/2026-12-22-parent-access-design.md` on `claude/lane-parent-access-design` at `390fbba45cc5` (sha256 of the page `76e08ce14c2470e74c97248c5f215ffa5e1d6035ebf1dc37522ffcfbb9381344`), read against main `870b3d781`. I read sections 2 and 8 again, and every line that changed since `ebf63a25ce1e`. Nothing was run.
+
+**Every correction I sent is in, and each says what I meant.** The totals add up in both estimates. Waiting for the count (L0) before the owner approves the build is right.
+
+**Left to fix before it goes to the owner:**
+
+1. **Step 4: "The email stays only on our own parent record."** Not true if the parent uses the provider's emailed link or Google: the provider then keeps an ordinary account of its own for that address. Say so, say that account is given no role, and add its removal to "The child leaves", "A student is deleted" and "The district's contract ends".
+2. **"How it is kept safe", item 1: "Each needs its own check",** of the functions outside the wrapper. The 4 administrator functions already have one: they accept the root administrator only. The three web addresses take no sign-in at all. Say: "Each is tested on its own."
+
+**Smaller, for the lane to weigh:**
+
+- A parent with children in two districts has one login in each, with the same email. The families page then has to ask which district, or offer both after the link is opened. It must not answer that before the link is opened.
+- `getParentPathSkills` shows "one fixed example". Say that it is written for this page, or is one no student is given, so that a real practice question is not shown.
+- L0 has no days of its own. It comes before the owner's yes, so it should.
 
 ## THE PARENT LOGIN DESIGN, section 8: corrections before it goes to the owner
 
