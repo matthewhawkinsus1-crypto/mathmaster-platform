@@ -1,0 +1,208 @@
+From eb945b7b92152ccbda59dcd3b841333f3f2596eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:29:38 +0000
+Subject: [PATCH 1/2] The sample names in the boxes are made up
+
+Four forms showed a real-looking person's name as their grey example. They
+now show made-up ones, and an address that no one can own. A test reads
+every example in src/.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../plans/switch-ledger/notes/sample-names.md |  11 ++++
+ src/ClassroomManagerV2.jsx                    | Bin 77635 -> 77663 bytes
+ src/SignInAccess.jsx                          | Bin 43048 -> 43051 bytes
+ src/components/admin/PastedRosterDialog.jsx   | Bin 16578 -> 16588 bytes
+ .../teacher/FamilyMessageCreator.jsx          | Bin 30300 -> 30306 bytes
+ .../platform/sampleNamesAreInvented.test.mjs  |  62 ++++++++++++++++++
+ 6 files changed, 73 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/sample-names.md
+ create mode 100644 tests/platform/sampleNamesAreInvented.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/sample-names.md b/docs/plans/switch-ledger/notes/sample-names.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0195be7d9e6c95aa5fe21337d7823cf2ec6bc1d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sample-names.md
+@@ -0,0 +1,11 @@
++# The sample names in the boxes are made up (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the grey example in "Create student account" was a real-looking person's first and last name. Three other boxes also had real-looking names as their example: the pasted class list, the Google Classroom name list (with an address), and the name a teacher signs family messages with.
++
++**What changes:** the grey example words in those boxes, and nothing else. The names now come from the made-up ones the test school uses, and the example address ends in ".example", which no one can own.
++
++**What does not:** what a person types, what is saved, and what is sent.
++
++Held by `tests/platform/sampleNamesAreInvented.test.mjs`, which reads every example in `src/`. These notes and the ledger rows do not repeat a removed name.
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index 989daab2da3a4f2a576444a0c86e148701c7fcf4..e7268aa7ef6d4a70739c7c72644c2f0795e7e404 100644
+GIT binary patch
+delta 94
+zcmX?nkLCV7mJP}?{CyLPa`MYl6<jM4a|?1(OY-w{6mlVAdZ}<RhvMXn{QMl4NKBrg
+ek+F%XxsHNUQD$P1LNHiwd47J%=CB!WrvU&BOeJ6d
+
+delta 70
+zcmcbAkLB<^mJP}?jJ*=`QWaeCQ*{)wfGoX~{8WdO%;J)w%;XZi{G#-jJVPU66H{{?
+Z1+V;!JcZ!g%#w`B3y%nIZk=&!8UVsD8*%^u
+
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce29028716f1e44d17885f29242bed882d12d16..24f896101e3ebce54245fdaf6b0f354887d52891 100644
+GIT binary patch
+delta 63
+zcmZ2+fob&xrVX6dtVKEb<*AbetEDC@Eaji<Q>`-jtWEXgYu1aoTq_cD3vyCR^7D|T
+KH=nhM&ISN2C>dP<
+
+delta 54
+zcmZ2|foa7BrVX6dY$YWbspU$O14A_?`&X+>zF<>5`I_}&4v)n0?99AkxWwiQHqqGt
+DTdfu8
+
+diff --git a/src/components/admin/PastedRosterDialog.jsx b/src/components/admin/PastedRosterDialog.jsx
+index c009e4aaf60dcb92c67b44fa399b45577ea4e307..e6354531e96910e7a51c7d742280d6af2457eccf 100644
+GIT binary patch
+delta 62
+zcmX@q$atoaal<=hec!~Qoc!|Cm=f2D#N2|M)RO$Xm^?#M0|P@Nlb8~xqRhmin37<y
+ORC#`W%4T7e^)dhm>KD!c
+
+delta 52
+zcmX@p$atucal<=hRj>S_l*GK4lJLx&oXo`B;+Q-`Qv(A-Ba@gC$FkI-%9s+L)YQ$g
+HD(htcAny~5
+
+diff --git a/src/components/teacher/FamilyMessageCreator.jsx b/src/components/teacher/FamilyMessageCreator.jsx
+index 84f537dbf42395ac0626b7fe0cd2a19d715bce3d..0802d4fbd3f035df405170a3f175253cfe63ecec 100644
+GIT binary patch
+delta 34
+qcmccfhVjuG#tn(y+^!Xgxdl0?CHZ+ulNA%hCg=J{Z=UXbR0{wMQw~%B
+
+delta 32
+ocmaF#hVjlD#tn(ytUif(sY;VCgiB7A_u`mb=OeIruJ=(b0PSxLY5)KL
+
+diff --git a/tests/platform/sampleNamesAreInvented.test.mjs b/tests/platform/sampleNamesAreInvented.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2965b9341dbbe1fb0516034b10a73832cd2e8ada
+--- /dev/null
++++ b/tests/platform/sampleNamesAreInvented.test.mjs
+@@ -0,0 +1,62 @@
++// THE SAMPLE NAMES IN THE BOXES ARE NOBODY'S.
++//
++// "Create student account" showed a real person's first and last name, in grey,
++// as its example. A box's example is on the screen of every administrator and
++// teacher, so an example person carries one of the made-up last names below (the
++// ones the test school uses), and an example address ends in ".example", which
++// no one can own. This reads every placeholder in src/, so a new form is held
++// to it too.
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const MADE_UP_LAST_NAMES = new Set(['Exampleton', 'Samplewood', 'Testerling', 'Mockingworth']);
++const MADE_UP_FIRST_NAMES = new Set(['Marlowe', 'Briar', 'Rowan', 'Juniper']);
++
++const screens = readdirSync(path.join(root, 'src'), { recursive: true })
++  .filter((file) => file.endsWith('.jsx'))
++  .map((file) => ({ file, source: readFileSync(path.join(root, 'src', file), 'utf8') }));
++
++/** Each placeholder, with the text of its own tag before it (which box it is). */
++const placeholders = screens.flatMap(({ file, source }) => (
++  [...source.matchAll(/\bplaceholder=(?:"([^"]*)"|\{'((?:[^'\\]|\\.)*)'\})/g)].map((match) => {
++    const before = source.slice(0, match.index);
++    return {
++      file,
++      line: before.split('\n').length,
++      words: (match[1] ?? match[2]).replaceAll('\\t', '\t').replaceAll('\\n', '\n'),
++      box: before.slice(Math.max(before.lastIndexOf('<input'), before.lastIndexOf('<textarea'))),
++    };
++  })
++));
++// Never the name itself: a failure is read in a public log.
++const at = (entry) => `${entry.file}:${entry.line} shows a name or address that is not one of the made-up ones`;
++
++test('a box for a first or last name, or a signature, shows a made-up person', () => {
++  const boxes = placeholders.filter(({ box }) => /value=\{\w+\.(firstName|lastName|signName)\}/.test(box));
++  assert.ok(boxes.length >= 3, `the name boxes were found (${boxes.length})`);
++  for (const entry of boxes) {
++    const last = entry.words.trim().split(/\s+/).at(-1);
++    const names = /value=\{\w+\.firstName\}/.test(entry.box) ? MADE_UP_FIRST_NAMES : MADE_UP_LAST_NAMES;
++    assert.ok(names.has(last), at(entry));
++  }
++});
++
++test('an example row of a class list names a made-up person', () => {
++  const rows = placeholders.flatMap((entry) => entry.words.split('\n').filter((row) => /^\d{4,}[\t,]/.test(row)).map((row) => ({ entry, row })));
++  assert.ok(rows.length >= 4, `the example rows were found (${rows.length})`);
++  for (const { entry, row } of rows) {
++    const named = row.split(/[\t,]/).slice(1).filter((cell) => !cell.includes('@')).join(' ').trim();
++    assert.ok(MADE_UP_LAST_NAMES.has(named.split(/\s+/).at(-1)), at(entry));
++  }
++});
++
++test('an example of a person\'s name or address, in any box, is a made-up person\'s', () => {
++  for (const entry of placeholders) {
++    for (const [, name] of entry.words.matchAll(/\b(?:Mr|Mrs|Ms|Miss|Dr|Coach)\.? ([A-Z][a-z]+)/g)) assert.ok(MADE_UP_LAST_NAMES.has(name), at(entry));
++    for (const [, domain] of entry.words.matchAll(/\b[a-z]+[._][a-z]+@([a-z0-9.-]+)/gi)) assert.ok(domain.endsWith('.example'), at(entry));
++  }
++});
+-- 
+2.43.0
+
+
+From 699973425d24f47114f50e6860cd796432f044be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:29:38 +0000
+Subject: [PATCH 2/2] Ledger: the sample names, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json       | 3 +++
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json             | 3 +++
+ .../src/components/admin/PastedRosterDialog.jsx.json           | 3 +++
+ .../src/components/teacher/FamilyMessageCreator.jsx.json       | 3 +++
+ 4 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3db77b2cb0977b1448c171ea6bea447b951321d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cd693aef8250a90f","at":"+747","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..100d6be8a6a21f38d4c704db59ea566dd301f051
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c79c4a12ee9c28fad2e173ba486dadd4b552f99
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c70d31f41cb581a2","at":"+193","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd16974a12868c6dbd34bf049d71bf6306970332
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"90567e07af6da986","at":"+303","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
++]
+-- 
+2.43.0
+

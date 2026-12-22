@@ -1,0 +1,406 @@
+From 802a6205528ccc3deb8d2c05cb2a33b690e658b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:51:14 +0000
+Subject: [PATCH 1/2] "Open full student record" opens that student's record
+
+The button closed the panel and left the teacher in the student list: it
+set the Gradebook's student filter, which the list never reads. Students is
+now told whose record to open (App holds it, beside the panel's own
+student), chooses that student's class when another is chosen, and puts the
+name in view with the keyboard on it.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   8 +
+ src/App.jsx                                   |   4 +
+ src/app/teacher/TeacherWorkspace.jsx          |  10 +-
+ src/components/teacher/StudentsRoster.jsx     |  29 +++-
+ .../fullStudentRecordJourneys.mjs             | 152 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 6 files changed, 201 insertions(+), 4 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..187cf1f53 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1166,6 +1166,14 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
++      # A student's panel, "Open full student record": from the list, from Find,
++      # with another class chosen, and from an assignment's window, in the usual
++      # and the new teacher view, that student's record opens.
++      - name: '"Open full student record" opens that student''s record'
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
+       - name: A draft-save notice survives a reload
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/src/App.jsx b/src/App.jsx
+index 990036f00..98ee586ab 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -621,6 +621,8 @@ function App() {
+   // Held here so the drawer opens OVER the teacher's current work rather than
+   // navigating them away from the class monitor or gradebook they were reading.
+   const [profileDrawerStudentId, setProfileDrawerStudentId] = useState(null);
++  // The student whose full record Students opens next (the profile's "Open full student record"), until it has.
++  const [recordToOpen, setRecordToOpen] = useState(null);
+   // The Student Support Evidence Report, opened for one student from the
+   // drawer, the gradebook or the roster. It stacks above the drawer.
+   const [supportReportStudentId, setSupportReportStudentId] = useState(null);
+@@ -4191,6 +4193,8 @@ function App() {
+         setPathLaunchTeks={setPathLaunchTeks}
+         setPresenceById={setPresenceById}
+         setProfileDrawerStudentId={setProfileDrawerStudentId}
++        recordToOpen={recordToOpen}
++        setRecordToOpen={setRecordToOpen}
+         setQuestionEditorAssignment={setQuestionEditorAssignment}
+         setQuickSearchOpen={setQuickSearchOpen}
+         setResponseInspectorTarget={setResponseInspectorTarget}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..375b9cb23 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -241,6 +241,8 @@ export default function TeacherWorkspace({
+   setPathLaunchTeks,
+   setPresenceById,
+   setProfileDrawerStudentId,
++  recordToOpen,
++  setRecordToOpen,
+   setQuestionEditorAssignment,
+   setQuickSearchOpen,
+   setResponseInspectorTarget,
+@@ -910,11 +912,12 @@ export default function TeacherWorkspace({
+         supportEvents={profileDrawerStudent ? profileDrawerSupportEvents : []}
+         sessionSummaries={profileDrawerStudent ? profileDrawerSessionSummaries : []}
+         onClose={() => setProfileDrawerStudentId(null)}
+-        onOpenFullRecord={(studentId) => {
++        onOpenFullRecord={() => {
+           setProfileDrawerStudentId(null);
++          setAssignmentHubTarget(null);
+           setTeacherTab('students');
+           setPathLaunchTeks(null);
+-          setGradebookFilter((current) => ({ ...current, student: studentId }));
++          setRecordToOpen(profileDrawerStudent);
+         }}
+         onOpenGradebook={(studentId) => {
+           const student = allStudents.find((entry) => entry.id === studentId) || null;
+@@ -1314,6 +1317,9 @@ export default function TeacherWorkspace({
+               onOpenAssignment={openAssignmentHub}
+               onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
+               gradingPeriodSettings={gradingPeriodSettings}
++              recordToOpen={recordToOpen}
++              onRecordOpened={setRecordToOpen}
++              onSelectClass={setActiveClass}
+             />
+           )}
+ 
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b24..48bdef28b 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useRef, useState } from 'react';
+ import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
+ import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
+ import { collectStudentEvidence } from '../../masteryEngine.js';
+@@ -128,6 +128,12 @@ export default function StudentsRoster({
+   onOpenAssignment = null,
+   onOpenStudentWork = null,
+   gradingPeriodSettings = null,
++  // The student whose record to open, asked for from outside this screen (the profile drawer);
++  // `onRecordOpened(null)` once it is drawn, so coming back to Students later shows the list.
++  // `onSelectClass` chooses the class bar's class.
++  recordToOpen = null,
++  onRecordOpened = null,
++  onSelectClass = null,
+ }) {
+   const [search, setSearch] = useState('');
+   const [sort, setSort] = useState('name');
+@@ -181,6 +187,25 @@ export default function StudentsRoster({
+     });
+   }, [students, search, sort]);
+   const selected = students.find((student) => student.id === selectedId) || null;
++  const recordHeadingRef = useRef(null);
++  useEffect(() => {
++    if (!recordToOpen) return;
++    setSelectedId(recordToOpen.id);
++    setDetailTab('overview');
++    // `students` is the chosen class only: a student of another class is opened in their own.
++    if (!students.some((student) => student.id === recordToOpen.id)) {
++      const classId = recordToOpen.classId || null;
++      onSelectClass?.({ classId, classPeriod: classes.find((entry) => entry.classId === classId)?.period || null });
++    }
++  }, [recordToOpen]); // eslint-disable-line react-hooks/exhaustive-deps
++  const askedRecordShown = Boolean(recordToOpen) && selected?.id === recordToOpen.id;
++  useEffect(() => {
++    if (!askedRecordShown) return;
++    // The button that was pressed is gone, and the list may have been scrolled far down.
++    recordHeadingRef.current?.focus({ preventScroll: true });
++    recordHeadingRef.current?.scrollIntoView({ block: 'center' });
++    onRecordOpened?.(null);
++  }, [askedRecordShown]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   // ONE PROFILE PER STUDENT, AND NO NEW FIRESTORE READS.
+   //
+@@ -271,7 +296,7 @@ export default function StudentsRoster({
+       <div style={{ textAlign: 'left' }}>
+         <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap', margin: '10px 0 16px' }}>
+-          <div><h2 style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
++          <div><h2 ref={recordHeadingRef} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
+           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+             {isRootAdmin ? (
+               <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>
+diff --git a/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs b/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
+new file mode 100644
+index 000000000..435cdd0e6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
+@@ -0,0 +1,152 @@
++// "OPEN FULL STUDENT RECORD" OPENS THAT STUDENT'S RECORD.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> for pictures.)
++//
++// A student's panel opens from any name in the teacher's screens. Its button
++// closed the panel and left the teacher in the student list: nothing told the
++// list whose record to open. In the real App.jsx, in the usual view and in the
++// new one, the panel is opened:
++//
++//   students   from the student list, scrolled down it
++//   find       from Home, by Find
++//   otherClass from Home, by Find, with ANOTHER class chosen in the class bar
++//   hub        from a name inside an assignment's window (which closes too)
++//
++// and each time: no window is left open; the record is on screen, its name in
++// view and holding the keyboard, on Overview, with its seven tabs; "All
++// students" goes back to the list; and leaving Students and coming back shows
++// the list, not the record again. Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const NEW_VIEW_SWITCH = 'mathmaster:newTeacherView:harness-teacher-uid';
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++  return ok;
++};
++
++const VIEWS = (process.env.VIEWS || 'usual,new').split(',');
++const [WIDTH, HEIGHT] = (process.env.VIEWPORT || '1366x768').split('x').map(Number);
++const NAME = 'Garza, Oakley'; // 910002, Algebra II Period 3 (fixture.js), invented
++const OTHER_CLASS = 'Algebra I — Period 1';
++const nav = (page) => page.locator('nav, aside');
++const goTo = async (page, name) => {
++  await nav(page).getByRole('button', { name: new RegExp(`${name}(\\s*\\(\\d+\\))?$`) }).first().click();
++};
++const list = (page) => page.getByPlaceholder('Search student or class');
++const panelButton = (page) => page.getByRole('button', { name: 'Open full student record' });
++const record = (page) => page.getByRole('tablist', { name: 'Student details' });
++
++const openFromList = async (page) => {
++  await goTo(page, 'Students');
++  await list(page).waitFor({ timeout: 60_000 });
++  // The last name, from the bottom of the page; and the page stays that long, as it does for a
++  // student with a year of records: a short one is pulled back to its top by the browser itself.
++  const names = page.getByRole('button', { name: /^[A-Z][\w'-]+, [A-Z][\w'-]+$/ });
++  await names.first().waitFor();
++  await page.addStyleTag({ content: 'body { min-height: 4000px; }' });
++  await page.evaluate(() => window.scrollTo(0, 1500));
++  await names.last().click();
++};
++const find = async (page, words, option) => {
++  await page.getByRole('button', { name: /Find/ }).first().click();
++  const box = page.getByPlaceholder(/^Student, class, assignment/);
++  // The palette clears its box as it opens, in the same moment it moves the keyboard there.
++  await box.waitFor();
++  await page.waitForFunction(() => /^Student, class/.test(document.activeElement?.getAttribute('placeholder') || ''));
++  await box.fill(words);
++  await page.locator('[role="listbox"]').getByRole('option', { name: option }).first().click();
++};
++const openByFind = (page) => find(page, 'Oakley', /Oakley/);
++const chooseOtherClass = async (page, view) => {
++  if (view === 'new') await page.locator('select.tn-class__select').selectOption({ label: OTHER_CLASS });
++  else {
++    await page.getByRole('button', { name: /All classes/ }).first().click();
++    await page.getByRole('listbox', { name: 'Class' }).getByRole('option', { name: new RegExp(`^${OTHER_CLASS}`) }).click();
++  }
++};
++const WAYS = {
++  students: openFromList,
++  find: openByFind,
++  otherClass: async (page, view) => {
++    await chooseOtherClass(page, view);
++    await openByFind(page);
++  },
++  // As journeys.mjs F: the lesson in session, its "Stuck" names.
++  hub: async (page) => {
++    await find(page, 'Elimination', /Systems of Equations — Lesson 3: Elimination/);
++    const hub = page.locator('[data-assignment-hub]');
++    await hub.waitFor({ timeout: 60_000 });
++    await hub.getByRole('button', { name: /Stuck/ }).click();
++    await hub.locator('section[aria-labelledby="assignment-hub-live"] .tw-link').first().click();
++  },
++};
++
++const start = async (view) => {
++  const context = await newSchoolContext(browser, { viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: SHOTS ? 2 : 1 });
++  if (view === 'new') await context.addInitScript((key) => localStorage.setItem(key, 'on'), NEW_VIEW_SWITCH);
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'networkidle' });
++  return { context, page, errors };
++};
++
++const journey = async (view, way) => {
++  const at = `${view} view, ${way}`;
++  const { context, page, errors } = await start(view);
++  const shot = (name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${view}-${way}-${name}.png`) }) : null);
++  try {
++    await WAYS[way](page, view);
++    await panelButton(page).waitFor({ timeout: 60_000 });
++    const name = (await page.locator('aside[aria-label^="Learning profile for"], [role="dialog"]').last().getByRole('heading').first().innerText()).trim();
++    await shot('1-panel');
++    await panelButton(page).click();
++    const opened = await record(page).waitFor({ timeout: 20_000 }).then(() => true, () => false);
++    await shot('2-after');
++    if (!check(opened, `${at}: ${name}'s record opens`)) return;
++    const heading = page.getByRole('heading', { name, exact: true });
++    check(await page.getByRole('dialog').count() === 0, `${at}: no window is left open`);
++    // Held by the keyboard once the closing panel has handed it back, and at a place nothing covers.
++    const held = await heading.evaluate(async (node) => {
++      for (let tries = 0; tries < 40 && document.activeElement !== node; tries += 1) await new Promise((done) => { setTimeout(done, 50); });
++      const box = node.getBoundingClientRect();
++      const there = document.elementFromPoint(box.left + 8, box.top + box.height / 2);
++      return { keyboard: document.activeElement === node, seen: node.contains(there) };
++    });
++    check(held.keyboard, `${at}: the keyboard is on the student's name`);
++    check(held.seen, `${at}: the student's name is in view`);
++    check(await record(page).getByRole('tab').count() === 7 && await record(page).getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected') === 'true', `${at}: seven tabs, on Overview`);
++    await page.getByRole('button', { name: /All students/ }).click();
++    check(await list(page).isVisible(), `${at}: "All students" goes back to the list`);
++    await goTo(page, 'Home');
++    await list(page).waitFor({ state: 'detached' });
++    await goTo(page, 'Students');
++    await list(page).waitFor();
++    await page.waitForTimeout(500);
++    check(await record(page).count() === 0, `${at}: coming back to Students shows the list`);
++    check(!errors.length, `${at}: no page errors`, errors.join(' | '));
++  } finally {
++    await context.close();
++  }
++};
++for (const view of VIEWS) await Promise.all(Object.keys(WAYS).map((way) => journey(view, way)));
++
++await browser.close();
++console.log(failures.length ? `\n${failures.length} finding(s)` : '\n"Open full student record" opens the record, from every way in and in both views.');
++process.exitCode = failures.length ? 1 : 0;
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..77ce1d421 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -77,6 +77,8 @@ const DRIVERS = [
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'a11yApp', ['secureExamToolFocus']],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', [
+     'teacherWorkflow/assignmentChromeJourneys', 'teacherWorkflow/studentNameJourneys',
++    // A student's panel opens that student's own record, from every way in.
++    'teacherWorkflow/fullStudentRecordJourneys',
+     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
+     // LC23: the Practice Passes switch in the real Review, desktop and phone.
+     'teacherWorkflow/practicePassSwitchJourneys',
+-- 
+2.43.0
+
+
+From 6e493de6110e4faf714f22aba54d452ff211b69c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:51:14 +0000
+Subject: [PATCH 2/2] Ledger: "Open full student record", box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/notes/open-full-student-record.md   | 11 +++++++++++
+ docs/plans/switch-ledger/src/App.jsx.json             |  4 ++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json         |  7 +++++++
+ .../src/components/teacher/StudentsRoster.jsx.json    |  6 ++++++
+ 4 files changed, 28 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/open-full-student-record.md
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/open-full-student-record.md b/docs/plans/switch-ledger/notes/open-full-student-record.md
+new file mode 100644
+index 000000000..2de9d8032
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/open-full-student-record.md
+@@ -0,0 +1,11 @@
++# "Open full student record" opens the record (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the button on a student's panel closed the panel and went to Students, and stopped there. It wrote the student into the Gradebook's filter, which the student list does not read, so nobody told the list whose record to open. In the usual view and in the new one, from every page that opens the panel.
++
++**What changes:** the student list is told, and opens that student's record: the same screen as "Open" on the student's row, on Overview, with the name in view. If another class is chosen in the class bar, the student's own class is chosen. If the panel was opened from an assignment's window, that window closes too.
++
++**What does not:** nothing new is read or written, and the record screen itself is as it was. It is behind no switch. The Gradebook's filter is no longer touched by this button. App holds which record to open, beside the panel's own student (`src/App.jsx`); a student's screens never read it.
++
++Held by `tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 000000000..20f620036
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"65d8c5fdbb0c9ff6","at":"+624,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"d72238145b056fae","at":"+4196,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..c4dc3aa29
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"11b3ec488570a009","at":"+920","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"2ed67d336cdf15f5","at":"+244,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"520b9c387fd62ded","at":"+1320,3","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"7eab4a5093b7a01f","at":"+917","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a71d49343542a32d","at":"+915","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 000000000..564ad74fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0a6159880f7c6d43","at":"+1","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"5f44d1a5e9545e1e","at":"+299","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"bf1a2394fe0a5b4a","at":"+131,6","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"ecd90167c32e86e4","at":"+190,19","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
++]
+-- 
+2.43.0
+

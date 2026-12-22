@@ -1,0 +1,343 @@
+From 61f8d2b4e0342334f6080dde896798ba4d1807c2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:29:17 +0000
+Subject: [PATCH 1/2] The calculator's number keys sit as a keypad
+
+The drawer draws four keys to a row; seven function keys above the numbers
+slipped every key after them one place. The scientific calculator's exponent
+key joins the function keys (two whole rows), and the square root key takes
+the exponent key's place in the square root calculator. No mode gains or
+loses a key. A browser journey reads where the keys are.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   9 ++
+ .../switch-ledger/notes/calc-keys-in-order.md |   9 ++
+ src/platform/policies/calculatorPolicy.js     |   9 +-
+ .../teacherWorkflow/calculatorKeypad.html     |   8 +
+ .../calculatorKeypadJourneys.mjs              | 152 ++++++++++++++++++
+ .../teacherWorkflow/calculatorKeypadMain.jsx  |  40 +++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 7 files changed, 226 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/calc-keys-in-order.md
+ create mode 100644 tests/browser/teacherWorkflow/calculatorKeypad.html
+ create mode 100644 tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/calculatorKeypadMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..48cfdc828 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1223,3 +1223,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           SHOTS: tests/browser/artifacts/staarMode
+         run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
++      # The calculator's number keys where they are on the screen: 7 8 9 over
++      # 4 5 6 over 1 2 3 over 0, the signs in one column at their right, in all
++      # four modes, on a laptop and two phones, in My Math Path, an assignment
++      # and the STAAR screen.
++      - name: The calculator's number keys sit as a keypad, in every mode and on every screen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+diff --git a/docs/plans/switch-ledger/notes/calc-keys-in-order.md b/docs/plans/switch-ledger/notes/calc-keys-in-order.md
+new file mode 100644
+index 000000000..16d736002
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calc-keys-in-order.md
+@@ -0,0 +1,9 @@
++# The calculator's number keys in order (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the calculator draws its keys four to a row. The scientific calculator had seven function keys above the numbers, so every key after them slipped one place: "( ) ÷ 7", "8 9 × 4", "5 6 − 1", "2 3 + 0". At every width, and wherever the calculator opens. The square root calculator had one key above the numbers, which put ÷ × − + at the left of the numbers.
++
++**What changes:** the order of the keys only. In the scientific calculator the exponent key joins the function keys, which makes two whole rows. In the square root calculator the square root key takes the place the exponent key has in the basic one.
++
++**What does not:** each mode offers exactly the keys it did (`tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs` checks the list, and `tests/platform/tsia2CalculatorMode.test.mjs`). The basic calculator is untouched. Who gets a calculator, and which, is untouched: grades 6 and 7 still get none.
+diff --git a/src/platform/policies/calculatorPolicy.js b/src/platform/policies/calculatorPolicy.js
+index 5fa902e27..cb05c1230 100644
+--- a/src/platform/policies/calculatorPolicy.js
++++ b/src/platform/policies/calculatorPolicy.js
+@@ -18,14 +18,17 @@ const CONCRETE_MODES = new Set([
+   CALCULATOR_MODES.GRAPHING,
+ ]);
+ 
++// The drawer draws these four to a row (the fraction key goes in before "="), so
++// the function keys above the numbers are whole rows: seven of them put 7 at the
++// end of a row and 8 at the start of the next.
+ const BASE_CALCULATOR_BUTTONS = Object.freeze(['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '^', '=']);
+-const SCIENTIFIC_CALCULATOR_BUTTONS = Object.freeze(['sin(', 'cos(', 'tan(', 'sqrt(', 'log(', 'ln(', 'π']);
+-const SQUARE_ROOT_CALCULATOR_BUTTONS = Object.freeze(['√(', ...BASE_CALCULATOR_BUTTONS.filter((button) => button !== '^')]);
++const SCIENTIFIC_CALCULATOR_BUTTONS = Object.freeze(['sin(', 'cos(', 'tan(', 'sqrt(', 'log(', 'ln(', 'π', '^', ...BASE_CALCULATOR_BUTTONS.filter((button) => button !== '^')]);
++const SQUARE_ROOT_CALCULATOR_BUTTONS = Object.freeze(BASE_CALCULATOR_BUTTONS.map((button) => (button === '^' ? '√(' : button)));
+ 
+ export const getCalculatorButtonsForMode = (mode) => {
+   if (mode === CALCULATOR_MODES.SQUARE_ROOT) return [...SQUARE_ROOT_CALCULATOR_BUTTONS];
+   if ([CALCULATOR_MODES.SCIENTIFIC, CALCULATOR_MODES.GRAPHING].includes(mode)) {
+-    return [...SCIENTIFIC_CALCULATOR_BUTTONS, ...BASE_CALCULATOR_BUTTONS];
++    return [...SCIENTIFIC_CALCULATOR_BUTTONS];
+   }
+   return [...BASE_CALCULATOR_BUTTONS];
+ };
+diff --git a/tests/browser/teacherWorkflow/calculatorKeypad.html b/tests/browser/teacherWorkflow/calculatorKeypad.html
+new file mode 100644
+index 000000000..7c86d1956
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/calculatorKeypad.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Calculator keypad harness</title><link rel="icon" type="image/svg+xml" href="/mathmaster-icon.svg" /></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/teacherWorkflow/calculatorKeypadMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs b/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+new file mode 100644
+index 000000000..cf0d3b5aa
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+@@ -0,0 +1,152 @@
++// THE CALCULATOR'S NUMBER KEYS SIT AS A KEYPAD, IN EVERY MODE AND ON EVERY SCREEN.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> for pictures.)
++//
++// The seven keys above the numbers of the scientific calculator are not a full
++// row of four, so every key after them slipped one place: "( ) ÷ 7", "8 9 × 4",
++// "5 6 − 1", "2 3 + 0". This reads where the keys ARE on the screen, never the
++// list they come from:
++//
++//   - 7 8 9 over 4 5 6 over 1 2 3: three rows, three columns, each key straight
++//     under the one above; 0 under the 1; ÷ × − + in one column at their right;
++//   - no key covers another, and none is outside the calculator;
++//   - the mode still offers exactly the keys it offered, each once.
++//
++// The calculator by itself in its four modes, at 1366×768, 390×844 and 320×640
++// and at 200% text; the real My Math Path player; the real app's assignment and
++// STAAR screens, as a student whose support plan has a calculator (the
++// scientific one). Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const PANEL = '.mathmaster-calculator-panel';
++const NUMBERS_AND_SIGNS = ['C', '(', ')', '÷', '×', '−', '+', '.', '=', 'a⁄b', ...'0123456789'];
++const SCIENTIFIC = [...NUMBERS_AND_SIGNS, 'xʸ', 'sin', 'cos', 'tan', '√', 'log', 'ln', 'π'];
++const KEYS = {
++  basic: [...NUMBERS_AND_SIGNS, 'xʸ'],
++  squareRoot: [...NUMBERS_AND_SIGNS, '√'],
++  scientific: SCIENTIFIC,
++  graphing: SCIENTIFIC,
++};
++
++const keysOnScreen = (page) => page.locator(`${PANEL} button`).evaluateAll((nodes, panel) => {
++  const outer = document.querySelector(panel).getBoundingClientRect();
++  return nodes.filter((node) => !['Close calculator', 'Move calculator'].includes(node.getAttribute('aria-label'))).map((node) => {
++    const box = node.getBoundingClientRect();
++    return { face: node.textContent.trim(), left: box.left, right: box.right, top: box.top, bottom: box.bottom, inside: box.left >= outer.left - 1 && box.right <= outer.right + 1 };
++  });
++}, PANEL);
++
++const NEAR = 2; // px
++const rowsRead = (keys) => {
++  const rows = [];
++  [...keys].sort((a, b) => a.top - b.top || a.left - b.left).forEach((key) => {
++    const row = rows.find((entry) => Math.abs(entry[0].top - key.top) <= NEAR);
++    if (row) row.push(key); else rows.push([key]);
++  });
++  return rows.map((row) => row.map((key) => key.face).join(' '));
++};
++
++const checkKeypad = async (page, where, mode) => {
++  await page.locator(PANEL).waitFor({ timeout: 30_000 });
++  await page.locator(`${PANEL} button`, { hasText: '=' }).waitFor();
++  const keys = await keysOnScreen(page);
++  const read = rowsRead(keys).join(' / ');
++  const at = (face) => keys.find((key) => key.face === face) || { left: NaN, top: NaN, right: NaN };
++  const sameRow = (faces) => faces.every((face) => Math.abs(at(face).top - at(faces[0]).top) <= NEAR);
++  const inOrder = (faces) => faces.slice(1).every((face, index) => at(face).left >= at(faces[index]).right - NEAR);
++  const sameColumn = (faces) => faces.every((face) => Math.abs(at(face).left - at(faces[0]).left) <= NEAR);
++  const goingDown = (faces) => faces.slice(1).every((face, index) => at(face).top > at(faces[index]).top + NEAR);
++  const rows = [['7', '8', '9'], ['4', '5', '6'], ['1', '2', '3']];
++  const columns = [['7', '4', '1', '0'], ['8', '5', '2'], ['9', '6', '3']];
++  check(rows.every((row) => sameRow(row) && inOrder(row)), `${where}: 7 8 9, 4 5 6 and 1 2 3 are each one row`, read);
++  check(columns.every((column) => sameColumn(column) && goingDown(column)), `${where}: each straight under the one above, 0 last`, read);
++  check(sameColumn(['÷', '×', '−', '+']) && goingDown(['÷', '×', '−', '+']) && at('÷').left >= at('9').right - NEAR, `${where}: ÷ × − + are one column, right of the numbers`, read);
++  const overlaps = keys.some((a, i) => keys.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
++  check(!overlaps && keys.every((key) => key.inside), `${where}: no key covers another or leaves the calculator`, read);
++  const faces = keys.map((key) => key.face).sort().join(' ');
++  check(faces === [...KEYS[mode]].sort().join(' '), `${where}: the ${mode} calculator's own keys, each once`, faces);
++  console.log(`     ${read}`);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const SIZES = [[1366, 768], [390, 844], [320, 640]];
++const context = await browser.newContext({ deviceScaleFactor: SHOTS ? 2 : 1 });
++const errors = [];
++const openKeypad = async (query, [width, height], { text = null } = {}) => {
++  const page = await context.newPage();
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.setViewportSize({ width, height });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/calculatorKeypad.html?${query}`);
++  if (text) await page.addStyleTag({ content: `:root { font-size: ${text} !important; }` });
++  await page.locator('.mathmaster-calculator-toggle').click();
++  return page;
++};
++for (const size of SIZES) {
++  await Promise.all(Object.keys(KEYS).map(async (mode) => {
++    const page = await openKeypad(`mode=${mode}`, size);
++    await checkKeypad(page, `${mode} at ${size.join('x')}`, mode);
++    await shot(page, `keypad-${mode}-${size[0]}`);
++    await page.close();
++  }));
++}
++{
++  const page = await openKeypad('mode=scientific', [390, 844], { text: '200%' });
++  await checkKeypad(page, 'scientific at 390x844, 200% text', 'scientific');
++  await page.close();
++}
++for (const size of SIZES.slice(0, 2)) {
++  const page = await openKeypad('mode=scientific&scene=path', size);
++  await checkKeypad(page, `My Math Path at ${size.join('x')}`, 'scientific');
++  await shot(page, `path-${size[0]}`);
++  await page.close();
++}
++await context.close();
++
++// THE REAL APP. 910002's support plan has a calculator, which is the scientific one.
++const STUDENT = 'as=student&studentId=910002';
++for (const [width, height] of SIZES.slice(0, 2)) {
++  const phone = width < 700;
++  const school = await newSchoolContext(browser, { viewport: { width, height }, isMobile: phone, hasTouch: phone, deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await school.newPage();
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${STUDENT}&questions=real`, { waitUntil: 'networkidle' });
++  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  await page.locator('button.mathmaster-work-bar-tool[aria-label="Calculator"]').first().click({ timeout: 60_000 });
++  await checkKeypad(page, `an assignment at ${width}x${height}`, 'scientific');
++  await shot(page, `assignment-${width}`);
++
++  // As staarModeJourneys.mjs opens it: a fresh school, then the Practice's own address.
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${STUDENT}&questions=staar&server=1&reset=1`, { waitUntil: 'networkidle' });
++  await page.goto(`${ORIGIN}/assignments/a-today/practice/1?${STUDENT}&questions=staar&server=1`);
++  await page.locator('[data-staar-shell]').waitFor({ timeout: 60_000 });
++  if (phone) await page.locator('[data-staar-shell] [data-staar-tool="toolsMenu"]').click();
++  await page.locator(`[data-staar-shell] ${phone ? '.staar-tools-menu ' : ''}[data-staar-tool="calculator"]`).click();
++  await checkKeypad(page, `the STAAR screen at ${width}x${height}`, 'scientific');
++  await shot(page, `staar-${width}`);
++  await school.close();
++}
++check(!errors.length, 'no page errors', errors.join(' | '));
++
++await browser.close();
++console.log(failures.length ? `\n${failures.length} finding(s)` : '\nThe number keys are a keypad in every mode and on every screen.');
++process.exitCode = failures.length ? 1 : 0;
+diff --git a/tests/browser/teacherWorkflow/calculatorKeypadMain.jsx b/tests/browser/teacherWorkflow/calculatorKeypadMain.jsx
+new file mode 100644
+index 000000000..e0a2eb403
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/calculatorKeypadMain.jsx
+@@ -0,0 +1,40 @@
++/*
++ * THE REAL CALCULATOR, ONE MODE AT A TIME (driven by calculatorKeypadJourneys.mjs).
++ *
++ *   ?mode=basic|squareRoot|scientific|graphing   the calculator by itself
++ *   &scene=path                                  in the real My Math Path player, on a
++ *                                                question whose own setting is that mode
++ */
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import '../../../src/index.css';
++import '../../../src/App.css';
++import CalculatorPanel from '../../../src/components/CalculatorPanel.jsx';
++import PathSessionPlayer from '../../../src/components/student/PathSessionPlayer.jsx';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++const params = new URLSearchParams(window.location.search);
++const mode = params.get('mode') || 'scientific';
++
++const path = (
++  <PathSessionPlayer
++    session={{ sessionId: 'keypad-session', status: 'active', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } }}
++    questionInstance={{
++      questionInstanceId: 'keypad-1', questionType: 'multipleChoice', calculatorPolicy: mode,
++      prompt: 'Which expression is equivalent to $3(x + 4)$?',
++      choices: [{ id: 'a', label: '$3x + 4$' }, { id: 'b', label: '$3x + 12$' }, { id: 'c', label: '$x + 12$' }],
++      attemptsAllowed: 3, attemptsUsed: 0, applicableSupports: [], teksCode: 'A.10D',
++    }}
++    lastGradingResult={null}
++    isSubmitting={false}
++    studentProfile={{}}
++    onSubmitAnswer={async () => null}
++  />
++);
++
++createRoot(document.getElementById('root')).render(
++  params.get('scene') === 'path' ? path : <CalculatorPanel policy={{ available: true, mode, source: 'questionDesign' }} />,
++);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..adf0fbd00 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -86,6 +86,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
++  // The calculator's number keys, read where they are on the screen, in every mode.
++  ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],
+-- 
+2.43.0
+
+
+From 1122dbe3938056ce08b0b885498508557b07dce9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:29:36 +0000
+Subject: [PATCH 2/2] Ledger: the calculator's key order, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/platform/policies/calculatorPolicy.js.json           | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
+new file mode 100644
+index 000000000..d84ad2bbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1591bd492b3f813f","at":"+31","box":"a","what":"the calculator's number keys in order, for the owner's yes (notes/calc-keys-in-order.md)"},
++{"key":"b3f01469bf556e37","at":"+21,3","box":"a","what":"the calculator's number keys in order, for the owner's yes (notes/calc-keys-in-order.md)"},
++{"key":"c5bdab0f66b8dfc5","at":"+25,2","box":"a","what":"the calculator's number keys in order, for the owner's yes (notes/calc-keys-in-order.md)"}
++]
+-- 
+2.43.0
+
