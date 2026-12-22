@@ -17,7 +17,7 @@
 
 ## 1. What reaches the browser today
 
-I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Answers of every kind in the table below reached the device, for both activities.
+I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Stored answers reached the device for both activities: typed answers, choices, worked solutions and recipes for the Exit Ticket, and typed answers for the Quiz (the only kind I tested there).
 
 **This repository is public, so this page gives kinds and counts only.** The field-by-field detail and the measuring scripts are not here; the lanes lead can have them by message.
 
