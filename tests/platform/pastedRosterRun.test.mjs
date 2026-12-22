@@ -224,6 +224,11 @@ test('a header in another order: the screen says so, shows no row and offers no 
   assert.equal(action(view, 'review')?.props.disabled, true);
 });
 
+test('a header row that is left out is shown on the screen with its line number', () => {
+  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
+  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
+});
+
 test('with no header row, the preview heads its columns with what each is read as', () => {
   const view = open('1500001\tWilliams\tJordan');
   const headings = all(view.output, (node) => node.type === 'th').map(textOf);
