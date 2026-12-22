@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 01:50 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 02:15 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,7 @@ Last refreshed: 01:50 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q132 | **A correction to Q107 (the by-hand run of the weekly Path grades job on Sunday 10 January 2027).** The job cannot be run against the made-up class only: it takes no class and walks every class with weekly Path sync on. A by-hand run therefore re-sends last week's already-published grades for every real enabled class too, and calls Google Classroom again for them. By reading the code no published grade changes; the switches lane is measuring that on the emulator. Choices: (a) run the whole job by hand that Sunday and read the made-up class's line and the class count; (b) no by-hand run, and read Monday 11 January's own run before school; (c) a code change so the job can be run for one class (not inside R6). | (a), once the emulator measurement shows a second run changes no grade; otherwise (b). |
 | Q131 | **ACTION, a merge: #881**, the Final Standings guard. Opened on your yes to Q130. | Yes, when its checks are green. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
