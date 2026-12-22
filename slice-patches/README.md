@@ -56,3 +56,7 @@ whichever lands second is cut again.
 `LessonPreflightModal.jsx`, so its ledger file conflicts there and only there;
 the code merges by itself. Keep the records of both sides, then run
 `node scripts/switch-ledger.mjs` to check.
+
+Full platform suite on the held flip (tree `a17e6a22138b`, all 24 patches in
+it): 22,118 tests, 22,116 pass, 0 fail, 2 skipped. On main `32a5b9bb4` the
+stack still merges with that one ledger file to combine; T1 and X1 apply.
