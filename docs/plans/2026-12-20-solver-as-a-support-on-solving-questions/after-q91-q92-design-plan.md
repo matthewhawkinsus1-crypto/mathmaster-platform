@@ -108,6 +108,43 @@ The marker is `studentTask: "errorAnalysis"` on a V5 question. The owner's answe
 
 `sectionTitle` (for example a teacher's section titled "Find the error") is read by nothing today. It belongs with the marker: M4's wording warning should read it too.
 
+### The marker's unknowns, traced (read-only, on main `d65260fb`; the lead's ruling of 17:02 UTC)
+
+**M1: what strips or rejects an unknown question key.** Tested by putting `studentTask: "errorAnalysis"` on DOL5 Review q21 and running each stage.
+
+| Path | Keeps an unknown question key? | Where |
+| --- | --- | --- |
+| **Import (teacher JSON), and every path through the authoring compiler** | **No: stripped.** `compileOne` builds the question from `copyCommon`, which copies only a named list of keys | `src/platform/contract/authoringIntentV5Core.js:220` (`copyCommon`), the list at `:241`; called from `assignmentBlueprint.js:680` (`compileAuthoringIntentV5`) |
+| Import of a MathMaster portable export | Yes: not recompiled | `src/assignmentBlueprint.js:684-686` |
+| Schema normalizing (`normalizeAssignmentV5`) | Yes | `src/platform/contract/assignmentSchemaV5.js` |
+| Pre-Flight review, canonical storage, stored read-back | Yes (tested: a compiled question carrying the key keeps it through all three) | `preflightV5Review.js`; `storedAssignmentV5.js:304` (`canonicalV5PersistencePatch`) |
+| Copy (duplicate an assignment) | Yes: the stored assignment is spread into the copy | `src/app/teacher/workspaceAssignmentActions.js:1214-1243` |
+| AI build (`authorAssignmentWithAI`) | The server's response schema lets any key through (`additionalProperties: true`); the result then goes through the compiler, which strips it | `functions/lib/assignmentAi.js:38-63`, then the compiler row above |
+| **Question repair (AI or pasted)** | Keeps what the replacement carries. **A replacement that OMITS the key silently unmarks the question**: only `PLATFORM_OWNED_FIELDS` are restored from the live question | `src/platform/preflight/questionRepairImport.js:222` → `src/platform/contract/platformOwnedFields.js:43-55` |
+| Lesson import (#862, server-only, no screen yet) | **Rejects** any key the model adds: the draft schema is strict (`additionalProperties: false`), and its rows are not V5 questions yet | `functions/shared/lessonDraft.mjs:31-55` |
+| Firestore rules on save | Do not look inside questions | `firestore.rules:2132-2139` |
+| Server triggers on an assignment write | Only `shadowAssignmentKeys`, which copies answer keys; it changes nothing in the question | `functions/entry.js:357` |
+
+So M1 is: add `studentTask` to `copyCommon`'s list (`authoringIntentV5Core.js:241`), and make repair keep it. Either add it to the fields a repair restores, or have the repair contract require it (`authoringContract.js` exports `PLATFORM_OWNED_FIELDS`). The lesson import needs a field in its strict schema only when its draft becomes V5 questions.
+
+**M4: does anything constrain `toolPolicy`'s keys?**
+- **No.** `firestore.rules` lets a teacher create or update an assignment with any content except `studentOverrides`, the server-owned fields and per-student fields (`firestore.rules:2132-2139`).
+- `serverOwnedAssignmentFields()` (`:2042` on) does not name `toolPolicy`. No server validator reads it on save; the AI schema lists `toolPolicy` as a free object (`assignmentAi.js:52`).
+- **That is what let slice 4's `toolPolicy.solverSupport` through, and it would let a confirmation list through the same way.** No rules change is needed for M4.
+
+**M6 corrected:**
+- The AI's detailed authoring instructions are built **in the browser**, by `buildAuthoringContract` in `src/platform/contract/authoringContract.js` (`:548`), and sent as the prompt. The server's system text only says "Follow the supplied MathMaster contract" (`functions/lib/assignmentAi.js:125-135`).
+- So asking the AI for `studentTask` is a **client change** to `authoringContract.js`, **not a server callable change**. The lesson import's own instructions and schema (`functions/shared/lessonDraft.mjs`) are server-side, but they only matter once that draft becomes V5 questions.
+
+**Which slices touch the integrator's list** (rules and indexes, `districtTenancy.mjs` and `district*` files, `functions/shared/serverGrading`, `functions/gradingFunctions.js`, `src/platform/grading`, grader components, `.github`), once traced:
+- M1: no (`src/platform/contract/*`, `src/platform/preflight/*`).
+- M2: no (the resolver).
+- M3: no (lesson content and its checks).
+- M4: no (no rules change; slice 4's component and the assignment's `toolPolicy`).
+- M5: no, if the builder's question is gated behind the existing `teacher.solverSupport` screen; yes if it needs a new screen id in `districtLaterScreens.js`.
+- M6: no (client contract text).
+- None changes a server callable, unless the lesson import is included. **None touches grading code or `.github`.**
+
 ## 4. The 100 ms budget
 
 **Measured** on a production build of the harness, 390 px, 4× CPU slowdown, median of 9, before fix 1:
