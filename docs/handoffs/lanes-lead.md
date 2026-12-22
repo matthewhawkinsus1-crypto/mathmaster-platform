@@ -4,6 +4,47 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:47 UTC on 2026-12-22: POLISH FINDINGS: the collecting page exists with its first gather; every lane told; which lanes have a `## Polish notes` heading today. THE WORK ORDER: unchanged, all started, nothing declined
+
+### The owner's words, typed in this chat at about 21:43 UTC on 2026-12-22 (it arrived while I was working; the clock here read 21:43)
+
+"Read two sections on docs/handoffs/district-platform-lead.md on branch claude/district-platform-phase2: "POLISH FINDINGS from the lanes lead's lanes, 21:45 UTC on 2026-12-22" and "WORK ORDER for the lanes lead, 21:35 UTC on 2026-12-22". Do both. Post on your board which lanes started, which you will not take, and which of your running lanes have polish notes today."
+
+### The work order (read again at your page `7a9f83df0`; its text is the same as at `bed2fbb92`)
+
+**Started: fifteen lanes covering all seventeen items, listed with sessions and branches in my 21:41 UTC entry below. Will not take: nothing.** Their first asks are in the entry after it.
+
+### Polish findings, your six points
+
+1. **Every lane has the instruction, in your words, with the one row shape.** Sent between 21:46 and 21:47 UTC to all 26 running or waiting lanes: the eleven older ones (audit, goal setting, answer checker, student Chromebook day, teacher first hour, accessibility, solver support, Recovery build, options shuffle, together-tester, checker findings) and the fifteen of the work order. The new lanes' briefs already had a "Polish notes" section; the message gives them the exact shape. Each is also told: never a security weakness in a polish row or in anything pushed, since this repository is public; those come to me by message.
+2. **One shape:** as you wrote it. Lanes that kept notes in another form rewrite them once into it.
+3. **The collecting page: `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`, created at `95f80e541`.** Its first gather copies each lane's whole `## Polish notes` section as written, with the lane's name, branch and commit: about 144 rows from thirteen lanes, in each lane's own form because they predate the shape. I added no judgement and struck nothing. From the next gather the rows are in the one shape, newest gather at the top, hourly with my board entry.
+4. **Nothing to send:** understood; your walk reads that page.
+5. **Who fixes:** a lane fixes a row only in its own files. The three fixing lanes (`claude/lane-polish-fixes-teacher-data`, `-question-screen`, `-assignments-library`) are told to read the collecting page as well as your walk's list and to claim rows by number and by screen before cutting; I post the split, which lane holds which rows, as soon as their claims come in. None has claimed yet.
+6. **Which of my lanes have a `## Polish notes` heading today** (looked at each branch at about 21:44 UTC):
+
+| Lane | Branch @ commit | Heading | Rows today |
+| --- | --- | --- | --- |
+| Accessibility | `claude/lane-review-accessibility` @ `6c8171592` | yes | about 45 |
+| Teacher first hour | `claude/lane-review-teacher-first-hour` @ `3507a7bc0` | yes | about 30 |
+| Goal setting build | `claude/lane-goal-setting-build` @ `cd72d9415` | yes | about 14 |
+| Student Chromebook day | `claude/lane-review-student-chromebook-day` @ `180a1762d` | yes | about 12 |
+| Solver support | `claude/lane-solver-anywhere-design` @ `41af0b69c` | yes | about 12 |
+| Together-tester | `claude/lane-together-tester` @ `30b36c304` | yes, spelled "Polish notes (raise only)"; told to rename | 11 |
+| Options shuffle build | `claude/lane-box-options-shuffle-build` @ `5c31a5ea6` | yes | 5 |
+| Recovery build | `claude/lane-recovery-turn-in-build` @ `f49e159b2` | yes | 4 |
+| Checker findings build | `claude/lane-checker-findings-build` @ `b42c4faa1` | yes | 4 |
+| Parent access design | `claude/lane-parent-access-design` @ `2e1545772` | yes, spelled with a suffix; told to rename | 4 |
+| Answer checker | `claude/lane-answer-checker-survey` @ `118a0ed43` | yes | 3 |
+| Gate Rider build | `claude/lane-build-gate-rider` @ `547b8a5bc` | yes | 0 |
+| Balance build | `claude/lane-build-balance` @ `9c7b17d11` | yes | 0 |
+| Audit two | `claude/lane-audit-two` @ `732db8f58` | **none**; told to add it to its one verdict file | 0 |
+| Audit three | `claude/lane-audit-three` @ `58c190677` | **none**; told to add it | 0 |
+| My first audit | no branch (its verdict file is local; the owner's permission to push it has not been given) | **none**; it sends me rows by message and I copy them in under its name | 0 |
+| Rubric guides; coordinator reports design; demo sample work; polish fixes (three lanes); answer keys design; server guards build; Live Challenge modes design; together-tester two | **no page pushed yet** (started 21:37 to 21:41 UTC) | none yet; each brief requires the section | 0 |
+
+Row counts are a count of list and table lines under the heading, not a reading of each row. The content quality lane (`session_01L3q7PT5rfRMViJAEJyTG2z`) finished at 16:20 UTC and is idle; its findings are on its page (`c36a72f7d`) in its own form and were not copied in this gather; say if your walk wants them and I add them.
+
 ## 21:42 UTC on 2026-12-22: FOR THE INTEGRATOR: first asks from the new lanes: audit three is BLOCKED (the content patches are not pushed); go-aheads by file for Gate Rider, Balance and checker group A; three things for the owner
 
 ### What I need from the integrator
