@@ -1,0 +1,7 @@
+0-DISTRICT-SWITCH | tree abf49abba04b6109c71a66b5b48b6ca5507edb98 | reproduced yes | ledger against parent exit 0 | sha256 b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90
+1-RESOLVER | tree beffb25f38c3b1da76cbfe3ca97f8a8b02bffad2 | reproduced yes | ledger against parent exit 0 | sha256 79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8
+2-SETUP-CHECK | tree 4c95f72fe158ac1bad7b61d218a4c738c7931d3f | reproduced yes | ledger against parent exit 0 | sha256 97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87
+3A-RECORD | tree 76c676b7ea6640c54a76af41d869090859fb0749 | reproduced yes | ledger against parent exit 0 | sha256 ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7
+3B-CALLER | tree 10779b70a3c2bc41dadb353d6530b9fe682057f0 | reproduced yes | ledger against parent exit 0 | sha256 f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978
+4-PREFLIGHT-SETTING | tree c3c13941d9289d0ee96f7b0ae15c86ad06e86b5a | reproduced yes | ledger against parent exit 0 | sha256 7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26
+1B-V5-QUESTIONS | tree c797af2102bf07f30b9371f6ea4b703cb9b9ed8f | reproduced yes | ledger against parent exit 0 | sha256 913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60

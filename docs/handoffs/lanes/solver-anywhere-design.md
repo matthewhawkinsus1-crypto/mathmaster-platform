@@ -11,6 +11,25 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE CHAIN ON MAIN `d542afea7b2f` (the lead's ruling A, 22 Dec 15:12 UTC): the chain to use
+
+Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the other six files are byte for byte those of `restack-c874fbe1/`. All seven applied in order to a fresh checkout of `d542afea` give these trees:
+
+| Cut | Tree after it | Ledger vs parent | sha256 of the patch |
+| --- | --- | --- | --- |
+| 0-DISTRICT-SWITCH | `abf49abba04b6109c71a66b5b48b6ca5507edb98` | exit 0 | `b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90` |
+| 1-RESOLVER | `beffb25f38c3b1da76cbfe3ca97f8a8b02bffad2` | exit 0 | `79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8` |
+| 2-SETUP-CHECK | `4c95f72fe158ac1bad7b61d218a4c738c7931d3f` | exit 0 | `97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87` |
+| 3A-RECORD | `76c676b7ea6640c54a76af41d869090859fb0749` | exit 0 | `ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7` |
+| 3B-CALLER | `10779b70a3c2bc41dadb353d6530b9fe682057f0` | exit 0 | `f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978` |
+| 4-PREFLIGHT-SETTING | `c3c13941d9289d0ee96f7b0ae15c86ad06e86b5a` | exit 0 | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
+| 1B-V5-QUESTIONS | `c797af2102bf07f30b9371f6ea4b703cb9b9ed8f` | exit 0 | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
+
+**Cut 4:** `src/` and `tests/` unchanged (patch-id `2f8c3892eea5…` before and after). Its record adds our two rows (`247c3f75`, `e535214e`) to main's four, whose text is untouched; main's last row gains the comma JSON needs before the row after it.
+
+**Gates on the final tree there:** started 15:13 UTC; results below when done.
+<!-- D542-GATES -->
+
 ## MAIN `d542afea` AND THE NEW STUDENT VIEW (the lead's questions of 22 Dec, 15:07 UTC; answered, nothing re-stacked)
 
 **The seven patches on `d542afea7b2f`** (`git apply --check`, in order): 0, 1, 2, 3a, 3b and 1b exit 0. **4 exits 1**, on one file only: its ledger record `src/components/teacher/LessonPreflightModal.jsx.json`, which #894 now also adds. Its code and tests apply without it, and its text uses none of the renamed words. The join is main's four rows plus our two (`247c3f75`, `e535214e`); tried in scratch: ledger exit 0, tests 17 of 17. To do at the next re-stack.
@@ -38,7 +57,7 @@ Raise only; nothing here is fixed by this lane. Seen in the harness on `d542afea
 | Ours, not opened: the solver's panel just after it opens (slice 5) | Phone: the equation box is at the bottom edge and Start is below it. Laptop: the tools bar covers part of the row with Start | The next step is hidden at the moment it is needed | Students, once the solver is on |
 | Ours, not opened: Pre-Flight, "Tools for this assignment" (slice 4) | One checkbox followed by a paragraph of five sentences | Too much to read for one switch | Teachers, once the solver is on |
 
-## THE RE-STACK ON MAIN `c874fbe1` (the lead's word, 22 Dec 13:40 UTC): the chain to use
+## THE RE-STACK ON MAIN `c874fbe1` (the lead's word, 22 Dec 13:40 UTC): superseded by the chain on `d542afea`
 
 Base `c874fbe1d87fd1da27a9a654b16f88f609092950`, tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b` (goal setting S1, S1b, S1c merged, switch off). Patches in `slice-patches/restack-c874fbe1/`, one commit each, each on the previous head, each reproducing its tree from a fresh base. Every earlier chain is superseded.
 
@@ -1018,6 +1037,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 15:13 UTC: cut 4 re-cut for `d542afea` and published (first section); full gates running there. Next: write the results in that section, report to the lead; then the tests-only draft of the new-student-view check.
 - 2026-12-22 15:12 UTC: the lead's `d542afea` questions answered (first section); "Polish notes" opened. Next re-stack owes cut 4's record a join. HOLDING; slice 5 parked.
 - 2026-12-22 14:41 UTC: all five delta mutants re-run on `c874fbe1`, 5 of 5 red (first section). HOLDING for the lead's audit; slice 5 parked, nothing opened.
 - 2026-12-22 14:38 UTC: DELIVERED. The re-stack on `c874fbe1` has every gate green (first section) and is reported to the lead. HOLDING: slice 5 parked, nothing opened.
