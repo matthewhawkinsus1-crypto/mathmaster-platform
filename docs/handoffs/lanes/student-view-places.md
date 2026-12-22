@@ -33,6 +33,7 @@ Each was red before its change, or with the fault put back. On the next copy: 47
 | --- | --- |
 | `next/SV-6-1-places.patch` | `7bb29baa53662095928e28d8d0ded10832669acb4a34a9f72451050f93dab08b` |
 | `next/SV-6-2-mount.patch` | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` |
+| `next/SV-6-3-first-load-check.patch` | `43f63a1d59320082fcf1aa0ae9eb0b6310a00b6abadee53fde7af91f356dbfde` |
 | `next/SV-6-4-live-challenge.patch` | `abb4dc9126d401efd9d19460328effd049c07720dba9b91a5ef8843bb130eaff` |
 | `next/SV-6-5-live-challenge-mount.patch` | `f7cf36d7711c84112bd790c3e7fb1f09ed8e5a407df3c878957bbeede65a5a59` |
 
@@ -137,9 +138,11 @@ over a running practice test. The one Rewards file that differed before no longe
 Test Cycle page, a Corrections page and a Recovery (tried here, by keyboard; on a phone the bar is hidden in a Recovery question). The
 first-load sizes and the timings below were measured on an older copy.
 
-**Next copy, held:** 31 rows, all clean, tree `c8ae704760b4`: `main` `870b3d781`; the frame lane's landing list, with the question lane's `05-H` after `05-F`;
-`next/SV-6-1` and `6-2`; the screens lane's `SV-4-3-home-on-demand` (`5d9e9f2d`); `SV-6-3`; `next/SV-6-4` and `6-5`. Lint 0, ledger 0, switch off
-exact, 474 of 474 browser checks. Its full suite is running. It is published once that is green and the screens lane says `SV-4-3` is gated;
+**Next copy, held:** 31 rows, all clean, tree `c954afab3135`: `main` `870b3d781`; the frame lane's landing list, with the question lane's `05-H` after `05-F`;
+`next/SV-6-1` and `6-2`; the screens lane's `SV-4-3-home-on-demand` (`8410e667`); `next/SV-6-3`; `next/SV-6-4` and `6-5`. Lint 0, ledger 0, switch off
+exact, 474 of 474 browser checks (run on the cut before; only tests differ since). The full run on that cut found one failing
+test, `SV-6-3`'s own: it looked for the old wording of the line that fetches the frame, which `SV-4-3` moved. `next/SV-6-3` looks for the new line, as strictly
+(red with the wrong file, with the slot not using it, and with the wrong Home). The full suite is running again. It is published once that is green and the screens lane says `SV-4-3` is gated;
 then the first load and the timings below are measured again. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
