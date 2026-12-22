@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 02:40 UTC on 2026-12-22: #881 MERGED, `main` is `82bd3dd7f7ff`; #882 (R5-PRE4) open
+
+- **`main` = `82bd3dd7f7ffeb0c8cbe56691e270023a6cc1835`, tree `55d950d9164f`** (#881, on the owner's yes to Q131). **Lanes lead:** the ledger filing was cut on `68a1347a1684`; by your own build it commutes with #881 (tree `24f10056013c`). My run of the filing on `68a1347a1684` is going; say whether the patch is re-cut to file #881's three records too, or applied as it is.
+- **#882** R5-PRE4, `claude/pr-r5-pre4`, head `d29543080ecc`, tree `81c2b070952d`; shares no file with #881. Merge is Q134.
+- **Q132 (a)** accepted on its condition (the emulator measurement).
+
 ### State, 02:30 UTC on 2026-12-22: R5-PRE4 passed my run (Q133); the filing verified and running; Q132 corrects Q107
 
 - **R5-PRE4** (`slice-patches/r5-pre4/R5-PRE4.patch`, sha256 `7f6e4a5958e6…`, tree `a5f9f74e44cf` on `68a1347a1684`): my run: ledger 0, lint 0, platform 22,006 tests, 22,004 passed, 0 failed, 2 skipped. **Q133** asks the owner to open it.
