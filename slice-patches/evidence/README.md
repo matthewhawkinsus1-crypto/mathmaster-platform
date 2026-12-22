@@ -1,6 +1,42 @@
 # The goal evidence slices
 
-Apply `E1.patch` on S1c of `after-serverkey-signin-d9b7ad8/`, then `E2.patch`.
+On S1c of `after-serverkey-signin-d9b7ad8/`: `../S1-GOAL-NEEDS-EVIDENCE.patch`, `E1.patch`, `E2.patch`, in that order.
+
+## E1 and E2, re-stacked (current)
+
+**Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.
+
+| Slice | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- |
+| E1 | `e50fcb67db2389700dd125dde396625c068425ed` | `2a7f2bf0dfb5153220c66ed36d8f155804ada455` | `a9ec144552d076c4c8027a953d74116193e71b89` | `da745444f5660515ae22b4268e5b8427d3e863713b4f7a822f2c3992716670cc` |
+| E2 | `2a7f2bf0dfb5153220c66ed36d8f155804ada455` | `d537e84296290e5b14c8cfa5731a648a404a8284` | `a3814ff31d93536fa256daaf6259e51b1a57f221` | `c5c827cf46a64e6afd15bcb3c5c87e9e61985c1f79195fb01a10ac94d71e2cba` |
+
+**E1: only its base moved.** Its product code and its own tests are byte for byte the audited ones; the patch differs in context and in where its notes sit.
+It judges a goal with S1's verdict, so the fix reaches it with no change of its own.
+
+**E2: the audit's changes, all made:**
+- **A, first load at zero, on and off.** The panel has its own copy of three small things, each with a test that fails if the original changes and the
+  copy does not (named in the lane notes), and a test keeps the three originals out.
+
+  | Goals on, against goals off | Sign-in | Student's Home | Teacher's Home |
+  | --- | --- | --- | --- |
+  | By content, hash names set aside: files that differ | 0 of 19 | 0 of 193 | 0 of 232 |
+  | Raw gzip bytes | 0 | +6 | -5 |
+
+  Off, all 783 files are identical to the base's. On, no new file (742 assets both ways), and `check-first-load-budget.mjs` says within baseline; the baseline is
+  not touched. The raw figures come only from file names: rewording one sentence of My Progress with goals off moved them by +3 to +7, +8 to +39 and
+  +5 to +40 in three tries. `studentGoalPanelFirstLoad.test.mjs` builds the app both ways and compares every first-load file.
+- **B, the border fault,** fixed in both places. The browser check now fails on any console error or warning it does not cause itself; each half of the
+  fault put back makes it fail.
+- **C, the two pins:** changing the skill clears how far; the panel is keyed by student. The comment in `vite.config.js` is put right.
+- **From the goal rule's fix:** the card words the aim by the same rule. Past goals now show the year.
+- **Not changed:** the last step's day still comes from the device's clock (the card shows the server's once the goal is set).
+
+**Ledger,** each against its parent, from its own checkout: **EXIT 0, EXIT 0**. E1: 5 hunks (4 b, 1 c). E2: 8 hunks, all (b).
+**Gates on E2's tree** (E1 and the fix are in it): lint 0; platform 22,131 tests, 22,128 passed, 0 failed, 3 skipped (existing); both builds 0. 51 mutants of
+E2's red. Browser check 72 of 72, by hand. **The emulator suites are running on the tree above, E3's,** which holds all of this; they are reported with E3.
+
+# Earlier cuts, replaced: the hashes and counts below are their own
 
 ## E1, re-cut with the audit's change (current)
 

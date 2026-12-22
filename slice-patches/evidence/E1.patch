@@ -62,13 +62,13 @@ index 0000000000000000000000000000000000000000..63267e89fe79dc52926c3f2eedfffa61
 +{"key":"b9640c6050731df6","at":"+1,229 (added)","box":"b","what":"E1's rule, pure: imported only by getGoalEvidenceReport after the switch and by its store"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..d663ac0f556e95d6ba8aae35dbb50db5e95eb805 100644
+index 590f7ea4868d3406161c2b827cefbbf7a53f9d01..2c4f18543be0847b1da467d7ef4f760e9a01256f 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -114,3 +114,120 @@ past goals by the new index, and reads only what a call needs.
-   the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
-   stored in every merge record, is unchanged.
- - No other product change. The emulator test of the reset is a test file only.
+@@ -163,3 +163,120 @@ Secure, Mastered). The first and last rows cannot be set.
+ | Verdict: Mastered from no level not reached | every start, aim and end |
+ | Verdict: the same level counted as reached | the verdict, built with the real history builder; every start, aim and end |
+ | The first two, on the emulator | a skill with misses and no level is neither offered nor accepted |
 +
 +## E1: getGoalEvidenceReport, the teacher's goal evidence report (server only)
 +

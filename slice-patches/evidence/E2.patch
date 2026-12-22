@@ -12,10 +12,10 @@ index c7ff83e0d3540912f25f5f0f1f08e8e7c45fee84..9582463d84ba9d0647407d51133502fe
  
  ## Outside functions/ and src/
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec23c55fa0 100644
+index 2c4f18543be0847b1da467d7ef4f760e9a01256f..4a2eee9a508c9dd82341d68814e7ec096fd77d40 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -231,3 +231,83 @@ assignment's class work, as in the server's other question counts. A skill left
+@@ -280,3 +280,108 @@ assignment's class work, as in the server's other question counts. A skill left
  - Each student row carries `studentId`, which can be a district number. **It must never reach the printed copy.**
  - The page says: "Assignments you have unpublished are not listed."
  - The refusal past 100 accounts says turned-off ones are included; the page shows the server's words.
@@ -26,15 +26,29 @@ index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec
 +"Set a goal" is pressed, `setMyGoal` when "Set my goal" is.
 +
 +- **`vite.config.js`**: the constant `globalThis.__STUDENT_GOALS__`, read from the district profile, and one line telling the
-+  build that the four student goals modules run nothing when imported. (Not under `src/` or `functions/`, so no ledger row.)
++  build that the student goals modules run nothing when imported. (Not under `src/` or `functions/`, so no ledger row.)
 +- **`MyMathPathProgress.jsx`, `MyMathPathApp.jsx`** (b): the panel's place and its one prop, both inside a test of the constant.
 +- **`goals/goalPanelSlot.js`, `goals/MyGoalPanel.jsx`, `studentGoalModel.js`, `studentGoalService.js`** (b): new, reached only from there.
 +
-+**Off, the whole browser build is byte for byte S1c's**, every file and every name. **On**, the first loads grow by 7 bytes
-+(sign-in), 58 (student's Home) and 79 (teacher's Home): file names in lists and one small shared helper's own file, none of
-+the panel. They move by tens with any edit, as names follow content (an earlier build of this slice gave -2, 37 and 22).
-+Within the budget, which is not raised. The panel is in My Math Path's own file, fetched when a student opens it (14 KB more there, before
++**Off, the whole browser build is byte for byte S1c's**, every file and every name. **On, no first-load file changes
++either:** every one is the same, file by file, but for the content hashes inside file names, on sign-in and both Homes
++(`studentGoalPanelFirstLoad.test.mjs` builds the app both ways). Raw gzip bytes still move by a few (0, 6 more and 5 fewer), as they do for
++any edit to a screen fetched later: rewording one sentence of My Progress with goals off moved them by 3 to 7, 8 to 39 and 5 to 40.
++The panel is in My Math Path's own file, fetched when a student opens it (14 KB more there, before
 +compression). A file of its own was tried and cost each Home about 1.1 KB, because the bundler split what it shares.
++
++The first cut of this slice was not at zero with goals on (7, 58 and 79 bytes). Three things caused it: a small helper
++(`districtFeatureRefusal.js`) that became a file of its own once two screens used it, and one more shared name in each of two
++first-load files. The panel now has its own copy of each, and each copy has a test that fails if the original changes and it does not:
++
++| Copy | Original | Test |
++| --- | --- | --- |
++| `GOAL_TIME_ZONE` | `weeklyPathGrade.mjs` `WEEK_TIME_ZONE` | `studentGoalPanel.test.mjs`, "the panel's own copies are the platform's" |
++| `LEVELS`, the order of the levels | `masteryRule.mjs` `masteryStatusRank` | the same test |
++| `districtHasNone`, how "your district has no goals" is read | `districtFeatureRefusal.js` | `studentGoalPanelFold.test.mjs`, "the service calls the three student functions" |
++
++`studentGoalPanelFold.test.mjs` also keeps the three originals out of the goals modules. With goals on, `check-first-load-budget.mjs` says within
++baseline; the baseline is not touched.
 +
 +What it does that the plan left open:
 +
@@ -49,11 +63,13 @@ index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec
 +- **`student.goals` in `districtLaterScreens.js`** says the device asks there. It asks the constant now, which a test holds
 +  equal. That file is the integrator's: not changed.
 +
-+In a real browser (`tests/browser/studentGoalPanel.mjs`, run by hand, at 375 and 1366 pixels, light and dark): a goal set by keyboard
++In a real browser (`tests/browser/studentGoalPanel.mjs`, run by hand, at 375 and 1366 pixels, light and dark; it fails on any console error or
++warning, which is how a mixed `border` and `borderStyle` in the first cut would have been caught): a goal set by keyboard
 +alone; the teacher's read-only view and the Path Simulator draw no panel and make no call; no sideways scroll, no control under
 +44 pixels, text at 4.5 to 1.
 +
-+Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `studentGoalPanelFold.test.mjs`):
++Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `studentGoalPanelFold.test.mjs`,
++`studentGoalPanelFirstLoad.test.mjs`):
 +
 +| Mutant | Tests it turned red |
 +| --- | --- |
@@ -76,7 +92,7 @@ index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec
 +| Constant typed off | one true/false |
 +| Typed box with the setting off | three steps, choices only |
 +| Typed words sent with the setting off | typed words |
-+| Mastered offered where it cannot be reached | Mastered is offered only where it can be reached, and once |
++| Mastered offered where it cannot be reached | Mastered is offered only where it can be reached, and once; changing the skill clears how far |
 +| Mastered offered twice | Mastered is offered only where it can be reached, and once |
 +| Set not guarded against a second press | Set pressed twice before the screen answers makes one goal |
 +| A lost answer not checked | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
@@ -89,7 +105,7 @@ index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec
 +| A failure remembered as no goals | the service calls the three student functions, naming no student |
 +| Not now kept for the device | "Not now" is kept for the week and for one student |
 +| Not now shared by all students | "Not now" is kept for the week and for one student |
-+| Not now kept for ever | "Not now" is kept for the week and for one student; before any goal; and 7 more |
++| Not now kept for ever | "Not now" is kept for the week and for one student; before any goal; and 8 more |
 +| Corrections offered | every choice offered is one the server accepts, and "do my Corrections |
 +| Not now leaves no way back | "Not now" puts the offer away and leaves a way back, which says the te |
 +| Suggestions asked for on opening | before any goal; three steps, choices only; and 5 more |
@@ -99,6 +115,15 @@ index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec
 +| A goal offered beside a running one | three steps, choices only |
 +| No skill: silence | no skill to suggest, or suggestions that did not come |
 +| Week invented for a new goal | this week's tries are said as facts |
++| Zone copy taken from the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
++| Refusal helper shared with the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
++| Level order taken from the first load | goals on and goals off give the same first loads, file by file, for si; everything that reaches the panel is inside the fold |
++| Panel in a file of its own | goals on and goals off give the same first loads, file by file, for si |
++| Zone copy wrong | the panel's own copies are the platform's; the day a new goal can be set is said in Central time, whatever the de; and 2 more |
++| Levels out of order | the panel's own copies are the platform's; Mastered is offered only where it can be reached, and once; and 3 more |
++| Target kept when the skill changes | changing the skill clears how far |
++| One panel for every student | the panel is one student's |
++| Aim worded from no level | Mastered is offered only where it can be reached, and once |
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..dc62b4051077e26446876fc0b1386147233a9736
@@ -121,39 +146,39 @@ index 0000000000000000000000000000000000000000..6ed52a79d255e74df3d19193b6615eec
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..0db3aae983b4413b148a8f4c2a03569702d9d7e1
+index 0000000000000000000000000000000000000000..b67c5016c4c7adb1badb1b2259f58f631532ac58
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5028ef3314956a88","at":"+1,267 (added)","box":"b","what":"E2's panel: reached only through goalPanelSlot.js, itself drawn only inside the fold; in no built file with the switch off"}
++{"key":"e576a315b30c4ff1","at":"+1,267 (added)","box":"b","what":"E2's panel: reached only through goalPanelSlot.js, itself drawn only inside the fold; in no built file with the switch off"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c84b6b8d1224662994347926ffa2e275db4d0d2
+index 0000000000000000000000000000000000000000..ab3006d80f2bf69c2a54f26326239e2b857bf8e0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"09ffc48794290bfc","at":"+1,43 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off"}
++{"key":"ada8b5b117a3ee70","at":"+1,44 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c44e67a45f25c90428bb2e5c950e0f08335471ef
+index 0000000000000000000000000000000000000000..c287acf7bd968231dd245100e71f8dd55cccaaca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e762a04ecaf2a74f","at":"+1,158 (added)","box":"b","what":"E2's words and choices: imported only by the panel; in no built file with the switch off"}
++{"key":"3e718427ff54d11b","at":"+1,167 (added)","box":"b","what":"E2's words and choices: imported only by the panel; in no built file with the switch off"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/studentGoalService.js.json b/docs/plans/switch-ledger/src/services/studentGoalService.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..316e724f0341515651bf0758142b3c249fcad1fe
+index 0000000000000000000000000000000000000000..88e456dd2523f5089409452dd54a41e49ec77239
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/services/studentGoalService.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c79cada5f853a557","at":"+1,29 (added)","box":"b","what":"E2's calls of suggestMyGoals, setMyGoal and getMyGoal: imported only by the panel; in no built file with the switch off"}
++{"key":"cdd186a5dccb9485","at":"+1,32 (added)","box":"b","what":"E2's calls of suggestMyGoals, setMyGoal and getMyGoal: imported only by the panel; in no built file with the switch off"}
 +]
 diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
 index 4ab777c4d0dee3bc18577396ee92ac44f549beaa..3bf4483bc7aedca4350e781c0c47504f4216679a 100644
@@ -207,7 +232,7 @@ index 55cbaaf0b2b7627b262d5a48fb790ba301e14786..2623b5bc1853a6edf1e3ec50049a58e5
      </section>
 diff --git a/src/components/student/goals/MyGoalPanel.jsx b/src/components/student/goals/MyGoalPanel.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0dfda7434c9d644d860f579e3be3a2f5afadee50
+index 0000000000000000000000000000000000000000..1798c22a6348cc56e54d2749421e5da100cc65e6
 --- /dev/null
 +++ b/src/components/student/goals/MyGoalPanel.jsx
 @@ -0,0 +1,267 @@
@@ -237,12 +262,12 @@ index 0000000000000000000000000000000000000000..0dfda7434c9d644d860f579e3be3a2f5
 +const NOTE = { ...TEXT, padding: '10px 12px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface-tint)' };
 +const BUTTON = { minHeight: 44, minWidth: 44, padding: '10px 16px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' };
 +/** A button that cannot be pressed yet looks it: in words' colour and a dashed edge, not by opacity (it stays readable). */
-+const button = (disabled) => (disabled ? { ...BUTTON, color: 'var(--mm-text-muted)', borderStyle: 'dashed', cursor: 'default' } : BUTTON);
++const button = (disabled) => (disabled ? { ...BUTTON, color: 'var(--mm-text-muted)', border: '1px dashed var(--mm-tint-border)', cursor: 'default' } : BUTTON);
 +const ROW = { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 };
 +const FIELDSET = { margin: '0 0 14px', padding: 0, border: 0, minWidth: 0 };
 +const LEGEND = { padding: 0, marginBottom: 8, fontWeight: 850, color: 'var(--mm-text-strong)' };
 +const CHOICE = { display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', marginBottom: 8, border: '1px solid var(--mm-border-soft)', borderRadius: 10, cursor: 'pointer', color: 'var(--mm-text)', overflowWrap: 'anywhere' };
-+const CHOSEN = { borderColor: 'var(--mm-tint-border)', background: 'var(--mm-surface-tint)' };
++const CHOSEN = { border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)' };
 +const PROBLEM = { ...TEXT, padding: '10px 12px', borderRadius: 10, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' };
 +
 +const NO_CHOICE = Object.freeze({ skill: null, target: null, when: null, will: null, ownWords: '' });
@@ -480,10 +505,10 @@ index 0000000000000000000000000000000000000000..0dfda7434c9d644d860f579e3be3a2f5
 +}
 diff --git a/src/components/student/goals/goalPanelSlot.js b/src/components/student/goals/goalPanelSlot.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..10bd9aa6614a3bc9492c93da8f48ee6466700dfd
+index 0000000000000000000000000000000000000000..a077f6401bd2b03937f721003499da3768d1ada6
 --- /dev/null
 +++ b/src/components/student/goals/goalPanelSlot.js
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,44 @@
 +/*
 + * WHERE "MY GOAL" MEETS MY PROGRESS: the one file MyMathPathProgress.jsx imports for it.
 + *
@@ -494,7 +519,8 @@ index 0000000000000000000000000000000000000000..10bd9aa6614a3bc9492c93da8f48ee64
 + * of the two whole builds).
 + *
 + * With the switch on the panel is part of My Math Path's own file, which is fetched when a student opens it. A file of
-+ * its own was tried: the bundler then split what it shares with the first load, adding about a kilobyte to it.
++ * its own was tried: the bundler then split what it shares with the first load, adding about a kilobyte to it. As it
++ * is, no first-load file changes with the switch on either (tests/platform/studentGoalPanelFirstLoad.test.mjs).
 + *
 + * If the panel cannot be drawn, nothing is drawn in its place and the rest of My Progress stays.
 + *
@@ -529,10 +555,10 @@ index 0000000000000000000000000000000000000000..10bd9aa6614a3bc9492c93da8f48ee64
 +}
 diff --git a/src/platform/student/studentGoalModel.js b/src/platform/student/studentGoalModel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86bd44184d6
+index 0000000000000000000000000000000000000000..234d35165acdd13f3583e56c7e721f935f59c062
 --- /dev/null
 +++ b/src/platform/student/studentGoalModel.js
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,167 @@
 +/*
 + * "MY GOAL": THE WORDS AND THE CHOICES (docs/plans/2026-12-20-student-goal-setting-design.md on
 + * claude/lane-goal-setting-design, 3.1; docs/plans/2026-12-22-goal-evidence-slice-plan.md on
@@ -540,15 +566,23 @@ index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86b
 + *
 + * What the panel on My Math Path's My Progress says and offers. The rule itself (what a goal is, when it ends, how it
 + * ends) is the server's own module, functions/shared/studentGoals.mjs, read here so the two cannot disagree. Fetched
-+ * only with the panel. Pure: no React, no network, no storage.
++ * only with the panel. Pure: no React and no network; the one thing kept on the device is "Not now".
++ *
++ * NOTHING HERE MAY REACH A FIRST LOAD, goals on or off. A file the first load already has must not have to share one
++ * more name with this one (each is bytes in every student's and teacher's first load), so the zone, the order of the
++ * levels and the way a district without goals is recognised (studentGoalService.js) are this panel's own copies, held
++ * equal to the originals by tests/platform/studentGoalPanel.test.mjs. Before importing anything more: build with goals
++ * on, and compare the first load's files with a build with goals off (studentGoalPanelFirstLoad.test.mjs does).
 + */
 +
 +import {
 +  GOAL_KIND, GOAL_RULES, GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, currentWeekKey, goalEndsAt,
 +} from '../../../functions/shared/studentGoals.mjs';
-+import { MASTERY_STATUS, masteryStatusRank } from '../../../functions/shared/masteryRule.mjs';
-+import { WEEK_TIME_ZONE } from '../../../functions/shared/weeklyPathGrade.mjs';
++import { MASTERY_STATUS } from '../../../functions/shared/masteryRule.mjs';
 +import { studentLabelForTeks } from '../path/skillLabels.js';
++
++/** Central time, the weeks' own zone (weeklyPathGrade.mjs WEEK_TIME_ZONE). */
++export const GOAL_TIME_ZONE = 'America/Chicago';
 +
 +export const OWN_WORDS_MAX_LENGTH = GOAL_RULES.ownWordsMaxLength;
 +
@@ -558,13 +592,14 @@ index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86b
 +export const GOAL_IS_KEPT = "You keep this goal for 3 to 4 weeks. You can't change it once you set it.";
 +export const NO_SKILLS_YET = 'There is no skill to suggest yet. Answer a few more questions in your classwork or on your Path, then come back.';
 +
-+const LEVELS = [
++// Lowest to highest, the order of masteryRule.mjs masteryStatusRank (a test holds them equal).
++export const LEVELS = [
 +  MASTERY_STATUS.NOT_ENOUGH_EVIDENCE, MASTERY_STATUS.NEEDS_ATTENTION, MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE, MASTERY_STATUS.MASTERED,
 +];
 +
 +/** "Monday, February 8": a day in Central time (the weeks' own zone), whatever the device's clock is set to. */
-+export const goalDay = (instant, { weekday = true } = {}) => new Intl.DateTimeFormat('en-US', {
-+  timeZone: WEEK_TIME_ZONE, month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}),
++export const goalDay = (instant, { weekday = true, year = false } = {}) => new Intl.DateTimeFormat('en-US', {
++  timeZone: GOAL_TIME_ZONE, month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}), ...(year ? { year: 'numeric' } : {}),
 +}).format(new Date(Number(instant)));
 +
 +/** The day a goal set now would make way for a new one, and a goal's last day (the day before). */
@@ -610,8 +645,8 @@ index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86b
 +  fact: `You are at ${entry.status}. Lately: ${counted(entry.tries, 'try', 'tries')}, ${entry.right} right.`,
 +}));
 +
-+/** One level above a level, or null at the top. */
-+const levelAbove = (status) => LEVELS[Math.max(0, masteryStatusRank(status)) + 1] || null;
++/** One level above a level, or null at the top. Not Enough Evidence is no level to start from (studentGoals.mjs hasLevel). */
++const levelAbove = (status) => LEVELS[Math.max(1, LEVELS.indexOf(status)) + 1] || null;
 +/** The level a goal aims for, in the platform's own words. */
 +export const aimedLevel = ({ start = {}, target } = {}) => (
 +  target === GOAL_TARGET.MASTERED ? MASTERY_STATUS.MASTERED : levelAbove(start.status) || MASTERY_STATUS.MASTERED
@@ -676,7 +711,7 @@ index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86b
 +  name: studentLabelForTeks(goal.standard),
 +  result: RESULT_WORDS[goal.status] || 'Ended',
 +  aim: aimedLevel(goal),
-+  dates: `${goalDay(goal.startsAt, { weekday: false })} to ${goalDay(Number(goal.endsAt) - 1, { weekday: false })}`,
++  dates: `${goalDay(goal.startsAt, { weekday: false })} to ${goalDay(Number(goal.endsAt) - 1, { weekday: false, year: true })}`,
 +});
 +
 +/* "NOT NOW": for the rest of the school week, for this student only (Chromebooks are shared). */
@@ -693,19 +728,22 @@ index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86b
 +};
 diff --git a/src/services/studentGoalService.js b/src/services/studentGoalService.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe8719c1649cae63b6f3230c02cfeefac3ab56c5
+index 0000000000000000000000000000000000000000..23b725aa18b160b8afe729e514b4225e881c9b03
 --- /dev/null
 +++ b/src/services/studentGoalService.js
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,32 @@
 +// THE STUDENT'S OWN GOALS: the three callables of functions/mathPathFunctions.js (suggestMyGoals, setMyGoal, getMyGoal).
 +// Fetched only with the My goal panel, and called only for the signed-in student: the server takes the student from the
 +// sign-in, so there is nothing here to name another one.
 +import { httpsCallable } from 'firebase/functions';
 +import { functions } from '../firebase.js';
-+import { districtFeatureOffIn } from './districtFeatureRefusal.js';
 +
 +// A district without goals answers once a session, not once a visit. By student: devices are shared.
 +const withoutGoals = new Set();
++
++// The server's "your district does not have this" (functionsCommon.js requireDistrictFeature). Read here and not through
++// districtFeatureRefusal.js: a second screen importing that file makes it a file of its own, named in every first load.
++const districtHasNone = (error) => Boolean(error?.details?.districtFeatureOff);
 +
 +const ask = async (name, data) => (await httpsCallable(functions, name)(data)).data;
 +
@@ -715,7 +753,7 @@ index 0000000000000000000000000000000000000000..fe8719c1649cae63b6f3230c02cfeefa
 +  try {
 +    return await ask('getMyGoal', {});
 +  } catch (error) {
-+    if (!districtFeatureOffIn(error)) throw error;
++    if (!districtHasNone(error)) throw error;
 +    withoutGoals.add(studentId);
 +    return null;
 +  }
@@ -742,10 +780,10 @@ index 0000000000000000000000000000000000000000..365174812ab684c37084c66651e0c397
 +</html>
 diff --git a/tests/browser/studentGoalPanel.mjs b/tests/browser/studentGoalPanel.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5636f7d5905e010ef941a9cfeb435bd74dc7b09c
+index 0000000000000000000000000000000000000000..e2ad1947f423461e90835d18d1f160b589da1dea
 --- /dev/null
 +++ b/tests/browser/studentGoalPanel.mjs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,131 @@
 +// The student's "My goal" panel in a real browser: phone (375), desk, light and dark, the keyboard, and who sees it.
 +//
 +// HOW TO RUN:
@@ -759,7 +797,7 @@ index 0000000000000000000000000000000000000000..5636f7d5905e010ef941a9cfeb435bd7
 +//   3. "Not now" for one student does not put the panel away for the next on the same device, and lasts a reload.
 +//   4. A dropped connection shows one message, and nothing is asked for again until Try again.
 +//   5. No sideways scroll and no control under 44 px, at each size and theme; text on every surface at 4.5 to 1.
-+//   6. No page error.
++//   6. No page error, and no error or warning in the console.
 +// NO PRODUCTION CONTACT: the service is a stand-in and every request that is not local is aborted.
 +import path from 'node:path';
 +
@@ -767,6 +805,8 @@ index 0000000000000000000000000000000000000000..5636f7d5905e010ef941a9cfeb435bd7
 +const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
 +const pictures = process.argv[2] || null;
 +const problems = [];
++// Said on purpose: the network is shut (so Firestore and the other cards cannot load), and one scene makes the goal fail to load.
++const EXPECTED = /^Failed to load resource|@firebase\/firestore|^My (?:goal|Progress) could not load:/;
 +const check = (ok, words) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}`); if (!ok) problems.push(words); };
 +
 +const measure = (page) => page.evaluate(() => {
@@ -794,6 +834,8 @@ index 0000000000000000000000000000000000000000..5636f7d5905e010ef941a9cfeb435bd7
 +    const page = await context.newPage();
 +    const errors = [];
 +    page.on('pageerror', (error) => errors.push(error.message));
++    // The network is shut (above): Firestore's own lines about it are expected.
++    page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !EXPECTED.test(message.text())) errors.push(message.text().slice(0, 200)); });
 +    const load = async () => { await page.goto(`${ORIGIN}/tests/browser/studentGoalPanel.html`); await page.waitForFunction(() => window.__mmGoalReady && true); await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, colorScheme); };
 +    const view = (who, student) => page.evaluate(([w, s]) => window.__mmGoalView(w, s), [who, student]);
 +    const calls = () => page.evaluate(() => window.__mmGoals?.calls || []);
@@ -989,10 +1031,10 @@ index 0000000000000000000000000000000000000000..5b05b5b1293e4198fdfdb0b1106f9176
 +export const setMyGoal = (request) => answered('setMyGoal', null, () => { state.goals[student()] = make(request, Date.now()); return state.goals[student()]; });
 diff --git a/tests/platform/studentGoalPanel.test.mjs b/tests/platform/studentGoalPanel.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067dac3396e2
+index 0000000000000000000000000000000000000000..9f4ae6e96b54cf1cc2ec995cdcd41cde0c53dc51
 --- /dev/null
 +++ b/tests/platform/studentGoalPanel.test.mjs
-@@ -0,0 +1,329 @@
+@@ -0,0 +1,359 @@
 +// THE STUDENT'S "MY GOAL" PANEL (My Math Path, My Progress; the goal-setting plan's slice E2, the owner's Q140).
 +//
 +// The real panel (src/components/student/goals/MyGoalPanel.jsx), its hooks kept from render to render
@@ -1004,8 +1046,10 @@ index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067d
 +import assert from 'node:assert/strict';
 +import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 +import { GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, buildGoalRecord, publicGoal, suggestGoals, validateGoalInput } from '../../functions/shared/studentGoals.mjs';
++import { MASTERY_STATUS, masteryStatusRank } from '../../functions/shared/masteryRule.mjs';
++import { WEEK_TIME_ZONE } from '../../functions/shared/weeklyPathGrade.mjs';
 +import {
-+  GOAL_IS_KEPT, NO_SKILLS_YET, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
++  GOAL_IS_KEPT, GOAL_TIME_ZONE, LEVELS, aimedLevel, NO_SKILLS_YET, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
 +  endOfGoalSetAt, goalRequest, lastDayLine, newGoalDayLine, saidNotNow, sayNotNow, skillChoices, targetChoices, weekLine,
 +} from '../../src/platform/student/studentGoalModel.js';
 +
@@ -1113,6 +1157,12 @@ index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067d
 +const choosePlan = (screen) => { screen.pick(WHEN_WORDS.getOneWrong); screen.pick(WILL_WORDS.askMyTeacher); };
 +
 +/* ------------------------------------------------------------- the words */
++test('the panel\'s own copies are the platform\'s: the weeks\' time zone, and the levels in the mastery rule\'s order', () => {
++  assert.equal(GOAL_TIME_ZONE, WEEK_TIME_ZONE);
++  assert.deepEqual(LEVELS.map(masteryStatusRank), [0, 1, 2, 3, 4]);
++  assert.deepEqual([...LEVELS].sort(), Object.values(MASTERY_STATUS).sort());
++});
++
 +test('the day a new goal can be set is said in Central time, whatever the device\'s clock is set to, and is the server\'s own end', () => {
 +  const zone = process.env.TZ;
 +  try {
@@ -1146,6 +1196,8 @@ index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067d
 +  const secure = { ...plain, status: 'Secure' };
 +  assert.deepEqual(targetChoices({ ...secure, masteredReachable: true }).map(({ target, note }) => [target, note]), [[GOAL_TARGET.ONE_LEVEL, null]], 'one level up is Mastered: not offered twice');
 +  assert.match(targetChoices(secure)[0].note, /harder question/, 'and says what Mastered needs when none has been met');
++  // The verdict's own rule: a goal with no level at its start could only be counted from Needs Attention up.
++  assert.deepEqual(['Not Enough Evidence', 'Needs Attention', 'Developing', 'Secure'].map((status) => aimedLevel({ start: { status }, target: GOAL_TARGET.ONE_LEVEL })), ['Developing', 'Developing', 'Secure', 'Mastered']);
 +});
 +
 +test('this week\'s tries are said as facts; every way a goal can end has words, and none is called a failure', () => {
@@ -1203,6 +1255,26 @@ index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067d
 +  assert.match(screen.text, /My plan: When I get one wrong, I will use Ask my teacher\./);
 +  assert.match(screen.text, /Last day: Sunday, February 7\. You can set a new goal on Monday, February 8\./);
 +  assert.equal(screen.button('Set a goal'), null, 'one goal at a time');
++});
++
++test('changing the skill clears how far: "Reach Mastered" chosen for one skill is never carried to another', async () => {
++  const goals = service();
++  const screen = await open(goals);
++  await screen.press('Set a goal');
++  screen.pick('4 tries, 2 right');
++  await screen.press('Next');
++  screen.pick('Reach Mastered');
++  await screen.press('Back');
++  screen.pick('8 tries, 5 right');
++  await screen.press('Next');
++  assert.equal(screen.button('Next').props.disabled, true, 'how far is asked again');
++  assert.equal(all(screen.tree, (node) => node.props?.type === 'radio' && node.props.checked).length, 0);
++  assert.equal(screen.text.includes('Reach Mastered'), false, 'and this skill cannot reach it');
++});
++
++test('the panel is one student\'s: another student gets a panel of their own, with nothing of the first\'s in it', async () => {
++  const { GoalPanelSlot } = await loader.ssrLoadModule('/src/components/student/goals/goalPanelSlot.js');
++  assert.deepEqual(['s1', 's2'].map((studentId) => GoalPanelSlot({ studentId }).props.key), ['s1', 's2']);
 +});
 +
 +test('Set pressed twice before the screen answers makes one goal', async () => {
@@ -1316,18 +1388,88 @@ index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067d
 +  assert.match(screen.text, /Started at Developing\. Now: Secure\. My goal: Secure\./);
 +  assert.match(screen.text, /This week: 3 tries, 2 right: 2 on your own, 0 with help\./);
 +  for (const words of Object.values(RESULT_WORDS)) assert.ok(screen.text.includes(`: ${words}.`), words);
-+  assert.match(screen.text, /October 5 to October 25\./);
++  assert.match(screen.text, /October 5 to October 25, 2026\./);
 +  assert.doesNotMatch(screen.text, /%|estimate|61|62/, 'no number behind a level');
 +  await screen.press('Practice this skill');
 +  assert.deepEqual(practised, ['A.3C']);
 +  assert.deepEqual(goals.calls, ['get']);
 +});
+diff --git a/tests/platform/studentGoalPanelFirstLoad.test.mjs b/tests/platform/studentGoalPanelFirstLoad.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd58323a2b986bf822173c4cc073f38103a17fa7
+--- /dev/null
++++ b/tests/platform/studentGoalPanelFirstLoad.test.mjs
+@@ -0,0 +1,64 @@
++// STUDENT GOALS ADD NOTHING TO A FIRST LOAD, ON OR OFF (the owner's rule; the goal-setting plan's slice E2).
++//
++// The app is built twice with its own settings, goals off and goals on, and the files of each page's first load
++// (scripts/lib/firstLoadBudget.mjs: sign-in, a student's Home, a teacher's Home) are compared whole. The one thing left
++// out is the content hash inside a file's name: a change anywhere in a later-loaded screen gives that file a new name,
++// and the lists that name it compress to a few bytes more or fewer (rewording one sentence of My Progress with goals
++// off moves a Home by up to 44). With the hashes held the same, not one byte may differ.
++//
++// WHEN THIS FAILS, a goals module has begun to share something with the first load: the file named below exports one
++// more name for it, or a small module both use became a file of its own. Give the goals screen its own copy, held equal
++// by a test (src/platform/student/studentGoalModel.js says which there are).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { gzipSync } from 'node:zlib';
++import { build } from 'vite';
++import { criticalPaths } from '../../scripts/lib/firstLoadBudget.mjs';
++
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const withoutHashes = (text) => text.replace(/([\w.]+?)-[\w-]{8}\.(js|css)/g, '$1-00000000.$2');
++
++/** { page: { file: contents } } of a build of the app, every content hash held the same. */
++const firstLoads = async ({ goals, outDir }) => {
++  const { default: config } = await import('../../vite.config.js');
++  const app = await config({ command: 'build', mode: 'production' });
++  await build({
++    ...app, configFile: false, root, logLevel: 'silent',
++    define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
++    build: { ...app.build, outDir, emptyOutDir: true },
++  });
++  const manifest = JSON.parse(readFileSync(path.join(outDir, '.vite/manifest.json'), 'utf8'));
++  return Object.fromEntries(Object.entries(criticalPaths(manifest)).map(([page, files]) => {
++    const contents = {};
++    for (const file of files) (contents[withoutHashes(file)] ||= []).push(withoutHashes(readFileSync(path.join(outDir, file), 'utf8')));
++    Object.values(contents).forEach((texts) => texts.sort());
++    return [page, contents];
++  }));
++};
++const bytes = (contents) => Object.values(contents).flat().reduce((sum, text) => sum + gzipSync(text, { level: 9 }).length, 0);
++
++test('goals on and goals off give the same first loads, file by file, for sign-in, a student\'s Home and a teacher\'s Home', async (t) => {
++  const stamp = { VITE_MATHMASTER_GIT_SHA: process.env.VITE_MATHMASTER_GIT_SHA, VITE_MATHMASTER_BUILT_AT: process.env.VITE_MATHMASTER_BUILT_AT };
++  Object.assign(process.env, { VITE_MATHMASTER_GIT_SHA: '000000000000', VITE_MATHMASTER_BUILT_AT: '2026-01-01T00:00:00.000Z' });
++  const folder = mkdtempSync(path.join(os.tmpdir(), 'goal-first-load-'));
++  try {
++    const off = await firstLoads({ goals: false, outDir: path.join(folder, 'off') });
++    const on = await firstLoads({ goals: true, outDir: path.join(folder, 'on') });
++    assert.deepEqual(Object.keys(off), ['signIn', 'studentHome', 'teacherHome']);
++    for (const [page, files] of Object.entries(off)) {
++      assert.ok(Object.keys(files).length >= 10, `${page}: the first load's files are found`);
++      assert.deepEqual(Object.keys(on[page]).sort(), Object.keys(files).sort(), `${page}: the same files`);
++      const changed = Object.keys(files).filter((file) => files[file].join('\n') !== on[page][file].join('\n'));
++      assert.deepEqual(changed, [], `${page}: files that differ with goals on`);
++      assert.equal(bytes(on[page]), bytes(files));
++      t.diagnostic(`${page}: ${bytes(files)} gzip bytes, on and off, with every hash held the same`);
++    }
++  } finally {
++    rmSync(folder, { recursive: true, force: true });
++    for (const [name, value] of Object.entries(stamp)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
++  }
++});
 diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe4792ef96
+index 0000000000000000000000000000000000000000..c8dc7038cb70e10358ce231cb4909cdf26563c2f
 --- /dev/null
 +++ b/tests/platform/studentGoalPanelFold.test.mjs
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,159 @@
 +// "MY GOAL" IS IN NO BUILD WITH GOALS OFF, AND IS NEVER A TEACHER'S TO DRAW (the goal-setting plan's slice E2).
 +//
 +// 1. ONE TRUE/FALSE. The build's constant (globalThis.__STUDENT_GOALS__), the later screens' copy of the switch
@@ -1345,6 +1487,7 @@ index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe
 +import { build, createServer } from 'vite';
 +import { fileURLToPath } from 'node:url';
 +import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { districtFeatureOffIn } from '../../src/services/districtFeatureRefusal.js';
 +import { LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
 +
 +const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
@@ -1425,6 +1568,11 @@ index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe
 +  assert.deepEqual(importers('MyGoalPanel\\.jsx'), [SLOT]);
 +  assert.deepEqual(importers('studentGoalService\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
 +  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
++  // The three small things the panel keeps its own copy of (studentGoalModel.js says why): imported, each is bytes in
++  // every first load. That each copy is right: studentGoalPanel.test.mjs, and the service test below.
++  for (const file of ['src/platform/student/studentGoalModel.js', 'src/services/studentGoalService.js', 'src/components/student/goals/MyGoalPanel.jsx', SLOT]) {
++    assert.doesNotMatch(read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''), /districtFeatureRefusal|masteryStatusRank|WEEK_TIME_ZONE/, file);
++  }
 +});
 +
 +test('the host hands the panel its student only as the signed-in student: never read-only, never the simulator', () => {
@@ -1464,6 +1612,7 @@ index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe
 +
 +    calls.length = 0;
 +    const off = Object.assign(new Error('off'), { code: 'functions/failed-precondition', details: { districtFeatureOff: 'studentGoals' } });
++    assert.equal(districtFeatureOffIn(off), 'studentGoals', 'a refusal as districtFeatureRefusal.js reads it');
 +    answer = async () => { throw off; };
 +    assert.equal(await service.fetchMyGoals('s1'), null);
 +    assert.equal(await service.fetchMyGoals('s1'), null);
@@ -1481,7 +1630,7 @@ index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe
 +  }
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..43679deaf10a6b18d997b6b2ba025de1c0d09358 100644
+index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..6b2ab8a2ce2127ffa83c1f95f92c941f8366cc3c 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
@@ -1512,7 +1661,7 @@ index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..43679deaf10a6b18d997b6b2ba025de1
 +      // Said here, a build with the switch off drops them whole; without it their
 +      // top-level constants stay in the Path screen's file and every file name
 +      // that follows from it moves. Read by the build only; with the switch on it
-+      // changes nothing, as all four are used.
++      // changes nothing, as all of them are used.
 +      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
      },
      resolve: {
