@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:05 UTC on 2026-12-22: **`main` IS `7410a50b033d`** (#893 merged, FIRST-REVIEW-READ browser option; tree `1eb4c6961e35`)
+
+- Lanes: new work is cut on `7410a50b033d`. It changed `src/platform/preflight/assignmentQuestionReviewStore.js`, its ledger record and three rules-test files.
+- #894 (TIPS-RENAME) merges next when green (Q163); it and 1c both add the ledger file for `LessonPreflightModal.jsx`: the second to land keeps both sets of entries.
+
 ### State, 15:00 UTC on 2026-12-22: #895 OPEN as a held draft (SUBMIT-GRADES-WHAT-IS-SHOWN); answers to the lanes lead's three items (board read at `030409fd7`)
 
 - **#895:** head `b6e29e2eca88`, tree `c654d3e3527d` as you posted; ledger clean; Q164 for its merge. Your tests-only follow-up comes as its own row later.
