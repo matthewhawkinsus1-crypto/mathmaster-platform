@@ -1,0 +1,40 @@
+# Grades 6 to 8, patch 3: place a point on a number line
+
+For audit seven. Behind `PLACE_A_POINT`, which is **false**.
+
+| | |
+|---|---|
+| Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
+| sha256 | `759d5b8bda9be63c5be4e14c9cfdf7e9e702ee3e74c58a28286d94f5549b676b` |
+| Base | Patch 2's head, `0380c368ec77` |
+| Head, tree | `974e8c8b2610`, tree `e7e0172a7cb4` |
+
+Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
+
+## What it does
+
+Number Line and Intervals gets a mode where the student places named points.
+
+- **Keyboard alone is enough.** Tab reaches the line. The arrow keys move a marker one mark at a time, Home and End go to the ends, and Enter puts the point down. Buttons and a click do the same.
+- **Nothing gives the answer away.** The screen reader says "Point A placed 1 mark to the right of 1", never the value.
+- **The rule for a right answer.** Each point must be on its exact place. If the question states a distance, a point within that distance is right, and a point exactly that far away counts. The student sees the distance under the line.
+- **The server grades it**, with the same code the browser uses. The answer never goes to the browser in My Math Path.
+- **It refuses a question that cannot be answered fairly:** a place between two marks, a point where the marker already starts, or a distance so wide that the wrong mark would pass.
+- **Six questions wait in `drafts/`:** 6.2B (1), 6.2C (4) and 8.2B (1). They are in neither bank.
+
+## With the switch off
+
+- The mode has no grading declaration, no contract and no grader, so the server refuses it. Interval questions are graded as before.
+- **The browser build is byte for byte patch 1's**, all 783 files, with the build stamp held fixed. First load is the same.
+
+## Proof
+
+- `placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs`: 16 tests, one of which drives the tool with keys only.
+- **Planted faults:** 20 of 20 turned a test red.
+- **A real browser**, switch on, all six questions by keyboard alone: every point landed where it should, at 1366x768 and 390 wide, with no sideways scroll. I looked at dark mode too.
+- **A trial with both switches on** and all the drafts in the bank: the bank-wide key check passes. Only the tests that pin the bank's counts, and the tests that pin "off", fail.
+- **Suite:** running; the result will be added here. **Lint** and the **ledger** exit 0.
+
+## To turn it on
+
+The steps are in `docs/handoffs/lanes/grades-6-8-tools.md`.

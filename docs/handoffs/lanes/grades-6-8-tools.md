@@ -1,0 +1,46 @@
+# Lane: grades 6 to 8 tools
+
+> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `d542afea7b2f`. Nothing has been merged, deployed or published.
+
+The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; deploy later.
+
+## Where each piece stands
+
+| | Piece | State | Patch and note |
+|---|---|---|---|
+| 1 | The first batch: 25 questions (10 rewritten, 15 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
+| 2 | Data displays drawn in a question, and 21 questions that read one | Built, off (`PATH_DATA_DISPLAYS`) | `slice-patches/GRADES-6-8-2-data-displays-delivery.md` |
+| 3 | Place a point on a number line, and 6 questions | Built, off (`PLACE_A_POINT`) | `slice-patches/GRADES-6-8-3-place-a-point-delivery.md` |
+| 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
+
+## How to turn on data displays or place a point
+
+The two are separate. Do one or both. I tried these steps in a scratch copy with both on: every question graded right, and only the pinned tests in step 5 failed.
+
+1. Flip the switch: `PATH_DATA_DISPLAYS` in `functions/shared/dataDisplaySwitch.mjs`, or `PLACE_A_POINT` in `functions/shared/placePointSwitch.mjs`.
+2. Move the drafts into the bank. Each question in `drafts/data-displays/` or `drafts/place-a-point/` replaces the question with the same id, or is added if there is none. Do it in three places: `drafts/grade*.json`, `seed/pathQuestionBank/` and `functions/seeds/pathQuestionBank/`. The version numbers are already raised.
+3. Run `node scripts/rebuild-path-manifest.mjs` and copy the coverage manifest to `functions/seeds/pathQuestionBank/`. Then run `npm run release:path:build`.
+4. For place a point, run `node scripts/report-server-grading-coverage.mjs --write`.
+5. Update the tests that pin today's state: the counts (`pathSeedMirrorSync`, `pathBuiltInBankValidation`, `siteClaimsStandards`), and the "off as shipped" tests of the piece. `placePointOnTheLine` has a helper that turns the switch on; it is no longer needed.
+6. Deploy Functions and Hosting together. The server must know the new kind of question before one is published.
+7. The root administrator publishes the course Path release. Until then, students keep the questions they have.
+
+## Left out, and why
+
+- **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
+- **Circle graphs, part of 7.6G.** The brief's list does not name them. Two 7.6G questions stay in words.
+- **6.7D and 7.9C, one question each.** PATH-BANK-KEYS edits them, so this lane did not touch them.
+
+## Polish notes
+
+Things I passed that fall short of a commercial product. I changed none of them.
+
+1. **"Check my answer" covers the question.** On a long question the button floats over the answer choices, the answer boxes and the bottom of a graph. This happens at 1366x768 and on a phone.
+2. **Graphing gives the equation away.** Its "How to do this" fold names the slope and intercept to plot, and the data sent to the browser holds the equation.
+3. **The graph does not name its axes on the axes.** The names are in one small line under the graph. On a long question, the button above covers that line.
+4. **The grade 6 equation keypad shows keys no one in grade 6 needs**: f⁻¹(x), log and π.
+5. **"CCMR connection" shows on grade 6 questions.** It means nothing to an 11-year-old.
+6. **In many older questions the right choice is always first.** Choices written inside a single answer box are never shuffled; choices written on the question are.
+7. **Older wording is stiff.** Examples: "A signed-change model gives" (7.11A, negative constant) and "Use the algebra workspace to determine".
+8. **Titles are cut short.** The names of 6.2C, 6.6C and 6.13A end in "…" at the top of the question.
+9. **6.7A is titled "Order of operations"** even when the question is about prime factors.
