@@ -8,13 +8,13 @@ index f95a5c941..7b6f9c4da 100644
 +{"key":"3fb86815ab4dac97","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index 824aac192..57cc3b8fe 100644
+index 824aac192..640fd8534 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"e78b2441f373d5d7","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"ac421a054e39f2b4","at":"+1,199 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"a050d8bd63f00e11","at":"+1,205 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 index a707b79c4..a31161879 100644
@@ -30,13 +30,19 @@ index a707b79c4..a31161879 100644
    );
  }
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
-index da76b8885..eeb476a3e 100644
+index da76b8885..3f7e2b156 100644
 --- a/src/components/student/next/studentQuestion.css
 +++ b/src/components/student/next/studentQuestion.css
-@@ -126,6 +126,20 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
+@@ -126,6 +126,26 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
  
++/* References opens beside the page and leaves it about 790px of a 1366px laptop: the task is above the work then too, or the
++   work is 280px wide and its Open Work View button is on its own title. A calculator beside the work keeps its column. */
++html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active),
++html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
++html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
++
 +/* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
 +/* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
 +   strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
@@ -55,13 +61,31 @@ index da76b8885..eeb476a3e 100644
  /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
  html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index f14b3c5cd..bbc7a7df9 100644
+index f14b3c5cd..449bc290a 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -499,6 +499,29 @@ const frame = () => [
+@@ -499,6 +499,47 @@ const frame = () => [
      check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
      await close();
    }],
++  ['frame: References open on a laptop', async () => {
++    const { page, errors, close } = await openQuestion('classwork/1');
++    await press(page, /References$/);
++    await page.waitForTimeout(2000);
++    const seen = await page.evaluate(() => {
++      const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
++      const title = [...document.querySelectorAll('.math-tool-workspace :is(h2, h3)')].find((element) => element.checkVisibility());
++      const words = document.createRange(); words.selectNodeContents(title);
++      const sheet = box(document.querySelector('[data-reference-sheet="drawer"]'));
++      return { title: box(words), opener: box(document.querySelector('.mathmaster-work-view-opener')), sheet, work: box(document.querySelector('.math-tool-workspace')), tools: box(document.querySelector('.mathmaster-desktop-action-bar')) };
++    });
++    const clear = (one, two) => one.right <= two.left || two.right <= one.left || one.bottom <= two.top || two.bottom <= one.top;
++    check(clear(seen.title, seen.opener), 'frame: with References open, Open Work View is not on the title', JSON.stringify(seen));
++    check(seen.work.right - seen.work.left >= 450 && clear(seen.work, seen.tools) && seen.tools.right <= seen.sheet.left, 'frame: with References open, the work has room and nothing is under the sheet', JSON.stringify(seen));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'references-laptop.png') });
++    check(errors.length === 0, 'frame: with References open, no page error', errors.join('; '));
++    await close();
++  }],
 +  // A 1366 by 768 laptop at 200% and at 250% zoom, and a phone on its side: the question has the window.
 +  ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a phone on its side', 740, 360]].map(([name, width, height]) => [`frame: a short window, ${name}`, async () => {
 +    const label = `frame: a short window, ${name}`;

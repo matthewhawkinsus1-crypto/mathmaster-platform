@@ -104,6 +104,12 @@ their one helper and lands with them (the lead's order, 2026-12-22).
 The second: with 05-C in, if the top bar loads after the question, both it and the strip show a way out. The frame
 looked for the bar once. 05-D has a style rule instead, which does not depend on the order.
 
+The third: on the combined copy a phone has no Log Out while a question is open. The frame lane's 1c moves it from
+today's name bar into the top bar and the bottom bar's More, and this frame hides both there (mock-up p04 has neither).
+It is one Back away. To be put in the strip's More, with 05-D.
+
+With References **and** a calculator open on a laptop, the work is narrow again and Open Work View may cover its title.
+
 ## Kept true for the moving explanations lane
 
 The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
