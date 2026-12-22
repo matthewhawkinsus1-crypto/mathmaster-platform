@@ -1,3 +1,5 @@
+**Superseded** by `../held-for-the-integrator-870b3d78/`: these 5C and 5D broke seven tests of the full platform suite.
+
 # HELD: not cuts until the integrator answers
 
 The lanes lead's ruling of 22 December 2026, 20:56 UTC: the `vite.config.js` part of 5c, and 5d, wait for the integrator's word. 5e needs both. Built and checked; applied nowhere. They go on `restack-3c11bfce/`, in the order 5C, 5D, 5E.

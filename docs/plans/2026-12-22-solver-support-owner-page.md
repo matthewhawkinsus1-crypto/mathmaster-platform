@@ -1,6 +1,6 @@
 # The solver as a support: a five-minute page for the owner
 
-*22 December 2026. Seven parts are built and audited. All are switched off, and none is on the live site. An eighth part, the student's button, is built but parked for your word. Two decisions are at the end.*
+*22 December 2026, updated after your answer (Q218). Everything is built, including the student's button. All of it is switched off, and none is on the live site. The preview does not show the button yet. One new decision is at the end.*
 
 ## What it is, and who it is for
 
@@ -32,21 +32,19 @@ Beside it the teacher reads the cost: attempts made with the solver still earn t
 - **The assignment checkbox** is off until a teacher ticks it.
 - **The new student view** has its own switch, also off. The solver does not depend on it.
 
-The district switch should stay off until the button is in: before that, a teacher could tick a box that does nothing.
+The button also has a lock of its own: the live site is built without it, so nothing a visitor does can bring it up. The district switch should stay off until that lock is opened too: before that, a teacher could tick a box that does nothing.
 
-## What the parked part adds: the button
+## What the button looks like
 
-The button sits under the answer box. Before the first move the student is told that using the solver counts as done with help, and that it checks their moves, not their equation. When they finish, they type the answer themselves.
+It sits under the answer box. Before the first move the student is told that using the solver counts as done with help, and that it checks their moves, not their equation. When they finish, they type the answer themselves.
 
-![A test page: the solver open on a question, after one move](2026-12-22-solver-support-owner-page-probe.png)
+![The solver open on a T-shirt question, on a phone](../handoffs/lanes/solver-anywhere-design/panel-phone.png)
 
-***A probe, not a finished screen:** the real program with a made-up student and a question we placed there, inside the new student view on a laptop.*
+![A finished board and its result, on a phone](../handoffs/lanes/solver-anywhere-design/result-phone.png)
 
-**On which questions? 16 is right; the parked button still shows it on 11.** All 16 are Algebra I. The parked button was built before two of your answers:
+*The real program in the new student view, with a made-up student and questions we placed there.*
 
-- **11 today:** questions that print the equation or system, such as "What value of w makes 3(w + 3) = 2(w − 8) true?"
-- **5 more, because you said yes to story questions:** a triangle's perimeter and a T-shirt order (each in the regular and the Honors DOL 5 review), and a machine rental (Honors).
-- **Still refused:** the locker-plans question, in both reviews, because you ruled out questions that ask students to use a graph they carry; and one delivery-driver question, because it already prints the relation, so the solver would hand over the answer.
+**On which questions?** The 16 you approved, all Algebra I: 11 that print the equation or system, and 5 stories. The locker-plans question (in both reviews) and the delivery-driver question are refused.
 
 ## How an attempt with the solver is recorded and shown
 
@@ -57,38 +55,27 @@ The button sits under the answer box. Before the first move the student is told 
 
 ## What is not done
 
-- **The button is parked,** and needs the work above to go from 11 questions to 16. Its look also needs finishing: the button and the equation box are still plain.
-- **One line belongs to another lane.** The student's assignment screen must hand the teacher's setting to the question. Without it the button never appears.
+- **The preview does not have the button yet.** The patches are ready; three of them wait for the integrator's word, because they touch the site's build file and the student's lesson screen.
 - **Find-the-mistake questions.** None is among the 16. But on a question a teacher writes, such as "Which step is wrong?", the rules cannot yet tell, and would offer the solver. You said the district switch stays off until such questions can be marked. That marking is designed, not built.
-- **The first page students load.** The solver must add nothing to it.
-  - **The seven parts as they stand add nothing today:** in every file of the first load, for students and teachers, the content is the same as without them.
-  - **With the button in, that takes a rework** of the rules (part 1) and the equation check (part 2). In a trial, the home pages came out 22 bytes smaller and each question screen about 2.5 KB larger.
-  - The rework reopens two audited parts. It will be done, and audited again, before the button is offered.
-- **The teacher's label,** as above.
-- **What the test page cannot show.** It showed the solver working on a phone and a laptop, but it does not record the attempt as done with help. A separate automatic test covers that.
+- **The first page students load.** As shipped, nothing is added. With the button in, each home page would grow by about 70 bytes. That must be brought to nothing before the button could go live.
+- **The teacher's label,** "Solved with the solver", as above.
+- **Work a student never submits.** If the deadline closes it for them, it is not marked as done with help. The same is true of hints today.
 - **To see it, you must sign in as a student.** A teacher's preview shows neither the new view nor the button.
 
-## Decisions for you
+## Decisions
 
-1. **May the button be un-parked for your preview only, with every switch still off on the live site?** *Recommended: yes.* You would see it as a student, in the preview copy.
-2. **Is 16 the right set of questions?** *Recommended: yes.* It follows your answers on story questions and graphs. The one new thing is refusing the delivery-driver question. The preview can show the 11, because the button looks and works the same; it should not go live until it has the 16.
+**Answered on 22 December (Q218):** the button for your preview only, and the 16 questions.
+
+**New: when the solved board is still open, does a second try also count as done with help?**
+
+A student solves the question with the solver, types the answer wrongly and submits. That try counts as done with help. The finished board stays open. They copy the answer correctly and submit again. Under the rule we have, "a new try starts clear", that second try counts as their own work.
+
+*Recommended: yes, it should count as done with help while the board with their moves is still open.* The answer is on the screen in front of them. If they close the solver first, the next try starts clear, as now. Nothing needs deciding before you see the preview; it does before the district switch goes on.
 
 ---
 
 ## Appendix: for the integrator
 
-Audited on main `53cb8403cfd7`; full gates passed there. The same seven patches were checked on main `4d3a1e29f206`: they apply in order, and each ledger check exits 0. Files: `slice-patches/restack-d542afea/`.
-
-| Part | Tree after it on `4d3a1e29f206` | sha256 of the patch |
-| --- | --- | --- |
-| 0 | `d63f639425a6ab75768f01e38662159ef6549690` | `b4df75ad7f0d8410882d650fc9b7985617051ed13f239964468535625706ba90` |
-| 1 | `136687c89eb95d0996592b8fa62eff990d3c58ce` | `79315f30dea50606b5c0b32c0ba1ede3ba106465db285d1f206fa1fe6d28bfb8` |
-| 2 | `3c8484916bf78945762bf36e6bb7621fede30e2d` | `97dbc976c4fb7bf8b91c681aa7818154e1bb59de273d7415d5c02905fd348e87` |
-| 3a | `efe34541508275f94b0cf118ca827f90d2a35764` | `ba9a8ba81cf27ede43d25901b297ff8d74a754e7ae3dac53579b887b6de3cab7` |
-| 3b | `0f1be0c01674afcc878a8dc1a23aa44a645538b0` | `f9c97b2a5e2c9fab68ce1ee3e810dfc173bcf2f0d11c2549e80d4a70c4288978` |
-| 4 | `800e674d24864c8fcc9e2c45966458e8bb461610` | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
-| 1b | `8e7147471b5203c2268ff244213df7b2f5d1d352` | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
+Files and their checks: `slice-patches/restack-870b3d78/` (`ROWS.txt`), with the state of the audit and the gates on `docs/handoffs/lanes/solver-anywhere-design.md`.
 
 Part 0 and the goal-setting work's evidence slice (E1) meet in one file, `functions/shared/districtFeatureGate.mjs`: whichever reaches main second is re-cut.
-
-The button's parked source (part 5, not a cut): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. The first-load trial is variant g in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`.

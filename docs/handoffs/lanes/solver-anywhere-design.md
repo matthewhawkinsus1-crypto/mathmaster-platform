@@ -11,7 +11,44 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `3c11bfcefb1f` (22 Dec 2026): the chain to use. The owner answered Q218, so slice 5 is un-parked
+## THE CHAIN ON MAIN `870b3d78159b` (22 Dec 2026): the chain to use
+
+Cuts: `slice-patches/restack-870b3d78/`. 5C, 5D and 5E are **held** in `slice-patches/wip/held-for-the-integrator-870b3d78/` until the integrator answers. 0 to 5A are byte for byte the files the audit read.
+
+| Patch `SOLVER-SUPPORT-…` | Audit two (`audit-two.md` at `05fe4b71d`, `claude/lane-audit-two`) | Tree after it | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | CONFIRMED | `994d86f5cfef362364e24930a818e25e392e7a16` | exit 0 | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | TAKE | `75fbacba4700b718a1e2dae93f8a34090ba77198` | exit 0 | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | TAKE | `4ae7b61ccd1c43505471572c741db2cbd52cbae1` | exit 0 | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | CONFIRMED | `335b31c154acf7c02b2e26547090b1e5d9ed2bf7` | exit 0 | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` |
+| `3B-CALLER` | CONFIRMED | `e3bf3d51fb8fe2575eec09cee1ac754c86987d16` | exit 0 | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | CONFIRMED | `fad1ba586818e1a3a97e1bdcf41e4b8008175d2e` | exit 0 | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` |
+| `1B-V5-QUESTIONS` | TAKE | `6af59816a52bf3ea368c521169a54917103965da` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | TAKE | `8e958fda6bb47e4dbaa8379f91b7686924afc45c` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | was TAKE WITH TWO CHANGES; **cut again, to read** | `f0849cec0a4f713ddc4d167d4e0f12020a92179f` | exit 0 | `4ee2621c98dfdaca4bf6eeb510d95118621495d5c687b1886aab0a0d4fa04364` |
+| `5C-BUTTON` | **held**, no verdict | `c82b45a484477238e7124927a21d9d34afaea999` | exit 0 | `90ef7b4871fc0b99ead6e64f6e57f8185b91654a2a5ac8bf15ef601baca628f6` |
+| `5D-STUDENT-LESSON` | **held**, no verdict | `907242709a272ae2c8a262a1b1352c9405f88f6f` | exit 0 | `fb04d9cd23eb5ad019988022c12e0e521c14dcb4968b9369ba59775f4e35a8b6` |
+| `5E-PREVIEW` | **held**, no verdict | `f4daaa74e2421181ad83928ab5efc3c9c466d849` | exit 0 | `344e59df91d7980a3945ee2b51db38dbd2f23a9629dd49f2fe9b377cc22a01c3` |
+
+The lead: the TAKEs wait on the audit's own full platform run. **Land cut by cut:** squashed into one, the ledger exits 1 until the records are rewritten.
+
+**What changed in 5B:**
+1. No word about a result or about help before a move (an equation typed already solved).
+2. Tests hold the refusal of equations for the relation board, and that a move is kept for leaving and coming back. Each goes red when its rule is removed.
+3. The result is drawn as the board draws it: w = −9 − 16, not `w = -(9)-(16)`.
+4. Beyond the audit: "This question counts as done with help" shows only while the try being worked is marked. With the audit's change alone it would still have shown on a second try, which is not marked.
+
+**What changed in the held 5C and 5D:** my full platform run on `3c11bfce` ended **exit 1, seven tests red**, all from 5C and 5D, none from the nine cuts: they held the exact words of lines I had rewritten. No test was changed; the code was. 5C now marks the attempt only where a `multiAnswer` question is submitted, the one type the rules admit. The seven pass, and the site as shipped is byte for byte 5A's.
+
+**Full gates** on the final tree `f4daaa74e242` (all twelve), started 22:54 UTC: lint, manifest, build, budget, first load exit 0. Platform, rules, callable boundaries, isolation and challenge-finish: **still running**.
+
+**First load, by content, names held still, against `870b3d78`, every switch off:** 0 / 0 / 0, no file changed. With the button on (preview only): sign-in 0, each home page +70 bytes gzipped, owed before it could go in the site.
+
+**Browser check** (`node tests/browser/solverSupportNewStudentView.mjs`, in 5E, not in CI): exit 0, 12 cases, phone and laptop.
+
+**For the owner,** on the owner page: should a second try count as done with help while the solved board is still open? Recommended: yes. Built as "no" until he answers.
+
+## THE CHAIN ON MAIN `3c11bfcefb1f` (22 Dec 2026): superseded by the chain on `870b3d78`. The owner answered Q218, so slice 5 is un-parked
 
 **The owner's answer** (about 20:30 UTC, `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`): finish the button for his preview only, the district switch off for every district; 16 questions; the locker-plans and delivery-driver refusals kept.
 
@@ -53,7 +90,7 @@ The teacher's checkbox (cut 4) has lock 2 only: its code is in the site, drawn f
 
 **Checks:** solver, set-up and gate tests pass at every cut; 43 mutants, 42 caught; the other (the hook chosen without its switch) leaves the built site unchanged, because nothing then reads its answer. `node tests/browser/solverSupportNewStudentView.mjs`: exit 0, 11 cases, phone and laptop, reading what the made-up server stored. It is not in CI (that needs `ciAreas.mjs`). Pictures: `solver-anywhere-design/`.
 
-**Full gates:** started 21:44 UTC. Lint, functions manifest, build, first-load budget and first-load compare: exit 0. The platform suite, rules, callable boundaries, isolation and challenge-finish are **still running; not green yet**. They run on tree `1f9ab5fd5d68`; the final tree `e7f17e5023ef` adds seven lines to one test file (`solverSupportButtonGate.test.mjs`), which passes there, 6 of 6.
+**Full gates on this chain:** lint, manifest, build, budget and first load exit 0; the platform suite **exit 1**, seven red, all from 5C and 5D (see the section above). The other suites were stopped when the chain was cut again.
 
 **Lines touched in shared files** (on `3c11bfce`, before → after):
 - `functions/shared/submissionIngestion.mjs`: 90, 569, 571 (added lines), 847, 936, 949 (changed), 968 (11 added).
@@ -1195,6 +1232,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch and read the section on `3c11bfcefb1f` first. The working tree is rebuilt by applying the nine patches of `slice-patches/restack-3c11bfce/`, then the three held ones, in the table's order, to `3c11bfce`.
+Fetch this branch and read the section on `870b3d78159b` first. The working tree is rebuilt by applying the nine patches of `slice-patches/restack-870b3d78/`, then the three held ones, in the table's order, to `870b3d78`.
 
-**Next:** the long gates' results; the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, and the +60 bytes on the home screens.
+**Next:** the long gates' results; the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
