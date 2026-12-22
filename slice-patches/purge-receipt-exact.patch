@@ -1,0 +1,89 @@
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index cad6a14b0..8042cae14 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -221,8 +221,9 @@ export const planSignInAccountsLine = (total) => (total === null
+  * The run's line for the sign-in accounts, from the receipt's fields: what was deleted, added up over every student
+  * finished across the runs, beside what the plan's dry run said.
+  */
+-export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, planned, asPlanned }, { finishedAll }) => {
++export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, unfinished = 0, planned, asPlanned }, { finishedAll }) => {
+   const short = [
++    ...(unfinished ? [`${unfinished} student(s) failed and are not finished: accounts the run deleted for them are not counted`] : []),
+     ...(notCounted ? [`${notCounted} finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them)`] : []),
+     ...(cutOff ? ['a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first)'] : []),
+     ...(retried ? [`${retried} student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry`] : []),
+@@ -739,6 +740,10 @@ export const runStudentPurge = async ({
+     // Why the count may be short of what was deleted: a run cut off, or a student finished after failing in a run.
+     cutOff: interrupted,
+     retried: finishedDeleted.filter((id) => journal.failedOnce?.[id]).length,
++    // A student who failed and is not finished: the rule deletes accounts before it finishes anybody, so some of theirs
++    // may be gone and no count holds them.
++    ...(Object.keys(journal.failedOnce ?? {}).some((id) => !journal.finished[id])
++      ? { unfinished: Object.keys(journal.failedOnce).filter((id) => !journal.finished[id]).length } : {}),
+     planned: accountCount(dry.signInAccounts),
+     asPlanned: finishedDeleted.some((id) => accountCount(dry.byStudent[id]?.signInAccounts) === null)
+       ? null : finishedDeleted.reduce((sum, id) => sum + dry.byStudent[id].signInAccounts, 0),
+@@ -782,11 +787,11 @@ export const runStudentPurge = async ({
+     asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
+     // The sign-in accounts (each student's ID-and-PIN account and any Google account linked to them): deleted, added up
+     // over every student finished across the runs; not counted, the finished students with no count; exact false when
+-    // the count may be short (a student not counted, a run cut off, a student finished after failing); beside them the
++    // the count may be short (a student not counted, a run cut off, a student who failed); beside them the
+     // plan's dry run, its total and its counts for the students finished (null: not known, an older tool's file).
+     signInAccountsDeleted: signInAccounts.deleted,
+     signInAccountsNotCounted: signInAccounts.notCounted,
+-    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried,
++    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried && !signInAccounts.unfinished,
+     signInAccountsPlanned: signInAccounts.planned,
+     signInAccountsAsPlanned: signInAccounts.asPlanned,
+   }, null, 2)}\n`);
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 288417324..e4d551551 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -328,7 +328,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
+   const receipt = receiptOf(out);
+   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
+   // DEACT item 3, part-way: the second student's one account; the plan said 1 for them, 3 for all.
+-  assert.match(failing.stdout, /^Sign-in accounts deleted: 1; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
++  assert.match(failing.stdout, /^Sign-in accounts deleted: at least 1; 1 student\(s\) failed and are not finished: accounts the run deleted for them are not counted; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
+   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
+   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index c8683e6ed..e2278ff6a 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -1299,9 +1299,10 @@ test('DEACT item 3: after a stop and --resume the total covers every student fin
+   const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+   world.failing = undefined;
+   // Part-way: stu-1 (2) and stu-3 (1) finished; the plan said 3 for them, 4 for all.
+-  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
+-  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
+-  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, true, 4, 3]);
++  // stu-2 failed: the rule deletes accounts before it finishes anybody, so this count is not exact.
++  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, unfinished: 1, planned: 4, asPlanned: 3 });
++  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: at least 3; 1 student(s) failed and are not finished: accounts the run deleted for them are not counted; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
++  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, false, 4, 3]);
+   const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+   assert.equal(resumed.finishedAll, true);
+   // Every run: the first run's two students and the resume's one, not only the last run's. stu-2 failed in the first
+@@ -1385,3 +1386,17 @@ test('accounts that cannot be listed refuse the plan and leave --out as it was f
+   await assert.rejects(runStudentPurge(base(w, { outDir, auth: failing })), /did not answer/);
+   assert.equal(fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0, false);
+ });
++
++test('a run with a student that failed never calls its account count exact: the rule may have deleted theirs before it failed', async () => {
++  const w = world();
++  const outDir = newDir();
++  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
++  world.failing = ['stu-2'];
++  const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
++  world.failing = undefined;
++  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
++  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsExact], [3, false]);
++  assert.match(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), /^Sign-in accounts deleted: at least 3; 1 student\(s\) failed and are not finished/);
++  await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
++  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).signInAccountsExact, false, 'and still not after they are finished');
++});
