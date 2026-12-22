@@ -300,6 +300,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Providing a consent form to be signed by the parent and returned to the operator by postal mail, facsimile, or electronic scan"
   - "to direct the operator to delete the child's personal information"
   - "the gathering of any personal information from a child by any means"
+  - "reasonable steps to determine that such entities are capable of maintaining the confidentiality, security, and integrity of the information"
   - "the operator must establish, implement, and maintain a written information security program that contains safeguards that are appropriate to the sensitivity of the personal information collected from children and the operator's size, complexity, and nature and scope of activities"
   - "Personal information collected online from a child may not be retained indefinitely."
   - "a written data retention policy that sets forth the purposes for which children's personal information is collected, the business need for retaining such information, and a timeframe for deletion of such information"
@@ -321,20 +322,6 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "longstanding Commission guidance by which operators rely on school authorization to collect personal information in limited circumstances rather than on parental consent"
   - "a school must also obtain information about an operator's data"
   - "[a]s a best practice, we recommend that schools or school districts decide whether a particular site's or service's information practices are appropriate, rather than delegating that decision to the teacher."
-
-### S35. 15 U.S.C. §6501 (COPPA definitions)
-
-- Opened: 2026-12-22 10:16:18 UTC, <https://www.law.cornell.edu/uscode/text/15/6501>
-- Version: Read on Cornell's Legal Information Institute, which republishes the official text.
-- Words relied on:
-  - "receives notice of the operator’s personal information collection, use, and disclosure practices, and authorizes the collection, use, and disclosure, as applicable, of personal information"
-
-### S36. 15 U.S.C. §6502 (COPPA; state law clause)
-
-- Opened: 2026-12-22 10:16:18 UTC, <https://www.law.cornell.edu/uscode/text/15/6502>
-- Version: Read on Cornell's Legal Information Institute, which republishes the official text.
-- Words relied on:
-  - "No State or local government may impose any liability for commercial activities or actions by operators in interstate or foreign commerce in connection with an activity or action described in this chapter that is inconsistent with the treatment of those activities or actions under this section."
 
 ### S37. 20 U.S.C. §1232h (Protection of Pupil Rights Amendment)
 
@@ -378,6 +365,13 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "is extended from April 24, 2026, to April 26, 2027"
   - "This IFR is effective April 20, 2026."
+
+### S49. U.S. Department of Justice, ada.gov, page explaining the web and mobile app rule
+
+- Opened: 2026-12-22 10:16:19 UTC, <https://www.ada.gov/resources/2024-03-08-web-rule/>
+- Version: Guidance, not law.
+- Words relied on:
+  - "Many state or local governments post content on their websites that is developed by an outside technology company, like calendars, scheduling tools, maps, reservations systems, and payment systems. This content would not fall under the exception"
 
 ### S42. 13 CFR part 121 (SBA size rules; §§121.103, 121.201)
 
@@ -576,13 +570,6 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "T-TESS is an evidence-based evaluation system that allows teacher input through the collection of artifacts and evidence."
   - "the collection of instructional artifacts, including student work"
 
-### S77. PTAC, Model Terms of Service guidance (PTAC-FAQ-4, January 2015, revised March 2016)
-
-- Opened: 2026-12-22 10:17:49 UTC, <https://studentprivacy.ed.gov/sites/default/files/resource_document/file/TOS_Guidance_Mar2016.pdf>
-- Version: Guidance, not law.
-- Words relied on:
-  - "without advance notice to and consent from the"
-
 ## Contract templates
 
 ### S80. Data Privacy Agreement (DPA) for Texas K-12 Institutions, Version 2.0, approved September 2023
@@ -726,4 +713,4 @@ Nothing in this list is relied on as verified.
 
 ## Read but not relied on
 
-34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11, 31 and 39; Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194, the Supreme Court's opinion in No. 03-409 and 15 U.S.C. §1115.
+34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11, 31 and 39; Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinion in No. 03-409; 15 U.S.C. §§1115, 6501, 6502 and 6505; the PTAC model terms guide of 2016; an Education Department letter of August 2026.
