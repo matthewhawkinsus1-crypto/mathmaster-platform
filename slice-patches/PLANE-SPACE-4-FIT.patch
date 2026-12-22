@@ -1,0 +1,810 @@
+From c5456ba0eea153ec786b512cf9f8cd73f2bf37ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:15:16 +0000
+Subject: [PATCH 1/3] PLANE-SPACE-4-FIT: fits 1366x768 with the app's bars;
+ themes, motion, sound
+
+The picture is sized to the window once the app's own bars are counted,
+and the three plane buttons share one row, so the picture and every
+control, Submit included, are on screen at once on a school Chromebook.
+Sound is added, off unless the student turns it on.
+
+tests/browser/planeSpaceFit.mjs mounts the tool inside the assignment's
+header, sticky navigator and stage and checks the fit in the light, dark
+and high-contrast themes, that Tab alone reaches every control and none
+is under a bar, the theme's own colours and their contrast, forced
+colours, reduced motion, sound, and the words a screen reader is given.
+
+Still behind PLANE_SPACE, which ships off.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ src/tools/planeSpace/PlaneSpace.jsx           |  18 +-
+ src/tools/planeSpace/planeSpace.css           |  24 +-
+ src/tools/planeSpace/planeSpacePersistence.js |   1 +
+ src/tools/planeSpace/planeSpaceSound.js       |  37 ++
+ tests/browser/planeSpaceFit.mjs               | 339 ++++++++++++++++++
+ tests/browser/planeSpaceMain.jsx              |  83 ++++-
+ 6 files changed, 479 insertions(+), 23 deletions(-)
+ create mode 100644 src/tools/planeSpace/planeSpaceSound.js
+ create mode 100644 tests/browser/planeSpaceFit.mjs
+
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+index b4d0a9c66..302aeab6c 100644
+--- a/src/tools/planeSpace/PlaneSpace.jsx
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useRef, useState } from 'react';
+ import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+@@ -30,6 +30,7 @@ import {
+ } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+ import PlaneSpacePicture from './PlaneSpacePicture.jsx';
+ import { BuildControls, MoveLog, PlaneChooser, TurnControls, nudgedPlane } from './planeSpaceControls.jsx';
++import { createPlaneSpaceSound } from './planeSpaceSound.js';
+ import './planeSpace.css';
+ 
+ /*
+@@ -56,6 +57,9 @@ import './planeSpace.css';
+  *
+  * The point where all three meet is a dot with no numbers on it, and is not
+  * drawn at all where the activity withholds verdicts.
++ *
++ * Sound is off unless the student turns it on (planeSpaceSound.js). Planes
++ * glide to a new place, or jump when the device asks for reduced motion.
+  */
+ 
+ const BUILD_TASKS = {
+@@ -106,6 +110,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+   const [renamed, setRenamed] = useState(null);
+   const [note, setNote] = useState('');
+   const [said, setSaid] = useState('');
++  // Sound is off until the student turns it on, on every question.
++  const [soundOn, setSoundOn] = useState(false);
++  const soundRef = useRef(null);
++  useEffect(() => () => soundRef.current?.close(), []);
++  const play = (which) => {
++    if (!soundOn) return;
++    if (!soundRef.current) soundRef.current = createPlaneSpaceSound();
++    soundRef.current[which]();
++  };
+   const undo = useFieldUndoHistory({
+     questionData,
+     fields: { planes: [planes, setPlanes], moves: [moves, setMoves] },
+@@ -143,6 +156,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+     clearFeedback();
+     setNote('');
+     setPlanes(next);
++    play('tick');
+   };
+   const step = (column, delta) => {
+     const next = nudgedPlane(planes[selected], column, delta);
+@@ -161,6 +175,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+     setNote('');
+     setDial(0);
+     setMoves([...moves, move]);
++    play(move.type === 'add' ? 'move' : 'tick');
+     if (move.type !== 'add') setRenamed((last) => ({ index: move.target, count: (last?.count || 0) + 1 }));
+     const alone = soloCount(done.rows);
+     setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}. ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`);
+@@ -250,6 +265,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+             <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
+             <button type="button" data-plane-space-undo="" disabled={locked || !undo.canUndo} onClick={() => undo.undo()}>Undo</button>
+             <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
++            <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+           </div>
+           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
+           {feedback ? (
+diff --git a/src/tools/planeSpace/planeSpace.css b/src/tools/planeSpace/planeSpace.css
+index cc42eebe8..d819dad8f 100644
+--- a/src/tools/planeSpace/planeSpace.css
++++ b/src/tools/planeSpace/planeSpace.css
+@@ -18,7 +18,15 @@
+   --ps-dot: var(--mm-surface);
+   --ps-star: #f0c000;
+   display: grid;
+-  grid-template-columns: minmax(280px, var(--ps-picture, 430px)) minmax(300px, 1fr);
++  /*
++   * The picture is as tall as the window allows once the app's own bars are counted: its
++   * navigator and the task above (about 200px), the bar of support buttons below (about
++   * 100px), and the row of view buttons under the picture. At 1366 by 768 that is 380px,
++   * and the whole tool, Submit included, is on screen at once. A taller window gets a
++   * larger picture.
++   */
++  --ps-picture: clamp(280px, calc(100dvh - 388px), 560px);
++  grid-template-columns: minmax(280px, var(--ps-picture)) minmax(300px, 1fr);
+   gap: 14px;
+   align-items: start;
+   text-align: left;
+@@ -97,13 +105,17 @@
+ }
+ .mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
+ .mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+-.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; }
++.mm-plane-space .ps-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+ .mm-plane-space .ps-plane {
+   display: flex;
+-  align-items: center;
+-  gap: 8px;
++  flex-direction: column;
++  align-items: flex-start;
++  justify-content: center;
++  gap: 0;
+   width: 100%;
++  padding: 4px 8px;
+   text-align: left;
++  line-height: 1.25;
+   border-left-width: 6px;
+   border-left-style: solid;
+ }
+@@ -115,8 +127,8 @@
+   border-color: var(--mm-primary);
+   box-shadow: inset 0 0 0 1px var(--mm-primary);
+ }
+-.mm-plane-space .ps-plane .ps-letter { font-weight: 900; }
+-.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; }
++.mm-plane-space .ps-plane .ps-letter { font-weight: 900; font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); }
++.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; font-size: calc(15 * var(--mm-px)); overflow-wrap: anywhere; }
+ .mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
+ .mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
+ .mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+diff --git a/src/tools/planeSpace/planeSpacePersistence.js b/src/tools/planeSpace/planeSpacePersistence.js
+index b6d48d200..5e216d625 100644
+--- a/src/tools/planeSpace/planeSpacePersistence.js
++++ b/src/tools/planeSpace/planeSpacePersistence.js
+@@ -15,6 +15,7 @@ export const planeSpacePersistence = (entry) => ({
+     dial: 'Turn: the multiple being tried, with the plane shown as it would leave it. A preview, not a move, until "Do this move".',
+     renamed: 'Turn: which plane was last multiplied or divided, so the picture can flash it. Presentation only.',
+     note: 'Transient status line under the buttons, regenerated from the action that raised it.',
++    soundOn: 'Whether the sounds are on. A setting for this sitting, off by default; not an answer.',
+     said: 'The sentence the live region says about the last move. Regenerated by the next move; the moves themselves are draft-backed.',
+   }),
+ });
+diff --git a/src/tools/planeSpace/planeSpaceSound.js b/src/tools/planeSpace/planeSpaceSound.js
+new file mode 100644
+index 000000000..b185cb817
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpaceSound.js
+@@ -0,0 +1,37 @@
++/*
++ * PLANE SPACE: ITS SOUNDS. Off unless the student turns them on.
++ *
++ * Two short tones made in the browser (no file is downloaded): a tick when a
++ * plane changes, and a rising pair when a move is done. Nothing is made, not
++ * even the audio device's context, until the first sound is asked for, and a
++ * browser with no audio simply stays silent.
++ */
++export const createPlaneSpaceSound = () => {
++  let context = null;
++  const tone = (frequency, seconds, delay = 0) => {
++    try {
++      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
++      if (!Audio) return;
++      if (!context) context = new Audio();
++      const start = context.currentTime + delay;
++      const oscillator = context.createOscillator();
++      const gain = context.createGain();
++      oscillator.type = 'sine';
++      oscillator.frequency.value = frequency;
++      gain.gain.setValueAtTime(0.0001, start);
++      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.01);
++      gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
++      oscillator.connect(gain);
++      gain.connect(context.destination);
++      oscillator.start(start);
++      oscillator.stop(start + seconds + 0.02);
++    } catch {
++      // No sound is never an error for the student.
++    }
++  };
++  return {
++    tick() { tone(660, 0.06); },
++    move() { tone(523, 0.09); tone(784, 0.12, 0.08); },
++    close() { try { context?.close?.(); } catch { /* already closed */ } context = null; },
++  };
++};
+diff --git a/tests/browser/planeSpaceFit.mjs b/tests/browser/planeSpaceFit.mjs
+new file mode 100644
+index 000000000..f16f3f19c
+--- /dev/null
++++ b/tests/browser/planeSpaceFit.mjs
+@@ -0,0 +1,339 @@
++/*
++ * PLANE SPACE ON A SCHOOL CHROMEBOOK: 1366x768, THE APP'S OWN BARS AROUND IT.
++ * Real Chromium, the item mounted through QuestionEngine inside the
++ * assignment's header, sticky navigator and stage (planeSpace.html?shell=app),
++ * on a dev server whose build constant turns the switch on:
++ *
++ *   npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/planeSpaceFit.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ *   FIT       with the tool scrolled up under the sticky navigator and task,
++ *             the picture and every control, Submit included, are on screen
++ *             at once, above the bar of support buttons; no word is cut
++ *             short; nothing scrolls sideways. In the light theme, the dark
++ *             theme and high contrast, for Build it and Turn the planes.
++ *   KEYBOARD  Tab alone reaches every control of the tool, in reading order,
++ *             and each one it lands on is in view, not under a bar.
++ *   THEMES    the picture is redrawn in the theme's own colours; each plane's
++ *             edge stands out from the background (3 to 1 or better) and the
++ *             ink reads on it (4.5 to 1); with forced colours the planes are
++ *             outlines in the system's colours.
++ *   MOTION    a plane glides to its new place; with reduced motion it is there
++ *             at once.
++ *   SOUND     silent until the student turns it on.
++ *   WORDS     the picture has a text alternative that names every equation
++ *             and how the planes meet, and a live region says each change.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const VIEWPORT = { width: 1366, height: 768 };
++const ROOT = '.mm-plane-space';
++const open = async (query, { media = null, init = null } = {}) => {
++  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...(media || {}) });
++  const page = await context.newPage();
++  if (init) await page.addInitScript(init);
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++  await page.goto(`${origin}/tests/browser/planeSpace.html?${query}`, { waitUntil: 'networkidle' });
++  await page.locator(`${ROOT} canvas`).waitFor();
++  await page.waitForTimeout(400);
++  return { page, errors, close: () => context.close() };
++};
++const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
++
++/** Scroll the tool up under the sticky navigator and task, as a student does to work on it. */
++const bringToolUp = async (page) => {
++  await page.evaluate((root) => {
++    const tool = document.querySelector(root);
++    const anchor = document.querySelector('.mathmaster-desktop-question-anchor');
++    const nav = document.querySelector('.mathmaster-assignment-unified-nav');
++    // First so the sticky bars are stuck, then exactly under them.
++    window.scrollTo(0, tool.getBoundingClientRect().top + window.scrollY - 300);
++    const under = Math.max(anchor ? anchor.getBoundingClientRect().bottom : 0, nav.getBoundingClientRect().bottom);
++    window.scrollBy(0, tool.getBoundingClientRect().top - under - 6);
++  }, ROOT);
++  await page.waitForTimeout(350);
++};
++/** The band of the window left for the question: under the sticky navigator and task, above the support buttons. */
++const band = (page) => page.evaluate(() => {
++  const box = (selector) => document.querySelector(selector)?.getBoundingClientRect() || null;
++  const nav = box('.mathmaster-assignment-unified-nav');
++  const anchor = box('.mathmaster-desktop-question-anchor');
++  const bar = box('.mathmaster-desktop-action-bar');
++  return { top: Math.max(nav.bottom, anchor ? anchor.bottom : 0), bottom: bar ? bar.top : window.innerHeight, navStuck: nav.top < 20, barShown: Boolean(bar) };
++});
++/** Every control and reading of the tool, with where it is and whether its words fit. */
++const pieces = (page) => page.evaluate((root) => {
++  const tool = document.querySelector(root);
++  const wanted = [...tool.querySelectorAll('canvas, button, output, [data-plane-space-description], [data-plane-space-log], [data-plane-space-preview], [data-plane-space-axis-note], legend, .ps-label')];
++  return wanted.map((element) => {
++    const box = element.getBoundingClientRect();
++    return {
++      name: (element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 50) || element.tagName,
++      tag: element.tagName,
++      top: box.top, bottom: box.bottom, left: box.left, right: box.right,
++      clipped: element.tagName !== 'CANVAS' && !element.matches('[data-plane-space-log]') && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1) && element.clientWidth > 0,
++    };
++  });
++}, ROOT);
++const assertFits = async (page, label) => {
++  await bringToolUp(page);
++  const room = await band(page);
++  assert.equal(room.navStuck, true, `${label}: the navigator is stuck to the top, as it is while a student works`);
++  assert.equal(room.barShown, true, `${label}: the bar of support buttons is on screen`);
++  for (const piece of await pieces(page)) {
++    assert.ok(piece.top >= room.top - 1 && piece.bottom <= room.bottom + 1, `${label}: "${piece.name}" (${piece.tag}) is at ${Math.round(piece.top)} to ${Math.round(piece.bottom)}, outside the room left by the app's bars (${Math.round(room.top)} to ${Math.round(room.bottom)})`);
++    assert.ok(piece.left >= 0 && piece.right <= VIEWPORT.width, `${label}: "${piece.name}" is inside the window's width`);
++    assert.equal(piece.clipped, false, `${label}: "${piece.name}" has words cut short`);
++  }
++  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++  assert.ok(sideways <= 0, `${label}: nothing scrolls sideways`);
++  return room;
++};
++const paintedOnEdge = (page) => page.locator(`${ROOT} canvas`).evaluate((canvas) => {
++  const context = canvas.getContext('2d');
++  const { width, height } = canvas;
++  let painted = 0;
++  const count = (x, y, w, h) => { const data = context.getImageData(x, y, w, h).data; for (let index = 3; index < data.length; index += 4) if (data[index] > 0) painted += 1; };
++  count(0, 0, width, 3); count(0, height - 3, width, 3); count(0, 0, 3, height); count(width - 3, 0, 3, height);
++  return painted;
++});
++
++/* ----------------------------------------------------------------------- FIT */
++for (const item of ['onePoint', 'throughPoint', 'turn']) {
++  for (const [theme, query] of [['light', ''], ['dark', '&theme=dark'], ['high contrast', '&contrast=high']]) {
++    const { page, errors, close } = await open(`item=${item}&shell=app${query}`);
++    const label = `${item}, ${theme}`;
++    const room = await assertFits(page, label);
++    assert.ok(room.bottom - room.top >= 400, `${label}: the app's bars leave the question real room (${Math.round(room.bottom - room.top)}px)`);
++    assert.equal(await paintedOnEdge(page), 0, `${label}: the picture is not cut off`);
++    const picture = await page.locator(`${ROOT} canvas`).boundingBox();
++    assert.ok(picture.width >= 360 && Math.abs(picture.width - picture.height) < 2, `${label}: the picture is a ${Math.round(picture.width)}px square`);
++    await shot(page, `fit-${item}-${theme.replace(' ', '-')}`);
++    assert.deepEqual(errors, [], label);
++    await close();
++  }
++}
++
++// Turn the planes at its fullest: seven moves in the log, long equations, a multiple being tried.
++{
++  const { page, errors, close } = await open('item=turn&shell=app');
++  const click = (selector) => page.locator(selector).click();
++  const addMove = async (target, source, k) => {
++    await click(`[data-plane-space-choose="${target}"]`);
++    await click(`[data-plane-space-partner="${source}"]`);
++    for (let press = 0; press < Math.abs(k); press += 1) await click(`[data-plane-space-dial="${k < 0 ? 'down' : 'up'}"]`);
++    await click('[data-plane-space-lock]');
++  };
++  await addMove('B', 'A', 12);
++  await addMove('C', 'B', 12);
++  await addMove('A', 'C', -12);
++  await click('[data-plane-space-scale="3"]');
++  await click('[data-plane-space-scale="-1"]');
++  await addMove('B', 'C', -7);
++  await addMove('C', 'A', 5);
++  await click('[data-plane-space-partner="B"]');
++  for (let press = 0; press < 9; press += 1) await click('[data-plane-space-dial="down"]');
++  await page.waitForTimeout(500);
++  await assertFits(page, 'turn, seven moves and large numbers');
++  assert.equal(await paintedOnEdge(page), 0, 'the picture is not cut off with a plane being turned');
++  await shot(page, 'fit-turn-full');
++  assert.deepEqual(errors, []);
++  await close();
++}
++
++/* ------------------------------------------------------------------ KEYBOARD */
++for (const item of ['onePoint', 'turn']) {
++  const { page, close } = await open(`item=${item}&shell=app`);
++  await bringToolUp(page);
++  // Start just before the tool, then Tab through it and out the far side.
++  await page.evaluate((root) => {
++    const first = document.querySelector(root).querySelector('button');
++    const before = document.createElement('button');
++    before.id = 'before-plane-space';
++    first.closest(root).before(before);
++    before.focus();
++  }, ROOT);
++  const reached = [];
++  for (let press = 0; press < 60; press += 1) {
++    await page.keyboard.press('Tab');
++    const at = await page.evaluate((root) => {
++      const element = document.activeElement;
++      if (!element || !element.closest(root)) return null;
++      const box = element.getBoundingClientRect();
++      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++      return { key: element.getAttribute('data-plane-space-choose') ? `choose ${element.getAttribute('data-plane-space-choose')}` : [...element.attributes].filter((attribute) => attribute.name.startsWith('data-plane-space') || attribute.name === 'data-step').map((attribute) => `${attribute.name}=${attribute.value}`).join(' '), covered: !(top === element || element.contains(top)), outline: getComputedStyle(element).outlineStyle !== 'none' };
++    }, ROOT);
++    if (!at) { if (reached.length) break; continue; }
++    assert.equal(at.covered, false, `${item}: "${at.key}" has the focus and is not under a bar`);
++    assert.equal(at.outline, true, `${item}: "${at.key}" shows where the focus is`);
++    reached.push(at.key);
++  }
++  const enabled = await page.evaluate((root) => [...document.querySelector(root).querySelectorAll('button')].filter((button) => !button.disabled && !button.closest('fieldset[disabled]')).length, ROOT);
++  assert.equal(reached.length, enabled, `${item}: Tab reaches every control that can be pressed (${reached.length} of ${enabled})`);
++  // Reading order: the view buttons, the planes, the controls for the chosen plane, then Submit.
++  const order = (key) => reached.findIndex((entry) => entry.includes(key));
++  assert.ok(order('data-plane-space-view=left') < order('choose A') && order('choose C') < order('data-plane-space-submit'), `${item}: the order is picture, planes, controls, Submit (${reached.join(' | ')})`);
++  await close();
++}
++
++/* -------------------------------------------------------------------- THEMES */
++const luminance = ([r, g, b]) => { const f = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
++const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
++/** The tool's colours as the browser resolves them in this theme. */
++const palette = (page) => page.evaluate((root) => {
++  const tool = document.querySelector(root);
++  const probe = document.createElement('canvas');
++  probe.width = 1; probe.height = 1;
++  const context = probe.getContext('2d', { willReadFrequently: true });
++  const rgb = (value) => { context.clearRect(0, 0, 1, 1); context.fillStyle = '#000'; context.fillStyle = value; context.fillRect(0, 0, 1, 1); return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3); };
++  const style = getComputedStyle(tool);
++  const read = (name) => style.getPropertyValue(name).trim();
++  return {
++    planes: ['--ps-plane-a', '--ps-plane-b', '--ps-plane-c'].map((name) => rgb(read(name))),
++    onPlane: rgb(read('--ps-on-plane')),
++    ink: rgb(read('--ps-ink')),
++    axis: rgb(read('--ps-axis')),
++    background: rgb(getComputedStyle(tool.querySelector('.ps-stage')).backgroundColor),
++    fillAlpha: Number(read('--ps-fill-alpha')),
++  };
++}, ROOT);
++/** How many pixels of the picture are exactly a colour (an edge drawn in it has thousands). */
++const pixelsOf = (page, colour) => page.locator(`${ROOT} canvas`).evaluate((canvas, [r, g, b]) => {
++  const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
++  let count = 0;
++  for (let index = 0; index < data.length; index += 4) if (data[index + 3] === 255 && Math.abs(data[index] - r) < 3 && Math.abs(data[index + 1] - g) < 3 && Math.abs(data[index + 2] - b) < 3) count += 1;
++  return count;
++}, colour);
++
++const seen = {};
++for (const [theme, query] of [['light', ''], ['dark', '&theme=dark'], ['high contrast', '&contrast=high']]) {
++  const { page, close } = await open(`item=turn${query}`);
++  const colours = await palette(page);
++  seen[theme] = colours;
++  colours.planes.forEach((plane, index) => {
++    assert.ok(contrast(plane, colours.background) >= 3, `${theme}: plane ${'ABC'[index]}'s edge stands out from the background (${contrast(plane, colours.background).toFixed(2)} to 1)`);
++    assert.ok(contrast(colours.onPlane, plane) >= 4.5, `${theme}: plane ${'ABC'[index]}'s letter reads on its badge (${contrast(colours.onPlane, plane).toFixed(2)} to 1)`);
++  });
++  assert.ok(contrast(colours.ink, colours.background) >= 4.5, `${theme}: the axis letters and numbers read (${contrast(colours.ink, colours.background).toFixed(2)} to 1)`);
++  assert.ok(contrast(colours.axis, colours.background) >= 3, `${theme}: the axes stand out`);
++  // The picture really is drawn in these colours.
++  for (const plane of colours.planes) assert.ok(await pixelsOf(page, plane) > 150, `${theme}: the picture is drawn in the theme's plane colours`);
++  await close();
++}
++assert.notDeepEqual(seen.light.planes, seen.dark.planes, 'the dark theme has its own plane colours');
++assert.ok(seen['high contrast'].fillAlpha < seen.light.fillAlpha, 'high contrast thins the fills so the edges carry the picture');
++
++// The theme changes while the question is open: the picture is redrawn without being touched.
++{
++  const { page, close } = await open('item=turn');
++  const light = await palette(page);
++  assert.ok(await pixelsOf(page, light.planes[0]) > 150);
++  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
++  await page.waitForTimeout(400);
++  const dark = await palette(page);
++  assert.ok(await pixelsOf(page, dark.planes[0]) > 150, 'the picture was redrawn in the dark theme\'s colours');
++  assert.ok(await pixelsOf(page, light.planes[0]) < 20, 'and no longer in the light theme\'s');
++  await close();
++}
++
++// Forced colours (Windows high contrast): outlines in the system's colours, each plane still told apart by its letter and edge pattern.
++{
++  const { page, errors, close } = await open('item=turn', { media: { forcedColors: 'active' } });
++  const colours = await palette(page);
++  assert.equal(colours.fillAlpha, 0, 'forced colours: no see-through fills');
++  assert.ok(contrast(colours.planes[0], colours.background) >= 4.5, 'forced colours: the edges are the system\'s text colour on its background');
++  assert.ok(await pixelsOf(page, colours.planes[0]) > 150);
++  assert.deepEqual(errors, []);
++  await shot(page, 'forced-colours');
++  await close();
++}
++
++/* -------------------------------------------------------------------- MOTION */
++const canvasHash = (page) => page.locator(`${ROOT} canvas`).evaluate((canvas) => {
++  const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
++  let hash = 0;
++  for (let index = 0; index < data.length; index += 16) hash = (hash * 31 + data[index] + data[index + 1] * 3 + data[index + 3] * 7) % 2147483647;
++  return hash;
++});
++for (const reduced of [false, true]) {
++  const { page, close } = await open('item=onePoint', { media: { reducedMotion: reduced ? 'reduce' : 'no-preference' } });
++  // The canvas is read from inside the page on the frame after the press, and again once everything has settled.
++  const frames = await page.evaluate(async (root) => {
++    const canvas = document.querySelector(`${root} canvas`);
++    const hash = () => { const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; let value = 0; for (let index = 0; index < data.length; index += 16) value = (value * 31 + data[index] + data[index + 1] * 3 + data[index + 3] * 7) % 2147483647; return value; };
++    const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
++    document.querySelector('[data-plane-space-stepper="x"] [data-step="up"]').click();
++    await frame();
++    await frame();
++    const soon = hash();
++    await new Promise((resolve) => setTimeout(resolve, 900));
++    return { soon, settled: hash() };
++  }, ROOT);
++  assert.equal(frames.settled, await canvasHash(page));
++  if (reduced) assert.equal(frames.soon, frames.settled, 'reduced motion: the plane is in its new place at once');
++  else assert.notEqual(frames.soon, frames.settled, 'the plane glides: it is on its way just after the press');
++  await close();
++}
++
++/* --------------------------------------------------------------------- SOUND */
++{
++  const countSounds = () => {
++    window.__mmTones = 0;
++    const Real = window.AudioContext;
++    window.AudioContext = class extends Real {
++      createOscillator() { window.__mmTones += 1; return super.createOscillator(); }
++    };
++  };
++  const { page, close } = await open('item=onePoint', { init: countSounds });
++  const tones = () => page.evaluate(() => window.__mmTones);
++  const sound = page.locator('[data-plane-space-sound]');
++  assert.equal(await sound.getAttribute('aria-pressed'), 'false', 'sound is off to begin with');
++  assert.match(await sound.innerText(), /Sound: off/);
++  await page.locator('[data-plane-space-stepper="x"] [data-step="up"]').click();
++  await page.locator('[data-plane-space-stepper="d"] [data-step="up"]').click();
++  assert.equal(await tones(), 0, 'silent until the student turns sound on');
++  await sound.click();
++  assert.equal(await sound.getAttribute('aria-pressed'), 'true');
++  await page.locator('[data-plane-space-stepper="y"] [data-step="up"]').click();
++  assert.ok(await tones() >= 1, 'a change makes a sound once sound is on');
++  await sound.click();
++  const heard = await tones();
++  await page.locator('[data-plane-space-stepper="y"] [data-step="down"]').click();
++  assert.equal(await tones(), heard, 'and is silent again when it is turned off');
++  await close();
++}
++
++/* --------------------------------------------------------------------- WORDS */
++{
++  const { page, close } = await open('item=onePoint');
++  const canvas = page.locator(`${ROOT} canvas`);
++  assert.equal(await canvas.getAttribute('role'), 'img');
++  assert.match(await canvas.getAttribute('aria-label'), /^Three planes in a box\. Plane A: z = \u22123\. Plane B: z = 0\. Plane C: z = 3\. A and B are parallel and never meet\..*No point is on all three\.$/s);
++  const region = page.locator('[data-plane-space-description]');
++  assert.equal(await region.getAttribute('role'), 'status');
++  assert.equal(await region.getAttribute('aria-live'), 'polite');
++  await page.locator('[data-plane-space-choose="B"]').click();
++  await page.locator('[data-plane-space-stepper="x"] [data-step="up"]').click();
++  assert.match(await region.innerText(), /A and B meet in a line\./);
++  assert.match(await canvas.getAttribute('aria-label'), /Plane B: x \+ z = 0\./);
++  // Every button has a name a screen reader can say: its words, or a label where it shows only a sign.
++  const unnamed = await page.evaluate((root) => [...document.querySelector(root).querySelectorAll('button')].filter((button) => !(button.getAttribute('aria-label') || '').trim() && !/[a-z]{3}/i.test(button.textContent)).map((button) => button.outerHTML.slice(0, 80)), ROOT);
++  assert.deepEqual(unnamed, []);
++  assert.match(await page.locator('[data-plane-space-stepper="x"] [data-step="up"]').getAttribute('aria-label'), /^Plane B, the number with x: 1 more\. It is 1\.$/);
++  await close();
++}
++
++await browser.close();
++console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound and words all passed.');
+diff --git a/tests/browser/planeSpaceMain.jsx b/tests/browser/planeSpaceMain.jsx
+index b69456cab..cbae4034e 100644
+--- a/tests/browser/planeSpaceMain.jsx
++++ b/tests/browser/planeSpaceMain.jsx
+@@ -7,12 +7,18 @@
+ //   ?role=<role>      the activity role (default practice)
+ //   ?theme=dark       the dark theme
+ //   ?contrast=high    the high-contrast support
++//   ?shell=app        the assignment's own bars around the question, as
++//                     src/app/student/assignmentWorkspaceView.jsx draws them:
++//                     its header, its sticky navigator (section tabs and the
++//                     question numbers) and its stage, with the app's own
++//                     style sheet. The page scrolls, as the app's does.
+ //
+ // Every graded submission lands in window.__mmGraded.
+ import React from 'react';
+ import { MathfieldElement } from 'mathlive';
+ import { createRoot } from 'react-dom/client';
+ import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { ASSIGNMENT_NAV_HEIGHT_VAR, stickyHeightRef } from '../../src/platform/layout/stickyHeightRef.js';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+@@ -43,25 +49,70 @@ const question = ITEMS[item] || ITEMS.onePoint;
+ 
+ window.__mmGraded = [];
+ 
++const engine = (
++  <QuestionEngine
++    question={question}
++    questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++    generationKey={`planes|${item}|${role}`}
++    activityRole={role}
++    maximumAttempts={3}
++    assignmentId="assignment-plane-space"
++    assignmentCalculatorMode={null}
++    executionScope="student"
++    studentProfile={{}}
++    onGrade={async (isCorrect, details, parts, supportUsage) => {
++      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
++      return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
++    }}
++  />
++);
++const contrast = params.get('contrast') === 'high' ? ' mathmaster-support-high-contrast' : '';
++
++// The assignment's own bars (assignmentWorkspaceView.jsx): the same elements, class names and
++// inline styles, with made-up words in them. The lesson's sections are 2, 3, 6 and 2 questions.
++function AppShell() {
++  const sections = ['Warm-Up', 'Classwork', 'Practice', 'Exit Ticket'];
++  return (
++    <div className={`mathmaster-assignment-screen${contrast}`} data-plane-space-harness={`${item}|${role}|app`} style={{ backgroundColor: 'var(--mm-page-bg)', minHeight: '100vh', padding: '20px', fontFamily: '"Segoe UI", sans-serif' }}>
++      <div className="mathmaster-assignment-shell" style={{ maxWidth: '1120px', margin: '0 auto' }}>
++        <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
++          <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
++            <h1 style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))' }}>3×3 Systems: Planes and Elimination</h1>
++            <div style={{ color: 'var(--mm-text-muted)' }}>Algebra II · Period 3</div>
++          </div>
++        </header>
++        <nav ref={stickyHeightRef(ASSIGNMENT_NAV_HEIGHT_VAR)} className="mathmaster-assignment-unified-nav" aria-label="Assignment navigation">
++          <div className="mathmaster-assignment-unified-top">
++            <button type="button" className="mathmaster-unified-nav-back" aria-label="Back to my assignments">←</button>
++            <div className="mathmaster-section-tabs" role="group" aria-label="Assignment sections">
++              {sections.map((label) => (
++                <button key={label} type="button" className={`mathmaster-section-tab${label === 'Classwork' ? ' is-active' : ''}`}>
++                  <span className="mathmaster-section-tab-copy"><span className="mathmaster-section-tab-label">{label}</span></span>
++                </button>
++              ))}
++            </div>
++          </div>
++          <div className="mathmaster-assignment-unified-bottom">
++            <div className="mathmaster-question-number-strip" role="group" aria-label="Classwork questions">
++              {[1, 2, 3].map((number) => <button key={number} type="button" className={`mathmaster-question-number is-unattempted${number === 1 ? ' is-current' : ''}`}>{number}</button>)}
++            </div>
++            <div className="mathmaster-unified-question-controls"><button type="button" className="mathmaster-unified-next">Next →</button></div>
++          </div>
++        </nav>
++        <main className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: '12px', padding: '10px', minHeight: '500px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
++          {engine}
++        </main>
++      </div>
++    </div>
++  );
++}
++
+ function Harness() {
++  if (params.get('shell') === 'app') return <AppShell />;
+   return (
+-    <div className={`app-container mathmaster-assignment-screen${params.get('contrast') === 'high' ? ' mathmaster-support-high-contrast' : ''}`} data-plane-space-harness={`${item}|${role}`} style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
++    <div className={`app-container mathmaster-assignment-screen${contrast}`} data-plane-space-harness={`${item}|${role}`} style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+       <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
+-        <QuestionEngine
+-          question={question}
+-          questionRecord={{ status: 'unattempted', attemptCount: 0 }}
+-          generationKey={`planes|${item}|${role}`}
+-          activityRole={role}
+-          maximumAttempts={3}
+-          assignmentId="assignment-plane-space"
+-          assignmentCalculatorMode={null}
+-          executionScope="student"
+-          studentProfile={{}}
+-          onGrade={async (isCorrect, details, parts, supportUsage) => {
+-            window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
+-            return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
+-          }}
+-        />
++        {engine}
+       </main>
+     </div>
+   );
+-- 
+2.43.0
+
+
+From 392b8fd6092a8a33f953c8a941654c4ec85f1ee8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:17:12 +0000
+Subject: [PATCH 2/3] PLANE-SPACE-4-FIT: one lint warning in the fit check
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ tests/browser/planeSpaceFit.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/browser/planeSpaceFit.mjs b/tests/browser/planeSpaceFit.mjs
+index f16f3f19c..6719fa88e 100644
+--- a/tests/browser/planeSpaceFit.mjs
++++ b/tests/browser/planeSpaceFit.mjs
+@@ -40,7 +40,7 @@ if (shots) mkdirSync(shots, { recursive: true });
+ const VIEWPORT = { width: 1366, height: 768 };
+ const ROOT = '.mm-plane-space';
+ const open = async (query, { media = null, init = null } = {}) => {
+-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...(media || {}) });
++  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...media });
+   const page = await context.newPage();
+   if (init) await page.addInitScript(init);
+   const errors = [];
+-- 
+2.43.0
+
+
+From eee58c04d94d5cbb2881e4520a20611387a4be62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:17:13 +0000
+Subject: [PATCH 3/3] PLANE-SPACE-4-FIT: switch-ledger records and the lane's
+ notes
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ docs/plans/switch-ledger/notes/build-plane-space.md       | 7 +++++++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json              | 7 +++++++
+ .../src/tools/planeSpace/planeSpace.css.json              | 8 +++++++-
+ .../src/tools/planeSpace/planeSpacePersistence.js.json    | 3 ++-
+ .../src/tools/planeSpace/planeSpaceSound.js.json          | 3 +++
+ 5 files changed, 26 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceSound.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 15ea30324..9c399eca3 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -36,3 +36,10 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - All of it is reached only through the switched loader or the switched registration. Checked again by the two-build comparison (the count of files is in the lane's page).
+ - In a browser with the switch on: `tests/browser/planeSpaceTurn.mjs` (1366 by 768, keyboard alone and mouse alone).
+ - Recorded against PLANE-SPACE-2-BUILD's last commit.
++
++## PLANE-SPACE-4-FIT: the fit at 1366 by 768, themes, motion and sound
++
++- `planeSpace.css`: the picture is sized to the window once the app's bars are counted, and the three plane buttons share one row. `PlaneSpace.jsx`: a Sound button, off to begin with. New file `planeSpaceSound.js`, imported only by the component. `planeSpacePersistence.js` names the new `useState`.
++- All of it is reached only through the switched loader. Checked again by the two-build comparison.
++- In a browser with the switch on: `tests/browser/planeSpaceFit.mjs`.
++- Recorded against PLANE-SPACE-3-TURN's last commit.
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index 506237836..0a06eec29 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -4,12 +4,16 @@
+ {"key":"07c6410c5fbe33f6","at":"+31,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import { createPlaneSpaceScene, snapDirection } from './planeSpaceScene.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"0b7462b9994e7372","at":"+179","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    if (!result.isComplete) { setNote('Nothing has been moved yet. Tilt or slide a plane first.'); return; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"13367cf32c1747e8","at":"+186","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const alone = turning ? soloCount(rows) : 0; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"1b25e260a180b6c3","at":"+1","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import React, { useState } from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"1c23d54bab41ad86","at":"+48,211","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -export default function PlaneSpace({ questionData = {} }) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"22bc843a4a407b1a","at":"+13,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  PLANE_VARIABLES, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"25473b289aaaedc9","at":"+252","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <button type=\"button\" data-plane-space-reset=\"\" disabled={locked || samePlaneNumbers(planes, star Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"2deb3c3b458a7d15","at":"+260,62","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -    <ToolShell title=\"Plane Space\" subtitle=\"Three planes, and how they meet.\" badge=\"Algebra II · Systems in Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"32c7df745fec9993","at":"+60,3","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: + * Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"33e0f6f66def2bef","at":"+159","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +    play('tick'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"3bbb35c9ce2f492d","at":"+100","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [moves, setMoves] = usePersistentToolState('moves', [], { normalize: restoreMoves(system) }); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"3eba94c62fe05fba","at":"+8,21","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"40e038ef35c5ba15","at":"+178","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +    play(move.type === 'add' ? 'move' : 'tick'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"41456b22e9c7cd5b","at":"+189,27","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    <ToolShell title=\"Plane Space\" subtitle=\"Three planes in a box. Tilt and slide them, and watch how they m Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"573a2986fafbd084","at":"+72,6","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -const COLUMN_NAMES = ['x number', 'y number', 'z number', 'equals']; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"581fb337546437dd","at":"+39","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: - * they meet the way the task asks. The work is twelve whole numbers and Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+@@ -24,6 +28,7 @@
+ {"key":"84f33c379150db98","at":"+33,14","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: - * Mounted only in a build with the PLANE_SPACE switch on. This first piece is Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"8a89df9cb29b84a5","at":"+83,7","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -const readPalette = (element) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"8ced3f4146364ce7","at":"+41,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: - * Two equal routes to every action. By mouse: press a plane to choose it, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"8d3b63cf43cc833f","at":"+113,9","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [soundOn, setSoundOn] = useState(false); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9633076071dee194","at":"+248","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +          {turning ? <MoveLog moves={moves} /> : null} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9936ac3b2871259e","at":"+120,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9f37a9c6a5fbe994","at":"+184","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const letter = PLANE_NAMES[selected]; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+@@ -36,9 +41,11 @@
+ {"key":"cefa0637b208266b","at":"+139,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const locked = questionTerminal === true; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"cfc31857c7979344","at":"+137,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"dcbce6e34fcb93ab","at":"+148","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    const next = nudged(planes[selected], column, delta); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"dd8f7131467ad1bf","at":"+268","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +            <button type=\"button\" data-plane-space-sound=\"\" aria-pressed={soundOn} style={{ marginLeft: 'auto Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"e7342d0ee0ed8380","at":"+152","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    change(all); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"ebb35d19676b6d1a","at":"+98","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const system = turnSystemOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"f3fd6412ad98ad53","at":"+11,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  BUILD_LIMITS, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"f90329054bb8be42","at":"+104,3","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [partnerChoice, setPartnerChoice] = useState(1); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fd3b9fa4e70f62c7","at":"+33","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +import { createPlaneSpaceSound } from './planeSpaceSound.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"fecb121d2a82975e","at":"+155,21","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const choose = (index) => { setSelected(index); setDial(0); }; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+index a416bf259..aeb480f79 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+@@ -1,9 +1,15 @@
+ [
++{"key":"1d2dbee1fe35695f","at":"+21,9","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  grid-template-columns: minmax(280px, var(--ps-picture, 430px)) minmax(300px, 1fr); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"30363bf03afb93b4","at":"+135,3","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space .ps-meeting strong { display: block; color: var(--mm-text-strong); } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4bead23fbbf5d360","at":"+111,4","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  align-items: center; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"50b4f462646885e6","at":"+100","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space .ps-planes { display: grid; gap: 6px; margin: 0 0 10px; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"5b46757194475638","at":"+130,2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space .ps-plane .ps-letter { font-weight: 900; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"6840749d9b5ed72a","at":"+116","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  padding: 4px 8px; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"69e08d7d6c4fe643","at":"+108","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"850c9458ae70d572","at":"+148,6","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +.mm-plane-space .ps-do { font-weight: 800; border-color: var(--mm-primary); color: var(--mm-primary-text); } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"86f11e23c8b107ca","at":"+24","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  text-align: left; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"8c2f9b744964b0f7","at":"+1,145 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"a835130981d0df90","at":"+120","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 10px; padding Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"b53d00425063481e","at":"+127,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  margin: 0 0 10px; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"b53d00425063481e","at":"+127,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  margin: 0 0 10px; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fa74bdc50730dbf6","at":"+118","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  line-height: 1.25; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+index 1e4818c24..0a846475e 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+@@ -2,5 +2,6 @@
+ {"key":"0e5f2db1b3bed052","at":"+9,3","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's draft-persistence entry (the planes and the moves are draft-backed), spread in only inside the switched branch. This hunk: -  planeSpace: entry(['planeSpace/PlaneSpace.jsx'], { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"14e6193d509aca86","at":"+14,3","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's draft-persistence entry (the planes and the moves are draft-backed), spread in only inside the switched branch. This hunk: +    partnerChoice: 'Turn: which other plane a multiple of is to be added. A choice being made, not a move; th Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"43b8d298d5907600","at":"+18","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's draft-persistence entry (the planes and the moves are draft-backed), spread in only inside the switched branch. This hunk: +    said: 'The sentence the live region says about the last move. Regenerated by the next move; the moves the Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"f978c8ff4d037ba8","at":"+9,6","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. This hunk: -  planeSpace: entry(['planeSpace/PlaneSpace.jsx']), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"f978c8ff4d037ba8","at":"+9,6","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. This hunk: -  planeSpace: entry(['planeSpace/PlaneSpace.jsx']), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fdd3630d6779cedb","at":"+18","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's draft-persistence entry (the planes and the moves are draft-backed), spread in only inside the switched branch. This hunk: +    soundOn: 'Whether the sounds are on. A setting for this sitting, off by default; not an answer.', Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceSound.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceSound.js.json
+new file mode 100644
+index 000000000..b1c338ebc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceSound.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"039e0ac507d9db14","at":"+1,37 (added)","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's two sounds, off unless the student turns them on; imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+-- 
+2.43.0
+

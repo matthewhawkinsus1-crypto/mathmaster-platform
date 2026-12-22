@@ -1,0 +1,2031 @@
+From d8522deb755d24d2e89d08db8484818887c9d251 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:42:25 +0000
+Subject: [PATCH 1/3] PLANE-SPACE-1-SWITCH: the Plane Space switch (off) and
+ the tool's registration
+
+A new registry tool, planeSpace, behind PLANE_SPACE in
+functions/shared/learningDesignSwitches.mjs, off as shipped. Registered the way
+the calculator technique tool is: every registration asks the switch, the build
+folds it, and with it off the tool is in no registry and no file of the build.
+A Plane Space item is refused by the tool schema while off, and the server
+holds a submitted one for the teacher (plane-space-off).
+
+The exact whole-number arithmetic of three planes is in one file for the
+browser and the server (functions/shared/toolMath/planeSpace). Both grading
+modes are declared; neither is written yet, so each answers ungraded and
+nothing can be marked.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ functions/shared/learningDesignSwitches.mjs   |  28 ++
+ functions/shared/questionValue.mjs            |   3 +
+ .../serverGrading/declarations/planeSpace.mjs |  43 ++
+ .../shared/serverGrading/gradingManifest.mjs  |   5 +-
+ .../shared/serverGrading/toolGraders.mjs      |   5 +-
+ .../shared/serverGrading/tools/planeSpace.mjs |  40 ++
+ functions/shared/submissionIngestion.mjs      |   6 +-
+ .../toolMath/planeSpace/planeSpaceMath.mjs    | 447 ++++++++++++++++++
+ src/dev/MathToolsLab.jsx                      |   4 +
+ src/platform/mobile/mobileToolProfiles.js     |   3 +
+ src/tools/planeSpace/PlaneSpace.jsx           |  24 +
+ src/tools/planeSpace/planeSpacePersistence.js |  10 +
+ src/tools/planeSpace/planeSpaceToolLoader.js  |  26 +
+ src/tools/toolCapabilities.js                 |   5 +-
+ src/tools/toolCatalog.js                      |   4 +-
+ src/tools/toolRegistry.js                     |   5 +-
+ src/tools/toolSchemas.js                      |  10 +-
+ src/tools/toolStatePersistence.js             |   5 +-
+ src/tools/workViewInventory.js                |   4 +
+ tests/browser/planeSpaceOn.vite.config.mjs    |  27 ++
+ .../platform/planeSpaceRegistration.test.mjs  | 118 +++++
+ tests/platform/planeSpaceSwitch.test.mjs      | 202 ++++++++
+ tests/tools/planeSpaceMath.test.mjs           | 322 +++++++++++++
+ vite.config.js                                |   4 +-
+ 25 files changed, 1342 insertions(+), 9 deletions(-)
+ create mode 100644 functions/shared/serverGrading/declarations/planeSpace.mjs
+ create mode 100644 functions/shared/serverGrading/tools/planeSpace.mjs
+ create mode 100644 functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+ create mode 100644 src/tools/planeSpace/PlaneSpace.jsx
+ create mode 100644 src/tools/planeSpace/planeSpacePersistence.js
+ create mode 100644 src/tools/planeSpace/planeSpaceToolLoader.js
+ create mode 100644 tests/browser/planeSpaceOn.vite.config.mjs
+ create mode 100644 tests/platform/planeSpaceRegistration.test.mjs
+ create mode 100644 tests/platform/planeSpaceSwitch.test.mjs
+ create mode 100644 tests/tools/planeSpaceMath.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 1c41ee0d2..147ff75a1 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 9cee8ac9e..e6555da24 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -41,3 +41,31 @@ export const isCalculatorTechniqueItem = (question) => Boolean(question) && type
+   || question.type === CALCULATOR_TECHNIQUE_TOOL
+   || (Boolean(question.calculatorTechnique) && typeof question.calculatorTechnique === 'object')
+ );
++
++/*
++ * PLANE_SPACE is the switch for Plane Space (the `planeSpace` registry tool:
++ * "Build it" and "Turn the planes", docs/plans/2026-12-22-tools-reimagined.md,
++ * concept 1; the owner's yes of 22 December 2026). OFF as shipped. It is read
++ * exactly as CALCULATOR_TECHNIQUES above is: the server imports it, the build
++ * defines globalThis.__PLANE_SPACE__ from it (vite.config.js), and every
++ * registration of the tool asks `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)`.
++ * Off, the tool is registered nowhere and is in no file of the build; an item
++ * naming it is refused by the tool schema as an unknown tool, and the server
++ * holds any submission of one for the teacher ('plane-space-off') instead of
++ * taking the browser's verdict.
++ *
++ * tests/platform/planeSpaceSwitch.test.mjs holds the build's define equal to
++ * this constant, and the off state; planeSpaceRegistration.test.mjs the on state.
++ */
++export const PLANE_SPACE = false;
++
++/** For server code and tests (never folded by a build): is Plane Space on? */
++export const planeSpaceOn = () => (globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) === true;
++
++export const PLANE_SPACE_TOOL = 'planeSpace';
++
++/** Is this question a Plane Space item, by its tool id or its type? */
++export const isPlaneSpaceItem = (question) => Boolean(question) && typeof question === 'object' && (
++  question.toolId === PLANE_SPACE_TOOL
++  || question.type === PLANE_SPACE_TOOL
++);
+diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
+index fd2feaa6d..c45852683 100644
+--- a/functions/shared/questionValue.mjs
++++ b/functions/shared/questionValue.mjs
+@@ -69,6 +69,7 @@ import {
+ import { isProcessModeQuestion, lmrFactWorkKind } from './toolMath/representationBridge/lmrProcessModel.mjs';
+ import { isFamilyBackedQuestion, resolveFamilyPreviewInstance } from './questionFamilyInstance.mjs';
+ import { MIN_QUESTION_VALUE, MAX_QUESTION_VALUE, explicitQuestionValue } from './questionValueLimits.mjs';
++import { PLANE_SPACE } from './learningDesignSwitches.mjs';
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -723,6 +724,8 @@ const SURFACE_WORK = Object.freeze({
+     if (mode === 'matchTable') return select('Table row', Math.max(1, list(question?.rows).length));
+     return select('Selection', Math.max(2, list(question?.correctChoices).length));
+   },
++  // Plane Space (only while its switch is on): one thing built, or one system turned to its solved form.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'turn' ? 'Turn the planes to the solved form' : 'Build the three planes') } : null),
+ });
+ 
+ /** Surfaces the profiles cover, for the coverage test. */
+diff --git a/functions/shared/serverGrading/declarations/planeSpace.mjs b/functions/shared/serverGrading/declarations/planeSpace.mjs
+new file mode 100644
+index 000000000..8012d602a
+--- /dev/null
++++ b/functions/shared/serverGrading/declarations/planeSpace.mjs
+@@ -0,0 +1,43 @@
++/*
++ * Grading declaration for the `planeSpace` registry tool
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
++ *
++ * Two modes, both marked by the shared grader on the server
++ * (../tools/planeSpace.mjs) from what the student did, with no stored answer:
++ *
++ *   build   the work is three planes, twelve whole numbers; the grader works
++ *           out how they meet and holds that against the question's goal
++ *   turn    the work is a list of moves; the grader replays them on the
++ *           question's own system, refuses an illegal one, and checks the
++ *           last form
++ *
++ * While the switch is off (functions/shared/learningDesignSwitches.mjs) the
++ * tool has no declaration at all, and the server holds a Plane Space item for
++ * the teacher ('plane-space-off', submissionIngestion.mjs).
++ *
++ * Light by design: no grading mathematics here.
++ */
++import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
++
++export const resolvePlaneSpaceMode = (question) => (question?.mode === 'turn' ? 'turn' : 'build');
++
++/*
++ * Built on first use, not at import: a build with the switch off never calls
++ * this, so the minifier drops it whole.
++ */
++let built = null;
++export const planeSpaceDeclaration = () => {
++  if (!built) {
++    built = declareTool({
++      // Work shape v1: build { planes: [[a, b, c, d] x 3] }; turn { moves: [{ type, target, source, k }] }.
++      contractVersion: 1,
++      defaultMode: 'build',
++      resolveMode: resolvePlaneSpaceMode,
++      modes: {
++        build: SHARED,
++        turn: SHARED,
++      },
++    });
++  }
++  return built;
++};
+diff --git a/functions/shared/serverGrading/gradingManifest.mjs b/functions/shared/serverGrading/gradingManifest.mjs
+index c532198ac..a76070a5d 100644
+--- a/functions/shared/serverGrading/gradingManifest.mjs
++++ b/functions/shared/serverGrading/gradingManifest.mjs
+@@ -63,7 +63,8 @@ import graphStory from './declarations/graphStory.mjs';
+ import graphWorkspace from './declarations/graphWorkspace.mjs';
+ import relationshipModel from './declarations/relationshipModel.mjs';
+ import { calculatorTechniqueDeclaration } from './declarations/calculatorTechnique.mjs';
+-import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
++import { planeSpaceDeclaration } from './declarations/planeSpace.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../learningDesignSwitches.mjs';
+ 
+ const text = (value) => String(value ?? '');
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+@@ -101,6 +102,8 @@ export const TOOL_GRADING_DECLARATIONS = Object.freeze({
+   // technique item has no declaration, and the server refuses it in ingestion (submissionIngestion.mjs)
+   // rather than taking the browser's word for it.
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueDeclaration() } : null),
++  // Plane Space: only while its switch is on, and held in ingestion while off, the same way.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null),
+ });
+ 
+ export const REGISTRY_TOOL_IDS = Object.freeze(Object.keys(TOOL_GRADING_DECLARATIONS));
+diff --git a/functions/shared/serverGrading/toolGraders.mjs b/functions/shared/serverGrading/toolGraders.mjs
+index 3c83b1a5d..3c52b830a 100644
+--- a/functions/shared/serverGrading/toolGraders.mjs
++++ b/functions/shared/serverGrading/toolGraders.mjs
+@@ -46,7 +46,8 @@ import graphStory from './tools/graphStory.mjs';
+ import graphWorkspace from './tools/graphWorkspace.mjs';
+ import relationshipModel from './tools/relationshipModel.mjs';
+ import { calculatorTechniqueGrader } from './tools/calculatorTechnique.mjs';
+-import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
++import { planeSpaceGrader } from './tools/planeSpace.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../learningDesignSwitches.mjs';
+ 
+ /** Structured question types — keyed by the surface id they grade. */
+ export const STRUCTURED_TYPE_GRADERS = Object.freeze({
+@@ -92,6 +93,8 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
+   transformationsLab,
+   // Calculator technique items: only while the switch is on (see gradingManifest.mjs).
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueGrader() } : null),
++  // Plane Space: only while its switch is on (see gradingManifest.mjs).
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null),
+ });
+ 
+ /** Every structured-response grader, keyed by grading surface id. */
+diff --git a/functions/shared/serverGrading/tools/planeSpace.mjs b/functions/shared/serverGrading/tools/planeSpace.mjs
+new file mode 100644
+index 000000000..8731a0668
+--- /dev/null
++++ b/functions/shared/serverGrading/tools/planeSpace.mjs
+@@ -0,0 +1,40 @@
++/*
++ * Shared grader for the `planeSpace` registry tool: run by the tool when the
++ * student presses its final button, and by the server as the authority. See
++ * ../toolGraderDefinition.mjs.
++ *
++ * Nothing here reads a stored answer, because there is none. A build is judged
++ * from the twelve whole numbers the student made; a turn from the student's
++ * moves, replayed on the question's own system
++ * (../../toolMath/planeSpace/planeSpaceMath.mjs).
++ *
++ * While PLANE_SPACE is off nothing is graded: every item answers ungraded
++ * 'plane-space-off'.
++ */
++import { planeSpaceDeclaration } from '../declarations/planeSpace.mjs';
++import { bindToolGrader } from '../toolGraderDefinition.mjs';
++import { ungradedResult } from '../gradingResult.mjs';
++import { planeSpaceOn } from '../../learningDesignSwitches.mjs';
++
++export const PLANE_SPACE_OFF = 'plane-space-off';
++export const PLANE_SPACE_MODE_NOT_BUILT = 'plane-space-mode-not-built';
++
++// Ungraded work spends no try and is held for the teacher: until a mode's
++// grading is written, that is the only honest answer for it.
++const notBuilt = () => (planeSpaceOn() ? ungradedResult(PLANE_SPACE_MODE_NOT_BUILT) : ungradedResult(PLANE_SPACE_OFF));
++
++/*
++ * The bound grader, built on first use rather than at import (as its
++ * declaration is): a build with the switch off never calls this, so it is
++ * dropped whole from the graders' lazy chunk.
++ */
++let bound = null;
++export const planeSpaceGrader = () => {
++  if (!bound) {
++    bound = bindToolGrader(planeSpaceDeclaration(), 'planeSpace', {
++      build: notBuilt,
++      turn: notBuilt,
++    });
++  }
++  return bound;
++};
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index e052e8439..b175bf395 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -87,7 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
+-import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
++import { calculatorTechniquesOn, isCalculatorTechniqueItem, isPlaneSpaceItem, planeSpaceOn } from './learningDesignSwitches.mjs';
+ 
+ export {
+   FORBIDDEN_ENVELOPE_FIELDS,
+@@ -669,6 +669,10 @@ export const buildIngestedAttempt = ({
+   if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
+     return { blocked: true, reason: 'calculator-techniques-off' };
+   }
++  // A Plane Space item while its switch is off: held for the teacher the same way, for the same reason.
++  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) {
++    return { blocked: true, reason: 'plane-space-off' };
++  }
+   /*
+    * A grader can learn only while grading that the student was shown a
+    * surface the server does not mark — a balance literal whose workspace
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+new file mode 100644
+index 000000000..062c60cb2
+--- /dev/null
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -0,0 +1,447 @@
++/*
++ * PLANE SPACE: THE EXACT ARITHMETIC OF THREE PLANES
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
++ *
++ * A plane is four whole numbers [a, b, c, d], meaning ax + by + cz = d.
++ *
++ * Two things a student does, and one file that decides both:
++ *
++ *   build   the student tilts and slides three planes. The work is the twelve
++ *           whole numbers. How the planes meet is worked out here from those
++ *           numbers alone. There is no stored answer: many builds are right.
++ *   turn    the student adds a multiple of one equation to another, or
++ *           multiplies or divides one. The work is the list of moves. They are
++ *           replayed here on the question's own system, an illegal move is
++ *           refused, and the last form is checked.
++ *
++ * Whole numbers only, with no rounding: every product is a BigInt, so a
++ * determinant can never lose a digit. The browser draws from this file and
++ * the server grades from it.
++ *
++ * Pure: no React, no page, no clock, nothing random.
++ *
++ * Every top-level table is marked pure: src/tools/toolSchemas.js imports this
++ * file for its question check, and a build with the switch off must drop all
++ * of it (tests/platform/planeSpaceSwitch.test.mjs; the off build is byte for
++ * byte the build without the tool).
++ */
++
++export const PLANE_NAMES = /* @__PURE__ */ Object.freeze(['A', 'B', 'C']);
++export const PLANE_VARIABLES = /* @__PURE__ */ Object.freeze(['x', 'y', 'z']);
++
++/** The box the planes are drawn in is [-BOX, BOX] on every axis. */
++export const PLANE_SPACE_BOX = 6;
++
++/** What the build controls can reach: x, y and z numbers, and the right side. */
++export const BUILD_LIMITS = /* @__PURE__ */ Object.freeze({ coefficient: 3, constant: 15 });
++
++/** What a turn may hold: moves in one answer, the size of a multiplier, the size of any number. */
++export const TURN_LIMITS = /* @__PURE__ */ Object.freeze({ moves: 40, multiplier: 12, entry: 1_000_000 });
++
++/** A question's own planes may be a little larger than what the build controls reach. */
++const QUESTION_ENTRY_LIMIT = 99;
++
++export const BUILD_GOALS = /* @__PURE__ */ Object.freeze(['onePoint', 'throughPoint', 'noSolutionNoParallel', 'sharedLine']);
++export const PLANE_SPACE_MODES = /* @__PURE__ */ Object.freeze(['build', 'turn']);
++
++/** The planes a build opens on when the question names none: three level floors that never meet. */
++export const DEFAULT_BUILD_START = /* @__PURE__ */ Object.freeze([
++  /* @__PURE__ */ Object.freeze([0, 0, 1, -3]),
++  /* @__PURE__ */ Object.freeze([0, 0, 1, 0]),
++  /* @__PURE__ */ Object.freeze([0, 0, 1, 3]),
++]);
++
++const isWhole = (value) => typeof value === 'number' && Number.isSafeInteger(value);
++
++/** Four whole numbers, not all of a, b, c zero, each no larger than `limit`. */
++export const isPlane = (plane, limit = TURN_LIMITS.entry) => Array.isArray(plane)
++  && plane.length === 4
++  && plane.every((value) => isWhole(value) && Math.abs(value) <= limit)
++  && (plane[0] !== 0 || plane[1] !== 0 || plane[2] !== 0);
++
++export const isPlaneTriple = (planes, limit = TURN_LIMITS.entry) => Array.isArray(planes)
++  && planes.length === 3
++  && planes.every((plane) => isPlane(plane, limit));
++
++/** A plane the build controls can reach. */
++export const isBuildablePlane = (plane) => isPlane(plane)
++  && Math.abs(plane[0]) <= BUILD_LIMITS.coefficient
++  && Math.abs(plane[1]) <= BUILD_LIMITS.coefficient
++  && Math.abs(plane[2]) <= BUILD_LIMITS.coefficient
++  && Math.abs(plane[3]) <= BUILD_LIMITS.constant;
++
++export const copyPlanes = (planes) => planes.map((plane) => plane.slice(0, 4));
++
++export const samePlaneNumbers = (first, second) => Array.isArray(first) && Array.isArray(second)
++  && first.length === second.length
++  && first.every((plane, index) => Array.isArray(plane) && Array.isArray(second[index])
++    && plane.length === second[index].length
++    && plane.every((value, column) => value === second[index][column]));
++
++const absBig = (value) => (value < 0n ? -value : value);
++const gcdBig = (first, second) => {
++  let a = absBig(first);
++  let b = absBig(second);
++  while (b) [a, b] = [b, a % b];
++  return a;
++};
++
++/** Greatest common divisor of whole numbers (0 for all zeros). */
++export const gcdOf = (values) => Number(values.reduce((found, value) => gcdBig(found, BigInt(value)), 0n));
++
++/**
++ * Rank of a small whole-number matrix, by fraction-free elimination: rows are
++ * only ever multiplied and subtracted, then divided by their common divisor,
++ * so nothing is rounded.
++ */
++export const exactRank = (rows) => {
++  const matrix = rows.map((row) => row.map((value) => BigInt(value)));
++  const columns = matrix[0]?.length || 0;
++  let rank = 0;
++  for (let column = 0; column < columns && rank < matrix.length; column += 1) {
++    let pivot = -1;
++    for (let row = rank; row < matrix.length; row += 1) {
++      if (matrix[row][column] !== 0n) { pivot = row; break; }
++    }
++    if (pivot < 0) continue;
++    [matrix[rank], matrix[pivot]] = [matrix[pivot], matrix[rank]];
++    for (let row = rank + 1; row < matrix.length; row += 1) {
++      if (matrix[row][column] === 0n) continue;
++      const keep = matrix[rank][column];
++      const drop = matrix[row][column];
++      matrix[row] = matrix[row].map((value, index) => value * keep - matrix[rank][index] * drop);
++      const divisor = matrix[row].reduce(gcdBig, 0n);
++      if (divisor > 1n) matrix[row] = matrix[row].map((value) => value / divisor);
++    }
++    rank += 1;
++  }
++  return rank;
++};
++
++const normalOf = (plane) => plane.slice(0, 3);
++
++/** Do two planes face the same way (parallel, or the same plane)? */
++export const planesParallel = (first, second) => exactRank([normalOf(first), normalOf(second)]) < 2;
++
++/** Are two equations names for one plane? */
++export const planesIdentical = (first, second) => exactRank([first, second]) < 2;
++
++export const PLANE_PAIRS = /* @__PURE__ */ Object.freeze([
++  /* @__PURE__ */ Object.freeze([0, 1]),
++  /* @__PURE__ */ Object.freeze([0, 2]),
++  /* @__PURE__ */ Object.freeze([1, 2]),
++]);
++
++/**
++ * How three planes meet.
++ *
++ *   pairs  for A-B, A-C, B-C: 'same' | 'parallel' | 'line'
++ *   all    'point'  one point is on all three
++ *          'none'   no point is on all three
++ *          'line'   all three share a whole line
++ *          'plane'  all three are one plane
++ */
++export const describeMeeting = (planes) => {
++  const pairs = PLANE_PAIRS.map(([first, second]) => ({
++    first,
++    second,
++    relation: planesIdentical(planes[first], planes[second])
++      ? 'same'
++      : planesParallel(planes[first], planes[second]) ? 'parallel' : 'line',
++  }));
++  const normalRank = exactRank(planes.map(normalOf));
++  const fullRank = exactRank(planes);
++  const all = normalRank === 3 ? 'point' : fullRank > normalRank ? 'none' : normalRank === 2 ? 'line' : 'plane';
++  return {
++    pairs,
++    all,
++    normalRank,
++    fullRank,
++    anyParallel: pairs.some((pair) => pair.relation !== 'line'),
++    anySame: pairs.some((pair) => pair.relation === 'same'),
++  };
++};
++
++const det3 = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
++  - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
++  + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
++
++/**
++ * The one point on all three planes, as exact fractions, or null when there is
++ * not exactly one. Each coordinate is { numerator, denominator } in lowest
++ * terms with a positive denominator (Cramer's rule in BigInt).
++ */
++export const commonPointExact = (planes) => {
++  const rows = planes.map((plane) => plane.map((value) => BigInt(value)));
++  const normals = rows.map((row) => row.slice(0, 3));
++  const determinant = det3(normals);
++  if (determinant === 0n) return null;
++  return [0, 1, 2].map((column) => {
++    const swapped = rows.map((row) => row.slice(0, 3).map((value, index) => (index === column ? row[3] : value)));
++    let numerator = det3(swapped);
++    let denominator = determinant;
++    if (denominator < 0n) { numerator = -numerator; denominator = -denominator; }
++    const divisor = gcdBig(numerator, denominator) || 1n;
++    return { numerator: Number(numerator / divisor), denominator: Number(denominator / divisor) };
++  });
++};
++
++/** Is the point (whole numbers) on the plane? */
++export const planeThroughPoint = (plane, point) => (
++  BigInt(plane[0]) * BigInt(point[0]) + BigInt(plane[1]) * BigInt(point[1]) + BigInt(plane[2]) * BigInt(point[2]) === BigInt(plane[3])
++);
++
++const isWholePoint = (point) => Array.isArray(point) && point.length === 3
++  && point.every((value) => isWhole(value) && Math.abs(value) <= PLANE_SPACE_BOX);
++
++/* ------------------------------------------------------------------ words */
++
++const MINUS = '\u2212';
++const signed = (value) => (value < 0 ? `${MINUS}${Math.abs(value)}` : String(value));
++
++/** "2x − y + z = 3" from [2, -1, 1, 3]. */
++export const equationText = (plane) => {
++  let left = '';
++  normalOf(plane).forEach((value, index) => {
++    if (value === 0) return;
++    const size = Math.abs(value) === 1 ? '' : String(Math.abs(value));
++    if (left === '') left = `${value < 0 ? MINUS : ''}${size}${PLANE_VARIABLES[index]}`;
++    else left += ` ${value < 0 ? MINUS : '+'} ${size}${PLANE_VARIABLES[index]}`;
++  });
++  return `${left || '0'} = ${signed(plane[3])}`;
++};
++
++/** "A: x + y + z = 6; B: ...; C: ..." */
++export const systemText = (planes) => planes.map((plane, index) => `${PLANE_NAMES[index]}: ${equationText(plane)}`).join('; ');
++
++const PAIR_WORDS = /* @__PURE__ */ Object.freeze({
++  same: 'are the same plane',
++  parallel: 'are parallel and never meet',
++  line: 'meet in a line',
++});
++const ALL_WORDS = /* @__PURE__ */ Object.freeze({
++  point: 'All three meet in one point.',
++  none: 'No point is on all three.',
++  line: 'All three share a whole line.',
++  plane: 'All three are the same plane.',
++});
++
++/** The picture in words: one sentence for each pair, then one for all three. */
++export const meetingSentences = (planes) => {
++  const meeting = describeMeeting(planes);
++  return [
++    ...meeting.pairs.map((pair) => `${PLANE_NAMES[pair.first]} and ${PLANE_NAMES[pair.second]} ${PAIR_WORDS[pair.relation]}.`),
++    ALL_WORDS[meeting.all],
++  ];
++};
++
++/** What an equation with a missing letter means for its plane, or ''. */
++export const axisNote = (plane) => {
++  const missing = [0, 1, 2].filter((index) => plane[index] === 0);
++  if (missing.length === 2) {
++    const kept = [0, 1, 2].find((index) => plane[index] !== 0);
++    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`;
++  }
++  if (missing.length === 1) return `No ${PLANE_VARIABLES[missing[0]]}: this plane runs parallel to the ${PLANE_VARIABLES[missing[0]]}-axis.`;
++  return '';
++};
++
++/* ------------------------------------------------------------------ build */
++
++/** The planes a build question opens on. */
++export const buildStartOf = (question = {}) => (
++  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane)
++    ? copyPlanes(question.startPlanes)
++    : copyPlanes(DEFAULT_BUILD_START)
++);
++
++export const buildGoalOf = (question = {}) => (BUILD_GOALS.includes(question.goal) ? question.goal : 'onePoint');
++
++/** The point a 'throughPoint' build must pass through, or null. */
++export const throughPointOf = (question = {}) => (isWholePoint(question.throughPoint) ? question.throughPoint.slice(0, 3) : null);
++
++export const pointText = (point) => `(${point.map(signed).join(', ')})`;
++
++/**
++ * Judge a build against its goal. Returns the requirements one by one:
++ *   [{ id, label, met, words }]
++ * `planes` must already be three buildable planes.
++ */
++export const judgeBuild = (question, planes) => {
++  const goal = buildGoalOf(question);
++  const meeting = describeMeeting(planes);
++  const picture = meetingSentences(planes).join(' ');
++  if (goal === 'throughPoint') {
++    const point = throughPointOf(question);
++    if (!point) return null;
++    return [
++      ...planes.map((plane, index) => {
++        const met = planeThroughPoint(plane, point);
++        return {
++          id: `through-${PLANE_NAMES[index]}`,
++          label: `Plane ${PLANE_NAMES[index]} passes through ${pointText(point)}`,
++          met,
++          words: `${equationText(plane)}: ${met ? 'passes through the point' : 'misses the point'}.`,
++        };
++      }),
++      { id: 'only-point', label: 'The planes share only that point', met: meeting.all === 'point', words: picture },
++    ];
++  }
++  if (goal === 'noSolutionNoParallel') {
++    return [
++      { id: 'no-parallel', label: 'No two planes are parallel', met: !meeting.anyParallel, words: meetingSentences(planes).slice(0, 3).join(' ') },
++      { id: 'no-point', label: 'No point is on all three planes', met: meeting.all === 'none', words: ALL_WORDS[meeting.all] },
++    ];
++  }
++  if (goal === 'sharedLine') {
++    return [
++      { id: 'three-planes', label: 'Three different planes, no two parallel', met: !meeting.anyParallel, words: meetingSentences(planes).slice(0, 3).join(' ') },
++      { id: 'one-line', label: 'All three share one line', met: meeting.all === 'line' && !meeting.anySame, words: ALL_WORDS[meeting.all] },
++    ];
++  }
++  return [{ id: 'one-point', label: 'All three planes meet in exactly one point', met: meeting.all === 'point', words: picture }];
++};
++
++/* ------------------------------------------------------------------- turn */
++
++/** The system a turn question starts from, or null when the question has none. */
++export const turnSystemOf = (question = {}) => (
++  isPlaneTriple(question.system, QUESTION_ENTRY_LIMIT) ? copyPlanes(question.system) : null
++);
++
++const isIndex = (value) => value === 0 || value === 1 || value === 2;
++const isMultiplier = (value) => isWhole(value) && value !== 0 && Math.abs(value) <= TURN_LIMITS.multiplier;
++
++/**
++ * Apply one move to three rows. Returns { ok: true, rows } with new rows, or
++ * { ok: false, reason } and changes nothing.
++ *
++ *   { type: 'add', target, source, k }   target becomes target + k · source
++ *   { type: 'scale', target, k }         target becomes k · target
++ *   { type: 'divide', target, k }        target becomes target ÷ k, only when it comes out even
++ */
++export const applyMove = (rows, move) => {
++  if (!move || typeof move !== 'object' || !isIndex(move.target)) return { ok: false, reason: 'not-a-move' };
++  const target = rows[move.target];
++  let next;
++  if (move.type === 'add') {
++    if (!isIndex(move.source) || move.source === move.target) return { ok: false, reason: 'needs-another-plane' };
++    if (!isMultiplier(move.k)) return { ok: false, reason: 'bad-multiplier' };
++    const source = rows[move.source];
++    next = target.map((value, index) => value + move.k * source[index]);
++  } else if (move.type === 'scale') {
++    if (move.k === 0) return { ok: false, reason: 'times-zero' };
++    if (!isMultiplier(move.k)) return { ok: false, reason: 'bad-multiplier' };
++    next = target.map((value) => value * move.k);
++  } else if (move.type === 'divide') {
++    if (move.k === 0) return { ok: false, reason: 'divide-by-zero' };
++    if (!isWhole(move.k) || Math.abs(move.k) > TURN_LIMITS.entry) return { ok: false, reason: 'bad-multiplier' };
++    if (target.some((value) => value % move.k !== 0)) return { ok: false, reason: 'not-even' };
++    // `+ 0` turns a -0 from the division back into 0.
++    next = target.map((value) => value / move.k + 0);
++  } else {
++    return { ok: false, reason: 'not-a-move' };
++  }
++  if (next.some((value) => Math.abs(value) > TURN_LIMITS.entry)) return { ok: false, reason: 'too-large' };
++  // Cannot happen from a system with one solution and a legal move; refused all the same.
++  if (next[0] === 0 && next[1] === 0 && next[2] === 0) return { ok: false, reason: 'not-a-plane' };
++  return { ok: true, rows: rows.map((row, index) => (index === move.target ? next : row.slice(0, 4))) };
++};
++
++const REFUSAL_WORDS = /* @__PURE__ */ Object.freeze({
++  'not-a-move': 'that is not a move',
++  'needs-another-plane': 'a plane can only be added to a different plane',
++  'bad-multiplier': 'the multiplier must be a whole number that is not 0',
++  'times-zero': 'an equation cannot be multiplied by 0',
++  'divide-by-zero': 'an equation cannot be divided by 0',
++  'not-even': 'that division does not come out even',
++  'too-large': 'the numbers got too large',
++  'not-a-plane': 'that would leave no plane',
++});
++export const refusalWords = (reason) => (reason === 'too-many'
++  ? `more than ${TURN_LIMITS.moves} moves`
++  : REFUSAL_WORDS[reason] || REFUSAL_WORDS['not-a-move']);
++
++/**
++ * Replay a list of moves on a system. Stops at the first illegal move.
++ * Returns { legal, rows, applied, refusedAt, reason }: `rows` is the system
++ * after the last legal move, `refusedAt` the 1-based number of the refused move.
++ */
++export const replayMoves = (system, moves) => {
++  let rows = copyPlanes(system);
++  const list = Array.isArray(moves) ? moves : [];
++  if (list.length > TURN_LIMITS.moves) return { legal: false, rows, applied: 0, refusedAt: TURN_LIMITS.moves + 1, reason: 'too-many' };
++  for (let index = 0; index < list.length; index += 1) {
++    const step = applyMove(rows, list[index]);
++    if (!step.ok) return { legal: false, rows, applied: index, refusedAt: index + 1, reason: step.reason };
++    rows = step.rows;
++  }
++  return { legal: true, rows, applied: list.length, refusedAt: null, reason: null };
++};
++
++/** Does this equation name one letter alone, with 1 in front (x = 4)? Returns the letter's index, or -1. */
++export const soloVariable = (row) => {
++  const kept = [0, 1, 2].filter((index) => row[index] !== 0);
++  return kept.length === 1 && row[kept[0]] === 1 ? kept[0] : -1;
++};
++
++/** How many of the three equations name one letter alone. */
++export const soloCount = (rows) => rows.filter((row) => soloVariable(row) >= 0).length;
++
++/** Solved: each equation names one letter alone, and x, y and z each appear once. */
++export const isSolvedForm = (rows) => {
++  const letters = rows.map(soloVariable);
++  return letters.every((letter) => letter >= 0) && new Set(letters).size === 3;
++};
++
++const multiplierText = (k) => (k < 0 ? `(${MINUS}${Math.abs(k)})` : String(k));
++
++/** "B → B − 2·A", "C → (−1)·C", "C → C ÷ (−7)". */
++export const moveText = (move) => {
++  const target = PLANE_NAMES[move.target] ?? '?';
++  if (move.type === 'add') {
++    const size = Math.abs(move.k) === 1 ? '' : `${Math.abs(move.k)}\u00b7`;
++    return `${target} \u2192 ${target} ${move.k < 0 ? MINUS : '+'} ${size}${PLANE_NAMES[move.source] ?? '?'}`;
++  }
++  if (move.type === 'scale') return `${target} \u2192 ${multiplierText(move.k)}\u00b7${target}`;
++  if (move.type === 'divide') return `${target} \u2192 ${target} \u00f7 ${multiplierText(move.k)}`;
++  return '?';
++};
++
++/** The number that divides an equation down to its smallest whole numbers, signed so its first letter comes out positive. */
++export const tidyDivisor = (row) => {
++  const divisor = gcdOf(row);
++  const lead = normalOf(row).find((value) => value !== 0) || 1;
++  return (lead < 0 ? -1 : 1) * (divisor || 1);
++};
++
++/* -------------------------------------------------------------- authoring */
++
++/** Why a Plane Space question cannot be given to a student, as a list of sentences (empty when it can). */
++export const planeSpaceQuestionProblems = (question = {}) => {
++  const problems = [];
++  const mode = question.mode;
++  if (!PLANE_SPACE_MODES.includes(mode)) return [`planeSpace mode must be one of: ${PLANE_SPACE_MODES.join(', ')}.`];
++  if (mode === 'build') {
++    if (!BUILD_GOALS.includes(question.goal)) problems.push(`planeSpace build goal must be one of: ${BUILD_GOALS.join(', ')}.`);
++    if (question.startPlanes != null && !(isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane))) {
++      problems.push(`planeSpace startPlanes must be three planes [a, b, c, d] of whole numbers, a, b, c from ${-BUILD_LIMITS.coefficient} to ${BUILD_LIMITS.coefficient} and not all 0, d from ${-BUILD_LIMITS.constant} to ${BUILD_LIMITS.constant}.`);
++    }
++    if (question.goal === 'throughPoint' && !throughPointOf(question)) {
++      problems.push(`planeSpace throughPoint must be three whole numbers from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}.`);
++    }
++    if (!problems.length) {
++      const judged = judgeBuild(question, buildStartOf(question));
++      if (judged && judged.every((requirement) => requirement.met)) problems.push('planeSpace startPlanes already meet the goal: the student would have nothing to build.');
++    }
++    return problems;
++  }
++  const system = turnSystemOf(question);
++  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than ${QUESTION_ENTRY_LIMIT}, a, b, c not all 0.`];
++  const point = commonPointExact(system);
++  if (!point) return ['planeSpace system must have exactly one solution.'];
++  if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
++  else if (point.some((coordinate) => Math.abs(coordinate.numerator) > PLANE_SPACE_BOX)) problems.push(`planeSpace system's solution must be inside the picture (each of x, y, z from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}).`);
++  if (isSolvedForm(system)) problems.push('planeSpace system is already solved: the student would have nothing to turn.');
++  return problems;
++};
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index 43244db0d..f191c5a61 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
+ import { getToolDefinition, listTools } from '../tools/toolRegistry';
+ import { ToolRuntimeProvider } from '../tools/shared/ToolRuntimeContext';
+ import './MathToolsLab.css';
++import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++import { planeSpaceLabSample } from '../tools/planeSpace/planeSpaceToolLoader.js';
+ 
+ // Exported so the browser open-audit can mount every tool with the same
+ // realistic spec a teacher sees on the preview bench.
+@@ -104,6 +106,8 @@ export const SAMPLE_SPECS = {
+       {id:'p3',label:'$(1, 1)$',correctColumn:'Not in the solution set'},
+     ],
+   },
++  // Plane Space: only while its switch is on.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null),
+ };
+ 
+ export default function MathToolsLab() {
+diff --git a/src/platform/mobile/mobileToolProfiles.js b/src/platform/mobile/mobileToolProfiles.js
+index cbf36f933..bbde1e279 100644
+--- a/src/platform/mobile/mobileToolProfiles.js
++++ b/src/platform/mobile/mobileToolProfiles.js
+@@ -1,4 +1,5 @@
+ import { TOOL_CATALOG_IDS } from '../../tools/toolCatalog.js';
++import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
+ 
+ // Mobile is not a smaller desktop. Every interactive tool declares how its
+ // primary action survives when source and destination cannot share one screen.
+@@ -33,6 +34,8 @@ export const MOBILE_TOOL_PROFILES = Object.freeze({
+   radicalWorkshop: { interaction: 'form', overflow: 'stack', dragWithTapFallback: false },
+   // Tiles drag, and tap-a-tile-then-tap-a-box does the same on a phone.
+   responseFormats: { interaction: 'tap-select', overflow: 'stack', dragWithTapFallback: true },
++  // Plane Space (only while its switch is on): a plane can be dragged, and every move is also a button.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { interaction: 'tap-canvas', overflow: 'stack', dragWithTapFallback: true } } : null),
+ });
+ 
+ export const MOBILE_WORKFLOW_SURFACES = Object.freeze({
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+new file mode 100644
+index 000000000..ad8624173
+--- /dev/null
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -0,0 +1,24 @@
++import React from 'react';
++import ToolShell, { TaskCard } from '../shared/ToolShell';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs';
++
++/*
++ * PLANE SPACE (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
++ *
++ * Mounted only in a build with the PLANE_SPACE switch on. This first piece is
++ * the tool's place in the platform: it reports no work yet and asks its shared
++ * grader, which answers "not built" for both modes, so nothing can be marked
++ * until "Build it" and "Turn the planes" land.
++ */
++export default function PlaneSpace({ questionData = {} }) {
++  useReportToolWork(null, { enabled: false });
++  const answer = gradeToolCheck(planeSpaceGrader(), questionData, {});
++  return (
++    <ToolShell title="Plane Space" subtitle="Three planes, and how they meet." badge="Algebra II · Systems in three variables">
++      <TaskCard question={questionData} task="Plane Space is being built." steps={[]} />
++      <p role="status" data-plane-space-state={answer.reason || 'ready'}>This activity is not ready yet. Nothing here is marked.</p>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/planeSpace/planeSpacePersistence.js b/src/tools/planeSpace/planeSpacePersistence.js
+new file mode 100644
+index 000000000..b195c9e3b
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpacePersistence.js
+@@ -0,0 +1,10 @@
++/*
++ * What Plane Space keeps across a reload, and what it does not
++ * (src/tools/toolStatePersistence.js spreads this in, only while the switch is on).
++ *
++ * `entry` is that file's own builder: the files the tool mounts, then every
++ * useState it holds with the reason it is not an answer.
++ */
++export const planeSpacePersistence = (entry) => ({
++  planeSpace: entry(['planeSpace/PlaneSpace.jsx']),
++});
+diff --git a/src/tools/planeSpace/planeSpaceToolLoader.js b/src/tools/planeSpace/planeSpaceToolLoader.js
+new file mode 100644
+index 000000000..076aed8a2
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpaceToolLoader.js
+@@ -0,0 +1,26 @@
++/*
++ * Plane Space's loader, kept out of toolRegistry.js.
++ *
++ * toolRegistry.js calls this only when the Plane Space switch is on
++ * (functions/shared/learningDesignSwitches.mjs). While it is off the build
++ * folds the call away, no file of the build holds the tool, and the registry's
++ * own text names exactly the tools it mounts, which is what the gates that read
++ * that text expect. With the switch on,
++ * tests/platform/planeSpaceRegistration.test.mjs checks this loader the way
++ * those gates check the others: draft persistence declared, the shared grader
++ * imported by the component, live work reported.
++ */
++export const planeSpaceLoaders = () => ({
++  planeSpace: () => import('./PlaneSpace.jsx'),
++});
++
++/** The question the Math Tools Lab opens the tool on (a teacher's bench; never a student's). */
++export const planeSpaceLabSample = () => ({
++  questionId: 'preview-plane-space',
++  type: 'planeSpace',
++  toolId: 'planeSpace',
++  mode: 'build',
++  goal: 'onePoint',
++  prompt: 'These three planes never meet. Tilt them until all three meet in exactly one point.',
++  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]],
++});
+diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
+index 9afb1aca6..dc7be2b6f 100644
+--- a/src/tools/toolCapabilities.js
++++ b/src/tools/toolCapabilities.js
+@@ -12,7 +12,7 @@
+ // against the review builder's actual branches. Before adding a flag here,
+ // ask what code will enforce it — and prefer deriving the answer, the way
+ // `src/platform/supports/toolSupportMatrix.js` does, over asserting it.
+-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ 
+ export const TOOL_CAPABILITIES = {
+   dataModelingLab: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: true, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
+@@ -51,5 +51,8 @@ TOOL_CAPABILITIES.constraintFunctionBuilder = { supportsAttempts: true, supports
+ // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
+ // No solution review and no assessment mode: Learn and Show are practice and classwork only (decision D7).
+ if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_CAPABILITIES.calculatorTechnique = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: true, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
++// Plane Space: only in a build with its switch on. No solution review (many builds are right, so there is no one worked
++// answer to show) and no assessment mode (it is not certified for a secure Test, and its meeting point is never drawn in one).
++if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
+ 
+ export const getToolCapabilities = (toolId) => TOOL_CAPABILITIES[toolId] || {};
+diff --git a/src/tools/toolCatalog.js b/src/tools/toolCatalog.js
+index 749871740..dcc3c02c7 100644
+--- a/src/tools/toolCatalog.js
++++ b/src/tools/toolCatalog.js
+@@ -2,7 +2,7 @@
+ // imports so Node-side consumers — the authoring contract generator, the
+ // validator and the test suites — can read the catalogue without pulling in
+ // the component tree. `toolRegistry.js` attaches the components to these.
+-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ export const TOOL_CATALOG = Object.freeze({
+   dataModelingLab: { label: 'Data Modeling Lab', courses: ['Algebra I', 'Algebra II'] },
+   regressionCalculator: { label: 'Regression Calculator', courses: ['Algebra I', 'Algebra II'] },
+@@ -38,6 +38,8 @@ export const TOOL_CATALOG = Object.freeze({
+   responseFormats: { label: 'Answer Formats', courses: ['Algebra I', 'Algebra II'] },
+   // Calculator technique items (functions/shared/learningDesignSwitches.mjs): only while the switch is on.
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: { label: 'Calculator Technique', courses: ['Algebra I'] } } : null),
++  // Plane Space (the same module): only while its switch is on.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra II'] } } : null),
+ });
+ 
+ export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));
+diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
+index f4ff74385..c3a6b626e 100644
+--- a/src/tools/toolRegistry.js
++++ b/src/tools/toolRegistry.js
+@@ -5,8 +5,9 @@ import { TOOL_CATALOG } from './toolCatalog';
+ import { getMobileToolProfile } from '../platform/mobile/mobileToolProfiles.js';
+ import RegisteredToolWorkView from './shared/RegisteredToolWorkView.jsx';
+ import { STAGE_3D_WORK_VIEW_IDS } from './workViewInventory.js';
+-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { calculatorTechniqueLoaders } from './calculatorTechnique/techniqueToolLoader.js';
++import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js';
+ 
+ const REGISTRY_WORK_VIEW_IDS = new Set([...STAGE_3D_WORK_VIEW_IDS, 'dataModelingLab', 'regressionCalculator']);
+ 
+@@ -42,6 +43,8 @@ const TOOL_LOADERS = {
+   responseFormats: () => import('./responseFormats/ResponseFormats.jsx'),
+   // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
++  // Plane Space: only with its switch on (the same module).
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null),
+ };
+ 
+ const TOOL_COMPONENTS = Object.fromEntries(
+diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
+index 0fd6c6413..ea96d5a7a 100644
+--- a/src/tools/toolSchemas.js
++++ b/src/tools/toolSchemas.js
+@@ -20,8 +20,9 @@ import { formAwareAnchorsForMode, resolveConstructionPolicy } from './graphing2/
+ import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
+ import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
+ import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
+-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
++import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+ const TOOL_IDS = new Set([
+   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
+   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
+@@ -31,6 +32,8 @@ const TOOL_IDS = new Set([
+ ]);
+ // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
+ if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_IDS.add('calculatorTechnique');
++// Plane Space: only in a build with its switch on (the same module).
++if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace');
+ 
+ const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
+ const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
+@@ -187,6 +190,11 @@ export const validateToolQuestion = (question = {}) => {
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && toolId === 'calculatorTechnique') {
+     errors.push(...calculatorTechniqueItemProblems(question));
+   }
++  // A Plane Space item, checked against what the tool can show and the server can mark. Off, the id is
++  // not in TOOL_IDS, so the item is refused above as an unknown tool.
++  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') {
++    errors.push(...planeSpaceQuestionProblems(question));
++  }
+ 
+   if (toolId === 'dataModelingLab') {
+     if (question.points && (!Array.isArray(question.points) || question.points.length < 3)) errors.push('dataModelingLab requires at least 3 data points.');
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 0b2ee119e..639b63840 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -25,7 +25,8 @@
+  * field, and the author either moves it to the draft-backed hook or writes down
+  * why it is only presentation.
+  */
+-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++import { planeSpacePersistence } from './planeSpace/planeSpacePersistence.js';
+ 
+ export const STUDENT_STATE_PERSISTENCE_MODES = Object.freeze(['draft-backed', 'read-only']);
+ 
+@@ -202,6 +203,8 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+   // Calculator technique items (only in a build with the switch on): the answer and the technique
+   // record are draft-backed; nothing is transient.
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: entry(['calculatorTechnique/CalculatorTechnique.jsx']) } : null),
++  // Plane Space (only in a build with its switch on): its entry is kept beside the tool, in planeSpacePersistence.js.
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
+     confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
+diff --git a/src/tools/workViewInventory.js b/src/tools/workViewInventory.js
+index f1a7e57cf..89a1de0ef 100644
+--- a/src/tools/workViewInventory.js
++++ b/src/tools/workViewInventory.js
+@@ -6,6 +6,8 @@
+ // (useMathUndoHistory, directly or through useFieldUndoHistory). Since pass 3
+ // (TOOL-2) every migrated tool does; tests/platform/workViewStage3D.test.mjs
+ // holds each declaration to its source.
++import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++
+ export const WORK_VIEW_INVENTORY = Object.freeze({
+   dataModelingLab: { status: 'migrated', stage: '1-2', capabilities: ['undo', 'numericControls', 'equationInput', 'tableData', 'task', 'help', 'primaryActions'] },
+   regressionCalculator: { status: 'migrated', stage: '202', capabilities: ['undo', 'numericControls', 'tableData', 'instruction', 'task', 'help', 'primaryActions'] },
+@@ -34,6 +36,8 @@ export const WORK_VIEW_INVENTORY = Object.freeze({
+   radicalWorkshop: { status: 'migrated', stage: '3D', capabilities: ['undo', 'numericControls', 'equationInput', 'instruction', 'task', 'help'] },
+   responseFormats: { status: 'migrated', stage: '3D', capabilities: ['undo', 'pointEditing', 'instruction', 'task', 'help'] },
+   solutionReview2: { status: 'exempt', stage: '3D', capabilities: [], reason: 'Read-only post-submission review; it has no editable mathematical workspace to enlarge or undo.' },
++  // Plane Space: only while its switch is on (functions/shared/learningDesignSwitches.mjs).
++  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { status: 'exempt', stage: 'planeSpace', capabilities: [], reason: 'It already fills the window with its picture beside its controls, sized to fit 1366 by 768; a second, enlarged copy has not been certified on the device matrix.' } } : null),
+ });
+ 
+ export const STAGE_3D_WORK_VIEW_IDS = Object.freeze(Object.entries(WORK_VIEW_INVENTORY)
+diff --git a/tests/browser/planeSpaceOn.vite.config.mjs b/tests/browser/planeSpaceOn.vite.config.mjs
+new file mode 100644
+index 000000000..851b1706b
+--- /dev/null
++++ b/tests/browser/planeSpaceOn.vite.config.mjs
+@@ -0,0 +1,27 @@
++/*
++ * The app's own Vite config with ONE change: the Plane Space switch ON
++ * (globalThis.__PLANE_SPACE__ = true), as a build would be after the owner
++ * flips functions/shared/learningDesignSwitches.mjs. Used only by Plane
++ * Space's browser checks (tests/browser/planeSpace*.mjs) and to measure what
++ * the tool adds to a build; the shipped constant is not touched.
++ *
++ *   npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort
++ *   npx vite build --config tests/browser/planeSpaceOn.vite.config.mjs --outDir <a folder outside the repository>
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-plane-space-on'),
++    define: { ...base.define, 'globalThis.__PLANE_SPACE__': 'true' },
++  };
++});
+diff --git a/tests/platform/planeSpaceRegistration.test.mjs b/tests/platform/planeSpaceRegistration.test.mjs
+new file mode 100644
+index 000000000..571be99bf
+--- /dev/null
++++ b/tests/platform/planeSpaceRegistration.test.mjs
+@@ -0,0 +1,118 @@
++/*
++ * PLANE SPACE, REGISTERED — WITH THE SWITCH ON.
++ *
++ * The build constant is set before anything is imported (this file is its own
++ * process). With it on, the tool is in every registry together, and its loader
++ * (src/tools/planeSpace/planeSpaceToolLoader.js, kept out of toolRegistry.js so
++ * that file's text names exactly what is mounted while off) is held to what the
++ * registry gates hold every loader to: its draft persistence declared, the
++ * shared grader imported by the component, live work reported.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const { TOOL_CATALOG, TOOL_CATALOG_IDS } = await import('../../src/tools/toolCatalog.js');
++const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++const { TOOL_STATE_PERSISTENCE, STUDENT_STATE_PERSISTENCE_MODES } = await import('../../src/tools/toolStatePersistence.js');
++const { WORK_VIEW_INVENTORY } = await import('../../src/tools/workViewInventory.js');
++const { WORK_VIEW_CERTIFICATION } = await import('../../src/tools/workViewCertificationManifest.js');
++const { auditMobileToolProfiles, MOBILE_TOOL_PROFILES } = await import('../../src/platform/mobile/mobileToolProfiles.js');
++const { QUESTION_WORK_SURFACES } = await import('../../functions/shared/questionValue.mjs');
++const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++const { GRADING_MANIFEST, REGISTRY_TOOL_IDS, GRADING_AUTHORITY } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++const { planeSpaceOn } = await import('../../functions/shared/learningDesignSwitches.mjs');
++
++const TEKS = [{ framework: 'teks', code: 'A2.3B' }];
++const BUILD_ITEM = Object.freeze({
++  questionId: 'q-planes-build', type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'onePoint', alignments: TEKS,
++  prompt: 'Tilt the planes until all three meet in exactly one point.',
++  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]],
++});
++const TURN_ITEM = Object.freeze({
++  questionId: 'q-planes-turn', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', alignments: TEKS,
++  prompt: 'Turn the planes until each is a flat wall.',
++  system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]],
++});
++
++test('on: the switch reads on, and the tool is in every registry together, for Algebra II', () => {
++  assert.equal(planeSpaceOn(), true);
++  assert.deepEqual(TOOL_CATALOG.planeSpace, { label: 'Plane Space', courses: ['Algebra II'] });
++  assert.ok(TOOL_CATALOG_IDS.includes('planeSpace'));
++  assert.equal(TOOL_CAPABILITIES.planeSpace.supportsAssessmentMode, false, 'never on a test');
++  assert.equal(TOOL_CAPABILITIES.planeSpace.supportsSolutionReview, false, 'many builds are right: there is no one worked answer');
++  assert.ok(REGISTRY_TOOL_IDS.includes('planeSpace'));
++  assert.equal(GRADING_MANIFEST.planeSpace.kind, 'tool');
++  assert.deepEqual(Object.keys(GRADING_MANIFEST.planeSpace.modes), ['build', 'turn']);
++  assert.ok(Object.values(GRADING_MANIFEST.planeSpace.modes).every((mode) => mode.authority === GRADING_AUTHORITY.SHARED_SERVER));
++  assert.equal(TOOL_GRADERS.planeSpace.toolId, 'planeSpace');
++  assert.deepEqual(TOOL_GRADERS.planeSpace.problems || [], []);
++  assert.ok(QUESTION_WORK_SURFACES.includes('planeSpace'));
++});
++
++test('on: the registries that must name every catalog tool, and no other, still agree', () => {
++  assert.deepEqual(Object.keys(WORK_VIEW_INVENTORY).sort(), [...TOOL_CATALOG_IDS].sort());
++  assert.deepEqual(Object.keys(WORK_VIEW_CERTIFICATION).sort(), [...TOOL_CATALOG_IDS].sort());
++  // Exempt from the enlarged Work View, and it says why to a reader.
++  assert.equal(WORK_VIEW_INVENTORY.planeSpace.status, 'exempt');
++  assert.ok(WORK_VIEW_INVENTORY.planeSpace.reason.length > 20);
++  assert.equal(WORK_VIEW_CERTIFICATION.planeSpace.status, 'exempt');
++  const phones = auditMobileToolProfiles();
++  assert.deepEqual([phones.missing, phones.extras, phones.invalid], [[], [], []]);
++  assert.equal(MOBILE_TOOL_PROFILES.planeSpace.dragWithTapFallback, true, 'every drag is also a button');
++});
++
++test('on: well-formed items validate; malformed ones are refused with the reason', () => {
++  assert.deepEqual(validateToolQuestion(BUILD_ITEM).errors, []);
++  assert.deepEqual(validateToolQuestion(TURN_ITEM).errors, []);
++  const refused = (item, pattern) => {
++    const { errors } = validateToolQuestion(item);
++    assert.ok(errors.some((error) => pattern.test(error)), `${pattern}: ${errors.join(' | ')}`);
++  };
++  refused({ ...BUILD_ITEM, mode: 'spin' }, /mode must be one of: build, turn/);
++  refused({ ...BUILD_ITEM, goal: 'anything' }, /build goal must be one of/);
++  refused({ ...BUILD_ITEM, startPlanes: [[0, 0, 0, 1], [0, 0, 1, 0], [0, 0, 1, 3]] }, /startPlanes must be three planes/);
++  refused({ ...BUILD_ITEM, startPlanes: [[1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]] }, /already meet the goal/);
++  refused({ ...BUILD_ITEM, goal: 'throughPoint' }, /throughPoint must be three whole numbers/);
++  refused({ ...TURN_ITEM, system: [[1, 1, 1, 6], [2, 2, 2, 12], [1, 2, -1, 2]] }, /exactly one solution/);
++  refused({ ...TURN_ITEM, system: [[2, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }, /whole-number solution/);
++  refused({ ...TURN_ITEM, system: [[1, 0, 0, 9], [0, 1, 0, 2], [0, 0, 1, 3]] }, /inside the picture/);
++  refused({ ...TURN_ITEM, system: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }, /already solved/);
++  refused({ ...TURN_ITEM, system: 'x + y + z = 6' }, /system must be three planes/);
++});
++
++test('on: the loader is held to what the registry gates hold every loader to', async () => {
++  const { planeSpaceLoaders, planeSpaceLabSample } = await import('../../src/tools/planeSpace/planeSpaceToolLoader.js');
++  assert.deepEqual(Object.keys(planeSpaceLoaders()), ['planeSpace']);
++  const loaderSource = read('src/tools/planeSpace/planeSpaceToolLoader.js');
++  const [, relative] = loaderSource.match(/planeSpace: \(\) => import\('\.\/([^']+)'\)/);
++  assert.equal(relative, 'PlaneSpace.jsx');
++  // Persistence (toolDraftPersistenceContract): declared, and the mounted file listed first.
++  const persistence = TOOL_STATE_PERSISTENCE.planeSpace;
++  assert.ok(STUDENT_STATE_PERSISTENCE_MODES.includes(persistence.studentStatePersistence));
++  assert.equal(persistence.sources[0], `planeSpace/${relative}`);
++  // Every useState in a mounted file is named with its reason (the same rule as the gate's).
++  persistence.sources.forEach((source) => {
++    const code = read(`src/tools/${source}`);
++    const fields = [...code.matchAll(/const\s*\[\s*([A-Za-z0-9_$]+)\s*,\s*set[A-Za-z0-9_$]*\s*\]\s*=\s*useState\(/g)].map((match) => match[1]);
++    fields.forEach((field) => assert.ok(persistence.transientState[field], `${source}: useState "${field}" has no declared reason`));
++  });
++  // Server grading coverage (serverGradingCoverageGate): the shared grader marks Check, live work reported.
++  const component = read(`src/tools/planeSpace/${relative}`);
++  assert.match(component, /serverGrading\/tools\/planeSpace\.mjs/);
++  assert.match(component, /useReportToolWork\(/);
++  assert.match(component, /gradeToolCheck\(planeSpaceGrader\(\)/);
++  // The Math Tools Lab's sample is a question the schema accepts.
++  assert.deepEqual(validateToolQuestion({ ...planeSpaceLabSample(), alignments: TEKS }).errors, []);
++});
++
++test('the registry calls the loader only inside the switched branch', () => {
++  const registry = read('src/tools/toolRegistry.js');
++  const uses = [...registry.matchAll(/planeSpaceLoaders/g)].length;
++  assert.equal(uses, 2, 'imported once, called once');
++  assert.match(registry, /\(globalThis\.__PLANE_SPACE__ \?\? PLANE_SPACE\) \? planeSpaceLoaders\(\) : null/);
++});
+diff --git a/tests/platform/planeSpaceSwitch.test.mjs b/tests/platform/planeSpaceSwitch.test.mjs
+new file mode 100644
+index 000000000..59466c3ca
+--- /dev/null
++++ b/tests/platform/planeSpaceSwitch.test.mjs
+@@ -0,0 +1,202 @@
++/*
++ * THE PLANE SPACE SWITCH, AS SHIPPED (OFF)
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
++ *
++ * One constant, functions/shared/learningDesignSwitches.mjs, read by the
++ * server and, through vite.config.js's define, by the build. This file runs
++ * with the constant as committed. It holds:
++ *   - the build's define equal to the constant, so the two cannot disagree;
++ *   - the constant OFF as shipped;
++ *   - with it off, the tool registered nowhere (catalog, registry, capabilities,
++ *     persistence, work view, phone profile, question value, schema, grading
++ *     manifest, graders), so a Plane Space item cannot be validated for assignment;
++ *   - with it off, the server holds a submitted Plane Space item for the teacher
++ *     instead of crediting the browser's claim;
++ *   - nothing a build with the switch off must drop has a side effect at import
++ *     (which is what keeps the off build byte for byte the build without the tool).
++ * The "on" state is in planeSpaceRegistration.test.mjs, which sets the build
++ * constant before importing (each node --test file is its own process).
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { PLANE_SPACE, planeSpaceOn, isPlaneSpaceItem } from '../../functions/shared/learningDesignSwitches.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++const BUILD_ITEM = Object.freeze({
++  questionId: 'q-planes-build',
++  type: 'planeSpace',
++  toolId: 'planeSpace',
++  mode: 'build',
++  goal: 'onePoint',
++  prompt: 'Tilt the planes until all three meet in exactly one point.',
++  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]],
++});
++// A build that does meet in one point: what a student who did the work would send.
++const BUILT = Object.freeze({ planes: [[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]] });
++
++test('the build reads the same constant: vite.config.js defines __PLANE_SPACE__ from it', async () => {
++  const source = read('vite.config.js');
++  assert.match(source, /import \{[^}]*\bPLANE_SPACE\b[^}]*\} from '\.\/functions\/shared\/learningDesignSwitches\.mjs'/);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__PLANE_SPACE__'], JSON.stringify(PLANE_SPACE));
++});
++
++test('the switch is OFF as shipped, and nothing has set the build constant in this process', () => {
++  assert.equal(PLANE_SPACE, false);
++  assert.equal(globalThis.__PLANE_SPACE__, undefined);
++  assert.equal(planeSpaceOn(), false);
++});
++
++test('a Plane Space item is recognised by its tool id or its type', () => {
++  assert.equal(isPlaneSpaceItem(BUILD_ITEM), true);
++  assert.equal(isPlaneSpaceItem({ type: 'planeSpace' }), true);
++  assert.equal(isPlaneSpaceItem({ toolId: 'planeSpace' }), true);
++  assert.equal(isPlaneSpaceItem({ type: 'systemsWorkspace', mode: 'spatial' }), false, "today's planes tool is not Plane Space");
++  assert.equal(isPlaneSpaceItem({ type: 'numeric' }), false);
++  assert.equal(isPlaneSpaceItem(null), false);
++  assert.equal(isPlaneSpaceItem('planeSpace'), false);
++});
++
++test('off: the tool is registered nowhere', async () => {
++  const { TOOL_CATALOG, TOOL_CATALOG_IDS } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { WORK_VIEW_INVENTORY } = await import('../../src/tools/workViewInventory.js');
++  const { MOBILE_TOOL_PROFILES } = await import('../../src/platform/mobile/mobileToolProfiles.js');
++  const { QUESTION_WORK_SURFACES } = await import('../../functions/shared/questionValue.mjs');
++  const { GRADING_MANIFEST, REGISTRY_TOOL_IDS, TOOL_GRADING_DECLARATIONS } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS, REGISTRY_TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  assert.equal('planeSpace' in TOOL_CATALOG, false);
++  assert.equal(TOOL_CATALOG_IDS.includes('planeSpace'), false);
++  assert.equal('planeSpace' in TOOL_CAPABILITIES, false);
++  assert.equal('planeSpace' in TOOL_STATE_PERSISTENCE, false);
++  assert.equal('planeSpace' in WORK_VIEW_INVENTORY, false);
++  assert.equal('planeSpace' in MOBILE_TOOL_PROFILES, false);
++  assert.equal(QUESTION_WORK_SURFACES.includes('planeSpace'), false);
++  assert.equal('planeSpace' in TOOL_GRADING_DECLARATIONS, false);
++  assert.equal('planeSpace' in GRADING_MANIFEST, false);
++  assert.equal(REGISTRY_TOOL_IDS.includes('planeSpace'), false);
++  assert.equal('planeSpace' in TOOL_GRADERS, false);
++  assert.equal('planeSpace' in REGISTRY_TOOL_GRADERS, false);
++  // The registry's own text names no Plane Space loader; the loader lives in its
++  // own module and is called only inside the switched branch.
++  const registry = read('src/tools/toolRegistry.js');
++  assert.doesNotMatch(registry, /import\('\.\/planeSpace\//);
++  assert.match(registry, /\.\.\.\(\(globalThis\.__PLANE_SPACE__ \?\? PLANE_SPACE\) \? planeSpaceLoaders\(\) : null\)/);
++});
++
++test('every registration asks the switch, in the one form a build can fold', () => {
++  // Each file names the tool only on a line that asks (globalThis.__PLANE_SPACE__ ?? PLANE_SPACE),
++  // or inside a block that line opens: with the constant defined false, the minifier drops it.
++  const guarded = /\(globalThis\.__PLANE_SPACE__ \?\? PLANE_SPACE\)/;
++  for (const file of [
++    'src/tools/toolCatalog.js', 'src/tools/toolRegistry.js', 'src/tools/toolCapabilities.js', 'src/tools/toolSchemas.js',
++    'src/tools/toolStatePersistence.js', 'src/tools/workViewInventory.js', 'src/platform/mobile/mobileToolProfiles.js',
++    'src/dev/MathToolsLab.jsx', 'functions/shared/questionValue.mjs',
++    'functions/shared/serverGrading/gradingManifest.mjs', 'functions/shared/serverGrading/toolGraders.mjs',
++  ]) {
++    const lines = executableSource(read(file)).split('\n');
++    const naming = lines.filter((line) => /planeSpace(?!ToolLoader|Persistence\.js|Math\.mjs|\.mjs)/.test(line) && !/^\s*import /.test(line));
++    assert.ok(naming.length >= 1, `${file} registers the tool`);
++    naming.forEach((line) => {
++      const index = lines.indexOf(line);
++      const opened = guarded.test(line) || guarded.test(lines[index - 1] || '');
++      assert.ok(opened, `${file}: "${line.trim().slice(0, 90)}" is not behind the switch`);
++    });
++  }
++});
++
++test('off: a Plane Space item cannot be validated for assignment', async () => {
++  const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++  const { errors } = validateToolQuestion(BUILD_ITEM);
++  assert.ok(errors.some((error) => /Unknown missing-tool id: planeSpace/.test(error)), errors.join(' | '));
++});
++
++test('off: the server never grades a Plane Space item', async () => {
++  const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const response = buildToolResponse({ question: BUILD_ITEM, toolId: 'planeSpace', work: structuredClone(BUILT) });
++  const result = gradeServerResponse({ question: BUILD_ITEM, response });
++  assert.equal(result.graded, false);
++  // Asked directly, the grader itself refuses while off.
++  const { planeSpaceGrader, PLANE_SPACE_OFF } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
++  const direct = planeSpaceGrader().grade(BUILD_ITEM, structuredClone(BUILT));
++  assert.equal(direct.graded, false);
++  assert.equal(direct.reason, PLANE_SPACE_OFF);
++});
++
++const ASSIGNMENT = { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' };
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++const FORGED_CORRECT = { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100 };
++
++const ingest = async (question, response) => {
++  const { buildIngestedAttempt } = await import('../../functions/shared/submissionIngestion.mjs');
++  const { buildSubmissionEnvelope, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++  return buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: `act-${question.questionId}`,
++      kind: 'ordinarySubmission',
++      studentId: 'S1',
++      assignmentId: 'A1',
++      questionIndex: 0,
++      questionId: question.questionId,
++      activityRole: 'practice',
++      capturedAt: CAPTURED_AT,
++      previousTotalAttempts: 0,
++      record: FORGED_CORRECT,
++      response,
++    })),
++    assignment: ASSIGNMENT,
++    question,
++    canonicalRecord: null,
++    ingestedAt: CAPTURED_AT + 1000,
++  });
++};
++
++test("off: a submitted Plane Space item is held for the teacher, never credited on the browser's claim", async () => {
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const withWork = await ingest(BUILD_ITEM, buildToolResponse({ question: BUILD_ITEM, toolId: 'planeSpace', work: structuredClone(BUILT) }));
++  assert.deepEqual(withWork, { blocked: true, reason: 'plane-space-off' });
++  assert.deepEqual(await ingest(BUILD_ITEM, null), { blocked: true, reason: 'plane-space-off' });
++  // Named by its type alone: still held.
++  const byType = { ...BUILD_ITEM, questionId: 'q-planes-2', toolId: undefined };
++  assert.deepEqual(await ingest(byType, null), { blocked: true, reason: 'plane-space-off' });
++});
++
++test('off: an ordinary question, and today\'s planes question, are ingested exactly as before (the controls)', async () => {
++  const literal = { questionId: 'q-lit', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] };
++  const graded = await ingest(literal, { kind: 'scalar', type: 'literal', value: 'WRONG', fields: [] });
++  assert.equal(graded.blocked, false);
++  assert.equal(graded.gradedBy, 'server');
++  assert.equal(graded.record.status, 'attempted');
++  const spatial = { questionId: 'q-spatial', type: 'systemsWorkspace', toolId: 'systemsWorkspace', mode: 'spatial', equations: ['x + y + z = 3', 'x - y = 0', 'z = 1'], variables: ['x', 'y', 'z'] };
++  const held = await ingest(spatial, null);
++  assert.notEqual(held.reason, 'plane-space-off');
++});
++
++test('the refusal is asked only off the build: a browser build folds the line away', () => {
++  const source = read('functions/shared/submissionIngestion.mjs');
++  assert.match(source, /if \(globalThis\.__PLANE_SPACE__ !== false && !planeSpaceOn\(\) && isPlaneSpaceItem\(gradingQuestion\)\) \{\s*return \{ blocked: true, reason: 'plane-space-off' \};/);
++});
++
++test('what an off build must drop does nothing at import', () => {
++  // src/tools/toolSchemas.js imports the mathematics for its question check, and the grading registries
++  // import the declaration and the grader. A top-level call the minifier cannot prove harmless would stay
++  // in every build: the tables are marked pure, and the declaration and grader are built on first use.
++  // Read with its comments: the pure mark IS a comment.
++  const mathText = read('functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++  const math = executableSource(mathText);
++  const bare = mathText.split('\n').filter((line) => /Object\.freeze\(/.test(line) && !/\/\* @__PURE__ \*\/ Object\.freeze\(/.test(line));
++  assert.deepEqual(bare, [], 'every Object.freeze in planeSpaceMath.mjs carries /* @__PURE__ */');
++  const topLevelCalls = math.split('\n').filter((line) => /^(?:export )?const \w+ = [^=(]*\$\{/.test(line));
++  assert.deepEqual(topLevelCalls, [], 'no top-level template that reads another constant');
++  const declaration = executableSource(read('functions/shared/serverGrading/declarations/planeSpace.mjs'));
++  assert.match(declaration, /let built = null;\s*export const planeSpaceDeclaration = \(\) => \{\s*if \(!built\) \{\s*built = declareTool\(/);
++  const grader = executableSource(read('functions/shared/serverGrading/tools/planeSpace.mjs'));
++  assert.match(grader, /let bound = null;\s*export const planeSpaceGrader = \(\) => \{\s*if \(!bound\) \{\s*bound = bindToolGrader\(planeSpaceDeclaration\(\), 'planeSpace',/);
++});
+diff --git a/tests/tools/planeSpaceMath.test.mjs b/tests/tools/planeSpaceMath.test.mjs
+new file mode 100644
+index 000000000..fac14aad3
+--- /dev/null
++++ b/tests/tools/planeSpaceMath.test.mjs
+@@ -0,0 +1,322 @@
++/*
++ * PLANE SPACE'S EXACT ARITHMETIC (functions/shared/toolMath/planeSpace/planeSpaceMath.mjs).
++ *
++ * The file decides how three planes meet and whether a move is legal, for the
++ * browser's picture and the server's mark alike. Here it is held against a
++ * second method that shares none of its code (determinants and minors in
++ * BigInt, below), over every small system and thousands of seeded ones.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  BUILD_GOALS, BUILD_LIMITS, DEFAULT_BUILD_START, PLANE_SPACE_BOX, TURN_LIMITS,
++  applyMove, axisNote, buildStartOf, commonPointExact, describeMeeting, equationText, exactRank, gcdOf,
++  isBuildablePlane, isPlane, isPlaneTriple, isSolvedForm, judgeBuild, meetingSentences, moveText,
++  planeSpaceQuestionProblems, planeThroughPoint, planesIdentical, planesParallel, refusalWords, replayMoves,
++  samePlaneNumbers, soloCount, soloVariable, systemText, tidyDivisor, turnSystemOf,
++} from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++
++/* ---- the second method: rank from minors, nothing shared with exactRank ---- */
++const big = (rows) => rows.map((row) => row.map(BigInt));
++const det2 = (a, b, c, d) => a * d - b * c;
++const det3 = (m) => m[0][0] * det2(m[1][1], m[1][2], m[2][1], m[2][2])
++  - m[0][1] * det2(m[1][0], m[1][2], m[2][0], m[2][2])
++  + m[0][2] * det2(m[1][0], m[1][1], m[2][0], m[2][1]);
++const pick = (items, size) => (size === 0 ? [[]] : items.flatMap((item, index) => pick(items.slice(index + 1), size - 1).map((rest) => [item, ...rest])));
++const minorRank = (rows) => {
++  const m = big(rows);
++  const columns = [...m[0].keys()];
++  const rowIds = [...m.keys()];
++  if (m.length >= 3 && pick(columns, 3).some((cols) => pick(rowIds, 3).some((ids) => det3(ids.map((id) => cols.map((col) => m[id][col]))) !== 0n))) return 3;
++  if (m.length >= 2 && pick(columns, 2).some(([c1, c2]) => pick(rowIds, 2).some(([r1, r2]) => det2(m[r1][c1], m[r1][c2], m[r2][c1], m[r2][c2]) !== 0n))) return 2;
++  return m.some((row) => row.some((value) => value !== 0n)) ? 1 : 0;
++};
++
++// A small seeded generator (mulberry32): the same systems on every machine.
++const seeded = (seed) => () => {
++  let t = (seed += 0x6d2b79f5);
++  t = Math.imul(t ^ (t >>> 15), t | 1);
++  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++};
++const wholeBetween = (random, low, high) => low + Math.floor(random() * (high - low + 1));
++
++test('rank agrees with the rank found from minors: every 2-row case with small numbers, and 6,000 seeded 3-row systems', () => {
++  let checked = 0;
++  const values = [-2, -1, 0, 1, 2];
++  for (const a of values) for (const b of values) for (const c of values) for (const d of values) for (const e of values) for (const f of values) {
++    const rows = [[a, b, c], [d, e, f]];
++    assert.equal(exactRank(rows), minorRank(rows), JSON.stringify(rows));
++    checked += 1;
++  }
++  const random = seeded(20261222);
++  for (let index = 0; index < 6000; index += 1) {
++    // Half are made dependent on purpose, or nearly every system would have rank 3.
++    const first = [0, 0, 0, 0].map(() => wholeBetween(random, -4, 4));
++    const second = [0, 0, 0, 0].map(() => wholeBetween(random, -4, 4));
++    const mix = [wholeBetween(random, -3, 3), wholeBetween(random, -3, 3)];
++    const third = index % 2
++      ? first.map((value, column) => mix[0] * value + mix[1] * second[column] + (column === 3 && index % 4 === 1 ? wholeBetween(random, 0, 2) : 0))
++      : [0, 0, 0, 0].map(() => wholeBetween(random, -4, 4));
++    const rows = [first, second, third];
++    assert.equal(exactRank(rows), minorRank(rows), JSON.stringify(rows));
++    assert.equal(exactRank(rows.map((row) => row.slice(0, 3))), minorRank(rows.map((row) => row.slice(0, 3))), JSON.stringify(rows));
++    checked += 1;
++  }
++  assert.equal(checked, 5 ** 6 + 6000);
++});
++
++test('rank does not lose a digit where ordinary numbers would', () => {
++  // The determinant of this matrix is exactly 1, from products near 10^18: beyond what a double holds.
++  const n = 999_999;
++  assert.equal(exactRank([[n, n + 1, 0], [n - 1, n, 0], [0, 0, 1]]), 3);
++  assert.equal(exactRank([[n, n + 1, 5], [2 * n, 2 * n + 2, 10], [3 * n, 3 * n + 3, 15]]), 1);
++  // n^2 * 1 - n * n = 0 exactly: rank 1, where a rounded product could say 2.
++  assert.equal(exactRank([[n * n, n], [n, 1]]), 1);
++});
++
++test('how three planes meet: each of the eight pictures, named', () => {
++  const picture = (planes) => { const m = describeMeeting(planes); return [m.pairs.map((pair) => pair.relation).join(','), m.all]; };
++  assert.deepEqual(picture([[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]]), ['line,line,line', 'point']);
++  assert.deepEqual(picture([[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]]), ['parallel,parallel,parallel', 'none']);
++  assert.deepEqual(picture([[0, 0, 1, 0], [0, 0, 1, 3], [1, 0, 0, 1]]), ['parallel,line,line', 'none']);
++  // A prism: every pair meets, the three lines never do.
++  assert.deepEqual(picture([[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 6]]), ['line,line,line', 'none']);
++  // A book: three pages on one spine.
++  assert.deepEqual(picture([[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 3]]), ['line,line,line', 'line']);
++  assert.deepEqual(picture([[1, 1, 1, 3], [2, 2, 2, 6], [1, 0, 0, 1]]), ['same,line,line', 'line']);
++  assert.deepEqual(picture([[1, 1, 1, 3], [2, 2, 2, 6], [1, 1, 1, 5]]), ['same,parallel,parallel', 'none']);
++  assert.deepEqual(picture([[1, 1, 1, 3], [2, 2, 2, 6], [-1, -1, -1, -3]]), ['same,same,same', 'plane']);
++  assert.equal(planesParallel([1, 2, 3, 4], [2, 4, 6, 9]), true);
++  assert.equal(planesIdentical([1, 2, 3, 4], [2, 4, 6, 9]), false);
++  assert.equal(planesIdentical([1, 2, 3, 4], [-2, -4, -6, -8]), true);
++});
++
++test('the words say the same picture, pair by pair and then all three', () => {
++  assert.deepEqual(meetingSentences([[0, 0, 1, 0], [0, 0, 1, 3], [1, 0, 0, 1]]), [
++    'A and B are parallel and never meet.', 'A and C meet in a line.', 'B and C meet in a line.', 'No point is on all three.',
++  ]);
++  assert.deepEqual(meetingSentences([[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]]).at(-1), 'All three meet in one point.');
++  assert.equal(meetingSentences([[1, 1, 1, 3], [2, 2, 2, 6], [1, 0, 0, 1]])[0], 'A and B are the same plane.');
++});
++
++test('the one common point is exact, and is on all three planes; none when the planes do not meet in one', () => {
++  assert.deepEqual(commonPointExact([[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]]), [
++    { numerator: 1, denominator: 1 }, { numerator: 2, denominator: 1 }, { numerator: 3, denominator: 1 },
++  ]);
++  assert.deepEqual(commonPointExact([[2, 0, 0, 1], [0, -3, 0, 2], [0, 0, 1, 0]]), [
++    { numerator: 1, denominator: 2 }, { numerator: -2, denominator: 3 }, { numerator: 0, denominator: 1 },
++  ]);
++  assert.equal(commonPointExact([[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 6]]), null);
++  const random = seeded(7);
++  let withPoint = 0;
++  for (let index = 0; index < 2000; index += 1) {
++    const planes = [0, 1, 2].map(() => [0, 0, 0, 0].map(() => wholeBetween(random, -5, 5)));
++    const point = commonPointExact(planes);
++    assert.equal(point !== null, minorRank(planes.map((plane) => plane.slice(0, 3))) === 3);
++    if (!point) continue;
++    withPoint += 1;
++    // Substituted back with whole numbers only: a·(n/d) summed over a common denominator.
++    planes.forEach((plane) => {
++      const common = point.reduce((product, coordinate) => product * BigInt(coordinate.denominator), 1n);
++      const left = point.reduce((sum, coordinate, axis) => sum + BigInt(plane[axis]) * BigInt(coordinate.numerator) * (common / BigInt(coordinate.denominator)), 0n);
++      assert.equal(left, BigInt(plane[3]) * common, JSON.stringify(planes));
++    });
++    point.forEach((coordinate) => assert.equal(gcdOf([coordinate.numerator, coordinate.denominator]), 1));
++  }
++  assert.ok(withPoint > 1500);
++});
++
++test('what counts as a plane, and as one the build controls can reach', () => {
++  assert.equal(isPlane([1, 0, 0, 5]), true);
++  assert.equal(isPlane([0, 0, 0, 5]), false, 'no letter at all is not a plane');
++  assert.equal(isPlane([1, 0, 0]), false);
++  assert.equal(isPlane([1, 0.5, 0, 5]), false);
++  assert.equal(isPlane(['1', 0, 0, 5]), false, 'a number in quotes is not a whole number');
++  assert.equal(isPlane([1, 0, 0, NaN]), false);
++  assert.equal(isPlane([1, 0, 0, TURN_LIMITS.entry + 1]), false);
++  assert.equal(isPlane(null), false);
++  assert.equal(isPlaneTriple([[1, 0, 0, 5], [0, 1, 0, 5]]), false);
++  assert.equal(isBuildablePlane([BUILD_LIMITS.coefficient, -BUILD_LIMITS.coefficient, 0, BUILD_LIMITS.constant]), true);
++  assert.equal(isBuildablePlane([BUILD_LIMITS.coefficient + 1, 0, 0, 0]), false);
++  assert.equal(isBuildablePlane([1, 0, 0, BUILD_LIMITS.constant + 1]), false);
++  assert.equal(samePlaneNumbers([[1, 2, 3, 4]], [[1, 2, 3, 4]]), true);
++  assert.equal(samePlaneNumbers([[1, 2, 3, 4]], [[1, 2, 3, 5]]), false);
++  assert.equal(samePlaneNumbers([[1, 2, 3, 4]], null), false);
++});
++
++test('equations and moves are written the way a student writes them', () => {
++  assert.equal(equationText([2, -1, 1, 3]), '2x \u2212 y + z = 3');
++  assert.equal(equationText([-1, 0, 4, -7]), '\u2212x + 4z = \u22127');
++  assert.equal(equationText([0, 0, 1, 3]), 'z = 3');
++  assert.equal(equationText([0, -3, -1, -9]), '\u22123y \u2212 z = \u22129');
++  assert.equal(systemText([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]), 'A: x = 1; B: y = 2; C: z = 3');
++  assert.equal(moveText({ type: 'add', target: 1, source: 0, k: -2 }), 'B \u2192 B \u2212 2\u00b7A');
++  assert.equal(moveText({ type: 'add', target: 2, source: 1, k: 1 }), 'C \u2192 C + B');
++  assert.equal(moveText({ type: 'scale', target: 2, k: -1 }), 'C \u2192 (\u22121)\u00b7C');
++  assert.equal(moveText({ type: 'divide', target: 2, k: -7 }), 'C \u2192 C \u00f7 (\u22127)');
++  assert.equal(axisNote([0, -3, -1, -9]), 'No x: this plane runs parallel to the x-axis.');
++  assert.equal(axisNote([0, 0, 1, 3]), 'A flat wall: only z is left.');
++  assert.equal(axisNote([1, 1, 1, 6]), '');
++  assert.equal(tidyDivisor([0, 0, -7, -21]), -7);
++  assert.equal(tidyDivisor([2, 4, 6, 8]), 2);
++  assert.equal(tidyDivisor([1, 2, 3, 4]), 1);
++});
++
++test('a build is judged from its numbers, goal by goal, and many different builds are right', () => {
++  const met = (question, planes) => judgeBuild(question, planes).map((requirement) => requirement.met);
++  // onePoint: three quite different right answers.
++  for (const planes of [[[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]], [[1, 1, 1, 0], [1, -1, 0, 0], [0, 1, 2, 0]], [[3, -2, 1, 15], [-1, 3, 2, -7], [2, 2, -3, 4]]]) {
++    assert.deepEqual(met({ goal: 'onePoint' }, planes), [true], JSON.stringify(planes));
++  }
++  assert.deepEqual(met({ goal: 'onePoint' }, [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 6]]), [false]);
++  // throughPoint: each plane answered for by name, then "only that point".
++  const star = { goal: 'throughPoint', throughPoint: [2, 1, 3] };
++  assert.deepEqual(met(star, [[1, 1, 1, 6], [1, -1, 0, 1], [0, 1, 2, 7]]), [true, true, true, true]);
++  assert.deepEqual(met(star, [[1, 1, 1, 6], [1, -1, 0, 0], [0, 1, 2, 7]]), [true, false, true, true]);
++  // All three through the star, but sharing a whole line through it.
++  assert.deepEqual(met(star, [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 3]]), [true, true, true, false]);
++  assert.equal(judgeBuild({ goal: 'throughPoint' }, DEFAULT_BUILD_START.map((plane) => [...plane])), null, 'no point named: not a question this can judge');
++  // noSolutionNoParallel: the prism is right; parallel planes are not the challenge.
++  const prism = { goal: 'noSolutionNoParallel' };
++  assert.deepEqual(met(prism, [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 6]]), [true, true]);
++  assert.deepEqual(met(prism, [[0, 0, 1, -3], [0, 0, 1, 0], [1, 0, 0, 3]]), [false, true]);
++  assert.deepEqual(met(prism, [[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]]), [true, false]);
++  // sharedLine: the book is right; the same plane twice is not three planes.
++  const book = { goal: 'sharedLine' };
++  assert.deepEqual(met(book, [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 3]]), [true, true]);
++  assert.deepEqual(met(book, [[1, 1, 1, 3], [2, 2, 2, 6], [1, 0, 0, 1]]), [false, false]);
++  assert.deepEqual(met(book, [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 6]]), [true, false]);
++  assert.deepEqual(BUILD_GOALS, ['onePoint', 'throughPoint', 'noSolutionNoParallel', 'sharedLine']);
++  assert.equal(planeThroughPoint([1, 1, 1, 6], [2, 1, 3]), true);
++  assert.equal(planeThroughPoint([1, 1, 1, 6], [2, 1, 4]), false);
++});
++
++test('a build opens on the question\'s planes, or on three level floors', () => {
++  assert.deepEqual(buildStartOf({}), [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]]);
++  assert.deepEqual(buildStartOf({ startPlanes: [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 4]] }), [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 4]]);
++  assert.deepEqual(buildStartOf({ startPlanes: [[9, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 4]] }), [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]], 'planes the controls cannot reach are not a start');
++  const start = buildStartOf({});
++  start[0][3] = 99;
++  assert.equal(DEFAULT_BUILD_START[0][3], -3, 'a copy: the shared start cannot be changed through it');
++});
++
++const SYSTEM = [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]];
++// One solving path for SYSTEM (the point is (1, 2, 3)).
++const PATH = [
++  { type: 'add', target: 1, source: 0, k: -2 }, // B: -3y - z = -9
++  { type: 'add', target: 2, source: 0, k: -1 }, // C: y - 2z = -4
++  { type: 'add', target: 1, source: 2, k: 3 }, // B: -7z = -21
++  { type: 'divide', target: 1, k: -7 }, // B: z = 3
++  { type: 'add', target: 2, source: 1, k: 2 }, // C: y = 2
++  { type: 'add', target: 0, source: 1, k: -1 }, // A: x + y = 3
++  { type: 'add', target: 0, source: 2, k: -1 }, // A: x = 1
++];
++
++test('a legal move changes one equation and leaves the others, and the first system, alone', () => {
++  const before = structuredClone(SYSTEM);
++  const step = applyMove(SYSTEM, PATH[0]);
++  assert.deepEqual(step, { ok: true, rows: [[1, 1, 1, 6], [0, -3, -1, -9], [1, 2, -1, 2]] });
++  assert.deepEqual(SYSTEM, before);
++  assert.notEqual(step.rows[0], SYSTEM[0], 'new rows, not the old ones handed back');
++  assert.deepEqual(applyMove([[2, 4, 6, 8], [0, 1, 0, 0], [0, 0, 1, 0]], { type: 'divide', target: 0, k: 2 }).rows[0], [1, 2, 3, 4]);
++  assert.deepEqual(applyMove([[1, 2, 3, 4], [0, 1, 0, 0], [0, 0, 1, 0]], { type: 'scale', target: 0, k: -3 }).rows[0], [-3, -6, -9, -12]);
++  // A division that leaves a zero leaves 0, never -0 (which would not equal 0 in a strict comparison of work).
++  const divided = applyMove([[0, 0, -7, -21], [0, 1, 0, 0], [1, 0, 0, 0]], { type: 'divide', target: 0, k: -7 }).rows[0];
++  assert.deepEqual(divided, [0, 0, 1, 3]);
++  assert.ok(divided.every((value) => !Object.is(value, -0)));
++});
++
++test('an illegal move is refused, with the reason, and nothing changes', () => {
++  const refused = (move, reason, rows = SYSTEM) => assert.deepEqual(applyMove(rows, move), { ok: false, reason }, JSON.stringify(move));
++  refused({ type: 'add', target: 0, source: 0, k: 2 }, 'needs-another-plane');
++  refused({ type: 'add', target: 0, k: 2 }, 'needs-another-plane');
++  refused({ type: 'add', target: 0, source: 1, k: 0 }, 'bad-multiplier');
++  refused({ type: 'add', target: 0, source: 1, k: 1.5 }, 'bad-multiplier');
++  refused({ type: 'add', target: 0, source: 1, k: '2' }, 'bad-multiplier');
++  refused({ type: 'add', target: 0, source: 1, k: TURN_LIMITS.multiplier + 1 }, 'bad-multiplier');
++  refused({ type: 'scale', target: 0, k: 0 }, 'times-zero');
++  refused({ type: 'scale', target: 0, k: 1 / 3 }, 'bad-multiplier');
++  refused({ type: 'divide', target: 0, k: 0 }, 'divide-by-zero');
++  refused({ type: 'divide', target: 0, k: 2 }, 'not-even');
++  refused({ type: 'divide', target: 0, k: 0.5 }, 'bad-multiplier');
++  refused({ type: 'swap', target: 0, source: 1 }, 'not-a-move');
++  refused({ type: 'add', target: 3, source: 1, k: 1 }, 'not-a-move');
++  refused({ type: 'add', target: '0', source: 1, k: 1 }, 'not-a-move');
++  refused(null, 'not-a-move');
++  refused('B → B − 2·A', 'not-a-move');
++  refused({ type: 'scale', target: 0, k: 12 }, 'too-large', [[90_000, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]]);
++  // Adding the opposite of a parallel plane would leave "0 = something": no plane.
++  refused({ type: 'add', target: 0, source: 1, k: -1 }, 'not-a-plane', [[1, 1, 1, 6], [1, 1, 1, 2], [0, 0, 1, 0]]);
++  for (const reason of ['not-a-move', 'needs-another-plane', 'bad-multiplier', 'times-zero', 'divide-by-zero', 'not-even', 'too-large', 'not-a-plane', 'too-many']) {
++    assert.ok(refusalWords(reason).length > 8, reason);
++  }
++  assert.match(refusalWords('too-many'), new RegExp(`more than ${TURN_LIMITS.moves} moves`));
++  assert.equal(refusalWords('something else'), refusalWords('not-a-move'));
++});
++
++test('replaying a path reaches the solved form; an illegal move stops the replay where it is', () => {
++  const solved = replayMoves(SYSTEM, PATH);
++  assert.deepEqual(solved, { legal: true, rows: [[1, 0, 0, 1], [0, 0, 1, 3], [0, 1, 0, 2]], applied: 7, refusedAt: null, reason: null });
++  assert.equal(isSolvedForm(solved.rows), true);
++  const broken = replayMoves(SYSTEM, [PATH[0], { type: 'divide', target: 1, k: 2 }, PATH[1]]);
++  assert.deepEqual(broken, { legal: false, rows: [[1, 1, 1, 6], [0, -3, -1, -9], [1, 2, -1, 2]], applied: 1, refusedAt: 2, reason: 'not-even' });
++  assert.deepEqual(replayMoves(SYSTEM, []), { legal: true, rows: SYSTEM, applied: 0, refusedAt: null, reason: null });
++  assert.deepEqual(replayMoves(SYSTEM, 'moves').applied, 0);
++  const tooMany = replayMoves(SYSTEM, Array.from({ length: TURN_LIMITS.moves + 1 }, () => ({ type: 'scale', target: 0, k: -1 })));
++  assert.equal(tooMany.legal, false);
++  assert.equal(tooMany.reason, 'too-many');
++  assert.deepEqual(tooMany.rows, SYSTEM, 'nothing is applied from a list that is too long');
++});
++
++test('every legal move keeps the solution: 3,000 seeded moves on systems with one whole-number point', () => {
++  const random = seeded(99);
++  let legalMoves = 0;
++  for (let round = 0; round < 300; round += 1) {
++    // A system built from a known point, so the point is whole.
++    const point = [0, 1, 2].map(() => wholeBetween(random, -PLANE_SPACE_BOX, PLANE_SPACE_BOX));
++    let rows;
++    do {
++      rows = [0, 1, 2].map(() => { const normal = [0, 1, 2].map(() => wholeBetween(random, -3, 3)); return [...normal, normal.reduce((sum, value, axis) => sum + value * point[axis], 0)]; });
++    } while (!isPlaneTriple(rows) || minorRank(rows.map((row) => row.slice(0, 3))) !== 3);
++    for (let step = 0; step < 10; step += 1) {
++      const type = ['add', 'add', 'add', 'scale', 'divide'][wholeBetween(random, 0, 4)];
++      const target = wholeBetween(random, 0, 2);
++      const move = type === 'add'
++        ? { type, target, source: (target + wholeBetween(random, 1, 2)) % 3, k: wholeBetween(random, 1, 4) * (random() < 0.5 ? -1 : 1) }
++        : { type, target, k: type === 'divide' ? tidyDivisor(rows[target]) : wholeBetween(random, 2, 3) * (random() < 0.5 ? -1 : 1) };
++      const result = applyMove(rows, move);
++      if (!result.ok) { assert.equal(result.reason, 'too-large', JSON.stringify(move)); continue; }
++      legalMoves += 1;
++      rows = result.rows;
++      rows.forEach((row) => assert.equal(planeThroughPoint(row, point), true, 'the meeting point never moves'));
++      assert.equal(minorRank(rows.map((row) => row.slice(0, 3))), 3);
++    }
++  }
++  assert.ok(legalMoves > 2900, String(legalMoves));
++});
++
++test('the solved form is each letter alone, once each, with 1 in front', () => {
++  assert.equal(isSolvedForm([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]), true);
++  assert.equal(isSolvedForm([[0, 0, 1, 3], [1, 0, 0, 1], [0, 1, 0, 2]]), true, 'in any order');
++  assert.equal(isSolvedForm([[2, 0, 0, 2], [0, 1, 0, 2], [0, 0, 1, 3]]), false, '2x = 2 is not yet x = 1');
++  assert.equal(isSolvedForm([[-1, 0, 0, -1], [0, 1, 0, 2], [0, 0, 1, 3]]), false);
++  assert.equal(isSolvedForm([[1, 0, 0, 1], [1, 0, 0, 1], [0, 0, 1, 3]]), false, 'x twice and no y');
++  assert.equal(isSolvedForm([[1, 1, 0, 3], [0, 1, 0, 2], [0, 0, 1, 3]]), false);
++  assert.equal(soloVariable([0, 1, 0, 2]), 1);
++  assert.equal(soloVariable([0, 2, 0, 4]), -1);
++  assert.equal(soloCount([[1, 1, 0, 3], [0, 1, 0, 2], [0, 0, 1, 3]]), 2);
++});
++
++test('a question is checked before a student can meet it', () => {
++  assert.deepEqual(planeSpaceQuestionProblems({ mode: 'build', goal: 'onePoint' }), []);
++  assert.deepEqual(planeSpaceQuestionProblems({ mode: 'build', goal: 'throughPoint', throughPoint: [2, 1, 3], startPlanes: [[1, 1, 1, 0], [1, -1, 0, 0], [0, 1, 2, 0]] }), []);
++  assert.deepEqual(planeSpaceQuestionProblems({ mode: 'turn', system: SYSTEM }), []);
++  assert.equal(planeSpaceQuestionProblems({}).length, 1);
++  assert.match(planeSpaceQuestionProblems({ mode: 'build', goal: 'throughPoint', throughPoint: [2, 1, 30] })[0], /throughPoint must be three whole numbers from -6 to 6/);
++  assert.match(planeSpaceQuestionProblems({ mode: 'turn', system: [[1, 1, 1, 6], [2, -1, 1, 3], [100, 2, -1, 2]] })[0], /no larger than 99/);
++  assert.deepEqual(turnSystemOf({ system: SYSTEM }), SYSTEM);
++  assert.equal(turnSystemOf({ system: [[1, 1, 1, 6]] }), null);
++  assert.equal(turnSystemOf({}), null);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025..17e136447 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,7 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+-import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -56,6 +56,8 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
++      // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
++      'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+
+
+From 4bb53ef5ebedf343bf24ca68aa8c16aef63ce38c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:42:59 +0000
+Subject: [PATCH 2/3] PLANE-SPACE-1-SWITCH: switch-ledger records and the
+ lane's notes
+
+34 hunks in 19 files, all box b (behind PLANE_SPACE, off as shipped).
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/learningDesignSwitches.mjs.json    |  3 +++
+ .../functions/shared/questionValue.mjs.json   |  4 ++++
+ .../declarations/planeSpace.mjs.json          |  3 +++
+ .../serverGrading/gradingManifest.mjs.json    |  4 ++++
+ .../shared/serverGrading/toolGraders.mjs.json |  4 ++++
+ .../serverGrading/tools/planeSpace.mjs.json   |  3 +++
+ .../shared/submissionIngestion.mjs.json       |  4 ++++
+ .../planeSpace/planeSpaceMath.mjs.json        |  3 +++
+ .../switch-ledger/notes/build-plane-space.md  | 20 +++++++++++++++++++
+ .../src/dev/MathToolsLab.jsx.json             |  4 ++++
+ .../mobile/mobileToolProfiles.js.json         |  4 ++++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json  |  3 +++
+ .../planeSpace/planeSpacePersistence.js.json  |  3 +++
+ .../planeSpace/planeSpaceToolLoader.js.json   |  3 +++
+ .../src/tools/toolCapabilities.js.json        |  4 ++++
+ .../src/tools/toolCatalog.js.json             |  4 ++++
+ .../src/tools/toolRegistry.js.json            |  5 +++++
+ .../src/tools/toolSchemas.js.json             |  6 ++++++
+ .../src/tools/toolStatePersistence.js.json    |  4 ++++
+ .../src/tools/workViewInventory.js.json       |  4 ++++
+ 20 files changed, 92 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/build-plane-space.md
+ create mode 100644 docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/workViewInventory.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+new file mode 100644
+index 000000000..3ab58fd3a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5875b18e1a314e8e","at":"+44,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+new file mode 100644
+index 000000000..9bcb36e48
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3213767d2e1ddd54","at":"+727,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'tur Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fb4b9aaa4a8784bb","at":"+72","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+new file mode 100644
+index 000000000..c7a54e4d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"abf5f9dcf9e71cb8","at":"+1,43 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+new file mode 100644
+index 000000000..6000dda94
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7f5de23557c7e2fc","at":"+105,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+new file mode 100644
+index 000000000..90a3258a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"17bbbe93b67c27eb","at":"+49,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+new file mode 100644
+index 000000000..ff12eacd0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"592cf5c481994d9e","at":"+1,40 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+new file mode 100644
+index 000000000..793c0fc81
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4eefdcec1b823462","at":"+90","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"63b1f893a691c8d1","at":"+672,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+new file mode 100644
+index 000000000..81e1b13fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"76114b5bef9c125c","at":"+1,447 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+new file mode 100644
+index 000000000..e74646cd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -0,0 +1,20 @@
++# Plane Space build lane: why each hunk is in its box
++
++Design: `docs/plans/2026-12-22-tools-reimagined.md`, concept 1 ("Plane Space"). The owner said yes on 22 December 2026 (his answer to Q211).
++
++The switch is `PLANE_SPACE` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The build defines `globalThis.__PLANE_SPACE__` from it (`vite.config.js`).
++
++Every hunk of this lane is box **b**: behind that switch, or a new file that only switched code loads.
++
++## How "off changes nothing" was checked
++
++1. `tests/platform/planeSpaceSwitch.test.mjs`: the build's value is the constant; the tool is in no registry; an item naming it cannot be validated; the server holds a submitted one (`plane-space-off`); nothing an off build must drop runs at import.
++2. Two builds with the same fixed stamp (`VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z vite build --outDir <dir>`), one of `main` and one of `main` plus the slice, in checkouts set up alike. `diff -r` of the two folders prints nothing, the manifest included. The count of files is in the lane's page for each slice (`docs/handoffs/lanes/build-plane-space.md`).
++
++## PLANE-SPACE-1-SWITCH: the switch and the registration
++
++- `learningDesignSwitches.mjs`: the constant, `planeSpaceOn()` and `isPlaneSpaceItem()`.
++- One switched line or block in each registry: `toolCatalog.js`, `toolRegistry.js`, `toolCapabilities.js`, `toolSchemas.js` (the id, and the question check), `toolStatePersistence.js`, `workViewInventory.js`, `mobileToolProfiles.js`, `MathToolsLab.jsx` (a sample question), `questionValue.mjs`, `gradingManifest.mjs`, `toolGraders.mjs`. Each has an import of the constant or of a function called only in the switched branch; the build drops both.
++- `submissionIngestion.mjs`: while the switch is off, a submitted Plane Space item is held for the teacher. No question of today's is one: the tool schema refuses the id while off.
++- New files, loaded only by switched code: `toolMath/planeSpace/planeSpaceMath.mjs` (tests: `tests/tools/planeSpaceMath.test.mjs`), `serverGrading/declarations/planeSpace.mjs`, `serverGrading/tools/planeSpace.mjs`, `src/tools/planeSpace/PlaneSpace.jsx`, `planeSpaceToolLoader.js`, `planeSpacePersistence.js`.
++- With the switch on: `tests/platform/planeSpaceRegistration.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+new file mode 100644
+index 000000000..c36d7c7db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"65a7558c5396a776","at":"+109,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json
+new file mode 100644
+index 000000000..db723b824
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"12142625beee1473","at":"+2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fd741a94524eabe2","at":"+37,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { interaction: 'tap-canvas', overflow: 'sta Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+new file mode 100644
+index 000000000..adb43493f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b2b58049045c3295","at":"+1,24 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+new file mode 100644
+index 000000000..ff6f04d6c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e2f4a250e1c86c9b","at":"+1,10 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry, spread in only inside the switched branch. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
+new file mode 100644
+index 000000000..c757463f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e6917559aee0b905","at":"+1,26 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's loader and its Math Tools Lab sample, called only inside switched branches. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+new file mode 100644
+index 000000000..10ce41512
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+new file mode 100644
+index 000000000..a8cf0f81b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+new file mode 100644
+index 000000000..47fa4137b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+new file mode 100644
+index 000000000..72e6d5f21
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+new file mode 100644
+index 000000000..3cae3ab12
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/workViewInventory.js.json b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
+new file mode 100644
+index 000000000..c19a0b904
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0cefa8b5de3101cc","at":"+39,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { status: 'exempt', stage: 'planeSpace', ca Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7cdaeb890a693d97","at":"+9,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+-- 
+2.43.0
+
+
+From 44bf2ffac3cc1dec7b088f35ef34fd4c67df63e7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:56:14 +0000
+Subject: [PATCH 3/3] PLANE-SPACE-1-SWITCH: the build constant's import on its
+ own line
+
+tests/platform/calculatorTechniqueSwitch.test.mjs pins the calculator
+switch's import line in vite.config.js word for word; sharing that line
+failed it. Plane Space's import now has its own line.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ vite.config.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/vite.config.js b/vite.config.js
+index 17e136447..c57cb67c1 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,7 +6,8 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+-import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
++import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+-- 
+2.43.0
+

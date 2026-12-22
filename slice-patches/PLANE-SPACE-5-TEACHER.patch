@@ -1,0 +1,985 @@
+From 0969927cc6dcf24f0f42920aca418acf85645da5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:29:06 +0000
+Subject: [PATCH 1/2] PLANE-SPACE-5-TEACHER: review before assigning, and View
+ Student Work
+
+Review before assigning. A lesson question that carries a planeSpace
+block is compiled to the tool, with the block's own words and nothing of
+the multiple-choice form it replaces. Pre-Flight blocks a Plane Space
+item that cannot be given (a goal or system no student could do; a Quiz
+or Test section; a Test Cycle) and says why. The teacher's preview of
+the item says how it is marked and what View Student Work will show.
+
+View Student Work. A build is shown as its three equations and how the
+planes meet; a turn as the system it started from, every move with the
+equation it made, and the system it ended on. A refused move is named
+and nothing after it is listed as done.
+
+A stored question names its planes A, B and C, because Firestore holds
+no array inside an array; a list of three is still read.
+
+All of it only while PLANE_SPACE is on, which ships off: with it off the
+block is not read, the lesson compiles as it did, and the built app is
+byte for byte the one before.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ functions/shared/responseInspectorView.mjs    |   7 +-
+ .../toolMath/planeSpace/planeSpaceMath.mjs    |  44 +++-
+ .../toolMath/planeSpace/planeSpaceView.mjs    |  73 ++++++
+ .../contract/authoringIntentV5Core.js         |  12 +
+ .../preflight/assignmentV5PreflightModel.js   |   5 +
+ src/platform/preflight/planeSpacePreflight.js |  67 ++++++
+ src/tools/planeSpace/PlaneSpace.jsx           |  15 +-
+ src/tools/planeSpace/planeSpace.css           |   1 +
+ src/tools/planeSpace/planeSpaceToolLoader.js  |   2 +-
+ tests/browser/planeSpaceFit.mjs               |  23 +-
+ tests/browser/planeSpaceMain.jsx              |   6 +-
+ tests/platform/planeSpaceTeacherSide.test.mjs | 221 ++++++++++++++++++
+ .../planeSpaceTeacherSideOff.test.mjs         |  62 +++++
+ tests/tools/planeSpaceMath.test.mjs           |  19 ++
+ 14 files changed, 542 insertions(+), 15 deletions(-)
+ create mode 100644 functions/shared/toolMath/planeSpace/planeSpaceView.mjs
+ create mode 100644 src/platform/preflight/planeSpacePreflight.js
+ create mode 100644 tests/platform/planeSpaceTeacherSide.test.mjs
+ create mode 100644 tests/platform/planeSpaceTeacherSideOff.test.mjs
+
+diff --git a/functions/shared/responseInspectorView.mjs b/functions/shared/responseInspectorView.mjs
+index 6f431120a..5cbcdccc2 100644
+--- a/functions/shared/responseInspectorView.mjs
++++ b/functions/shared/responseInspectorView.mjs
+@@ -34,6 +34,8 @@ import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
+ import { isToolResponse, readToolWork } from './serverGrading/toolResponseContract.mjs';
+ import { graderReading } from './responseInspectorReasons.mjs';
+ import { followThroughKeys, followThroughOf, followThroughValue } from './followThrough.mjs';
++import { PLANE_SPACE, PLANE_SPACE_TOOL } from './learningDesignSwitches.mjs';
++import { planeSpaceWorkFacts } from './toolMath/planeSpace/planeSpaceView.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+@@ -569,7 +571,10 @@ export const buildResponseView = ({
+       ...base,
+       kind: stepAlgebra ? 'steps' : 'tool',
+       rows: toolRows({ result }),
+-      facts: work.ok && !stepAlgebra ? workFacts(work.work) : [],
++      // Plane Space (only with its switch on): the equations built and each move made, not rows of numbers.
++      facts: work.ok && !stepAlgebra
++        ? ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && response.toolId === PLANE_SPACE_TOOL && planeSpaceWorkFacts(question, work.work)) || workFacts(work.work)
++        : [],
+       savedFacts: stepAlgebra ? [] : savedWorkFacts(workspace),
+       final: work.ok && stepAlgebra ? stepAlgebraFinal(work.work) : [],
+       steps,
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index befb7127c..be9f66fb9 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -246,13 +246,38 @@ export const axisNote = (plane) => {
+   return '';
+ };
+ 
++/* --------------------------------------------------- planes on a question */
++
++/**
++ * Three planes as a question holds them. A stored assignment is a Firestore
++ * document, and Firestore holds no array directly inside an array, so a
++ * question names its planes: `{ A: [a, b, c, d], B: [...], C: [...] }`. A list
++ * of three is read as well (the student's own work, which travels as text, and
++ * a question built in memory). Anything else is null.
++ */
++export const namedPlanes = (value) => {
++  if (Array.isArray(value)) return value;
++  if (value && typeof value === 'object') {
++    const keys = Object.keys(value);
++    if (keys.length === PLANE_NAMES.length && PLANE_NAMES.every((name) => Array.isArray(value[name]))) return PLANE_NAMES.map((name) => value[name]);
++  }
++  return null;
++};
++
++/** Three planes in the form a stored question holds them. */
++export const planesByName = (planes) => Object.fromEntries(PLANE_NAMES.map((name, index) => [name, planes[index].slice(0, 4)]));
++
+ /* ------------------------------------------------------------------ build */
+ 
++// The question's own starting planes when they are ones the controls can reach, or null.
++const startPlanesOf = (question = {}) => {
++  const planes = namedPlanes(question.startPlanes);
++  return isPlaneTriple(planes) && planes.every(isBuildablePlane) ? copyPlanes(planes) : null;
++};
++
+ /** The planes a build question opens on. */
+ export const buildStartOf = (question = {}) => (
+-  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane)
+-    ? copyPlanes(question.startPlanes)
+-    : copyPlanes(DEFAULT_BUILD_START)
++  startPlanesOf(question) || copyPlanes(DEFAULT_BUILD_START)
+ );
+ 
+ export const buildGoalOf = (question = {}) => (BUILD_GOALS.includes(question.goal) ? question.goal : 'onePoint');
+@@ -305,9 +330,10 @@ export const judgeBuild = (question, planes) => {
+ /* ------------------------------------------------------------------- turn */
+ 
+ /** The system a turn question starts from, or null when the question has none. */
+-export const turnSystemOf = (question = {}) => (
+-  isPlaneTriple(question.system, QUESTION_ENTRY_LIMIT) ? copyPlanes(question.system) : null
+-);
++export const turnSystemOf = (question = {}) => {
++  const planes = namedPlanes(question.system);
++  return isPlaneTriple(planes, QUESTION_ENTRY_LIMIT) ? copyPlanes(planes) : null;
++};
+ 
+ const isIndex = (value) => value === 0 || value === 1 || value === 2;
+ const isMultiplier = (value) => isWhole(value) && value !== 0 && Math.abs(value) <= TURN_LIMITS.multiplier;
+@@ -424,8 +450,8 @@ export const planeSpaceQuestionProblems = (question = {}) => {
+   if (!PLANE_SPACE_MODES.includes(mode)) return [`planeSpace mode must be one of: ${PLANE_SPACE_MODES.join(', ')}.`];
+   if (mode === 'build') {
+     if (!BUILD_GOALS.includes(question.goal)) problems.push(`planeSpace build goal must be one of: ${BUILD_GOALS.join(', ')}.`);
+-    if (question.startPlanes != null && !(isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane))) {
+-      problems.push(`planeSpace startPlanes must be three planes [a, b, c, d] of whole numbers, a, b, c from ${-BUILD_LIMITS.coefficient} to ${BUILD_LIMITS.coefficient} and not all 0, d from ${-BUILD_LIMITS.constant} to ${BUILD_LIMITS.constant}.`);
++    if (question.startPlanes != null && !startPlanesOf(question)) {
++      problems.push(`planeSpace startPlanes must be three planes, { A: [a, b, c, d], B: [...], C: [...] }, of whole numbers, a, b, c from ${-BUILD_LIMITS.coefficient} to ${BUILD_LIMITS.coefficient} and not all 0, d from ${-BUILD_LIMITS.constant} to ${BUILD_LIMITS.constant}.`);
+     }
+     if (question.goal === 'throughPoint' && !throughPointOf(question)) {
+       problems.push(`planeSpace throughPoint must be three whole numbers from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}.`);
+@@ -437,7 +463,7 @@ export const planeSpaceQuestionProblems = (question = {}) => {
+     return problems;
+   }
+   const system = turnSystemOf(question);
+-  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than ${QUESTION_ENTRY_LIMIT}, a, b, c not all 0.`];
++  if (!system) return [`planeSpace system must be three planes, { A: [a, b, c, d], B: [...], C: [...] }, of whole numbers no larger than ${QUESTION_ENTRY_LIMIT}, a, b, c not all 0.`];
+   const point = commonPointExact(system);
+   if (!point) return ['planeSpace system must have exactly one solution.'];
+   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceView.mjs b/functions/shared/toolMath/planeSpace/planeSpaceView.mjs
+new file mode 100644
+index 000000000..6fa68cb90
+--- /dev/null
++++ b/functions/shared/toolMath/planeSpace/planeSpaceView.mjs
+@@ -0,0 +1,73 @@
++/*
++ * PLANE SPACE IN VIEW STUDENT WORK: what the student built, and the moves.
++ *
++ * The generic reading of a tool's work prints arrays as rows of numbers,
++ * which tells a teacher little. This writes the work the way a teacher would:
++ * a build as its three equations and how the planes meet; a turn as the system
++ * it started from, each move with the equation it made, and the system it
++ * ended on. A move that is not a legal one is named as refused, and nothing
++ * after it is listed as done.
++ *
++ * It decides nothing and holds no answer: the same exact arithmetic the
++ * grader uses (planeSpaceMath.mjs), read back as words. Returns
++ * [{ label, value }], or null when the work is not this tool's (the generic
++ * reading is then used).
++ *
++ * Pure. Called only while the Plane Space switch is on
++ * (responseInspectorView.mjs), so an off build drops it.
++ */
++import {
++  PLANE_NAMES,
++  applyMove,
++  copyPlanes,
++  equationText,
++  isBuildablePlane,
++  isPlaneTriple,
++  meetingSentences,
++  moveText,
++  refusalWords,
++  systemText,
++  turnSystemOf,
++  TURN_LIMITS,
++} from './planeSpaceMath.mjs';
++
++const buildFacts = (work) => {
++  const planes = work?.planes;
++  if (!(isPlaneTriple(planes) && planes.every(isBuildablePlane))) return null;
++  return [
++    ...planes.map((plane, index) => ({ label: `Plane ${PLANE_NAMES[index]}`, value: equationText(plane) })),
++    { label: 'How the planes meet', value: meetingSentences(planes).join(' ') },
++  ];
++};
++
++const turnFacts = (question, work) => {
++  const system = turnSystemOf(question);
++  if (!system || !Array.isArray(work?.moves)) return null;
++  const moves = work.moves;
++  const facts = [{ label: 'Started from', value: systemText(system) }];
++  let rows = copyPlanes(system);
++  if (moves.length > TURN_LIMITS.moves) {
++    facts.push({ label: 'Moves', value: `Refused: ${refusalWords('too-many')} (${moves.length} were sent).` });
++  } else {
++    for (let index = 0; index < moves.length; index += 1) {
++      const done = applyMove(rows, moves[index]);
++      if (!done.ok) {
++        facts.push({ label: `Move ${index + 1}`, value: `Refused: ${refusalWords(done.reason)}. Nothing after it was done.` });
++        break;
++      }
++      rows = done.rows;
++      const target = moves[index].target;
++      facts.push({ label: `Move ${index + 1}`, value: `${moveText(moves[index])}, which makes ${PLANE_NAMES[target]}: ${equationText(rows[target])}` });
++    }
++  }
++  facts.push({ label: 'Ended on', value: moves.length ? systemText(rows) : 'No move was made.' });
++  return facts;
++};
++
++export const planeSpaceWorkFacts = (question, work) => {
++  try {
++    return question?.mode === 'turn' ? turnFacts(question, work) : buildFacts(work);
++  } catch {
++    return null;
++  }
++};
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 3d6fd9034..d736b9cf6 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -25,6 +25,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
+ import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
+ // Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
+ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
++import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
+ 
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+@@ -1201,6 +1202,11 @@ const resolveIntentType = (q, actions) => {
+   // A calculator technique item: the student solves on the question's own graphing calculator, by a
+   // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
++  // Plane Space: a question that carries a `planeSpace` block is given as that activity (the student
++  // builds three planes, or turns a system's planes one move at a time;
++  // functions/shared/toolMath/planeSpace/planeSpaceMath.mjs). Only with the switch on: with it off the
++  // block is not read, and the question is whatever the rest of it says, as it was before.
++  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace';
+   // Matrix work is its own lab. It is decided before the systems rules below,
+   // which would otherwise send a system written as A·X = B to the Systems
+   // Workspace or to a symbolic answer box.
+@@ -2452,6 +2458,12 @@ const compileOne = (q, index, repairs) => {
+         out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
+         break;
+       }
++      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') {
++        // The block's own words replace the question's, which were written for the form it has with the switch off.
++        const planes = q.planeSpace;
++        out = copyCommon({ ...q, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
++        break;
++      }
+       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
+   }
+   Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index 66d2342a6..a11bb94dd 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -32,6 +32,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
+ // Calculator technique items: judged only with the switch on (functions/shared/learningDesignSwitches.mjs).
+ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
+ import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
++import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
++import { auditAssignmentPlaneSpace } from './planeSpacePreflight.js';
+ import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
+ import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
+ import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
+@@ -316,6 +318,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
+   // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
++  // A Plane Space item that cannot be given as it stands (planeSpacePreflight.js): blocking.
++  // With the switch off this is not in the build, and the tool schema refuses the item.
++  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'blocking', messages: auditAssignmentPlaneSpace(runtimeSource, questions, deliveredOnly).errors });
+ 
+   const errors = diagnosticGroups
+     .filter((group) => group.severity === 'blocking')
+diff --git a/src/platform/preflight/planeSpacePreflight.js b/src/platform/preflight/planeSpacePreflight.js
+new file mode 100644
+index 000000000..9105df539
+--- /dev/null
++++ b/src/platform/preflight/planeSpacePreflight.js
+@@ -0,0 +1,67 @@
++/*
++ * PLANE SPACE ITEMS IN PRE-FLIGHT — BLOCKING
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
++ *
++ * Wired into assignmentV5PreflightModel.js only when the Plane Space switch is
++ * on (functions/shared/learningDesignSwitches.mjs). While it is off a Plane
++ * Space item never gets this far: the tool schema refuses it as an unknown
++ * tool.
++ *
++ * A Plane Space item is ready to give only when ALL of these hold:
++ *   - the item reads (planeSpaceQuestionProblems: a known activity; for Build
++ *     it a known goal, planes the controls can reach, and a start that does
++ *     not already meet the goal; for Turn the planes a system with exactly one
++ *     solution, in whole numbers, inside the picture, and not already solved);
++ *   - it is not in a Quiz or Test section, not on a Test Cycle, and carries no
++ *     assessment context: the tool shows how the planes meet as the student
++ *     works, which a test must not.
++ *
++ * Nothing here needs an answer key, because the item has none: the server
++ * works the verdict out from what the student builds or the moves they make.
++ *
++ * Pure: no React, no Firestore.
++ */
++import { PLANE_SPACE_TOOL, isPlaneSpaceItem } from '../../../functions/shared/learningDesignSwitches.mjs';
++import { planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
++import { normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++
++const asArray = (value) => (Array.isArray(value) ? value : []);
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++const ROLE_WORDS = /* @__PURE__ */ Object.freeze({ quiz: 'Quiz', test: 'Test' });
++
++/** What stops one Plane Space item from being given, in words a teacher can act on. */
++export const planeSpaceQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1 } = {}) => {
++  const label = `Question ${questionNumber}`;
++  const problems = planeSpaceQuestionProblems(question);
++  if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
++  const errors = [];
++  const role = normalizeActivityRole(question.activityRole ?? question.role);
++  if (isTestCycleAssignment(assignment)) {
++    errors.push(`${label} is a Plane Space item on a Test Cycle. Plane Space is never on a secure test.`);
++  } else if (ROLE_WORDS[role]) {
++    errors.push(`${label} is a Plane Space item in a ${ROLE_WORDS[role]} section. Plane Space shows how the planes meet as the student works, so it is given on Warm-Up, Classwork, Practice and Exit Ticket sections only.`);
++  }
++  if (isObject(question.assessmentContext)) {
++    errors.push(`${label} is a Plane Space item with an assessment context. Plane Space is never on a secure test.`);
++  }
++  return errors;
++};
++
++/** { errors, findings: [{ questionNumber, questionId, errors }] } for the delivered Plane Space items of an assignment. */
++export const auditAssignmentPlaneSpace = (assignment = {}, questions = [], { deliveredOnly = true } = {}) => {
++  const errors = [];
++  const findings = [];
++  asArray(questions).forEach((question, index) => {
++    if (!isObject(question) || !isPlaneSpaceItem(question)) return;
++    if (deliveredOnly && question.teacherExcluded === true) return;
++    const found = planeSpaceQuestionErrors(question, { assignment, questionNumber: index + 1 });
++    if (!found.length) return;
++    findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors: found });
++    errors.push(...found);
++  });
++  return { errors, findings };
++};
++
++export { PLANE_SPACE_TOOL };
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+index 302aeab6c..ea54784ad 100644
+--- a/src/tools/planeSpace/PlaneSpace.jsx
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -5,7 +5,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+-import { SubmitText, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
++import { SubmitText, useTeacherView, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+ import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs';
+ import { resolvePlaneSpaceMode } from '../../../functions/shared/serverGrading/declarations/planeSpace.mjs';
+ import {
+@@ -58,6 +58,9 @@ import './planeSpace.css';
+  * The point where all three meet is a dot with no numbers on it, and is not
+  * drawn at all where the activity withholds verdicts.
+  *
++ * A teacher looking at the item (a preview before assigning) is told, under
++ * the buttons, how it is marked and what View Student Work will show.
++ *
+  * Sound is off unless the student turns it on (planeSpaceSound.js). Planes
+  * glide to a new place, or jump when the device asks for reduced motion.
+  */
+@@ -97,6 +100,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+   const mode = resolvePlaneSpaceMode(questionData);
+   const turning = mode === 'turn';
+   const { verdictsWithheld, questionTerminal } = useToolRuntimeContext();
++  const teacherView = useTeacherView();
+   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
+   const start = buildStartOf(questionData);
+   const system = turnSystemOf(questionData);
+@@ -268,6 +272,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+             <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+           </div>
+           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
++          {teacherView ? (
++            <p className="ps-teacher" data-plane-space-teacher-note="">
++              <strong>For the teacher. </strong>
++              {turning
++                ? 'This item has no answer key. The server replays the student\'s own moves on this system, refuses a move that is not a legal one, and marks one part for each of x, y and z standing alone. View Student Work lists every move and the equation it made.'
++                : 'This item has no answer key: any three planes that meet the task are right. The server works out how the planes meet from the twelve whole numbers the student built. View Student Work shows the three equations and how they meet.'}
++              {' '}The point where the planes meet is a dot with no numbers on it, and is not drawn where verdicts are withheld.
++            </p>
++          ) : null}
+           {feedback ? (
+             <div data-plane-space-result="">
+               <ResultPill ok={feedback.isCorrect}>
+diff --git a/src/tools/planeSpace/planeSpace.css b/src/tools/planeSpace/planeSpace.css
+index d819dad8f..9ffc5a154 100644
+--- a/src/tools/planeSpace/planeSpace.css
++++ b/src/tools/planeSpace/planeSpace.css
+@@ -163,3 +163,4 @@
+ .mm-plane-space .ps-log { margin: 0 0 8px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); max-height: 3.1em; overflow: auto; }
+ .mm-plane-space .ps-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ .mm-plane-space .ps-note { margin: 4px 0; }
++.mm-plane-space .ps-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }
+diff --git a/src/tools/planeSpace/planeSpaceToolLoader.js b/src/tools/planeSpace/planeSpaceToolLoader.js
+index 076aed8a2..2cdf14054 100644
+--- a/src/tools/planeSpace/planeSpaceToolLoader.js
++++ b/src/tools/planeSpace/planeSpaceToolLoader.js
+@@ -22,5 +22,5 @@ export const planeSpaceLabSample = () => ({
+   mode: 'build',
+   goal: 'onePoint',
+   prompt: 'These three planes never meet. Tilt them until all three meet in exactly one point.',
+-  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]],
++  startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] },
+ });
+diff --git a/tests/browser/planeSpaceFit.mjs b/tests/browser/planeSpaceFit.mjs
+index 6719fa88e..033f6b3d2 100644
+--- a/tests/browser/planeSpaceFit.mjs
++++ b/tests/browser/planeSpaceFit.mjs
+@@ -21,6 +21,8 @@
+  *   MOTION    a plane glides to its new place; with reduced motion it is there
+  *             at once.
+  *   SOUND     silent until the student turns it on.
++ *   TEACHER   the teacher's preview says how the item is marked and what View
++ *             Student Work will show; a student's screen does not.
+  *   WORDS     the picture has a text alternative that names every equation
+  *             and how the planes meet, and a live region says each change.
+  */
+@@ -335,5 +337,24 @@ for (const reduced of [false, true]) {
+   await close();
+ }
+ 
++/* ------------------------------------------------------------------- TEACHER */
++// A teacher looking at the item before assigning is told how it is marked; a student is not.
++for (const [item, words] of [['onePoint', /no answer key: any three planes that meet the task are right/], ['turn', /replays the student's own moves on this system, refuses a move that is not a legal one/]]) {
++  const teacher = await open(`item=${item}&view=teacher`);
++  const note = teacher.page.locator('[data-plane-space-teacher-note]');
++  assert.equal(await note.count(), 1, `${item}: the teacher's preview carries the note`);
++  assert.match(await note.innerText(), /^For the teacher\. /);
++  assert.match(await note.innerText(), words);
++  assert.match(await note.innerText(), /View Student Work/);
++  const clipped = await note.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
++  assert.equal(clipped, false);
++  await shot(teacher.page, `teacher-${item}`);
++  assert.deepEqual(teacher.errors, []);
++  await teacher.close();
++  const student = await open(`item=${item}`);
++  assert.equal(await student.page.locator('[data-plane-space-teacher-note]').count(), 0, `${item}: a student never sees the teacher's note`);
++  await student.close();
++}
++
+ await browser.close();
+-console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound and words all passed.');
++console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound, words and the teacher\'s note all passed.');
+diff --git a/tests/browser/planeSpaceMain.jsx b/tests/browser/planeSpaceMain.jsx
+index cbae4034e..a52d56e42 100644
+--- a/tests/browser/planeSpaceMain.jsx
++++ b/tests/browser/planeSpaceMain.jsx
+@@ -5,6 +5,7 @@
+ //
+ //   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
+ //   ?role=<role>      the activity role (default practice)
++//   ?view=teacher     the teacher's preview of the item, as before assigning
+ //   ?theme=dark       the dark theme
+ //   ?contrast=high    the high-contrast support
+ //   ?shell=app        the assignment's own bars around the question, as
+@@ -42,7 +43,8 @@ const ITEMS = {
+   turn: {
+     questionId: 'planes-turn', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn',
+     prompt: 'Turn the planes, one move at a time, until each equation names one letter alone.',
+-    system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]],
++    // Named, as a stored question holds them (the build items above use a list, which is read the same).
++    system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] },
+   },
+ };
+ const question = ITEMS[item] || ITEMS.onePoint;
+@@ -58,7 +60,7 @@ const engine = (
+     maximumAttempts={3}
+     assignmentId="assignment-plane-space"
+     assignmentCalculatorMode={null}
+-    executionScope="student"
++    executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
+     studentProfile={{}}
+     onGrade={async (isCorrect, details, parts, supportUsage) => {
+       window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
+diff --git a/tests/platform/planeSpaceTeacherSide.test.mjs b/tests/platform/planeSpaceTeacherSide.test.mjs
+new file mode 100644
+index 000000000..7fc5adc71
+--- /dev/null
++++ b/tests/platform/planeSpaceTeacherSide.test.mjs
+@@ -0,0 +1,221 @@
++/*
++ * PLANE SPACE, THE TEACHER'S SIDE — WITH THE SWITCH ON.
++ *
++ * Review before assigning: a lesson question that carries a `planeSpace` block
++ * is compiled to the tool; Pre-Flight blocks one that cannot be given and says
++ * why in words a teacher can act on. View Student Work: what the student
++ * built, and every move with the equation it made.
++ *
++ * The build constant is set before anything is imported (this file is its own
++ * process). The off side of each of these is in planeSpaceTeacherSideOff.test.mjs.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
++// The app's own route for a pasted lesson: import it, then review it (LessonPreflightModal.jsx).
++const reviewLesson = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
++const { auditAssignmentPlaneSpace, planeSpaceQuestionErrors } = await import('../../src/platform/preflight/planeSpacePreflight.js');
++const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
++const { planeSpaceWorkFacts } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceView.mjs');
++const { planeSpaceGrader } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
++const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
++
++const TEKS = [{ framework: 'teks', code: 'A2.3B', role: 'primary', evidenceLevel: 'assessed' }];
++// As a stored question holds them: named, because Firestore holds no array inside an array.
++const START = { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] };
++const SYSTEM = { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] };
++const named = (rows) => ({ A: rows[0], B: rows[1], C: rows[2] });
++const BUILD = { type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: START, prompt: 'Tilt the planes until all three meet in exactly one point.' };
++const TURN = { type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', system: SYSTEM, prompt: 'Turn the planes until each is a flat wall.' };
++
++const assignmentWith = (sections, extra = {}) => ({
++  schemaVersion: 5,
++  assignment: { title: 'Three planes', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  variantPolicy: { mode: 'shared' },
++  toolPolicy: { calculator: 'inherit' },
++  ...extra,
++  sections: sections.map(([role, questions]) => ({
++    id: role, role, title: role,
++    questions: questions.map((question, index) => ({ questionId: `${role}-${index + 1}`, dok: 2, alignments: TEKS, ...question })),
++  })),
++});
++
++/* --------------------------------------------------------- the authoring route */
++const AUTHORED = {
++  schemaVersion: 5,
++  assignment: { title: 'Three planes', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{
++    id: 'classwork', role: 'classwork', title: 'Classwork',
++    questions: [
++      {
++        questionId: 'planes-1', dok: 2, alignments: TEKS, studentActions: ['connectRepresentations'],
++        equations: ['x + y + z = 6', '2x - y + z = 3', 'x + 2y - z = 2'], variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' },
++        prompt: 'What does a solution to all three equations represent?',
++        answerFields: [{ id: 'meaning', type: 'choice', inputProfile: 'choice', label: 'A solution is', options: ['A point on all three planes.', 'A point on two planes.'], answer: 'A point on all three planes.' }],
++        planeSpace: { activity: 'build', goal: 'onePoint', startPlanes: START, prompt: 'Build it: tilt the planes until all three meet in exactly one point.' },
++      },
++      {
++        questionId: 'planes-2', dok: 3, alignments: TEKS, studentActions: ['connectRepresentations'],
++        equations: ['x + y + z = 6', '2x - y + z = 3', 'x + 2y - z = 2'], variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' },
++        prompt: 'What does the model show?',
++        answerFields: [{ id: 'kind', type: 'choice', inputProfile: 'choice', label: 'The model shows', options: ['One common point.', 'No common point.'], answer: 'One common point.' }],
++        planeSpace: { activity: 'turn', system: SYSTEM, prompt: 'Turn the planes until each is a flat wall.' },
++      },
++    ],
++  }],
++};
++
++test('a lesson question with a planeSpace block is compiled to the tool, with the block\'s own words and no answer', () => {
++  const { questions } = parseAssignmentBlueprintText(JSON.stringify(AUTHORED));
++  const [build, turn] = questions;
++  assert.equal(build.type, 'planeSpace');
++  assert.equal(build.toolId, 'planeSpace');
++  assert.equal(build.mode, 'build');
++  assert.equal(build.goal, 'onePoint');
++  assert.deepEqual(build.startPlanes, START);
++  assert.deepEqual(planeSpaceQuestionErrors(build), []);
++  assert.deepEqual(planeSpaceQuestionErrors(turn), []);
++  assert.equal(build.prompt, 'Build it: tilt the planes until all three meet in exactly one point.');
++  assert.equal(build.questionId, 'planes-1');
++  assert.equal(build.activityRole, 'classwork');
++  assert.equal(turn.mode, 'turn');
++  assert.deepEqual(turn.system, SYSTEM);
++  assert.equal(turn.prompt, 'Turn the planes until each is a flat wall.');
++  // Nothing of the multiple-choice form, and no key of any kind, travels with the compiled item.
++  for (const question of questions) {
++    for (const key of ['answerFields', 'answer', 'equations', 'spatialModel', 'planeSpace', 'expected', 'solution']) assert.equal(key in question, false, `${question.questionId} carries no ${key}`);
++    assert.doesNotMatch(JSON.stringify(question), /A point on all three|One common point/);
++  }
++});
++
++/* ------------------------------------------------------------------ Pre-Flight */
++test('Pre-Flight passes Plane Space items that can be given', () => {
++  const model = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['practice', [TURN]]]));
++  assert.deepEqual(model.errors, [], model.errors.join(' | '));
++  assert.equal(model.isValid, true);
++});
++
++test('a lesson that carries the blocks is imported, reviewed and passed, and what is stored is the tool\'s item', () => {
++  const model = reviewLesson(AUTHORED);
++  assert.deepEqual(model.errors, [], model.errors.join(' | '));
++  assert.equal(model.isValid, true);
++  const stored = parseAssignmentBlueprintText(JSON.stringify(AUTHORED)).assignmentV5.sections[0].questions;
++  assert.deepEqual(stored.map((question) => question.type), ['planeSpace', 'planeSpace']);
++  assert.deepEqual(stored[0].startPlanes, START);
++  assert.deepEqual(stored[1].system, SYSTEM);
++  assert.doesNotMatch(JSON.stringify(stored), /answerFields|A point on all three|One common point/);
++  // Firestore holds no array inside an array: the stored item has none.
++  const nested = (value) => (Array.isArray(value) ? value.some((item) => Array.isArray(item) || nested(item)) : Boolean(value) && typeof value === 'object' && Object.values(value).some(nested));
++  assert.equal(nested(stored), false);
++});
++
++test('planes written as a list of lists cannot be stored, and Pre-Flight says so rather than guessing', () => {
++  const listed = structuredClone(AUTHORED);
++  listed.sections[0].questions[0].planeSpace.startPlanes = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++  const refused = reviewLesson(listed);
++  assert.equal(refused.isValid, false);
++  assert.ok(refused.errors.some((error) => /Firestore cannot save an array directly inside another array/.test(error)), refused.errors.join(' | '));
++});
++
++test('a block whose activity is not one the tool has is blocked, not quietly given as a build', () => {
++  const odd = structuredClone(AUTHORED);
++  odd.sections[0].questions[0].planeSpace.activity = 'spin';
++  const refused = reviewLesson(odd);
++  assert.equal(refused.isValid, false);
++  assert.ok(refused.errors.some((error) => /^Question 1: planeSpace mode must be one of: build, turn\.$/.test(error)), refused.errors.join(' | '));
++});
++
++test('Pre-Flight blocks a Plane Space item in a Quiz or Test section, and on a Test Cycle, and says why', () => {
++  for (const [role, word] of [['quiz', 'Quiz'], ['test', 'Test']]) {
++    const found = planeSpaceQuestionErrors({ ...BUILD, activityRole: role }, { questionNumber: 3 });
++    assert.equal(found.length, 1);
++    assert.match(found[0], new RegExp(`^Question 3 is a Plane Space item in a ${word} section\\. Plane Space shows how the planes meet as the student works`));
++  }
++  for (const role of ['warmup', 'classwork', 'practice', 'dol']) assert.deepEqual(planeSpaceQuestionErrors({ ...TURN, activityRole: role }), [], role);
++  assert.match(planeSpaceQuestionErrors({ ...BUILD, activityRole: 'classwork', assessmentContext: { kind: 'unitTest' } })[0], /with an assessment context\. Plane Space is never on a secure test\.$/);
++  const blocked = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['quiz', [TURN]]]));
++  assert.equal(blocked.isValid, false);
++  assert.ok(blocked.errors.some((error) => error.startsWith('Question 2 is a Plane Space item in a Quiz section')), blocked.errors.join(' | '));
++});
++
++test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {
++  const cases = [
++    [{ ...BUILD, goal: 'somethingElse' }, /goal/i],
++    [{ ...BUILD, startPlanes: named([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /already/i],
++    [{ ...BUILD, startPlanes: named([[9, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /./],
++    [{ ...TURN, system: named([[1, 1, 1, 6], [2, 2, 2, 12], [1, 2, -1, 2]]) }, /./],
++    [{ ...TURN, system: named([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /already/i],
++    [{ ...TURN, system: named([[2, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) }, /whole/i],
++  ];
++  for (const [item, words] of cases) {
++    const { errors, findings } = auditAssignmentPlaneSpace({}, [{ ...item, questionId: 'q', activityRole: 'classwork' }]);
++    assert.ok(errors.length >= 1, JSON.stringify(item));
++    assert.match(errors[0], /^Question 1: /);
++    assert.match(errors[0], words, errors[0]);
++    assert.equal(findings[0].questionId, 'q');
++  }
++});
++
++test('an excluded Plane Space item is not judged for delivery, and other items are not judged at all', () => {
++  assert.deepEqual(auditAssignmentPlaneSpace({}, [{ ...BUILD, goal: 'nope', teacherExcluded: true }]).errors, []);
++  assert.deepEqual(auditAssignmentPlaneSpace({}, [{ type: 'stepAlgebra2', toolId: 'stepAlgebra2', activityRole: 'test' }]).errors, []);
++});
++
++/* ---------------------------------------------------------- View Student Work */
++const view = (question, work) => {
++  const result = gradeToolCheck(planeSpaceGrader(), question, work);
++  return buildResponseView({ question, response: result.toolResponse, result });
++};
++
++test('View Student Work shows a build as its three equations and how the planes meet', () => {
++  const question = { ...BUILD, questionId: 'b' };
++  const shown = view(question, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]] });
++  assert.equal(shown.kind, 'tool');
++  assert.deepEqual(shown.facts.slice(0, 3), [
++    { label: 'Plane A', value: 'x = 1' },
++    { label: 'Plane B', value: 'y = 2' },
++    { label: 'Plane C', value: 'x + y = 3' },
++  ]);
++  assert.equal(shown.facts[3].label, 'How the planes meet');
++  assert.match(shown.facts[3].value, /A and B meet in a line\..*All three share a whole line\./);
++  // The verdict rows are the grader's own parts, beside it.
++  assert.ok(shown.rows.some((row) => row.result?.status === 'incorrect'));
++});
++
++test('View Student Work lists every move with the equation it made, and names a refused move', () => {
++  const question = { ...TURN, questionId: 't' };
++  const done = view(question, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }, { type: 'scale', target: 1, k: -1 }] });
++  assert.deepEqual(done.facts, [
++    { label: 'Started from', value: 'A: x + y + z = 6; B: 2x \u2212 y + z = 3; C: x + 2y \u2212 z = 2' },
++    { label: 'Move 1', value: 'B \u2192 B \u2212 2\u00b7A, which makes B: \u22123y \u2212 z = \u22129' },
++    { label: 'Move 2', value: `${done.facts[2].value}` },
++    { label: 'Ended on', value: 'A: x + y + z = 6; B: 3y + z = 9; C: x + 2y \u2212 z = 2' },
++  ]);
++  assert.match(done.facts[2].value, /which makes B: 3y \+ z = 9$/);
++
++  const refused = view(question, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }, { type: 'scale', target: 1, k: 0 }, { type: 'add', target: 2, source: 0, k: -1 }] });
++  assert.equal(refused.facts.length, 4, 'nothing after the refused move is listed as done');
++  assert.equal(refused.facts[2].value, 'Refused: an equation cannot be multiplied by 0. Nothing after it was done.');
++  assert.equal(refused.facts[3].value, 'A: x + y + z = 6; B: \u22123y \u2212 z = \u22129; C: x + 2y \u2212 z = 2');
++
++  const none = view(question, { moves: [] });
++  assert.equal(none.facts.at(-1).value, 'No move was made.');
++});
++
++test('work that is not this tool\'s falls back to the plain reading, and nothing throws', () => {
++  assert.equal(planeSpaceWorkFacts(BUILD, { planes: 'nonsense' }), null);
++  assert.equal(planeSpaceWorkFacts(BUILD, null), null);
++  assert.equal(planeSpaceWorkFacts(TURN, { moves: 'nonsense' }), null);
++  assert.equal(planeSpaceWorkFacts({ ...TURN, system: null }, { moves: [] }), null);
++  assert.equal(planeSpaceWorkFacts(null, null), null);
++  // A question built in memory with a list of three is read the same as a stored one.
++  assert.deepEqual(planeSpaceWorkFacts({ ...TURN, system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]] }, { moves: [] }), planeSpaceWorkFacts(TURN, { moves: [] }));
++  const long = planeSpaceWorkFacts(TURN, { moves: Array.from({ length: 41 }, () => ({ type: 'scale', target: 0, k: -1 })) });
++  assert.equal(long.length, 3);
++  assert.match(long[1].value, /^Refused: .*\(41 were sent\)\.$/);
++});
+diff --git a/tests/platform/planeSpaceTeacherSideOff.test.mjs b/tests/platform/planeSpaceTeacherSideOff.test.mjs
+new file mode 100644
+index 000000000..056f12e53
+--- /dev/null
++++ b/tests/platform/planeSpaceTeacherSideOff.test.mjs
+@@ -0,0 +1,62 @@
++/*
++ * PLANE SPACE, THE TEACHER'S SIDE — WITH THE SWITCH OFF (as it ships).
++ *
++ * A lesson may carry a `planeSpace` block on a question before the switch is
++ * turned on. While it is off the block is not read: the question is compiled
++ * exactly as it would be without the block, Pre-Flight says nothing about
++ * Plane Space, and View Student Work reads a response the plain way.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { PLANE_SPACE } = await import('../../functions/shared/learningDesignSwitches.mjs');
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
++const reviewLesson = (source) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(source)).assignmentV5, {}));
++const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
++
++const TEKS = [{ framework: 'teks', code: 'A2.3B', role: 'primary', evidenceLevel: 'assessed' }];
++const question = (extra = {}) => ({
++  questionId: 'planes-1', dok: 2, alignments: TEKS, studentActions: ['connectRepresentations'],
++  equations: ['x + y + z = 6', '2x - y + z = 3', 'x + 2y - z = 2'], variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' },
++  prompt: 'What does a solution to all three equations represent?',
++  answerFields: [{ id: 'meaning', type: 'choice', inputProfile: 'choice', label: 'A solution is', options: ['A point on two planes.', 'A point on all three planes.'], answer: 'A point on all three planes.' }],
++  ...extra,
++});
++const lesson = (extra) => ({
++  schemaVersion: 5,
++  assignment: { title: 'Three planes', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [question(extra)] }],
++});
++const BLOCK = { planeSpace: { activity: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] }, prompt: 'Build it.' } };
++
++test('the switch ships off', () => {
++  assert.equal(PLANE_SPACE, false);
++  assert.equal(globalThis.__PLANE_SPACE__, undefined);
++});
++
++test('with the switch off a planeSpace block changes nothing about the compiled question', () => {
++  const plain = parseAssignmentBlueprintText(JSON.stringify(lesson()));
++  const withBlock = parseAssignmentBlueprintText(JSON.stringify(lesson(BLOCK)));
++  assert.equal(plain.questions[0].type, 'systemsWorkspace');
++  assert.deepEqual(withBlock.questions, plain.questions);
++  assert.deepEqual(withBlock.warnings, plain.warnings);
++  assert.deepEqual(withBlock.repairs, plain.repairs);
++});
++
++test('with the switch off the stored lesson holds no trace of the block, and Pre-Flight has no Plane Space check', () => {
++  const stored = parseAssignmentBlueprintText(JSON.stringify(lesson(BLOCK))).assignmentV5;
++  assert.deepEqual(stored, parseAssignmentBlueprintText(JSON.stringify(lesson())).assignmentV5);
++  assert.doesNotMatch(JSON.stringify(stored), /planeSpace|startPlanes/);
++  const model = reviewLesson(lesson(BLOCK));
++  assert.equal(model.diagnostics.some((diagnostic) => diagnostic.source === 'planeSpace'), false);
++  assert.equal(model.isValid, true, model.errors.join(' | '));
++  assert.deepEqual(model.errors, reviewLesson(lesson()).errors);
++});
++
++test('with the switch off View Student Work reads a planeSpace response the plain way', () => {
++  const response = { kind: 'tool', toolId: 'planeSpace', value: JSON.stringify({ toolId: 'planeSpace', work: { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] } }) };
++  const shown = buildResponseView({ question: { type: 'planeSpace', toolId: 'planeSpace', mode: 'build' }, response });
++  assert.equal(shown.facts.some((fact) => fact.label === 'How the planes meet' || fact.label === 'Plane A'), false);
++});
+diff --git a/tests/tools/planeSpaceMath.test.mjs b/tests/tools/planeSpaceMath.test.mjs
+index 215e2c259..c9b556eaa 100644
+--- a/tests/tools/planeSpaceMath.test.mjs
++++ b/tests/tools/planeSpaceMath.test.mjs
+@@ -320,3 +320,22 @@ test('a question is checked before a student can meet it', () => {
+   assert.equal(turnSystemOf({ system: [[1, 1, 1, 6]] }), null);
+   assert.equal(turnSystemOf({}), null);
+ });
++
++test('a question may name its planes A, B, C (the form Firestore can store) or list them', async () => {
++  const { namedPlanes, planesByName, buildStartOf, turnSystemOf, planeSpaceQuestionProblems } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++  const rows = [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]];
++  const byName = { A: rows[0], B: rows[1], C: rows[2] };
++  assert.deepEqual(namedPlanes(byName), rows);
++  assert.deepEqual(namedPlanes(rows), rows);
++  assert.deepEqual(planesByName(rows), byName);
++  assert.deepEqual(turnSystemOf({ system: byName }), rows);
++  assert.deepEqual(turnSystemOf({ system: byName }), turnSystemOf({ system: rows }));
++  assert.deepEqual(buildStartOf({ startPlanes: { A: [1, 0, 0, 1], B: [0, 1, 0, 2], C: [0, 0, 1, 3] } }), [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]);
++  assert.deepEqual(planeSpaceQuestionProblems({ mode: 'turn', system: byName }), []);
++  // Not three named planes: refused, never guessed at.
++  for (const bad of [{ A: rows[0], B: rows[1] }, { A: rows[0], B: rows[1], C: rows[2], D: rows[0] }, { A: rows[0], B: rows[1], C: 'x' }, { a: rows[0], b: rows[1], c: rows[2] }, 'planes', 7, null]) {
++    assert.equal(turnSystemOf({ system: bad }), null, JSON.stringify(bad));
++    assert.equal(planeSpaceQuestionProblems({ mode: 'turn', system: bad }).length, 1);
++    assert.equal(planeSpaceQuestionProblems({ mode: 'build', goal: 'onePoint', startPlanes: bad ?? 'x' }).length, 1);
++  }
++});
+-- 
+2.43.0
+
+
+From daba40ced2868b48daeae63e8667cba09be86dcc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:29:21 +0000
+Subject: [PATCH 2/2] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+ lane's notes
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../functions/shared/responseInspectorView.mjs.json       | 4 ++++
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json    | 6 ++++++
+ .../shared/toolMath/planeSpace/planeSpaceView.mjs.json    | 3 +++
+ docs/plans/switch-ledger/notes/build-plane-space.md       | 8 ++++++++
+ .../src/platform/contract/authoringIntentV5Core.js.json   | 5 +++++
+ .../platform/preflight/assignmentV5PreflightModel.js.json | 4 ++++
+ .../src/platform/preflight/planeSpacePreflight.js.json    | 3 +++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json              | 4 ++++
+ .../src/tools/planeSpace/planeSpace.css.json              | 1 +
+ .../src/tools/planeSpace/planeSpaceToolLoader.js.json     | 1 +
+ 10 files changed, 39 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceView.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
+new file mode 100644
+index 000000000..af06d553f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2ed4cd3cf77c6058","at":"+574,4","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). View Student Work reads a Plane Space response as equations and moves only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`; off, the expression is false and the plain reading runs as before. The two imports are used only there. This hunk: -      facts: work.ok && !stepAlgebra ? workFacts(work.work) : [], Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"48e9fcc8c0a11f46","at":"+37,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). View Student Work reads a Plane Space response as equations and moves only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`; off, the expression is false and the plain reading runs as before. The two imports are used only there. This hunk: +import { PLANE_SPACE, PLANE_SPACE_TOOL } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 5fffa7fd3..2e5f9d8d2 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,3 +1,9 @@
+ [
++{"key":"2bc0b3c9008f7f12","at":"+333,4","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -export const turnSystemOf = (question = {}) => ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"49909d8bb72df6b8","at":"+272,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const startPlanesOf = (question = {}) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"733e234a25fa274f","at":"+249,21","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +export const namedPlanes = (value) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"881d23dbabb8b717","at":"+466","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than $ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"91788438703d4f05","at":"+280","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane) Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d6aa806485b157ef","at":"+453,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -    if (question.startPlanes != null && !(isPlaneTriple(question.startPlanes) && question.startPlanes.every(i Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"fca8bb03b15a1dec","at":"+243","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. This hunk: -    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceView.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceView.mjs.json
+new file mode 100644
+index 000000000..b8ba5de6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceView.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87b92f7e92e152ed","at":"+1,73 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the View Student Work reading; called only from the switched expression in responseInspectorView.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 9c399eca3..cef2815c3 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -43,3 +43,11 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - All of it is reached only through the switched loader. Checked again by the two-build comparison.
+ - In a browser with the switch on: `tests/browser/planeSpaceFit.mjs`.
+ - Recorded against PLANE-SPACE-3-TURN's last commit.
++
++## PLANE-SPACE-5-TEACHER: review before assigning, and View Student Work
++
++- Three files that are always loaded gain a switched line each: `authoringIntentV5Core.js` (a lesson question's `planeSpace` block is read, in two places), `assignmentV5PreflightModel.js` (the Plane Space check joins Pre-Flight), `responseInspectorView.mjs` (View Student Work reads the work as equations and moves). Each is inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)`, so an off build folds it away with its imports.
++- New files reached only through those lines: `planeSpacePreflight.js`, `planeSpaceView.mjs`.
++- `planeSpaceMath.mjs` reads a question's planes named A, B, C (the form Firestore can store) as well as listed; `PlaneSpace.jsx` and its CSS gain the teacher's note; the loader's sample question uses the named form. All behind the switched loader.
++- Off is proved two ways: `tests/platform/planeSpaceTeacherSideOff.test.mjs` (a lesson with the block compiles, stores and passes Pre-Flight exactly as the same lesson without it), and the two-build comparison (783 files, no difference from main).
++- Recorded against PLANE-SPACE-4-FIT's last commit.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+new file mode 100644
+index 000000000..d78377c2d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+new file mode 100644
+index 000000000..f64e8a0a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"625ee94be107674d","at":"+35,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7395c82ae168eadc","at":"+321,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'b Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
+new file mode 100644
+index 000000000..6c381f2d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"951420c73baae1c2","at":"+1,67 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index 0a06eec29..15f13f661 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -15,12 +15,14 @@
+ {"key":"3eba94c62fe05fba","at":"+8,21","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"40e038ef35c5ba15","at":"+178","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +    play(move.type === 'add' ? 'move' : 'tick'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"41456b22e9c7cd5b","at":"+189,27","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    <ToolShell title=\"Plane Space\" subtitle=\"Three planes in a box. Tilt and slide them, and watch how they m Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4262a38256865c6a","at":"+103","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const teacherView = useTeacherView(); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"573a2986fafbd084","at":"+72,6","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -const COLUMN_NAMES = ['x number', 'y number', 'z number', 'equals']; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"581fb337546437dd","at":"+39","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: - * they meet the way the task asks. The work is twelve whole numbers and Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"684a9e0408a67db3","at":"+27","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  soloCount, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"6bca2307ac16e759","at":"+141,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const change = (next) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"6d948724fcb98e5a","at":"+91,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -const prefersReducedMotion = () => ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"6f19c9a71ba9fde8","at":"+29","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  turnSystemOf, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"728f098c0cd27c99","at":"+8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import { SubmitText, useToolRuntimeContext } from '../shared/ToolRuntimeContext'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"76f351b8da54de54","at":"+1,5","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import React from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"79855bc3ff2be5fa","at":"+235,12","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <strong>How the planes meet</strong> Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7fb1b41a8b4dce2b","at":"+118","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const work = { planes }; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+@@ -42,8 +44,10 @@
+ {"key":"cfc31857c7979344","at":"+137,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"dcbce6e34fcb93ab","at":"+148","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    const next = nudged(planes[selected], column, delta); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"dd8f7131467ad1bf","at":"+268","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +            <button type=\"button\" data-plane-space-sound=\"\" aria-pressed={soundOn} style={{ marginLeft: 'auto Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e4102572da278d63","at":"+61,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: + * A teacher looking at the item (a preview before assigning) is told, under Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"e7342d0ee0ed8380","at":"+152","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    change(all); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"ebb35d19676b6d1a","at":"+98","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const system = turnSystemOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ed61d0e3dda25612","at":"+275,9","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +          {teacherView ? ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"f3fd6412ad98ad53","at":"+11,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  BUILD_LIMITS, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"f90329054bb8be42","at":"+104,3","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [partnerChoice, setPartnerChoice] = useState(1); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"fd3b9fa4e70f62c7","at":"+33","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +import { createPlaneSpaceSound } from './planeSpaceSound.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+index aeb480f79..438c762e2 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+@@ -8,6 +8,7 @@
+ {"key":"69e08d7d6c4fe643","at":"+108","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"850c9458ae70d572","at":"+148,6","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +.mm-plane-space .ps-do { font-weight: 800; border-color: var(--mm-primary); color: var(--mm-primary-text); } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"86f11e23c8b107ca","at":"+24","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  text-align: left; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"8b0f287bbb61ca49","at":"+166","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +.mm-plane-space .ps-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"8c2f9b744964b0f7","at":"+1,145 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"a835130981d0df90","at":"+120","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 10px; padding Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"b53d00425063481e","at":"+127,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  margin: 0 0 10px; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
+index c757463f7..3115b0917 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceToolLoader.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"2caf0341563a12be","at":"+25","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's loader and its Math Tools Lab sample, called only inside switched branches. This hunk: -  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]], Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"e6917559aee0b905","at":"+1,26 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's loader and its Math Tools Lab sample, called only inside switched branches. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+-- 
+2.43.0
+

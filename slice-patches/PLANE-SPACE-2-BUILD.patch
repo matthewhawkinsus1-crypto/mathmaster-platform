@@ -1,0 +1,2027 @@
+From c74071e81f9a88efa0d1447d3a0ae3a8c7cec034 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:56:55 +0000
+Subject: [PATCH 1/3] PLANE-SPACE-2-BUILD: Build it, graded from twelve whole
+ numbers
+
+The student tilts and slides three planes; the work is { planes } and
+nothing else. The shared grader works out how the planes meet in exact
+whole-number arithmetic and marks each requirement of the goal. No answer
+is stored anywhere: many builds are right. Planes the question opened on,
+or that the controls cannot reach, are not an answer.
+
+The picture is a plain 2D canvas (no 3D library): planes cut where they
+cross and painted from the back, never cut off whichever way the view is
+turned. Every action is also a real button, and how the planes meet is
+said in words in a live region.
+
+Still behind PLANE_SPACE, which ships off: the off build is byte for byte
+main's.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/serverGrading/tools/planeSpace.mjs |  58 ++-
+ .../toolMath/planeSpace/planeSpaceMath.mjs    |   2 +-
+ src/tools/planeSpace/PlaneSpace.jsx           | 326 +++++++++++-
+ src/tools/planeSpace/planeSpace.css           | 145 ++++++
+ src/tools/planeSpace/planeSpacePersistence.js |   7 +-
+ src/tools/planeSpace/planeSpaceScene.js       | 473 ++++++++++++++++++
+ tests/browser/planeSpace.html                 |   8 +
+ tests/browser/planeSpace.mjs                  | 263 ++++++++++
+ tests/browser/planeSpaceMain.jsx              |  70 +++
+ tests/tools/planeSpaceMath.test.mjs           |   2 +-
+ tests/tools/planeSpaceScene.test.mjs          | 167 +++++++
+ tests/tools/planeSpaceSharedGrading.test.mjs  | 180 +++++++
+ 12 files changed, 1683 insertions(+), 18 deletions(-)
+ create mode 100644 src/tools/planeSpace/planeSpace.css
+ create mode 100644 src/tools/planeSpace/planeSpaceScene.js
+ create mode 100644 tests/browser/planeSpace.html
+ create mode 100644 tests/browser/planeSpace.mjs
+ create mode 100644 tests/browser/planeSpaceMain.jsx
+ create mode 100644 tests/tools/planeSpaceScene.test.mjs
+ create mode 100644 tests/tools/planeSpaceSharedGrading.test.mjs
+
+diff --git a/functions/shared/serverGrading/tools/planeSpace.mjs b/functions/shared/serverGrading/tools/planeSpace.mjs
+index 8731a0668..3c9cc6888 100644
+--- a/functions/shared/serverGrading/tools/planeSpace.mjs
++++ b/functions/shared/serverGrading/tools/planeSpace.mjs
+@@ -13,8 +13,17 @@
+  */
+ import { planeSpaceDeclaration } from '../declarations/planeSpace.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+-import { ungradedResult } from '../gradingResult.mjs';
++import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import { planeSpaceOn } from '../../learningDesignSwitches.mjs';
++import {
++  buildStartOf,
++  isBuildablePlane,
++  isPlaneTriple,
++  judgeBuild,
++  planeSpaceQuestionProblems,
++  samePlaneNumbers,
++  systemText,
++} from '../../toolMath/planeSpace/planeSpaceMath.mjs';
+ 
+ export const PLANE_SPACE_OFF = 'plane-space-off';
+ export const PLANE_SPACE_MODE_NOT_BUILT = 'plane-space-mode-not-built';
+@@ -23,6 +32,51 @@ export const PLANE_SPACE_MODE_NOT_BUILT = 'plane-space-mode-not-built';
+ // grading is written, that is the only honest answer for it.
+ const notBuilt = () => (planeSpaceOn() ? ungradedResult(PLANE_SPACE_MODE_NOT_BUILT) : ungradedResult(PLANE_SPACE_OFF));
+ 
++/** The id of the part that carries what the student made, for View Student Work. It earns no credit. */
++export const PLANE_SPACE_EVIDENCE_PART = 'built';
++
++/*
++ * BUILD IT. The work is { planes: [[a, b, c, d] x 3] }: twelve whole numbers.
++ *
++ * Each requirement of the goal is one part, judged from those numbers by exact
++ * whole-number arithmetic. There is nothing to compare against: any three
++ * planes that meet the goal are right.
++ *
++ * Planes the controls cannot reach (a number too large, a decimal, a plane
++ * with no x, y or z) are not a build: nothing is complete, so nothing is
++ * marked and no try is spent. So are the planes the question opened on: a
++ * student who has moved nothing has not answered.
++ */
++const gradeBuild = (question, work) => {
++  if (!planeSpaceOn()) return ungradedResult(PLANE_SPACE_OFF);
++  const problems = planeSpaceQuestionProblems(question);
++  if (problems.length) return ungradedResult('invalid-question', { detail: problems[0] });
++  const start = buildStartOf(question);
++  const planes = work?.planes;
++  const built = isPlaneTriple(planes) && planes.every(isBuildablePlane) && !samePlaneNumbers(planes, start);
++  const requirements = judgeBuild(question, built ? planes : start);
++  if (!requirements) return ungradedResult('invalid-question');
++  return gradedResult({
++    parts: [
++      ...requirements.map((requirement) => ({
++        id: requirement.id,
++        label: requirement.label,
++        isComplete: built,
++        isCorrect: built && requirement.met,
++        response: built ? requirement.words : '',
++      })),
++      {
++        id: PLANE_SPACE_EVIDENCE_PART,
++        label: 'The three planes the student built',
++        isComplete: built,
++        isCorrect: built,
++        graded: false,
++        response: built ? systemText(planes) : '',
++      },
++    ],
++  });
++};
++
+ /*
+  * The bound grader, built on first use rather than at import (as its
+  * declaration is): a build with the switch off never calls this, so it is
+@@ -32,7 +86,7 @@ let bound = null;
+ export const planeSpaceGrader = () => {
+   if (!bound) {
+     bound = bindToolGrader(planeSpaceDeclaration(), 'planeSpace', {
+-      build: notBuilt,
++      build: gradeBuild,
+       turn: notBuilt,
+     });
+   }
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index 062c60cb2..befb7127c 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -240,7 +240,7 @@ export const axisNote = (plane) => {
+   const missing = [0, 1, 2].filter((index) => plane[index] === 0);
+   if (missing.length === 2) {
+     const kept = [0, 1, 2].find((index) => plane[index] !== 0);
+-    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`;
++    return `Only ${PLANE_VARIABLES[kept]} is left: this plane cuts straight across the ${PLANE_VARIABLES[kept]}-axis.`;
+   }
+   if (missing.length === 1) return `No ${PLANE_VARIABLES[missing[0]]}: this plane runs parallel to the ${PLANE_VARIABLES[missing[0]]}-axis.`;
+   return '';
+diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
+index ad8624173..d6f643db2 100644
+--- a/src/tools/planeSpace/PlaneSpace.jsx
++++ b/src/tools/planeSpace/PlaneSpace.jsx
+@@ -1,24 +1,324 @@
+-import React from 'react';
+-import ToolShell, { TaskCard } from '../shared/ToolShell';
++import React, { useEffect, useRef, useState } from 'react';
++import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+-import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs';
++import { SubmitText, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
++import { planeSpaceGrader, PLANE_SPACE_EVIDENCE_PART } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs';
++import { resolvePlaneSpaceMode } from '../../../functions/shared/serverGrading/declarations/planeSpace.mjs';
++import {
++  BUILD_LIMITS,
++  PLANE_NAMES,
++  PLANE_VARIABLES,
++  axisNote,
++  buildGoalOf,
++  buildStartOf,
++  copyPlanes,
++  describeMeeting,
++  equationText,
++  isBuildablePlane,
++  isPlaneTriple,
++  meetingSentences,
++  samePlaneNumbers,
++  throughPointOf,
++} from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++import { createPlaneSpaceScene, snapDirection } from './planeSpaceScene.js';
++import './planeSpace.css';
+ 
+ /*
+  * PLANE SPACE (docs/plans/2026-12-22-tools-reimagined.md, concept 1).
+  *
+- * Mounted only in a build with the PLANE_SPACE switch on. This first piece is
+- * the tool's place in the platform: it reports no work yet and asks its shared
+- * grader, which answers "not built" for both modes, so nothing can be marked
+- * until "Build it" and "Turn the planes" land.
++ * BUILD IT. Three planes in a box. The student tilts and slides them until
++ * they meet the way the task asks. The work is twelve whole numbers and
++ * nothing else; the shared grader (which the server runs as the authority)
++ * works out from those numbers how the planes meet. There is no answer to
++ * compare against, here or anywhere: many builds are right.
++ *
++ * Two equal routes to every action. By mouse: press a plane to choose it,
++ * drag it to slide it, drag its knob to tilt it, drag the empty box to turn
++ * the view. By keyboard or switch: every one of those is a real button beside
++ * the picture. The picture is also said in words, in a live region, each time
++ * it changes.
++ *
++ * The point where all three meet is a dot with no numbers on it, and is not
++ * drawn at all where the activity withholds verdicts.
+  */
+-export default function PlaneSpace({ questionData = {} }) {
+-  useReportToolWork(null, { enabled: false });
+-  const answer = gradeToolCheck(planeSpaceGrader(), questionData, {});
++
++const BUILD_TASKS = {
++  onePoint: 'Tilt and slide the planes until all three meet in exactly one point.',
++  throughPoint: 'Tilt and slide the planes until all three pass through the starred point, and meet only there.',
++  noSolutionNoParallel: 'Tilt and slide the planes so that no point is on all three, with no two planes parallel.',
++  sharedLine: 'Tilt and slide the planes until all three share one whole line.',
++};
++const BUILD_STEPS = [
++  'Choose a plane: press its equation, or press the plane in the picture.',
++  'Tilt it with the x, y and z buttons, or drag its knob. Slide it with the "equals" buttons, or drag the plane.',
++  'Read how the planes meet under the equations. Turn the view with the arrow buttons to look from another side.',
++];
++const COLUMN_NAMES = ['x number', 'y number', 'z number', 'equals'];
++
++const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
++const limitOf = (column) => (column === 3 ? BUILD_LIMITS.constant : BUILD_LIMITS.coefficient);
++
++/** One plane with one of its four numbers moved by `delta`, or null when the controls cannot reach that. */
++const nudged = (plane, column, delta) => {
++  const next = plane.slice(0, 4);
++  next[column] += delta;
++  return isBuildablePlane(next) ? next : null;
++};
++
++// A saved draft comes back only if it is three planes the controls can reach.
++const restorePlanes = (start) => (value) => (
++  isPlaneTriple(value) && value.every(isBuildablePlane) ? { value, issues: [] } : { value: start, issues: ['unreadable-planes'] }
++);
++
++const readPalette = (element) => {
++  const style = getComputedStyle(element);
++  const read = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
++  const ink = read('--ps-ink', 'CanvasText');
++  return {
++    planes: [read('--ps-plane-a', ink), read('--ps-plane-b', ink), read('--ps-plane-c', ink)],
++    onPlane: read('--ps-on-plane', 'Canvas'),
++    fillAlpha: Number(read('--ps-fill-alpha', '0')) || 0,
++    box: read('--ps-box', 'GrayText'),
++    axis: read('--ps-axis', ink),
++    text: ink,
++    meet: read('--ps-meet', ink),
++    hinge: read('--ps-hinge', 'Highlight'),
++    dot: read('--ps-dot', 'Canvas'),
++    star: read('--ps-star', 'Highlight'),
++  };
++};
++
++const prefersReducedMotion = () => (
++  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
++);
++
++export default function PlaneSpace({ questionData = {}, onAction }) {
++  const mode = resolvePlaneSpaceMode(questionData);
++  const { verdictsWithheld, questionTerminal } = useToolRuntimeContext();
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const start = buildStartOf(questionData);
++  const [planes, setPlanes] = usePersistentToolState('planes', start, { normalize: restorePlanes(start) });
++  const [selected, setSelected] = useState(0);
++  // The planes while a drag is under way. Only the finished drag becomes work, so one drag is one Undo.
++  const [dragPlanes, setDragPlanes] = useState(null);
++  const [note, setNote] = useState('');
++  const undo = useFieldUndoHistory({ questionData, fields: { planes: [planes, setPlanes] }, onRestore: clearFeedback });
++
++  const rootRef = useRef(null);
++  const canvasRef = useRef(null);
++  const sceneRef = useRef(null);
++  const shown = dragPlanes || planes;
++  const dragMade = useRef(null);
++  const live = useRef({});
++  live.current = { planes, shown, selected, locked: questionTerminal === true };
++
++  const work = { planes };
++  useReportToolWork(work, { enabled: mode === 'build' });
++
++  const goal = buildGoalOf(questionData);
++  const star = goal === 'throughPoint' ? throughPointOf(questionData) : null;
++  const meeting = describeMeeting(shown);
++  const sentences = meetingSentences(shown);
++  const showMeetingPoint = !verdictsWithheld && meeting.all === 'point';
++  const locked = questionTerminal === true;
++
++  const change = (next) => {
++    if (samePlaneNumbers(next, live.current.planes)) return;
++    clearFeedback();
++    setNote('');
++    setPlanes(next);
++  };
++  live.current.change = change;
++
++  // The scene: made once for the canvas, told whenever what it shows changes.
++  useEffect(() => {
++    if (mode !== 'build' || !canvasRef.current || !rootRef.current) return undefined;
++    const root = rootRef.current;
++    const canvas = canvasRef.current;
++    const scene = createPlaneSpaceScene(canvas, { colors: () => readPalette(root), reducedMotion: prefersReducedMotion });
++    sceneRef.current = scene;
++    scene.set({ planes: live.current.shown, selected: live.current.selected, showHandle: !live.current.locked }, { jump: true });
++
++    // A theme is a class or an attribute on something above the tool: redraw when one changes.
++    const themeWatch = new MutationObserver(() => scene.redraw());
++    for (let node = root; node; node = node.parentElement) themeWatch.observe(node, { attributes: true, attributeFilter: ['class', 'data-theme'] });
++    const media = ['(forced-colors: active)', '(prefers-color-scheme: dark)'].map((query) => window.matchMedia?.(query)).filter(Boolean);
++    const onMedia = () => scene.redraw();
++    media.forEach((list) => list.addEventListener?.('change', onMedia));
++
++    let drag = null;
++    const at = (event) => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
++    const down = (event) => {
++      if (event.button !== 0) return;
++      const [x, y] = at(event);
++      const hit = scene.hit(x, y);
++      const state = live.current;
++      canvas.setPointerCapture?.(event.pointerId);
++      if (state.locked || (hit.plane < 0 && !hit.onKnob)) { drag = { kind: 'view', x, y }; return; }
++      let index = state.selected;
++      if (!hit.onKnob && !hit.onSelected) {
++        index = hit.plane;
++        setSelected(index);
++        scene.set({ selected: index });
++      }
++      const base = state.planes[index];
++      drag = hit.onKnob
++        ? { kind: 'tilt', x, y, index, base, pivot: scene.pivot() }
++        : { kind: 'slide', x, y, index, base };
++    };
++    const move = (event) => {
++      if (!drag) return;
++      const [x, y] = at(event);
++      if (drag.kind === 'view') { scene.orbit(x - drag.x, y - drag.y); drag.x = x; drag.y = y; return; }
++      let next = drag.base;
++      if (drag.kind === 'slide') {
++        const size = Math.hypot(drag.base[0], drag.base[1], drag.base[2]);
++        const steps = Math.round(scene.slideAmount(x - drag.x, y - drag.y) * size);
++        next = [...drag.base.slice(0, 3), clamp(drag.base[3] + steps, BUILD_LIMITS.constant)];
++      } else if (Math.hypot(x - drag.x, y - drag.y) > 6) {
++        const facing = snapDirection(scene.tiltDirection(drag.base.slice(0, 3), x - drag.x, y - drag.y), BUILD_LIMITS.coefficient);
++        // The plane turns about the middle of its patch: its "equals" is the whole number that keeps it nearest there.
++        const through = drag.pivot ? Math.round(facing[0] * drag.pivot[0] + facing[1] * drag.pivot[1] + facing[2] * drag.pivot[2]) : drag.base[3];
++        next = [...facing, clamp(through, BUILD_LIMITS.constant)];
++      }
++      const all = copyPlanes(live.current.planes);
++      all[drag.index] = next;
++      dragMade.current = samePlaneNumbers(all, live.current.planes) ? null : all;
++      setDragPlanes(dragMade.current);
++    };
++    const up = (event) => {
++      canvas.releasePointerCapture?.(event.pointerId);
++      const finished = drag;
++      drag = null;
++      if (!finished || finished.kind === 'view') return;
++      const made = dragMade.current;
++      dragMade.current = null;
++      setDragPlanes(null);
++      if (made) live.current.change(made);
++    };
++    canvas.addEventListener('pointerdown', down);
++    canvas.addEventListener('pointermove', move);
++    canvas.addEventListener('pointerup', up);
++    canvas.addEventListener('pointercancel', up);
++    return () => {
++      canvas.removeEventListener('pointerdown', down);
++      canvas.removeEventListener('pointermove', move);
++      canvas.removeEventListener('pointerup', up);
++      canvas.removeEventListener('pointercancel', up);
++      media.forEach((list) => list.removeEventListener?.('change', onMedia));
++      themeWatch.disconnect();
++      scene.destroy();
++      sceneRef.current = null;
++    };
++    // Made once: everything that changes reaches the scene through the effect below.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [mode]);
++
++  const shownKey = JSON.stringify(shown);
++  const starKey = star ? star.join(',') : '';
++  useEffect(() => {
++    sceneRef.current?.set({ planes: shown, selected, star, showMeetingPoint, showHandle: !locked });
++    // `shown` and `star` are compared by their numbers.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [shownKey, selected, starKey, showMeetingPoint, locked]);
++
++  if (mode !== 'build') {
++    return (
++      <ToolShell title="Plane Space" subtitle="Three planes, and how they meet." badge="Algebra II · Systems in three variables">
++        <TaskCard question={questionData} task="Turn the planes is being built." steps={[]} />
++        <p role="status" data-plane-space-state="not-built">This activity is not ready yet. Nothing here is marked.</p>
++      </ToolShell>
++    );
++  }
++
++  const step = (column, delta) => {
++    const next = nudged(planes[selected], column, delta);
++    if (!next) return;
++    const all = copyPlanes(planes);
++    all[selected] = next;
++    change(all);
++  };
++
++  const check = () => {
++    const result = gradeToolCheck(planeSpaceGrader(), questionData, work);
++    if (!result.graded) { setNote('This activity cannot be marked right now. Tell your teacher.'); return; }
++    if (!result.isComplete) { setNote('Nothing has been moved yet. Tilt or slide a plane first.'); return; }
++    setNote('');
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode, parts: result.parts });
++  };
++
++  const letter = PLANE_NAMES[selected];
++  const chosen = planes[selected];
++  const shownParts = (feedback?.metadata?.parts || []).filter((part) => part.id !== PLANE_SPACE_EVIDENCE_PART);
++  const picture = `Three planes in a box. ${shown.map((plane, index) => `Plane ${PLANE_NAMES[index]}: ${equationText(plane)}.`).join(' ')} ${sentences.join(' ')}`;
++
+   return (
+-    <ToolShell title="Plane Space" subtitle="Three planes, and how they meet." badge="Algebra II · Systems in three variables">
+-      <TaskCard question={questionData} task="Plane Space is being built." steps={[]} />
+-      <p role="status" data-plane-space-state={answer.reason || 'ready'}>This activity is not ready yet. Nothing here is marked.</p>
++    <ToolShell title="Plane Space" subtitle="Three planes in a box. Tilt and slide them, and watch how they meet." badge="Build it" widthProfile="wide">
++      <TaskCard question={questionData} task={BUILD_TASKS[goal]} steps={BUILD_STEPS} stepsAreControls />
++      <div ref={rootRef} className="mm-plane-space" data-plane-space-mode="build" data-plane-space-meeting={meeting.all} data-plane-space-planes={JSON.stringify(shown)}>
++        <div className="ps-picture">
++          <div className="ps-stage">
++            <canvas ref={canvasRef} role="img" aria-label={picture} data-plane-space-canvas="" />
++          </div>
++          <div className="ps-row ps-view" role="group" aria-label="Turn the view">
++            <span className="ps-label" aria-hidden="true">View</span>
++            <button type="button" data-plane-space-view="left" aria-label="Turn the view left" onClick={() => sceneRef.current?.turn(-1, 0)}>←</button>
++            <button type="button" data-plane-space-view="right" aria-label="Turn the view right" onClick={() => sceneRef.current?.turn(1, 0)}>→</button>
++            <button type="button" data-plane-space-view="up" aria-label="Look from higher up" onClick={() => sceneRef.current?.turn(0, 1)}>↑</button>
++            <button type="button" data-plane-space-view="down" aria-label="Look from lower down" onClick={() => sceneRef.current?.turn(0, -1)}>↓</button>
++            <button type="button" data-plane-space-view="home" onClick={() => sceneRef.current?.home()}>Reset view</button>
++          </div>
++        </div>
++        <div className="ps-controls">
++          <div className="ps-planes" role="group" aria-label="Choose a plane">
++            {shown.map((plane, index) => (
++              <button key={PLANE_NAMES[index]} type="button" className="ps-plane" data-plane={index} data-plane-space-choose={PLANE_NAMES[index]} aria-pressed={index === selected} onClick={() => setSelected(index)}>
++                <span className="ps-letter">Plane {PLANE_NAMES[index]}</span>
++                <span className="ps-equation">{equationText(plane)}</span>
++              </button>
++            ))}
++          </div>
++          <fieldset disabled={locked}>
++            <legend>Change plane {letter}</legend>
++            <div className="ps-steppers">
++              {COLUMN_NAMES.map((name, column) => {
++                const spoken = column === 3 ? `Plane ${letter}, the number it equals` : `Plane ${letter}, the number with ${PLANE_VARIABLES[column]}`;
++                return (
++                  <div className="ps-stepper" key={name} data-plane-space-stepper={column === 3 ? 'd' : PLANE_VARIABLES[column]}>
++                    <span className="ps-name" aria-hidden="true">{name}</span>
++                    <button type="button" data-step="down" aria-label={`${spoken}: 1 less. It is ${chosen[column]}.`} disabled={!nudged(chosen, column, -1)} onClick={() => step(column, -1)}>−</button>
++                    <output aria-hidden="true">{String(chosen[column]).replace('-', '\u2212')}</output>
++                    <button type="button" data-step="up" aria-label={`${spoken}: 1 more. It is ${chosen[column]}.`} disabled={!nudged(chosen, column, 1)} onClick={() => step(column, 1)}>+</button>
++                  </div>
++                );
++              })}
++            </div>
++            <p className="ps-note" data-plane-space-axis-note="">{axisNote(chosen) || `Numbers with x, y and z go from ${-limitOf(0)} to ${limitOf(0)}; "equals" from ${-limitOf(3)} to ${limitOf(3)}.`}</p>
++          </fieldset>
++          <div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">
++            <strong>How the planes meet</strong>
++            {sentences.map((sentence) => <span key={sentence}>{sentence} </span>)}
++          </div>
++          <div className="ps-row">
++            <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
++            <button type="button" data-plane-space-undo="" disabled={locked || !undo.canUndo} onClick={() => undo.undo()}>Undo</button>
++            <button type="button" data-plane-space-reset="" disabled={locked || samePlaneNumbers(planes, start)} onClick={() => change(copyPlanes(start))}>Start over</button>
++          </div>
++          <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
++          {feedback ? (
++            <div data-plane-space-result="">
++              <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Your planes meet the way the task asks.' : 'Your planes do not meet the way the task asks yet.'}</ResultPill>
++              <ul style={{ margin: '8px 0 0', paddingLeft: 22 }}>
++                {shownParts.map((part) => <li key={part.id} data-plane-space-part={part.id} data-passed={String(part.isCorrect)}>{part.isCorrect ? '✓' : '✗'} {part.label}</li>)}
++              </ul>
++            </div>
++          ) : null}
++        </div>
++      </div>
+     </ToolShell>
+   );
+ }
+diff --git a/src/tools/planeSpace/planeSpace.css b/src/tools/planeSpace/planeSpace.css
+new file mode 100644
+index 000000000..12e4b5038
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpace.css
+@@ -0,0 +1,145 @@
++/*
++ * PLANE SPACE. The picture's colours are custom properties, so the canvas
++ * (which cannot read a theme by itself) reads them from here and redraws when
++ * the theme changes. Each plane has a letter and its own edge pattern as well
++ * as a colour: colour is never the only way to tell two planes apart.
++ */
++.mm-plane-space {
++  --ps-plane-a: #0072b2;
++  --ps-plane-b: #b85c00;
++  --ps-plane-c: #a52a80;
++  --ps-on-plane: #ffffff;
++  --ps-fill-alpha: 0.3;
++  --ps-box: var(--mm-graph-grid);
++  --ps-axis: var(--mm-graph-axis);
++  --ps-ink: var(--mm-text-strong);
++  --ps-meet: var(--mm-text-strong);
++  --ps-hinge: var(--mm-focus);
++  --ps-dot: var(--mm-surface);
++  --ps-star: #f0c000;
++  display: grid;
++  grid-template-columns: minmax(280px, var(--ps-picture, 430px)) minmax(300px, 1fr);
++  gap: 14px;
++  align-items: start;
++}
++:root[data-theme='dark'] .mm-plane-space {
++  --ps-plane-a: #56b4e9;
++  --ps-plane-b: #e69f00;
++  --ps-plane-c: #f0a3dc;
++  --ps-on-plane: #111318;
++  --ps-fill-alpha: 0.34;
++}
++.mathmaster-support-high-contrast .mm-plane-space {
++  --ps-fill-alpha: 0.16;
++  --ps-box: var(--mm-text);
++  --ps-axis: var(--mm-text-strong);
++}
++@media (forced-colors: active) {
++  .mm-plane-space {
++    --ps-plane-a: CanvasText;
++    --ps-plane-b: CanvasText;
++    --ps-plane-c: CanvasText;
++    --ps-on-plane: Canvas;
++    --ps-fill-alpha: 0;
++    --ps-box: GrayText;
++    --ps-axis: CanvasText;
++    --ps-ink: CanvasText;
++    --ps-meet: CanvasText;
++    --ps-hinge: Highlight;
++    --ps-dot: Canvas;
++    --ps-star: Highlight;
++  }
++}
++@media (max-width: 760px) {
++  .mm-plane-space { grid-template-columns: 1fr; }
++}
++
++.mm-plane-space .ps-picture { min-width: 0; }
++.mm-plane-space .ps-stage {
++  position: relative;
++  width: 100%;
++  aspect-ratio: 1 / 1;
++  border: 1px solid var(--mm-border);
++  border-radius: 12px;
++  background: var(--mm-graph-bg);
++  overflow: hidden;
++}
++.mm-plane-space canvas {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  display: block;
++  touch-action: none;
++  cursor: grab;
++}
++.mm-plane-space canvas:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
++.mm-plane-space .ps-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
++.mm-plane-space .ps-view { margin-top: 6px; }
++.mm-plane-space .ps-label {
++  font-size: calc(12 * var(--mm-px));
++  font-weight: 800;
++  color: var(--mm-text-muted);
++  margin: 0 4px 0 0;
++}
++.mm-plane-space button {
++  min-height: 36px;
++  min-width: 36px;
++  padding: 4px 10px;
++  border: 1px solid var(--mm-border);
++  border-radius: 8px;
++  background: var(--mm-surface-control);
++  color: var(--mm-text-strong);
++  font: inherit;
++  font-weight: 700;
++  cursor: pointer;
++}
++.mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
++.mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.mm-plane-space .ps-planes { display: grid; gap: 6px; margin: 0 0 10px; }
++.mm-plane-space .ps-plane {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  width: 100%;
++  text-align: left;
++  border-left-width: 6px;
++  border-left-style: solid;
++}
++.mm-plane-space .ps-plane[data-plane='0'] { border-left-color: var(--ps-plane-a); }
++.mm-plane-space .ps-plane[data-plane='1'] { border-left-color: var(--ps-plane-b); border-left-style: dashed; }
++.mm-plane-space .ps-plane[data-plane='2'] { border-left-color: var(--ps-plane-c); border-left-style: dotted; }
++.mm-plane-space .ps-plane[aria-pressed='true'] {
++  background: var(--mm-primary-subtle);
++  border-color: var(--mm-primary);
++  box-shadow: inset 0 0 0 1px var(--mm-primary);
++}
++.mm-plane-space .ps-plane .ps-letter { font-weight: 900; }
++.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; }
++.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 10px; padding: 8px 10px; min-width: 0; }
++.mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
++.mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
++.mm-plane-space .ps-stepper { display: flex; align-items: center; gap: 4px; }
++.mm-plane-space .ps-stepper .ps-name { flex: 1 1 auto; font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
++.mm-plane-space .ps-stepper output { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
++.mm-plane-space .ps-meeting {
++  margin: 0 0 10px;
++  padding: 8px 10px;
++  border-radius: 10px;
++  background: var(--mm-surface-sunken);
++  color: var(--mm-text);
++  font-size: calc(14 * var(--mm-px));
++  line-height: 1.4;
++}
++.mm-plane-space .ps-meeting strong { display: block; color: var(--mm-text-strong); }
++.mm-plane-space .ps-note { margin: 6px 0 0; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); min-height: 1.4em; }
++.mm-plane-space .ps-submit {
++  background: var(--mm-primary);
++  color: var(--mm-on-primary);
++  border-color: var(--mm-primary);
++  font-weight: 800;
++  padding: 8px 16px;
++}
++.mm-plane-space .ps-sr {
++  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
++}
+diff --git a/src/tools/planeSpace/planeSpacePersistence.js b/src/tools/planeSpace/planeSpacePersistence.js
+index b195c9e3b..02e61a18c 100644
+--- a/src/tools/planeSpace/planeSpacePersistence.js
++++ b/src/tools/planeSpace/planeSpacePersistence.js
+@@ -6,5 +6,10 @@
+  * useState it holds with the reason it is not an answer.
+  */
+ export const planeSpacePersistence = (entry) => ({
+-  planeSpace: entry(['planeSpace/PlaneSpace.jsx']),
++  // The three planes are draft-backed (the twelve whole numbers are the whole answer).
++  planeSpace: entry(['planeSpace/PlaneSpace.jsx'], {
++    selected: 'Which plane the buttons act on. Selection, not an answer.',
++    dragPlanes: 'The planes while a drag is under way. Only the finished drag becomes the draft-backed work, so one drag is one Undo.',
++    note: 'Transient status line under the buttons, regenerated from the action that raised it.',
++  }),
+ });
+diff --git a/src/tools/planeSpace/planeSpaceScene.js b/src/tools/planeSpace/planeSpaceScene.js
+new file mode 100644
+index 000000000..7051566ca
+--- /dev/null
++++ b/src/tools/planeSpace/planeSpaceScene.js
+@@ -0,0 +1,473 @@
++/*
++ * PLANE SPACE: THE PICTURE.
++ *
++ * Three planes in a box, drawn on a plain 2D canvas. No 3D library and no
++ * WebGL, so a school cannot switch it off and a slow Chromebook has a dozen
++ * polygons to fill. It draws only when something has changed: a still picture
++ * costs nothing.
++ *
++ * The picture is never the answer. The student's work is whole numbers (the
++ * planes, or the moves), kept by the component and marked by the shared
++ * grader; everything here is decimals for drawing.
++ *
++ * Crossing planes are drawn so they pass through each other: each plane is
++ * cut along the lines where the others cross it (at most twelve pieces), and
++ * the pieces are painted from the back. Because the pieces come from the
++ * planes themselves, "which side of this plane is the viewer on" orders them
++ * exactly, with no sorting by distance.
++ *
++ * The view is flat-on (orthographic), and its scale is set from the box's
++ * corner-to-corner length, so no turn of the box can push a plane out of the
++ * picture.
++ */
++import { PLANE_NAMES, PLANE_SPACE_BOX, PLANE_VARIABLES } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++
++const R = PLANE_SPACE_BOX;
++const EPS = 1e-9;
++
++const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
++const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
++const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
++const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++const len = (a) => Math.hypot(a[0], a[1], a[2]);
++const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
++const mix = (a, b, t) => a.map((value, index) => value + (b[index] - value) * t);
++const sideOf = (plane, point) => plane[0] * point[0] + plane[1] * point[1] + plane[2] * point[2] - plane[3];
++
++/** The view a picture opens on, and returns to: every axis seen, none end-on. */
++export const HOME_VIEW = Object.freeze({ azimuth: -0.95, elevation: 0.42 });
++export const VIEW_STEP = Object.freeze({ azimuth: Math.PI / 12, elevation: Math.PI / 18 });
++const MAX_ELEVATION = 1.45;
++
++export const turnView = (view, azimuthSteps, elevationSteps) => ({
++  azimuth: view.azimuth + azimuthSteps * VIEW_STEP.azimuth,
++  elevation: Math.max(-MAX_ELEVATION, Math.min(MAX_ELEVATION, view.elevation + elevationSteps * VIEW_STEP.elevation)),
++});
++
++/** The viewer's axes for a view: `toViewer` points out of the screen, z is up. */
++export const viewBasis = ({ azimuth, elevation }) => {
++  const cosE = Math.cos(elevation);
++  const toViewer = [cosE * Math.cos(azimuth), cosE * Math.sin(azimuth), Math.sin(elevation)];
++  const right = unit(cross([0, 0, 1], toViewer));
++  const up = cross(toViewer, right);
++  return { toViewer, right, up };
++};
++
++/**
++ * How many pixels one unit of the box takes. The farthest any drawn thing can
++ * be from the centre is the end of an axis label or a corner of the box, so the
++ * half-size of the picture is divided by that reach: nothing is ever cut off.
++ */
++export const REACH = Math.max(R * Math.sqrt(3), R + 2.1);
++export const sceneScale = (width, height, margin = 14) => Math.max(1, (Math.min(width, height) / 2 - margin) / REACH);
++
++/** The polygon where a plane cuts the box (3 to 6 corners in order), or []. */
++export const planeInBox = (plane) => {
++  const points = [];
++  const ends = [-R, R];
++  const edges = [];
++  for (const a of ends) for (const b of ends) edges.push([[-R, a, b], [R, a, b]], [[a, -R, b], [a, R, b]], [[a, b, -R], [a, b, R]]);
++  for (const [p, q] of edges) {
++    const sp = sideOf(plane, p);
++    const sq = sideOf(plane, q);
++    if (Math.abs(sp) < EPS) points.push(p);
++    if (Math.abs(sq) < EPS) points.push(q);
++    if (sp * sq < 0 && Math.abs(sp) >= EPS && Math.abs(sq) >= EPS) points.push(mix(p, q, sp / (sp - sq)));
++  }
++  const distinct = [];
++  for (const point of points) if (!distinct.some((other) => len(sub(point, other)) < 1e-6)) distinct.push(point);
++  if (distinct.length < 3) return [];
++  const normal = unit(plane);
++  const centre = mul(distinct.reduce(add, [0, 0, 0]), 1 / distinct.length);
++  const first = unit(sub(distinct[0], centre));
++  const second = cross(normal, first);
++  return distinct
++    .map((point) => ({ point, angle: Math.atan2(dot(sub(point, centre), second), dot(sub(point, centre), first)) }))
++    .sort((a, b) => a.angle - b.angle)
++    .map((entry) => entry.point);
++};
++
++const splitPolygon = (polygon, plane) => {
++  const front = [];
++  const back = [];
++  for (let index = 0; index < polygon.length; index += 1) {
++    const p = polygon[index];
++    const q = polygon[(index + 1) % polygon.length];
++    const sp = sideOf(plane, p);
++    const sq = sideOf(plane, q);
++    if (sp >= -1e-7) front.push(p);
++    if (sp <= 1e-7) back.push(p);
++    if ((sp > 1e-7 && sq < -1e-7) || (sp < -1e-7 && sq > 1e-7)) {
++      const cut = mix(p, q, sp / (sp - sq));
++      front.push(cut);
++      back.push(cut);
++    }
++  }
++  return [front.length >= 3 ? front : null, back.length >= 3 ? back : null];
++};
++
++export const centroidOf = (polygon) => mul(polygon.reduce(add, [0, 0, 0]), 1 / polygon.length);
++
++/** Every plane cut by the others: [{ owner, polygon, centre }], at most twelve pieces for three planes. */
++export const planePieces = (planes) => {
++  const pieces = [];
++  planes.forEach((plane, owner) => {
++    let polygons = [planeInBox(plane)].filter((polygon) => polygon.length >= 3);
++    planes.forEach((other, index) => {
++      if (index === owner || len(cross(plane, other)) < 1e-9) return; // parallel planes never cut each other
++      const next = [];
++      for (const polygon of polygons) {
++        const [front, back] = splitPolygon(polygon, other);
++        if (front) next.push(front);
++        if (back) next.push(back);
++      }
++      polygons = next;
++    });
++    for (const polygon of polygons) pieces.push({ owner, polygon, centre: centroidOf(polygon) });
++  });
++  return pieces;
++};
++
++/** The pieces in painting order, farthest first, for a viewer in direction `toViewer`. */
++export const backToFront = (pieces, planes, toViewer, index = 0) => {
++  if (pieces.length <= 1 || index >= planes.length) return pieces;
++  const plane = planes[index];
++  const viewerSide = dot(plane, toViewer) >= 0 ? 1 : -1;
++  const far = [];
++  const own = [];
++  const near = [];
++  for (const piece of pieces) {
++    if (piece.owner === index) { own.push(piece); continue; }
++    const side = sideOf(plane, piece.centre);
++    if (Math.abs(side) < 1e-7) own.push(piece);
++    else (side * viewerSide < 0 ? far : near).push(piece);
++  }
++  return [
++    ...backToFront(far, planes, toViewer, index + 1),
++    ...backToFront(own, planes, toViewer, index + 1),
++    ...backToFront(near, planes, toViewer, index + 1),
++  ];
++};
++
++/** The one point on all three planes (decimals, for drawing), or null. */
++export const meetingPoint = (planes) => {
++  const [p1, p2, p3] = planes;
++  const c23 = cross(p2, p3);
++  const c31 = cross(p3, p1);
++  const c12 = cross(p1, p2);
++  const determinant = dot(p1, c23);
++  if (Math.abs(determinant) < 1e-9) return null;
++  return mul(add(add(mul(c23, p1[3]), mul(c31, p2[3])), mul(c12, p3[3])), 1 / determinant);
++};
++
++/** The part of the line two planes share that is inside the box, or null. */
++export const meetingLine = (p1, p2) => {
++  const direction = cross(p1, p2);
++  const size = dot(direction, direction);
++  if (size < 1e-9) return null;
++  const start = mul(add(mul(cross(p2, direction), p1[3]), mul(cross(direction, p1), p2[3])), 1 / size);
++  let low = -Infinity;
++  let high = Infinity;
++  for (let axis = 0; axis < 3; axis += 1) {
++    if (Math.abs(direction[axis]) < 1e-9) {
++      if (Math.abs(start[axis]) > R + 1e-6) return null;
++      continue;
++    }
++    let a = (-R - start[axis]) / direction[axis];
++    let b = (R - start[axis]) / direction[axis];
++    if (a > b) [a, b] = [b, a];
++    low = Math.max(low, a);
++    high = Math.min(high, b);
++  }
++  if (low >= high) return null;
++  return [add(start, mul(direction, low)), add(start, mul(direction, high))];
++};
++
++const pointInPolygon = (point, polygon) => {
++  let inside = false;
++  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
++    const [xi, yi] = polygon[i];
++    const [xj, yj] = polygon[j];
++    if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) inside = !inside;
++  }
++  return inside;
++};
++
++// A plane is told apart by its letter and by the pattern of its edge, never by colour alone.
++const EDGE_DASHES = [[], [9, 5], [2, 4]];
++const inBox = (point) => point.every((value) => Math.abs(value) <= R + 0.01);
++
++/**
++ * The scene for one canvas.
++ *
++ *   scene.set({ planes, selected, hinge, star, showMeetingPoint, showHandle })
++ *   scene.turn(azimuthSteps, elevationSteps) / scene.orbit(dx, dy) / scene.home()
++ *   scene.flash(index)         a plane's edge glows once (its equation was renamed; it did not move)
++ *   scene.hit(x, y)            { plane, onSelected, onKnob } under a point of the canvas
++ *   scene.slideAmount(dx, dy)  how far a drag of (dx, dy) pixels pushes the selected plane along its normal
++ *   scene.destroy()
++ *
++ * `colors()` returns the palette (read from the page's theme by the component),
++ * `reducedMotion()` whether planes should jump instead of glide.
++ */
++export const createPlaneSpaceScene = (canvas, { colors, reducedMotion = () => false, onView = null } = {}) => {
++  const context = canvas.getContext('2d');
++  let width = 0;
++  let height = 0;
++  let scale = 1;
++  let view = { ...HOME_VIEW };
++  let basis = viewBasis(view);
++  let state = { planes: [], selected: -1, hinge: null, star: null, showMeetingPoint: false, showHandle: false };
++  let shown = [];
++  let flash = null;
++  let frame = 0;
++  let destroyed = false;
++  let pieces2d = [];
++  let knob = null;
++  let pivot = null;
++
++  const project = (point) => [width / 2 + dot(point, basis.right) * scale, height / 2 - dot(point, basis.up) * scale];
++  const line = (a, b) => { const p = project(a); const q = project(b); context.beginPath(); context.moveTo(p[0], p[1]); context.lineTo(q[0], q[1]); context.stroke(); };
++  const trace = (polygon) => {
++    context.beginPath();
++    polygon.forEach((point, index) => { const q = project(point); if (index) context.lineTo(q[0], q[1]); else context.moveTo(q[0], q[1]); });
++    context.closePath();
++  };
++
++  const draw = () => {
++    const palette = colors();
++    basis = viewBasis(view);
++    context.clearRect(0, 0, width, height);
++    context.lineJoin = 'round';
++    // The box.
++    context.setLineDash([]);
++    context.lineWidth = 1;
++    context.strokeStyle = palette.box;
++    for (const a of [-R, R]) for (const b of [-R, R]) { line([-R, a, b], [R, a, b]); line([a, -R, b], [a, R, b]); line([a, b, -R], [a, b, R]); }
++    // The axes, their letters and a tick every 2.
++    context.strokeStyle = palette.axis;
++    context.fillStyle = palette.text;
++    context.textAlign = 'center';
++    context.textBaseline = 'middle';
++    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((axis, index) => {
++      context.lineWidth = 1.5;
++      line(mul(axis, -R), mul(axis, R + 0.9));
++      context.font = '600 14px system-ui, sans-serif';
++      const tip = project(mul(axis, R + 1.6));
++      context.fillText(PLANE_VARIABLES[index], tip[0], tip[1]);
++      context.lineWidth = 1;
++      const across = index === 2 ? [1, 0, 0] : [0, 0, 1];
++      context.font = '12px system-ui, sans-serif';
++      for (let tick = -R; tick <= R; tick += 2) {
++        if (tick === 0) continue;
++        const at = mul(axis, tick);
++        line(add(at, mul(across, -0.18)), add(at, mul(across, 0.18)));
++        if (tick > 0) { const label = project(add(at, mul(across, -0.8))); context.fillText(String(tick), label[0], label[1]); }
++      }
++    });
++
++    const planes = shown;
++    const ordered = backToFront(planePieces(planes), planes, basis.toViewer);
++    pieces2d = ordered.map((piece) => ({ owner: piece.owner, polygon: piece.polygon.map(project) }));
++    // Each piece is filled see-through, so a plane behind another still shows. A theme
++    // that draws no fills (forced colours) sets fillAlpha to 0 and the edges carry it all.
++    if (palette.fillAlpha > 0) {
++      context.globalAlpha = palette.fillAlpha;
++      for (const piece of ordered) { trace(piece.polygon); context.fillStyle = palette.planes[piece.owner]; context.fill(); }
++      context.globalAlpha = 1;
++    }
++    // Each plane's edge and its letter.
++    const outlines = planes.map((plane) => planeInBox(plane));
++    outlines.forEach((polygon, index) => {
++      if (polygon.length < 3) return;
++      trace(polygon);
++      context.setLineDash(EDGE_DASHES[index] || []);
++      context.strokeStyle = palette.planes[index];
++      context.lineWidth = index === state.selected ? 3.5 : 2;
++      context.stroke();
++      context.setLineDash([]);
++      if (flash && flash.index === index) {
++        const age = (performance.now() - flash.at) / 700;
++        if (age < 1) { context.globalAlpha = 1 - age; context.strokeStyle = palette.hinge; context.lineWidth = 8; context.stroke(); context.globalAlpha = 1; request(); } else flash = null;
++      }
++    });
++    // Where two planes meet: a dashed line; the hinge of a turn is solid and heavy.
++    [[0, 1], [0, 2], [1, 2]].forEach(([i, j]) => {
++      if (!planes[i] || !planes[j]) return;
++      const segment = meetingLine(planes[i], planes[j]);
++      if (!segment) return;
++      const isHinge = state.hinge && ((state.hinge[0] === i && state.hinge[1] === j) || (state.hinge[0] === j && state.hinge[1] === i));
++      context.strokeStyle = isHinge ? palette.hinge : palette.meet;
++      context.lineWidth = isHinge ? 5 : 2;
++      context.setLineDash(isHinge ? [] : [6, 4]);
++      line(segment[0], segment[1]);
++      context.setLineDash([]);
++    });
++    // The letters, on top so a plane behind another is still named.
++    outlines.forEach((polygon, index) => {
++      if (polygon.length < 3) return;
++      const highest = polygon.reduce((best, point) => (dot(point, basis.up) > dot(best, basis.up) ? point : best), polygon[0]);
++      const at = project(mix(highest, centroidOf(polygon), 0.12));
++      context.beginPath();
++      context.arc(at[0], at[1], 12, 0, Math.PI * 2);
++      context.fillStyle = palette.planes[index];
++      context.fill();
++      context.fillStyle = palette.onPlane;
++      context.font = '700 14px system-ui, sans-serif';
++      context.fillText(PLANE_NAMES[index], at[0], at[1] + 0.5);
++    });
++    // A point the planes must pass through: a star, with its numbers (they are given in the task).
++    if (state.star) {
++      const at = project(state.star);
++      context.beginPath();
++      for (let index = 0; index < 10; index += 1) {
++        const radius = index % 2 ? 5 : 12;
++        const angle = -Math.PI / 2 + (index * Math.PI) / 5;
++        context.lineTo(at[0] + radius * Math.cos(angle), at[1] + radius * Math.sin(angle));
++      }
++      context.closePath();
++      context.fillStyle = palette.star;
++      context.fill();
++      context.strokeStyle = palette.text;
++      context.lineWidth = 1.5;
++      context.stroke();
++    }
++    // The meeting point: a dot, never with numbers on it.
++    if (state.showMeetingPoint && planes.length === 3) {
++      const point = meetingPoint(planes);
++      if (point && inBox(point)) {
++        const at = project(point);
++        context.beginPath();
++        context.arc(at[0], at[1], 6.5, 0, Math.PI * 2);
++        context.fillStyle = palette.dot;
++        context.fill();
++        context.lineWidth = 3;
++        context.strokeStyle = palette.text;
++        context.stroke();
++      }
++    }
++    // The handle of the chosen plane: a stalk along its normal with a knob to tilt it by.
++    knob = null;
++    pivot = null;
++    const chosen = outlines[state.selected];
++    if (state.showHandle && chosen && chosen.length >= 3) {
++      pivot = centroidOf(chosen);
++      const tip = add(pivot, mul(unit(planes[state.selected]), 2.6));
++      context.strokeStyle = palette.planes[state.selected];
++      context.lineWidth = 3;
++      line(pivot, tip);
++      knob = project(tip);
++      context.beginPath();
++      context.arc(knob[0], knob[1], 9, 0, Math.PI * 2);
++      context.fillStyle = palette.dot;
++      context.fill();
++      context.stroke();
++    }
++    // Where the knob is, for the browser checks to drag it by (tests/browser/planeSpace.mjs).
++    canvas.dataset.planeSpaceKnob = knob ? `${Math.round(knob[0])},${Math.round(knob[1])}` : '';
++  };
++
++  const tick = () => {
++    frame = 0;
++    if (destroyed) return;
++    let moving = false;
++    const goal = state.planes;
++    if (shown.length !== goal.length) shown = goal.map((plane) => plane.slice());
++    shown = shown.map((plane, index) => {
++      const target = goal[index];
++      const gap = Math.max(...plane.map((value, column) => Math.abs(target[column] - value)));
++      if (gap === 0) return plane;
++      if (reducedMotion() || gap < 0.004) return target.slice();
++      moving = true;
++      return plane.map((value, column) => value + (target[column] - value) * 0.24);
++    });
++    draw();
++    if (moving) request();
++  };
++  function request() { if (!frame && !destroyed) frame = requestAnimationFrame(tick); }
++
++  const resize = () => {
++    const ratio = Math.min(globalThis.devicePixelRatio || 1, 2);
++    width = canvas.clientWidth;
++    height = canvas.clientHeight;
++    canvas.width = Math.max(1, Math.round(width * ratio));
++    canvas.height = Math.max(1, Math.round(height * ratio));
++    context.setTransform(ratio, 0, 0, ratio, 0, 0);
++    scale = sceneScale(width, height);
++    request();
++  };
++  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
++  observer?.observe(canvas);
++  resize();
++
++  const setView = (next) => { view = next; onView?.(view); request(); };
++
++  return {
++    set(next, { jump = false } = {}) {
++      state = { ...state, ...next, planes: (next.planes || state.planes).map((plane) => plane.slice()) };
++      if (jump || shown.length !== state.planes.length) shown = state.planes.map((plane) => plane.slice());
++      request();
++    },
++    /** A rename: the numbers change, the plane does not move, so nothing glides. */
++    rename(index) { shown = state.planes.map((plane) => plane.slice()); flash = { index, at: performance.now() }; request(); },
++    redraw: request,
++    turn(azimuthSteps, elevationSteps) { setView(turnView(view, azimuthSteps, elevationSteps)); },
++    orbit(dx, dy) { setView({ azimuth: view.azimuth - dx * 0.008, elevation: Math.max(-MAX_ELEVATION, Math.min(MAX_ELEVATION, view.elevation + dy * 0.008)) }); },
++    home() { setView({ ...HOME_VIEW }); },
++    view: () => ({ ...view }),
++    hit(x, y) {
++      let plane = -1;
++      for (let index = pieces2d.length - 1; index >= 0; index -= 1) if (pointInPolygon([x, y], pieces2d[index].polygon)) { plane = pieces2d[index].owner; break; }
++      return {
++        plane,
++        onSelected: pieces2d.some((piece) => piece.owner === state.selected && pointInPolygon([x, y], piece.polygon)),
++        onKnob: Boolean(knob) && Math.hypot(x - knob[0], y - knob[1]) < 16,
++      };
++    },
++    /** A drag of (dx, dy) pixels, measured along the chosen plane's normal as it looks on screen, in units of the box. */
++    slideAmount(dx, dy) {
++      const plane = state.planes[state.selected];
++      if (!plane) return 0;
++      const normal = unit(plane);
++      const sx = dot(normal, basis.right);
++      const sy = -dot(normal, basis.up);
++      const onScreen = Math.hypot(sx, sy);
++      if (onScreen < 0.15) return 0; // the plane faces the viewer: a drag across the screen does not push it
++      return ((dx * sx + dy * sy) / onScreen) / (scale * onScreen);
++    },
++    /** A drag of the knob, as a new direction for the chosen plane's normal. */
++    tiltDirection(direction, dx, dy) {
++      return unit(add(direction, add(mul(basis.right, dx * 0.012), mul(basis.up, -dy * 0.012))));
++    },
++    pivot: () => (pivot ? pivot.slice() : null),
++    destroy() { destroyed = true; observer?.disconnect(); if (frame) cancelAnimationFrame(frame); },
++  };
++};
++
++const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
++
++/** Every direction a plane can face with whole numbers from -limit to limit, each once (lowest terms). */
++export const wholeDirections = (limit) => {
++  const found = [];
++  for (let a = -limit; a <= limit; a += 1) {
++    for (let b = -limit; b <= limit; b += 1) {
++      for (let c = -limit; c <= limit; c += 1) {
++        if ((a || b || c) && gcd(gcd(a, b), c) === 1) found.push([a, b, c]);
++      }
++    }
++  }
++  return found;
++};
++
++/** The whole-number direction nearest a direction the student dragged to. */
++export const snapDirection = (direction, limit) => {
++  const wanted = unit(direction);
++  let best = null;
++  let bestScore = -Infinity;
++  for (const candidate of wholeDirections(limit)) {
++    const score = dot(unit(candidate), wanted);
++    if (score > bestScore + 1e-9) { best = candidate; bestScore = score; }
++  }
++  return best;
++};
+diff --git a/tests/browser/planeSpace.html b/tests/browser/planeSpace.html
+new file mode 100644
+index 000000000..eacb09fcf
+--- /dev/null
++++ b/tests/browser/planeSpace.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Plane Space item</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/planeSpaceMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/planeSpace.mjs b/tests/browser/planeSpace.mjs
+new file mode 100644
+index 000000000..751124cd3
+--- /dev/null
++++ b/tests/browser/planeSpace.mjs
+@@ -0,0 +1,263 @@
++/*
++ * PLANE SPACE, "BUILD IT", IN A REAL BROWSER — WITH THE SWITCH ON.
++ * Real Chromium at 1366x768 (a school Chromebook, which has no touch screen),
++ * the item mounted through QuestionEngine (planeSpace.html) on a dev server
++ * whose build constant turns the switch on:
++ *
++ *   npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/planeSpace.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * Twice over, once with the keyboard alone and once with the mouse alone:
++ * choose a plane, tilt it, slide it, turn the view, submit. Then: the picture
++ * is never cut off, whichever way it is turned; the words under the equations
++ * follow every change; untouched planes are not an answer; a wrong build is
++ * marked wrong part by part; Undo takes back one whole drag; and what is sent
++ * for marking is the twelve whole numbers and nothing else.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const VIEWPORT = { width: 1366, height: 768 };
++const ROOT = '.mm-plane-space';
++const open = async (query) => {
++  const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1 });
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++  await page.goto(`${origin}/tests/browser/planeSpace.html?${query}`, { waitUntil: 'networkidle' });
++  await page.locator(`${ROOT} canvas`).waitFor();
++  await page.waitForTimeout(300);
++  return { page, errors };
++};
++const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
++const planes = async (page) => JSON.parse(await page.locator(ROOT).getAttribute('data-plane-space-planes'));
++const meeting = (page) => page.locator(ROOT).getAttribute('data-plane-space-meeting');
++const description = (page) => page.locator('[data-plane-space-description]').innerText();
++const pressed = (page) => page.locator('[data-plane-space-choose][aria-pressed="true"]').getAttribute('data-plane-space-choose');
++const graded = (page) => page.evaluate(() => window.__mmGraded);
++const settle = (page) => page.waitForTimeout(450);
++
++/** Move focus with Tab alone until it is on `selector` (a keyboard user's only way there). */
++const tabTo = async (page, selector, { back = false } = {}) => {
++  for (let press = 0; press < 80; press += 1) {
++    if (await page.evaluate((wanted) => document.activeElement?.matches(wanted) === true, selector)) return;
++    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
++  }
++  assert.fail(`Tab never reached ${selector}`);
++};
++const keyPress = async (page, selector, times = 1, key = 'Enter') => {
++  await tabTo(page, selector);
++  for (let press = 0; press < times; press += 1) await page.keyboard.press(key);
++};
++
++/** How much of the picture's outer ring is painted: 0 when nothing touches the edge. */
++const paintedOnEdge = (page) => page.locator(`${ROOT} canvas`).evaluate((canvas) => {
++  const context = canvas.getContext('2d');
++  const { width, height } = canvas;
++  const ring = 3;
++  let painted = 0;
++  const count = (x, y, w, h) => { const data = context.getImageData(x, y, w, h).data; for (let index = 3; index < data.length; index += 4) if (data[index] > 0) painted += 1; };
++  count(0, 0, width, ring); count(0, height - ring, width, ring); count(0, 0, ring, height); count(width - ring, 0, ring, height);
++  return painted;
++});
++const paintedInside = (page) => page.locator(`${ROOT} canvas`).evaluate((canvas) => {
++  const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
++  let painted = 0;
++  for (let index = 3; index < data.length; index += 4) if (data[index] > 0) painted += 1;
++  return painted / (canvas.width * canvas.height);
++});
++/** Everything the tool shows is inside the window's width, and nothing scrolls sideways. */
++const fitsWidth = async (page) => {
++  const box = await page.evaluate((root) => {
++    const tool = document.querySelector(root).getBoundingClientRect();
++    return { left: tool.left, right: tool.right, scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth };
++  }, ROOT);
++  assert.ok(box.left >= 0 && box.right <= VIEWPORT.width, `the tool is inside the window (${box.left} to ${box.right})`);
++  assert.ok(box.scroll <= box.client, 'nothing scrolls sideways');
++};
++
++/* ------------------------------------------------------------ keyboard alone */
++{
++  const { page, errors } = await open('item=onePoint');
++  assert.deepEqual(await planes(page), [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]]);
++  assert.equal(await meeting(page), 'none');
++  assert.match(await description(page), /A and B are parallel and never meet\..*No point is on all three\./s);
++  assert.ok(await paintedInside(page) > 0.05, 'the picture is drawn');
++  assert.equal(await paintedOnEdge(page), 0, 'nothing is cut off at the start');
++  await fitsWidth(page);
++  await shot(page, 'build-start');
++
++  // Untouched planes are not an answer: Submit says so and records nothing.
++  await keyPress(page, '[data-plane-space-submit]');
++  assert.match(await page.locator('[data-plane-space-note]').innerText(), /Nothing has been moved yet/);
++  assert.deepEqual(await graded(page), []);
++
++  // Choose B, tilt it (x number up), choose C, tilt it (y number up, twice, then one back).
++  await tabTo(page, '[data-plane-space-choose="B"]', { back: true });
++  await page.keyboard.press('Enter');
++  assert.equal(await pressed(page), 'B');
++  await keyPress(page, '[data-plane-space-stepper="x"] [data-step="up"]');
++  assert.deepEqual((await planes(page))[1], [1, 0, 1, 0]);
++  assert.match(await description(page), /A and B meet in a line\./);
++  await tabTo(page, '[data-plane-space-choose="C"]', { back: true });
++  await page.keyboard.press('Space');
++  assert.equal(await pressed(page), 'C');
++  await keyPress(page, '[data-plane-space-stepper="y"] [data-step="up"]', 2);
++  await keyPress(page, '[data-plane-space-stepper="y"] [data-step="down"]');
++  // Slide C (its "equals" down by two).
++  await keyPress(page, '[data-plane-space-stepper="d"] [data-step="down"]', 2);
++  assert.deepEqual(await planes(page), [[0, 0, 1, -3], [1, 0, 1, 0], [0, 1, 1, 1]]);
++  assert.equal(await meeting(page), 'point');
++  assert.match(await description(page), /All three meet in one point\./);
++
++  // A number cannot leave what the controls reach, and a plane cannot lose x, y and z together.
++  await tabTo(page, '[data-plane-space-choose="A"]', { back: true });
++  await page.keyboard.press('Enter');
++  assert.equal(await page.locator('[data-plane-space-stepper="z"] [data-step="down"]').isDisabled(), true, 'A is z = -3: taking z away would leave no plane');
++
++  // Turn the view every way; the picture is never cut off.
++  for (const [button, times] of [['left', 7], ['up', 9], ['right', 13], ['down', 20]]) {
++    await keyPress(page, `[data-plane-space-view="${button}"]`, times);
++    await settle(page);
++    assert.equal(await paintedOnEdge(page), 0, `nothing is cut off after turning ${button}`);
++  }
++  await keyPress(page, '[data-plane-space-view="home"]');
++  await settle(page);
++  await shot(page, 'build-keyboard-one-point');
++
++  // Submit. What is recorded is the grader's verdict on the twelve numbers.
++  await keyPress(page, '[data-plane-space-submit]');
++  await page.locator('[data-plane-space-result]').waitFor();
++  const [record] = await graded(page);
++  assert.equal(record.isCorrect, true);
++  assert.deepEqual(record.parts.map((part) => [part.id, part.isCorrect]), [['one-point', true], ['built', true]]);
++  assert.equal(record.parts[1].response, 'A: z = \u22123; B: x + z = 0; C: y + z = 1');
++  assert.match(await page.locator('[data-plane-space-result]').innerText(), /Your planes meet the way the task asks/);
++  assert.deepEqual(errors, []);
++  await shot(page, 'build-keyboard-submitted');
++  await page.close();
++}
++
++/* --------------------------------------------------------------- mouse alone */
++{
++  const { page, errors } = await open('item=noSolutionNoParallel');
++  const canvas = page.locator(`${ROOT} canvas`);
++  const box = await canvas.boundingBox();
++  const knob = async () => (await canvas.getAttribute('data-plane-space-knob')).split(',').map(Number);
++  /** Press the picture where plane `name` is on top: found the way a student finds it, by pressing. */
++  const grab = async (name) => {
++    for (let y = 0.2; y < 0.85; y += 0.05) {
++      for (let x = 0.2; x < 0.85; x += 0.05) {
++        await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
++        if (await pressed(page) === name) return [box.x + box.width * x, box.y + box.height * y];
++      }
++    }
++    return assert.fail(`no press on the picture chose plane ${name}`);
++  };
++  const drag = async (from, by) => {
++    await page.mouse.move(from[0], from[1]);
++    await page.mouse.down();
++    await page.mouse.move(from[0] + by[0] / 2, from[1] + by[1] / 2, { steps: 4 });
++    await page.mouse.move(from[0] + by[0], from[1] + by[1], { steps: 4 });
++    await page.mouse.up();
++    await settle(page);
++  };
++  const start = await planes(page);
++
++  // Pressing a plane chooses it and changes nothing.
++  const onB = await grab('B');
++  assert.deepEqual(await planes(page), start);
++
++  // Dragging the plane slides it: only its "equals" changes, by whole numbers.
++  await drag(onB, [0, -70]);
++  const slid = await planes(page);
++  assert.deepEqual(slid[1].slice(0, 3), [0, 0, 1]);
++  assert.ok(Number.isInteger(slid[1][3]) && slid[1][3] > 0, `B slid up (${slid[1][3]})`);
++  assert.deepEqual([slid[0], slid[2]], [start[0], start[2]]);
++
++  // One drag is one Undo.
++  await page.locator('[data-plane-space-undo]').click();
++  assert.deepEqual(await planes(page), start);
++
++  // Dragging a plane's knob tilts it to whole numbers the controls can reach.
++  const tilt = async (name, by) => {
++    await grab(name);
++    const [x, y] = await knob();
++    await drag([box.x + x, box.y + y], by);
++    return (await planes(page))['ABC'.indexOf(name)];
++  };
++  const tilted = await tilt('A', [90, 30]);
++  assert.notDeepEqual(tilted.slice(0, 3), [0, 0, 1], 'A is tilted');
++  assert.ok(tilted.every(Number.isInteger) && tilted.slice(0, 3).every((value) => Math.abs(value) <= 3) && Math.abs(tilted[3]) <= 15);
++  await tilt('B', [-80, 40]);
++  await tilt('C', [20, 90]);
++  assert.equal(await paintedOnEdge(page), 0, 'nothing is cut off after the drags');
++
++  // Dragging the empty box turns the view and changes no plane.
++  const before = await planes(page);
++  await drag([box.x + 12, box.y + 12], [120, 60]);
++  assert.deepEqual(await planes(page), before);
++  assert.equal(await paintedOnEdge(page), 0, 'nothing is cut off after turning the view by dragging');
++  await page.locator('[data-plane-space-view="home"]').click();
++  await shot(page, 'build-mouse-tilted');
++
++  // Submit by mouse. Whatever was built, the record agrees with the words on screen.
++  const words = await description(page);
++  const said = await meeting(page);
++  await page.locator('[data-plane-space-submit]').click();
++  await page.locator('[data-plane-space-result]').waitFor();
++  const [record] = await graded(page);
++  const noParallel = !/parallel|same plane/.test(words);
++  assert.equal(record.parts.find((part) => part.id === 'no-parallel').isCorrect, noParallel);
++  assert.equal(record.parts.find((part) => part.id === 'no-point').isCorrect, said === 'none');
++  assert.equal(record.isCorrect, noParallel && said === 'none');
++  assert.equal(await page.locator('[data-plane-space-part]').count(), 2, 'the result names each requirement, and not the evidence part');
++  assert.deepEqual(errors, []);
++  await shot(page, 'build-mouse-submitted');
++
++  // Start over puts the planes back and takes the verdict off the screen.
++  await page.locator('[data-plane-space-reset]').click();
++  assert.deepEqual(await planes(page), start);
++  assert.equal(await page.locator('[data-plane-space-result]').count(), 0);
++  await page.close();
++}
++
++/* -------------------------------------------- the star, and the dot with no numbers */
++{
++  const { page, errors } = await open('item=throughPoint');
++  assert.match(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), /Plane A: z = \u22123\..*No point is on all three\./s);
++  // Build x = 2, y = 1, z = 3 with the buttons: the planes meet at the star.
++  const set = async (name, moves) => {
++    await page.locator(`[data-plane-space-choose="${name}"]`).click();
++    for (const [stepper, direction, times] of moves) {
++      for (let press = 0; press < times; press += 1) await page.locator(`[data-plane-space-stepper="${stepper}"] [data-step="${direction}"]`).click();
++    }
++  };
++  await set('A', [['x', 'up', 1], ['z', 'down', 1], ['d', 'up', 5]]);
++  await set('B', [['y', 'up', 1], ['z', 'down', 1], ['d', 'up', 1]]);
++  assert.deepEqual(await planes(page), [[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 3]]);
++  assert.equal(await meeting(page), 'point');
++  // No coordinates of the meeting point are written anywhere in the tool; the star's are the task's own.
++  const text = await page.locator(ROOT).innerText();
++  assert.doesNotMatch(text, /\(\s*2\s*,\s*1\s*,\s*3\s*\)/);
++  await page.locator('[data-plane-space-submit]').click();
++  await page.locator('[data-plane-space-result]').waitFor();
++  const [record] = await graded(page);
++  assert.equal(record.isCorrect, true);
++  assert.deepEqual(record.parts.map((part) => part.id), ['through-A', 'through-B', 'through-C', 'only-point', 'built']);
++  assert.deepEqual(errors, []);
++  await shot(page, 'build-through-point');
++  await page.close();
++}
++
++await browser.close();
++console.log('Plane Space, Build it: keyboard alone, mouse alone and the starred point all passed at 1366x768.');
+diff --git a/tests/browser/planeSpaceMain.jsx b/tests/browser/planeSpaceMain.jsx
+new file mode 100644
+index 000000000..b69456cab
+--- /dev/null
++++ b/tests/browser/planeSpaceMain.jsx
+@@ -0,0 +1,70 @@
++// ONE PLANE SPACE ITEM, mounted through the real QuestionEngine the way
++// App.jsx mounts a student's question, in a dev server whose build constant
++// has the Plane Space switch ON (tests/browser/planeSpaceOn.vite.config.mjs).
++// Driven by tests/browser/planeSpace.mjs.
++//
++//   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
++//   ?role=<role>      the activity role (default practice)
++//   ?theme=dark       the dark theme
++//   ?contrast=high    the high-contrast support
++//
++// Every graded submission lands in window.__mmGraded.
++import React from 'react';
++import { MathfieldElement } from 'mathlive';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++const params = new URLSearchParams(window.location.search);
++const item = params.get('item') || 'onePoint';
++const role = params.get('role') || 'practice';
++if (params.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
++
++const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++const build = (goal, prompt, extra = {}) => ({
++  questionId: `planes-${goal}`, type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal, prompt, startPlanes: FLOORS, ...extra,
++});
++const ITEMS = {
++  onePoint: build('onePoint', 'These three planes never meet. Build a system with exactly one solution: tilt the planes until all three meet in exactly one point.'),
++  throughPoint: build('throughPoint', 'Build three planes that all pass through the point (2, 1, 3), and meet only there.', { throughPoint: [2, 1, 3] }),
++  noSolutionNoParallel: build('noSolutionNoParallel', 'Build a system with no solution in which no two planes are parallel.'),
++  sharedLine: build('sharedLine', 'Build a system with infinitely many solutions: three different planes that share one line.'),
++  turn: {
++    questionId: 'planes-turn', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn',
++    prompt: 'Turn the planes, one move at a time, until each equation names one letter alone.',
++    system: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]],
++  },
++};
++const question = ITEMS[item] || ITEMS.onePoint;
++
++window.__mmGraded = [];
++
++function Harness() {
++  return (
++    <div className={`app-container mathmaster-assignment-screen${params.get('contrast') === 'high' ? ' mathmaster-support-high-contrast' : ''}`} data-plane-space-harness={`${item}|${role}`} style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
++      <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
++        <QuestionEngine
++          question={question}
++          questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++          generationKey={`planes|${item}|${role}`}
++          activityRole={role}
++          maximumAttempts={3}
++          assignmentId="assignment-plane-space"
++          assignmentCalculatorMode={null}
++          executionScope="student"
++          studentProfile={{}}
++          onGrade={async (isCorrect, details, parts, supportUsage) => {
++            window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
++            return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
++          }}
++        />
++      </main>
++    </div>
++  );
++}
++
++createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/tools/planeSpaceMath.test.mjs b/tests/tools/planeSpaceMath.test.mjs
+index fac14aad3..215e2c259 100644
+--- a/tests/tools/planeSpaceMath.test.mjs
++++ b/tests/tools/planeSpaceMath.test.mjs
+@@ -157,7 +157,7 @@ test('equations and moves are written the way a student writes them', () => {
+   assert.equal(moveText({ type: 'scale', target: 2, k: -1 }), 'C \u2192 (\u22121)\u00b7C');
+   assert.equal(moveText({ type: 'divide', target: 2, k: -7 }), 'C \u2192 C \u00f7 (\u22127)');
+   assert.equal(axisNote([0, -3, -1, -9]), 'No x: this plane runs parallel to the x-axis.');
+-  assert.equal(axisNote([0, 0, 1, 3]), 'A flat wall: only z is left.');
++  assert.equal(axisNote([0, 0, 1, 3]), 'Only z is left: this plane cuts straight across the z-axis.');
+   assert.equal(axisNote([1, 1, 1, 6]), '');
+   assert.equal(tidyDivisor([0, 0, -7, -21]), -7);
+   assert.equal(tidyDivisor([2, 4, 6, 8]), 2);
+diff --git a/tests/tools/planeSpaceScene.test.mjs b/tests/tools/planeSpaceScene.test.mjs
+new file mode 100644
+index 000000000..d7dc4505d
+--- /dev/null
++++ b/tests/tools/planeSpaceScene.test.mjs
+@@ -0,0 +1,167 @@
++/*
++ * planeSpace: THE PICTURE'S GEOMETRY (src/tools/planeSpace/planeSpaceScene.js).
++ *
++ * The picture is decimals for drawing and decides nothing, but a wrong
++ * picture would teach a wrong idea, so its geometry is pinned here without a
++ * browser:
++ *
++ *   - a plane's patch lies on the plane and inside the box;
++ *   - three planes are cut into at most twelve pieces, and the painting order
++ *     never puts a piece in front of one that hides it;
++ *   - the drawn meeting point and meeting lines are where exact arithmetic says;
++ *   - nothing is cut off, whichever way the view is turned;
++ *   - a dragged tilt lands on a whole-number direction the controls can reach.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  HOME_VIEW, REACH, backToFront, centroidOf, meetingLine, meetingPoint, planeInBox, planePieces,
++  sceneScale, snapDirection, turnView, viewBasis, wholeDirections,
++} from '../../src/tools/planeSpace/planeSpaceScene.js';
++import { PLANE_SPACE_BOX, commonPointExact, describeMeeting, isBuildablePlane } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++
++const R = PLANE_SPACE_BOX;
++const on = (plane, point) => Math.abs(plane[0] * point[0] + plane[1] * point[1] + plane[2] * point[2] - plane[3]);
++const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++
++let seed = 11;
++const random = (limit) => { seed = (seed * 1103515245 + 12345) % 2147483648; return (seed % (2 * limit + 1)) - limit; };
++const randomPlane = () => { for (;;) { const plane = [random(3), random(3), random(3), random(15)]; if (isBuildablePlane(plane)) return plane; } };
++
++test('a plane\'s patch lies on the plane, inside the box, with 3 to 6 corners; a plane that misses the box has none', () => {
++  for (let run = 0; run < 500; run += 1) {
++    const plane = randomPlane();
++    const polygon = planeInBox(plane);
++    if (!polygon.length) continue;
++    assert.ok(polygon.length >= 3 && polygon.length <= 6, `${plane}: ${polygon.length} corners`);
++    for (const point of polygon) {
++      assert.ok(on(plane, point) < 1e-9, `${plane}: a corner is off the plane`);
++      assert.ok(point.every((value) => Math.abs(value) <= R + 1e-9), `${plane}: a corner is outside the box`);
++    }
++  }
++  assert.deepEqual(planeInBox([0, 0, 1, 7]), []);
++  assert.equal(planeInBox([0, 0, 1, 3]).length, 4);
++  assert.equal(planeInBox([1, 1, 1, 0]).length, 6);
++});
++
++test('three planes are cut into at most twelve pieces, each on its own plane and on one side of the others', () => {
++  for (let run = 0; run < 300; run += 1) {
++    const planes = [randomPlane(), randomPlane(), randomPlane()];
++    const pieces = planePieces(planes);
++    assert.ok(pieces.length <= 12, `${JSON.stringify(planes)}: ${pieces.length} pieces`);
++    for (const piece of pieces) {
++      const own = planes[piece.owner];
++      for (const point of piece.polygon) assert.ok(on(own, point) < 1e-6);
++      planes.forEach((other, index) => {
++        if (index === piece.owner) return;
++        const sides = piece.polygon.map((point) => other[0] * point[0] + other[1] * point[1] + other[2] * point[2] - other[3]);
++        assert.ok(!(Math.min(...sides) < -1e-6 && Math.max(...sides) > 1e-6), 'a piece crosses another plane');
++      });
++    }
++  }
++});
++
++const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
++/** Is a point of a polygon's plane inside the (convex) polygon? */
++const inside = (polygon, normal, point) => {
++  const turns = polygon.map((corner, index) => dot(cross(minus(polygon[(index + 1) % polygon.length], corner), minus(point, corner)), normal));
++  return turns.every((turn) => turn > 1e-7) || turns.every((turn) => turn < -1e-7);
++};
++
++test('painting order: wherever two pieces overlap on screen, the nearer one is painted later', () => {
++  // Look along the line of sight through the middle of each piece. If that line also passes
++  // through another piece, the two overlap on screen there, and the one nearer the viewer
++  // must come later in the order.
++  let overlaps = 0;
++  for (let run = 0; run < 300; run += 1) {
++    const planes = [randomPlane(), randomPlane(), randomPlane()];
++    const { toViewer } = viewBasis(turnView(HOME_VIEW, random(12), random(4)));
++    const pieces = planePieces(planes);
++    const ordered = backToFront(pieces, planes, toViewer);
++    assert.equal(ordered.length, pieces.length, 'no piece is lost or drawn twice');
++    assert.equal(new Set(ordered).size, pieces.length);
++    ordered.forEach((piece, index) => {
++      ordered.forEach((other, otherIndex) => {
++        if (other.owner === piece.owner) return;
++        const plane = planes[other.owner];
++        const along = dot(plane, toViewer);
++        if (Math.abs(along) < 1e-6) return; // seen edge-on: it covers nothing
++        const distance = (plane[3] - dot(plane, piece.centre)) / along; // > 0: `other` is nearer the viewer here
++        if (Math.abs(distance) < 1e-6) return;
++        const through = piece.centre.map((value, axis) => value + distance * toViewer[axis]);
++        if (!inside(other.polygon, plane, through)) return;
++        overlaps += 1;
++        assert.equal(otherIndex > index, distance > 0, `${JSON.stringify(planes)}: pieces ${index} and ${otherIndex} are painted in the wrong order`);
++      });
++    });
++  }
++  assert.ok(overlaps > 500, `the sweep met real overlaps (${overlaps})`);
++});
++
++test('the drawn meeting point and meeting lines are where exact arithmetic puts them', () => {
++  for (let run = 0; run < 400; run += 1) {
++    const planes = [randomPlane(), randomPlane(), randomPlane()];
++    const meeting = describeMeeting(planes);
++    const drawn = meetingPoint(planes);
++    assert.equal(drawn !== null, meeting.all === 'point', JSON.stringify(planes));
++    if (drawn) {
++      const exact = commonPointExact(planes).map((value) => value.numerator / value.denominator);
++      drawn.forEach((value, index) => assert.ok(Math.abs(value - exact[index]) < 1e-7));
++    }
++    meeting.pairs.forEach((pair) => {
++      const segment = meetingLine(planes[pair.first], planes[pair.second]);
++      if (pair.relation !== 'line') { assert.equal(segment, null); return; }
++      if (!segment) return; // the line misses the box
++      for (const end of segment) {
++        assert.ok(on(planes[pair.first], end) < 1e-6 && on(planes[pair.second], end) < 1e-6);
++        assert.ok(end.every((value) => Math.abs(value) <= R + 1e-6));
++      }
++    });
++  }
++});
++
++test('nothing is cut off: every corner of the box and every axis letter is inside the picture from every view', () => {
++  for (const [width, height] of [[428, 428], [300, 300], [640, 420], [280, 360]]) {
++    const scale = sceneScale(width, height);
++    const points = [];
++    for (const a of [-R, R]) for (const b of [-R, R]) for (const c of [-R, R]) points.push([a, b, c]);
++    points.push([R + 2.1, 0, 0], [0, R + 2.1, 0], [0, 0, R + 2.1]);
++    for (let azimuth = -24; azimuth <= 24; azimuth += 1) {
++      for (let elevation = -12; elevation <= 12; elevation += 1) {
++        const basis = viewBasis(turnView(HOME_VIEW, azimuth, elevation));
++        for (const point of points) {
++          const x = width / 2 + dot(point, basis.right) * scale;
++          const y = height / 2 - dot(point, basis.up) * scale;
++          assert.ok(x >= 0 && x <= width && y >= 0 && y <= height, `${width}x${height}: a point is drawn outside the picture`);
++        }
++      }
++    }
++  }
++  assert.ok(REACH >= R * Math.sqrt(3));
++});
++
++test('the view cannot be turned end-on past straight up or straight down', () => {
++  let view = { ...HOME_VIEW };
++  for (let press = 0; press < 40; press += 1) view = turnView(view, 0, 1);
++  assert.ok(view.elevation < Math.PI / 2);
++  for (let press = 0; press < 80; press += 1) view = turnView(view, 0, -1);
++  assert.ok(view.elevation > -Math.PI / 2);
++});
++
++test('a dragged tilt lands on a whole-number direction the controls can reach', () => {
++  const directions = wholeDirections(3);
++  assert.ok(directions.every((direction) => isBuildablePlane([...direction, 0])));
++  assert.equal(new Set(directions.map(String)).size, directions.length);
++  assert.deepEqual(snapDirection([0, 0, 5], 3), [0, 0, 1]);
++  assert.deepEqual(snapDirection([0.71, 0.7, 0.02], 3), [1, 1, 0]);
++  assert.deepEqual(snapDirection([-2, 1.02, 0.01], 3), [-2, 1, 0]);
++  for (let run = 0; run < 200; run += 1) {
++    const wanted = [random(50), random(50), random(50) || 1];
++    const snapped = snapDirection(wanted, 3);
++    assert.ok(isBuildablePlane([...snapped, 0]));
++    assert.ok(dot(snapped, wanted) > 0, 'the snapped direction faces the way it was dragged');
++  }
++  assert.ok(centroidOf([[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]]).every((value, index) => value === [1, 1, 0][index]));
++});
+diff --git a/tests/tools/planeSpaceSharedGrading.test.mjs b/tests/tools/planeSpaceSharedGrading.test.mjs
+new file mode 100644
+index 000000000..9181dc476
+--- /dev/null
++++ b/tests/tools/planeSpaceSharedGrading.test.mjs
+@@ -0,0 +1,180 @@
++/*
++ * planeSpace, "Build it": SERVER-AUTHORITATIVE GRADING.
++ *
++ * The work is twelve whole numbers. The shared grader
++ * (functions/shared/serverGrading/tools/planeSpace.mjs) works out how the
++ * planes meet from those numbers and nothing else. These tests pin:
++ *
++ *   - that there is no key: the question holds no answer, and many different
++ *     builds are each marked right;
++ *   - each goal, right and wrong, part by part;
++ *   - that the planes the question opened on are not an answer (no try spent);
++ *   - that planes the controls cannot reach, or anything that is not three
++ *     planes, are never marked;
++ *   - that a verdict or key sent with the work is ignored;
++ *   - that the browser path (gradeToolCheck) and the server path
++ *     (gradeServerResponse over the serialized response) agree exactly;
++ *   - that the component grades and reports through the grader.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const { planeSpaceGrader, PLANE_SPACE_EVIDENCE_PART } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { attemptInputsFromGrading } = await import('../../functions/shared/serverGrading/gradingResult.mjs');
++const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
++const { describeMeeting, isBuildablePlane } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++
++const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++const item = (goal, extra = {}) => ({ questionId: `q-${goal}`, type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal, prompt: 'Build it.', startPlanes: FLOORS, ...extra });
++
++/** Grade through the browser path and the server path; they must agree exactly. */
++const grade = (question, work) => {
++  const browser = gradeToolCheck(planeSpaceGrader(), question, work);
++  assert.ok(browser.toolResponse, 'the browser path always produces the response it would send');
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
++  assert.equal(server.graded, browser.graded, 'graded');
++  assert.equal(server.isComplete === true, browser.isComplete, 'isComplete');
++  assert.equal(server.isCorrect === true, browser.isCorrect, 'isCorrect');
++  assert.equal(server.graded ? server.score : 0, browser.score, 'score');
++  assert.deepEqual(server.graded ? server.parts : [], browser.parts, 'parts');
++  return browser;
++};
++const part = (result, id) => result.parts.find((entry) => entry.id === id);
++
++test('there is no key: the question holds no answer, and many different builds are each right', () => {
++  const question = item('onePoint');
++  assert.deepEqual(Object.keys(question).filter((key) => /answer|solution|expected|correct|key/i.test(key)), []);
++  const builds = [
++    [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]],
++    [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]],
++    [[3, -2, 1, 15], [-1, 3, 2, -15], [2, 2, -3, 0]],
++    [[0, 0, 1, -3], [1, 0, 1, 0], [0, 1, 1, 3]],
++  ];
++  for (const planes of builds) {
++    const result = grade(question, { planes });
++    assert.equal(result.isCorrect, true, JSON.stringify(planes));
++    assert.equal(result.score, 1);
++  }
++  // A seeded sweep: the verdict is exactly "the planes meet in one point", whatever the planes.
++  let seed = 7;
++  const next = (limit) => { seed = (seed * 1103515245 + 12345) % 2147483648; return (seed % (2 * limit + 1)) - limit; };
++  let right = 0;
++  let wrong = 0;
++  for (let run = 0; run < 400; run += 1) {
++    const planes = [0, 1, 2].map(() => [next(3), next(3), next(3), next(15)]);
++    if (!planes.every(isBuildablePlane)) continue;
++    const result = grade(question, { planes });
++    assert.equal(result.isCorrect, describeMeeting(planes).all === 'point', JSON.stringify(planes));
++    if (result.isCorrect) right += 1; else wrong += 1;
++  }
++  assert.ok(right > 50 && wrong > 5, `the sweep met both verdicts (${right} right, ${wrong} wrong)`);
++});
++
++test('one point: planes that do not meet in one point are complete and wrong, and the picture is said in words', () => {
++  const result = grade(item('onePoint'), { planes: [[1, 0, 0, 1], [1, 0, 0, 3], [0, 0, 1, 3]] });
++  assert.equal(result.isComplete, true);
++  assert.equal(result.isCorrect, false);
++  assert.equal(result.score, 0);
++  assert.match(part(result, 'one-point').response, /A and B are parallel and never meet\..*No point is on all three\./);
++});
++
++test('through a point: each plane is its own part, and the planes must meet only there', () => {
++  const question = item('throughPoint', { throughPoint: [2, 1, 3] });
++  const right = grade(question, { planes: [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 6]] });
++  assert.equal(right.isCorrect, true);
++  assert.deepEqual(right.parts.filter((entry) => entry.graded !== false).map((entry) => entry.id), ['through-A', 'through-B', 'through-C', 'only-point']);
++  // Two of three planes pass through it: two parts right, and partial credit is recorded.
++  const partly = grade(question, { planes: [[1, 0, 0, 2], [0, 1, 0, 1], [0, 0, 1, 0]] });
++  assert.equal(partly.isCorrect, false);
++  assert.deepEqual(['through-A', 'through-B', 'through-C', 'only-point'].map((id) => part(partly, id).isCorrect), [true, true, false, true]);
++  assert.equal(partly.score, 0.75);
++  assert.equal(attemptInputsFromGrading(partly).partialCreditPercent, 75);
++  // All three through the point but sharing a whole line: the last part is wrong.
++  const line = grade(question, { planes: [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 3]] });
++  assert.deepEqual(['through-A', 'through-B', 'through-C', 'only-point'].map((id) => part(line, id).isCorrect), [true, true, true, false]);
++});
++
++test('no solution with no two parallel: a prism is right; parallel planes are not, though they also never meet', () => {
++  const question = item('noSolutionNoParallel');
++  const prism = grade(question, { planes: [[1, 0, 0, 0], [0, 1, 0, 0], [1, 1, 0, 3]] });
++  assert.equal(prism.isCorrect, true);
++  const parallel = grade(question, { planes: [[0, 0, 1, -3], [0, 0, 1, 0], [1, 0, 0, 3]] });
++  assert.equal(part(parallel, 'no-parallel').isCorrect, false);
++  assert.equal(part(parallel, 'no-point').isCorrect, true);
++  assert.equal(parallel.isCorrect, false);
++  assert.equal(parallel.score, 0.5);
++});
++
++test('a shared line: three different planes through one line are right; the same plane twice is not', () => {
++  const question = item('sharedLine');
++  assert.equal(grade(question, { planes: [[1, 0, 0, 0], [0, 1, 0, 0], [1, 1, 0, 0]] }).isCorrect, true);
++  const twice = grade(question, { planes: [[1, 0, 0, 0], [2, 0, 0, 0], [0, 1, 0, 0]] });
++  assert.equal(twice.isCorrect, false);
++  assert.equal(part(twice, 'three-planes').isCorrect, false);
++});
++
++test('the planes the question opened on are not an answer: nothing is complete, so no try is spent', () => {
++  const result = grade(item('noSolutionNoParallel'), { planes: FLOORS.map((plane) => plane.slice()) });
++  assert.equal(result.graded, true);
++  assert.equal(result.isComplete, false);
++  assert.equal(result.isCorrect, false);
++  assert.ok(result.parts.every((entry) => entry.isComplete === false && entry.isCorrect === false && entry.response === ''));
++});
++
++test('what the controls cannot reach, or is not three planes, is never marked', () => {
++  const question = item('onePoint');
++  const refused = [
++    { planes: [[4, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }, // a number with x beyond 3
++    { planes: [[1, 0, 0, 16], [0, 1, 0, 2], [0, 0, 1, 3]] }, // "equals" beyond 15
++    { planes: [[0.5, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }, // not a whole number
++    { planes: [[0, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] }, // no x, y or z: not a plane
++    { planes: [[1, 0, 0, 1], [0, 1, 0, 2]] },
++    { planes: [['1', 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] },
++    { planes: 'x = 1' },
++    {},
++    null,
++  ];
++  for (const work of refused) {
++    const result = grade(question, work);
++    assert.equal(result.isComplete, false, JSON.stringify(work));
++    assert.equal(result.isCorrect, false, JSON.stringify(work));
++    assert.equal(result.score, 0, JSON.stringify(work));
++  }
++});
++
++test('a verdict or a key sent with the work changes nothing', () => {
++  const question = item('onePoint');
++  const wrong = [[1, 0, 0, 1], [1, 0, 0, 3], [0, 0, 1, 3]];
++  const plain = grade(question, { planes: wrong });
++  const dressed = grade(question, { planes: wrong, isCorrect: true, score: 1, solution: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]], meeting: 'point', parts: [{ id: 'one-point', isCorrect: true }] });
++  assert.equal(dressed.isCorrect, false);
++  assert.deepEqual(dressed.parts, plain.parts);
++});
++
++test('View Student Work is given what the student built, as a part that earns no credit', () => {
++  const result = grade(item('onePoint'), { planes: [[2, -1, 1, 3], [1, 0, 0, 1], [0, 1, 0, 2]] });
++  const built = part(result, PLANE_SPACE_EVIDENCE_PART);
++  assert.equal(built.graded, false);
++  assert.equal(built.response, 'A: 2x \u2212 y + z = 3; B: x = 1; C: y = 2');
++  assert.ok(result.parts.every((entry) => entry.response.length <= 240));
++});
++
++test('a question that cannot be given is not marked, and says why', () => {
++  const result = gradeToolCheck(planeSpaceGrader(), item('throughPoint'), { planes: [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 6]] });
++  assert.equal(result.graded, false);
++  assert.equal(result.reason, 'invalid-question');
++});
++
++test('the component grades and reports through the shared grader, and judges nothing itself', () => {
++  const component = readFileSync(new URL('../../src/tools/planeSpace/PlaneSpace.jsx', import.meta.url), 'utf8');
++  assert.match(component, /gradeToolCheck\(planeSpaceGrader\(\), questionData, work\)/);
++  assert.match(component, /useReportToolWork\(work/);
++  assert.match(component, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work,/);
++  assert.doesNotMatch(component, /judgeBuild|isSolvedForm|replayMoves/, 'the verdict is the grader\'s alone');
++  // The meeting point is a dot with no numbers: the component never asks for its coordinates.
++  assert.doesNotMatch(component, /commonPointExact/);
++});
+-- 
+2.43.0
+
+
+From b259060f69fe0ae7a3e03dec4b2f5b48d6157c70 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:57:29 +0000
+Subject: [PATCH 2/3] PLANE-SPACE-2-BUILD: switch-ledger records and the lane's
+ notes
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/serverGrading/tools/planeSpace.mjs.json       | 2 +-
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json   | 2 +-
+ docs/plans/switch-ledger/notes/build-plane-space.md      | 9 +++++++++
+ .../src/tools/planeSpace/PlaneSpace.jsx.json             | 2 +-
+ .../src/tools/planeSpace/planeSpace.css.json             | 3 +++
+ .../src/tools/planeSpace/planeSpacePersistence.js.json   | 2 +-
+ .../src/tools/planeSpace/planeSpaceScene.js.json         | 3 +++
+ 7 files changed, 19 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceScene.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+index ff12eacd0..4c7710196 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"592cf5c481994d9e","at":"+1,40 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"8931046372caa3fe","at":"+1,94 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 81e1b13fa..2db4218af 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"76114b5bef9c125c","at":"+1,447 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"2eae434510eb5a81","at":"+1,447 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index e74646cd5..02fd40dd0 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -18,3 +18,12 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - `submissionIngestion.mjs`: while the switch is off, a submitted Plane Space item is held for the teacher. No question of today's is one: the tool schema refuses the id while off.
+ - New files, loaded only by switched code: `toolMath/planeSpace/planeSpaceMath.mjs` (tests: `tests/tools/planeSpaceMath.test.mjs`), `serverGrading/declarations/planeSpace.mjs`, `serverGrading/tools/planeSpace.mjs`, `src/tools/planeSpace/PlaneSpace.jsx`, `planeSpaceToolLoader.js`, `planeSpacePersistence.js`.
+ - With the switch on: `tests/platform/planeSpaceRegistration.test.mjs`.
++
++## PLANE-SPACE-2-BUILD: "Build it"
++
++- `serverGrading/tools/planeSpace.mjs`: the build mode now grades. The work is `{ planes }`, twelve whole numbers; each requirement of the goal is one part, worked out in exact whole-number arithmetic (`planeSpaceMath.mjs`). No answer is stored. Tests: `tests/tools/planeSpaceSharedGrading.test.mjs` (the browser path and the server path agree).
++- `planeSpaceMath.mjs`: one sentence reworded (`axisNote`).
++- `src/tools/planeSpace/PlaneSpace.jsx`: the Build it screen. New files it alone imports: `planeSpaceScene.js` (the picture, a plain 2D canvas; tests: `tests/tools/planeSpaceScene.test.mjs`) and `planeSpace.css`.
++- `planeSpacePersistence.js`: names the three `useState` values that are not an answer.
++- Every one of these is reached only through the switched loader or the switched registration. Checked again by the two-build comparison: 783 files, `diff -r` prints nothing.
++- In a browser with the switch on: `tests/browser/planeSpace.mjs` (1366 by 768, keyboard alone and mouse alone).
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index adb43493f..95541df54 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b2b58049045c3295","at":"+1,24 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"8657ba7e37b1ad17","at":"+1,324 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+new file mode 100644
+index 000000000..ce2a70699
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8c2f9b744964b0f7","at":"+1,145 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+index ff6f04d6c..1f0057645 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e2f4a250e1c86c9b","at":"+1,10 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry, spread in only inside the switched branch. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"9ac60c224e75562b","at":"+1,15 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceScene.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceScene.js.json
+new file mode 100644
+index 000000000..fe4357797
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceScene.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"55f04b4301317b47","at":"+1,473 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture (a plain 2D canvas), imported only by the tool's component, so it is in no file of an off build. Tests: tests/tools/planeSpaceScene.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++]
+-- 
+2.43.0
+
+
+From c23c7e35273332576005bb2d75d872945b1c72d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:58:03 +0000
+Subject: [PATCH 3/3] PLANE-SPACE-2-BUILD: ledger records keyed against the
+ slice it lands on
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/serverGrading/tools/planeSpace.mjs.json          | 5 ++++-
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json      | 2 +-
+ docs/plans/switch-ledger/notes/build-plane-space.md         | 1 +
+ .../switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json  | 6 +++++-
+ .../src/tools/planeSpace/planeSpacePersistence.js.json      | 2 +-
+ 5 files changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+index 4c7710196..e7c1b1b19 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"8931046372caa3fe","at":"+1,94 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"033b55d3c9d4f970","at":"+35,45","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). This hunk: +export const PLANE_SPACE_EVIDENCE_PART = 'built'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"3fc2f4865a5ec8ea","at":"+18,9","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). This hunk: +import { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"cc7e356af389afde","at":"+89","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). This hunk: -      build: notBuilt, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e53f7e0df1d90a33","at":"+16","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Build it is graded here from the student's twelve whole numbers (tests/tools/planeSpaceSharedGrading.test.mjs). This hunk: -import { ungradedResult } from '../gradingResult.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 2db4218af..5fffa7fd3 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"2eae434510eb5a81","at":"+1,447 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"fca8bb03b15a1dec","at":"+243","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. This hunk: -    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 02fd40dd0..038172668 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -27,3 +27,4 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - `planeSpacePersistence.js`: names the three `useState` values that are not an answer.
+ - Every one of these is reached only through the switched loader or the switched registration. Checked again by the two-build comparison: 783 files, `diff -r` prints nothing.
+ - In a browser with the switch on: `tests/browser/planeSpace.mjs` (1366 by 768, keyboard alone and mouse alone).
++- These records are keyed against the tree this slice lands on, `main` with PLANE-SPACE-1-SWITCH applied: `node scripts/switch-ledger.mjs --base <PLANE-SPACE-1-SWITCH's last commit> --head <this slice's last commit>` exits 0. Each later slice of this lane is recorded the same way, against the slice before it.
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+index 95541df54..62547ee40 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"8657ba7e37b1ad17","at":"+1,324 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"1c23d54bab41ad86","at":"+48,211","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -export default function PlaneSpace({ questionData = {} }) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"2deb3c3b458a7d15","at":"+260,62","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -    <ToolShell title=\"Plane Space\" subtitle=\"Three planes, and how they meet.\" badge=\"Algebra II · Systems in Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"3eba94c62fe05fba","at":"+8,21","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import { planeSpaceGrader } from '../../../functions/shared/serverGrading/tools/planeSpace.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"76f351b8da54de54","at":"+1,5","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import React from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"84f33c379150db98","at":"+33,14","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: - * Mounted only in a build with the PLANE_SPACE switch on. This first piece is Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+index 1f0057645..0529bf28e 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpacePersistence.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"9ac60c224e75562b","at":"+1,15 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"f978c8ff4d037ba8","at":"+9,6","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. This hunk: -  planeSpace: entry(['planeSpace/PlaneSpace.jsx']), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+-- 
+2.43.0
+
