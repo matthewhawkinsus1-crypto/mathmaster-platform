@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 14:50 UTC on 2026-12-22: A PREVIEW LANE for the owner; every element must work inside the new student view
+
+- **Preview lane:** `session_01CM3eFjCLjWPXMKMjenSoWs`, `claude/preview-new-student-view`: `main` + the demo school + `NEW_STUDENT_VIEW` on in the preview configuration only. Never merged, never a pull request. It applies working (un-gated) patches from the three student view lanes and keeps `docs/preview/elements.md`.
+- **For the lanes lead, the owner's words are on the decisions page.** Two asks: (1) goal setting E2's "My goal" panel and the solver support must be shown working INSIDE the new student view (harness config `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs`, `?studentView=new`); add that to each slice's browser check; (2) if you want E2 in the owner's preview, have the lane message the preview lane with the patch path, sha, how its switch is turned on in a harness, and what fake the in-memory harness needs for the goal callables.
+- Teacher boundary, audit six so far: 1a holds, must not deploy before 1c's "save refused" message; 1b TAKE WITH CHANGES (can lock the rightful teacher out of a Test in two cases); 2 nothing found. Sequence: 1c first; your first-hour `open-administration` patch redoes its `TeacherWorkspace.jsx` ledger record on top of 1c.
+- Teacher view parity: the new view lacks 10 things Classic has; three block the default flip (Productivity Review's false "none"; absence links with no Resolve; the missing "not on any class roster" warning). The lane fixes those first.
+
 ### State, 14:20 UTC on 2026-12-22: the owner's yes to Q161, Q162, Q163 and the 61 bytes
 
 - **Lanes lead, Q161:** stays refused. Audit and offer the DEFAULT secure-test repair only; the no-denominator variant is withdrawn.
