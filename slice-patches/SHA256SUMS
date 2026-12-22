@@ -1,4 +1,4 @@
-0d3772e30690bd20b8aae8d2eebcba5f9d5b3f0d6051650b37ea3802f06bf0cf  HELD-default-flip/HELD-default-flip.patch
+1abf1ecd86b5df2bf228bd951088e15829fe3390ef941265c385a38a0f7cac1d  HELD-default-flip/HELD-default-flip.patch
 2c9b3127d91c3e94a5765818793aa6e4126f10bf538455ed6edec0a07a32ce53  P1-parity/P1-parity.patch
 c2877c9b56d4d41d5782f6bd93b00e9eee1f2425128e2abe77ef3069dc847a2f  P10-tidy/P10-tidy.patch
 d486c94a7c277c7c24f30f27165ed3069f18d10fdc3dbbe7a42396f2a8761c02  P11-full-load/P11-full-load.patch
@@ -7,7 +7,11 @@ d1827f060f8cda5f97de85921e85d43e6c331f438b98f2ed9e5128c5d299462e  P13-both-secti
 90d838730b34d1a71c05d72f446c50cf21826e2fa8daa90ef892a37b37aa6584  P14-home-fetch/P14-home-fetch.patch
 b192eaf693eefae1ae9044f1a936ac48ab3627231bc21080eff1cd01f9a51fbe  P15-ci-journeys/P15-ci-journeys.patch
 704bcdd948471aa3c0138899e52cd042a3c78717a4d085258c9beb8fc82fe34d  P16-first-hour/P16-first-hour.patch
+65291dc2b851a637ac629be2e4ae3a4b20d7530a417202a1955965bc0a4afff5  P17-no-classes/P17-no-classes.patch
+07973e3393586c4a9fff1602805c47157002e8a5f2a4475433fd943c94ccda0b  P18-math-tools/P18-math-tools.patch
+dd2da31ecff6d9ef8f31edce6a3621d568711e86c61de2f2666c8cafe9b27ca3  P19-owed/P19-owed.patch
 985579f57ff210ab60a3e0d17a505dedef4747b82deec507c8384fbdad572fad  P2-attendance/P2-attendance.patch
+8ab53b9bc67a2f3c6b131f11ecb574d1826f175f67fd153eace3869b2939dda5  P20-titles/P20-titles.patch
 2a1d9598e716af025a12e58a35d04f024401fa14635189e338850a56d98f8b91  P3-class-settings/P3-class-settings.patch
 13cd8edbd0d5f56cf4b351d811763d7e9ce91300c599ce8fa6d4a1d9c9e4bb11  P4-plan/P4-plan.patch
 67065f9c32b29feb33ee31bcdddbc462a7e33ed6028b91456a81a5520fffaccf  P5-phone/P5-phone.patch

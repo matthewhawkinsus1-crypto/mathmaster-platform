@@ -1,0 +1,102 @@
+From b54a41b027a45c602567cc8ce6c275039351388f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:35:12 +0000
+Subject: [PATCH] New teacher view: Math Tools opens on its list
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../plans/switch-ledger/notes/teacher-view-standard.md |  6 ++++++
+ docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json |  6 ++++++
+ src/dev/MathToolsLab.jsx                               | 10 +++++++---
+ .../teacherWorkflow/newTeacherViewParityJourneys.mjs   | 10 ++++++++++
+ 4 files changed, 29 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 965327758..ed87f30f2 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -166,3 +166,9 @@ nothing under it. Home now says there are no classes yet, in the words approved
+ for the classic alert, and gives a root administrator the button. Class grid,
+ Attendance, Points & passes and the TEAMS tabs say it too. A class with no bell
+ times is named on Home, with its page and the bell times one press away.
++
++## Patch 18: Math Tools opens on its list
++
++The first tool opened itself full screen over the menu (first-hour review, row
++40). In the new view the page opens on the list of tools; a tool opens once it
++is chosen. The classic view is as it was.
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+new file mode 100644
+index 000000000..94d5ea354
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"4277050f0712aace","at":"+112,3","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"9d7df6c67bb728e4","at":"+135","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"}
++]
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index 43244db0d..f79429cb9 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -109,6 +109,9 @@ export const SAMPLE_SPECS = {
+ export default function MathToolsLab() {
+   const tools = useMemo(() => listTools(), []);
+   const [toolId, setToolId] = useState('transformationsLab');
++  // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
++  // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
++  const [chosen, setChosen] = useState(() => typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new');
+   const [eventLog, setEventLog] = useState([]);
+   const definition = getToolDefinition(toolId);
+   const Tool = definition.component;
+@@ -129,11 +132,12 @@ export default function MathToolsLab() {
+     <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
+       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
+         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
+-        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
++        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setChosen(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+       </aside>
+       {/* The tool and what the bench says about it: the accessibility certification audits each tool here
+           (tests/browser/accessibilityTeacherScreens.mjs, the Lab's other tools). */}
+-      <section className="mm-tools-lab-tool" style={{flex:'999 1 420px', minWidth:0}}>
++      {!chosen && <p style={{flex:'999 1 420px', minWidth:0, margin:0, padding:16}}>Choose a tool from the list to try it.</p>}
++      {chosen && <section className="mm-tools-lab-tool" style={{flex:'999 1 420px', minWidth:0}}>
+         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>{definition.courses.map(course=><span key={course} style={{padding:'6px 9px',borderRadius:999,background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',fontSize:'calc(12 * var(--mm-px))',fontWeight:800}}>{course}</span>)}</div>
+         {/* The teacher bench is the one surface that may show worked answers:
+             it exists to inspect a tool, not to be graded by it. */}
+@@ -144,7 +148,7 @@ export default function MathToolsLab() {
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Capability Contract</h3><pre style={{whiteSpace:'pre-wrap',fontSize:'calc(12 * var(--mm-px))',margin:0}}>{JSON.stringify(definition.capabilities,null,2)}</pre></div>
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Attempt Event Preview</h3>{eventLog.length?eventLog.map((event,i)=><div key={i} style={{padding:'7px 0',borderBottom:'1px solid var(--mm-tint-border)',fontSize:'calc(12 * var(--mm-px))'}}><strong>{event.type}</strong> · {event.at}</div>):<p style={{color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>Interact with the tool and submit a response to inspect its contract event.</p>}</div>
+         </div>
+-      </section>
++      </section>}
+     </div>
+   </div>;
+ }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 69d3a7290..8621171ed 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -82,6 +82,16 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Math Tools');
++    await page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT });
++    if (await page.getByRole('button', { name: /Close full screen/ }).count()) throw new Error('a tool covers the window before one is chosen');
++    await page.locator('.tn-tabs').getByRole('button', { name: 'Demo' }).click({ trial: true });
++    await done('math-tools');
++    await page.locator('.mm-tools-lab-list button').nth(2).click();
++    await page.locator('.mm-tools-lab-tool').waitFor({ timeout: WAIT, state: 'attached' });
++  }],
+   ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
+     await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
+     const home = await page.locator('main').innerText();
+-- 
+2.43.0
+

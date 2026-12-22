@@ -1,0 +1,505 @@
+From 9c86cdb036c4aa5e6106526cf96a0c579a220fec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:38:14 +0000
+Subject: [PATCH] New teacher view: what the audit and the first-hour review
+ were owed
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            | 12 ++++++++++
+ .../src/app/teacher/newViewScreens.jsx.json   |  2 +-
+ .../teacher/next/GradebookGrid.jsx.json       |  6 ++++-
+ .../teacher/next/NewTeacherHome.jsx.json      |  1 +
+ .../teacher/next/teacherNext.css.json         |  4 ++--
+ .../nextView/classSettingsModel.js.json       |  2 +-
+ .../nextView/gradebookGridModel.js.json       |  5 +++++
+ .../teacher/nextView/homeModel.js.json        |  9 +++++++-
+ src/app/teacher/newViewScreens.jsx            |  1 +
+ src/components/teacher/next/GradebookGrid.jsx | 11 ++++++----
+ .../teacher/next/NewTeacherHome.jsx           |  2 ++
+ src/components/teacher/next/teacherNext.css   |  3 +++
+ .../teacher/nextView/classSettingsModel.js    |  5 +++++
+ .../teacher/nextView/gradebookGridModel.js    | 21 ++++++++++++++++--
+ src/platform/teacher/nextView/homeModel.js    | 15 ++++++++-----
+ .../newTeacherViewParityJourneys.mjs          |  2 ++
+ tests/platform/newTeacherView.test.mjs        |  4 +++-
+ .../newTeacherViewAttendance.test.mjs         |  8 +++++++
+ tests/platform/newTeacherViewGrading.test.mjs | 22 ++++++++++++++++++-
+ tests/platform/newTeacherViewSetup.test.mjs   |  5 +++--
+ 20 files changed, 119 insertions(+), 21 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index ed87f30f2..20654a56c 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -172,3 +172,15 @@ times is named on Home, with its page and the bell times one press away.
+ The first tool opened itself full screen over the menu (first-hour review, row
+ 40). In the new view the page opens on the list of tools; a tool opens once it
+ is chosen. The classic view is as it was.
++
++## Patch 19: what the audit and the first-hour review were owed
++
++- Setup → Class settings lists four more: lessons sent to TEAMS, what a used
++  Practice Pass gives there, the semester and year notices, and Weekly Path
++  grades posted to Google Classroom.
++- Home cannot see a held Recovery (it holds the light roster), so its Grading
++  card no longer says "Nothing waiting"; it says what it did check.
++- "not started" counts every student whose row reads "Not started".
++- Class grid: work not due yet shows the score so far in grey italics, never red.
++- Tests for Attendance: Not excused, the typed reason, a check-in that is not a
++  dismissal. The `files` journey waits for the counts before it reads them.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 62579e33b..0dae0d551 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -6,8 +6,8 @@
+ {"key":"655f40cabc68c5d3","at":"+32,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
++{"key":"9d25d52c8ebb9060","at":"+154,3","box":"a","what":"The new view only: the class grid is given the time"},
+ {"key":"a8e06923a9288940","at":"+112,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+-{"key":"b0241a9a5f129ef5","at":"+154,2","box":"a","what":"The new view only: the class grid gets the classes to offer, and a screen still on its way says Opening after half a second"},
+ {"key":"e22dfdc33dbbcfa2","at":"+118","box":"a","what":"The new view only: the class grid gets the classes to offer, and a screen still on its way says Opening after half a second"},
+ {"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"f8e39bc84f3f2fe3","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index 75244b604..3d5cb4c44 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -1,6 +1,10 @@
+ [
+ {"key":"0b4249247467942d","at":"+80","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"},
++{"key":"3da7bf12bd95e508","at":"+89","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+-{"key":"a6d30229e3233818","at":"+25","box":"a","what":"The new view only: Class grid offers the classes on the page"}
++{"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"c9c3533a2e1328e6","at":"+49","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"e6b993c5f4c14ee4","at":"+38,3","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"fed3674467eaba66","at":"+13","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 70818f768..a20dc398d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 66b173373..98eeb539d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"2ef716a8b3b4356f","at":"+302,157","box":"a","what":"The new view only: the look of work not due yet"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
+-{"key":"fab3e2cd05d2a6fb","at":"+302,154","box":"a","what":"The new view only: the card for Home before a class exists"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+index 80e7e40ba..4f33cf95a 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8803ddfd031034b0","at":"+1,49 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: which setting is on which screen, for the screens the district has"}
++{"key":"82ef38c32922be72","at":"+1,54 (added)","box":"a","what":"The new view only: four more per-class settings in the list"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
+new file mode 100644
+index 000000000..bf572f58a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"13265e4a189cf082","at":"+60,17","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"8cec4be24c12cadc","at":"+79","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"bab85ae2e20c1dd7","at":"+19","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index f0e40f322..93a87469f 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -1,16 +1,23 @@
+ [
+ {"key":"0254df88aa57309f","at":"+77,7","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
++{"key":"0fd358f22c52a44d","at":"+122","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
++{"key":"10fef65f88194e79","at":"+371","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"18ffc92f0a169add","at":"+372","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
++{"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
+ {"key":"53f335d0c589e97b","at":"+207,18","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
++{"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"a8726d1c34196de3","at":"+281,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+-{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"}
++{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
++{"key":"fe92cc86127eaea5","at":"+365","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"}
+ ]
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index fb103c939..ee1a507de 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -151,6 +151,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
+           onOpenStudent={w.setProfileDrawerStudentId}
+           onOpenTeams={() => selectTeacherTab('gradeTransfer')}
++          nowMs={now}
+           classes={classes}
+           onSelectClass={setActiveClass}
+         />
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index c9f57ccc0..e26677ea0 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -10,7 +10,7 @@
+  * One cell is in the Tab order and the arrow keys move between cells.
+  */
+ import { useMemo, useRef, useState } from 'react';
+-import { buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../../platform/teacher/nextView/gradebookGridModel.js';
++import { buildGradebookGrid, gridCellLabel, gridKeyTarget, markOpenWork } from '../../../platform/teacher/nextView/gradebookGridModel.js';
+ import { canonicalPresentedAssignmentGrade } from '../../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+ import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
+@@ -22,7 +22,7 @@ import './teacherNext.css';
+ 
+ export default function GradebookGrid({
+   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
+-  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, classes = [], onSelectClass = null,
++  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, nowMs = Date.now(), classes = [], onSelectClass = null,
+ }) {
+   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
+   // The marking period shown: the one the teacher chose here, else the current one. Not
+@@ -35,7 +35,9 @@ export default function GradebookGrid({
+ 
+   const classId = classRecord?.classId || null;
+   const className = classRecord?.name || '';
+-  const grid = useMemo(() => buildGradebookGrid({
++  // The lessons not due yet, as one text: it stays the same from one tick of the clock to the next.
++  const openIds = assignments.filter((assignment) => Date.parse(assignment.dueAt || assignment.dueDate || '') > nowMs).map((assignment) => assignment.id).join(' ');
++  const built = useMemo(() => buildGradebookGrid({
+     students: classId ? students.slice().sort(compareStudentsByName) : [],
+     assignments: classId ? assignments
+       .filter((assignment) => assignmentIsForStudent(assignment, { classId }))
+@@ -44,6 +46,7 @@ export default function GradebookGrid({
+     nameOf: (student) => formatStudentName(student),
+     hasRecords,
+   }), [classId, students, assignments, periodId, gradingPeriodSettings, hasRecords, hasPracticePass]);
++  const grid = useMemo(() => markOpenWork(built, openIds.split(' ').filter(Boolean)), [built, openIds]);
+ 
+   const size = { rows: grid.rows.length, cols: grid.columns.length };
+   const at = { row: Math.min(focus.row, Math.max(size.rows - 1, 0)), col: Math.min(focus.col, Math.max(size.cols - 1, 0)) };
+@@ -83,7 +86,7 @@ export default function GradebookGrid({
+       </div>
+       <details className="tn-help">
+         <summary>How this works</summary>
+-        <p>Each number is the grade the gradebook shows for that student and assignment. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
++        <p>Each number is the grade the gradebook shows for that student and assignment. A grey number in italics is the score so far on work that is not due yet. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
+       </details>
+       {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
+       {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index f7d0bc620..8da64d5fa 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -108,6 +108,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const said = {
+     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
+     slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
++    // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
++    heldKnown: false,
+   };
+   // The gradebook sync, class by class, for the teacher's own real classes: asked once Home has
+   // drawn, kept for the visit and shared with the TEAMS place, and asked again when the teacher
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index f9c285d34..a6742234f 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -453,3 +453,6 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
+   border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
+ }
+ .tn-first > * { margin: 0; }
++
++/* Work not due yet: the score so far, not a grade to act on. */
++.tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
+diff --git a/src/platform/teacher/nextView/classSettingsModel.js b/src/platform/teacher/nextView/classSettingsModel.js
+index 4399c66ae..fd90da3b9 100644
+--- a/src/platform/teacher/nextView/classSettingsModel.js
++++ b/src/platform/teacher/nextView/classSettingsModel.js
+@@ -17,6 +17,7 @@ import { TEACHER_PLACES, hasScreen } from './teacherPlaces.js';
+ 
+ const TEAMS = DISTRICT_WORDS.gradebookName;
+ const SYNC = Object.freeze({ tab: 'gradeTransfer', view: 'routes' });
++const CLASSROOM = Object.freeze({ tab: 'classroom', view: null });
+ // `feature`: another screen that must exist too. Without the sync, Grade Export's tab is still there, as the files alone.
+ const row = (id, label, what, tab, view = null, feature = null) => Object.freeze({ id, label, what, tab, view, feature });
+ 
+@@ -30,6 +31,9 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
+   Object.freeze({ id: 'grades', title: `Grades and ${TEAMS}`, rows: Object.freeze([
+     row('teamsSections', `${TEAMS} section(s)`, `Which ${TEAMS} section the class's grades go to`, 'gradeTransfer', null, SYNC),
+     row('teamsRoutes', 'Routes, make-ups and extra credit', `How each lesson goes to ${TEAMS}, and what a make-up replaces`, 'gradeTransfer', 'routes'),
++    row('teamsLessons', `Lessons sent to ${TEAMS}`, 'Every lesson, or only the ones you check', 'gradeTransfer', 'gradebook'),
++    row('teamsPracticePass', `A used Practice Pass in ${TEAMS}`, `What the grade is in ${TEAMS} when a student uses one`, 'gradeTransfer', 'gradebook'),
++    row('longGame', 'Semester and year notices', 'Whether students below passing are told the year is still winnable', 'gradeTransfer', 'outlook'),
+     row('markingPeriods', 'Marking periods', 'Which marking period is current, and each assignment\'s period', 'grades'),
+   ]) }),
+   Object.freeze({ id: 'passes', title: 'Rewards and passes', rows: Object.freeze([
+@@ -39,6 +43,7 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
+   ]) }),
+   Object.freeze({ id: 'path', title: 'My Math Path and pacing', rows: Object.freeze([
+     row('weeklyGoal', 'Weekly Path goal', 'Sessions a week and the due day', 'weeklyPath'),
++    row('weeklyPublish', 'Weekly Path grades to Classroom', 'Whether each week is posted to Google Classroom by itself, under "Weekly learning path grade"', 'grades', null, CLASSROOM),
+     row('pacing', 'Pacing', 'Where the class sits in the course, when you override the automatic pacing', 'pacing'),
+   ]) }),
+ ]);
+diff --git a/src/platform/teacher/nextView/gradebookGridModel.js b/src/platform/teacher/nextView/gradebookGridModel.js
+index a288b8d52..7287c070c 100644
+--- a/src/platform/teacher/nextView/gradebookGridModel.js
++++ b/src/platform/teacher/nextView/gradebookGridModel.js
+@@ -16,7 +16,7 @@
+  */
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+-export const GRID_TONE = Object.freeze({ MISSING: 'missing', LOW: 'low', OK: 'ok' });
++export const GRID_TONE = Object.freeze({ MISSING: 'missing', LOW: 'low', OK: 'ok', OPEN: 'open' });
+ export const PASSING = 70;
+ 
+ const dueOf = (assignment) => String(assignment?.dueAt || assignment?.dueDate || '');
+@@ -57,9 +57,26 @@ export const buildGradebookGrid = ({ students = [], assignments = [], gradeOf =
+   return { columns: columns.map(({ assignmentId, title }) => ({ assignmentId, title })), rows, known: hasRecords };
+ };
+ 
++/**
++ * The grid with the work that is not due yet marked: its number is the score so far, so it is never drawn as
++ * below passing (first-hour review, row 47: a red 12 ten minutes into class). Laid over the built grid, so a
++ * lesson falling due asks for no grade again.
++ */
++export const markOpenWork = (grid, openIds = []) => {
++  const open = new Set(openIds);
++  if (!open.size) return grid;
++  return {
++    ...grid,
++    rows: grid.rows.map((row) => {
++      const cells = row.cells.map((cell) => (cell.score !== null && open.has(cell.assignmentId) ? { ...cell, tone: GRID_TONE.OPEN } : cell));
++      return { ...row, cells, below: cells.filter((cell) => cell.tone === GRID_TONE.LOW).length };
++    }),
++  };
++};
++
+ /** What a screen reader hears on a cell. */
+ export const gridCellLabel = ({ name, title, cell }) => (
+-  `${name}, ${title}: ${!cell.known ? 'not loaded' : cell.score === null ? 'no grade' : `${cell.score}%`}`
++  `${name}, ${title}: ${!cell.known ? 'not loaded' : cell.score === null ? 'no grade' : `${cell.score}%${cell.tone === GRID_TONE.OPEN ? ' so far, not due yet' : ''}`}`
+ );
+ 
+ /**
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index c18c2e0e2..59ae0791c 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -119,6 +119,7 @@ export const buildHomeRoom = ({
+       status: row.headline,
+       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
+       group,
++      notStarted,
+       asked,
+       answered: row.counts?.answered ?? 0,
+       accuracy: row.counts?.accuracy ?? null,
+@@ -138,7 +139,8 @@ export const buildHomeRoom = ({
+       total: roster.length,
+       needsYou: count(ROOM_FILTER.NEEDS_YOU),
+       working: count(ROOM_FILTER.WORKING),
+-      notStarted: count(ROOM_FILTER.NOT_STARTED),
++      // Every row that reads "Not started", those who need you too: the box and the labels agree.
++      notStarted: rows.filter((row) => row.notStarted).length,
+       absent: absentRows.length,
+     },
+   };
+@@ -148,6 +150,7 @@ export const roomRowsFor = (room, filter) => {
+   if (!room) return [];
+   if (filter === ROOM_FILTER.ABSENT) return room.absentRows;
+   if (filter === ROOM_FILTER.ALL) return room.rows;
++  if (filter === ROOM_FILTER.NOT_STARTED) return room.rows.filter((row) => row.notStarted);
+   return room.rows.filter((row) => row.group === filter);
+ };
+ 
+@@ -275,6 +278,8 @@ const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
+ 
+ export const gradingWaiting = ({
+   needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
++  // Held Recoveries are read from each student's grades: false where only the light roster is held.
++  heldKnown = true,
+ } = {}) => {
+   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
+   const reviewStatus = known(reviews);
+@@ -309,8 +314,8 @@ export const gradingWaiting = ({
+     retestStatus,
+     retests: retestStatus === WAITING.READY ? retestCount : null,
+     count: integrity + questionCount + retestCount,
+-    line: parts.length ? parts.join(' · ') : 'Nothing waiting',
+-    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
++    line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
++    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
+   };
+ };
+ 
+@@ -357,13 +362,13 @@ export const buildHomeJobs = ({
+   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
+   retests = NO_RETESTS, teams = null,
+   // The district's feature switches; left out, the current district's. Tests pass another district's.
+-  switches = undefined,
++  switches = undefined, heldKnown = true,
+ } = {}) => {
+   const gradebookSync = districtSwitchOn('gradebookSync', switches);
+   const failureNotices = districtSwitchOn('failureNotices', switches);
+   const current = day?.inSession?.[0] || null;
+   const next = day?.next || null;
+-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
++  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, heldKnown });
+   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
+   return [
+     {
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 8621171ed..d2c558e73 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -358,6 +358,8 @@ const JOURNEYS = [
+     // The counts are the whole list's only once nothing says it is still loading.
+     const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
+     await settled();
++    // The chips count a moment after the rows are drawn: this class has lessons to export, so none yet is not an answer.
++    await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Show"] button')].some((button) => /^To export\s*[1-9]/.test(button.innerText)), null, { timeout: WAIT });
+     if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
+     const before = await count(/^To export/);
+     const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 3bf37ec72..84ce03356 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -195,7 +195,9 @@ test('the room counts who needs the teacher; at the bell "not started" is a coun
+   const midClass = buildHomeRoom({ students: roster(later), classes: CLASSES, classEntry, supportEvents: absent(later), nowValue: later, dateKey: '2026-12-09' });
+   assert.equal(midClass.inGrace, false);
+   assert.equal(midClass.counts.needsYou, 3, 'twenty minutes in, not started needs the teacher');
+-  assert.equal(midClass.counts.notStarted, 0);
++  // The box counts every row that reads "Not started", and opens to them (first-hour review, row 45).
++  assert.equal(midClass.counts.notStarted, 1);
++  assert.deepEqual(roomRowsFor(midClass, ROOM_FILTER.NOT_STARTED).map((row) => row.status), ['Not started']);
+   assert.equal(buildHomeRoom({ classEntry: null }), null);
+   assert.deepEqual(roomRowsFor(null, ROOM_FILTER.ALL), []);
+ });
+diff --git a/tests/platform/newTeacherViewAttendance.test.mjs b/tests/platform/newTeacherViewAttendance.test.mjs
+index 2b1fd57fa..3a615af69 100644
+--- a/tests/platform/newTeacherViewAttendance.test.mjs
++++ b/tests/platform/newTeacherViewAttendance.test.mjs
+@@ -103,6 +103,7 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
+   // All classes: who is back is still listed, with their class, and one press checks in.
+   await button(view, 'Checked in').props.onClick();
+   assert.equal(recorded.at(-1).kind, 'returnFromAbsence');
++  assert.equal(recorded.at(-1).stage, 'actionTaken', 'talked to, not dismissed');
+   assert.equal(recorded.at(-1).classId, 'c5');
+ 
+   view.update({ ...props, nv: { ...props.nv, activeClass: { classId: 'c3' } } });
+@@ -117,6 +118,13 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
+   assert.deepEqual([recorded.at(-1).evidence.mark, recorded.at(-1).evidence.priorMark, recorded.at(-1).dateKey, recorded.at(-1).classPeriod], ['excused', 'absent', TODAY, 'Period 3']);
+   await inRow(view, 'Byrne', 'Absent').props.onClick();
+   assert.equal(recorded.at(-1).evidence.mark, 'absent', 'nothing is claimed about an excuse');
++  // Not excused is its own mark; the typed reason goes with the next mark pressed, then clears.
++  const reason = () => findElement(findElement(view.output, (node) => node.type === 'li' && node.props.className === 'tn-att__row' && text(node).includes('Adler')), (node) => node.type === 'input' && node.props.maxLength === 500);
++  reason().props.onChange({ target: { value: 'Note from the office' } });
++  await inRow(view, 'Adler', 'Not excused').props.onClick();
++  assert.equal(recorded.at(-1).evidence.mark, 'unexcused');
++  assert.match(JSON.stringify(recorded.at(-1)), /Note from the office/);
++  assert.equal(reason().props.value, '');
+   const before = recorded.length;
+   await inRow(view, 'Adler', 'Absent').props.onClick();
+   assert.equal(recorded.length, before, 'pressing the mark already held records nothing');
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index b1141e7f0..7d8bac403 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -25,7 +25,7 @@ import { queryFirestore } from './helpers/queryFirestore.mjs';
+ import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
+ import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
+ import { studentsInClass } from '../../functions/shared/classModel.mjs';
+-import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
++import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget, markOpenWork } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
+ import { NEEDS_YOU_KIND, buildHomeJobs, buildNeedsYou } from '../../src/platform/teacher/nextView/homeModel.js';
+ import { NEW_VIEW_TABS, TEACHER_PLACES, findScreens, landingTabFor, landingViewFor, placeForTab, rememberTab, screenKey } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+ import { openIntegrityReviewList } from '../../src/platform/teacher/openIntegrityReviewList.js';
+@@ -201,6 +201,26 @@ test('the grid shows the grade it is given in every cell, computes none, and tel
+   assert.equal(gridCellLabel({ name: 'Avery', title: 'Lesson 2', cell: unknown.rows[0].cells[0] }), 'Avery, Lesson 2: not loaded');
+ });
+ 
++test('work not due yet shows the score so far, never marked as below passing', () => {
++  const built = buildGradebookGrid({ students: ROSTER, assignments: LESSONS, gradeOf: (student, assignment) => GRADES[student.id]?.[assignment.id] });
++  assert.equal(markOpenWork(built, []), built);
++  const grid = markOpenWork(built, ['new']);
++  const [avery, blake] = grid.rows;
++  assert.deepEqual(avery.cells.map((cell) => [cell.score, cell.tone]), [[64, GRID_TONE.OPEN], [92, GRID_TONE.OK]]);
++  assert.equal(avery.below, 0);
++  assert.equal(blake.cells[0].tone, GRID_TONE.MISSING);
++  assert.equal(gridCellLabel({ name: 'Avery', title: 'Lesson 2', cell: avery.cells[0] }), 'Avery, Lesson 2: 64% so far, not due yet');
++});
++
++test('Home does not say "Nothing waiting" of the held Recoveries it cannot see', () => {
++  const read = { needsYou: [], questions: { status: 'ready', count: 0, more: false } };
++  assert.equal(gradingWaiting(read).line, 'Nothing waiting');
++  const home = gradingWaiting({ ...read, heldKnown: false });
++  assert.deepEqual([home.line, home.nothingWaiting], ['No review, question or retest waiting', false]);
++  const card = buildHomeJobs({ day: { classes: [], inSession: [], next: null }, ...read, heldKnown: false }).find((job) => job.id === 'grading');
++  assert.equal(card.line, 'No review, question or retest waiting');
++});
++
+ test('the grid is one Tab stop: arrows, Home and End move between cells and stop at the edges', () => {
+   const size = { rows: 3, cols: 4 };
+   assert.deepEqual(gridKeyTarget('ArrowRight', { row: 0, col: 0 }, size), { row: 0, col: 1 });
+diff --git a/tests/platform/newTeacherViewSetup.test.mjs b/tests/platform/newTeacherViewSetup.test.mjs
+index 48d0238f1..c6218fc28 100644
+--- a/tests/platform/newTeacherViewSetup.test.mjs
++++ b/tests/platform/newTeacherViewSetup.test.mjs
+@@ -21,7 +21,7 @@ const text = (node) => (node === null || node === undefined || typeof node === '
+ 
+ test('every per-class setting is listed once, and opens a screen this district has', () => {
+   const rows = rowsOf(classSettingGroups());
+-  assert.equal(rows.length, 12);
++  assert.equal(rows.length, 16);
+   assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, 'each setting once');
+   for (const row of rows) {
+     assert.ok(hasScreen(row.tab, row.view), `${row.label} opens ${screenKey(row.tab, row.view)}`);
+@@ -31,13 +31,14 @@ test('every per-class setting is listed once, and opens a screen this district h
+   assert.deepEqual(at, {
+     course: 'classes', bells: 'classes', accounts: 'access', classroom: 'classroom',
+     teamsSections: 'gradeTransfer', teamsRoutes: 'gradeTransfer:routes', markingPeriods: 'grades',
++    teamsLessons: 'gradeTransfer:gradebook', teamsPracticePass: 'gradeTransfer:gradebook', longGame: 'gradeTransfer:outlook', weeklyPublish: 'grades',
+     latePass: 'rewards', practicePass: 'rewards', rewards: 'rewards', weeklyGoal: 'weeklyPath', pacing: 'pacing',
+   });
+ });
+ 
+ test('a district without the gradebook sync or a learning platform is not shown their settings', () => {
+   const ids = rowsOf(classSettingGroups(teacherPlacesFor({}))).map((row) => row.id);
+-  assert.deepEqual(rowsOf(CLASS_SETTING_GROUPS).map((row) => row.id).filter((id) => !ids.includes(id)), ['classroom', 'teamsSections', 'teamsRoutes']);
++  assert.deepEqual(rowsOf(CLASS_SETTING_GROUPS).map((row) => row.id).filter((id) => !ids.includes(id)), ['classroom', 'teamsSections', 'teamsRoutes', 'teamsLessons', 'teamsPracticePass', 'longGame', 'weeklyPublish']);
+ });
+ 
+ test('it is a screen of Setup that Find reaches; opening the Schedule from it keeps the class', () => {
+-- 
+2.43.0
+

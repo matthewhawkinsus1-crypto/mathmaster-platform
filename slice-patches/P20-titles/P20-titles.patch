@@ -1,0 +1,205 @@
+From 400260e24e8c01bd1f85be2b5649775daa91ae86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:39:56 +0000
+Subject: [PATCH] New teacher view: a page is titled as its tab
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../switch-ledger/notes/teacher-view-standard.md   |  8 ++++++++
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json |  3 +++
+ .../src/TexasStandardsDashboard.jsx.json           |  4 +++-
+ .../analytics/TeacherAnalyticsDashboard.jsx.json   |  3 +++
+ .../assessment/TeacherSecureExamDashboard.jsx.json |  3 ++-
+ .../components/teacher/DisciplineTracker.jsx.json  |  5 +++++
+ src/SignInAccess.jsx                               |  2 +-
+ src/TexasStandardsDashboard.jsx                    |  6 +++---
+ .../analytics/TeacherAnalyticsDashboard.jsx        |  2 +-
+ .../assessment/TeacherSecureExamDashboard.jsx      |  2 +-
+ src/components/teacher/DisciplineTracker.jsx       |  7 +++++--
+ .../newTeacherViewParityJourneys.mjs               | 14 ++++++++++++++
+ 12 files changed, 49 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 20654a56c..eef2b6ce5 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -184,3 +184,11 @@ is chosen. The classic view is as it was.
+ - Class grid: work not due yet shows the score so far in grey italics, never red.
+ - Tests for Attendance: Not excused, the typed reason, a check-in that is not a
+   dismissal. The `files` journey waits for the counts before it reads them.
++
++## Patch 20: a page is titled as its tab
++
++In the new view Conduct, Tests, Readiness and Accounts are titled so, not by
++the classic names of the screens they share. Mastery says "Course" and a count
++of TEKS, not the words of the program that holds them. The classic view keeps
++every title. Schedule still reads "Class & Bell Schedule Settings": its title
++is in TeacherWorkspace.jsx, which another lane is changing.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 000000000..2d5ba7c5d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++]
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 5b0a649c8..e1112025b 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"}
++{"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+new file mode 100644
+index 000000000..526f2bc70
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+index 8084af20c..3864f7dad 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"}
++{"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+new file mode 100644
+index 000000000..c00415877
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce290287..79760cc88 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -285,7 +285,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+   return (
+     <div>
+-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
++      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
+         {adminMode
+           ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 71fd56cd4..abb8bfe1a 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -351,11 +351,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ marginTop: '15px', padding: '12px', borderRadius: '10px', background: 'var(--mm-surface-sunken)', border: '1px solid var(--mm-border-soft)' }}>
+-        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>Active Texas course registry</div>
++        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Course' : 'Active Texas course registry'}</div>
+         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
+         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
+-          {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
+-          {selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
++          {selectedCourse?.label}: {selectedRegistry.length} TEKS{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : ' expectations loaded'}
++          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
+         </div>
+       </div>
+ 
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index 35991f6c5..fac6f365c 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -63,7 +63,7 @@ export const TeacherAnalyticsDashboard = ({
+ 
+   return (
+     <div>
+-      <DistrictAnalyticsView analytics={analytics} title="Class analytics & readiness" />
++      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} />
+ 
+       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
+       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index a75af6e00..59bc427e2 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -81,7 +81,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+           table, which pushed every card past the page's edge where the
+           last column was cut off with no way to scroll to it. */}
+       {testCycleAssignments.length > 0 && <section style={{ marginBottom: 28, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}><div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>My Course Tests</h2>{archivedCount > 0 && <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}><input type="checkbox" checked={showArchivedCycles} onChange={(event) => setShowArchivedCycles(event.target.checked)} />Show {archivedCount} archived</label>}</div>{orderedCycles.map((testCycleAssignment, index) => <TestCycleControls key={testCycleAssignment.id} assignment={testCycleAssignment} classId={classId} students={students} classes={classes} teacherEmail={teacherEmail} onPreview={onPreviewTestCycle} defaultOpen={focusedTestCycleAssignmentId ? testCycleAssignment.id === focusedTestCycleAssignmentId : index === 0} />)}</section>}
+-      <h2 style={{ marginTop: 0 }}>College &amp; Career Simulations</h2>
++      <h2 style={{ marginTop: 0 }}>{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Tests' : 'College & Career Simulations'}</h2>
+       <section style={{ padding: 'clamp(14px, 3vw, 20px)', border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface-sunken)', marginBottom: 28, textAlign: 'left' }}>
+         <h2 style={{ marginTop: 0 }}>Create a practice test</h2>
+         <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>Answers are checked on the server. Students can skip, flag and change answers until they submit; the timer submits for them when time runs out; leaving the test window is logged, and a third time pauses the test for you to review.</p>
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index e44f472c4..076d7acd6 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -97,6 +97,9 @@ const copyText = async (value) => {
+   }
+ };
+ 
++// Titled as its tab is in the new teacher view (html[data-teacher-view]); the classic view keeps its own name.
++const TITLE = () => (typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Conduct' : 'Discipline Tracker');
++
+ export default function DisciplineTracker({
+   classes = [],
+   students = [],
+@@ -382,12 +385,12 @@ export default function DisciplineTracker({
+   };
+ 
+   if (!myClasses.length) {
+-    return <section className="tw-stack"><h2 style={{ margin: 0 }}>Discipline Tracker</h2><div className="tw-card tw-card--muted">You are not the teacher of record for any class yet.</div></section>;
++    return <section className="tw-stack"><h2 style={{ margin: 0 }}>{TITLE()}</h2><div className="tw-card tw-card--muted">You are not the teacher of record for any class yet.</div></section>;
+   }
+ 
+   return <section aria-labelledby="discipline-heading" className="tw-stack" style={{ textAlign: 'left' }} data-discipline-tracker>
+     <div>
+-      <h2 id="discipline-heading" style={{ margin: 0 }}>Discipline Tracker</h2>
++      <h2 id="discipline-heading" style={{ margin: 0 }}>{TITLE()}</h2>
+       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
+         {hasForm
+           ? <>Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index d2c558e73..9d8204a14 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -82,6 +82,20 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['titles', 'A page is titled as the tab that opens it', async (page, done) => {
++    for (const [id, names] of [['class', ['Conduct']], ['grading', ['Tests', 'Readiness']], ['setup', ['Accounts']]]) {
++      await place(page, id);
++      for (const name of names) {
++        await tab(page, name);
++        await page.locator('main').getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
++      }
++    }
++    await place(page, 'grading');
++    await tab(page, 'Mastery');
++    await page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT });
++    if (/course registry|expectations loaded|without inventing/i.test(await page.locator('main').innerText())) throw new Error('Mastery keeps a builder\'s words');
++    await done('titles-mastery');
++  }],
+   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
+     await place(page, 'setup');
+     await tab(page, 'Math Tools');
+-- 
+2.43.0
+

@@ -1,0 +1,409 @@
+From 86efc516e9c9de5ef495ae985e1edd0051aea0b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:34:53 +0000
+Subject: [PATCH] New teacher view: before there is a class
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  9 +++++
+ .../teacher/GradeTransferCenter.jsx.json      |  2 +
+ .../teacher/next/ChooseClass.jsx.json         |  2 +-
+ .../teacher/next/NewTeacherHome.jsx.json      | 13 +++++--
+ .../teacher/next/teacherNext.css.json         |  4 +-
+ .../teacher/nextView/homeModel.js.json        |  6 ++-
+ .../teacher/GradeTransferCenter.jsx           |  3 ++
+ src/components/teacher/next/ChooseClass.jsx   |  2 +-
+ .../teacher/next/NewTeacherHome.jsx           | 38 +++++++++++++++----
+ src/components/teacher/next/teacherNext.css   |  7 ++++
+ src/platform/teacher/nextView/homeModel.js    | 14 +++++--
+ tests/browser/teacherWorkflow/fixture.js      |  4 ++
+ .../newTeacherViewParityJourneys.mjs          | 24 ++++++++++++
+ .../platform/newTeacherViewFirstHour.test.mjs | 27 ++++++++++---
+ 14 files changed, 129 insertions(+), 26 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index ba037bf8d..965327758 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -157,3 +157,12 @@ whole title (five lines at most). A screen still on its way says "Opening…"
+ after half a second instead of staying blank. Printing leaves out the menu, the
+ top bar and the skip link. A teacher with no class is told to ask the
+ administrator, not "No classes meet today".
++
++## Patch 17: before there is a class
++
++From the first-hour review (rows 37, 38, 41 in part, and 44). A teacher with no
++class was told "1 student to check on" and saw five TEAMS tabs with a title and
++nothing under it. Home now says there are no classes yet, in the words approved
++for the classic alert, and gives a root administrator the button. Class grid,
++Attendance, Points & passes and the TEAMS tabs say it too. A class with no bell
++times is named on Home, with its page and the bell times one press away.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index 4dd7f2b57..648d2e986 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -12,9 +12,11 @@
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"b03d3e723d60766d","at":"+917","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
+ {"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+index 71d25772a..db214aa67 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4a6f4330cae46a81","at":"+1,28 (added)","box":"a","what":"The new view only: the teacher's classes as buttons on a one-class screen while All classes is chosen"}
++{"key":"c721aad49f4c5dba","at":"+1,28 (added)","box":"a","what":"The new view only: the same sentence for no classes on every one-class screen"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 58a33d8ff..70818f768 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,18 +1,23 @@
+ [
+-{"key":"191d43010215f1f8","at":"+161,2","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+-{"key":"837aa6ef1b9c93e1","at":"+204,9","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
+-{"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+-{"key":"9e5630a972d6d92c","at":"+347","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 91dbc523a..66b173373 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+-{"key":"a3e0f8052e6c48ab","at":"+302,147","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
++{"key":"fab3e2cd05d2a6fb","at":"+302,154","box":"a","what":"The new view only: the card for Home before a class exists"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index 62a87dd4a..f0e40f322 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"0254df88aa57309f","at":"+77,7","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"18ffc92f0a169add","at":"+372","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
++{"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
+ {"key":"53f335d0c589e97b","at":"+207,18","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+@@ -9,6 +12,5 @@
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+-{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+-{"key":"fdf5cee9b50cd939","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"}
++{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"}
+ ]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 6e9f32d18..79b2404b9 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -896,6 +896,8 @@ export default function GradeTransferCenter({
+   const listLoading = showsFiles && !listBuilt;
+   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
+   if (view && view !== 'files') lastTeamsFocus.current = view;
++  // Its link is for "this class": with no class there is none.
++  if (!authorizedClasses.length) onOpenFailureNotices = null;
+   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
+   const syncPanelElement = (
+     <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
+@@ -912,6 +914,7 @@ export default function GradeTransferCenter({
+         Exporting never locks anything — the same grades can be exported again at any time.
+       </p>
+     </div>}
++    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes yet. This screen starts once you have one. Only an administrator can create a class.</p>}
+     {view === 'files' && (
+       <details className="tn-help">
+         <summary>How this works</summary>
+diff --git a/src/components/teacher/next/ChooseClass.jsx b/src/components/teacher/next/ChooseClass.jsx
+index 39f9d23b4..66843f361 100644
+--- a/src/components/teacher/next/ChooseClass.jsx
++++ b/src/components/teacher/next/ChooseClass.jsx
+@@ -13,7 +13,7 @@ export default function ChooseClass({ classes = [], onSelectClass, children }) {
+   const all = [...ordered.classes, ...ordered.testClasses];
+   return (
+     <>
+-      <p className="tn-empty">{all.length ? children : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
++      <p className="tn-empty">{all.length ? children : 'No classes yet. Only an administrator can create one.'}</p>
+       {all.length > 0 && (
+         <div className="tw-row" role="group" aria-label="Choose a class">
+           {all.map((entry) => (
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index a84df00df..f7d0bc620 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -25,7 +25,7 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
+ import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
+ import {
+-  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
++  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+ } from '../../../platform/teacher/nextView/homeModel.js';
+ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+@@ -159,6 +159,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   }
+ 
+   const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
++  // Not while a class is running: the class is what Home is for then.
++  const unbelled = current ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
+   const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
+   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
+   const lessons = current
+@@ -183,6 +185,16 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+       </div>
+ 
++      {!hasClass && (
++        <section aria-labelledby="tn-no-class" className="tn-first">
++          <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
++          <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
++          {isRootAdmin && onOpenAdministration
++            ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
++            : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
++        </section>
++      )}
++
+       {day.classes.length > 0 ? (
+         <nav aria-label="Today's classes" className="tn-day">
+           {day.classes.map((entry) => (
+@@ -200,8 +212,20 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+             </button>
+           ))}
+         </nav>
+-      ) : (
+-        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>{hasClass ? 'No classes meet today.' : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
++      ) : hasClass && unbelled.length < classes.length && (
++        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
++      )}
++
++      {unbelled.length > 0 && (
++        <section aria-label="Classes with no bell times" className="tn-first">
++          <p>{unbelled.length === 1 ? 'This class has' : 'These classes have'} no bell times yet, so Home cannot show {unbelled.length === 1 ? 'it' : 'them'} while {unbelled.length === 1 ? 'it meets' : 'they meet'}. Open a class for its students and its lessons.</p>
++          <div className="tw-row">
++            {unbelled.map((entry) => (
++              <button key={entry.classId} type="button" className="tw-chip" onClick={() => onOpenTab('classesWorkspace', { classId: entry.classId, classPeriod: entry.period || null })}>{entry.name || entry.period}</button>
++            ))}
++            <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('classes')}>Set bell times</button>
++          </div>
++        </section>
+       )}
+ 
+       {/* Home follows the bell, so it can run another class than the one chosen at the top: said, with the way to that one. */}
+@@ -295,7 +319,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         </section>
+       )}
+ 
+-      <section aria-label="Daily jobs" className="tn-jobs">
++      {hasClass && <section aria-label="Daily jobs" className="tn-jobs">
+         {jobs.map((job) => (
+           <button key={job.id} type="button" className="tn-job" data-job={job.id} onClick={() => follow(job.target)}>
+             <span className="tn-job__label">
+@@ -306,9 +330,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+             <span className="tn-job__hint">{job.hint}</span>
+           </button>
+         ))}
+-      </section>
++      </section>}
+ 
+-      <section aria-labelledby="tn-needs" className="tn-needs">
++      {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
+         <h3 id="tn-needs" className="tn-needs__title">
+           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
+         </h3>
+@@ -355,7 +379,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+           assignments={assignments}
+           onOpenStudent={onOpenStudent}
+         />}
+-      </section>
++      </section>}
+ 
+       {awardStudent && current?.classId && (
+         <ClassPointsAwardDialog
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 9d340dfa6..f9c285d34 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -446,3 +446,10 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
+ @media print {
+   .tn-rail, .tn-top, html[data-teacher-view='new'] .mm-skip-link { display: none !important; }
+ }
++
++/* Home before a class, or its bell times, exist. */
++.tn-first {
++  display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; padding: 16px; text-align: left;
++  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
++}
++.tn-first > * { margin: 0; }
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index 1b4ff4aaf..c18c2e0e2 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -74,6 +74,13 @@ export const buildHomeDay = ({ classes = [], students = [], classSchedule = null
+   };
+ };
+ 
++/** The classes whose period has no bell time on any day: Home can never show one in session. */
++export const classesWithoutBells = ({ classes = [], classSchedule = null } = {}) => {
++  const days = [classSchedule, ...Object.values(classSchedule?.daySchedules || {}), ...Object.values(classSchedule?.modifiedSchedules || {})];
++  const timed = (period) => days.some((day) => { const bell = day?.periods?.[period]; return bell?.start && bell.end && bell.enabled !== false; });
++  return list(classes).filter((entry) => entry?.status !== 'archived' && !isTestClass(entry) && !timed(entry?.period));
++};
++
+ /** The class Home shows as in session: the one the teacher chose if it is on, else the first one on. */
+ export const classInSession = (day, activeClassId = null) => (
+   day.inSession.find((entry) => entry.classId && entry.classId === activeClassId) || day.inSession[0] || null
+@@ -161,8 +168,9 @@ export const NEEDS_YOU_KIND = Object.freeze({
+   INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
+ });
+ 
+-/** The alerts Home counts and lists: the students on no roster have a line of their own there. */
+-export const attentionRows = (queue) => list(queue).filter((alert) => alert.rule !== 'unplaceableStudents');
++/** The alerts Home counts and lists: the students on no roster have a line of their own there, and so has a teacher with no class. */
++const SAID_ON_HOME = ['unplaceableStudents', 'noClasses'];
++export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_HOME.includes(alert.rule));
+ 
+ /*
+  * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
+@@ -361,7 +369,7 @@ export const buildHomeJobs = ({
+     {
+       id: 'class',
+       label: 'Run class',
+-      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : 'No more classes today',
++      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : day?.classes?.length ? 'No more classes today' : 'No class on the bell schedule today',
+       hint: 'Attendance, live lesson, Warm-Ups, who is stuck',
+       count: 0,
+       target: current ? { live: true, classId: current.classId, classPeriod: current.classPeriod } : { tab: 'classesWorkspace', classId: next?.classId || null, classPeriod: next?.classPeriod || null },
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index 1e9d12fcd..398af44b9 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -625,6 +625,10 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+     fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
+     fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
+   }
++  // `&newcomer=none`: a teacher's first sign-in, before any class exists. `&newcomer=bells`: the classes exist, their bell times do not.
++  const newcomer = params?.get?.('newcomer');
++  if (newcomer === 'none') Object.keys(fixture).filter((key) => !key.startsWith('settings/')).forEach((key) => delete fixture[key]);
++  if (newcomer) fixture['settings/classSchedule'] = { version: 2, periods: {}, daySchedules: {}, weeklyDayTypes: {}, dayTypeOverrides: {}, modifiedSchedules: {} };
+   return fixture;
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 9be754527..69d3a7290 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -82,6 +82,30 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
++    await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
++    const home = await page.locator('main').innerText();
++    if (/to check on|No more classes|meet today/.test(home)) throw new Error(home);
++    await done('newcomer-home');
++    await place(page, 'grading');
++    await tab(page, 'Class grid');
++    await page.getByText('No classes yet. Only an administrator can create one.').waitFor({ timeout: WAIT });
++    await place(page, 'teams');
++    for (const name of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
++      await tab(page, name);
++      await page.getByRole('heading', { name, exact: true }).waitFor({ timeout: WAIT });
++      await page.getByText('No classes yet. This screen starts once you have one.').waitFor({ timeout: WAIT });
++    }
++    if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
++    await done('newcomer-teams');
++  }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
++  ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
++    const card = page.getByRole('region', { name: 'Classes with no bell times' });
++    await card.getByRole('button', { name: 'Algebra I — Period 5' }).waitFor({ timeout: WAIT });
++    await done('newcomer-bells');
++    await card.getByRole('button', { name: 'Set bell times' }).click();
++    await page.getByRole('heading', { name: /Bell Schedule/ }).first().waitFor({ timeout: WAIT });
++  }, BASE.replace(/\?.*/, '?reset=1&newcomer=bells')],
+   ['firstHour', 'First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus', async (page, done) => {
+     await place(page, 'grading');
+     await tab(page, 'Class grid');
+diff --git a/tests/platform/newTeacherViewFirstHour.test.mjs b/tests/platform/newTeacherViewFirstHour.test.mjs
+index 6dfa51cfe..5f69cbaaf 100644
+--- a/tests/platform/newTeacherViewFirstHour.test.mjs
++++ b/tests/platform/newTeacherViewFirstHour.test.mjs
+@@ -31,18 +31,33 @@ test('a one-class screen offers the teacher\'s own classes in the top bar\'s ord
+ 
+   for (const none of [[], [classes[1]]]) {
+     const empty = mount(ChooseClass, { classes: none, onSelectClass: () => {}, children: 'Choose a class.' });
+-    assert.match(text(empty.output), /ask your administrator to give you a class/);
++    assert.match(text(empty.output), /No classes yet\. Only an administrator can create one\./);
+     assert.equal(findElement(empty.output, (node) => node.type === 'button'), null);
+   }
+ });
+ 
+-test('Home says a day has no classes only to a teacher who has a class', async (t) => {
++test('a teacher with no class is told so, once, and only a root administrator is given the button', async (t) => {
+   const loader = await startAppModuleLoader({ components: true });
+   t.after(() => loader.close());
+   const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+   const NewTeacherHome = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
+-  const says = (classes) => text(mount(NewTeacherHome, { homeProps: { classes, nowValue: new Date(2026, 11, 12, 12).getTime() }, onOpenTab: () => {} }).output);
+-  assert.match(says([]), /ask your administrator to give you a class/);
+-  assert.doesNotMatch(says([]), /No classes meet today/);
+-  assert.match(says([{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }]), /No classes meet today/);
++  const alert = { id: 'noClasses', rule: 'noClasses', kind: 'system', headline: 'No classes have been created yet', studentId: null };
++  const opened = [];
++  const home = (props) => mount(NewTeacherHome, { homeProps: { classes: [], needsAttention: [alert], nowValue: new Date(2026, 11, 9, 12).getTime(), onOpenAdministration: () => opened.push('admin'), ...props }, onOpenTab: (...args) => opened.push(args) }).output;
++  const plain = home({});
++  assert.match(text(plain), /No classes yet.*Only an administrator can create one\./);
++  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you/);
++  assert.equal(all(plain, (node) => node.type === 'button' && /Administration/.test(text(node))).length, 0);
++  all(home({ isRootAdmin: true }), (node) => node.type === 'button' && /Open Administration/.test(text(node)))[0].props.onClick();
++  assert.deepEqual(opened, ['admin']);
++
++  // A class with no bell times: named, with its page and the bell times one press away.
++  const classes = [{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }];
++  const unbelled = home({ classes, needsAttention: [], classSchedule: { version: 2, periods: {} } });
++  assert.match(text(unbelled), /no bell times yet/);
++  for (const name of ['Algebra II', 'Set bell times']) all(unbelled, (node) => node.type === 'button' && text(node).trim() === name)[0].props.onClick();
++  assert.deepEqual(opened.slice(1), [['classesWorkspace', { classId: 'c3', classPeriod: 'Period 3' }], ['classes']]);
++  const belled = home({ classes, needsAttention: [], classSchedule: { version: 2, daySchedules: { B: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' } } } } } });
++  assert.doesNotMatch(text(belled), /no bell times/, 'a class that does not meet today has bell times');
++  assert.match(text(belled), /No classes meet today/);
+ });
+-- 
+2.43.0
+

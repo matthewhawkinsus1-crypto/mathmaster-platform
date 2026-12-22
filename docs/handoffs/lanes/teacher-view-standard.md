@@ -147,6 +147,9 @@ None of these is something Classic has and the new view lacks.
 - **Patch 14, Home without the undrawn classic Home.** See the bytes above.
 - **Patch 15, CI.** The new view's journeys run in a job of their own. The tablet widths journey is in `T1-tablet`; a step for it is added when T1 lands.
 - **Patch 16, a teacher's first clicks.** From the polish walks, the rows about the new view that this lane takes: 3 (blank pages with "All classes"), 6 (Home shows another class than the one at the top), 14 (cut titles in Class grid), 46 (blank while loading), 47 ("No classes meet today" to a teacher with no class) and 72 (menus on paper). Row 5 is patch 12; row 152 is T1.
+- **Patches 17 to 20.** From the first-hour review and audit nine. 17: a teacher with no class is told so (rows 37, 38, part of 41) and a class with no bell times is named on Home (44). 18: Math Tools opens on its list (40). 19: four missing rows in Class settings, a Grading card that claims only what Home read, "not started" counted by its label (45), and no red for work not due yet (47). 20: pages titled as their tabs.
+
+**Asked for and not done here:** the "goals" results in Find, Back skipping Mastery and Mastery not answering while Goals is open. The Goals page is not on main, so these belong on top of the patch that adds it. Help, contact, privacy and terms: their place is the account menu, above Log out, once the pages exist.
 
 ## For the owner: failure notices through TEAMS
 
@@ -166,7 +169,6 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 
 | Screen | What is seen | Why it reads as unfinished | Who |
 |---|---|---|---|
-| Class → Conduct, Setup → Accounts and Schedule, Grading → Tests and Readiness | The page title is the old name ("Discipline Tracker", "Student Access", "College & Career Simulations") | The tab and the page disagree. The titles belong to screens Classic also draws | Every teacher |
 | Find, account menu | "help" finds nothing | The first thing someone stuck tries. Waits for the guides lane's page | New teachers |
 | Class → Class page, a class chosen | The class cards stay, then reward settings; not the students or today's lesson | The page called Class does not show the class | Every teacher |
 | Class → Attendance, press a mark | Two messages for one press, one saying "append-only student support history" | One press, one message, in plain words | Every teacher |
@@ -177,3 +179,11 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 | TEAMS, a class not linked yet | Five tabs each say to link it, with no link to press | Five dead ends | New teachers |
 | Setup, a district without TEAMS | The five shared sentences above | They name a system the district does not have | Teachers there |
 | Plan → Library, in Classic | The chosen filter is under the contrast minimum in light; the Repair Center hands over a lesson nothing opens | Hard to read; the lesson must be found again | Classic teachers |
+| Setup → Schedule | Titled "Class & Bell Schedule Settings" | The one page whose title still differs from its tab; the line is in a file another lane is changing | Every teacher |
+| Home, on a school holiday | A class is "Now" by the bells, while Attendance says the class did not meet | Two calendars. Hiding the class would also hide its controls on a day the calendar has wrong, so it needs a decision | Every teacher |
+| Setup → Math Tools | Two titles and two introductions above the list | An old page inside a new one | Every teacher |
+| Class → Class page, no classes | Eight cards, "Period 1" to "Period 8", with 0 students | Classes that do not exist | New teachers |
+| Home, in class | A student who answered and then left the lesson reads "Not started" | Their own page says in progress. The label is shared with the classic Home | Every teacher |
+| Any screen, 1366 wide at 200% zoom | The bars leave 206 of 384 px | Little room to work | Low-vision teachers |
+| Class → Attendance | Keyboard focus is lost after each press (Classic too) | The next press starts from the top | Keyboard users |
+| Live room | A question's unfilled code is printed | Code on the teacher's screen | Every teacher |
