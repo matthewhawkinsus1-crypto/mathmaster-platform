@@ -10,7 +10,7 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. The same on the second batch of polish fixes (combined tree `793299b273bd`): exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. **My full runs on grades 6 to 8, the second Geometry patch and the accessibility fixes are not finished**, so each of those verdicts stands only if its run passes. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. The same on the second batch of polish fixes (combined tree `793299b273bd`): exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on grades 6 to 8, all three patches (tree `a44f8d60ff90`): exit 0, 22,163 tests, 22,161 pass, 0 fail, 2 skipped. **My full runs on the accessibility fixes and the second Geometry patch are not finished**, so each of those verdicts stands only if its run passes. The lesson content patches run after them. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
@@ -19,14 +19,68 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
-| Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
-| Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE, once a full run is clean | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
+| Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
+
+### Lesson content fixes (no switch; lesson files only)
+
+On main `32a5b9bb4`, plain diffs, from `claude/lane-content-fixes` (`d59fd05a1`). Both also apply on the newest main (`3c11bfcef`), in either order.
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| SYSTEMS-3X3-LESSON (`968f4b89dca5`) | TAKE, with the owner's yes to import it again | Nothing that holds it. One test is weaker than its name: see below. |
+| LESSON-FILES-NO-DISTRICT-NAME (`33f5b29051bc`) | TAKE, with the owner's yes to import it again | Nothing. |
+
+- sha256 and both trees match, ledger 0, lint 0. **The build is the same as main's, 783 of 783 files:** no student or teacher sees a change until a teacher imports a lesson again. Every hunk read.
+- **The math, by hand:** the new exit question is right: (5, -3, 1) gives 3 and 16 in equations 1 and 2, and -10, not -1, in equation 3. Every line of both worked examples is right. Each hint fits its own equations, and none gives an answer. The first three plane questions keep the same choices and key; only the order changed.
+- **On the real screens:** imported, assigned, and opened as three students at 1366 and 390, light and dark. The new prompts and hints show. The worked example opens by itself on Classwork question 2, plays all eight steps by keyboard alone, fits both sizes and closes with Escape. I put the new exit question in a Classwork place to answer it: the right choice is marked right at both sizes. Nothing scrolls sideways; no page errors.
+- Six test files that cover these: 62 of 62. The changed counts are the eight new hints and the one new key; no test was loosened. The builder still writes the review exactly.
+- **Planted faults:** 6 of 9 red: a wrong key, a point on all three planes, a hint that gives the answer, an author's note, a school district's name, and one wrong line. **Three wrong lines in the worked examples stay green** (z = 9 for 8, y = 6 for 7, 4x = 32 for 28). The test is named "line by line" but holds three lines of the first example and none of the second. The lines are right today; the lane should check them all or rename the test.
+- The answer key change is audit ten's. The lane's own full run on both together: 22,105 pass, 0 fail, 2 skipped. Mine is still to come.
+
+### Accessibility fixes, in three groups (no switch)
+
+From `claude/lane-accessibility-fixes` (`cb5a31137`), on main `32a5b9bb4`, plain diffs. Group 1 `b40feb248622`, group 2 `ec142de0728d`, group 3 `0abfbafa1759`. All 23 patches and the three groups give the trees the lane states (last tree `a458a7adaa5f`); ledger 0 after each one, lint 0. The groups also apply on the newest main (`3c11bfcef`), with the content and STAAR wording patches after them.
+
+**All TAKE, with the owner's yes, once my full run on the last tree is clean.** N and R change what a support's record says, so their verdict is audit six's; I checked only that they apply and that their browser cases pass.
+
+| Group | Patches | Verdict | What is owed |
+| --- | --- | --- | --- |
+| 1, teachers and sign-in | tests, K, E, D, F, A | TAKE, once my run is clean | Nothing. D was TAKE WITH CHANGES for one untrue sentence; put right. |
+| 2, student screens | B, C, G, H, I, J, L, P, S, T, U | TAKE, once my run is clean | Nothing. G was TAKE WITH CHANGES: "Comeback!" and "Second chance" were no longer read aloud. They are now. |
+| 3, supports in a student's plan | M, O, Q, V (N and R: audit six) | TAKE, once my run is clean | Nothing. O was TAKE WITH CHANGES: the math answer box had been left out. It is in now. |
+
+- **For the owner:** inclusion turns on larger text, high contrast and decluttered interface. So M, O and Q change the screens of every inclusion student.
+- **The lane's browser cases, run by me on the last tree: 51 of 51.**
+- **Planted faults:** in the teacher and sign-in patches 11 of 12 red; in the student patches 18 of 19. The two that stay green: the count of tries in A (it matters only when two PINs differ twice; I checked that by hand and it works), and one line in Q whose loss changes nothing a student meets. On the new cut, taking the math box out of O, or "Second chance" out of G, goes red. No faults planted in T, U, R and V.
+- **What differs in the build from main, besides Vite's manifest:** E the teacher sidebar, workspace and its stylesheet; D the gradebook tab and its assignment bar; F Pre-Flight; A sign-in; I and L the question engine and main stylesheet; B and J `App`; H the test cycles, STAAR and question files; C and S the My Math Path player; G the Live Challenge student screen; P the question engine and step-by-step algebra. Measured on the first cut, whose product code is the same but for G and O. M, N, O, Q, R, T, U and V were not compared file by file.
+- **My own walks,** at 1366 and 390, light and dark, on the first cut:
+  - Teacher: the gradebook, Pre-Flight and sign-in look the same as main until something goes wrong. Then the box is marked with its reason, and the mark clears when it is put right. Five quick presses in the navigation end on the last.
+  - Student: larger text, declutter and high contrast, alone and all three together, on a question, Home and My Math Path: nothing scrolls sideways, no page errors.
+  - A student with no support: Home is the same as main; on a question only the edges of the boxes and the keyboard outline are clearer. A secure test keeps the same buttons. A small area of My Math Path also differed; I did not find out why.
+- Nothing a student is graded on changes.
+
+### STAAR and T-TESS wording (words only)
+
+From `claude/lane-staar-ttess-wording` (`c7629662c`).
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| STAAR-WORDS product (`a9cb500749f5`, on main `32a5b9bb4`) | TAKE, with the owner's yes | Nothing. |
+| STAAR-WORDS pages, on main (`180e3e41206e`, on `32a5b9bb4`) | TAKE | Nothing. |
+| STAAR-WORDS pages, on the spine (`7e6ca3405d6f`, on `4cf7b6329`) | TAKE | Nothing. |
+
+- sha256 and all three trees match; the product patch's ledger is 0 and lint is 0. Only words change.
+- **True of the screen:** Algebra I shows the readiness and supporting labels. Algebra II and grades 6 to 8 have none, and the new sentence says so.
+- **True to the state's documents:** all nine quotations are there word for word, and all 49 Algebra I labels and categories match the published list.
+- Built files that differ from main: `TexasStandardsDashboard`, `externalAiJson`, `masteryEngine`. None is part of the first load of sign-in or a student's Home; I did not weigh the first load separately.
+- Related tests 531 of 531. The lane's full run: 22,098 pass, 1 fail, 2 skipped. The one failure came from its shallow copy of the repository; that test passes here. I did not run the full suite on it.
 
 ### Accessibility patch K: My Math Path's letters (no switch)
 
-`A11Y-K-PATH-LETTERS` (`c70977194f88`), on main `4d3a1e29f` with `A11Y-0-TESTS` (`48c37c6a7b58`, tests only) before it. **TAKE, with the owner's yes.** Nothing owed.
+The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K-PATH-LETTERS` (`c70977194f88`), on main `4d3a1e29f` with `A11Y-0-TESTS` (`48c37c6a7b58`, tests only) before it. **TAKE, with the owner's yes.** Nothing owed.
 
 - sha256 and both trees match, ledger 0, lint 0, theme colors 0. Both also go on main `32a5b9bb4`. They are plain diffs: `git apply`, not `git am`.
 - One line of product code. In the build, only `PathSessionPlayer` and Vite's manifest differ from main.
@@ -146,9 +200,9 @@ The lane's own full runs failed three standing tests, so it recut all three. Eve
 - **Patch 3, corrected after audit ten's full run on an earlier cut:** that run had four failures from these patches. On the latest cut I ran all four files: `specialCaseEquationPreflight`, `workViewHelpAndMethod` and `forcedColorsStylesheet` pass; `toolDraftRestoreSweep` still fails (3 of 4). I had not run it before, so my earlier TAKE missed it. On my own copy I added one scene and the `PLACE_A_POINT` line in `toolDraftRender.mjs`: 4 of 4, so the tool brings saved points back safely and only the scene is owed.
 - **Patch 3, fifth cut:** three test files differ from the fourth, no product code. The scene is in, and a new test reads the points back off the line after a reload. Those four files and the two place-a-point files: 72 of 72. Ledger 0, lint 0. With the restore broken on purpose, the new test goes red.
 - **Patch 3, sixth cut:** six added lines in one test file, nothing else. Ledger 0, lint 0, build still patch 1's, 783 of 783. Its tests and the saved-work sweep, 36 of 36.
-- The lane's own full run on patch 1: 22,111 pass, 0 fail, 2 skipped. Mine is still to come.
+- The lane's own full run on patch 1: 22,111 pass, 0 fail, 2 skipped. Mine, on all three patches together: 22,161 pass, 0 fail, 2 skipped.
 
-Not run: my own full suite, held until the lane sends its results. The next section is about the cuts before.
+The next section is about the cuts before.
 
 ### Grades 6 to 8, the recut patches
 
