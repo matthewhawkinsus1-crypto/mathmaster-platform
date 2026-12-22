@@ -11,15 +11,16 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 | Patch | What | State on 2026-12-22 |
 |---|---|---|
-| `GEOMETRY-A-SHAPES-ON-THE-PLANE`, second cut | place an image, name the moves, write the rule; assigned from an example set of ten | delivered; with audit eight (screen) and audit ten (grader) |
-| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | checked; full suite running |
+| `GEOMETRY-A-SHAPES-ON-THE-PLANE`, second cut | place an image, name the moves, write the rule; assigned from an example set of ten | delivered; **TAKE** from audit eight (screen) and audit ten (grader, with GEOMETRY-A-TESTS) |
+| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | delivered; with audit ten (grading) and audit eight (screen) |
 | `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | checked; full suite queued |
 | `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | checked; full suite queued |
-| `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | checked; full suite queued |
+| `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | moved onto main `32a5b9bb4` with three other lanes' patches; full suite queued |
+| `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses | checked; full suite running |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
-- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE, once its own full run is clean.
-- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with audit ten. The owner's yes is asked at the merge.
+- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
+- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with its tests. Audit ten: TAKE once its full run is clean. The owner's yes is asked at the merge.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.

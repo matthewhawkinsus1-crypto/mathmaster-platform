@@ -8,7 +8,7 @@ Tests only, asked for by audit ten on the two grader patches.
 
 | Fault planted | Result |
 |---|---|
-| `copy < power` becomes `copy < 1` in splitMonomial | red. It takes a power inside brackets, `(x^2)(x+1)`: `x^2(x+1)` was already safe |
+| `copy < power` becomes `copy < 1` in splitMonomial | red. I saw it with a power inside brackets, `(x^2)(x+1)`; audit ten also sees `x(x+1)` marked right for `x^2(x+1)`. The test holds both |
 | braces not counted in parseMonomial | red |
 | `toPrecision(10)` becomes 3, or 6 | red |
 | `ln(0)` read as 0 | red |
