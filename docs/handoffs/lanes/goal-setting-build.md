@@ -11,6 +11,24 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 04:26 UTC: SLICE PLAN for the evidence page and the student's screen (`docs/plans/2026-12-22-goal-evidence-slice-plan.md`)
+
+- **The re-cut:** audit TAKE on all three; the lanes lead's gates passed. The filing merged (`main` `3df8f1daf72d`, tree
+  `d0dfa61e88bb`). The three patches apply there unchanged: trees `d2cd0bf964e0`, `644d1014393f`, `a4237a34a509` (checked
+  here too). Nothing owed.
+- **The owner approved the evidence page design** (Q140, decisions page; read here), with all six recommendations.
+- **The plan, no code:** E1 the report on the server (`getGoalEvidenceReport`, the only new function), E2 the student's
+  screen, E3 the teacher's page and one journey through both. Nothing new is stored. No rules and no indexes.
+
+**Three questions, each with a recommendation:**
+1. **May patches be cut before the freeze ends?** The integrator's page (04:15 UTC) says yes, off, with nothing on `main`.
+   The decisions page records Q140 as "no build before the freeze ends on Friday 8 January 2027". Recommended: the
+   integrator settles the wording. Nothing is cut until then.
+2. **A goal cannot be changed once set, for 21 to 28 days** (the server refuses a second). Recommended: keep it, and have the
+   last step say so with the date.
+3. **One build constant holds both screens**, not the later-loaded switch list, because a second importer of that list would
+   add a file name to every first load. Recommended: yes. Cost: a district switched off makes one refused call.
+
 ## 2026-12-22 02:07 UTC: S1, S1b and S1c re-cut after the ledger filing (`slice-patches/after-filing-68a1347/`)
 
 | Slice | Patch (`slice-patches/after-filing-68a1347/`) | Base | Head | Tree (reproduced on a clean base) | sha256 |
