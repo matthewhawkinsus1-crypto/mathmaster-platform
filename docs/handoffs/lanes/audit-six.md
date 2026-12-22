@@ -102,13 +102,13 @@ I put on the lane's whole stack; every tree it names on the way, and the final o
 - The words are missing from three places that still say "provided": the report's list of assignments, the case review's "Support evidence that exists", and the support line on an assignment. The printed case review has them, under its limitations, not beside the count.
 - "Larger text. In 1 assignment: Larger text: partly provided." names the support twice.
 
-## Content patches (`claude/lane-content-fixes`): TAKE all three, 1, 2 and 1B together, once my full suite passes (running)
+## Content patches (`claude/lane-content-fixes`): TAKE all three, 1, 2 and 1B together, in that order
 
 | # | Patch | sha256 | Tree on `4d3a1e29f206` | Tree on main `32a5b9bb41f4` | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | 1 | CONTENT-FIXES-1-LESSON-MARKING | `5631867f97b1` | `511a8a15c7d4` | `20fc6c1f5285` | **TAKE** once the full suite passes (running) |
-| 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE** with 1B on top, once the full suite passes; not alone |
-| 1B | CONTENT-FIXES-1B-GRAPH-ESTIMATES | `98900d42b918` (second version; replaces `35f5ed536444`) | not built | `16ca82af540d` | **TAKE**, on top of 2, once my full suite with it on passes (running) |
+| 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE** with 1B on top; not alone |
+| 1B | CONTENT-FIXES-1B-GRAPH-ESTIMATES | `98900d42b918` (second version; replaces `35f5ed536444`) | not built | `16ca82af540d` | **TAKE**, on top of 2 |
 
 Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a base I do not have, so I did not compare it. They apply on current main in the order 1, 2, 1B. Ledger, lint, writing check, build and first load pass; every build script gives back the committed files.
 
@@ -118,7 +118,9 @@ Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a b
 
   **Correction: I passed a first version that broke a test, and missed it.** `algebra1FidelityV2Staged.test.mjs` allowed a limit of at most 0.2; with the first 1B it goes red (25 pass, 1 fails). My 1,154 tests did not include that file, and my full suite would not have shown it, because it runs on 1 and 2 only. The second version changes that test and nothing else: it now names each question's limit exactly (0.2001 four times, 0.15 once), which is stricter than the range it replaces. With it, 2,277 tests in the 217 files that touch the Path banks, drafts or limits pass, 0 fail.
 
-- **Full platform suite:** on 1 and 2, all four parts green: 22,218 tests, 0 fail, 2 skipped. The tools tests are running. Because of the miss above I am running it all again with 1B on, and the verdict on the three together waits for that.
+- **Full platform suite:** run twice, on 1 and 2 and then on all three. Each time 22,218 tests, 0 fail, 2 skipped, and 2,029 tools tests, 0 fail.
+- **On current main `3c11bfcef`** the three apply together, and the tests of the patches and the ledger pass (157). The full suite ran on `32a5b9bb41f4`, not there.
+- **For whoever makes the branch:** each patch's switch ledger is clean against the one before it. Against main, 2 and 1B together leave 6 hunks with no box and 12 stale records, because 1B changes again four limits and the release stamp that 2 had changed. If they go in one pull request, the records must be written once more for the two together. No code changes.
 - **1, tried on every typed box of the 38 changed lesson files** (86,537 answers, both graders): every key and accepted form is right; no other spelling of a right answer that was right before is refused now; page and server agree. Test pins that moved got tighter or name the new form.
 - **1 reaches students only when a teacher imports a lesson from these files;** the site does not read them itself. What happens to a lesson already assigned I did not test.
 - **2, by hand:** all 141 changed families read with a drawn instance and worked: the keys are correct. **By script:** 19,300 draws, 59,000 typed keys and accepted forms, 1,682 graph and tool answers, all right. The accepted forms I could compute equal the key, but for the budget question, where `0<=h<=10` is meant to pass beside `h<=10`. No choice list offers the same words twice; the right choice, and only it, is right.
