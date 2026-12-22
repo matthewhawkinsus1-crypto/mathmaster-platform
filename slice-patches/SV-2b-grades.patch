@@ -1,4 +1,4 @@
-From 66ba0ce7e32bc0970ffc1ede355a42f905a41564 Mon Sep 17 00:00:00 2001
+From 105b619a5b6fc3edfbcf9bff38db313511639504 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:39 +0000
 Subject: [PATCH] New student view 2b: Grades, one screen in the place of
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../student-runtime-browser-gates.yml         |   5 +
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../switch-ledger/notes/student-view-build.md |  20 +
- docs/plans/switch-ledger/src/App.jsx.json     |   4 +-
+ docs/plans/switch-ledger/src/App.jsx.json     |   2 +
  .../switch-ledger/src/app/lazyScreens.js.json |   2 +-
  .../student/next/StudentFrameChrome.js.json   |  19 +-
  .../student/next/StudentFrameParts.jsx.json   |   6 +-
@@ -44,7 +44,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  tests/platform/newStudentViewFold.test.mjs    |   9 +-
  .../newStudentViewFrameRoutes.test.mjs        |  66 ++-
  tests/platform/newStudentViewGrades.test.mjs  | 286 +++++++++
- 32 files changed, 1646 insertions(+), 30 deletions(-)
+ 32 files changed, 1645 insertions(+), 29 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentReportCardNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
@@ -121,14 +121,13 @@ index a0894ebac1bbdaba0432e06afc7105b8c18f113a..69af4c5f7e63f6b1d10fc5885f7292c3
 +- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
 +  builds).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index cef25c993a8479d40485ae36dc18ef106782b42a..ca9f6ac568caca6c8291602b2be8b333d5f85cc8 100644
+index 3d48182960912e4d8060551c27549c273012ec78..ca9f6ac568caca6c8291602b2be8b333d5f85cc8 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -1,6 +1,8 @@
  [
--{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 +{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},

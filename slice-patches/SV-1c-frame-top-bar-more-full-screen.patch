@@ -1,4 +1,4 @@
-From 6c4e1ef24717cb24033e33b51d3ba20baa62cab2 Mon Sep 17 00:00:00 2001
+From 6795fffcc0b79b54caf7940cffd8b1748c8f6a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:57:33 +0000
 Subject: [PATCH] New student view 1c: one top bar, More, full screen, the live
@@ -20,10 +20,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../student-runtime-browser-gates.yml         |   5 +
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../switch-ledger/notes/student-view-build.md |  27 ++
+ docs/plans/switch-ledger/src/App.jsx.json     |   2 +-
  .../student/next/StudentFrameChrome.js.json   |  24 +-
  .../student/next/StudentFrameParts.jsx.json   |  25 ++
  .../student/next/studentFrameAccount.js.json  |   3 +
  .../app/student/studentShellViews.jsx.json    |   4 +
+ .../GraphingCalculatorPanel.jsx.json          |   4 +-
  .../student/next/studentNext.css.json         |  16 +
  .../nextView/studentFullScreen.js.json        |   3 +
  .../nextView/studentLiveSection.js.json       |   3 +
@@ -44,7 +46,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../newStudentViewFrameRoutes.test.mjs        | 165 +++++++-
  .../newStudentViewFrameStyles.test.mjs        |  31 +-
  .../newStudentViewLiveAndFullScreen.test.mjs  | 175 +++++++++
- 27 files changed, 1657 insertions(+), 95 deletions(-)
+ 29 files changed, 1660 insertions(+), 98 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/studentFrameAccount.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
@@ -121,6 +123,18 @@ index 7a37bc0f8705c6f840958b7cf4711b8d5d095926..dd658b90044cbb6d8c06d79ee6ec267d
 +  the student's home. Handed over, no first-load path has a file more.
 +- **`studentFrameAccount.js`**: a new later file, read by nothing until the
 +  question's strip draws Log Out (05-E). It keeps nothing on the device.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index cef25c993a8479d40485ae36dc18ef106782b42a..3d48182960912e4d8060551c27549c273012ec78 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 index 68b1c7f94fac6bf1df6f6ca4a66d4c8e2a11ffb1..bbd8880e3c8ef86a56cabaa0d6e273ca40d7b3eb 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
@@ -204,6 +218,19 @@ index 0000000000000000000000000000000000000000..e8ebe6a1e6839a36173dac4ace71cfc4
 +{"key":"0da5c120c30aae2d","at":"+31","box":"b","what":"Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"},
 +{"key":"13e8700b0a9526ea","at":"+396,10","box":"b","what":"Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index cbd2284c869cd73878ab24fa411d531dd2125376..2fcf1de6a0516ac178bcd2ac8bd237966eb2bdba 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"},
+ {"key":"98c115a4bd466b0d","at":"+1208","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"f12e3c3e63712a38","at":"+993,6","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..e6811c40d0aa3d0f5a9e2f1f5990c938d692c64d

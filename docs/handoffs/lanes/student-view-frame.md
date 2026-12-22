@@ -42,10 +42,20 @@ SV-0 and TV-1 have the audit's TAKE, and apply to `main` 32a5b9bb4 too. T-1 is w
 
 ## State, 22 December, evening
 
-**1c, 2a, 2b, 2c and 2d are cut again on `main` 32a5b9bb4. They are WORKING, NOT GATED:** the full suite is running on 1c. Browser
-drivers so far: Grades 89 of 89 on this 2d, frame 100 of 100 on the 2d before it (only Grades has changed since). The secure test, bar text,
-screens and question drivers are still running. Done on every slice: lint 0, switch ledger exit 0, exact builds,
-this lane's node tests, planted faults.
+**1c is GATED and with the audit.** Full platform suite: 22,183 tests, 22,180 passed, 1 failed, 2 skipped. The failure was the order of
+rows in two ledger records (`App.jsx.json`, `GraphingCalculatorPanel.jsx.json`), where neighbouring patches meet; 1c now sorts them, and
+that test file passes, 14 of 14, on 1c and every slice after it. Only those two records differ from the tree the suite ran on, and one
+size filter in the frame's browser check. Browser checks on 1c: frame 100 of 100, secure test 193 of 193, bar text and screens exit 0.
+
+**2a, 2b, 2c and 2d are WORKING, NOT GATED:** the full suite is running on 2d. Browser checks: Grades 89 of 89 on this 2d. On the 2d before
+it (only Grades has changed since): frame 100, secure test 193, bar text, screens, and the question check's answers 26, tools 61,
+elements 40 and a11y 6, none failed. Done on every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
+
+**1c has one known gap until the question lane's 05-D:** when the top bar loads after the question, both it and the question's strip
+show a way out (2 of the 60 checks in the question check's frame part). Both work. 05-D removes the second; land it with 1c.
+
+**The ledger's order test is red after SV-3 lands on TV-1, until 1c:** the two patches' rows meet in `App.jsx.json` out of order.
+`node scripts/switch-ledger.mjs --base <base> --head HEAD --write-pending` sorts it, if SV-3 lands on its own first.
 
 **One test fails on 2b to 2d, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard, until their screens read
 `useGradesHidden`. With their join (`SV-2b-join-hide.patch`, `7dcd9c13`) it passes; the join applies on 2b and on 2d. Land it beside 2b.
@@ -60,11 +70,11 @@ Under `slice-patches/`, in the integrator's landing order. Under 1c, in this ord
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `3e066bd02fe809c05a831acd4f8b8c4acef77efb2b24c563f20c7ffeec26eebf` | `7bf8028aaa3b725c38f390d54c6bc00dd969bb41` |
-| 2a | `SV-2a-late-pass-for-the-new-view.patch` | `4fd14e1d6347543452546d42a36ce7bf3cfa6b783edefe422bbff45054b4987a` | `7638a32fbbb95f1b05d91f988b5881b9492aadfc` |
-| 2b | `SV-2b-grades.patch` | `3389430fc966407c92f64b9a8b82a94c81a7fdc92878faabd34ad4c97ddc1437` | `957cd9931f5d7ff688f24cccaffc99107f6690d3` |
-| 2c | `SV-2c-late-passes.patch` | `8b4a2ac0c5484c1603a15172812396e8ac16e9e0786b1a71f11346ae0d61ecd4` | `d4ff578b73631da542e3453421fc6ac605baf6d9` |
-| 2d | `SV-2d-hand-over-the-way-out.patch` | `622e48ec75389ac35a5afe56cbfb77d62b352f77a8d108868ede673fb6069412` | `1bc6ee95997c212db7a2e3c96e991a91db0faeed` |
+| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `d1007a0946558fa94a64f3da9d174c12fd624bdf537e85bd74e86de005279bfa` | `9d224385d6fd5288014d01627a1a97acde0ed2ca` |
+| 2a | `SV-2a-late-pass-for-the-new-view.patch` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `ffa10c5e0964d32a1ed66551f728b3fc36830198` |
+| 2b | `SV-2b-grades.patch` | `30e81351cde77c35c671a554c6f4aa478143c55f8ccc8befcc553bc57e693c5c` | `a8212c810a25c58bb5e93d497c3486aa6833aeef` |
+| 2c | `SV-2c-late-passes.patch` | `6278b01a885673bc298d115aba1aa48a11bf0b95117e848fd6dba076ed2d53fd` | `6b4c5d6891d8f09cb8a2e8c11f9ad6efd9d3c777` |
+| 2d | `SV-2d-hand-over-the-way-out.patch` | `57c25ea6fe0c1f25d6953091fcf682d18c72f892c29a4b25c093532cbd92b1a8` | `9becfc4fb82a81e324a4a01cf7596fe88f672304` |
 
 The trees leave out `slice-patches/` and this page. Pictures: `slice-patches/pictures/SV-1c/`, `SV-2b/`, `SV-2c/` (laptop and phone,
 light and dark), of this cut. 2a and 2d change no screen.
