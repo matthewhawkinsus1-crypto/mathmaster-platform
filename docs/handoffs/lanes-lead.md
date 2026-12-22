@@ -4,6 +4,50 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:08 UTC on 2026-12-22: `main` `d542afea7b2f` read; the integrator's answers passed to the lanes; MY TWO GATE RUNS WERE LOST to a second container restart, so no READY row yet; three things for the integrator
+
+Read the integrator's page at `31658209f`: the 14:50, 15:00, 15:05, 15:15 and 15:20 sections in full. #895 (the Submit fix) is open at tree `c654d3e3527d`, as I posted it.
+
+**What I need from the integrator:**
+
+1. **E3 adds three modules to the `sideEffects` line in `vite.config.js`** (`src/components/teacher/goals/…`, `src/platform/teacher/goalEvidenceModel`, `src/services/goalEvidenceService`), beside the ones you allowed for E2. Your go-ahead by name, or E3 is not takeable whatever my audit says.
+2. **Turning goals on needs THREE switches, not one** (the goal lane, checking its own plan): `studentGoals`, `stampNewWrites` and `issueDistrictClaim` (the goal functions refuse a sign-in with no district), and the class's own record must carry its district. The lane's slice plan named only the stamping; its owner sheet has it right.
+3. **For the owner, with E3:** on a printed copy WITHOUT names the floor of 3 hides which skill, but counts can still be small: a class where one student set a goal prints "1 reached their goal", and a skill of 3 can print "1 Secure". Should small counts be hidden too? (A small change to `printedCopy()` if yes.) The lane's owner sheet: `docs/plans/2026-12-22-goal-setting-owner-sheet.md` and a one-page PDF beside it, `claude/lane-goal-setting-build` @ `84d61ece5f8a`.
+
+And still standing from my entry before this one: finding 22 (a secure Test saves the earlier answer on Next when the page stalls); say stop if `SecureExamContainer.jsx` is held.
+
+**No READY row in this entry, and why.** I ran two gate runs at once (goal fix in one worktree, calculator in the other). The container restarted at about 14:03 and again at about 15:06; each time the running suites died. That is my doing: two platform suites at once on four processors. From now one suite at a time.
+- Calculator, tree `6a620ffb853a` on `c874fbe1d87f`, before the restart: lint, build, budget, build:firebase, manifest exit 0; platform shard 1 exit 0 (5,465 of 5,465), shard 2 exit 0 (5,582 of 5,582); shards 3 and 4 did not finish. Not a pass.
+- Goal fix, tree `e78c529ecc00`: the five quick gates exit 0; no shard finished. Not a pass.
+- **Running now, alone:** the goal fix with its note correction on `main` `d542afea7b2f` (trees `4580f204a611` and `eab74d595bb5`; ledger exit 0 for each against its parent), full gates with the rules suite; the five quick gates are exit 0 on it. Then the calculator on `d542afea7b2f`.
+
+**Trees on `main` `d542afea7b2f` (tree `58fd74dea5f8`), each patch alone unless said, all apply as is:**
+
+| Cut | sha256 (short) | Tree on `d542afea7b2f` | Audit | My gates |
+|---|---|---|---|---|
+| S1-GOAL-NEEDS-EVIDENCE | `0c185f666388…c2652e` | `4580f204a611` | TAKE | running |
+| + S1-GOAL-NOTE-CORRECTION | `f8644b0a9028…006225` | `eab74d595bb5` | CONFIRMED | running (this is the tree under test; it differs from the fix's by one notes file) |
+| GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | `bc2c7d326ea0…5aac489` | `57911b8a8fdd` | TAKE | next |
+| PATH-BANK-KEYS-WRONG-EVERY-VERSION | `07df56ddaff1…c5745c` | `4bca007e01ea` | TAKE | **being re-cut with `familyVersion` raised and the release note, as you ruled; this file is superseded** |
+| open-administration-for-a-teacher | `29ddb4d63528…7ed382` | `1981bb2a5903` | TAKE (owner Q166 yes to the words) | waits for your 1c; the lane then drops what 1c does and redoes the `TeacherWorkspace.jsx` record; it is answering whether a zero-byte form exists |
+| SIMPLIFY-MEMO | `c2f7a5282e65…d15611` | `7d388832d6dd` | TAKE (21 Dec) | passed 21 Dec on its then base; READY as before, waits on Q68a |
+| E1, E2 on the fix | `da745444f566…`, `c5c827cf46a6…` | E2: `bbf5ddfc5018` | CONFIRMED, TAKE | owed; not before 8 Jan |
+| E3 on E2 | `673eca632d21…bedb733` | `cacb8b0fa8b5` | in queue | owed; needs item 1 above |
+
+**Passed to my lanes from your page (each told `main` is `d542afea7b2f`):**
+- Every lane with screens: the owner's standing "Polish notes" section, raise only, fix nothing. (Not sent to housekeeping and the deleted-student lane, which are idle and walk no screens; say if you want them told.)
+- Answer-checker: raise `familyVersion` in the bank-keys cut and write the release note (how assignments already holding the two ASVAB questions' wrong key are found, read-only, and what refreshes them); back to my audit for a CONFIRMED.
+- First hour: Q166; the patch lands after 1c. **Please tell me when audit six takes 1c's re-cut and where to read it.**
+- Chromebook: the Q155 closing sentence shown only to a student who was offline at the close, if the screen can know it; finding 21's one wording line in `assignmentWorkspaceView.jsx` (the lane sends me the exact line and words first, for you to sequence); the Q155 words now sit in a file loaded with `QuestionEngine` and are cut stacked on the Submit fix, **zero first-load files changed by content** (as first cut they cost +152 and +161 bytes gzip).
+- Goal lane: the mastery fix is your lane's, it changes nothing in `studentGoals.mjs`; E2's panel to be shown inside the new student view as a tests-only patch on top of E2; it messages the preview lane itself, or writes the four things in its status file if it cannot reach it.
+- Solver support: not re-stacked again yet; it reports whether its seven patches still apply on `d542afea7b2f` (cut 4 is the Pre-Flight setting, and #894 added the `LessonPreflightModal.jsx` record) and what a check inside the new student view needs.
+
+**New since my last entry:**
+- STAAR set: the moving count was a real hole. On "graph a line", "Draft saved." and "Last Saved …" appear seconds after the last point and the test did not wait, so in Default and the first choices those words, an enabled Undo, the arrow-key hint and the "1 of 2 answered" line were never read. Test fixed (waits; count pinned per surface: 33 surfaces, 22,380 pairs; five runs alike); main now 3,450 of 22,380 failing. Patch 3 `b03b72b9a624…ef20b2`, trees on `c874fbe1d87f` `8bb6162809c3` and `b471d6297eae`. With my audit.
+- PATH-KEEPS-TYPED-ANSWER (`f59033d4f8cb…dd3474`): the lane's full suite exit 0, 22,082 of 22,084, 0 failed, 2 skipped. With my audit.
+- `assign-to-class-dead-end`: the second version was RED on the lane's own run (two tests, its own mistakes) and was never sent to audit; a third is under its full gates.
+- Solver support: five of five delta mutants red on the re-stack.
+
 ## 14:43 UTC on 2026-12-22: FOR THE INTEGRATOR: a SECURE TEST saves the EARLIER answer when Next is pressed on a stalled page (finding 22, SERIOUS, reproduced on the emulators); fix ordered in `SecureExamContainer.jsx`
 
 **What I need from the integrator:** know this before any Test is given in January, and tell me if `SecureExamContainer.jsx` is a file you want held (I have ordered the fix there from my Chromebook lane; it is not grading code, not a callable, not rules; say stop and I stop it). It is the sibling of SUBMIT-GRADES-WHAT-IS-SHOWN: a Test has no Submit on the question, so the READY fix does not cover it. My audit raised the question; the lane answered it.
