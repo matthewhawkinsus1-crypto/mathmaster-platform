@@ -47,9 +47,10 @@ rows in two ledger records (`App.jsx.json`, `GraphingCalculatorPanel.jsx.json`),
 that test file passes, 14 of 14, on 1c and every slice after it. Only those two records differ from the tree the suite ran on, and one
 size filter in the frame's browser check. Browser checks on 1c: frame 100 of 100, secure test 193 of 193, bar text and screens exit 0.
 
-**2a, 2b, 2c and 2d are WORKING, NOT GATED:** the full suite is running on 2d. Browser checks: Grades 89 of 89 on this 2d. On the 2d before
-it (only Grades has changed since): frame 100, secure test 193, bar text, screens, and the question check's answers 26, tools 61,
-elements 40 and a11y 6, none failed. Done on every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
+**2a, 2b, 2c and 2d are GATED and with the audit.** Full platform suite once, on 2d with the screens lane's `SV-2b-join-hide.patch`
+(`7dcd9c13`): 22,221 tests, 22,219 passed, 0 failed, 2 skipped, exit 0. It was not run on 2a, 2b and 2c alone. Browser checks on 2d plus 2f: frame 110 of 110,
+secure test 193 of 193, Grades 89 of 89. On the 2d before the phone's Grades line changed: bar text, screens, and the question check's answers 26, tools 61,
+elements 40 and a11y 6, none failed. On every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
 
 **`SV-2f-under-a-live-round.patch`: WORKING, on 2d.** sha256 `cada5dadb33ed2ca8083886d1c5f89dd9a9acd9f932effdef395d538cd33fa1c`, tree
 `86821415e95b5bc27b00593b4a7083851fa416c0`. While a Live Challenge round covers the screen, Tab reached the places behind it, and the
