@@ -41,10 +41,10 @@ index 000000000..652eb2971
 +]
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 new file mode 100644
-index 000000000..6a6c0eda8
+index 000000000..92396ff3b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,79 @@
 +# Live Challenge: the boxes of LIVE-CHALLENGE-LEVEL-NOT-ASKED
 +
 +## What was wrong
@@ -71,6 +71,32 @@ index 000000000..6a6c0eda8
 +
 +- `mm_A_9B_v2_recover-start`, 3rd of 4 versions: "…and select the correct interpretation."
 +- `mm_A2_4H_v2_downward-opening-strict-between`, 2nd of 2 versions: "…to choose the correct sign interval…"
++
++## One existing test is edited: `tests/platform/pathBankSeed.test.mjs`
++
++"The correct option is not always in the same place" draws each bank question with no level. On main that was always the easiest version. Now the seed picks, and for 2 of the 2,276 choice questions (`mm_A_4B_v2_headline-error`, `mm_A_4B_v2_improve-evidence`) it picks a version where **each box has its own options**.
++
++Old lines:
++
++```js
++const expected = String(question.responseFields?.[0]?.expected ?? '');
++const position = (question.choices || []).findIndex((choice) => String(choice?.id) === expected);
++```
++
++New lines:
++
++```js
++const field = question.responseFields?.[0];
++const expected = String(field?.expected ?? '');
++// A version may give each box its own options; those are the ones it shows.
++const options = field?.choices?.length ? field.choices : question.choices || [];
++const position = options.findIndex((choice) => String(choice?.id) === expected);
++```
++
++- **Why the old lines read the wrong list.** Such a version still inherits the family's shared options, which its boxes do not use. The key belongs to the box's own options, so the old lines did not find it. The question is right.
++- **What stays.** Every assertion: the question can be drawn, the key is among the options, and no position holds more than 40% of the keys. The 2,274 questions with shared options are read exactly as before.
++- **Two mutations, both red:** the key removed from a box's own options ("expected answer is not one of its generated options"), and the shared options no longer shuffled, key first ("100% of choice items share one answer position").
++- **What this test does not catch.** The server shuffles shared options but never a box's own options, on main as well. In all 984 such boxes in the banks and secure tests, the right option sits in the same place in every draw, and in 551 it is first. That is a separate finding, not changed here.
 +
 +## Release step: no round or dry run open at the deploy
 +
@@ -477,3 +503,21 @@ index 000000000..9ffef0da6
 +  assert.equal(liveChallengeEligible(unusable), false);
 +  assert.equal(liveChallengeDrawable(unusable), null);
 +});
+diff --git a/tests/platform/pathBankSeed.test.mjs b/tests/platform/pathBankSeed.test.mjs
+index 53d93be19..fcb364a7f 100644
+--- a/tests/platform/pathBankSeed.test.mjs
++++ b/tests/platform/pathBankSeed.test.mjs
+@@ -188,8 +188,11 @@ test('the correct option is not always in the same place', async () => {
+     const instantiated = await mathPath.instantiateQuestion(entry, `choice-position|${entry.id}`);
+     const question = instantiated.question;
+     assert.ok(question, `${entry.id} could not be instantiated for choice-position audit`);
+-    const expected = String(question.responseFields?.[0]?.expected ?? '');
+-    const position = (question.choices || []).findIndex((choice) => String(choice?.id) === expected);
++    const field = question.responseFields?.[0];
++    const expected = String(field?.expected ?? '');
++    // A version may give each box its own options; those are the ones it shows.
++    const options = field?.choices?.length ? field.choices : question.choices || [];
++    const position = options.findIndex((choice) => String(choice?.id) === expected);
+     assert.ok(position >= 0, `${entry.id}'s expected answer is not one of its generated options`);
+     counts.set(position, (counts.get(position) || 0) + 1);
+     total += 1;

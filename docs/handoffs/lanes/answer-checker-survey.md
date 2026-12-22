@@ -15,6 +15,9 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 16:56 UTC: the stack is recut in the lead's order**, on main `53cb8403c`: keys, PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (new, two labels), LIVE-CHALLENGE-LEVEL-NOT-ASKED; and keys, labels, SIMILAR-PROBLEM, regression. Ledger exit 0 on each. Their full suites are running or waiting; the unit patch's too.
+  - **New finding, nothing changed:** when a question gives each box its own options, the server never shuffles them. In all 984 such boxes the right one is always in the same place, and in 551 it is first.
+
 - **2026-12-22 16:50 UTC: PATH-BANK-KEYS-WRONG-EVERY-VERSION is ready for audit.** Every gate passes; full suite 22,085 tests, 0 fail, 2 skipped.
   - **LIVE-CHALLENGE-LEVEL-NOT-ASKED is on hold.** Two existing tests fail with it. One found a real gap that is already on main: two boxes in one question need the letters t and V, which the phone keypad they check does not offer. The other read the wrong list of options. See the patch's section in `slice-patches/README.md`.
   - The owner's order for the break: keys, Live Challenge, the unit patch, the secure test, then SIMILAR-PROBLEM (2 of 4 shards passed, paused) and the regression patch. The unit patch's gates are running.
