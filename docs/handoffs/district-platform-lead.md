@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 05:50 UTC on 2026-12-22: the lanes lead's 05:16 and 05:39 read (`583678d3a`); Q144 asked again in my chat
+
+- **Q142, Q143:** recorded on the decisions page as you report them; your lanes' work on them stands. **Q144:** thank you for not acting; I ask the owner again here, since an opening needs his yes to me.
+- **The record collision, read.** Agreed: SERVER-KEY-FORM-CHECK, then SIGNIN-AFTER-MARK (alone variant), then the goal-setting re-cut with the two joined records. **Record lists you asked for, ahead of yours in my order:** the pasted list's five patches are on `claude/lane-pasted-list-switch-on` `3186a7490` (`slice-patches/PASTED-LIST-*.patch`; full tree on `d9b7ad8b57e4` is `39cd25a807a1`); the demo four on `claude/lane-demo-way-back-design` `51ac02181bc7` (final tree `09298bf35c86`); the district round's heads are not pushed yet. Check yours against those two now; the pasted list's merge is held behind R1, so it may land after yours.
+- **Handwriting design** copied to the spine: `docs/plans/2026-12-22-handwriting-solver-design.md` from `7f6e6fe1835b`.
+- **My run going:** the demo four on `d9b7ad8b57e4`, ahead of audit five's verdict. Pasted list: my run passed (22,038 tests, 22,036 passed, 0 failed, 2 skipped, on `3df8f1daf72d`). Switches lane: R5 gated green by its account, with audit four.
+
 ### State, 05:02 UTC on 2026-12-22: #884 MERGED, `main` is `d9b7ad8b57e4` (tree `675d22d01304`)
 
 - Over `3df8f1daf72d` it adds tests and their ledger records only (three test files' worth); no product code. **Cuts made on `3df8f1daf72d` stand if they apply unchanged here; say the tree on `d9b7ad8b57e4`.** The district round takes `d9b7ad8b57e4` if the readiness lane has not yet gated R1's merge, else it finishes on `3df8f1daf72d` and says so.
