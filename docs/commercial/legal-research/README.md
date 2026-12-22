@@ -2,7 +2,7 @@
 
 **Prepared 22 December 2026 for the owner of MathMaster Learning LLC, by an AI assistant that is not a lawyer. This is not legal advice.**
 
-**What this is.** The owner has decided to do this work without a lawyer for now. These pages answer the 16 questions in [the lawyer packet](../lawyer-packet.md), with the reasoning written out so it can be checked later. Each file gives the question, the facts, the law with exact quotes, the reasoning step by step with the best argument against us, the answer, the words to use, and what would change the answer.
+**What this is.** The owner has decided to do this work without a lawyer for now. These pages answer the 16 questions in [the lawyer packet](../lawyer-packet.md), with the reasoning written out so it can be checked later. A 17th question, on parent logins, was added the same day. Each file gives the question, the facts, the law with exact quotes, the reasoning step by step with the best argument against us, the answer, the words to use, and what would change the answer.
 
 **What it is not.** It is not a promise that a court, a district or an agency would agree. Laws and vendors' terms change. The pages say what was read and when. Nothing was checked on the live system.
 
@@ -33,6 +33,7 @@
 | [14](14-accessibility-promises.md) | Accessibility promises | Do not guarantee WCAG 2.1 AA yet; promise dated work. Districts must meet it from April 2027 or April 2028. | High |
 | [15](15-data-across-districts.md) | Data across districts | Counts about questions: yes, with a clause. Nothing to AI companies. | High |
 | [16](16-claims-test-names-and-address.md) | Claims, test names, address | Fix untrue claims, use plain "-style" names with a disclaimer, finish leaving the "aleks" address. | High on claims; medium-high on the rest |
+| [17](17-parent-login-26-006.md) | Must parents get a login? (Texas Education Code §26.006(e), added later) | The duty is the district's, and it probably reaches MathMaster. Plan a separate, view-only login that opens the lessons and practice. Grades alone, or a printed report, will probably not do. | High on the text; medium on coverage |
 
 The proposed new wording for existing documents is in [wording-changes.md](wording-changes.md). **None of it has been applied.**
 
@@ -43,6 +44,7 @@ The proposed new wording for existing documents is in [wording-changes.md](wordi
 3. Do not collect any minor's handwriting until the form, the storage place and the deletion method exist (question 8).
 4. Record three facts nobody has written down: the database location, how long backups last, and which terms each account is under.
 5. Before the first student under 13: a written security program and a posted retention schedule (question 11).
+6. Before the next Texas district agreement: decide on a parent login, and tell the district plainly that none exists yet (question 17).
 
 ## Where an hour with a licensed Texas attorney is worth most
 

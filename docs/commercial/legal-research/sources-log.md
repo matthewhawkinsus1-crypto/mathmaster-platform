@@ -275,6 +275,8 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "Performs an institutional service or function for which the agency or institution would otherwise use employees"
   - "Is under the direct control of the agency or institution with respect to the use and maintenance of education records"
   - "may use the information, but only for the purposes for which the disclosure was made"
+  - "An educational agency or institution must use reasonable methods to identify and authenticate the identity of parents, students, school officials, and any other parties to whom the agency or institution discloses personally identifiable information from education records." (read again 2026-12-22 22:24:55 UTC, copy for 2026-12-01)
+  - "shall give full rights under the Act to either parent" (same reading)
   - "An educational agency or institution must use reasonable methods to ensure that school officials obtain access to only those education records in which they have legitimate educational interests."
   - "shall not destroy any education records if there is an outstanding request to inspect and review the records under this section"
   - "within a reasonable period of time, but not more than 45 days after it has received the request"
@@ -552,6 +554,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Version: TEA's own PDF. Guidance, not law.
 - Words relied on:
   - "Public schools must obtain parental consent prior to allowing a student to use a software application."
+  - "You can also watch virtual lessons and ask for login access to online learning platforms." (read again 2026-12-22 22:22:08 UTC)
 
 ### S75. T-TESS Rubric, © TEA 4/22/2024
 
@@ -690,6 +693,139 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "OpenAI will notify Customer without undue delay after becoming aware of any Personal Data Breach."
   - "OpenAI will remain liable for the acts and omissions of its Sub-Processors"
 
+## Parent logins (question 17), opened later the same day
+
+These were opened for [question 17](17-parent-login-26-006.md) between 22:20 and 22:26 UTC. S30 and S74 above were opened again then, and new quotes from them were added to their entries.
+
+### S26. Tex. Educ. Code §§26.002, 26.006, 26.011 (parents' access to teaching materials)
+
+- Opened: 2026-12-22 22:20:57 UTC, <https://tcss.legis.texas.gov/resources/ED/htm/ED.26.htm>
+- Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. §26.006 as last amended by S.B. 12, Acts 2025, 89th Leg., R.S., Ch. 1125, Sec. 14, eff. September 1, 2025. This is a second, later reading of the chapter logged as S03.
+- Words relied on:
+  - "Each school district and open-enrollment charter school that uses a learning management system or any online learning portal to assign, distribute, present, or make available instructional materials as defined by Section 31.002 to students shall provide login credentials to the system or portal to each student's parent."
+  - "Acts 2021, 87th Leg., 2nd C.S., Ch. 9 (S.B. 3), Sec. 2, eff. December 2, 2021."
+  - "Acts 2023, 88th Leg., R.S., Ch. 818 (H.B. 1605), Sec. 5, eff. June 13, 2023."
+  - "ACCESS TO TEACHING MATERIALS"
+  - "allow access beginning not later than 30 days before the school year begins and concluding not earlier than 30 days after the school year ends"
+  - "all instructional materials that pertain to each subject area in the grade level"
+  - "tests or exams that have not yet been administered to the student"
+  - "A school district shall make tests readily available for review by parents in person"
+  - "a person not entitled to possession of or access to a child under a court order"
+  - "shall be exercised by a student who is 18 years of age or older"
+  - "violation of a right guaranteed by this chapter"
+
+### S27. Tex. Educ. Code §§31.002, 31.154 (instructional material; publishers' parent portal)
+
+- Opened: 2026-12-22 22:20:57 UTC, <https://tcss.legis.texas.gov/resources/ED/htm/ED.31.htm>
+- Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. Both as amended or added by H.B. 1605, Acts 2023, 88th Leg., R.S., Ch. 818, eff. June 13, 2023.
+- Words relied on:
+  - "'Instructional material' means content that conveys the essential knowledge and skills of a subject in the public school curriculum through a medium or a combination of media for conveying information to a student."
+  - "including a lesson plan, answer key, grading rubric, or unit plan"
+  - "material used by a student, including a book, supplementary materials, a combination of a book, workbook, and supplementary materials, computer software, magnetic media, DVD, CD-ROM, computer courseware, on-line services, or an electronic medium, or other means of conveying information to the student or otherwise contributing to the learning process through electronic means"
+  - "'Publisher' includes an on-line service or a developer or distributor of electronic instructional materials."
+  - "'Supplemental instructional material' means instructional material designed to assist in the instruction of one or more of the essential knowledge and skills"
+  - "An entity that hosts an instructional materials parent portal must comply with requests regarding parental access to the portal made by a school district in compliance with this section or Section 26.006."
+
+### S28. Tex. Educ. Code §33.024 (parents' access to library records)
+
+- Opened: 2026-12-22 22:23:05 UTC, <https://tcss.legis.texas.gov/resources/ED/htm/ED.33.htm>
+- Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. Added by S.B. 13, Acts 2025, 89th Leg., R.S., Ch. 1126, Sec. 4, eff. September 1, 2025.
+- Words relied on:
+  - "Each school district and open-enrollment charter school that uses a learning management system or an online learning portal shall, through the system or portal, provide to each parent of a child enrolled in the district or school a record of each time the parent's child checks out or otherwise uses outside the school library a library material."
+
+### S29. Tex. Gov't Code ch. 311 (Code Construction Act; §§311.011, 311.012, 311.016, 311.021, 311.023)
+
+- Opened: 2026-12-22 22:23:06 UTC, <https://tcss.legis.texas.gov/resources/GV/htm/GV.311.htm>
+- Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov.
+- Words relied on:
+  - "Words and phrases shall be read in context and construed according to the rules of grammar and common usage."
+  - "The singular includes the plural and the plural includes the singular."
+  - "'Shall' imposes a duty"
+  - "a just and reasonable result is intended"
+  - "a result feasible of execution is intended"
+  - "administrative construction of the statute"
+
+### S50. S.B. 3, 87th Leg., 2nd C.S. (2021), enrolled bill and bill history
+
+- Opened: 2026-12-22 22:22:08 UTC, <https://capitol.texas.gov/tlodocs/872/billtext/html/SB00003F.htm>
+- Version: The enrolled version. History page opened at the same time: <https://capitol.texas.gov/BillLookup/History.aspx?LegSess=872&Bill=SB3>.
+- Words relied on:
+  - "SECTION 2. Section 26.006, Education Code, is amended by adding Subsection (e) to read as follows:"
+  - "parental access to certain learning management systems"
+  - "Signed by the Governor 09/17/2021"
+  - "Effective on . . . . . . . . . . . . . . . December 2, 2021"
+
+### S51. S.B. 3, 87th Leg., 2nd C.S. (2021), bill analyses (Senate Research Center, enrolled; House Public Education Committee)
+
+- Opened: 2026-12-22 22:22:08 UTC, <https://capitol.texas.gov/tlodocs/872/analysis/html/SB00003F.htm>
+- Version: Senate analysis dated 9/7/2021. House committee analysis opened at the same time: <https://capitol.texas.gov/tlodocs/872/analysis/html/SB00003H.htm>.
+- Words relied on:
+  - "S.B. 3 increases transparency for parents by requiring that public schools that utilize a learning management system or any online learning system portal to assign, distribute, present, or make available instructional materials to students to provide login credentials to the system or portal to each student's parents."
+  - "S.B. 3 increases transparency for parents by requiring school districts and open-enrollment charter schools that make instructional materials available to students through a learning management system or online learning system portal to provide login credentials to the system or portal to parents."
+
+### S52. S.B. 3, 87th Leg., 2nd C.S. (2021), fiscal note (as passed 2nd House)
+
+- Opened: 2026-12-22 22:22:08 UTC, <https://capitol.texas.gov/tlodocs/872/fiscalnotes/html/SB00003F.htm>
+- Version: Legislative Budget Board. Read in full; parents and learning management systems appear only in the bill's title.
+- Words relied on:
+  - "According to TEA, there would be costs to the agency to develop and implement the civics training program."
+
+### S53. Other bills on §26.006: H.B. 1605 (2023, enrolled), S.B. 12 (2025, enrolled), S.B. 982 (2023, introduced only)
+
+- Opened: 2026-12-22 22:20:57 UTC, <https://capitol.texas.gov/tlodocs/88R/billtext/html/HB01605F.htm>
+- Version: S.B. 12: opened 22:22:08 UTC, <https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00012F.htm>. S.B. 982 (never became law): opened 22:23:06 UTC, <https://capitol.texas.gov/tlodocs/88R/billtext/html/SB00982I.htm>.
+- Words relied on:
+  - "SECTION 5. Section 26.006, Education Code, is amended by amending Subsection (b) and adding Subsections (b-1) and (f) to read as follows:"
+  - "SECTION 14. Section 26.006, Education Code, is amended by adding Subsection (g) to read as follows:"
+  - "includes supplemental instructional material"
+  - "03/03/2023 S Referred to Education"
+
+### S54. Tex. Att'y Gen. Op. No. GA-1038 (Jan. 21, 2014)
+
+- Opened: 2026-12-22 22:24:55 UTC, <https://www.texasattorneygeneral.gov/sites/default/files/opinion-files/opinion/2014/ga1038.pdf>
+- Version: The Attorney General's own copy. About lesson plans and records retention; written before §26.006(e) existed. Later history not checked.
+- Words relied on:
+  - "parents of Texas public school children have an absolute right of access to teaching materials used in the classroom of the parents' child"
+
+### S55. Tex. Att'y Gen. Op. No. GA-0823 (Dec. 1, 2010)
+
+- Opened: 2026-12-22 22:24:55 UTC, <https://www.texasattorneygeneral.gov/sites/default/files/opinion-files/opinion/2010/ga0823.pdf>
+- Version: The Attorney General's own copy. About §26.006(c) as it stood in 2010, when it said 'textbook'. Later history not checked.
+- Words relied on:
+  - "Also by its terms, subsection 26.006(c) applies to 'any textbook' that is used by a student."
+  - "providing that the term 'shall' is generally construed to impose a duty"
+
+### S56. 19 Tex. Admin. Code §67.83 (publisher parent portal)
+
+- Opened: 2026-12-22 22:23:06 UTC, <https://tea.texas.gov/laws-and-rules/sboe-rules-tac/sboe-tac-currently-effect/ch067d.pdf>
+- Version: TEA's copy, marked 'March 2024 Update'; effective March 31, 2024, 49 TexReg 1917. Later changes not checked. Applies only to materials on the State Board's approved list.
+- Words relied on:
+  - "with the learning management system or online learning portal used by the district or charter school to assign, distribute, present, or make available instructional materials as defined by TEC, §31.002, to students"
+  - "the publisher has 60 days from the date of purchase to make its portal operational"
+
+### S57. Texas Education Agency, House Bill 1605 FAQs, 'Parent Portal'
+
+- Opened: 2026-12-22 22:22:08 UTC, <https://tea.texas.gov/academics/instructional-materials/house-bill-1605/house-bill-1605-faqs>
+- Version: As shown that day; undated on the page. Guidance, not law.
+- Words relied on:
+  - "No other materials are subject to this provision. Nonetheless, the district may still be required to provide LMS access to parents under the existing statute TEC, §26.006(e)."
+
+### S58. Tex. Educ. Code §§7.028, 7.057 (compliance; appeals to the Commissioner)
+
+- Opened: 2026-12-22 22:23:05 UTC, <https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm>
+- Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. §7.057 as last amended by H.B. 8, Acts 2025, 89th Leg., 2nd C.S., Ch. 6, eff. December 4, 2025.
+- Words relied on:
+  - "primary responsibility for ensuring that the district or school complies with all applicable requirements of state educational programs"
+  - "actions or decisions of any school district board of trustees that violate"
+  - "the school laws of this state"
+
+### S78. Lake Travis ISD, Parent/Student Handbook 2026-27 (example of district practice)
+
+- Opened: 2026-12-22 22:23:49 UTC, <https://resources.finalsite.net/images/v1785764859/laketravistxednet/fz5xji0torkyg6agiegl/ParentStudentHandbook_2026-27.pdf>
+- Version: Marked 'Revised June 2026'. A public document of one district, picked from search results. Not law, and no sign it is typical.
+- Words relied on:
+  - "The district will provide login credentials to each student's parent for any learning management system or online learning portal used in instruction to facilitate parent access and review."
+
 ## Looked for and could not open
 
 Nothing in this list is relied on as verified.
@@ -711,6 +847,18 @@ Nothing in this list is relied on as verified.
 | Student Data Privacy Consortium registry page | sdpc site | Error page. Two agreement files were read directly (S81, S82). |
 | State library retention schedules for school districts | not attempted | Outside what the 16 questions could settle; see questions 3 and 12. |
 
+## Looked for and could not open, question 17
+
+| What was wanted | What was tried | What happened |
+|---|---|---|
+| Education Code ch. 26 on statutes.capitol.texas.gov | the chapter page | Page frame only, again. Read on tcss.legis.texas.gov (S26). |
+| Cases on §26.006 | CourtListener (site and programming interface) and Justia | Time-out, 403 and 401. Only general web searches were possible; no case on (e) was found. |
+| Commissioner of Education decisions | tealprod.tea.state.tx.us | Not allowed by this session's network. The Killeen decision is SECONDARY only. |
+| TEA letter of November 18, 2021 on S.B. 3 | two addresses on tea.texas.gov | "Page Not Found." |
+| 19 TAC §67.83 on the Secretary of State's site | texreg.sos.state.tx.us; www.sos.state.tx.us | No answer; not allowed by this session's network. Read on TEA's site (S56). |
+| Attorney General opinions on §26.006(e) | opinion pages; web searches limited to the site | The site has no working search by section that I could use. None found on (e). |
+| House Research Organization analyses; texednews.net; a second district's handbook | their sites | Not allowed by this session's network. |
+
 ## Read but not relied on
 
-34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11, 31 and 39; Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinion in No. 03-409; 15 U.S.C. §§1115, 6501, 6502 and 6505; the PTAC model terms guide of 2016; an Education Department letter of August 2026.
+34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11 and 39 (chapter 31 was later used for question 17, S27); Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinion in No. 03-409; 15 U.S.C. §§1115, 6501, 6502 and 6505; the PTAC model terms guide of 2016; an Education Department letter of August 2026.

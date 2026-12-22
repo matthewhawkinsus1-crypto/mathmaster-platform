@@ -88,6 +88,12 @@
 - New: we help the school do it. Your district decides whether to use MathMaster and asks for your consent where the law requires it.
 - Why: Puts the consent duty where §32.1021 puts it.
 
+**Line 54, addition** (question 17)
+
+- Old: the school can do all three, and we help the school do it.
+- New: the school can do all three, and we help the school do it. You may also ask your child's school to show you the lessons and practice your child uses in MathMaster.
+- Why: True today, and does not suggest that a parent login exists.
+
 ## `commercial/sales-readiness-checklist.md`
 
 **Line 20** (question 9)
@@ -121,6 +127,12 @@
 - Old: (72 hours to the district)
 - New: (24 hours to the district)
 - Why: Same.
+
+**Line 199** (question 17)
+
+- Old: Through the district, which can see and change it. No parent accounts exist.
+- New: Through the district, which can see and change it. Parent logins are not available yet. If your district needs them to meet Texas Education Code §26.006(e), tell us before you sign.
+- Why: A district may have its own duty to give parents a login. It should hear about the gap from us first.
 
 ## `commercial/texas-privacy-agreement-checklist.md`
 
@@ -216,4 +228,6 @@
 | 4 | Agreement, Exhibit B | Add rows for learning goals, weekly look-backs, students' own words (if on) and handwritten work. Text in question 4. |
 | 6 | `plans/2026-12-22-teacher-goal-evidence-page.md:83-84` | Keep the line. Add nothing. If a sales sentence is needed, use the one in question 6. |
 | 6 | `plans/2026-12-17-recommendations-from-student-data.md:156` | Do not use "supports the monitor-and-adjust cycle" in anything printed or sold: it echoes the name of a rubric dimension. |
+| 17 | Agreement, new clause | Parent access: separate, view-only logins the district controls. Text and conditions in question 17. |
+| 17 | `plans/2026-12-22-parent-access-design.md` (branch `claude/lane-parent-access-design`) | The parent account must open the child's lessons and practice, read only, and not just the family report. Section 5 and PA7 can point to question 17. |
 | 16 | Any public page naming other companies' tests | Add the non-affiliation line in question 16. |
