@@ -593,11 +593,46 @@ The integrator ruled that the next ledger filing merges before every waiting cut
 integrator's order. Once S1b's re-cut is published, the lead will ask for a second variant joining the
 two records. It is not made yet, as instructed.
 
+## Row 3 joined with goal setting's records, on tree `41666d84052c` (22 Dec)
+
+This is the variant for the integrator's order: the ledger filing, then goal setting (S1, S1b, S1c),
+then this patch.
+
+| Patch | Base tree | Tree (base + patch) | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| `slice-patches/SIGNIN-AFTER-MARK-ON-GOALS-41666D8.patch` | `41666d84052c2c3fa962d1711f3d8ec95568c663` | `b19c418a5981523cbf91da745df6911d7a271334` | `83e898b9d515cfb86cd5a4057b067ad50bdf73c4c6fce082fe4803082ec74e7e` | 4 files, +203 −21 |
+
+**The base.** Main `68a1347a1`, then `LEDGER-FILING-68A1347.patch` by `git am` (tree `34a8fc62346e`), then
+`S1.patch` (`29ced357ef7e`), `S1b.patch` (`efa310853e4f`) and `S1c.patch` (`41666d84052c`) from
+`claude/lane-goal-setting-build` `6acc66f8`, `slice-patches/after-filing-68a1347/`. Their sha256 match the
+lead's. Those three are plain diffs with no mail header: `git am` refuses them ("Patch format
+detection failed"), so they went in by `git apply --index`, one commit each.
+
+**Files that differ from `fc04058c…` (the cut on the filing alone).**
+- `functions/accountsFunctions.js.json` (the ledger record) differs in content. S1b's ten rows are kept
+  as they are, and this lane's five are added: 15 rows, in key order. The five keep their keys, boxes
+  and words; their line numbers are one higher.
+- `functions/accountsFunctions.js` has the same two hunks with the same content and context. Only their
+  line numbers moved, by one (`@@ -2933` to `-2934`, `@@ -2950` to `-2951`), because S1b adds one import
+  line at line 54. S1b's other edits to the file are in the account merge, from line 3759 on.
+- The suite and the notes have identical hunks. Their `index` lines only print one more digit.
+
+**Checks on this tree. All passed.**
+- `node scripts/switch-ledger.mjs --base <the S1c commit>` exits 0: 5 hunks, all (d), none without a box.
+  It prints 24 "ON THE BASE" notes. They are S1's, S1b's and S1c's own rows, which are the base's here
+  and not this patch's. The tool only reminds that they are to be filed under `on-main/` once those
+  patches are on main. They fail nothing.
+- Lint.
+- Emulator suites, one at a time: roster-link 20, student-deletion 48, student-purge 29,
+  account-merge 14.
+- The platform files that read the deletion or the ledger: 377 passed, 0 failed.
+- The full platform suite, the builds and the first-load budget were not run on this tree.
+
 ## Status
 
 - Rows 1 and 2 are on main (#851).
 - Row 3 (SIGNIN-AFTER-MARK) is ready on today's main (the taken cut), and recut on the ledger filing's
-  head `5ec10f9da` (`SIGNIN-AFTER-MARK-ON-5EC10F9.patch`). A variant joining S1b's rows will follow
-  when asked.
+  head `5ec10f9da` (`SIGNIN-AFTER-MARK-ON-5EC10F9.patch`). The variant joined with goal
+  setting's records, for the integrator's order, is `SIGNIN-AFTER-MARK-ON-GOALS-41666D8.patch`.
 - One question for the owner: retiring `linkStudentToClassroom`.
 - Known residual 2 is described and not built.
