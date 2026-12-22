@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/bell-offline-answer-words.md b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
 new file mode 100644
-index 000000000..07709c813
+index 000000000..a72c226a3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,74 @@
 +# Lane review of a student's Chromebook day (finding 2, BELL-OFFLINE-ANSWER-WORDS): why the box
 +
 +Words only. Box a: the owner's yes, by number, **Q155** (the server's rule is kept; the student is told). No behaviour,
@@ -44,18 +44,14 @@ index 000000000..07709c813
 +same exit ticket, or on Wi-Fi that is connected but dead (the browser says it is online). Only the server's record would
 +tell them, and the screen that reads it loads with Home.
 +
-+At 1366 by 768 the exit ticket's line grows from one row to two, about 26 pixels, and the Warm-Up's new line takes about 50,
-+so the answer box starts that much lower.
++**Room on the screen**, at 1366 by 768, as the page opens (it scrolls itself to the answer): on an exit ticket the line
++grows from one row to two, about 26 pixels. On a Warm-Up it is a new line of about 50.
 +
-+**The Warm-Up's line is a choice for the owner.** Before and after, at 1366 by 768, on the lane's branch
++**The Warm-Up's line is a choice for the owner.** With it (left) and without it (right), on the lane's branch
 +(`claude/lane-review-student-chromebook-day`), in `docs/handoffs/lanes/review-student-chromebook-day/shots/`:
-+
-+- No supports, `words3-warmup-with-and-without.png`: the answer box and Submit still fit; the small gray "When time ends"
-+  line drops below the fold.
-+- Large text, `words3-warmup-large-text-with-and-without.png`: on opening, the answer box is wholly behind the
-+  toolbar with the line and without it. The line moves it 52 pixels further down.
-+
-+On an exit ticket the box was behind the toolbar before, and is 26 pixels lower. Without the Warm-Up line, one line of
++`words3-warmup-with-and-without.png` (no supports) and `words3-warmup-large-text-with-and-without.png`. With the line the
++task, the answer box, the toolbar and Submit are all in view, for a student with no supports, with large text, and marked
++inclusion, at 768 and at 633 pixels high. Without the Warm-Up line, one line of
 +`src/QuestionEngine.jsx` goes (`!dolMode && offlineAtClose.openNotice`).
 +
 +**Not changed:** the small gray line under the question ("When time ends, your latest completed answers are turned in. An
