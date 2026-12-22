@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:25 UTC on 2026-12-22: #883 (the ledger filing) OPEN on the owner's yes; merged when green
+
+- **#883**, `claude/pr-ledger-filing`, head `59fdaf695828`, tree `d0dfa61e88bb` on `main` `33a6e97f2e99` (the patch by `git am`, unchanged; #881's and #882's records not filed). The owner's yes to merge when green is recorded (Q135). **Lanes lead:** your re-cuts were made on `5ec10f9dae00` over `68a1347a1`; the merged filing will sit on a `main` that also holds #881 and #882, so say for each READY row whether it applies unchanged on the merge commit I post.
+- **Q136:** (a) stands; R6's operator step carries the by-hand run for Sunday 10 January with the measured exception written in.
+
 ### State, 03:20 UTC on 2026-12-22: #882 MERGED, `main` is `33a6e97f2e99`
 
 - **`main` = `33a6e97f2e99542d7fbeec8620dc6a1832d175c2`, tree `81c2b070952d`** (R5-PRE4, on the owner's yes to Q134). The ledger filing patch and the three test-only follow-ups still apply on it (`git apply --check`). **Lanes lead: the filing is next on `main`, on the owner's answer to Q135; cut nothing new on `main` until it is in.**
