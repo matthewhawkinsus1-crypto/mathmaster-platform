@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 19:23 UTC: Live Challenge is confirmed by the audit: take, once its full suite ends clean.** It read `e17ba838…`: 5,640 replays, none at another version; 19,200 first-round draws the same as before the change.
+  - Its two small points are in the note now: which files the emulator count covers (232 tests, all pass), and what the 276 unchanged replays compare. Only the note changed; the new file is `d96e5056…`.
+  - The factor-box patch is with the audit. The lead's full run of the factored-form patch passed (22,096 tests, 0 fail, 2 skipped) and it is READY on the lead's board, to open as one stack with the factor box.
+  - The labels suite has passed 3 of 4 shards.
+
 - **2026-12-22 19:10 UTC: three decisions, and the secure test's factor box is cut.**
   - **Unit patch (`6bca9446…`):** the integrator has allowed, in writing, `functions/lib/mathPath.js`, `fieldUnits.mjs`, the new `fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs` and `teacherPathRuntime.js`, "in the zero-growth form only". It goes first and the options-shuffle patch stacks on it. It goes to the audit when its full suite ends clean. The integrator's new courses lane is building an exact-answer checker for My Math Path; its file list comes before either of ours opens.
   - **SECURE-TEST-FACTOR-BOX-KEY:** the owner said yes (Q204). The product regrades nothing; any change to a mark is the teacher's. He wants to know which students drew the box, so the note carries a read-only search for him to run himself. We never run it.

@@ -42,10 +42,10 @@ index 000000000..652eb2971
 +]
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 new file mode 100644
-index 000000000..1d52f779d
+index 000000000..59e19d04a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,111 @@
 +# Live Challenge: the boxes of LIVE-CHALLENGE-LEVEL-NOT-ASKED
 +
 +## What was wrong
@@ -75,7 +75,8 @@ index 000000000..1d52f779d
 +So a replay takes its **version** from its original round's seed and its **numbers** from its own, as on main. `secondChanceOf` already records the original round; nothing new is stored. The rule is in `drawLiveChallengeQuestion`, so opening, progress and submission all follow it.
 +
 +- **Tests:** `tests/integration/liveChallengeVersionDraw.test.mjs` plays 42 replays through the real calls: the round opens on the original's version and marks that version's answer right. `tests/platform/liveChallengeVersionDraw.test.mjs` covers every family in the bank that has versions.
-+- **Some versions have fixed numbers.** Those come back word for word, as on main (276 of 5,640 replays drawn across the bank).
++- **A replay can come back unchanged.** In 5,640 replays, 40 for each of the 141 families, 738 had the same wording as their original round, because some versions have one fixed wording. In 276 of those the whole question was the same: every part of the drawn question, the order of its options included. The audit compared the wording only, with other seeds, and counted 732.
++- **Emulator tests: 232, all pass.** 184 in the 20 files named `liveChallenge*.test.mjs`; 23 in `challengeDryRun` (15) and `challengeSampling` (8); 24 in the three `graphFeatureRush*` files; 1 in `solverRaceStoredPlan`. The audit's 207 is the first two groups, the 22 files with "challenge" in the name.
 +- **Mutations, all red:** the opening forgets the original round; the submission forgets it; both use their own seed; the replay repeats the original's numbers.
 +
 +## How this meets the Live Challenge game design
