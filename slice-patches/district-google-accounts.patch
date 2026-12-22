@@ -1,5 +1,5 @@
 diff --git a/scripts/lib/districtAccountPurge.mjs b/scripts/lib/districtAccountPurge.mjs
-index 61a792c1f..0f8e7fe5c 100644
+index 61a792c1f..c02f7be03 100644
 --- a/scripts/lib/districtAccountPurge.mjs
 +++ b/scripts/lib/districtAccountPurge.mjs
 @@ -34,6 +34,10 @@
@@ -13,15 +13,32 @@ index 61a792c1f..0f8e7fe5c 100644
  //   a teacher account   its uid is the `uid` of a `teacherDirectory/{email}`
  //                       record in the export, its email is that email, its
  //                       claims say role "teacher", and neither the record nor
-@@ -85,6 +89,7 @@ export const CLASSROOM_RESOURCES_PREFIX = 'classroomResources/';
+@@ -45,6 +49,13 @@
+ //                       (mathMasterAssignmentId, mathMasterTeacherUid) agree
+ //                       with its place.
+ //
++// AND ITS OWN LABEL. An account whose claims carry a `district` other than the
++// one being purged is never deleted, whatever the export says (a student who
++// moved after the export). An account with NO `district` label is judged as
++// above, but is deleted only when the operator typed back how many such
++// accounts the plan holds (--acknowledge-unlabelled-accounts <n>): nothing
++// outside the export says it is this district's.
++//
+ // Anything else is NEVER deleted. What looks like the district's but cannot
+ // be proven is listed by name in the certificate, with the reason; everything
+ // else is only counted.
+@@ -83,8 +94,9 @@ export const CLASSROOM_RESOURCES_PREFIX = 'classroomResources/';
+ 
+ /** What cannot be proven today, and what would make it provable. Written into every certificate. */
  export const PROOF_GAPS = Object.freeze([
-   'No sign-in account carries a district claim. An account is matched to the district only through a record in its export (a roster record for a student, a teacher directory record for a teacher). An account whose record is not in the export cannot be matched and is left.',
+-  'No sign-in account carries a district claim. An account is matched to the district only through a record in its export (a roster record for a student, a teacher directory record for a teacher). An account whose record is not in the export cannot be matched and is left.',
++  'An account is matched to the district only through a record in its export (a roster record for a student, a teacher directory record for a teacher). An account whose record is not in the export cannot be matched and is left. An account labelled with another district (claims.district) is left. An account with no label is deleted only when the operator acknowledged how many there were; nothing but the export says it is the district\'s.',
    'A student account is keyed by the student\'s id alone (student:<ID>), across every district. Two districts that used the same student id would share one account. Today one roster collection holds one record per id, so the export decides; once districts can share an id, the account needs a district claim before it can be matched.',
 +  'A Google account a student signs in with is matched only through the export\'s studentDirectory record of it. One that never finished linking, or that a teacher unlinked, has no record: it cannot be matched and is left.',
    'No stored file sits under a district\'s path. A file is matched only through the assignment it belongs to. A file of an assignment that is no longer in the export, or a file anywhere other than classroomResources/, is left.',
  ]);
  
-@@ -121,7 +126,13 @@ export const districtIdentitiesFromExport = (exportDir, manifest) => {
+@@ -121,7 +133,13 @@ export const districtIdentitiesFromExport = (exportDir, manifest) => {
    });
    const teacherEmails = new Set([...teachersByUid.values()].flat().map((entry) => entry.email));
    const assignments = new Set(topRecords('assignments').map((record) => record.id));
@@ -32,11 +49,26 @@ index 61a792c1f..0f8e7fe5c 100644
 +    if (!uid) return;
 +    studentLinksByUid.set(uid, [...(studentLinksByUid.get(uid) ?? []), { email: lower(record.id), studentId: record.data.studentId }]);
 +  });
-+  return { studentsByKey, teachersByUid, teacherEmails, assignments, studentLinksByUid };
++  return { district: manifest.district, studentsByKey, teachersByUid, teacherEmails, assignments, studentLinksByUid };
  };
  
  /**
-@@ -151,6 +162,16 @@ export const accountVerdict = (user, identities) => {
+@@ -131,6 +149,14 @@ export const districtIdentitiesFromExport = (exportDir, manifest) => {
+  * the district's and could not be proven; 'other' is no sign of it.
+  */
+ export const accountVerdict = (user, identities) => {
++  const judged = verdictByExport(user, identities);
++  if (judged.verdict !== 'district' || !hasDistrictLabel(user) || user.customClaims.district === identities.district) return judged;
++  return { verdict: 'unproven', why: 'It is labelled as another district\'s account.' };
++};
++
++const hasDistrictLabel = (user) => (user?.customClaims?.district ?? null) !== null;
++
++const verdictByExport = (user, identities) => {
+   const uid = String(user?.uid ?? '');
+   const email = lower(user?.email);
+   const claims = user?.customClaims ?? {};
+@@ -151,6 +177,16 @@ export const accountVerdict = (user, identities) => {
      if (claims.role !== 'teacher') return { verdict: 'unproven', why: 'Its claims do not say it is a teacher.' };
      return { verdict: 'district', kind: 'teacher' };
    }
@@ -53,7 +85,32 @@ index 61a792c1f..0f8e7fe5c 100644
    if (claims.role === 'student' && [...identities.studentsByKey.values()].flat().includes(claims.studentId)) return { verdict: 'unproven', why: `Its claims name the district's student "${claims.studentId}", but it is not that student's sign-in account (${STUDENT_UID_PREFIX}<ID>).` };
    if (email && identities.teacherEmails.has(email)) return { verdict: 'unproven', why: 'Its email is a teacher of the district\'s, but the teacher directory names another account.' };
    return { verdict: 'other' };
-@@ -353,8 +374,8 @@ export const purgeDistrictAccounts = async ({
+@@ -227,6 +263,7 @@ const certificateText = (certificate) => [
+   `- Started: ${certificate.startedAt}`,
+   `- Finished: ${certificate.completedAt}`,
+   `- Carried out by: ${certificate.operator}`,
++  `- Accounts in the plan with no district label, acknowledged by the operator: ${certificate.unlabelledAccountsAcknowledged}.`,
+   `- The district's contract ended: ${certificate.record.endedAt}. Retention period: ${certificate.record.purgeAfterEndDays} day(s). Deletion allowed from: ${certificate.record.purgeAllowedFrom}.`,
+   `- The export that proved what is the district's: finished ${certificate.export.completedAt}, checksum ${certificate.export.manifestSha256}.`,
+   '',
+@@ -252,6 +289,7 @@ export const purgeDistrictAccounts = async ({
+   db = null, auth = null, bucket = null, bucketName = '', district, project = '', exportDir = '', outDir = '', execute = false,
+   confirmDeletes = false, confirmAccountsAndFiles = false, operator = '', assumeSingleDistrict = false, resume = false,
+   now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null, readRecord = false,
++  acknowledgedUnlabelled = null,
+ } = {}) => {
+   if (!isText(district)) throw new DistrictAccountPurgeRefused(['A district id is needed, typed out: this step is for ONE district.']);
+   if (!isText(exportDir)) throw new DistrictAccountPurgeRefused(['A completed export of the district is needed (its directory). It is what proves which accounts and files are the district\'s.']);
+@@ -345,6 +383,8 @@ export const purgeDistrictAccounts = async ({
+     }
+   }
+ 
++  const unlabelled = found.accounts.filter((entry) => !hasDistrictLabel(entry.user)).length;
++
+   // ---- Without --plan: the list, written for review, and nothing deleted. With it: that list, unchanged, or nothing. ----
+   if (!resume) {
+     const planned = {
+@@ -353,9 +393,10 @@ export const purgeDistrictAccounts = async ({
      };
      const planSha256 = sha256(canonicalJson(planned));
      const counts = {
@@ -62,9 +119,28 @@ index 61a792c1f..0f8e7fe5c 100644
 +      studentAccounts: planned.accounts.filter((uid) => !identities.teachersByUid.has(uid)).length,
 +      teacherAccounts: planned.accounts.filter((uid) => identities.teachersByUid.has(uid)).length,
        files: planned.files.length,
++      unlabelledAccounts: unlabelled,
      };
      if (plan === null) {
-@@ -435,8 +456,8 @@ export const purgeDistrictAccounts = async ({
+       fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+@@ -391,12 +432,15 @@ export const purgeDistrictAccounts = async ({
+     if (plan !== planSha256) {
+       throw new DistrictAccountPurgeRefused([`What would be deleted now (${counts.studentAccounts} student account(s), ${counts.teacherAccounts} teacher account(s), ${counts.files} file(s)) is not the plan reviewed (--plan). Nothing was deleted. Run --execute without --plan into a new directory, review the new list, and run again with its sha256.`]);
+     }
++    if (unlabelled !== (acknowledgedUnlabelled ?? 0)) {
++      throw new DistrictAccountPurgeRefused([`${unlabelled} of the accounts in the plan carry no district label, so only the export says they are this district's. Check them in the list, then add --acknowledge-unlabelled-accounts ${unlabelled}. Nothing was deleted.`]);
++    }
+   }
+ 
+   // ---- The first write of any kind: the journal, then the deletes. ----
+   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+   if (!resume) {
+-    journal = { district, project, bucket: bucketName, manifestSha256, operator, startedAt: startedAt.toISOString(), accounts: plannedAccounts, files: plannedFiles };
++    journal = { district, project, bucket: bucketName, manifestSha256, operator, startedAt: startedAt.toISOString(), accounts: plannedAccounts, files: plannedFiles, unlabelledAccountsAcknowledged: unlabelled };
+     fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`, { flag: 'wx' });
+   }
+   for (const entry of found.accounts) {
+@@ -435,8 +479,8 @@ export const purgeDistrictAccounts = async ({
    const stillThere = new Set([...after.accounts.map((entry) => entry.user.uid), ...after.files.map((entry) => entry.file.name)]);
    const gone = (names) => names.filter((name) => !stillThere.has(name));
    const deleted = {
@@ -75,8 +151,67 @@ index 61a792c1f..0f8e7fe5c 100644
      files: gone(journal.files ?? []).length,
    };
    const certificate = {
+@@ -456,6 +500,7 @@ export const purgeDistrictAccounts = async ({
+     // Counts, and a checksum of exactly which: the journal beside the certificate holds the list.
+     deleted: { ...deleted, plannedSha256: sha256(canonicalJson(allPlanned)) },
+     remaining,
++    unlabelledAccountsAcknowledged: journal.unlabelledAccountsAcknowledged ?? 0,
+     notDeleted: { unproven: after.unproven, protectedAccounts: after.protectedAccounts, otherAccounts: after.otherAccounts, otherFiles: after.otherFiles },
+     proofGaps: PROOF_GAPS,
+   };
+diff --git a/scripts/purge-district-accounts.mjs b/scripts/purge-district-accounts.mjs
+index b18e5280e..95af8387b 100644
+--- a/scripts/purge-district-accounts.mjs
++++ b/scripts/purge-district-accounts.mjs
+@@ -23,6 +23,9 @@
+  *       # one), and its sha256. Nothing is deleted. Review the list, then:
+  *   ... the same command ... --plan <sha256>
+  *       # deletes, only if what would be deleted now is that list, unchanged.
++ *       # Accounts with no district label (all of them, until accounts are
++ *       # given one) also need --acknowledge-unlabelled-accounts <n>, the
++ *       # number the planning run printed.
+  *
+  * --bucket must be the project's own (<project>.appspot.com or
+  * <project>.firebasestorage.app), unless every service is the emulator. The
+@@ -46,7 +49,7 @@ import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistri
+ 
+ const args = readArguments(process.argv.slice(2), {
+   flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'],
+-  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan'],
++  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan', '--acknowledge-unlabelled-accounts'],
+ });
+ const execute = args.flags.has('--execute');
+ const problems = [...args.problems];
+@@ -63,6 +66,9 @@ if (!execute && ['--i-understand-this-deletes', '--delete-sign-in-accounts-and-f
+   problems.push('--i-understand-this-deletes, --delete-sign-in-accounts-and-files and --resume mean nothing without --execute.');
+ }
+ if (!execute && args.values['--plan']) problems.push('--plan means nothing without --execute.');
++const acknowledged = args.values['--acknowledge-unlabelled-accounts'];
++if (acknowledged !== undefined && !/^[1-9]\d*$/.test(acknowledged)) problems.push('--acknowledge-unlabelled-accounts is the number the planning run printed.');
++if (acknowledged !== undefined && !args.values['--plan']) problems.push('--acknowledge-unlabelled-accounts goes with --plan, after the list has been reviewed.');
+ if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) problems.push('--plan is the sha256 the planning run printed: 64 lowercase hex characters.');
+ if (args.values['--plan'] && args.flags.has('--resume')) problems.push('--plan and --resume do not go together: a run that was cut off finishes its own journal.');
+ // Finding 5: the bucket is the project's own, unless every service is the emulator.
+@@ -93,6 +99,7 @@ try {
+     currentDistrictId: resolveDistrictProfile().id,
+     tool: toolVersion('scripts/purge-district-accounts.mjs'),
+     plan: args.values['--plan'] ?? null,
++    acknowledgedUnlabelled: acknowledged === undefined ? null : Number(acknowledged),
+     backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
+     readRecord: !execute && Boolean(project),
+   });
+@@ -100,7 +107,8 @@ try {
+     const { counts } = result;
+     console.log(`PLAN WRITTEN. Nothing was deleted.\n\nWould delete ${counts.studentAccounts} student and ${counts.teacherAccounts} teacher sign-in accounts and ${counts.files} stored files of district "${args.values['--district']}".`);
+     console.log(`The list, naming each one, is in ${result.planFile} (private to you: keep it that way). Review it.`);
+-    console.log(`To delete exactly that list, run the same command again with: --plan ${result.planSha256}`);
++    if (counts.unlabelledAccounts) console.log(`${counts.unlabelledAccounts} of those accounts carry no district label: only the export says they are this district's.`);
++    console.log(`To delete exactly that list, run the same command again with: --plan ${result.planSha256}${counts.unlabelledAccounts ? ` --acknowledge-unlabelled-accounts ${counts.unlabelledAccounts}` : ''}`);
+     process.exit(0);
+   }
+   if (!result.executed) {
 diff --git a/tests/integration/districtExportPurge/accountsPurge.test.mjs b/tests/integration/districtExportPurge/accountsPurge.test.mjs
-index f6adfc4f4..7043e8a0e 100644
+index f6adfc4f4..6b3d66eb6 100644
 --- a/tests/integration/districtExportPurge/accountsPurge.test.mjs
 +++ b/tests/integration/districtExportPurge/accountsPurge.test.mjs
 @@ -121,13 +121,18 @@ test('the sign-in accounts and stored files the export proves are an ended distr
@@ -99,16 +234,33 @@ index f6adfc4f4..7043e8a0e 100644
    const southFile = 'classroomResources/t-south-test/south-test-assignment-1/handout.txt';
    const accountsBefore = await accounts();
    const filesBefore = await files();
-@@ -151,7 +156,7 @@ test('the sign-in accounts and stored files the export proves are an ended distr
+@@ -151,8 +156,9 @@ test('the sign-in accounts and stored files the export proves are an ended distr
    // Audit finding 6: --execute without --plan writes the list for review, names nobody on the terminal, and deletes nothing.
    const planning = script('purge-district-accounts.mjs', execute);
    assert.equal(planning.status, 0, planning.stdout + planning.stderr);
 -  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 2 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
 +  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 3 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
    const planSha256 = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
++  assert.match(planning.stdout, /--acknowledge-unlabelled-accounts 4\n/);
    assert.ok(!southAccounts.some((uid) => (planning.stdout + planning.stderr).includes(uid)), 'no account is named on the terminal');
    assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'planning deletes nothing');
-@@ -187,7 +192,7 @@ test('the sign-in accounts and stored files the export proves are an ended distr
+   const plan = JSON.parse(fs.readFileSync(path.join(out, 'account-purge-plan.json'), 'utf8'));
+@@ -175,8 +181,13 @@ test('the sign-in accounts and stored files the export proves are an ended distr
+   assert.match(edited.stderr, /was edited, reordered or cut after it was written\. Nothing was deleted\./);
+   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'the spared student, and everyone else, is still there');
+   fs.writeFileSync(planFile, original);
++  // Unlabelled accounts not acknowledged: refused.
++  const unacknowledged = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
++  assert.equal(unacknowledged.status, 1, unacknowledged.stdout + unacknowledged.stderr);
++  assert.match(unacknowledged.stderr, /carry no district label[\s\S]*Nothing was deleted\./);
++  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore]);
+   // The reviewed plan: deleted.
+-  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
++  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256, '--acknowledge-unlabelled-accounts', '4']);
+   assert.equal(run.status, 0, run.stdout + run.stderr);
+   assert.match(run.stderr, new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\\) for ${PROJECT}, not a real project\\.$`, 'm'));
+ 
+@@ -187,7 +198,7 @@ test('the sign-in accounts and stored files the export proves are an ended distr
    assert.deepEqual(await everything(), databaseBefore, 'this step writes nothing to the database');
    const certificate = JSON.parse(fs.readFileSync(path.join(out, ACCOUNT_CERTIFICATE_FILE), 'utf8'));
    assert.equal(certificate.complete, true);
@@ -118,7 +270,7 @@ index f6adfc4f4..7043e8a0e 100644
  });
  
 diff --git a/tests/platform/districtAccountPurge.test.mjs b/tests/platform/districtAccountPurge.test.mjs
-index bb0fc6f68..11fe7582c 100644
+index bb0fc6f68..77c88ddb5 100644
 --- a/tests/platform/districtAccountPurge.test.mjs
 +++ b/tests/platform/districtAccountPurge.test.mjs
 @@ -57,7 +57,8 @@ const TEACHER = { uid: 'google-uid-teacher-1', email: 'teacher.one@school.exampl
@@ -131,7 +283,16 @@ index bb0fc6f68..11fe7582c 100644
    'grades/stu-1': { name: 'Ada' },
    'grades/Stu-2': { name: 'Ben' },
    'grades/stu-1/attemptSignals/sig-1': { kind: 'pause' },
-@@ -279,6 +280,33 @@ test('whose an account is: only what the export proves; the administrator never'
+@@ -114,7 +115,7 @@ const run = async (services, exportDir, options = {}) => {
+   const outDir = options.outDir ?? newDirectory('certificate');
+   const planned = await once(services, exportDir, { ...options, outDir });
+   assert.equal(planned.outcome, 'planned');
+-  return once(services, exportDir, { ...options, outDir, plan: planned.planSha256 });
++  return once(services, exportDir, { acknowledgedUnlabelled: planned.counts.unlabelledAccounts || null, ...options, outDir, plan: planned.planSha256 });
+ };
+ const world = (record) => ({ db: school(record), auth: accounts(), bucket: files() });
+ 
+@@ -279,6 +280,71 @@ test('whose an account is: only what the export proves; the administrator never'
    assert.equal(accountVerdict({ uid: 'any', email: ROOT_ADMIN_EMAIL.toUpperCase() }, identities).verdict, 'protected');
  });
  
@@ -145,6 +306,7 @@ index bb0fc6f68..11fe7582c 100644
 +  link(TEACHER.email, 'g-teacher-address', 'stu-1');
 +  link('twice-a@school.example.org', 'g-twice', 'stu-1');
 +  link('twice-b@school.example.org', 'g-twice', 'Stu-2');
++  link('role@school.example.org', 'g-role', 'stu-1');
 +  const db = school(endedRecord(), directory);
 +  const exportDir = newDirectory('export');
 +  await exportDistrictData({ db, district: CURRENT, outDir: exportDir, execute: true, project: PROJECT, assumeSingleDistrict: true, currentDistrictId: CURRENT, operator: 'Test Operator' });
@@ -159,9 +321,73 @@ index bb0fc6f68..11fe7582c 100644
 +    student('g-gone', 'gone@school.example.org', 'stu-404'),
 +    student('g-teacher-address', TEACHER.email, 'stu-1'),
 +    student('g-twice', 'twice-a@school.example.org', 'stu-1'),
++    student('g-twice', 'twice-b@school.example.org', 'Stu-2'),
++    { uid: 'g-role', email: 'role@school.example.org', customClaims: { role: 'teacher', studentId: 'stu-1' } },
 +  ]) assert.equal(accountVerdict(user, identities).verdict, 'unproven', `${user.uid} ${user.email}`);
++});
++
++test('an account labelled with another district is never deleted: a student\'s PIN account, a teacher\'s and a Google account', async () => {
++  const db = school(endedRecord(), { 'studentDirectory/ada@school.example.org': { email: 'ada@school.example.org', uid: 'g-ada', studentId: 'stu-1' } });
++  const exportDir = await exportOf(db);
++  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
++  for (const user of [
++    { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } },
++    { uid: TEACHER.uid, email: TEACHER.email, customClaims: { role: 'teacher' } },
++    { uid: 'g-ada', email: 'ada@school.example.org', customClaims: { role: 'student', studentId: 'stu-1' } },
++  ]) {
++    const labelled = (district) => ({ ...user, customClaims: { ...user.customClaims, district } });
++    assert.equal(accountVerdict(user, identities).verdict, 'district', user.uid);
++    assert.equal(accountVerdict(labelled(CURRENT), identities).verdict, 'district', user.uid);
++    for (const other of ['north-test', '', 7]) assert.equal(accountVerdict(labelled(other), identities).verdict, 'unproven', `${user.uid} ${other}`);
++  }
++});
++
++test('accounts with no district label are deleted only when their number is typed back; labelled ones need no acknowledgement', async () => {
++  const services = world();
++  const exportDir = await exportOf(services.db);
++  const outDir = newDirectory('certificate');
++  const planned = await once(services, exportDir, { outDir });
++  assert.equal(planned.counts.unlabelledAccounts, 3);
++  for (const acknowledgedUnlabelled of [null, 2, 4]) {
++    await assert.rejects(once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled }), /--acknowledge-unlabelled-accounts 3\. Nothing was deleted/);
++  }
++  assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser').length, 0);
++  const done = await once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled: 3 });
++  assert.equal(done.certificate.unlabelledAccountsAcknowledged, 3);
++
++  const labelled = world();
++  for (const user of labelled.auth.users.values()) user.customClaims = { ...user.customClaims, district: CURRENT };
++  const second = await run(labelled, await exportOf(labelled.db));
++  assert.deepEqual([second.outcome, second.certificate.unlabelledAccountsAcknowledged], ['deleted', 0]);
 +});
 +
  test('whose a stored file is: only one filed under an exported assignment whose labels agree', async () => {
    const services = world();
    const exportDir = await exportOf(services.db);
+@@ -352,7 +418,7 @@ test('the certificate: counts, when, by whom, what was not proven and why, and w
+   const text = fs.readFileSync(path.join(outDir, ACCOUNT_CERTIFICATE_TEXT_FILE), 'utf8');
+   assert.match(text, /2 student sign-in accounts, 1 teacher sign-in accounts, 1 stored files/);
+   assert.match(text, /account legacy-uid-ada: Its claims name the district's student "stu-1"/);
+-  assert.match(text, /No sign-in account carries a district claim/);
++  assert.match(text, /An account with no label is deleted only when the operator acknowledged/);
+   // A finished run is never run over.
+   await refused(world(), exportDir, { outDir }, /already holds a certificate/);
+   assert.ok(fs.existsSync(path.join(outDir, ACCOUNT_CERTIFICATE_FILE)));
+@@ -446,7 +512,7 @@ test('--execute without --plan writes the list for review and deletes nothing; w
+   const outDir = newDirectory('certificate');
+   const authBefore = services.auth.dump();
+   const planned = await once(services, exportDir, { outDir });
+-  assert.deepEqual([planned.executed, planned.outcome, planned.counts], [false, 'planned', { studentAccounts: 2, teacherAccounts: 1, files: 1 }]);
++  assert.deepEqual([planned.executed, planned.outcome, planned.counts], [false, 'planned', { studentAccounts: 2, teacherAccounts: 1, files: 1, unlabelledAccounts: 3 }]);
+   assert.match(planned.planSha256, /^[0-9a-f]{64}$/);
+   assert.deepEqual(services.auth.dump(), authBefore, 'nothing was deleted');
+   assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens').length, 0);
+@@ -497,7 +563,7 @@ test('--execute without --plan writes the list for review and deletes nothing; w
+     list.planSha256 = sha256(canonicalJson(rest));
+   }), /was edited, reordered or cut/);
+   // The plan's own directory, with the plan's sha256: deleted, exactly the list.
+-  const done = await once(services, exportDir, { outDir, plan: planned.planSha256 });
++  const done = await once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled: 3 });
+   assert.equal(done.outcome, 'deleted');
+   assert.ok(plan.accounts.every((uid) => !services.auth.users.has(uid)));
+   // A directory holding anything but the plan is refused even with a plan.

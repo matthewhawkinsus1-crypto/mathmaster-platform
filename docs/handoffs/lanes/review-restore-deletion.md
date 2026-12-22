@@ -53,12 +53,13 @@ The student purge cannot be used instead: `districtCheck` (`scripts/lib/studentP
 
 **Smallest fix.** In `accountVerdict`, also prove an account that an exported `studentDirectory` record names: same uid, same address, claims naming that record's student, and that student in the export. Accounts that signed in and never linked stay unprovable (finding 4).
 
-**Patch (cut, not applied): `slice-patches/district-google-accounts.patch`.**
-- sha256 `c4cf56d4529beb0efb639f6aa75dc12ee4a934c2ab53e44855345f4e1ca69019`. Applies to `main` at `dc3ce3280`; tree with it applied `682ee2b72fc5fa2d712ffba01ec1cb64974b11d3`.
-- It proves a Google account only when one exported `studentDirectory` record names it and the address, claims and exported student all agree. Student and teacher counts now follow what was proven, not the uid's spelling. The certificate's "what this cannot prove" gains a line for accounts with no directory record, which are still left.
-- Run on that tree: account purge unit and operator guard tests 27 of 27, district export/purge emulator suite 6 of 6, switch ledger clean, lint of the three files clean.
-- Planted faults, run on `d9b7ad8b5` (the three files are unchanged since): dropping the claims check, the address check or the directory read each turned a unit test red; a planted fault also turned the emulator suite red.
-- Full `npm run test:platform` on `d9b7ad8b5` with the patch: 22027 pass, 1 fail. The failure was this container's shallow clone being too short for `testsAffected.test.mjs`; with full history that file passes 5 of 5. The full suite was not run again on `dc3ce3280`.
+**Patch (cut, not applied): `slice-patches/district-google-accounts.patch`**, re-cut after audit four's TAKE WITH CHANGES.
+- sha256 `0cdb592ff8990fb4430ffb432be3c684e172da00f4989dc56263cb0e2ad25bb8`. Applies to `main` at `c874fbe1d`, alone; tree `5e5ae25233ab7e2fb94f800491122d98953ac8e9`.
+- It proves a Google account only when one exported `studentDirectory` record names it and the address, claims and exported student all agree.
+- **Audit's finding:** an account labelled (`claims.district`) with another district was still deleted, in the Google branch and in the PIN and teacher branches already on `main`. All three now leave it.
+- **An account with no label** (every account today) is deleted only when the operator types back how many the reviewed plan holds: `--acknowledge-unlabelled-accounts <n>`. The certificate records the number. This is stricter than the audit asked ("no label: judged as now"); the integrator asked for the acknowledgement.
+- The two test cases the audit named are in. Two existing expectations changed because the statements stopped being true: the certificate's first "cannot be proven" line, and the plan's counts (one more field).
+- On that tree: full `npm run test:platform` 22080 pass, 0 fail; district export/purge emulator 6 of 6; ledger and lint clean. Planted faults (label ignored; acknowledgement not checked) each turned a test red.
 
 ## 2. BLOCKER: there is no disaster restore
 
