@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 03:15 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 03:30 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,9 @@ Last refreshed: 03:15 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q137 | **The pasted list's name warning** (optional, a new visible line for the root administrator: it warns when a pasted name looks last-name-first or holds an ID). Audit five: TAKE only with your yes, because it is visible. Include it with the pasted list, or leave it out? | Include it: it is the one guard against the three limits the lane found. |
+| Q138 | **Make the end-mark tool refuse a back-dated end date for a real district.** Today `mark-district-ended` accepts any past date, and a date 31 days back skips the 30-day wait before deletion (audit five; true before the demo change). Only an operator on your terminal can do it. Build the refusal (real districts: today or a future date only; the made-up demo district keeps its zero-day rule)? | Yes, as a small audited change before the first real district record exists. |
+| Q139 | **The emulator-bridge browser journeys carry no district** (21 drivers, 6 nightly): they have no sign-in. Close the gap now, or after the separation is live? | After: the teacher-harness journeys now cover R3 and R4 with labelled accounts; put this in the queue for after Thursday 14 January. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
