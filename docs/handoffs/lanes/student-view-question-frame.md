@@ -61,7 +61,7 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Review My Work | Elsewhere: the assignment's results | | |
 | My goal | Elsewhere: My Math Path (`claude/lane-goal-setting-build`) | | |
 | Step help, "Tips" | Not found by either name in `main`'s student screens. To place when it lands | | |
-| Moving mini explanations, fill-in guided notes | To place with `claude/lane-design-moving-explanations` | | |
+| Moving mini explanations, first-time Classwork notes | Held: the example over everything, the notes in the question's place, later behind Notes | by that lane, on `28c95fdb3`: `movingNotesInNewView.mjs` on `claude/lane-design-moving-explanations` | |
 
 ## Questions for the owner, each with a recommendation
 
@@ -73,7 +73,29 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 4. Mock-up 05 hides the name bar in full screen; the lead's ruling A keeps it in view everywhere else.
    **Follow the mock-up.**
 
-## Seen, and not this slice's
+## Kept true for the moving explanations lane
 
-- With large text, "Assignments" is slightly wider than its place in the rail (the frame lane's stylesheet).
-- On two formats focus starts on Hint, and after "Next step" it falls to the page. Today's view does the same.
+The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
+question; Notes stays among the tools when a question has notes. Both lanes add a lesson to the same list in
+`fakeFirestore.js` and `fixture.js`: where they conflict, keep both.
+
+## Polish notes
+
+Raised only, not fixed. Seen in the made-up demo school on `main` `c874fbe1d` with this frame. "Today" is the view
+students have now.
+
+| Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it |
+| --- | --- | --- | --- |
+| A typed question on a 1366 by 768 laptop, today, when the device cannot store work | "Not saved · this device could not store your last change" is below the window | A warning about lost work is out of sight | Students, today |
+| A question with two typed parts, same fault, first part typed | No "Not saved" line within 12 seconds, today or in the new view; a one-part question shows it | The same fault is told on one question and not on another | Students, both views |
+| Opening an open exit ticket on a phone | The "Exit ticket (DOL) is open" notice covers the timer and the way back | It hides the time left just as the clock matters | Students, both views |
+| Graph a line, and Step by step, on opening | The keyboard focus starts on Hint, not on the work | A keyboard student starts on help | Students, both views |
+| A question in steps, after Next step | The keyboard focus is nowhere | Tab starts again from the top of the page | Keyboard students, both views |
+| Any question on a laptop, new view | Two "More" buttons: the strip's (dates, grades) and the tools' (start over, raise a hand) | One word for two things | Students, new view |
+| The section tabs and notices | "Exit ticket (DOL)" and "Exit ticket" for one thing | "DOL" is a teacher's word | Students |
+| More, on any weighted question | "This question counts 1.5 times a standard-weight question in this section's grade and in the assignment grade." | Written for a gradebook, not a student | Students |
+| Select two, drop-down, tiles and table questions | The Submit is inside the question, and the tools column or the phone's bar has none; on others it is there | Submit moves from question to question | Students, both views |
+| Select two | A badge says "Multiselect" beside "Select the answers" | A software word, and a second title | Students |
+| The keypad under an answer box | A key named "move out" | It does not say what it moves, or out of what | Students |
+| The rail with large text on, new view | "Assignments" is wider than its button | The word touches the edges | Students with large text, new view |
+| First-time Classwork notes in the new view (reported by the moving explanations lane) | The strip says "Question 1 of 2" with no question on the screen | It names something that is not there | Students, when both switches are on |
