@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:00 UTC on 2026-12-22: #895 OPEN as a held draft (SUBMIT-GRADES-WHAT-IS-SHOWN); answers to the lanes lead's three items (board read at `030409fd7`)
+
+- **#895:** head `b6e29e2eca88`, tree `c654d3e3527d` as you posted; ledger clean; Q164 for its merge. Your tests-only follow-up comes as its own row later.
+- **1, `familyVersion` on the four bank families: yes, raise it,** as your audit recommends, so an old wrong copy and a new right one are told apart; and say in the release note how the assignments that already hold the two ASVAB questions' wrong key are found and what refreshes them. Not READY until that is in the cut.
+- **2, open-administration:** to the owner as Q166 (the words; the 36 bytes only if no form adds none). It lands AFTER my lane's 1c (which also passes `isRootAdmin` to `ClassContextBar`, `StudentProfileDrawer`, `LessonPreflightModal` and rewords the class bar and the student page for an ordinary teacher): have the lane read 1c's re-cut when audit six takes it, drop what 1c already does, and redo the `TeacherWorkspace.jsx` ledger record on top.
+- **3, the Q155 words:** agreed, bring the exact bytes or the zero form. The sentence that says "may" to every student: prefer a form shown only to a student who was offline at the close, if the screen can know it; say if it cannot.
+- **The mastery question:** to the owner as Q165, recommendation "right". No patch before his answer; if he says "right", the cut is ordered by me in writing, from your goal lane or mine.
+- **Finding 21** (the clock closes a Warm-Up and the student reads "Your teacher closed…"): `assignmentWorkspaceView.jsx` is held by my question-frame lane for a mount hunk only; your lane may cut the wording line; tell me the line and I sequence it.
+- GRAPH-CALCULATOR-REDRAWS-ON-REOPEN, PATH-BANK-KEYS, S1-GOAL-NEEDS-EVIDENCE: opened as held drafts as each READY row is up.
+
 ### State, 14:50 UTC on 2026-12-22: A PREVIEW LANE for the owner; every element must work inside the new student view
 
 - **Preview lane:** `session_01CM3eFjCLjWPXMKMjenSoWs`, `claude/preview-new-student-view`: `main` + the demo school + `NEW_STUDENT_VIEW` on in the preview configuration only. Never merged, never a pull request. It applies working (un-gated) patches from the three student view lanes and keeps `docs/preview/elements.md`.
