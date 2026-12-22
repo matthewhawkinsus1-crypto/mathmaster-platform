@@ -2,9 +2,9 @@
   "schemaVersion": 3,
   "generatedBy": "scripts/rebuild-path-manifest.mjs from actual bundled seed contents",
   "totals": {
-    "documents": 3351,
+    "documents": 3352,
     "standards": 226,
-    "courseDocuments": 1175,
+    "courseDocuments": 1176,
     "assessmentDocuments": 2176,
     "authoredStandards": 225,
     "productionQualityStandards": 225,
@@ -12,7 +12,7 @@
   },
   "frameworks": {
     "course": {
-      "documents": 1175,
+      "documents": 1176,
       "standards": 225
     },
     "digitalSAT": {
@@ -887,10 +887,10 @@
       }
     },
     "7.11A": {
-      "familyCount": 45,
-      "authored": 45,
+      "familyCount": 46,
+      "authored": 46,
       "upgradedStarter": 0,
-      "courseFamilies": 5,
+      "courseFamilies": 6,
       "assessmentFamilies": {
         "act": 24,
         "asvab": 8,

@@ -11228,7 +11228,71 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11A:gen-negative-constant",
-      "familyVersion": 2,
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.11A",
+      "taskType": "modeling",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "stepAlgebra",
+      "prompt": "A signed-change model gives ${{m}}x+({{b}})={{rhs}}$. Use the algebra workspace to determine the value of $x$.",
+      "equation": "{{m}}x+({{b}})={{rhs}}",
+      "variable": "x",
+      "answer": "{{v}}",
+      "workspaceDifficulty": "standard",
+      "solutionReview": {
+        "headline": "Treat the negative constant as a signed quantity and keep both sides balanced.",
+        "reasoning": [
+          "Undo the signed constant {{b}} on both sides.",
+          "Then divide by {{m}} to isolate $x={{v}}$."
+        ],
+        "answerSummary": "Review the completed representation."
+      },
+      "attemptFeedback": [
+        "Check your representation against the original condition."
+      ],
+      "supportHints": [
+        "Use the relationship shown to plan the next step."
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          },
+          "b": {
+            "type": "int",
+            "min": -20,
+            "max": -1
+          },
+          "v": {
+            "type": "int",
+            "min": -10,
+            "max": 15
+          }
+        },
+        "derived": {
+          "rhs": "m*v+b"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_11A_temperature-rise",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.11A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.11A:gen-temperature-rise",
+      "familyVersion": 1,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,

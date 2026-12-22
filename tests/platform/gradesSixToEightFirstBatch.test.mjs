@@ -8,7 +8,7 @@ import { RECAP_INSTANCE_DRAWS, RECAP_MIN_DISTINCT_INSTANCES } from '../../functi
 import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
 
 /*
- * THE FIRST BATCH OF GRADES 6 TO 8 QUESTIONS: 11 rewritten, 14 new.
+ * THE FIRST BATCH OF GRADES 6 TO 8 QUESTIONS: 10 rewritten, 15 new.
  *
  * Every answer here is worked out again from what the STUDENT can see (the
  * prompt, and the graph where there is one), never from the template's own
@@ -122,7 +122,7 @@ const CASES = {
   'mm_gen_6_6_6C_graph-times-rule': { version: 1, solve: (q) => line(numbers(q.prompt)[0], 0, q.graphBounds) },
   'mm_gen_6_6_6C_graph-plus-rule': { version: 1, solve: (q) => line(1, numbers(q.prompt)[0], q.graphBounds) },
   'mm_gen_7_7_11A_subtract-equation': { version: 2, solve: (q) => { const [m, b, paid] = numbers(q.prompt); return story({ value: (paid + b) / m, models: [`${m}n-${b}=${paid}`, `-${b}+${m}n=${paid}`, `${paid}=${m}n-${b}`, `${m}*n-${b}=${paid}`], traps: [`${m}n+${b}=${paid}`, `${b}n-${m}=${paid}`, `${m}n=${paid}`, `${m}n=${paid + b}`] }); } },
-  'mm_gen_7_7_11A_negative-constant': { version: 2, solve: (q) => { const [c, m, end] = numbers(q.prompt); assert.ok(c < 0); return story({ value: (end - c) / m, models: [`${c}+${m}n=${end}`, `${m}n+(${c})=${end}`, `${m}n-${-c}=${end}`, `${end}=${c}+${m}n`], traps: [`${-c}+${m}n=${end}`, `${m}+${c}n=${end}`, `${m}n=${end}`, `${m}n=${end - c}`] }); } },
+  'mm_gen_7_7_11A_temperature-rise': { version: 1, solve: (q) => { const [c, m, end] = numbers(q.prompt); assert.ok(c < 0); return story({ value: (end - c) / m, models: [`${c}+${m}n=${end}`, `${m}n+(${c})=${end}`, `${m}n-${-c}=${end}`, `${end}=${c}+${m}n`], traps: [`${-c}+${m}n=${end}`, `${m}+${c}n=${end}`, `${m}n=${end}`, `${m}n=${end - c}`] }); } },
   'mm_gen_7_7_4A_graph-distance': { version: 1, solve: (q) => line(numbers(q.prompt)[0], 0, q.graphBounds) },
   'mm_gen_7_7_4A_graph-from-one-pair': { version: 1, solve: (q) => { const [pages, minutes] = numbers(q.prompt); return line(pages / minutes, 0, q.graphBounds); } },
   'mm_gen_7_7_7_graph-start-and-rate': { version: 1, solve: (q) => { const [start, rate] = numbers(q.prompt); return line(rate, start, q.graphBounds); } },
@@ -202,10 +202,10 @@ const isRight = async (grading, answer) => {
   return (await mathPath.gradePathToolResponse(grading, payload)).isCorrect;
 };
 
-test('the batch is 25 questions: 11 rewritten at a raised version, 14 new', () => {
+test('the batch is 25 questions: 10 rewritten at a raised version, 15 new', () => {
   assert.equal(IDS.length, 25);
   for (const id of IDS) assert.equal(template(id)?.familyVersion, CASES[id].version, id);
-  assert.deepEqual([1, 2].map((version) => IDS.filter((id) => CASES[id].version === version).length), [14, 11]);
+  assert.deepEqual([1, 2].map((version) => IDS.filter((id) => CASES[id].version === version).length), [15, 10]);
 });
 
 for (const id of IDS) {
