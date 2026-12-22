@@ -10,7 +10,7 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. **My own full platform runs on patched trees are not finished**, so each verdict stands only if that run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. **My full runs on the other patches are not finished**, so each of those verdicts stands only if its run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
