@@ -2,10 +2,10 @@
 
 Guessing no longer pays in the rushes and Graph the Line. Behind a new switch, `LIVE_CHALLENGE_FAIR_GUESSING`, that ships **off**. The owner accepted LC-4 and LC-19 on 2026-12-22, through the integrator. That was not a yes to merging it or turning it on.
 
-- **Base:** step 1, `LC-19-STEP-1-CAREFUL-CLOCK.patch` (head `fa02a3984fe3`) on main `32a5b9bb4`. **It needs step 1 first**, because both use one switch file and one line of `functionsCommon.js`.
+- **Base:** step 1, `LC-19-STEP-1-CAREFUL-CLOCK.patch` (second cut, head `97cc47e79f3e`) on main `3c11bfcef`. **It needs step 1 first**, because both use one switch file and one line of `functionsCommon.js`.
 - **Patch:** `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` (`git format-patch --base`, 1 commit).
-- **Head commit:** `edd03e49979945cbba04f8c2605444776a98d01a`; **tree:** `7a82416bc7164ed5a562c0a922860bd6dd2c1dc6` (`git am` of both on main gives the same tree).
-- **sha256 of the patch:** `7bb023636f39832f7bc07408acfb540983c5e5b3e3a3ec2d1bd998e2120f897f`.
+- **Head commit:** `494e30aeadad321a316ee644b207378618c62c9d`; **tree:** `7294df6ea23b66c20c2a60cf6c19a7b97ee7998f` (`git am` of both on main gives the same tree).
+- **sha256 of the patch:** `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02`. An earlier cut, `7bb02363…`, was on this branch for a few hours. The rules are the same; this one sits on step 1's second cut and adds the test of switched-off screens.
 
 ## What a person sees
 
@@ -36,17 +36,21 @@ Made-up students, marked by the real code: more than 60 settings, both scorings.
 - **Grades 6 and 7** (two tries everywhere, half the wait): no rush can be made for those classes today.
 - Standard questions and the Solver Race keep their marks. Over each bank, a student who presses any choice earns 0 to 29% of a careful one.
 
-## On today's main (3c11bfcef)
+## The next merge
 
-Main moved by five merges after this was cut. All the code still applies. One **record file** conflicts, `docs/plans/switch-ledger/functions/functionsCommon.js.json`, because main now has a list there too. Keep both lists in key order, then run `node scripts/switch-ledger.mjs --write-pending --prune`; the check then passes. Tried with both steps: ledger exit 0, and all 1,942 Live Challenge and ledger tests pass. The full suite was not run there.
+**The next merge that touches `functionsCommon.js` or `liveChallengeFunctions.js`** will clash with this patch in that file's ledger record, not in the code. Keep both lists of entries in key order, then run `node scripts/switch-ledger.mjs --write-pending --prune`.
 
 ## What ran, on this commit
 
-- **Full platform suite:** 22,135 tests, 22,133 pass, 0 fail, 2 skipped. **Lint:** exit 0.
-- **Off build against main:** all 782 files the same, byte for byte.
-- **Off server against main:** 138,189 rush and line items, marks and round results, the same hash; and step 1's 39,114 outputs, the same hash. With the switch on the first hash changes.
+- **Full platform suite:** 22,145 tests, 22,143 pass, 0 fail, 2 skipped. **Lint:** exit 0.
+- **Off build against main:** the same, byte for byte: 782 files and the build's own list.
+- **Off server against main's rules:** 138,189 rush and line items, marks and round results, the same hash as step 1 with this switch off; and the 39,114 question outputs, the same hash as main.
 - **Switch ledger:** exit 0.
-- **Emulator:** every Live Challenge, rush, Graph the Line and dry-run integration test, 270 of 270.
+- **Emulator:** every integration test, 706 of 706.
+- **Planted faults:** 6 against the new test of switched-off screens, all red.
+
+## What ran on the earlier cut, the same rules
+
 - **Planted faults:** 37, all red. Two of them were green at first; a test was added for each. A 38th was in a line that could never matter; the line is gone.
 - **Real browser** (one system at 1280x800, one parabola at 390x844): the answer was marked and said, and a wrong press held for 6 seconds. No page errors. This was a small page of mine, not the whole app.
 
@@ -57,5 +61,4 @@ One assertion, in `grandPrixTheme.test.mjs`: the text of the gold "+1" on a righ
 ## What did not run
 
 - Graph the Line and the inequality games in a browser, the whole app with the switch on, a deploy, or any production project.
-- The rest of the emulator suites.
 - No teacher or student has tried it. The waits are estimates.

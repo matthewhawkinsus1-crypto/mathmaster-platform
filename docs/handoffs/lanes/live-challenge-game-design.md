@@ -1,7 +1,7 @@
 # Lane: live-challenge-game-design (design done; now building LC-19)
 
 Branch `claude/lane-live-challenge-game-design`, cut from main 53cb8403. Reports to the integrator (`@parent`).
-Deliverable: [docs/plans/2026-12-22-live-challenge-game-design.md](../../plans/2026-12-22-live-challenge-game-design.md), parts A to F, proposals LC-1 to LC-20.
+Deliverable: [docs/plans/2026-12-22-live-challenge-game-design.md](../../plans/2026-12-22-live-challenge-game-design.md), parts A to F, proposals LC-1 to LC-23.
 
 ## Done
 - A: every mode measured. Real generated items, the server's own attempt and ranking code, and one short real-browser run of Graph the Line Rush at three settings.
@@ -40,15 +40,18 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 
 | Step | Patch | State |
 |---|---|---|
-| 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | cut on main `32a5b9bb4`; full suite clean; with audit ten |
-| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | cut; full suite clean; with audit ten |
+| 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | second cut, on main `3c11bfcef`, after audit eleven's TAKE WITH CHANGES; full suite clean; back with audit eleven |
+| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | cut; full suite clean; with audit eleven |
 | 3, a pace in place of "Time per round" | none | not started; not asked for yet |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
 
 ## Next
-- Answer audit ten on both steps. Step 3 waits for the integrator's word.
+- Answer audit eleven on both steps (audit ten handed them over).
+- The owner's yes or no on LC-21 (a five-minute limit), LC-22 (say pace, not seconds) and LC-23 (show the game's length). Step 3 waits for the integrator's word and carries LC-22 and LC-23.
+- The clock repair should not be switched on before LC-21 and LC-22 are answered.
+- Move It: the new-courses lane says its two missing pieces are built (`planeFigureItems.mjs`, its patch GEOMETRY-A2). Not checked here. Its seconds are estimates.
 
 ## How to resume
 `git fetch origin claude/lane-live-challenge-game-design && git checkout claude/lane-live-challenge-game-design`. Read the page, then this one. To work on a step: check out its base, `git am` the patches in order, and build from there.

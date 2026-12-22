@@ -1,6 +1,6 @@
 # Live Challenge: fair points, honest clocks, and games you click
 
-Status: 2026-12-22. **Design only.** Nothing here is built, and no teacher or student sees any change. Each proposal has a number (LC-1 to LC-20), my recommendation, what waits on it, and one question for you. Say yes or no by number.
+Status: 2026-12-22. **You accepted LC-1 to LC-20 on 22 December. LC-21 to LC-23 are new and need your answer.** The first two repairs are written and switched off, so no teacher or student sees any change. Each proposal has a number, my recommendation, what waits on it, and one question for you. Say yes or no by number.
 
 ## The short version
 

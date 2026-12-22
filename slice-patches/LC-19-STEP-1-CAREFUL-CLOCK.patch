@@ -1,4 +1,4 @@
-From fa02a3984fe36b5782be90ed35c663267e01541c Mon Sep 17 00:00:00 2001
+From 97cc47e79f3e66c3e7bd8ad64fb024e868c8b524 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:45:47 +0000
 Subject: [PATCH] Live Challenge: a round's clock comes from its question
@@ -10,7 +10,7 @@ all of them, and 97 Algebra II questions could not be drawn in a timed game.
 
 With LIVE_CHALLENGE_CAREFUL_CLOCK on, the platform works out the seconds a
 careful student needs for the version it issued, and the round runs twice
-that: rounded up to 5, never under 20, never under 90 for a DOK 3 question.
+that: rounded up to 5, from 20 seconds to five minutes, at least 90 for DOK 3.
 The teacher's setting still works: 45 is the usual clock, 60 a third more,
 90 half as much again. Off, as shipped, every server output and every file
 of the build is main's.
@@ -18,13 +18,13 @@ of the build is main's.
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
- .../functions/functionsCommon.js.json         |   5 +
+ .../functions/functionsCommon.js.json         |   5 +-
  .../functions/liveChallengeFunctions.js.json  |  11 +
  .../functions/shared/liveChallenge.mjs.json   |   3 +
  .../shared/liveChallengeModes.mjs.json        |   5 +
- .../shared/liveChallengeRoundTiming.mjs.json  |   6 +
+ .../shared/liveChallengeRoundTiming.mjs.json  |   7 +
  .../shared/liveChallengeSwitches.mjs.json     |   3 +
- .../notes/live-challenge-careful-clock.md     | 104 +++++++
+ .../notes/live-challenge-careful-clock.md     | 109 +++++++
  .../liveChallenge/ChallengeDryRun.jsx.json    |   3 +
  .../ChallengeStudentShell.jsx.json            |   3 +
  .../LiveChallengeTeacher.jsx.json             |   3 +
@@ -34,23 +34,23 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  functions/liveChallengeFunctions.js           |  75 +++--
  functions/shared/liveChallenge.mjs            |  13 +
  functions/shared/liveChallengeModes.mjs       |   7 +-
- functions/shared/liveChallengeRoundTiming.mjs | 128 ++++++++-
+ functions/shared/liveChallengeRoundTiming.mjs | 146 ++++++++-
  functions/shared/liveChallengeSwitches.mjs    |  23 ++
  .../liveChallenge/ChallengeDryRun.jsx         |   3 +-
  .../liveChallenge/ChallengeStudentShell.jsx   |   2 +-
  .../liveChallenge/LiveChallengeTeacher.jsx    |   7 +-
  .../contract/liveChallengeContract.js         |  13 +-
  .../liveChallenge/challengeReplayModel.js     |   2 +
- .../liveChallengeCarefulClock.test.mjs        | 110 ++++++++
+ .../liveChallengeCarefulClock.test.mjs        | 110 +++++++
  tests/platform/challengeDryRunWiring.test.mjs |   4 +-
- .../liveChallengeCarefulClock.test.mjs        | 258 ++++++++++++++++++
+ .../liveChallengeCarefulClock.test.mjs        | 292 ++++++++++++++++++
  .../liveChallengeCarefulClockScreens.test.mjs |  44 +++
  .../liveChallengeLunchPacing.test.mjs         |   7 +-
+ .../liveChallengeSwitchedOffScreens.test.mjs  |  68 ++++
  .../liveChallengeTeachingCore.test.mjs        |  11 +-
  .../liveChallengeTimeoutFinalization.test.mjs |   2 +-
  vite.config.js                                |   3 +
- 32 files changed, 831 insertions(+), 45 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/functionsCommon.js.json
+ 33 files changed, 956 insertions(+), 46 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
@@ -65,6 +65,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/integration/liveChallengeCarefulClock.test.mjs
  create mode 100644 tests/platform/liveChallengeCarefulClock.test.mjs
  create mode 100644 tests/platform/liveChallengeCarefulClockScreens.test.mjs
+ create mode 100644 tests/platform/liveChallengeSwitchedOffScreens.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 1c41ee0d2..47c295023 100644
@@ -79,16 +80,20 @@ index 1c41ee0d2..47c295023 100644
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-new file mode 100644
-index 000000000..976e18134
---- /dev/null
+index c515bae2a..3da3af71e 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,6 +1,9 @@
+ [
+ {"key":"13de1a3b8c3d9d02","at":"+185,12","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"18b940b20b3c352d","at":"+30","box":"d","what":"A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."},
 +{"key":"416a69f713031447","at":"+844","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+-{"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"}
++{"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
 +{"key":"60f7478f3f99133e","at":"+839,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"f7cc5ffe372937a1","at":"+816","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 new file mode 100644
 index 000000000..4c4b76be8
@@ -128,15 +133,16 @@ index 000000000..4640f8ddf
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
 new file mode 100644
-index 000000000..d05f5c5cd
+index 000000000..c519b1b24
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +[
 +{"key":"21a8bee64db0c7a7","at":"+56","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"4612fcd59a38a0dd","at":"+300,9","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"463c6ae53b71fa3c","at":"+122,129","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"afad8a4085e3bcb0","at":"+53,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
-+{"key":"c9fd030469c44734","at":"+266,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
-+{"key":"d64d09f0f4bf15cf","at":"+122,120","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++{"key":"c9fd030469c44734","at":"+266,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: careful seconds and the clock made from them, used only while on; off, the import check judges as main. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
 new file mode 100644
@@ -149,10 +155,10 @@ index 000000000..c0e58a5cf
 +]
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md b/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md
 new file mode 100644
-index 000000000..81a48ab73
+index 000000000..99286a5fd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-careful-clock.md
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,109 @@
 +# Live Challenge: the clock comes from the question
 +
 +LC-2 and step 1 of LC-19 in `docs/plans/2026-12-22-live-challenge-game-design.md`, accepted by the owner on 2026-12-22. The switch is `LIVE_CHALLENGE_CAREFUL_CLOCK` in `functions/shared/liveChallengeSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, so the build and the server cannot disagree.
@@ -174,6 +180,7 @@ index 000000000..81a48ab73
 +
 +**The clock is twice the careful seconds**, rounded up to the next 5. It is never under 20, and never under 90 for a DOK 3 question. A race is never cut below the time it has today: a one-step literal or absolute-value equation keeps 55 seconds, where the rule alone gives 35.
 +
++- **No round runs longer than five minutes** (300 seconds, `MAX_CAREFUL_CLOCK_SECONDS`). Audit eleven found there was no limit: a question that records 500 steps opened a round of 9,765 seconds. The number is a proposal, and the owner's to choose. At 45 no bank question needs more than 205 seconds. One is held back, by 10 seconds, at the 90 setting. The import check refuses a question that needs more than five minutes at the usual setting.
 +- It is worked out from the version the server just issued, so each version of a family gets its own time.
 +- It never looks at the answer. The clock is on every screen, and must not say how long the answer is.
 +- These are estimates. No class has been timed.
@@ -252,6 +259,10 @@ index 000000000..81a48ab73
 +| `liveChallengeTeachingCore.test.mjs`, "the candidate filter applies the timing rule…" | the filter's one call | both branches, the switch's and main's |
 +| `liveChallengeTeachingCore.test.mjs`, "the DOK rule judges the round…" | the opening's one call | both branches; and it runs the new clock's 90-second floor |
 +
++## The screens while the switch is off
++
++`tests/platform/liveChallengeSwitchedOffScreens.test.mjs` compiles each of the five changed files under `src/` with the switch off and on. Off, nothing new may be left in them. Audit eleven planted two such faults that no test caught; both are red now.
++
 +## Not changed
 +
 +- The setup's "Scoring" card still works its examples from the setting, not from a question's clock. Points are step 3.
@@ -310,10 +321,10 @@ index 000000000..bfefde97b
 +{"key":"9ccbeed52f96e7fe","at":"+156,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
 +]
 diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
-index 7c1f56b70..e65b4bdb3 100644
+index 226de0616..ff4b74cef 100644
 --- a/functions/functionsCommon.js
 +++ b/functions/functionsCommon.js
-@@ -815,7 +815,7 @@ async function studentDeletionMark() {
+@@ -829,7 +829,7 @@ async function studentDeletionMark() {
  let liveChallengeEngineModules = null;
  async function liveChallengeEngine() {
    if (!liveChallengeEngineModules) {
@@ -322,7 +333,7 @@ index 7c1f56b70..e65b4bdb3 100644
        import("./shared/liveChallengeLifecycle.mjs"),
        import("./shared/liveChallengeTimer.mjs"),
        import("./shared/liveChallengeModes.mjs"),
-@@ -838,9 +838,12 @@ async function liveChallengeEngine() {
+@@ -852,9 +852,12 @@ async function liveChallengeEngine() {
        // A Graph the Line game's first tries, counted onto each standing at the
        // finish, and its own mastery evidence (behind the owner's switch).
        import("./shared/lineGraphEvidence.mjs"),
@@ -527,7 +538,7 @@ index 5804494eb..27f94b87f 100644
  
  const normalizeRoundLimits = (id, raw) => {
 diff --git a/functions/shared/liveChallengeRoundTiming.mjs b/functions/shared/liveChallengeRoundTiming.mjs
-index ad82409af..472417487 100644
+index ad82409af..f67041afc 100644
 --- a/functions/shared/liveChallengeRoundTiming.mjs
 +++ b/functions/shared/liveChallengeRoundTiming.mjs
 @@ -50,7 +50,10 @@ import {
@@ -541,7 +552,7 @@ index ad82409af..472417487 100644
  import { DOK3_MIN_ROUND_SECONDS, fitsTimedRound, questionDok, timedRoundSecondsFor } from './liveChallengeDifficulty.mjs';
  
  export const READING_WORDS_PER_SECOND = 3;
-@@ -116,6 +119,126 @@ export const wordsToRead = (question = {}) => {
+@@ -116,6 +119,135 @@ export const wordsToRead = (question = {}) => {
    return countWords(prompt) + choices.reduce((total, choice) => total + countWords(choice), 0);
  };
  
@@ -582,6 +593,14 @@ index ad82409af..472417487 100644
 +export const CLOCK_TIMES_CAREFUL_MOST = 3;
 +export const CLOCK_ROUNDED_TO_SECONDS = 5;
 +export const MIN_CAREFUL_CLOCK_SECONDS = 20;
++/*
++ * The longest any round runs, whatever its question and the teacher's setting:
++ * five minutes. No bank question needs more than 205 seconds at the usual setting,
++ * and one is held back, by 10 seconds, at the longest. A question that
++ * records 500 steps, or is a whole page long, stops here. The import check
++ * refuses one that needs more at the usual setting.
++ */
++export const MAX_CAREFUL_CLOCK_SECONDS = 300;
 +
 +const listOf = (value) => (Array.isArray(value) ? value : []);
 +const cellsOf = (row) => (Array.isArray(row) ? row : listOf(row?.cells));
@@ -651,7 +670,8 @@ index ad82409af..472417487 100644
 + * for a longer setting), rounded up to the next 5, never under 20, and never
 + * under DOK3_MIN_ROUND_SECONDS for a multi-step question in a timed round.
 + * A race already had a clock from its steps, so it is never cut below that one:
-+ * a one-step literal or absolute-value equation keeps its 55 seconds.
++ * a one-step literal or absolute-value equation keeps its 55 seconds. And never
++ * over MAX_CAREFUL_CLOCK_SECONDS.
 + */
 +export const carefulClockSecondsFor = ({ question = {}, settingSeconds = DEFAULT_ROUND_SECONDS, timingMode = 'timed' } = {}) => {
 +  const wanted = Math.max(
@@ -661,14 +681,14 @@ index ad82409af..472417487 100644
 +  // A thousandth is taken off first, so 45.0000001 is 45 and not 50.
 +  const rounded = Math.ceil((wanted - 0.001) / CLOCK_ROUNDED_TO_SECONDS) * CLOCK_ROUNDED_TO_SECONDS;
 +  return timedRoundSecondsFor({
-+    question, timingMode, adjustedSeconds: Math.max(MIN_CAREFUL_CLOCK_SECONDS, rounded),
++    question, timingMode, adjustedSeconds: Math.min(MAX_CAREFUL_CLOCK_SECONDS, Math.max(MIN_CAREFUL_CLOCK_SECONDS, rounded)),
 +  });
 +};
 +
  const EXPLAIN = /\b(?:explain|justify|show (?:your )?work|in your own words|describe how)\b/i;
  
  const asksToExplain = (question = {}) => {
-@@ -140,7 +263,10 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
+@@ -140,7 +272,10 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
    // Run the way the game runs it: the teacher's length is a baseline, the
    // question fits its own round (complexityAdjustedRoundSeconds), and a
    // multi-step question is never given less than DOK3_MIN_ROUND_SECONDS.
@@ -680,6 +700,22 @@ index ad82409af..472417487 100644
    const seconds = timed ? timedRoundSecondsFor({ question, adjustedSeconds: adjusted, timingMode: 'timed' }) : null;
  
    const words = wordsToRead(question);
+@@ -162,6 +297,15 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
+     );
+   }
+ 
++  // Only the clock that comes from the question can ask for more than a round may have.
++  if (carefulClockOn() && timed && CLOCK_TIMES_CAREFUL * carefulSecondsFor(question) > MAX_CAREFUL_CLOCK_SECONDS) {
++    add(
++      'tooLong',
++      SEVERITY.ERROR,
++      `It needs about ${Math.ceil((CLOCK_TIMES_CAREFUL * carefulSecondsFor(question)) / 60)} minutes, and a round never runs longer than ${MAX_CAREFUL_CLOCK_SECONDS / 60}. Give it fewer words or fewer steps.`,
++    );
++  }
++
+   const readSeconds = Math.round((words / READING_WORDS_PER_SECOND) * 10) / 10;
+   if (timed && words > maxPromptWordsFor(seconds)) {
+     add(
 diff --git a/functions/shared/liveChallengeSwitches.mjs b/functions/shared/liveChallengeSwitches.mjs
 new file mode 100644
 index 000000000..bfe29a421
@@ -959,10 +995,10 @@ index 9d9000a1f..f61adedca 100644
      'exports.gradeChallengeDryRunResponse',
 diff --git a/tests/platform/liveChallengeCarefulClock.test.mjs b/tests/platform/liveChallengeCarefulClock.test.mjs
 new file mode 100644
-index 000000000..cb7232a96
+index 000000000..b655d03e1
 --- /dev/null
 +++ b/tests/platform/liveChallengeCarefulClock.test.mjs
-@@ -0,0 +1,258 @@
+@@ -0,0 +1,292 @@
 +/*
 + * A ROUND'S CLOCK COMES FROM ITS QUESTION (LC-2, LC-19), behind
 + * LIVE_CHALLENGE_CAREFUL_CLOCK (functions/shared/liveChallengeSwitches.mjs).
@@ -993,7 +1029,7 @@ index 000000000..cb7232a96
 +import { LIVE_CHALLENGE_CAREFUL_CLOCK, carefulClockOn } from '../../functions/shared/liveChallengeSwitches.mjs';
 +import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
 +import {
-+  carefulClockSecondsFor, carefulSecondsFor, clockTimesCarefulFor, stepsOf, validateChallengeRound,
++  MAX_CAREFUL_CLOCK_SECONDS, carefulClockSecondsFor, carefulSecondsFor, clockTimesCarefulFor, stepsOf, validateChallengeRound,
 +} from '../../functions/shared/liveChallengeRoundTiming.mjs';
 +import { liveChallengeSectionLines } from '../../src/platform/contract/liveChallengeContract.js';
 +import { replaySummary } from '../../src/platform/liveChallenge/challengeReplayModel.js';
@@ -1154,6 +1190,40 @@ index 000000000..cb7232a96
 +  assert.equal(carefulClockSecondsFor({ question: number({ dok: 3 }), timingMode: 'pace' }), 40);
 +});
 +
++test('no round runs longer than five minutes, whatever the question or the setting; one bank question touches it, at the longest setting', async () => {
++  assert.equal(MAX_CAREFUL_CLOCK_SECONDS, 300);
++  const steps = { ...number({ solutionDepth: 500 }), id: 'steps', pathToolId: undefined };
++  const words = number({ id: 'words', prompt: 'word '.repeat(3000), dok: 3 });
++  const race = { ...SOLVER_RACE_CATALOG[0], id: 'race', solutionDepth: 500 };
++  turnOn();
++  for (const settingSeconds of SETTINGS) {
++    for (const timingMode of ['timed', 'pace']) {
++      for (const question of [steps, words, race]) assert.equal(carefulClockSecondsFor({ question, settingSeconds, timingMode }), 300, `${question.id} at ${settingSeconds}, ${timingMode}`);
++    }
++  }
++  assert.equal((await open(race, { roundSeconds: 90 })).roundSeconds, 300, 'the opened round, which is the one that is scored');
++  // An import says so; the same question passes the check of a shorter one.
++  for (const question of [steps, words]) {
++    const judged = validateChallengeRound({ question });
++    assert.equal(judged.ok, false, question.id);
++    assert.match(judged.problems.find((problem) => problem.code === 'tooLong').message, /needs about \d+ minutes, and a round never runs longer than 5\./);
++    assert.equal(validateChallengeRound({ question, timingMode: 'pace' }).problems.some((problem) => problem.code === 'tooLong'), false, 'a Pace Race has no clock');
++  }
++  // Every bank question gets all its rule asks for at 45 and 60. At 90, three
++  // times the careful seconds, one is held at 300 where the rule alone gives 310.
++  const cut = [];
++  for (const question of PLAYABLE) {
++    const { code } = validateChallengeRound({ question }).problems.find((problem) => problem.code === 'tooLong') || {};
++    assert.equal(code, undefined, question.id);
++    for (const setting of [45, 60, 90]) {
++      if (carefulClockSecondsFor({ question, settingSeconds: setting }) + 0.01 < carefulSecondsFor(question) * clockTimesCarefulFor(setting)) cut.push(`${question.id} at ${setting}`);
++    }
++  }
++  assert.deepEqual(cut, ['mm_A2_7D_v2_synthetic-sign-error-full-repair at 90']);
++  delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++  assert.equal(validateChallengeRound({ question: words }).problems.some((problem) => problem.code === 'tooLong'), false, 'off: main\'s check');
++});
++
 +test('Solver Race: 35, 55, 80 and 100 seconds for one to four steps, and the longer round a literal or absolute-value equation had', () => {
 +  const race = (solutionDepth, challengeFamily = 'linearEquation') => carefulClockSecondsFor({ question: { pathToolId: 'stepAlgebra', solutionDepth, challengeFamily } });
 +  assert.deepEqual([1, 2, 3, 4].map((depth) => race(depth)), [35, 55, 80, 100]);
@@ -1290,6 +1360,80 @@ index c96edb7c6..ec7c46f42 100644
    assert.match(block, /totalMs: activeRoundMs/);
    assert.doesNotMatch(block, /totalMs: challenge\.normalizeRoundSeconds\(latestRoom\.roundSeconds\) \* 1000/);
  });
+diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+new file mode 100644
+index 000000000..e5ff4bddd
+--- /dev/null
++++ b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+@@ -0,0 +1,68 @@
++/*
++ * THE LIVE CHALLENGE SCREENS STAY STILL WHILE A SWITCH IS OFF.
++ *
++ * Each file under src/ that a switch touches is compiled as the build compiles
++ * it, with the switch's define in place, once off and once on. Off, nothing of
++ * the new behaviour may be left in the result and main's own must be; on, the
++ * other way round, so a phrase that stopped meaning anything fails too. Drawing
++ * a new line without its switch, or dropping a switch from a line that looks
++ * the same today, turns this red.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { minifySync, transformSync } from 'rolldown/experimental';
++
++const root = new URL('../../', import.meta.url);
++const compiled = (file, define, value) => {
++  const source = readFileSync(new URL(file, root), 'utf8');
++  const { code, errors } = transformSync(file, source, { define: { [`globalThis.${define}`]: String(value) }, jsx: { runtime: 'automatic' } });
++  assert.deepEqual(errors, [], file);
++  const small = minifySync(file.replace(/\.jsx$/, '.js'), code, { compress: true, mangle: false, codegen: { removeWhitespace: false } });
++  assert.deepEqual(small.errors, [], file);
++  // Text as written, however the compiler quotes it.
++  return small.code.replace(/\s+/g, ' ');
++};
++
++// file → [only while on, only while off]
++const SWITCHES = {
++  __LIVE_CHALLENGE_CAREFUL_CLOCK__: {
++    'src/components/liveChallenge/ChallengeDryRun.jsx': [[/round\?\.roundSeconds/], [/roundStartedAt \+ dryRun\.roundSeconds \* 1e3/]],
++    'src/components/liveChallenge/ChallengeStudentShell.jsx': [[/each question has its own time/], []],
++    'src/components/liveChallenge/LiveChallengeTeacher.jsx': [
++      [/data-mm-careful-clock-help/, /gives each question the time it needs/, /time fitted to each question/, /"Fitted"/, /"to each question"/],
++      [/\$\{roundSeconds\}s each/, /"fitted to each question"/],
++    ],
++    'src/platform/contract/liveChallengeContract.js': [
++      [/works out each round's time from its question/, /makes a round of at least/],
++      [/runs a one-step question for/, /needs a round of at least/],
++    ],
++    'src/platform/liveChallenge/challengeReplayModel.js': [[/time fitted to each question/], []],
++  },
++};
++
++const filesUnder = (folder) => readdirSync(new URL(folder, root), { recursive: true, withFileTypes: true })
++  .filter((entry) => entry.isFile() && /\.jsx?$/.test(entry.name))
++  .map((entry) => `${entry.parentPath}/${entry.name}`.replace(/\/+/g, '/').split('/src/').slice(-1)[0]).map((file) => `src/${file}`);
++
++for (const [define, files] of Object.entries(SWITCHES)) {
++  test(`${define}: off, no screen says or does anything of it; on, each does`, () => {
++    for (const [file, [on, off]] of Object.entries(files)) {
++      const [without, withIt] = [compiled(file, define, false), compiled(file, define, true)];
++      assert.doesNotMatch(without, new RegExp(define), `${file}: every use of the switch is folded away`);
++      for (const words of on) {
++        assert.doesNotMatch(without, words, `${file}, off`);
++        assert.match(withIt, words, `${file}, on`);
++      }
++      for (const words of off) {
++        assert.match(without, words, `${file}, off`);
++        assert.doesNotMatch(withIt, words, `${file}, on`);
++      }
++    }
++  });
++
++  test(`${define}: every file that reads it is held above`, () => {
++    const readers = filesUnder('src/').filter((file) => readFileSync(new URL(file, root), 'utf8').includes(`globalThis.${define}`));
++    assert.deepEqual(readers.sort(), Object.keys(files).sort());
++  });
++}
 diff --git a/tests/platform/liveChallengeTeachingCore.test.mjs b/tests/platform/liveChallengeTeachingCore.test.mjs
 index 5ee03964e..b048d7f5b 100644
 --- a/tests/platform/liveChallengeTeachingCore.test.mjs
@@ -1354,7 +1498,7 @@ index 4db8c7025..d9e8b9dfe 100644
      build: {
        // dist/.vite/manifest.json: what each chunk loads, for the student
 
-base-commit: 32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9
+base-commit: 3c11bfcefb1f3108f362378d71496c258b475c64
 -- 
 2.43.0
 

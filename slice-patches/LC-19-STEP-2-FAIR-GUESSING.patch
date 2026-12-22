@@ -1,4 +1,4 @@
-From edd03e49979945cbba04f8c2605444776a98d01a Mon Sep 17 00:00:00 2001
+From 494e30aeadad321a316ee644b207378618c62c9d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:23:18 +0000
 Subject: [PATCH] Live Challenge: guessing does not pay (switch off)
@@ -28,7 +28,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../shared/liveChallengeResponses.mjs.json    |   5 +
  .../shared/liveChallengeSwitches.mjs.json     |   2 +-
  .../shared/systemsGenerator.mjs.json          |   6 +
- .../notes/live-challenge-fair-guessing.md     |  64 ++
+ .../notes/live-challenge-fair-guessing.md     |  68 ++
  .../GraphFeatureRushRound.jsx.json            |   1 +
  .../GraphFeatureRushSetup.jsx.json            |   4 +
  .../InequalityRushSetup.jsx.json              |   4 +
@@ -68,8 +68,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  tests/platform/grandPrixTheme.test.mjs        |   2 +-
  .../liveChallengeFairGuessing.test.mjs        | 619 ++++++++++++++++++
  .../liveChallengeFairGuessingScreens.test.mjs |  77 +++
+ .../liveChallengeSwitchedOffScreens.test.mjs  |  24 +-
  vite.config.js                                |   3 +-
- 53 files changed, 1309 insertions(+), 50 deletions(-)
+ 54 files changed, 1336 insertions(+), 51 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/graphFeatureRush.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/graphFeatureRushRules.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/lineGraphAttempts.mjs.json
@@ -104,15 +105,19 @@ index 47c295023..3ac680f49 100644
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-index 976e18134..1c022e4ec 100644
+index 3da3af71e..fd09fd289 100644
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-@@ -1,5 +1,5 @@
+@@ -1,9 +1,9 @@
  [
+ {"key":"13de1a3b8c3d9d02","at":"+185,12","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"18b940b20b3c352d","at":"+30","box":"d","what":"A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."},
 -{"key":"416a69f713031447","at":"+844","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
++{"key":"56d81e9dcef0747e","at":"+839,5","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK and LIVE_CHALLENGE_FAIR_GUESSING, both off as shipped: the engine loads the switches, the round-timing rules and the guessing rules. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
 -{"key":"60f7478f3f99133e","at":"+839,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 -{"key":"f7cc5ffe372937a1","at":"+816","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
-+{"key":"56d81e9dcef0747e","at":"+839,5","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK and LIVE_CHALLENGE_FAIR_GUESSING, both off as shipped: the engine loads the switches, the round-timing rules and the guessing rules. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"6b5d9775c3a3cde9","at":"+816","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK and LIVE_CHALLENGE_FAIR_GUESSING, both off as shipped: the engine loads the switches, the round-timing rules and the guessing rules. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"943233be3bc1c99c","at":"+846","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK and LIVE_CHALLENGE_FAIR_GUESSING, both off as shipped: the engine loads the switches, the round-timing rules and the guessing rules. Test: tests/platform/liveChallengeFairGuessing.test.mjs."}
  ]
@@ -244,10 +249,10 @@ index 000000000..53f022dbd
 +]
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md b/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
 new file mode 100644
-index 000000000..ec806929f
+index 000000000..0c82295f7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,68 @@
 +# Live Challenge: guessing does not pay
 +
 +LC-4 and step 2 of LC-19 in `docs/plans/2026-12-22-live-challenge-game-design.md`, accepted by the owner on 2026-12-22. The switch is `LIVE_CHALLENGE_FAIR_GUESSING` in `functions/shared/liveChallengeSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it.
@@ -302,6 +307,10 @@ index 000000000..ec806929f
 +
 +- **b**, everything behind the switch.
 +- **c**: the page's shared code compares the define with `!== false`. The build folds it away while the switch is off. On the server it is undefined, so the code follows the room's own rule, and no room made on main has one.
++
++## The screens while the switch is off
++
++`tests/platform/liveChallengeSwitchedOffScreens.test.mjs`, from step 1, now also compiles each file of this patch that the page uses, with the switch off and on. Off, nothing new may be left in them.
 +
 +## Existing tests
 +
@@ -445,10 +454,10 @@ index 000000000..f2997b63b
 +{"key":"60ad3ea02fb8c47f","at":"+19","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
 +]
 diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
-index e65b4bdb3..dda36522d 100644
+index ff4b74cef..c3f4cab83 100644
 --- a/functions/functionsCommon.js
 +++ b/functions/functionsCommon.js
-@@ -815,7 +815,7 @@ async function studentDeletionMark() {
+@@ -829,7 +829,7 @@ async function studentDeletionMark() {
  let liveChallengeEngineModules = null;
  async function liveChallengeEngine() {
    if (!liveChallengeEngineModules) {
@@ -457,7 +466,7 @@ index e65b4bdb3..dda36522d 100644
        import("./shared/liveChallengeLifecycle.mjs"),
        import("./shared/liveChallengeTimer.mjs"),
        import("./shared/liveChallengeModes.mjs"),
-@@ -841,9 +841,11 @@ async function liveChallengeEngine() {
+@@ -855,9 +855,11 @@ async function liveChallengeEngine() {
        // A round's clock from its question (LC-2), behind its switch.
        import("./shared/liveChallengeSwitches.mjs"),
        import("./shared/liveChallengeRoundTiming.mjs"),
@@ -2167,6 +2176,47 @@ index 000000000..cdaf57de5
 +  assert.equal(words({ targets: [] }), 'It does not exist on this graph. Next graph.');
 +  assert.match(at.session.feedbackMessage({ kind: at.session.RUSH_FEEDBACK.AUTO_SKIPPED }, { feature: 'xIntercept', targets: [] }), /Too many misses/, 'an older room keeps its words');
 +});
+diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+index e5ff4bddd..89a17fa6a 100644
+--- a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
++++ b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+@@ -39,6 +39,28 @@ const SWITCHES = {
+     ],
+     'src/platform/liveChallenge/challengeReplayModel.js': [[/time fitted to each question/], []],
+   },
++  __LIVE_CHALLENGE_FAIR_GUESSING__: {
++    'src/components/liveChallenge/GraphFeatureRushRound.jsx': [[/guessRule/], []],
++    'src/components/liveChallenge/GraphFeatureRushSetup.jsx': [[/ever taken off/i, /Two points for each tap/], [/1\/20 of a graph/, /One point per completed graph/]],
++    'src/components/liveChallenge/InequalityRushSetup.jsx': [[/ever taken off/i, /Two points for each tap/], [/1\/20 of one/, /One point per inequality/]],
++    'src/components/liveChallenge/SystemsRushSetup.jsx': [[/ever taken off/i, /Two points for every/], [/1\/20 of a system/, /One point per intercept/]],
++    'src/components/liveChallenge/LineGraphSetup.jsx': [
++      [/ever taken off/i, /Two points for a line/, /data-mm-line-build-only/, /\[1, 2\]/, /second try is worth half/],
++      [/1\/20 of a line/, /One point per line/, /LINE_TRIES_OPTIONS\.map/],
++    ],
++    'src/components/liveChallenge/LineGraphRound.jsx': [[/guessRule/, /"\+2"/], []],
++    'src/components/liveChallenge/LiveChallengeArenaProjector.jsx': [[/guessRule/], []],
++    'src/components/liveChallenge/LiveChallengeStudent.jsx': [[/guessRule/], []],
++    'src/components/liveChallenge/LiveChallengeTeacher.jsx': [[/guessRule/], []],
++    'src/platform/liveChallenge/lineGraphSetupModel.js': [[/second try is worth half/], [/One point for every line right/]],
++    'src/platform/liveChallenge/rushSetupModel.js': [[/second try is worth half/], [/One point for every graph completed/]],
++    'src/platform/liveChallenge/rushSession.js': [[/guessRule/], []],
++    // Code the page shares with the server: folded out of the page as well.
++    'functions/shared/graphFeatureRush.mjs': [[/guessRule/, /revealed: !0/], []],
++    'functions/shared/lineGraphAttempts.mjs': [[/guessRule/], []],
++    'functions/shared/liveChallengeModes.mjs': [[/missesFree/], []],
++    'functions/shared/liveChallengeResponses.mjs': [[/guessRule/, /missesFree/], []],
++  },
+ };
+ 
+ const filesUnder = (folder) => readdirSync(new URL(folder, root), { recursive: true, withFileTypes: true })
+@@ -63,6 +85,6 @@ for (const [define, files] of Object.entries(SWITCHES)) {
+ 
+   test(`${define}: every file that reads it is held above`, () => {
+     const readers = filesUnder('src/').filter((file) => readFileSync(new URL(file, root), 'utf8').includes(`globalThis.${define}`));
+-    assert.deepEqual(readers.sort(), Object.keys(files).sort());
++    assert.deepEqual(readers.sort(), Object.keys(files).filter((file) => file.startsWith('src/')).sort());
+   });
+ }
 diff --git a/vite.config.js b/vite.config.js
 index d9e8b9dfe..c9e815c99 100644
 --- a/vite.config.js
@@ -2189,7 +2239,7 @@ index d9e8b9dfe..c9e815c99 100644
      build: {
        // dist/.vite/manifest.json: what each chunk loads, for the student
 
-base-commit: fa02a3984fe36b5782be90ed35c663267e01541c
+base-commit: 97cc47e79f3e66c3e7bd8ad64fb024e868c8b524
 -- 
 2.43.0
 
