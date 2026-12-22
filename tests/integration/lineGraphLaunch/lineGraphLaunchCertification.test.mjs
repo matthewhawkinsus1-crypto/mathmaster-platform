@@ -104,6 +104,20 @@ const closeScenario = async ({ host = null, farm, label }) => {
     await farm.close();
   }
 };
+// A scenario runs while the test's own transport holds. When a device's Listen
+// stream dies on a mis-framed gRPC message (isTransportFault in
+// ../support/deviceFarm.mjs: seen in CI on 20 and 21 Dec 2026), that device
+// hears nothing through the SDK's maximum backoff, about 60 s, and the
+// scenario used to fail a minute later at whatever wait came next, looking
+// like the product. Now it fails at once, quoting the SDK, and says whose
+// fault it is. Nothing passes that did not: a fault is always a failure.
+const whileTransportHolds = (farm, label, body) => new Promise((resolve, reject) => {
+  const stop = farm.onTransportFault((fault) => reject(new Error(
+    `${label}: test transport fault, not the product — a simulated device's Firestore Listen stream died in the test's own gRPC transport `
+    + `(worker ${fault.worker}, ${new Date(fault.at).toISOString()}): ${fault.message}`,
+  )));
+  body().then(resolve, reject).finally(stop);
+});
 // The room reads closed as soon as a close commits; the host's own call
 // returns a moment later (about 0.2 s once release 2's Live Challenge changes
 // are in). A close is read once its call has returned, never while it is in
@@ -243,10 +257,52 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
 
 // The final standings on every screen are the match result's, and the report
 // counts what the receipts hold.
+const finishedOnScreen = (view) => view.room?.status === 'finished' && view.standings?.kind === 'final';
+// What a screen shows, for a failure message: its room, its standings, what
+// it has heard, how long ago each listener was attached and last delivered,
+// and its errors.
+const screenReport = (view, nowMs = Date.now()) => `${view.studentId} ${JSON.stringify({
+  room: view.room,
+  standings: view.standings ? { kind: view.standings.kind, phase: view.standings.phase, roundVersion: view.standings.roundVersion } : null,
+  standingsDeliveries: view.stats?.standings?.byKind || null,
+  roomSnapshots: view.stats?.snapshots ?? null,
+  msSinceHeard: Object.fromEntries(Object.entries(view.heardAt || {}).map(([kind, at]) => [kind, nowMs - at])),
+  msSinceOpened: Object.fromEntries(Object.entries(view.openedAt || {}).map(([kind, at]) => [kind, nowMs - at])),
+  online: view.online,
+  errors: view.errors,
+})}`;
+// What the client SDK itself reported (a Listen stream's error, its backoff,
+// an internal assertion), by worker, and how long ago.
+const sdkReport = async (farm, nowMs = Date.now()) => {
+  const entries = await farm.sdkLog();
+  return entries.length
+    ? entries.map((entry) => `[worker ${entry.worker}, ${nowMs - entry.at} ms ago, ${entry.level}] ${entry.message}`).join(' / ')
+    : 'none';
+};
+// When a screen has not finished, the message says which screens, what each
+// shows, and what the server holds. The finish commits the room's status and
+// its final standings together, and `finishLiveChallenge` returns only after
+// that commit, so on a sound run every screen has both within milliseconds.
+// One failure (CI, 21 Dec 2026) said only "timed out", which left three
+// causes open: the server never held the finish (the product), the server
+// held it and a screen never heard it (that screen's delivery: in CI a
+// device's Listen stream has died with RESOURCE_EXHAUSTED and the client
+// waited out its maximum backoff), or the harness was starved (worker load).
+// This message tells them apart. It changes no wait and no condition.
+const unfinishedScreens = async (label, roomId, farm) => {
+  const views = [...(await farm.views()).values()];
+  const nowMs = Date.now();
+  const waiting = views.filter((view) => !finishedOnScreen(view));
+  const room = await roomOf(roomId);
+  const projection = (await roomRef(roomId).collection('standings').doc('current').get()).data() || null;
+  return `${label}: finished on every screen, with its final standings — ${waiting.length} of ${views.length} screens not: ${waiting.slice(0, 10).map((view) => screenReport(view, nowMs)).join('; ')}`
+    + `; the server holds room ${room.status}/${room.roundState} round ${room.currentRound} v${room.roundVersion}, standings ${projection ? `${projection.kind}/${projection.phase} v${projection.roundVersion}` : 'none'}`
+    + `; listeners ${JSON.stringify(await farm.listeners())}; worker load ${JSON.stringify(await farm.load())}; client SDK said: ${await sdkReport(farm, nowMs)}`;
+};
 const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
-  const finished = await waitUntil(`${label}: finished on every screen, with its final standings`, async () => {
+  const finished = await waitUntil(() => unfinishedScreens(label, roomId, farm), async () => {
     const all = await farm.views();
-    return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
+    return [...all.values()].every(finishedOnScreen) ? all : null;
   }, 25_000);
   assert.equal((await publicPlayers(roomId)).length, entry.students.length, `${label}: one player per student`);
   const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
@@ -287,7 +343,15 @@ const assertQuietDuringRound = async ({ label, farm, host, startsAtMs, settleMs 
     // eslint-disable-next-line no-await-in-loop
     during = await farm.listeners();
   }
-  assert.deepEqual({ standings: during.standings, self: during.self, players: during.players }, { standings: 0, self: 0, players: 0 }, `${label}: a standings listener is open during the round: ${JSON.stringify(during)}`);
+  // Which screens still hold them, and why: a screen that never heard the
+  // round open keeps its lobby listeners (the message only; the check is the same).
+  let why = '';
+  if (!isQuiet(during)) {
+    const nowMs = Date.now();
+    const notInRound = [...(await farm.views()).values()].filter((view) => !(view.room?.status === 'running' && view.room?.roundState !== 'closed'));
+    why = `; screens not in the open round: ${notInRound.slice(0, 10).map((view) => screenReport(view, nowMs)).join('; ') || 'none'}; client SDK said: ${await sdkReport(farm, nowMs)}`;
+  }
+  assert.deepEqual({ standings: during.standings, self: during.self, players: during.players }, { standings: 0, self: 0, players: 0 }, `${label}: a standings listener is open during the round: ${JSON.stringify(during)}${why}`);
   const published = host.replies.filter((reply) => reply.published === true && reply.at >= startsAtMs).length;
   assert.equal(published, 0, `${label}: a live snapshot was written while the round was open`);
 };
@@ -316,6 +380,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
   const farm = await createDeviceFarm({ workers: WORKERS });
   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
   try {
+    await whileTransportHolds(farm, 'sprint', async () => {
     await openLobby({ entry, roomId, farm, plans, late });
     await teacherCall(entry, 'startLiveChallenge', { roomId });
     const started = await roomOf(roomId);
@@ -358,6 +423,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
     };
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
+    });
   } finally {
     await closeScenario({ host, farm, label: 'sprint' });
   }
@@ -377,6 +443,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
   const statesByRound = [];
   const reveals = [];
   try {
+    await whileTransportHolds(farm, 'classic', async () => {
     await openLobby({ entry, roomId, farm, plans });
     await teacherCall(entry, 'startLiveChallenge', { roomId });
     for (let roundIndex = 0; roundIndex < 3; roundIndex += 1) {
@@ -443,6 +510,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
     report.classic = { students: CLASSIC_CLASS, rounds: reveals };
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
+    });
   } finally {
     await closeScenario({ host, farm, label: 'classic' });
   }
@@ -458,6 +526,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows, 
   const farm = await createDeviceFarm({ workers: WORKERS });
   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
   try {
+    await whileTransportHolds(farm, 'rush', async () => {
     await openLobby({ entry, roomId, farm, plans });
     await teacherCall(entry, 'startLiveChallenge', { roomId });
     const started = await roomOf(roomId);
@@ -493,6 +562,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows, 
     };
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
+    });
   } finally {
     await closeScenario({ host, farm, label: 'rush' });
   }
