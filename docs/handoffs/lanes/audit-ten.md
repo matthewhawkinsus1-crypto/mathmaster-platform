@@ -21,6 +21,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
+| PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
@@ -225,6 +226,20 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+
+## PLANE-SPACE-1-SWITCH (sha256 `ac8ac5406d41…`, on main `32a5b9bb4`, tree `e8efa1fd451f`), grading half: TAKE
+
+This patch adds the switch, the tool's place in each list, and the arithmetic. It marks nothing: every answer comes back ungraded.
+
+- **The arithmetic is right.** I wrote my own check a different way (by minors) and ran it on 199,452 sets of three planes: how each pair meets, how all three meet, the shared point as exact fractions, and all four build goals. No disagreement.
+- **Replaying moves:** 37,464 random lists of moves. The solution of the system is always kept, a refused move changes nothing, and the question's own numbers are never altered. Text for numbers, a plane added to itself, times 0, uneven division and a million moves are all refused, the last in a quarter of a second.
+- **Switch off:** my two builds, main and the patch, are byte for byte the same (783 files). An answer to a Plane Space question is held for the teacher, with work or without, even when the browser claims it is right.
+- **Switch on, this patch alone:** an answer with work is held. With no work sent it is recorded as today's tools record it (I ran one beside it).
+- **Gates here:** ledger 0, lint 0, 31 of 31 of its own tests, 195 of 195 in the ingestion, grading, question value and tool list tests nearest it.
+- **Planted faults:** 16. 14 red. 2 green, both for patches 2 and 3 to cover: the grader marking everything right (it has nothing to mark yet), and "passes through the point" not checked on plane C.
+- **Landing:** on the ten patches it clashes in `vite.config.js` (imports next to each other), the page of switches and three ledger pages. Keep both sides, but import `CALCULATOR_TECHNIQUES` once: keeping both lines as they are imports it twice and the build cannot start. Merged so, with Grab the Graph and the 3×3 lesson on top, 58 of 58 of their tests pass.
+- **Raised, not owed:** a "turn" question may use numbers up to 99, but an answer may hold only 40 moves with multipliers up to 12. A simple method of mine solved every question with numbers up to 5 (longest 24 moves). With numbers up to 10 it needed more than 40 on 41 of 3,859; with larger numbers it mostly failed. That does not prove those questions cannot be done, but Pre-Flight could ask for smaller numbers.
+- **Not run by me:** the full suite (the lane reports 22,115 passed, 0 failed, 2 skipped) and the emulator, which patch 6 brings.
 
 ## GRAB-THE-GRAPH (sha256 `b5f1e00a8a3e…`, on main `32a5b9bb4`, tree `87393e2d3273`), grading half: TAKE; one thing owed before the switch goes on
 
