@@ -24,6 +24,8 @@ which goes on the next copy (below). They replace the files of the same name whe
 | No check that Recovery's Previous reaches the phone's dock | The driver presses Next and Previous there |
 | `SV-6-1` alone failed the switch ledger | Its ledger records are in it |
 
+`SV-6-4` and `SV-6-5` as published: **TAKE**, together. The new `6-5` differs in ledger records, the new `6-4` in the driver around it.
+
 Each was red before its change, or with the fault put back. On the next copy: 474 of 474 browser checks, 198 node tests, lint 0, ledger 0 on `SV-6-1` and
 `SV-6-2` each, switch off exact. The full suite is running.
 
@@ -32,7 +34,7 @@ Each was red before its change, or with the fault put back. On the next copy: 47
 | `next/SV-6-1-places.patch` | `7bb29baa53662095928e28d8d0ded10832669acb4a34a9f72451050f93dab08b` |
 | `next/SV-6-2-mount.patch` | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` |
 | `next/SV-6-4-live-challenge.patch` | `abb4dc9126d401efd9d19460328effd049c07720dba9b91a5ef8843bb130eaff` |
-| `next/SV-6-5-live-challenge-mount.patch` | `40a6eebf128bcb7818f8edaa2fcb45cd29fd29847c1821c9ac4690057dff88ff` |
+| `next/SV-6-5-live-challenge-mount.patch` | `f7cf36d7711c84112bd790c3e7fb1f09ed8e5a407df3c878957bbeede65a5a59` |
 
 **New: Live Challenge hands its way out to the top bar** (`SV-6-4`, `SV-6-5`). In a lobby and in
 a round the top bar's Up names where today's button goes, and presses it; today's button is not drawn a second time. A full-screen
@@ -135,9 +137,9 @@ over a running practice test. The one Rewards file that differed before no longe
 Test Cycle page, a Corrections page and a Recovery (tried here, by keyboard; on a phone the bar is hidden in a Recovery question). The
 first-load sizes and the timings below were measured on an older copy.
 
-**Next copy, held:** the lanes' newest cuts in the frame lane's landing order, on `main` `870b3d781`, all 30 rows clean, and with the screens lane's
-final `SV-4-3-home-on-demand` (`598bb429`) in place of `base-SV-4-3-on-SV-6`. Tried here: `SV-6-5` needs one ledger record cut again; lint 0,
-ledger 0, switch off exact, 421 of 421 browser checks. Its full suite is running. It is published once the screens lane says `SV-4-3` is gated;
+**Next copy, held:** 31 rows, all clean, tree `c8ae704760b4`: `main` `870b3d781`; the frame lane's landing list, with the question lane's `05-H` after `05-F`;
+`next/SV-6-1` and `6-2`; the screens lane's `SV-4-3-home-on-demand` (`5d9e9f2d`); `SV-6-3`; `next/SV-6-4` and `6-5`. Lint 0, ledger 0, switch off
+exact, 474 of 474 browser checks. Its full suite is running. It is published once that is green and the screens lane says `SV-4-3` is gated;
 then the first load and the timings below are measured again. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
@@ -320,6 +322,8 @@ Their two Test patches (4d7e730f5) were tried on the copy; this slice draws neit
   the first of these is red.
 - **Live Challenge, today's too:** the big 3-2-1 number is drawn over the "Your connection is slow" line. Seen once, with the test clock wrong,
   so it may not happen to a student.
+- **Frame, found by audit eleven:** over a full-screen Rush on a laptop there is an empty white corner where the rail was.
+- **Frame:** a browser that refuses full screen takes the top bar's button away on the press, and the focus with it. With the lead.
 - **Live Challenge, in the new view on a phone:** the "Recovery opportunities" notice covers the game's name and part of the round's bar.
 - **Question frame:** drawn work as an answer is nobody's. Their page says it is a new way to answer, with its own storage and
   marking, so it is not built.

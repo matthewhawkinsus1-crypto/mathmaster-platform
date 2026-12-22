@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 2efef9e55..6a24de995 100644
+index 7369e544f..9c9f6e356 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -5,5 +5,6 @@
+ {"key":"5bff09cf6ebee5ab","at":"+168,16","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
- {"key":"8d19f8a1ba9ba3ad","at":"+13,3","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"f960d24877e02356","at":"+151,6","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
@@ -22,10 +22,10 @@ index cc0cfea63..824fd1647 100644
  {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
  {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index 6cfbd6d1c..594d097cd 100644
+index 76873031d..99eba124b 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
-@@ -65,7 +65,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
+@@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
  export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
  export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
  export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
