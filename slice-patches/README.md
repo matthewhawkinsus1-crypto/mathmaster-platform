@@ -75,7 +75,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | ledger 0, lint 0, build 0, first load 0, suite 0: 22049 pass, 0 fail, 2 skipped |
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | ledger 0, lint 0, build 0, first load 0, suite 0: 22050 pass, 0 fail, 2 skipped |
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | **running, not finished** |
-| NOTES-CLOZE | `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46` | `b09f677c55a728659ef7637f26007cbc7b2db481` | **running, not finished** |
+| NOTES-CLOZE | `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46` | `b09f677c55a728659ef7637f26007cbc7b2db481` | ledger 0, lint 0, build 0, first load 0, suite 0: 22111 pass, 0 fail, 2 skipped |
 | NOTES-TESTS | `01fab9a47e0a7faeecdf06051ab0198edbf9156fad8ea17137d1edb9ab9d7e33` | `1c5a6b663614840c2cfb6e20e85f1c424353158b` | **running, not finished** |
 | PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `ecd05385f4b72d4b5d35bb6a2ba07c87d4686e5a` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
