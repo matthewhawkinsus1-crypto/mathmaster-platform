@@ -48,27 +48,85 @@ const splitCommaLine = (line) => {
   return cells;
 };
 
+// A comma-separated line whose every cell is either wholly quoted or holds no
+// quote. The two forms cannot match the same text, so a long line cannot make
+// this backtrack.
+const CELL = String.raw`(?:\s*"(?:[^"]|"")*"\s*|[^",]*)`;
+const QUOTED_COMMA_LINE = new RegExp(`^${CELL}(?:,${CELL})*$`);
+
+/**
+ * Why a line's quotation marks cannot be read for sure, or ''. A spreadsheet
+ * copies a cell holding a line break or a quote inside quotes; guessing at one
+ * would cut a name short or keep the quotes in it. In a comma-separated line a
+ * quoted cell is read by the usual CSV rules ("" is one quote); anything else
+ * with a quote, and any quote in a tab-separated line, blocks the row.
+ */
+export const quoteProblemOf = (line) => {
+  const text = String(line);
+  if (!text.includes('"')) return '';
+  const wellQuoted = !text.includes('\t') && QUOTED_COMMA_LINE.test(text);
+  return wellQuoted ? '' : 'This row has quotation marks that cannot be read for sure (a line break or a quote inside a cell). Remove them and keep each student on one line.';
+};
+
 /** A line holding a tab is split on tabs (a spreadsheet copy); any other on commas. */
 export const splitPastedLine = (line) => (String(line).includes('\t') ? String(line).split('\t') : splitCommaLine(String(line)))
   .map((cell) => cell.trim());
 
-// What a cell of a header row can name. Case, spaces and punctuation do not
+// What a cell of a header row can name. English only: a heading the screen
+// does not know is refused, not translated. Case, spaces and punctuation do not
 // count, nor do the words "student" (or "stu"), "legal" and "preferred".
+// "number" is a bare "#", "No.", "Num" or "Number": it heads a numbered class
+// list as often as an ID column, so it is not the ID.
 const HEADINGS = [
-  ['id', /^(district|sis|local)*(id|idnumber|number|no|num|#)$/],
+  ['id', /^(district|sis|local|perm)*(id|id#|idnumber|number|no|num|#)$/],
   ['first', /^(first|firstname|fname|given|givenname|forename)$/],
   ['last', /^(last|lastname|lname|surname|family|familyname)$/],
   ['name', /^name$/],
 ];
+const BARE_NUMBER = /^(#|no|num|number)$/;
 const headingOf = (cell) => {
-  const word = String(cell).toLowerCase().replace(/[^a-z#]/g, '').replace(/students?|stu|legal|preferred/g, '');
+  const letters = String(cell).toLowerCase().replace(/[^a-z#]/g, '');
+  if (BARE_NUMBER.test(letters)) return 'number';
+  // "Student Surname" keeps the s of "surname".
+  const word = letters.replace(/student(s(?!urname))?|stu|legal|preferred/g, '');
   return HEADINGS.find(([, pattern]) => pattern.test(word))?.[0] || null;
 };
-// A row of column headings, not a student: it names the ID column first, or at
-// least two columns. A row with a number for an ID is always a student.
+// A row of column headings, not a student: it names the ID (or a number) column
+// first, or at least two columns. A row with a number for an ID is always a student.
 const readsAsHeadings = (cells) => !/^\d+$/.test(cells[0] || '')
-  && (headingOf(cells[0] || '') === 'id' || cells.filter((cell) => headingOf(cell)).length >= 2);
+  && (['id', 'number'].includes(headingOf(cells[0] || '')) || cells.filter((cell) => headingOf(cell)).length >= 2);
 const COLUMN_ORDER = 'id,first,last';
+
+// What people type where they have no ID. Such a row is a student, shown as a
+// bad row. Any other words above the first numbered row may be headings.
+const NO_ID_WORDS = new Set(['', 'na', 'none', 'tbd', 'pending', 'new', 'newstudent', 'unknown', 'noid', 'null', 'blank']);
+const mayBeUnknownHeadings = ({ cells }) => cells.filter(Boolean).length >= 2
+  && !/\d/.test(cells[0] || '')
+  && !NO_ID_WORDS.has(String(cells[0] || '').toLowerCase().replace(/[^\p{L}]/gu, ''));
+
+/** Why the whole paste is refused for one of its lines, or null. `rows` start with the header, if any. */
+const headingRefusal = (header, lines) => {
+  const want = `${PASTED_ROSTER_COLUMNS.join(', ')}, in that order`;
+  let beforeFirstId = true;
+  for (const line of lines) {
+    const { cells } = line;
+    const read = `"${cells.join(' · ')}"`;
+    const where = line === header ? '' : ` on line ${line.line}`;
+    if (readsAsHeadings(cells)) {
+      if (cells.map(headingOf).join() === COLUMN_ORDER) continue;
+      const number = cells.find((cell) => headingOf(cell) === 'number');
+      if (number !== undefined) return `The header row${where} reads ${read}. The column headed "${number}" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.`;
+      // Never "delete the header" here: the numbers under it may be another agency's.
+      if (cells[0] && cells.map(headingOf).join() === ',first,last') return `The header row${where} reads ${read}. The screen does not know "${cells[0]}" as a heading for the District/SIS student ID. If that column holds another number, such as a state ID, replace it with the District/SIS IDs, head it "Student ID", and paste again.`;
+      return `The header row${where} reads ${read}. The columns must be ${want}. Put the columns in that order and paste again, or delete the header row if the rows are already in it.`;
+    }
+    if (beforeFirstId && mayBeUnknownHeadings(line)) {
+      return `Line ${line.line} reads ${read}. It has no student ID, and the screen does not know these words as headings. If it is a header or a title, delete it (the columns must be ${want}). If it is a student, give the ID in digits.`;
+    }
+    if (/^\d+$/.test(cells[0] || '')) beforeFirstId = false;
+  }
+  return null;
+};
 
 /**
  * The paste as rows. Blank lines are skipped. A first line that reads as
@@ -92,14 +150,11 @@ export const parsePastedRoster = (text) => {
       header = { line: index + 1, cells };
       return;
     }
-    rows.push({ key: `line-${index + 1}`, line: index + 1, cells });
+    const quoteProblem = quoteProblemOf(line);
+    rows.push({ key: `line-${index + 1}`, line: index + 1, cells, pasted: line, ...(quoteProblem && { quoteProblem }) });
   });
-  const misordered = [...(header ? [header] : []), ...rows]
-    .find(({ cells }) => readsAsHeadings(cells) && cells.map(headingOf).join() !== COLUMN_ORDER);
-  if (misordered) {
-    const where = misordered === header ? '' : ` on line ${misordered.line}`;
-    return { rows: [], header, error: `The header row${where} reads "${misordered.cells.join(' · ')}". The columns must be ${PASTED_ROSTER_COLUMNS.join(', ')}, in that order. Put the columns in that order and paste again, or delete the header row if the rows are already in it.` };
-  }
+  const refusal = headingRefusal(header, [...(header ? [header] : []), ...rows]);
+  if (refusal) return { rows: [], header, error: refusal };
   if (!rows.length) return { rows: [], header, error: 'Paste at least one row: District/SIS student ID, first name, last name.' };
   if (rows.length > PASTED_ROSTER_MAX_ROWS) {
     return { rows: [], header, error: `Paste at most ${PASTED_ROSTER_MAX_ROWS} rows at a time (this paste has ${rows.length}). Each row is checked against the whole roster on the server, so a long list is sent in parts.` };
@@ -150,8 +205,9 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
 
   return rows.map((row) => {
     const [studentId = '', firstName = '', lastName = ''] = row.cells;
-    const base = { key: row.key, line: row.line, studentId, firstName, lastName };
+    const base = { key: row.key, line: row.line, studentId, firstName, lastName, pasted: row.pasted, extraCells: row.cells.length !== PASTED_ROSTER_COLUMNS.length };
     const blocked = (reason) => ({ ...base, status: 'blocked', reason });
+    if (row.quoteProblem) return blocked(row.quoteProblem);
     if (row.cells.length !== PASTED_ROSTER_COLUMNS.length) {
       return blocked(`Expected ${PASTED_ROSTER_COLUMNS.length} columns (${PASTED_ROSTER_COLUMNS.join(', ')}), found ${row.cells.length}.`);
     }
@@ -256,10 +312,8 @@ export const rowsNotCreated = (rows = [], results = {}, describe = (error) => St
           : '',
   }));
 
-/** The rows not created, tab-separated in the paste's own three columns, ready to paste back. */
-export const rowsToPasteBack = (leftover = []) => leftover
-  .map((row) => [row.studentId, row.firstName, row.lastName].join('\t'))
-  .join('\n');
+/** The rows not created, each line exactly as it was pasted, so it is read the same way again. */
+export const rowsToPasteBack = (leftover = []) => leftover.map((row) => row.pasted).join('\n');
 
 // A cell a spreadsheet would read as a formula is written as text.
 const csvCell = (value) => {
@@ -268,8 +322,14 @@ const csvCell = (value) => {
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
-/** The rows not created as CSV, with the result and the reason. */
+/**
+ * The rows not created as CSV, with the result, the reason and the line as
+ * pasted. A row that did not have three cells names no first or last name here.
+ */
 export const rowsNotCreatedCsv = (leftover = []) => [
-  [...PASTED_ROSTER_COLUMNS, 'Result', 'Reason'],
-  ...leftover.map((row) => [row.studentId, row.firstName, row.lastName, row.result, row.reason]),
+  [...PASTED_ROSTER_COLUMNS, 'Result', 'Reason', 'As pasted'],
+  ...leftover.map((row) => {
+    const unsure = row.extraCells || quoteProblemOf(row.pasted);
+    return [row.studentId, unsure ? '' : row.firstName, unsure ? '' : row.lastName, row.result, row.reason, row.pasted];
+  }),
 ].map((cells) => cells.map(csvCell).join(',')).join('\r\n');

@@ -168,7 +168,7 @@ test('mixed: a refusal and an unknown outcome in the middle; later rows are stil
   );
   const csv = model.rowsNotCreatedCsv(leftover);
   assert.equal(csv.split('\r\n').length, 3, 'a header and the two failures');
-  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.\r\n1500003,Sam,Park,Outcome unknown,/);
+  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason,As pasted\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.,1500002\tAvery\tLee\r\n1500003,Sam,Park,Outcome unknown,.*,1500003\tSam\tPark$/);
   assert.doesNotMatch(csv, /PIN|passcode|password|token|signInSetupRequired|teacher/i, 'no secret and no field the screen does not show');
   assert.ok(action(view, 'copy') && action(view, 'download'), 'copy and download are offered');
 });
@@ -221,6 +221,11 @@ test('a header in another order: the screen says so, shows no row and offers no 
   assert.match(textOf(view.output), /The header row reads "Student ID · Last name · First name"\. The columns must be/);
   assert.deepEqual(rowStates(view), {});
   assert.equal(action(view, 'review')?.props.disabled, true);
+});
+
+test('a header row that is left out is shown on the screen with its line number', () => {
+  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
+  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
 });
 
 test('with no header row, the preview heads its columns with what each is read as', () => {
