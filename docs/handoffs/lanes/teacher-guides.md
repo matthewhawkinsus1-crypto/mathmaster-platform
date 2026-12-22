@@ -4,12 +4,12 @@ Branch `claude/lane-teacher-guides`, base `main` `d542afea7b2f`. Led by the inte
 
 Nothing here calls an AI, writes to the server or changes what anyone sees today. The switch, `TEACHER_GUIDES`, is off.
 
-## Where it stands (22 December 2026, 16:45 UTC)
+## Where it stands (22 December 2026, 17:22 UTC)
 
 | Slice | What it is | Patch | State |
 | --- | --- | --- | --- |
-| B1 | The guide format, names held to the code, the first 10 guides, their pictures, the walk | `slice-patches/TG-B1.patch` | Re-cut after the audit; back with audit eight |
-| B2 | The "?" and its panel, the search, teachers' words, guides in Find, the question test | `slice-patches/TG-B2-on-TG-B1.patch` | Re-cut after the audit; back with audit eight |
+| B1 | The guide format, names held to the code, the first 10 guides, their pictures, the walk | `slice-patches/TG-B1.patch` | Audit eight: TAKE, if its own full run passes (16:50 UTC) |
+| B2 | The "?" and its panel, the search, teachers' words, guides in Find, the question test | `slice-patches/TG-B2-on-TG-B1.patch` | Audit eight: TAKE, if its own full run passes (16:50 UTC) |
 
 The design's B2 holds the panel and the search together, so they are one patch.
 
@@ -101,8 +101,9 @@ Two guides say at the top what was not driven: Outlook's own page (`message-fami
 | `switch-ledger.mjs --base d542afea7b2f --head HEAD` | Exit 0 for both. 77 hunks, all (b) |
 | The lane's own tests | B1: 12 pass. B2: 22 pass |
 | Lint | Exit 0 for both |
-| Full `test:platform` | B1 as first cut: 22,090 pass, 0 fail, 2 skipped. B2 as re-cut, which holds all of B1: running |
+| Full `test:platform` | B2 as re-cut, which holds all of B1: 22,101 pass, 0 fail, 2 skipped. B1 as first cut: 22,090 pass, 0 fail, 2 skipped |
 | The walk, new view and classic view, 1366 x 768 | All 10 guides, 52 steps, 0 problems in each. No request left the machine |
+| One failure to know about | Audit eight saw the classic walk fail once, with two walks running at once (`dol-open-close` step 5, waiting for "DOL reopened"). It passed three times alone and once with all 10. Not explained |
 | The panel, 1366 x 768 and 390 wide, light and dark | 0 problems: keys alone, focus, axe, nothing covered, nothing typed sent or kept |
 | Planted faults | 13 of 14 went red. The one that stayed green removed a single phrase whose question other phrases also catch |
 
