@@ -147,8 +147,10 @@ Secure, Mastered). The first and last rows cannot be set.
 
 - **Not Enough Evidence to Needs Attention, and to Developing** (one right, then one wrong): why no goal may start there.
 - **Secure to Mastered.** This is the platform's mastery rule, not the goals': the rule asks for a fourth question and a DOK-3
-  question *on record*, right or wrong. Three right answers on Test questions and then one wrong DOK-3 answer in a Live Challenge gives an
-  estimate of 86 and Mastered. The estimate must still be 85 or more. **Reported, not changed:** that rule is on every mastery screen.
+  question *on record*, right or wrong. Two cases, each ending at an estimate of 86 and Mastered: six right at DOK 2, then one wrong at
+  DOK 3; and right at DOK 3, right, right on a Test, then a wrong Live Challenge answer as the fourth question. (A Live Challenge answer is
+  stored with `dok: null`, so it can be the fourth question but never the DOK-3 one.) The estimate must still be 85 or more.
+  **Reported, not changed:** that rule is on every mastery screen.
 
 `studentGoalsNeedEvidence.test.mjs` holds the table and a search of up to four answers, so a change to either rule turns it red.
 
