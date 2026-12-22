@@ -18,6 +18,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Student, My Math Path, "Start session 1 of 4" (both student views; polish walk row 26) | The skill marked "Recommended for you" is refused when pressed: "does not have enough published course practice". Every skill in the made-up school; with the seeded bank, 12 personal finance skills in grades 6 to 8, where it can also cost weekly grade points | yes | student, visitor | `src/platform/path/weeklyPathPlan.js` (`buildWeeklyPathPlan`), `src/components/student/MyMathPathApp.jsx:668` | harness school |
 | New teacher view (or today's), Grading, Mastery (phone and laptop) | Seven small grey browser buttons, four more for exports, centred paragraphs and two class choosers: an older-looking product inside the new frame | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:324`, `:346` | harness school |
 | The same Mastery screen | "Active Texas course registry" and "0% TEKS + DOK metadata coverage": the builders' words, not a teacher's | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:354`, `:375` | harness school |
 | New student view, My Path (phone and laptop) | Two menus for the same places: the new frame's, and today's coloured buttons. On a phone they push the page's content to the lower half | yes | student, visitor | `src/components/student/MyMathPathApp.jsx:803` | harness school |
@@ -32,6 +33,64 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page, with "All classes" in the top bar. Needs goals on | The bar says all classes; the page shows the first one | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx`) | harness school |
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
+
+## 2026-12-22 23:04 UTC: polish walk row 26, "My Math Path recommends a skill it then refuses" (DESIGN ONLY)
+
+**True.** Reproduced on main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85` in the made-up school, in today's view and the new one. No code was changed and nothing real was read or written.
+
+**How a visitor reaches it:** sign in as a student, My Math Path, then **Start session 1 of 4** under "Do this next". The card says "Recommended for you"; pressing the button says "Choosing the right model does not have enough published course practice to start a full session."
+In the made-up school **every** skill does this, because it has no question bank at all. That is what a demo shows today.
+
+**Why:** the weekly plan never asks whether a skill has practice. `buildWeeklyPathPlan` is given the coverage index but uses it only for SAT, ACT, TSIA2 and ASVAB sessions. Home's "Recommended for you", the Path map and the swap list all do ask.
+The Mastery Overview's quick practice (`chooseRecommendedTeks`) does not ask either.
+
+### Which skills
+
+Counted with the server's own coverage code over the seeded bank (`functions/seeds/pathQuestionBank`, 1,161 course questions). A session needs 5 question families. **12 of 237 skills cannot start, and all 12 have none at all:** no skill has 1 to 4.
+
+| Course | Skills | Cannot start | Which (all personal finance) |
+| --- | --- | --- | --- |
+| Grade 6 | 52 | 7 | 6.14A, 6.14B, 6.14D, 6.14E, 6.14F, 6.14G, 6.14H |
+| Grade 7 | 43 | 3 | 7.13B, 7.13C, 7.13D |
+| Grade 8 | 45 | 2 | 8.12E, 8.12F |
+| Algebra I | 49 | 0 | |
+| Algebra II | 48 | 0 | |
+
+This is the bank in the repository, not the live one, which this lane does not read. **There is no slack:** 189 of the 225 skills that work have exactly 5 families, every Algebra skill among them, so turning off one question family would close a skill.
+
+### How often, and why it is more than polish
+
+The real planner, run for made-up students (64 weeks a course: 8 points in the year, 4 kinds of student, 4 or 6 sessions). These are test weeks, not a forecast.
+
+| Course | Weeks with a session that cannot start | Of those, weeks with a blocked session that has no swap to use | Quick practice pointing at one |
+| --- | --- | --- | --- |
+| Grade 6 | 16 of 64 | 13 | 6 |
+| Grade 7 | 9 of 64 | 3 | 2 |
+| Grade 8 | 12 of 64 | 3 | 6 |
+| Algebra I, Algebra II | 0 of 64 each | 0 | 0 |
+
+**A student can lose grade points through no fault of their own.** The weekly grade is 80% sessions finished and 20% accuracy. With one of four sessions impossible and everything else perfect, the most they can get is 80; one of six, 86.67; two of four, 60. This is worked out from the
+planner and the grade rule, not seen in a real class.
+
+### The smallest fix, in two forms
+
+**A. Do not recommend it (this lane recommends A).**
+- `src/platform/path/weeklyPathPlan.js`: in `buildWeeklyPathPlan`, drop a candidate skill whose course practice cannot start, using the coverage it is already given and `isSkillLaunchable`. With no index at all, leave the plan as today, as the server's own launch check does.
+- `src/components/student/MyMathPathApp.jsx:98`: `chooseRecommendedTeks` asks the same, through `practisableOptions` (`src/platform/path/recommendedCoverage.js`), which exists. The plan must also wait for the index, or a week could be frozen for seven days without it.
+- `functions/lib/weeklyPathServerPlan.js` and `functions/lib/weeklyPathFreezeInputs.js`: the server re-plans a short week, so it must be given the same index, or it will refuse an honest short week. The server's copy of the planner is refreshed by `scripts/sync-functions-weekly-planner.mjs`.
+- The teacher's previews call the same planner, and must be handed the index too: `WeeklyPathExplainer.jsx`, `StudentsRoster.jsx`, `useTeacherLearningPaths.js`, `useTeacherAnalytics.js`.
+- **Not covered:** a week already frozen keeps its blocked session. A skill the teacher assigned, with no practice, needs the owner's word: leave it out of the week, or keep it and say why.
+
+**B. Say honestly how much practice there is.**
+- `src/components/student/WeeklyPathGoalPanel.jsx:275`: in place of "Recommended for you", and with no Start button, "No practice is ready for this skill yet."
+- `src/components/student/MyMathPathApp.jsx:668`: the same words for a skill with none; for 1 to 4, "This skill has 3 of the 5 questions a session needs." The index already holds the number (`issuableCount`).
+- **It is honest but does not mend the grade:** the student still has a session they cannot finish.
+
+**Also worth doing:**
+- **Content:** 12 skills at 5 families each is 60 question families. That removes the cause.
+- **The demo:** A does not help a school with no bank, as there is no index to ask. The made-up school needs a coverage index and answerable sessions of its own (tests only: `tests/browser/teacherWorkflow/fixture.js`, `fakeFunctions.js`).
+
+**Who holds it:** nobody. A touches the planner and the weekly grade's server files, which are the integrator's. To check the numbers again: `docs/handoffs/lanes/goal-setting-build-row26/` (two scripts that only read files).
 
 ## 2026-12-22 22:45 UTC: the sentence beside the typed-words box is decided (Q232), and E2 has none
 
