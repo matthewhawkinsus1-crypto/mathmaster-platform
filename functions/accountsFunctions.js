@@ -2933,13 +2933,20 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
   // A teacher/root identity is never deleted even if bad legacy data linked it
   // to a student record.
   stage("signInAccounts");
+  // THE DIRECTORY, READ AGAIN AFTER THE MARK. The first snapshot was taken
+  // before it: a first Google sign-in (linkGoogleAccount) that committed in
+  // between is not in it. That sign-in writes its directory entry and the
+  // row's linkedEmail in one transaction that reads the row, so it lands
+  // before the mark or writes nothing; the same query, read now, finds it.
+  const directoryNow = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).get();
+  const directoryEntries = [...directorySnapshot.docs, ...directoryNow.docs];
   const authUids = new Set([`student:${studentKey}`]);
   const linkedEmails = new Set(
-    [rosterSnapshot.data()?.linkedEmail, ...directorySnapshot.docs.map((entry) => entry.id)]
+    [rosterSnapshot.data()?.linkedEmail, ...directoryEntries.map((entry) => entry.id)]
       .filter(Boolean)
       .map((email) => String(email).trim().toLowerCase()),
   );
-  directorySnapshot.docs.forEach((entry) => {
+  directoryEntries.forEach((entry) => {
     if (entry.data()?.uid) authUids.add(entry.data().uid);
   });
 
@@ -2950,11 +2957,20 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
       || authLib.isRootAdminEmail(email)
       || authLib.bootstrapTeacherEmails().includes(email);
     if (protectedTeacher) {
-      directorySnapshot.docs
+      directoryEntries
         .filter((entry) => entry.id === email && entry.data()?.uid)
         .forEach((entry) => authUids.delete(entry.data().uid));
       continue;
     }
+    // An email whose directory entry names ANOTHER student signs that student
+    // in now: an unlink that stopped before clearing this row's linkedEmail,
+    // then a link of the same Google account to someone else. Never theirs to
+    // delete. An email with no directory entry, or an entry naming no student
+    // (legacy or broken data), is looked up as before.
+    // eslint-disable-next-line no-await-in-loop
+    const emailDirectory = await db.collection(authLib.DIRECTORY_COLLECTION).doc(email).get();
+    const emailStudentId = emailDirectory.exists ? String(emailDirectory.data()?.studentId || "").trim() : "";
+    if (emailStudentId && emailStudentId !== String(studentId)) continue;
     try {
       // eslint-disable-next-line no-await-in-loop
       const authUser = await auth.getUserByEmail(email);
