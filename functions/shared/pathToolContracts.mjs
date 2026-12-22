@@ -87,6 +87,8 @@ import { sameSet as sameRelationSet } from './toolMath/relationMapping/relationS
 // Which tool a question names is answered by the names alone (pathToolIds.mjs),
 // so a screen that only needs the answer does not load these graders.
 import { PATH_TOOL_ALIASES, resolvePathToolId } from './pathToolIds.mjs';
+import { PLACE_A_POINT } from './placePointSwitch.mjs';
+import { gradePlacedPoints, placePointFault, placePointKey, publicPlacePoint } from './toolMath/intervalNumberLine/placePoint.mjs';
 
 export { resolvePathToolId };
 
@@ -889,10 +891,14 @@ const CONTRACTS = {
     // ("Solve 4x − 1 > 15 and graph the solution") it is the solved form —
     // `x > 4`, the graph and the interval both. The tool never renders it; a
     // relation the student must read is in the prompt.
-    sanitizePublicQuestion: (question) => pick(question, [
+    sanitizePublicQuestion: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
+      ...pick(question, ['prompt', 'context']), ...publicPlacePoint(question),
+    } : pick(question, [
       'prompt', 'min', 'max', 'step', 'ask', 'variable', 'context',
-    ]),
-    buildPrivateGradingDefinition: (question) => ({
+    ])),
+    buildPrivateGradingDefinition: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
+      mode: 'placePoint', fault: placePointFault(question), ...placePointKey(question),
+    } : {
       intervals: normalizePathIntervals(question.expectedIntervals ?? question.intervals),
       notation: question.expectedNotation ?? question.answer ?? null,
       inequality: question.expectedInequality ?? null,
@@ -900,11 +906,17 @@ const CONTRACTS = {
       tolerance: Number(question.numericTolerance ?? 1e-6),
     }),
     validateStudentResponse: (raw) => (
-      raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
+      (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && Array.isArray(raw?.points)
+        ? valid()
+        : raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
         ? valid()
         : invalid('A number-line response needs the intervals the student graphed and the notation the question asked for.')
     ),
     gradeStudentResponse: (definition, raw) => {
+      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') {
+        const points = gradePlacedPoints(definition, raw).map(({ label, isCorrect }) => ({ id: `point-${label}`, isCorrect }));
+        return graded(points.length > 0 && points.every((part) => part.isCorrect), points);
+      }
       const parts = [];
       if (definition.ask.includes('graph')) {
         // An empty key cannot mark anything correct: with nothing to compare
@@ -1426,6 +1438,7 @@ export const hasGradableDefinition = (toolId, definition) => {
     case 'relationMapping':
       return definition.arrows.length > 0;
     case 'intervalNumberLine':
+      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') return definition.fault === null;
       return definition.intervals.length > 0 || definition.notation != null;
     case 'stepAlgebra':
       // Symbolic prompts need marking this server cannot do fairly.

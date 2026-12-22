@@ -43,6 +43,8 @@ const TOOL_LOADERS = {
   // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
 };
+// "Place a point" too, with its switch on (functions/shared/placePointSwitch.mjs).
+if (globalThis.__PLACE_A_POINT__) TOOL_LOADERS.intervalNumberLine = () => import('./intervalNumberLine/NumberLineByMode.jsx');
 
 const TOOL_COMPONENTS = Object.fromEntries(
   Object.entries(TOOL_LOADERS).map(([toolId, loader]) => [toolId, lazy(loader)]),

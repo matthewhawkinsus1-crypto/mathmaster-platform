@@ -723,6 +723,10 @@ export const toolWorkFor = (toolId, question) => {
   const keyChecks = [];
   const add = (tag, raw) => works.push({ tag, raw });
 
+  if (toolId === 'intervalNumberLine' && question.mode === 'placePoint') {
+    add('key', { points: question.points.map(({ label, value }) => ({ label, value: Number(value) })) });
+    return { works, keyChecks };
+  }
   if (toolId === 'intervalNumberLine') {
     const intervals = Array.isArray(question.expectedIntervals) ? question.expectedIntervals : [];
     const ask = Array.isArray(question.ask) && question.ask.length ? question.ask : ['graph'];
