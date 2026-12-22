@@ -196,9 +196,16 @@ export default function StudentQuestionFrame({ host }) {
     const { style } = document.documentElement;
     const names = ['x', 'width', 'top'];
     // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
-    const follow = () => { style.setProperty('--sv-q-calculator-top', `${Math.round(document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom) + 8}px`); };
+    // A screen that hosts the frame with no such strip has the question's own top.
+    const questionNow = () => document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
+    const follow = () => {
+      const strip = document.querySelector('.mathmaster-assignment-unified-nav');
+      const top = strip ? strip.getBoundingClientRect().bottom + 8 : questionNow()?.getBoundingClientRect().top ?? 0;
+      style.setProperty('--sv-q-calculator-top', `${Math.max(8, Math.round(top))}px`);
+    };
     const tell = () => {
-      const question = document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
+      const question = questionNow();
+      if (!question) return;
       const { left, top, width } = question.getBoundingClientRect();
       const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
       style.setProperty('--sv-q-calculator-x', `${box.x}px`);

@@ -391,6 +391,21 @@ const frame = () => [
     check(errors.length === 0, `${label}, no page error`, errors.join('; '));
     await close();
   }])),
+  ['frame: a screen with no strip of its own', async () => {
+    // Recovery and My Path show questions with no assignment navigator: the frame must hold there too.
+    const { page, errors, close } = await openQuestion('classwork/8', { prepare: (target) => target.addInitScript(() => {
+      new MutationObserver(() => document.querySelectorAll('.mathmaster-assignment-unified-nav').forEach((nav) => nav.classList.remove('mathmaster-assignment-unified-nav'))).observe(document, { subtree: true, childList: true });
+    }) });
+    await press(page, /alculator$/);
+    await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => {
+      const box = (query) => document.querySelector(query)?.getBoundingClientRect();
+      const [calculator, work] = [box('.mathmaster-calculator-panel'), box('.math-tool-workspace')];
+      return { layout: document.documentElement.dataset.questionLayout, strip: Boolean(document.querySelector('.mathmaster-assignment-unified-nav')), beside: calculator?.right <= work?.left };
+    });
+    check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
+    await close();
+  }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);
