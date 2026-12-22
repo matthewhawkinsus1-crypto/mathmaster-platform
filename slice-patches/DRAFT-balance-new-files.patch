@@ -381,10 +381,10 @@ index 000000000..ff7293a46
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..6fcadc375
+index 000000000..506c8c9de
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,293 @@
 +import React, { useEffect, useRef, useState } from 'react';
 +import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
 +import usePersistentToolState from '../shared/usePersistentToolState.js';
@@ -396,14 +396,17 @@ index 000000000..6fcadc375
 +import { balanceScaleGrader } from '../../../functions/shared/serverGrading/tools/balanceScale.mjs';
 +import {
 +  BALANCE_LIMITS,
++  BALANCE_SIDES,
 +  applyMove,
 +  applyToSide,
 +  balanceEquationOf,
 +  breakText,
 +  equationText,
++  isBalanceMove,
 +  levelsScale,
 +  moveText,
 +  otherSide,
++  plainMove,
 +  readBreaks,
 +  replayMoves,
 +  sideText,
@@ -458,6 +461,12 @@ index 000000000..6fcadc375
 +  if (Array.isArray(value) && replay.legal) return { value, issues: [] };
 +  return { value: list.slice(0, replay.applied), issues: ['moves-repaired'] };
 +};
++// Half a step: one pan changed and the other waiting. Kept as a draft so that Undo takes back one press at a time.
++const restoreHalf = (value) => {
++  if (value === null) return { value: null, issues: [] };
++  const readable = value && typeof value === 'object' && BALANCE_SIDES.includes(value.side) && isBalanceMove(value.move);
++  return readable ? { value: { side: value.side, move: plainMove(value.move) }, issues: [] } : { value: null, issues: ['unreadable-step'] };
++};
 +const restoreBreaks = (value) => ({ value: readBreaks(value), issues: Array.isArray(value) ? [] : ['unreadable-breaks'] });
 +
 +export default function BalanceScale({ questionData = {}, onAction }) {
@@ -470,7 +479,7 @@ index 000000000..6fcadc375
 +  const [op, setOp] = useState('add');
 +  const [amounts, setAmounts] = useState({ plain: 1, scaling: 2 });
 +  const [of, setOf] = useState('ones');
-+  const [pending, setPending] = useState(null);
++  const [half, setHalf] = usePersistentToolState('half', null, { normalize: restoreHalf });
 +  const [broken, setBroken] = useState(null);
 +  const [said, setSaid] = useState(START_WORDS);
 +  const [note, setNote] = useState('');
@@ -488,16 +497,18 @@ index 000000000..6fcadc375
 +    return () => window.clearTimeout(timer);
 +  }, [broken]);
 +
-+  const undo = useFieldUndoHistory({
++  // The work bar's Undo. The tool draws none of its own.
++  useFieldUndoHistory({
 +    questionData,
-+    fields: { moves: [moves, setMoves] },
++    fields: { moves: [moves, setMoves], half: [half, setHalf] },
 +    onRestore: (restored) => {
 +      clearFeedback();
-+      setPending(null);
 +      setBroken(null);
 +      setNote('');
-+      const back = equation ? replayMoves(equation, restored?.moves ?? []).pans : null;
-+      setSaid(back ? `A move was taken back. The scale is level: ${equationText(back)}.` : 'A move was taken back.');
++      if (!equation) return;
++      const { moves: to = moves, half: waiting = half } = restored || {};
++      const back = equationText(replayMoves(equation, to).pans);
++      setSaid(waiting ? `Taken back. Only the ${waiting.side} pan has "${moveText(waiting.move)}", and the scale is tipping. Do the same to the ${otherSide(waiting.side)} pan.` : `Taken back. The scale is level: ${back}.`);
 +    },
 +  });
 +
@@ -514,12 +525,14 @@ index 000000000..6fcadc375
 +  }
 +
 +  const pans = replayMoves(equation, moves).pans;
++  // A restored half step counts only if both pans can still take it.
++  const pending = half && applyMove(pans, half.move).ok ? half : null;
 +  const scaling = op === 'multiply' || op === 'divide';
 +  const amount = scaling ? amounts.scaling : amounts.plain;
 +  const move = scaling ? { op, n: amount } : { op, n: amount, of };
 +  // While a step is half done, the changed pan shows what it now holds.
-+  const half = broken || pending;
-+  const drawn = half ? { ...pans, [half.side]: applyToSide(pans[half.side], half.move).side } : pans;
++  const changed = broken || pending;
++  const drawn = changed ? { ...pans, [changed.side]: applyToSide(pans[changed.side], changed.move).side } : pans;
 +
 +  const stepAmount = (delta) => setAmounts({ ...amounts, [scaling ? 'scaling' : 'plain']: steppedAmount(scaling, amount, delta) });
 +  const amountKey = (event) => {
@@ -531,7 +544,7 @@ index 000000000..6fcadc375
 +
 +  const breakScale = (entry, words) => {
 +    setBreaks([...breaks, entry].slice(-BALANCE_LIMITS.breaks));
-+    setPending(null);
++    setHalf(null);
 +    setBroken({ side: pending.side, move: pending.move });
 +    setSaid(`The scale broke. ${words} That step was taken back.`);
 +    play('broke');
@@ -552,7 +565,7 @@ index 000000000..6fcadc375
 +          : 'That is more than the pans can hold. Try a smaller move.');
 +        return;
 +      }
-+      setPending({ side, move });
++      setHalf({ side, move });
 +      setSaid(`${sentence(moveText(move))} on the ${side} pan: it now holds ${sideText(applyToSide(pans[side], move).side)}. The scale is tipping. Do the same to the ${otherSide(side)} pan.`);
 +      play('tick');
 +      return;
@@ -569,20 +582,14 @@ index 000000000..6fcadc375
 +    }
 +    const next = applyMove(pans, pending.move).pans;
 +    setMoves([...moves, pending.move]);
-+    setPending(null);
++    setHalf(null);
 +    setSaid(`${sentence(moveText(pending.move))} on both pans. The scale is level: ${equationText(next)}.`);
 +    play('level');
 +  };
 +
-+  const takeBack = () => {
-+    if (!pending) { undo.undo(); return; }
-+    setPending(null);
-+    setNote('');
-+    setSaid(`Taken off the ${pending.side} pan. The scale is level: ${equationText(pans)}.`);
-+  };
 +  const startOver = () => {
 +    clearFeedback();
-+    setPending(null);
++    setHalf(null);
 +    setBroken(null);
 +    setNote('');
 +    setMoves([]);
@@ -652,7 +659,6 @@ index 000000000..6fcadc375
 +          </p>
 +          <div className="bs-row">
 +            <button type="button" className="bs-submit" data-mm-enter-action="submit" data-balance-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
-+            <button type="button" data-balance-undo="" disabled={locked || (!pending && !undo.canUndo)} onClick={takeBack}>Undo</button>
 +            <button type="button" data-balance-reset="" disabled={locked || (!pending && moves.length === 0)} onClick={startOver}>Start over</button>
 +          </div>
 +          <p className="bs-note" role="alert" data-balance-note="">{note}</p>
@@ -674,7 +680,7 @@ index 000000000..6fcadc375
 +}
 diff --git a/src/tools/balanceScale/BalanceScalePicture.jsx b/src/tools/balanceScale/BalanceScalePicture.jsx
 new file mode 100644
-index 000000000..50d32bc31
+index 000000000..6b611c382
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScalePicture.jsx
 @@ -0,0 +1,74 @@
@@ -726,7 +732,7 @@ index 000000000..50d32bc31
 +      <Strings pieces={layoutPan(side)} />
 +      {layoutPan(side).map((piece, index) => <Piece key={`${piece.kind}-${index}`} piece={piece} index={index} />)}
 +    </g>
-+    <text className={`bs-side${changed ? ' is-changed' : ''}`} x="0" y={SCENE.drop + 36} textAnchor="middle">{sideText(side)}</text>
++    <text className={`bs-side${changed ? ' is-changed' : ''}`} x="0" y={SCENE.drop + 36} textAnchor="middle" fontSize="24">{sideText(side)}</text>
 +  </g>
 +);
 +
@@ -747,14 +753,14 @@ index 000000000..50d32bc31
 +        </g>
 +        <circle className="bs-pivot" cx={pivotX} cy={pivotY} r="9" />
 +        <circle className="bs-plaque" cx={pivotX} cy={pivotY + SCENE.drop + 28} r="19" />
-+        <text className="bs-equals" x={pivotX} y={pivotY + SCENE.drop + 36} textAnchor="middle">{broken || pending ? '?' : '='}</text>
++        <text className="bs-equals" x={pivotX} y={pivotY + SCENE.drop + 36} textAnchor="middle" fontSize="24">{broken || pending ? '?' : '='}</text>
 +      </svg>
 +    </div>
 +  );
 +}
 diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
 new file mode 100644
-index 000000000..76b87161b
+index 000000000..94eb8d70d
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScale.css
 @@ -0,0 +1,130 @@
@@ -831,7 +837,7 @@ index 000000000..76b87161b
 +.mm-balance-scale .can-press { cursor: pointer; }
 +.mm-balance-scale .can-press:hover .bs-press { stroke: var(--mm-primary); stroke-width: 2; stroke-dasharray: 6 4; }
 +.mm-balance-scale .bs-side,
-+.mm-balance-scale .bs-equals { font-size: 24px; font-weight: 800; fill: var(--mm-text-strong); font-variant-numeric: tabular-nums; }
++.mm-balance-scale .bs-equals { font-weight: 800; fill: var(--mm-text-strong); font-variant-numeric: tabular-nums; }
 +.mm-balance-scale .bs-side.is-changed { text-decoration: underline; }
 +.mm-balance-scale .bs-worth { font-weight: 800; }
 +.mm-balance-scale [data-of='x'] .bs-shape { fill: var(--bs-bag); stroke: var(--bs-iron); }
@@ -890,22 +896,21 @@ index 000000000..76b87161b
 +.mm-balance-scale .bs-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }
 diff --git a/src/tools/balanceScale/balanceScalePersistence.js b/src/tools/balanceScale/balanceScalePersistence.js
 new file mode 100644
-index 000000000..c9ff24a96
+index 000000000..d9bb708f2
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScalePersistence.js
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,17 @@
 +/*
 + * What The Balance keeps across a reload, and what it does not
 + * (src/tools/toolStatePersistence.js spreads this in, only while the switch is
 + * on). `entry` is that file's own builder.
 + */
 +export const balanceScalePersistence = (entry) => ({
-+  // The moves (the whole answer) and the times the scale broke are draft-backed.
++  // Draft-backed: the moves (the whole answer), the times the scale broke, and a step half done.
 +  balanceScale: entry(['balanceScale/BalanceScale.jsx', 'balanceScale/BalanceScalePicture.jsx'], {
 +    op: 'The operation picked for the next move. A choice being made, not a move.',
 +    amounts: 'The amount picked for the next move, one for add and subtract and one for multiply and divide. A choice being made, not a move.',
 +    of: "Whether the next move is of ones or of x's. A choice being made, not a move.",
-+    pending: 'One pan changed and the other not yet: half a step, which is not a move. A reload takes it back off, as Undo does.',
 +    broken: 'The scale shown broken for a moment. Presentation only; the break itself is draft-backed.',
 +    said: 'The sentence the live region says about the last step. Regenerated by the next one.',
 +    note: 'Transient line under the buttons, regenerated from the action that raised it.',
@@ -1080,10 +1085,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..84fea3276
+index 000000000..21ac53e1c
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,332 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1154,6 +1159,7 @@ index 000000000..84fea3276
 +  }
 +  assert.fail(`the amount never reached ${n}`);
 +};
++const undo = (page) => page.locator('.mathmaster-desktop-action-bar button', { hasText: 'Undo' }).click();
 +const put = (page, side) => page.click(`[data-balance-put="${side}"]`);
 +const both = async (page, move) => { await pick(page, move); await put(page, 'left'); await put(page, 'right'); };
 +
@@ -1229,9 +1235,13 @@ index 000000000..84fea3276
 +      assert.deepEqual([(await state(page)).pending, (await state(page)).tilt], [null, 0], 'and levels');
 +    }
 +    assert.equal((await state(page)).equation, 'x = −3');
-+    // Undo takes back one move; a wrong Submit is marked wrong; then finish.
-+    await page.click('[data-balance-undo]');
-+    assert.equal((await state(page)).equation, '−2x = 6');
++    // A wrong Submit is marked wrong; then finish.
++    // The work bar's Undo goes back one press at a time: first the second pan, then the first.
++    await undo(page);
++    assert.deepEqual([(await state(page)).equation, (await state(page)).pending], ['−2x = 6', 'left']);
++    assert.match((await state(page)).said, /^Taken back\. Only the left pan has "divide by −2"/);
++    await undo(page);
++    assert.deepEqual([(await state(page)).equation, (await state(page)).pending], ['−2x = 6', null]);
 +    await page.click('[data-balance-submit]');
 +    await page.locator('[data-balance-result]').waitFor();
 +    assert.equal((await graded(page))[0].isCorrect, false);
@@ -1261,12 +1271,12 @@ index 000000000..84fea3276
 +    await shot(page, 'broke');
 +    await page.waitForFunction((root) => !document.querySelector(`${root} .bs-picture`).dataset.balanceBroken, ROOT);
 +    assert.equal((await state(page)).tilt, 0, 'level again');
-+    // The same pan twice breaks it too; Undo on a half step only takes it off.
++    // The same pan twice breaks it too; Undo on a half step takes it off.
 +    await put(page, 'right');
 +    await put(page, 'right');
 +    assert.equal((await state(page)).breaks, 2);
 +    await put(page, 'right');
-+    await page.click('[data-balance-undo]');
++    await undo(page);
 +    assert.deepEqual([(await state(page)).pending, (await state(page)).breaks], [null, 2]);
 +    // Dividing into pieces is refused in words, and is not a break.
 +    await pick(page, { op: 'divide', n: 3 });
@@ -1279,13 +1289,16 @@ index 000000000..84fea3276
 +    await put(page, 'left');
 +    await page.waitForTimeout(4000);
 +    assert.deepEqual([(await state(page)).pending, (await state(page)).breaks], ['left', 2]);
-+    // The finished moves and the breaks outlive a reload; the half step does not.
++    // The moves, the breaks and a half step outlive a reload.
 +    await put(page, 'right');
 +    await put(page, 'left');
 +    await page.reload({ waitUntil: 'networkidle' });
 +    await page.locator(ROOT).waitFor();
 +    const back = await state(page);
-+    assert.deepEqual([back.equation, back.moves, back.breaks, back.pending], ['3x = 15', 1, 2, null]);
++    assert.deepEqual([back.equation, back.moves, back.breaks, back.pending], ['3x = 15', 1, 2, 'left']);
++    await pick(page, { op: 'subtract', n: 5, of: 'ones' });
++    await undo(page);
++    assert.equal((await state(page)).pending, null);
 +    await both(page, { op: 'divide', n: 3 });
 +    await page.click('[data-balance-submit]');
 +    await page.waitForFunction(() => window.__mmGraded.length === 1);

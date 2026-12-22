@@ -22,7 +22,13 @@ What ran in scratch:
 | Switch ledger | 45 hunks, all box b |
 | Lint, writing standard, theme colours | pass |
 
-The full tools and platform suites are still running.
+The tools suite: 2,051 pass, 0 fail. The first full platform run had 4 failures, and three were this tool's:
+
+- **It drew its own Undo.** The product allows only the work bar's. The tool's button is gone, and the work bar's Undo now goes back one press at a time.
+- **One font size was in px.** It is now a size inside the drawing.
+- **It had no draft scene.** That takes one line each in `tests/platform/helpers/toolDraftRender.mjs` and `tests/platform/fixtures/toolDraftScenes.mjs`, two existing test files added to the list below.
+
+The fourth, `testsAffected.test.mjs`, also failed on plain main here because this clone was shallow. With more history it passes. No test was loosened. The browser check passed again after the fixes. The platform suite, the emulator suite and the off-build comparison are running again on the fixed tree (`010a214d1`).
 
 **One correction to the plan.** "No moves spends no try" is true on the screen, which stops a blank Submit. An empty list sent straight to the server is marked wrong and uses a try, as for Plane Space, until the blank-submit lane's patch lands. The declaration already carries the rule that patch reads.
 
@@ -69,8 +75,8 @@ The full tools and platform suites are still running.
 11. `src/platform/contract/authoringIntentV5Core.js`
 12. `src/platform/preflight/assignmentV5PreflightModel.js`
 13. `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`
-14. Possibly `tests/platform/forcedColorsStylesheet.test.mjs`: one line in its list of drawings
-15. For the timer only, as its own patch: `src/QuestionEngine.jsx` and `src/tools/shared/ToolRuntimeContext.jsx`. A tool is not told today whether a student has extra time, so something must tell it.
+14. `tests/platform/forcedColorsStylesheet.test.mjs` (one line in its list of drawings), `tests/platform/helpers/toolDraftRender.mjs` and `tests/platform/fixtures/toolDraftScenes.mjs` (the last two added after the first full run)
+15. Not in this piece. For the later timer patch: `src/QuestionEngine.jsx` and `src/tools/shared/ToolRuntimeContext.jsx`. A tool is not told today whether a student has extra time, so something must tell it.
 
 **Files 1 to 14 are also on Gate Rider's list**, and Plane Space edits most of them. A registry tool cannot be added without them. No new file is shared.
 
