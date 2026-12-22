@@ -36,10 +36,10 @@ index 000000000..09be27cc7
 +]
 diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
 new file mode 100644
-index 000000000..7a0e340f5
+index 000000000..8fa475db2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,57 @@
 +# Path banks: the boxes of PATH-BANK-KEYS-WRONG-EVERY-VERSION
 +
 +Content only: no grader, generator or other product code changes. Every hunk under `functions/seeds/` is box **(d), a fix**. The one hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
@@ -56,6 +56,8 @@ index 000000000..7a0e340f5
 +## Release note
 +
 +**Family versions.** All four families move up by one, so an old copy can be told from a corrected one: M90 and M91 from 2 to 3, M1 and M12 from 1 to 2.
++
++`scripts/lib/asvabAuthoring.mjs` had the ASVAB version fixed at 2 for every family, so it now takes one from the family that states it. The four ASVAB author scripts, run on main and with this change, write 1,176 families: 1,174 are the same byte for byte, and the other two are M90 and M91.
 +
 +**Copies that a release does not reach.** When a teacher prepares CCMR practice for an assignment, `hydrateAssignmentCcmr` copies an ASVAB question into it, key and all. A copy made before this release keeps the wrong key after the deploy and after **Refresh ASVAB release**, and preparing CCMR practice again leaves it alone. Only the two ASVAB questions can be there:
 +
