@@ -1,6 +1,6 @@
 # Moving explanations and Classwork notes: the patches
 
-Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5aeb75b`. The two designs are in `docs/plans/2026-12-22-moving-mini-explanations-design.md` and `docs/plans/2026-12-22-guided-notes-design.md` on this branch. The patches name those files and do not carry them, so bring the two designs in with the first one.
+Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5aeb75b`. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
@@ -27,16 +27,18 @@ Each on its own checkout of the exact tree. 0 means passed.
 
 | Patch | sha256 of the patch | Tree after applying | Result |
 | --- | --- | --- | --- |
-| WRITING-STANDARD | `862f4c410b3e3d67a252de424ae1a1f71842717206933d7be334a30ae6988fb7` | `fadd36cdeae6b5bef6b4078ef72dcfab732f21ce` | ledger 0, lint 0, build 0, first load 0, suite 1: 22034 pass, 1 fail, 2 skipped |
-| MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `7ca058904091e1719c3fde790d46985046f51b79` | **running, not finished** |
-| MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `164cf78ac9071a669a77069023066bbd3b4c04f1` | **running, not finished** |
-| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `5c8a42a53a94ba29acdeab3475f99ca06481a6fc` | **running, not finished** |
-| PLATFORM-WORDS | `58ecae95c2e051cd6fb07b0867b65e05bb354d7778977bb99e3a176d72377499` | `37464b2d936ec19c50520ec123bf7816dc8f2413` | **running, not finished** |
+| WRITING-STANDARD | `34c0f4bcf5ef2c65d18329abb5889de5fe0f781d76b3d8d02c1ea9427ed92742` | `1f927b46065b1b0e8cb97f4877e5a94f4fadda9f` | **running, not finished** |
+| MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `4e0b2a05da0823af6be9343956ca4176eb091562` | **running, not finished** |
+| MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `d118d3d867488afbefc8a95ab630511a888845a4` | **running, not finished** |
+| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `2dc5c6152156d2c207bfe12c391a74c23298c2b8` | **running, not finished** |
+| PLATFORM-WORDS | `93222c6acc8523dfbe7e5ff7f9da0031b9b983b14aa8d5e41c85572745b8e8ac` | `fb15e419d53c29d992d04eb480da354115ee5c7a` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | **running, not finished** |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
 
-**The one red in WRITING-STANDARD's suite was this container, not the patch.** `over past pull requests, the affected set includes every test changed alongside the code` (`testsAffected.test.mjs`) reads 80 past merges, and this copy of the repository held only 13. It failed the same way on `main` alone. I fetched the full history and ran that file again: all 5 tests pass, on `main` and on this patch. I did not run the whole suite a second time.
+WRITING-STANDARD was audited once as `862f4c410b3e` (TAKE WITH CHANGES). This is the re-cut with all four changes: money is no longer read as a formula, the problem a platform hint quotes is left out of the count, the page says what is not measured, and the designs are carried. The list went from 3,273 texts to 3,280: 22 came on, 15 came off. No file under `src/` or `functions/` changed in any of the patches above it.
+
+If your copy of the repository has a short git history, `testsAffected.test.mjs` fails, on `main` too: it reads 80 past merges. Fetch the full history first.
 
 An earlier gate of this work was red, and rightly: the new switch had no row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Both switches have one now.
 
@@ -60,7 +62,7 @@ Each fault was put in, the tests were run, and it was taken out. Every one turne
 
 | Patch | Faults | Examples |
 | --- | ---: | --- |
-| WRITING-STANDARD | 4 | a lesson hint grows; an entry is added to the list |
+| WRITING-STANDARD | 7 | a lesson hint grows; an entry is added to the list; money is read as a formula |
 | MOVING-EQUATIONS | 7 | the wrong sign is struck out; the switch ships on; the picture moves under reduced motion |
 | MOVING-GRAPHS | 3 | an old point moves again; the line is drawn before the rise |
 | TIPS-RENAME | 2 | the old name comes back on the card, or in Pre-Flight |

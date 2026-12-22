@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 10:50:20 +0000
+Date: Tue, 22 Dec 2026 13:00:48 +0000
 Subject: [PATCH] Writing standard: a test holds the length of every short
  explanation
 
@@ -10,15 +10,21 @@ No text a student or teacher sees changes.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 ---
+ docs/plans/2026-12-22-guided-notes-design.md  |  271 ++
+ ...6-12-22-moving-mini-explanations-design.md |  334 ++
+ .../2026-12-22-moving-mini-explanations.html  |  143 +
  docs/platform/WRITING_STANDARD.md             |   22 +
- docs/platform/writing-standard/first-list.txt | 3276 ++++++++++++++++
- .../writing-standard/long-explanations.txt    | 3277 +++++++++++++++++
+ docs/platform/writing-standard/first-list.txt | 3283 ++++++++++++++++
+ .../writing-standard/long-explanations.txt    | 3284 +++++++++++++++++
  package.json                                  |    1 +
  scripts/check-writing-standard.mjs            |   48 +
- scripts/lib/writingStandard.mjs               |   76 +
- scripts/lib/writingStandardSurvey.mjs         |  143 +
- tests/platform/writingStandard.test.mjs       |   94 +
- 8 files changed, 6937 insertions(+)
+ scripts/lib/writingStandard.mjs               |   79 +
+ scripts/lib/writingStandardSurvey.mjs         |  159 +
+ tests/platform/writingStandard.test.mjs       |  112 +
+ 11 files changed, 7736 insertions(+)
+ create mode 100644 docs/plans/2026-12-22-guided-notes-design.md
+ create mode 100644 docs/plans/2026-12-22-moving-mini-explanations-design.md
+ create mode 100644 docs/plans/mocks/2026-12-22-moving-mini-explanations.html
  create mode 100644 docs/platform/WRITING_STANDARD.md
  create mode 100644 docs/platform/writing-standard/first-list.txt
  create mode 100644 docs/platform/writing-standard/long-explanations.txt
@@ -27,9 +33,775 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  create mode 100644 scripts/lib/writingStandardSurvey.mjs
  create mode 100644 tests/platform/writingStandard.test.mjs
 
+diff --git a/docs/plans/2026-12-22-guided-notes-design.md b/docs/plans/2026-12-22-guided-notes-design.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddc2c1e456d2072c731edc03670479b80dc4fa8f
+--- /dev/null
++++ b/docs/plans/2026-12-22-guided-notes-design.md
+@@ -0,0 +1,271 @@
++# Guided notes: students fill them in while you teach
++
++**Date:** 2026-12-22. **For:** the owner. **Status:** the owner accepted its recommendations on 22 December 2026. What is built is behind switches that ship off.
++**Read from:** `main` at `d9b7ad8b57e4`. **Its partner page:** `docs/plans/2026-12-22-moving-mini-explanations-design.md`.
++
++You asked whether a lesson could include an **interactive guided notes section**, by the teacher's choice, that **could be graded**. And should it be its own thing, or merge into Classwork?
++
++## The short answer
++
++1. **Merge it into Classwork, as its opening part.** Students see "Notes" first, then "Classwork questions." It is not a new section.
++2. **Off unless a teacher turns it on,** lesson by lesson.
++3. **Three grade choices:** not graded (the default), graded for **finishing**, and maybe later graded for **being right**.
++4. **Notes never change mastery.** Copying what the teacher just said is good learning. It is not proof a student can do it alone.
++5. **Finished notes stay with the student** for the rest of Classwork and Practice. They close for the DOL.
++6. **Start self-paced.** Teacher-controlled reveal comes later.
++
++## 1. What is here today
++
++**A lesson has four sections.** Each has its own rules (`functions/shared/activityPolicies.mjs`).
++
++| Section | Tries | Hints | How it is graded | Counts toward mastery |
++|---|---|---|---|---|
++| Warm-Up | 3 | Yes | Taking part, 5 points | Some (0.8) |
++| **Classwork** | 3 | Yes | Being right | Some (0.9) |
++| Practice | 3 | Yes | Being right, with recovery | Yes (1.0) |
++| DOL | 1 | No | Being right | Most (1.25) |
++
++Quiz, Test and Review also exist, with their own rules.
++
++**Grading.** Each question has a value, from ×0.25 to ×20. A section's grade is the average of its questions, by value (`functions/shared/questionValue.mjs`).
++
++**Google Classroom.** A teacher can post the whole lesson, or post Warm-Up, Classwork, Practice and DOL separately. Each post gets only its own grade. TEAMS keeps the sections apart too.
++
++**Late work.** Classwork can be finished late until the cutoff, and a Late Pass can reopen it. Warm-Up and DOL belong to one class day, so they do not reopen that way.
++
++**While you teach.** The live screen shows which question each student is on and how many are right. It never carries what a student typed. Walkthrough paces the class through **Classwork**.
++
++**Importing.** A lesson file lists its sections and questions. The browser checks it in Pre-Flight, and then the teacher saves it.
++
++### "Guided Notes" is already a name here
++
++MathMaster already has something called Guided Notes. It is **reading only**: short tips behind the Notes button (`src/guidedNotes.js`). Pre-Flight can set them to Automatic, Authored only or Off.
++
++They are a gift for this design. **351 of the 1,729 questions in our lesson files already have written tips, 672 in all.** Many are definitions. This one is real, from *Solving Linear Equations*, first Classwork question:
++
++> **Equation.** An equation is a mathematical sentence that uses an equals sign to show that two expressions are equivalent.
++
++Shorten it, take out one word, and it is a guided note.
++
++To stop the mix-up, I would call the old ones **Tips** and give the new part the name **Notes**.
++
++## 2. Which one should it be?
++
++| | **1. A new section** | **2. A part of Classwork** | **3. Ungraded, attached to the teaching** |
++|---|---|---|---|
++| **For the student** | A fifth section to open and finish | First thing in Classwork | Something on the side |
++| **Can it be graded?** | Yes, in its own column | Yes, inside the Classwork grade | No |
++| **Google Classroom and TEAMS** | New post type, new column, new rules | **Works as it does today** | Nothing to send |
++| **Late work and Late Pass** | New rules | **Same as Classwork** | None |
++| **Live screen and Walkthrough** | Must be taught about it | **Mostly works.** They already follow Classwork. | You could not see who is keeping up |
++| **Risk to real grades** | High. 78 code files name the Classwork section, and each would need a look. | Low, if notes are kept out of accuracy | None |
++
++**My recommendation is 2.** The reasons, in order:
++
++1. **It matches your class.** Teaching happens at the start of Classwork. Notes, then try it.
++2. **Saving, late work, Classroom, TEAMS and Walkthrough already work for Classwork.**
++3. **No extra column.** Nobody wants a "Notes" grade in the gradebook for every lesson.
++4. **It keeps your choice open.** With "not graded" on, option 2 gives you what option 3 offers, plus a way to see who is following.
++
++**What we give up:** you could not post Notes alone to Google Classroom, or give Notes its own category weight. If teachers ask for that later, the part can grow into a section. Going the other way would be much harder.
++
++## 3. What a student sees
++
++You are at the board, teaching *Solving Linear Equations*. On the Chromebook, the student opens Classwork.
++
++**At the top:** Notes · 1 of 4. **One card fills the screen.** There are never four at once.
++
++**Card 1. Fill in the word.** The student taps a word, then the blank.
++
++> An ▢ uses an equals sign to show that two expressions have the same value.
++> Words: *equation · expression · variable*
++
++**Card 2. Finish the example.** The student types the missing pieces.
++
++> 5x + 3 = 2x − 9
++> 3x + 3 = −9   *Subtract* ▢ *from both sides.*
++> 3x = ▢   *Subtract 3 from both sides.*
++> x = ▢   *Divide both sides by 3.*
++
++A **Watch it** button plays the same step as a moving explanation. That is the partner page's design.
++
++**Card 3. Complete the definition.** *A solution is a value that makes the equation* ▢. (true)
++
++**Card 4. A quick sketch.** *Plot the point where y = 2x − 3 crosses the y-axis.* The student taps the graph.
++
++**When a blank is wrong:** a quiet "Not yet, look at the board." After two misses, **Show me** fills it in. Nobody is stuck while the class moves on.
++
++**So every finished note is a correct note.** That matters, because students will study from it.
++
++**After Notes:** the button says "Start Classwork." The filled-in notes now sit behind the **Notes** button, on every Classwork and Practice question in that lesson. They are not there on the DOL, a quiz or a test.
++
++**Words stay short.** One card is one idea, 25 words or fewer, with at most four blanks.
++
++## 4. Who sets the pace?
++
++| | **Self-paced** | **Teacher-led reveal** |
++|---|---|---|
++| **How it works** | All cards are open. Students follow you, or go ahead. | You press "Next note," and the next card opens on every screen. |
++| **Good for** | Absent students, late students, working at home | Keeping everyone together |
++| **Trouble** | Some race ahead | If your internet drops, everyone waits |
++| **What it needs** | Nothing new | A new live signal that students can read, with new security rules. Today the class's pace record is teacher-only on purpose. |
++
++**Recommendation:** self-paced first, with the same cards on your projector. Add teacher-led later as a choice.
++
++When teacher-led comes, three rules protect students:
++- a card that has opened never closes;
++- when class ends, everything opens;
++- a student who was absent is never locked out.
++
++## 5. What you see live
++
++**First version:** today's live screen. Each student's tile already names the question they are on. A card would show as one more item, such as "Notes, 3 of 4."
++
++**Later:** a class strip, such as "Card 2: 21 of 26 finished. 9 students missed blank 1." That tells you to stop and reteach. Counts only. The live signal keeps carrying no student answers.
++
++**After class:** open a student's notes, exactly as they wrote them, and see where they used Show me.
++
++## 6. What "graded" should mean
++
++| Choice | What it means | When |
++|---|---|---|
++| **Not graded** (default) | You see who finished. No points. | First version |
++| **Finishing** | Full credit when every blank is filled in. Half the blanks earns half. Using Show me does not lower it. | Second slice |
++| **Being right** | Credit for blanks right without Show me. | Only if teachers ask |
++
++**Why finishing, not being right?** You just said the answer out loud. A right answer shows a student was listening, which is what a completion grade is for. Grading it for being right rewards whoever copies fastest. It is hardest on students who are absent, still learning English, or slow at writing.
++
++**How much is it worth?** All the notes together count as **one ordinary question (×1)**. If Classwork has 16 ordinary questions, notes are about 6% of it. The teacher can change that number.
++
++**It cannot be switched on after students have started.** That would move grades they already have.
++
++**Google Classroom and TEAMS:** nothing new. Notes are inside the Classwork grade.
++
++**Late:** same as Classwork. A student who was absent can do them at home.
++
++### Why notes should not touch mastery
++
++- Mastery asks, "Can this student do it alone?" Notes are done **with** the teacher, with a word bank and a Show me button.
++- The platform already treats help this way. An example a student asks for marks that try as supported, not independent.
++- If notes counted, a full set could make a skill look learned. My Math Path might then move the student on too soon.
++- It could hurt students, too. One bad day of copying would look like not knowing the math.
++
++So notes stay out of mastery, My Math Path, the difficulty of a student's questions, mistake tracking, and "worth a conversation" signals. Fast right answers and pasting are normal in notes.
++
++This has to be built and tested on purpose. Today everything in Classwork counts by default, and the "do not count toward mastery" setting covers a whole assignment, not one card.
++
++## 7. How a teacher makes notes
++
++**1. Turn tips into blanks (the fastest).** In Pre-Flight, choose **Add notes**. The platform lists the tips the lesson already has. Each tip has a title, so it offers to blank that word. The teacher clicks any word to blank it or put it back.
++
++**2. Turn a worked example into notes.** Pick an example the tool can play, then tick the lines to hide. The tool knows what belongs there, so there is no answer key to type. This starts with equations.
++
++**3. Write by hand.** Type a sentence and select a word. "Make this a blank."
++
++**4. In a lesson file.** Notes sit inside the Classwork section. This is a **proposal**, not something the import reads today:
++
++```json
++{ "role": "classwork", "title": "Classwork",
++  "notes": {
++    "graded": "no",
++    "cards": [
++      { "kind": "sentence",
++        "text": "An [[a]] uses an equals sign to show that two expressions have the same value.",
++        "blanks": { "a": "equation" },
++        "wordBank": ["equation", "expression", "variable"] },
++      { "kind": "example", "equation": "5x + 3 = 2x - 9",
++        "moves": [ { "op": "subtract", "operand": "2x", "hide": "operand" },
++                   { "op": "subtract", "operand": 3, "hide": "line" },
++                   { "op": "divide", "operand": 3, "hide": "line" } ] }
++    ] },
++  "questions": [] }
++```
++
++The `[[a]]` blanks and the `moves` list are already used elsewhere in MathMaster, so authors learn nothing new. The lesson-file guide would explain it.
++
++**What Pre-Flight checks:** every blank has an answer. The answer is in the word bank. The example works out. The example is not one of the lesson's own questions. Cards are short enough.
++
++**Checking uses plain rules, not AI.** Words are matched to the answer. Math goes through the graders we already have.
++
++## 8. Printing
++
++The platform already prints assignments, answer keys and a lesson notes PDF. Notes would add three choices:
++- **Blank notes,** for paper classes and for students without a device;
++- **My notes,** filled in, for a binder;
++- **Teacher copy,** with the answers.
++
++Printed notes done by hand do not come back into the platform. The teacher can mark a student finished.
++
++## 9. Every student can use it
++
++- **Keyboard:** pick a word and place it without a mouse. No dragging is ever required.
++- **Screen reader:** a blank says "blank 1 of 3." The sentence is read whole.
++- **Read aloud, Translate, large text, high contrast, extra time:** the supports a student already has should apply here too.
++- **Spanish:** the platform's own words can be translated. A teacher's own sentence may need the teacher's own Spanish.
++- **Fewer blanks:** a student's plan can start some blanks filled in, and finishing the rest is full credit.
++- **A copy of the notes:** many plans ask for this. The student gets the filled-in version from the start and full completion credit. The support list has no "copy of notes" today, so it would be added.
++- **Sketches:** a graph card always has a typed way to answer.
++
++## 10. What is saved, and for how long
++
++| Saved | Where | How long |
++|---|---|---|
++| The cards and answers | With the lesson. Answers are kept the way the lesson's other answer keys are. | As long as the lesson |
++| What the student filled in, and any Show me | With that student's other answers for that lesson | The same as those answers. Deleted with them when a student is deleted. |
++| Which card the student is on, live | The live signal. It is wiped when they leave. | Minutes |
++
++**No new place for student data** in the first slices. Nothing goes to an AI provider. Keystrokes are not kept.
++
++## 11. What not to build first
++
++1. **Freehand drawing or handwriting that gets graded.** We cannot check it fairly.
++2. **Teacher-led reveal.** It needs new live rules. Learn from self-paced first.
++3. **Grading for being right.**
++4. **A separate Notes section or gradebook column.**
++5. **Typed sentences graded by the computer.** Use word banks.
++6. **Class chat, shared notes or group notes.**
++7. **Points, badges or races on notes.** They reward speed.
++8. **Automatic notes for old lessons.** Offer it, and let the teacher choose.
++
++## 12. The plan
++
++Everything sits behind one switch, off as shipped. With it off, nothing changes for anyone.
++
++| Slice | What | Size | Done when |
++|---|---|---|---|
++| **0** | Rename today's "Guided Notes" to "Tips" on the screens | Small | No screen uses one name for two things |
++| **1. First to ship** | Notes at the start of Classwork. Fill-in-the-word cards only, made from tips or by hand. **Not graded.** Self-paced. Kept behind the Notes button. | Medium | Tests prove no grade and no mastery number moves. The DOL never shows notes. You teach one lesson with it. |
++| **2** | The **finishing** grade. "Copy of notes" and "fewer blanks" supports. | Medium | The Classwork grade is the same in MathMaster, Google Classroom and TEAMS |
++| **3** | Finish-the-example cards, made from the tool's own steps. The lesson-file format. | Medium | The example works out, or it is refused |
++| **4** | Printing. The class strip on the live screen. | Medium | Three printouts match the screen |
++| **5** | Graph cards. Teacher-led reveal, if you still want it. | Large | New rules tested. Nobody is ever locked out. |
++
++**Built in this order with the partner page:** short words and moving equations first. Slice 3 here uses the same step-maker.
++
++**Dates.** Nothing starts before your yes. Nothing goes to `main` during the freeze, 5 to 8 January 2027.
++
++## 13. Questions for you
++
++1. **Notes as the opening part of Classwork, not a new section?** I recommend yes.
++2. **Not graded unless the teacher chooses?** I recommend yes.
++3. **When graded, is it for finishing, not for being right?** I recommend finishing only, to start.
++4. **Is one ordinary question the right weight for all the notes together?** I recommend yes. The teacher can change it.
++5. **Should Show me keep full completion credit?** I recommend yes. You would still see who used it.
++6. **Notes stay out of mastery completely?** I recommend yes.
++7. **Must a student finish Notes before Classwork questions open?** I recommend no. A locked door hurts absent students. Show a reminder instead.
++8. **Can students open their notes during Practice?** I recommend yes. Never on a DOL, quiz or test.
++9. **May we rename today's "Guided Notes" to "Tips"?** I recommend yes.
++10. **Do you want teacher-led reveal soon?** I recommend waiting until you have taught a few lessons with self-paced notes.
++11. **Later, should "Create from my lesson" draft notes from a teacher's own slides?** That tool uses AI on the teacher's file, before any student sees it, and it is off today. No student data would be sent. I recommend not deciding now.
++
++## 14. What I did not check
++
++- **Real lessons and real grades.** I read nothing from production.
++- **Every one of the 78 files.** I counted the files that name Classwork. I did not judge each one.
++- **What happens to a grade when notes sit beside questions** in every screen and report. Slice 2 needs a full list first: the gradebook, Classroom, TEAMS, Practice Pass, Late Pass, reduced workload and the student's own grade page.
++- **Whether the live screen can say "Notes, 3 of 4"** with no change to its security rules. I read the rules but did not try it.
++- **How the server would check notes.** I did not work out whether a card should be stored as a question or as something new. That is the first technical choice in slice 1.
++- **How long districts must keep student answers.** I say only "the same as other answers."
++- **Whether other teachers want this.** I would ask two or three before slice 2.
++- **Shortened wording** in the sample cards is mine. A teacher should approve it.
++- **Sizes** are rough guesses, not measured.
+diff --git a/docs/plans/2026-12-22-moving-mini-explanations-design.md b/docs/plans/2026-12-22-moving-mini-explanations-design.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d026dd09b8b8a1aea7cac70d1873b8b96b4495d5
+--- /dev/null
++++ b/docs/plans/2026-12-22-moving-mini-explanations-design.md
+@@ -0,0 +1,334 @@
++# Mini explanations that move, in fewer words
++
++**Date:** 2026-12-22. **For:** the owner. **Status:** the owner accepted its recommendations on 22 December 2026. What is built is behind switches that ship off.
++**Read from:** `main` at `d9b7ad8b57e4`. **Try the mock:** download `docs/plans/mocks/2026-12-22-moving-mini-explanations.html` and open it in a browser. It is a drawing, not the app.
++**Its partner page:** `docs/plans/2026-12-22-guided-notes-design.md`.
++
++You asked for mini explanations that **move**, use **simple, student-friendly words**, and are **not overwhelming lines of words**. You pictured short videos of the work being done in the tool.
++
++## The short answer
++
++1. **Yes, and much of it is already here.** MathMaster already works a similar problem step by step in a pop-up. For some questions the math tool itself writes every line. What is missing is the movement: the lines slide in together, already finished.
++2. **Do not use video files.** Let the platform's own tools act out the steps. It looks like a tiny video, but a student can pause it, go back, and have it read aloud or translated.
++3. **Let the solver write the steps.** Nobody films anything. The math cannot be wrong, because the tool's own engine makes each line.
++4. **Cut the words at the same time.** Movement on top of 60 words is still 60 words. Section 5 sets limits and shows how a check would hold them.
++5. **Start small, behind a switch:** solving equations first, then graphs.
++
++## 1. What a student gets today
++
++I looked at every place a student gets a short explanation.
++
++| Where | What makes it appear | Does it move? | File (under `src/`) |
++|---|---|---|---|
++| **Hint** | Student presses Hint. Another hint needs another try. | No | `platform/supports/hints/HintPanel.jsx`, `questionHints.js` |
++| **A similar problem, worked out** | Opens by itself before the first Classwork question on a new skill. In other places, when the student asks. | **A little.** Each finished step slides in. | `platform/supports/workedExample/WorkedExamplePlayer.jsx`, `examplePlayer.js` |
++| **"Why this step?"** | Once in a Classwork example, if it has three different reasons | Slides in | same folder, `exampleSlides.js` |
++| **"Spot the mistake"** | After a whole example, when the lesson names a common mistake | No | `spotTheMistake.js` |
++| **"Let's back up"** | After a miss | No | `platform/supports/feedback/backUpStep.js` |
++| **Feedback after a miss** | A wrong answer the platform recognises | No | `platform/supports/feedback/attemptFeedbackPlan.js`, `missDiagnosis.js` |
++| **Practise one like this** | After the last miss on Classwork or Practice. No score. | No | `workedExample/PracticeLikeThis.jsx` |
++| **Notes** (tips and formula cards) | Student presses Notes | No | `GuidedClassworkCoach.jsx`, `guidedNotes.js`, `platform/supports/referenceCards/` |
++| **Worked solution** | After the question closes | No | `SolutionReviewPanel.jsx`, `platform/supports/review/closedQuestionReview.js` |
++| **My Math Path** hint, feedback, solution | After tries, sent by the server | No | `components/student/PathSolutionReview.jsx`, `functions/shared/pathSolutionSupport.mjs` |
++| **Step Algebra** | The student makes a move | **Yes.** The student's own move plays, and canceled terms go away. | `StepByStepAlgebraCore.jsx` |
++| **Graph workspace** | The student plots | No explanation of its own. Help comes from the Hint button. | `InteractiveGraphWorkspace.jsx` |
++| **Scratchpad** | Student opens it | It slides open. It explains nothing. | `ScratchpadOverlay.jsx` |
++| **Calculator techniques** | A checklist and a coach line, live | No. **Switched off today.** | `tools/calculatorTechnique/CalculatorTechnique.jsx` |
++
++**The movement already obeys "reduce motion."** If a student's device asks for less motion, steps just appear.
++
++**DOL, quizzes and tests never show worked examples.** That stays.
++
++### How often the tool itself does the showing
++
++I ran the platform's own code over every lesson file in the repository: 1,729 questions.
++
++- **880** Warm-Up, Classwork, Practice and Review questions have a worked example to show.
++- **114 of those (13%)** are played by the real tool: 71 on a graph, 23 polynomial division, 12 equations, 8 radical equations.
++- **766 (87%)** are words only.
++
++So the biggest job is not the movement. It is getting more examples played by the tool.
++
++## 2. How many words students see today
++
++I measured about 23,000 different explanations: every lesson file, plus the nine My Math Path question banks in `drafts/`. A formula counts as one word when it is marked as math. "Grade" is a standard reading formula (Flesch-Kincaid).
++
++| Explanation | How many different | Middle one | 1 in 10 is longer than | Longest | Reading grade |
++|---|---|---|---|---|---|
++| Hint a teacher or lesson wrote | 2,706 | 13 words | 21 | 35 | 4.9 |
++| **Hint the platform builds** | 863 | **22** | **36** | **64** | 6.5 |
++| "Let's back up" with its choices | 1,077 | 16 | 25 | 42 | 1.5 |
++| Feedback after a miss | 549 | 13 | 22 | 40 | 5.8 |
++| **Tip in Notes** | 506 | **23** | **37** | **64** | 6.2 |
++| Example step, played by the tool | 448 | 9 | 19 | 29 | 2.9 |
++| Example step, words only | 2,504 | 12 | 28 | 49 | 4.1 |
++| "Why" line in an example | 653 | 9 | 17 | 39 | 4.8 |
++| **One whole screen of an example** | 4,255 | **35** | **70** | **103** | 4.6 |
++| **One whole example, start to end** | 609 | **103** | **238** | **509** | 4.7 |
++| "Common mistake" line | 1,079 | 14 | 23 | 41 | 6.9 |
++| Worked solution, one step | 3,137 | 11 | 21 | 51 | 4.2 |
++| **Whole worked solution** | 1,167 | **49** | **89** | **312** | 5.3 |
++| My Math Path hint | 1,549 | 9 | 13 | 32 | 5.3 |
++| My Math Path feedback | 1,555 | 11 | 15 | 33 | 6.4 |
++| My Math Path solution | 5,569 | 30 | 40 | 191 | 7.5 |
++
++**Lines on the screen** (about 60 letters to a line): hints are usually 2 lines and tips 3. One example screen is usually 5 lines, and 1 in 10 is over 8. A whole worked solution is usually 7 lines, and the longest is 34.
++
++**What this says:**
++- Most single lines are fine. **The pile-up is the problem:** the problem, the step, the reason and a note, all on one screen.
++- The platform's **own** hints are wordier than the ones people wrote.
++- The reading grade looks low because sentences are short and split by math. Hard words such as "radicand" are still hard. So I would not trust the grade alone.
++
++### The ten longest while a student is still working
++
++| Words | What | Lesson file | Question |
++|---|---|---|---|
++| 64 | Built-in hint | `L1_Day2_Function_Attributes_Relations` | `q_classwork-2_2_3` |
++| 64 | Built-in hint (same pattern) | `Algebra2_Honors_Thanksgiving_Packet` | `tgp-u1-6` |
++| 64 | Tip in Notes | `Algebra2_Honors_Thanksgiving_Packet` | `tgp-u5-6` |
++| 63 | Tip in Notes | same | `tgp-u7-7` |
++| 60 | Tip in Notes | same | `tgp-u5-2` |
++| 60 | Tip in Notes | same | `tgp-u5-3` |
++| 60 | Tip in Notes | same | `tgp-u5-7` |
++| 57 | Tip in Notes | same | `tgp-u5-5` |
++| 57 | Tip in Notes | same | `tgp-u2-6` |
++| 55 | Tip in Notes | same | `tgp-u5-4` |
++
++Those tips are whole worked examples squeezed into one paragraph. They are the best candidates to become moving ones.
++
++### The ten longest of all
++
++All are worked solutions, shown after the question closes.
++
++| Words | Lesson file or bank | Question |
++|---|---|---|
++| 312 | `L1_Operations_on_Polynomials` | `opp-pr-15` |
++| 232 | `T2_L3_Solving_Systems_with_Matrices` | `l3m-cw-4` |
++| 227 | `L3_Slopes_of_Perpendicular_Lines…` | `l3-wu-2` |
++| 220 | `L2_Vertical_and_Horizontal_Transformations…` | `l2-cw-10` |
++| 193 | same | `l2-cw-3` |
++| 191 | My Math Path, Algebra I | `mm_A_3H_v2_system-error-no-overlap` |
++| 181 | `District_DOL1_Technology_Graph_Analysis_Review` | `q_section-1_1_4` |
++| 179 | `L1_Day2_Function_Attributes_Relations` | `q_classwork-2_2_7` |
++| 178 | My Math Path, grade 7 | `mm_gen_7_7_6B_compound-simulation` |
++| 173 | `L2_Vertical_and_Horizontal_Transformations…` | `l2-wu-3` |
++
++## 3. What a moving explanation looks like
++
++**Solving 5x + 3 = 2x − 9.** The student presses Next, and one step plays for about three seconds:
++
++1. The equation is on the screen: `5x + 3 = 2x − 9`.
++2. An orange tile, `− 2x`, drops onto **both** sides at once.
++3. The `2x` on the right is crossed out.
++4. The new line appears under it, shaded: `3x + 3 = −9`.
++
++Under the picture are two short lines, and nothing else:
++
++> **Subtract 2x from both sides.**
++> Why: now only one side has x.
++
++Then it stops and waits.
++
++**Graphing y = 2x − 3.** A dot pops onto (0, −3). A dashed path goes up 2, then right 1. A second dot pops on. The line draws itself through both.
++
++**On the calculator, solving 0.4x + 15 = 55.** The left side is typed, and its line draws. The right side is typed, and its line draws. A ring lands on the crossing point, (100, 55).
++
++**The buttons:** Back, Play or Pause, Watch this step again, Next, and Your turn at the end. "Play" runs all the steps like a video. In the mock the whole equation takes 16 seconds.
++
++**It never starts by itself, and it never loops.**
++
++## 4. The think tank: ways to make it
++
++### The ways compared
++
++| | **A. A short written script** | **B. The solver writes the steps** | **C. Record a teacher once** | **D. A real video file** |
++|---|---|---|---|---|
++| **How it works** | An author lists the steps. The tool acts them out. | The tool solves a similar problem and hands over its own step list. | A teacher works a problem. The platform saves the moves, not the screen. | Someone films a screen. |
++| **What a student sees in 10 seconds** | Two or three steps, tiles landing or a line drawing | The same, on numbers close to their own question | The same, in the teacher's order and with the teacher's reasons | A voice and a screen. The numbers are fixed. |
++| **Who writes it, and how much** | A lesson author: the moves and one reason per step. About 50 words for five steps. | Nobody, per question. A builder teaches each kind of problem once. | The teacher works it once, then types or picks reasons. | Script, film, edit, caption. Again for every change. |
++| **Can it come from data we have?** | Partly. Lessons can already hold `moves` for equations. | **Yes.** Four step-makers already exist. | Not yet. Calculator items already save named actions. | No |
++| **Can the math be wrong?** | No, if the tool plays it and refuses bad scripts. It does that today. | No. Same reason. | The tool can refuse a wrong move. It cannot judge a clumsy one. | Yes. Nothing checks it. |
++| **Size** | Under 1 KB each | Nothing stored. It is made on the spot. | A few KB each | Megabytes each, usually |
++| **Read aloud, Spanish** | Yes, as text | Yes, and the built-in sentences already have Spanish | The teacher's words may have no Spanish | New captions and a new recording |
++| **Main risk** | Someone must write each one | Covers only the problems the solver knows | Slips and pauses get recorded. Needs an editing screen. | Slow on school internet. Goes stale. |
++
++### The parts that are the same for A, B and C
++
++**First load: zero added.** The student Home page is 691 KB today, and the platform refuses to let it grow by more than 8 KB in all. The example player is a separate 6.8 KB piece, fetched only when an example opens. The movement goes in that piece. My estimate is 4 to 8 KB more, and still nothing on Home. The build's own check would fail if that were wrong.
++
++**Accessibility:**
++- **Reduce motion:** each step appears finished. No math is lost. There is also a "No movement" box for anyone.
++- **Screen reader:** the picture is decoration. The two short lines are what gets read, and "Read it as words" lists the whole thing.
++- **Captions:** the words are always on the screen, so there is nothing to turn on.
++- **Control:** pause, back, replay, and a slow speed. Every button works from the keyboard and is big enough to touch.
++- **Color is never the only clue.** A tile has a border, and a canceled term has a line through it.
++
++**Chromebooks:** use only cheap movement (fade, slide, draw a line). Do not run the big solver inside the pop-up. The mock ran at a steady 60 pictures a second with the computer slowed to a sixth of its speed. That is a good sign, **not** proof: it was the mock, not the app, and not a real school Chromebook.
++
++**How it is tested:**
++- the last picture of each step equals the line the tool's engine gives;
++- Back and Next always land on the same picture;
++- pause holds, nothing plays by itself, nothing loops;
++- with reduce motion on, nothing moves and every line is there;
++- a phone, 200% text, dark mode and high contrast all work;
++- no moving example appears on a DOL, quiz or test;
++- the student's own answer is never shown early. The existing leak check stays in front.
++
++### What I recommend: B, played by A
++
++**The solver writes the script. One player acts it out.** A lesson author can still write their own script for a problem the solver does not know.
++
++Why:
++- It is the only way that costs nothing per question.
++- Most of the hard part exists. The tool already returns each move as "start with," "same move on both sides," "cancel," and "simplify." Today all of them show at once.
++- It is always a **similar** problem, so it teaches without giving the answer away.
++
++**Leave C for later.** It is a good idea for your own style of teaching, but it needs a recording screen, an editing screen and a place to store recordings. **Skip D.** Teachers can still link their own videos.
++
++**One honest limit.** Movement works for steps. It does not help "explain in words" questions. Those need shorter words, not animation.
++
++### Where movement goes, and where it does not
++
++| Place | Recommendation |
++|---|---|
++| Similar problem, worked out | **Yes. First.** |
++| Tips in Notes that are really worked examples | Yes, later. Turn them into real examples. |
++| Hint | Keep it to words. The example is one press away. |
++| Feedback after a miss | Words, then a "Show me on a similar one" button. Later. |
++| Worked solution after closing | Yes, later. Now it can use the student's own problem. |
++| Calculator techniques | Yes, but only once you switch calculator techniques on. |
++| My Math Path | Later. The server sends those words after each try, and that must not change. |
++
++## 5. The writing standard
++
++### The limits
++
++"Today" is the share that already fits that one limit.
++
++| | Limit | Aim for | Today |
++|---|---|---|---|
++| **A step** | 15 words | 10 | 83% of tool-played steps, 63% of words-only steps |
++| **A "why"** | 12 words, one sentence | 8 | 74% |
++| **A hint** | 20 words, two sentences | 13 | 89% of written hints, **43% of built-in hints** |
++| **Feedback after a miss** | 20 words | 13 | 88% |
++| **A tip in Notes** | 25 words | 20 | 61% |
++| **One sentence** | 15 words | 10 | 55% of built-in hints, 89% of written hints |
++| **One screen** (not counting the problem) | 30 words, 4 lines | 20 | 77% of example steps |
++| **One example** | 8 screens. Longer ones split into Part 1 and Part 2. | 6 | Middle is 7. Longest is 17. |
++| **Movement in one step** | 4 seconds | 3 | n/a |
++| **Reading grade** | 5 for grades 6 to 8. 6 for Algebra I and up. | lower | See below |
++
++**The rules in words:**
++1. One idea per step.
++2. Say the action first: "Subtract 3 from both sides."
++3. Use the real numbers, not "the constant."
++4. A math word is fine if the lesson taught it. Never two new ones in a line.
++5. No "note that," "in order to," "respectively," or "it follows that."
++6. If the picture shows it, do not also write it.
++7. Short must still be true.
++
++**The reading grade is a warning, not a pass or fail.** The formula is shaky on short lines. The plain sentence "Everything inside the parentheses gets the power" scores grade 10.7. So measure it on a whole example, leave out taught math words, and let a person decide.
++
++### Five real explanations, before and after
++
++**1. Built-in hint, 64 words, grade 7.9** (`functionFeatures.js`, seen on `q_classwork-2_2_3`)
++> Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases. The turning x-value itself belongs to neither open interval. Solve |x + 2| − 3 = 0 to find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there.
++
++**After: two hints, 16 and 17 words.** The second waits for the next try.
++> Find the turning point. Is the graph going up or down on each side of it?
++
++> Where does the graph cross the x-axis? Is it above or below the axis on each side?
++
++*Movement, on a similar graph:* a dot rides the V from left to right. The side going down and the side going up light up in turn.
++
++**2. Written hint, 35 words, one 33-word sentence** (`l2-pr-1`, graphing f(x − 7))
++> Inside changes act on x in the opposite way you might expect: subtracting inside the parentheses moves the graph right, adding moves it left, and multiplying x by a factor smaller than one stretches it.
++
++**After: 14 words.** The stretch part goes, because this question has no stretch.
++> Changes next to x work backwards. Subtracting inside the parentheses moves the graph right.
++
++*Movement:* the line y = x slides right, one square at a time.
++
++**3. "Why" line, 38 words, grade 11.1** (`reh-cw-1`)
++> Raising a product or quotient to a power raises every factor, so each exponent is multiplied by the power. The denominator of a rational exponent names a root and the numerator names a power: take the root first.
++
++**After: two steps, 6 and 12 words.**
++> Each factor inside gets the power.
++
++> The bottom number is the root. The top number is the power.
++
++*Movement:* the outside power lands on each factor. Then the bottom number moves into the crook of a root sign.
++
++**4. Tip in Notes, 36 words with its title, grade 11.1** (`guidedNotes.js`, seen on `srh-cw-2`)
++> Choose the inverse operation. Identify the operation attached to the target variable. Apply the inverse operation to both sides so the equation stays balanced; do not simplify a side until the operation has actually been applied.
++
++**After: 11 words.**
++> What is being done to x? Undo it on both sides.
++
++*Movement:* the tile drops onto both sides, as in section 3.
++
++**5. Example step, 49 words** (`srh-cw-2`)
++> The factor pairs of −12: 1 and −12 add to −11; −1 and 12 add to 11; 2 and −6 add to −4; −2 and 6 add to 4; 3 and −4 add to −1; −3 and 4 add to 1. The pair 3 and −4 adds to −1.
++
++**After: 16 words.**
++> Find two numbers that multiply to −12 and add to −1. They are 3 and −4.
++
++*Movement:* the pairs appear one at a time with their sums. Each wrong sum fades. The pair 3 and −4 stays.
++
++### How a check would hold the line
++
++1. **One small checker** counts words, sentence length and screens. It uses no AI.
++2. **A test in the platform's checks** runs it over every lesson file and every hint the platform builds. My measuring run did the same job in under a minute.
++3. **Too long means the test fails** and names the file, the question and the count. For example: `l2-pr-1, hint 2: 35 words, limit 20`.
++4. **Old ones do not block work.** Today's long ones go on a list. The list may get shorter, never longer. The platform already guards its page size this way.
++5. **Teachers get a friendly note, never a wall.** Pre-Flight would say "This hint is 35 words. Students read short ones best (20 or fewer)." They can still publish.
++6. **The lesson-writing guide gets the same numbers,** so new lessons start short.
++
++**Shortening is not free.** Built-in sentences have matching Spanish, and some tests hold their wording. Each rewrite updates both.
++
++## 6. The first slice, and the plan
++
++Everything sits behind one switch, off as shipped, in the same place as the calculator techniques switch. With it off, students see exactly what they see today.
++
++| Slice | What | Size | Done when |
++|---|---|---|---|
++| **0** | The checker, in report-only mode. No student sees a change. | Small | The numbers in section 2 come out of one command |
++| **1. First to ship** | **Equations move.** Tile lands, terms cancel, new line appears. Play, Pause, Replay, reduce motion. Shorter "why" lines for those. | Small | All tests in section 4 pass. You try it on a school Chromebook. |
++| **2** | **Graphs move.** Dots, rise and run, the line, the shading. | Medium | The 71 graph examples in today's lessons play |
++| **3** | **More equations are played by the tool:** parentheses, fractions, decimals. | Medium to large | Most of the 84 Step Algebra examples that are words only today play as moves |
++| **4** | Shorten the platform's own hints and tips. Turn on the failing test. | Medium | Built-in hints fit in 20 words, English and Spanish |
++| **5** | Division, radicals and systems. Then worked solutions after closing. | Medium | Each kind has its own tests |
++| **6** | Calculator, if techniques are on. Then maybe teacher recordings. | Large | A new design page first |
++
++**Slice 1 is a trial, not the finish.** Only 12 questions in today's lessons play equations by the tool, so students would not see it often yet. Slices 2 and 3 are where it becomes normal. I would build 1 and 2 before turning the switch on for a class.
++
++**Other plans this touches.** Two other design drafts are open: one on solving systems by substitution, and one on using the solver in more places. Both would change the same example boards. Whoever builds first should agree on one way to draw them. Calculator techniques stay with their own plan.
++
++**What to watch in the trial,** using what is already recorded: after the example, did the next question on that skill go right more often? The platform already shows teachers that count.
++
++**Dates.** Nothing starts before your yes. Nothing goes to `main` during the freeze, 5 to 8 January 2027.
++
++## 7. Questions for you
++
++1. **Is "the tool acts it out" what you pictured, instead of a video file?** I recommend yes.
++2. **Should a step play when the student presses Next, and stop after each one?** I recommend yes, with a "Play" button to run them all.
++3. **Do you want a voice?** I recommend no recorded voice. Read aloud already reads each step. We can revisit after the trial.
++4. **Are the limits right: 15 words a step, 12 for a why, 20 for a hint?** I recommend starting there.
++5. **Should teachers be warned or stopped when their hint is too long?** I recommend warned.
++6. **May we shorten explanations inside lessons that already exist?** Your rule so far is to leave them alone. I recommend shortening the platform's own words first, and asking you again lesson by lesson.
++7. **Which class tries it first?** I recommend one of your own Algebra I classes.
++8. **Should there be a "record my own" tool for teachers one day?** I recommend yes, later, with its own page.
++
++No question here needs AI while students work, and no student information leaves the platform.
++
++## 8. What I did not check
++
++- **Real classrooms.** I read nothing from production. Lessons edited in the live app may differ from the repository files.
++- **A real school Chromebook.** I only slowed down a cloud computer, and only for the mock.
++- **Students' own opinions.** The word limits come from the sample and good sense, not from a study.
++- **Some small texts were not counted:** hints that live inside a tool's own stages, answer-format hints, Live Challenge, Recovery and Test Corrections. Reference cards were not counted either; one lesson uses them.
++- **Double counting.** Whole examples and solutions are also counted step by step, so do not add the rows together. A question with changing numbers was measured with one set of numbers.
++- **On a screen played by the tool,** I counted the board's lines and labels, but not the buttons.
++- **Unmarked math.** Many lessons write math as plain text, such as 3x + 5. Each piece then counts as a word, so some counts run high.
++- **The extra size (4 to 8 KB)** is an estimate, and so are the slice sizes.
++- **Spanish.** I did not write or check Spanish for the five rewrites.
+diff --git a/docs/plans/mocks/2026-12-22-moving-mini-explanations.html b/docs/plans/mocks/2026-12-22-moving-mini-explanations.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd6e0c8dae7c7f1d11ab5afe6c78e96c6f63a1e3
+--- /dev/null
++++ b/docs/plans/mocks/2026-12-22-moving-mini-explanations.html
+@@ -0,0 +1,143 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Mock: moving mini explanations</title>
++<!-- A THROWAWAY DESIGN MOCK. It imports nothing from the app and nothing from the internet.
++     It goes with docs/plans/2026-12-22-moving-mini-explanations-design.md.
++     Every picture is drawn from (which movie, which step, which moment): draw() below. -->
++<style>
++:root { --bg:#eef2f8; --card:#fff; --ink:#1c2430; --soft:#5a6678; --line:#c9d3e2; --blue:#1558b0; --blue-soft:#e5eefb; --orange:#a94400; --orange-soft:#fff0e3; --green:#146c36; --green-soft:#e6f5ea; }
++@media (prefers-color-scheme: dark) { :root { --bg:#10151d; --card:#1a212c; --ink:#eef2f8; --soft:#aab6c8; --line:#3b4759; --blue:#8ab8ff; --blue-soft:#1f3150; --orange:#ffb27a; --orange-soft:#44301f; --green:#8fd9a8; --green-soft:#1d3a28; } }
++* { box-sizing:border-box; }
++body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui, sans-serif; }
++main { max-width:680px; margin:0 auto; }
++h1 { font-size:20px; margin:0 0 4px; } .about { color:var(--soft); margin:0 0 12px; font-size:15px; }
++button, select { font:inherit; min-height:44px; padding:6px 14px; border-radius:22px; border:1px solid var(--blue); background:var(--card); color:var(--blue); font-weight:700; cursor:pointer; }
++button:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
++button[aria-pressed="true"], .go { background:var(--blue); color:var(--card); }
++button[aria-disabled="true"] { opacity:.5; cursor:default; border-style:dashed; }
++.tabs, .controls { display:flex; flex-wrap:wrap; gap:8px; }
++.sheet { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:12px; }
++.problem { margin:0 0 10px; font-weight:700; }
++.dots { display:flex; gap:6px; margin:0 0 10px; } .dots i { width:22px; height:7px; border-radius:4px; border:1px solid var(--blue); } .dots i.on { background:var(--blue); }
++.stage { height:270px; display:grid; place-items:center; overflow:hidden; border-radius:12px; background:var(--bg); }
++.words { min-height:84px; margin-top:12px; } .words p { margin:0; } .say { font-size:20px; font-weight:700; } .why { color:var(--soft); }
++.controls { margin-top:12px; align-items:center; } .place { margin-left:auto; color:var(--soft); }
++details { margin-top:12px; } summary { min-height:44px; padding-top:9px; cursor:pointer; color:var(--blue); font-weight:700; }
++.eq { display:grid; gap:12px; font-size:30px; font-variant-numeric:tabular-nums; text-align:center; }
++.row { display:grid; grid-template-columns:1fr 34px 1fr; align-items:center; min-width:min(520px, 86vw); }
++.row > :first-child { text-align:right; } .row > :last-child { text-align:left; }
++.tile { display:inline-block; padding:0 8px; border-radius:8px; border:2px solid var(--orange); background:var(--orange-soft); color:var(--orange); }
++.gone { text-decoration:line-through; text-decoration-thickness:3px; opacity:.55; }
++.res { padding:4px 0; border-radius:10px; background:var(--blue-soft); font-weight:700; } .res.done { background:var(--green-soft); color:var(--green); }
++svg { width:min(270px, 82vw); height:270px; } svg text { font:700 11px system-ui, sans-serif; fill:var(--ink); }
++.ax { stroke:var(--ink); stroke-width:1.5; } .gr { stroke:var(--line); stroke-width:1; } .ln { stroke:var(--blue); stroke-width:3; } .ln2 { stroke:var(--green); stroke-width:3; } .mv { stroke:var(--orange); stroke-width:3; stroke-dasharray:4 4; } .pt { fill:var(--orange); }
++.calc { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; } .calc svg { width:min(230px, 46vw); height:230px; }
++.keys { display:grid; gap:8px; font-size:18px; } .key { border:1px solid var(--line); border-radius:8px; padding:6px 12px; background:var(--card); } .key.press { border:2px solid var(--orange); background:var(--orange-soft); color:var(--orange); font-weight:700; }
++/* The movement. Only position, opacity and a line being drawn: cheap on a Chromebook. */
++.move .new.drop { animation:drop .55s both; } .move .new.fade { animation:fade .5s both; } .move .new.pop { animation:pop .45s both; transform-box:fill-box; transform-origin:center; } .move .new.draw { stroke-dasharray:1; animation:draw .9s linear both; }
++@keyframes drop { from { opacity:0; transform:translateY(-26px); } } @keyframes fade { from { opacity:0; } } @keyframes pop { from { opacity:0; transform:scale(.2); } } @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
++@media (forced-colors: active) { .tile, .key.press, .res { border:2px solid CanvasText; } .ln,.ln2,.mv,.ax { stroke:CanvasText; } }
++</style>
++</head>
++<body>
++<main>
++<h1>Mock: a mini explanation that moves</h1>
++<p class="about">A drawing for a design page. Not the real app, and nothing you do here is saved.</p>
++<div class="tabs" id="tabs"></div>
++<section class="sheet" aria-label="Worked example">
++  <p class="problem" id="problem"></p>
++  <div class="dots" id="dots" aria-hidden="true"></div>
++  <div class="stage" id="stage" aria-hidden="true"></div>
++  <div class="words" aria-live="polite" aria-atomic="true"><p class="say" id="say"></p><p class="why" id="why"></p></div>
++  <div class="controls">
++    <button id="back">Back</button>
++    <button id="play">Play</button>
++    <button id="again">Watch this step again</button>
++    <span class="place" id="place"></span>
++    <button id="next" class="go">Next</button>
++  </div>
++  <div class="controls">
++    <label>Speed <select id="speed"><option value="1.7">Slow</option><option value="1" selected>Normal</option></select></label>
++    <label><input type="checkbox" id="still"> No movement</label>
++  </div>
++  <details><summary>Read it as words</summary><ol id="script"></ol></details>
++</section>
++</main>
++<script>
++// ONE STEP = the words a student reads, and a few moments ("beats") of the picture.
++// In the real thing the lines would come from the tool's own engine, never from a script like this one.
++const eqRow = (l, r, c = '') => `<div class="row ${c}"><span>${l}</span><span>=</span><span>${r}</span></div>`;
++const move = (l, r, t, lGone, rGone, resL, resR, done) => (b, n) => `<div class="eq">${
++  eqRow(`${b >= 2 ? lGone : l}${b >= 1 ? ` <span class="tile ${n(1)} drop">${t}</span>` : ''}`, `${b >= 2 ? rGone : r}${b >= 1 ? ` <span class="tile ${n(1)} drop">${t}</span>` : ''}`)}${
++  b >= 3 ? eqRow(resL, resR, `res fade ${n(3)} ${done ? 'done' : ''}`) : ''}</div>`;
++const X = (x) => 135 + x * 24, Y = (y) => 135 - y * 24;
++const plane = (upTo) => (b, n) => { const has = (k) => upTo > k || (upTo === k && b >= 1); const nw = (k) => (upTo === k ? n(1) : '');
++  let s = '<svg viewBox="0 0 270 270">'; for (let i = -5; i <= 5; i += 1) s += `<line class="${i ? 'gr' : 'ax'}" x1="${X(i)}" x2="${X(i)}" y1="6" y2="264"/><line class="${i ? 'gr' : 'ax'}" y1="${Y(i)}" y2="${Y(i)}" x1="6" x2="264"/>`;
++  if (has(3)) s += `<line pathLength="1" class="ln draw ${nw(3)}" x1="${X(-1)}" y1="${Y(-5)}" x2="${X(4)}" y2="${Y(5)}"/>`;
++  if (has(2)) s += `<line class="mv fade ${nw(2)}" x1="${X(0)}" y1="${Y(-3)}" x2="${X(0)}" y2="${Y(-1)}"/><text class="fade ${nw(2)}" x="${X(0) - 34}" y="${Y(-2) + 4}">up 2</text>`;
++  if (upTo > 2 || (upTo === 2 && b >= 2)) s += `<line class="mv fade ${upTo === 2 ? n(2) : ''}" x1="${X(0)}" y1="${Y(-1)}" x2="${X(1)}" y2="${Y(-1)}"/><circle class="pt pop ${upTo === 2 ? n(2) : ''}" cx="${X(1)}" cy="${Y(-1)}" r="6"/><text x="${X(1) + 9}" y="${Y(-1) + 14}">(1, −1)</text>`;
++  if (has(1)) s += `<circle class="pt pop ${nw(1)}" cx="${X(0)}" cy="${Y(-3)}" r="6"/><text x="${X(0) + 9}" y="${Y(-3) + 14}">(0, −3)</text>`;
++  if (has(4)) s += `<circle class="pt pop ${nw(4)}" cx="${X(3)}" cy="${Y(3)}" r="6"/><text x="${X(3) - 42}" y="${Y(3) - 6}">(3, 3)</text>`;
++  return `${s}</svg>`; };
++const calc = (upTo) => (b, n) => { const has = (k) => upTo > k || (upTo === k && b >= 2); const nw = (k) => (upTo === k ? n(2) : '');
++  const cx = (x) => 20 + x * 1.3, cy = (y) => 210 - y * 2.4; let s = '<svg viewBox="0 0 230 230"><line class="ax" x1="20" x2="225" y1="210" y2="210"/><line class="ax" x1="20" x2="20" y1="10" y2="210"/>';
++  if (has(1)) s += `<line pathLength="1" class="ln draw ${nw(1)}" x1="${cx(0)}" y1="${cy(15)}" x2="${cx(150)}" y2="${cy(75)}"/>`;
++  if (has(2)) s += `<line pathLength="1" class="ln2 draw ${nw(2)}" x1="${cx(0)}" y1="${cy(55)}" x2="${cx(150)}" y2="${cy(55)}"/>`;
++  if (has(3)) s += `<circle class="pt pop ${nw(3)}" cx="${cx(100)}" cy="${cy(55)}" r="6"/><text x="${cx(100) - 30}" y="${cy(55) - 12}">(100, 55)</text>`;
++  const key = (k, t) => (upTo >= k ? `<span class="key ${upTo === k && b >= 1 ? 'press' : ''}">${t}</span>` : '');
++  return `<div class="calc">${s}</svg><div class="keys">${key(1, 'y = 0.4x + 15')}${key(2, 'y = 55')}${key(3, 'Tap the point')}</div></div>`; };
++const MOVIES = [
++  { tab: 'Solve an equation', problem: 'Solve 5x + 3 = 2x − 9.', steps: [
++    { say: 'Get x alone. Do the same thing to both sides.', why: '', beats: 1, draw: () => `<div class="eq">${eqRow('5x + 3', '2x − 9')}</div>` },
++    { say: 'Subtract 2x from both sides.', why: 'Why: now only one side has x.', beats: 4, draw: move('5x + 3', '2x − 9', '− 2x', '5x + 3', '<span class="gone">2x</span> − 9', '3x + 3', '−9') },
++    { say: 'Subtract 3 from both sides.', why: 'Why: this undoes the + 3.', beats: 4, draw: move('3x + 3', '−9', '− 3', '3x <span class="gone">+ 3</span>', '−9', '3x', '−12') },
++    { say: 'Divide both sides by 3.', why: 'Why: this undoes 3 times x.', beats: 4, draw: move('3x', '−12', '÷ 3', '<span class="gone">3</span>x', '−12', 'x', '−4', true) },
++    { say: 'Check: put −4 in for x. Both sides are −17.', why: 'Why: equal sides mean the answer works.', beats: 3, draw: (b, n) => `<div class="eq">${eqRow('5x + 3', '2x − 9')}${b >= 1 ? eqRow('5(−4) + 3', '2(−4) − 9', `fade ${n(1)}`) : ''}${b >= 2 ? eqRow('−17', '−17', `res done fade ${n(2)}`) : ''}</div>` }] },
++  { tab: 'Draw a line', problem: 'Graph y = 2x − 3.', steps: [
++    { say: 'Start with the −3. Then use the slope, 2.', why: '', beats: 1, draw: plane(0) },
++    { say: 'Plot (0, −3).', why: 'Why: when x is 0, y is −3.', beats: 2, draw: plane(1) },
++    { say: 'Go up 2 and right 1. Plot (1, −1).', why: 'Why: slope 2 means up 2 for every 1 right.', beats: 3, draw: plane(2) },
++    { say: 'Draw the line through both points.', why: 'Why: two points set one line.', beats: 2, draw: plane(3) },
++    { say: 'Check (3, 3): 2 times 3, minus 3, is 3.', why: 'Why: a point on the line fits the rule.', beats: 2, draw: plane(4) }] },
++  { tab: 'Use the calculator', problem: 'Solve 0.4x + 15 = 55 by graphing.', steps: [
++    { say: 'Graph each side. Then find where they cross.', why: '', beats: 1, draw: calc(0) },
++    { say: 'Type the left side: y = 0.4x + 15.', why: 'Why: this line shows the left side.', beats: 3, draw: calc(1) },
++    { say: 'Type the right side: y = 55.', why: 'Why: this line shows the right side.', beats: 3, draw: calc(2) },
++    { say: 'Tap the crossing point. It is (100, 55).', why: 'Why: here the two sides are equal, so x = 100.', beats: 3, draw: calc(3) }] },
++];
++const $ = (id) => document.getElementById(id);
++const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
++let movie = 0, step = 0, beat = 0, playing = false, timer = 0;
++$('still').checked = wantsStill.matches; wantsStill.addEventListener('change', (e) => { $('still').checked = e.matches; settle(); });
++const now = () => MOVIES[movie].steps[step];
++// The picture is a pure function of (movie, step, beat), so Back, Pause and "No movement" need no undo.
++const draw = (moving) => { $('stage').className = `stage ${moving && !$('still').checked ? 'move' : ''}`; $('stage').innerHTML = now().draw(beat, (k) => (k === beat ? 'new' : '')); };
++const words = () => { const m = MOVIES[movie]; $('problem').textContent = m.problem; $('say').textContent = now().say; $('why').textContent = now().why;
++  $('place').textContent = `${step + 1} of ${m.steps.length}`; $('dots').innerHTML = m.steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
++  const last = step === m.steps.length - 1; $('next').textContent = last ? 'Your turn' : 'Next'; $('back').setAttribute('aria-disabled', step === 0);
++  document.querySelectorAll('#tabs button').forEach((t, i) => t.setAttribute('aria-pressed', i === movie)); };
++const stop = () => { clearTimeout(timer); playing = false; $('play').textContent = 'Play'; };
++const settle = () => { clearTimeout(timer); beat = now().beats - 1; draw(false); };
++const run = () => { clearTimeout(timer); const wait = 800 * Number($('speed').value);
++  if ($('still').checked) beat = now().beats - 1;
++  if (beat < now().beats - 1) { timer = setTimeout(() => { beat += 1; draw(true); run(); }, wait); return; }
++  if (!playing) return;
++  if (step >= MOVIES[movie].steps.length - 1) { stop(); return; }            // it ends; it never loops
++  timer = setTimeout(() => { step += 1; begin(); }, wait * 3); };           // time to read before the next step
++const begin = () => { beat = $('still').checked ? now().beats - 1 : 0; words(); draw(true); run(); };
++$('tabs').innerHTML = MOVIES.map((m) => `<button>${m.tab}</button>`).join('');
++document.querySelectorAll('#tabs button').forEach((t, i) => t.addEventListener('click', () => open(i)));
++$('next').onclick = () => { stop(); if (step < MOVIES[movie].steps.length - 1) { step += 1; begin(); } else { $('say').textContent = 'Here the student’s own question opens.'; $('why').textContent = ''; } };
++$('back').onclick = () => { if (step === 0) return; stop(); step -= 1; words(); settle(); };
++$('again').onclick = () => { stop(); begin(); };
++$('play').onclick = () => { if (playing) { stop(); return; } playing = true; $('play').textContent = 'Pause';
++  const done = beat >= now().beats - 1; if (done && step >= MOVIES[movie].steps.length - 1) { step = 0; begin(); } else if (done) { step += 1; begin(); } else run(); };
++$('still').onchange = () => { if ($('still').checked) { stop(); settle(); } };
++const open = (i) => { stop(); movie = i; step = 0; beat = 0; words(); draw(false); $('script').innerHTML = MOVIES[i].steps.map((s) => `<li>${s.say} ${s.why}</li>`).join(''); };
++open(0);
++</script>
++</body>
++</html>
 diff --git a/docs/platform/WRITING_STANDARD.md b/docs/platform/WRITING_STANDARD.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..193f733828a957965f1ac62f08bb352b292bc532
+index 0000000000000000000000000000000000000000..bf1ddbe169235e079e498a01258cf6f146d93cc4
 --- /dev/null
 +++ b/docs/platform/WRITING_STANDARD.md
 @@ -0,0 +1,22 @@
@@ -47,20 +819,20 @@ index 0000000000000000000000000000000000000000..193f733828a957965f1ac62f08bb352b
 +| One example screen | 30 | not counting the problem |
 +| One example | | 8 screens |
 +
-+In a hint, feedback or a tip, no sentence is over 15 words. A formula between `$` signs counts as one word.
++In a hint, feedback or a tip, no sentence is over 15 words. A formula between `$` signs counts as one word. Money does not: in "$5 for a child and $9 for an adult" every word counts, because the count uses the same rule as the student's screen. When a platform hint quotes the problem, the quotation counts as one word: the lesson's author wrote it, not the hint.
 +
 +**What holds it.** `tests/platform/writingStandard.test.mjs` measures every lesson file in `teacher-import-jsons/` and the My Math Path banks in `drafts/`, with the platform's own hints and examples as a student sees them. The texts that were already too long are listed in `docs/platform/writing-standard/long-explanations.txt`. That list may only get shorter.
 +
 +- **The test says a text is too long:** shorten it. `npm run check:writing` prints each one with its file and question.
 +- **The test says a text is no longer too long:** run `npm run check:writing -- --shrink` and commit the list.
 +
-+**What it does not cover.** The reading grade is not tested: the formula is unreliable on one short line. "Let's back up", reference cards, a My Math Path solution and a lesson's "common mistake" line have no limit. A teacher is not stopped: nothing in Pre-Flight reads these limits yet.
++**What it does not cover.** Two things a student does read are not measured: the feedback the platform itself writes after a miss (a lesson's own feedback is measured), and every Spanish text. The reading grade is not tested: the formula is unreliable on one short line. "Let's back up", reference cards, a My Math Path solution and a lesson's "common mistake" line have no limit. A teacher is not stopped: nothing in Pre-Flight reads these limits yet.
 diff --git a/docs/platform/writing-standard/first-list.txt b/docs/platform/writing-standard/first-list.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb4153f398ea
+index 0000000000000000000000000000000000000000..8c733fcc0d62227272aa37f1b9380062c47a10bf
 --- /dev/null
 +++ b/docs/platform/writing-standard/first-list.txt
-@@ -0,0 +1,3276 @@
+@@ -0,0 +1,3283 @@
 +# The keys of long-explanations.txt on the day the writing standard began.
 +# Never edited: tests/platform/writingStandard.test.mjs pins this file, and
 +# nothing may be on the other list that is not here.
@@ -537,7 +1309,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:1dff9cdc170a
 +hint:1e0b446d6202
 +hint:1e51bc81f16b
-+hint:1e789bdd54fd
 +hint:1f1c09216e14
 +hint:1f22d1928ecd
 +hint:1f9b7d669afe
@@ -582,6 +1353,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:28337337168a
 +hint:28742a4927be
 +hint:28b8858528fd
++hint:28de425e1442
 +hint:290ce14f34d0
 +hint:29792c8d446e
 +hint:29af7eae1d0f
@@ -600,6 +1372,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:2d45f8a96575
 +hint:2d7db1d763dd
 +hint:2d7ed12e297a
++hint:2d8946aac9ef
 +hint:2d924b89b12c
 +hint:2dd2586ea8e1
 +hint:2e022216fe3f
@@ -654,7 +1427,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:386aa246f23c
 +hint:38c1ce49e7bb
 +hint:38fe51785a58
-+hint:396a87a7742b
 +hint:399704dfa559
 +hint:39a40ed13457
 +hint:39e56dada9d6
@@ -675,7 +1447,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:3d4a78717031
 +hint:3d6f4829e40d
 +hint:3d8f23c5acd3
-+hint:3d9108b1da06
 +hint:3de806db0313
 +hint:3e0104e7dd11
 +hint:3e015424b658
@@ -715,7 +1486,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:466792bd5c7e
 +hint:46d251398a32
 +hint:46ea484c356e
-+hint:472b5aa1779c
 +hint:47689866fb63
 +hint:477be92aa81b
 +hint:47f62e4427c9
@@ -753,6 +1523,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:4f4ca8f33028
 +hint:4fdcc660406a
 +hint:50364f27581c
++hint:507818bbe149
 +hint:5079c7fb26c8
 +hint:50d36ec9afb6
 +hint:50fd6df447c8
@@ -775,7 +1546,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:54806faad782
 +hint:54f192228169
 +hint:551e894dea7a
-+hint:5550c804bed5
 +hint:555e7a7f5964
 +hint:559b3c5529be
 +hint:55aa83fb2de8
@@ -784,6 +1554,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:566bcdcaaaa9
 +hint:5691037ec41b
 +hint:56c9f96ca690
++hint:56d76cf27117
 +hint:56e8e54e841b
 +hint:56e9fbc025d1
 +hint:56f5dc520991
@@ -971,6 +1742,8 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:80fd979191ee
 +hint:812c6ada3710
 +hint:813b943ad7e6
++hint:81ad8aac332f
++hint:81f1ed6ac1ff
 +hint:81f3556ed182
 +hint:823b434f149f
 +hint:824278dafe00
@@ -1092,6 +1865,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:9da77fa79f1f
 +hint:9dbf7cace81a
 +hint:9e4d38953c95
++hint:9fb9237438a2
 +hint:9fc997a03a21
 +hint:9fd8b67e229d
 +hint:9ff18539e06d
@@ -1127,6 +1901,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:a6f4f4db7153
 +hint:a72a82b24390
 +hint:a75ba17fed8e
++hint:a75cca193691
 +hint:a7c4e9fee337
 +hint:a7f1e3d82fb4
 +hint:a809117d9802
@@ -1204,7 +1979,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:bb6ebf19853a
 +hint:bb862432c1be
 +hint:bb9e974c3974
-+hint:bbff471b0746
 +hint:bc0665ceef05
 +hint:bc14e53737ca
 +hint:bc18555949ba
@@ -1273,7 +2047,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:cb717c1d333b
 +hint:cbb34fde9919
 +hint:cbbfd1b08403
-+hint:cbc515eec596
 +hint:cbd14ddb843e
 +hint:cc455f0308b9
 +hint:cc4e4ac225ed
@@ -1381,7 +2154,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +hint:e542e6d10db1
 +hint:e572f17e2cb2
 +hint:e57731bcd864
-+hint:e5ea6a70bd46
 +hint:e6148ad85e12
 +hint:e61ecb1052ea
 +hint:e66d51bf9b0c
@@ -1714,6 +2486,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:038b2b3c33f7
 +step:03b77561349f
 +step:0456a6c34f12
++step:0488169a738e
 +step:04944293e835
 +step:049c8b7325bd
 +step:050aa36f94c4
@@ -1857,13 +2630,13 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:2270b3e78a07
 +step:22762e85fc52
 +step:2278b48f79b4
-+step:22de220e116b
 +step:22f980e948e4
 +step:2322fa3046d0
 +step:235f32eed0fa
 +step:2371929cf3a6
 +step:239946b7cf11
 +step:23b29cb661b5
++step:23e8cf3f5bb9
 +step:24b08a34bce4
 +step:24d53fb6ccb5
 +step:24d89de48123
@@ -1945,6 +2718,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:36b873968091
 +step:36c0c0d2a4e4
 +step:36dee9304d7a
++step:36ef1e0c9c6a
 +step:372db43c6f34
 +step:373c011a4166
 +step:374b0273c581
@@ -2313,9 +3087,9 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:81666c8296fc
 +step:818206e125a0
 +step:8189501ef929
-+step:8219accbf200
 +step:823eeacb0a9a
 +step:8257fbf14001
++step:82a1de32d87c
 +step:82be9b9a429a
 +step:82e2a35eefa1
 +step:83576540dd67
@@ -2433,7 +3207,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:a0316b901ba2
 +step:a05bffe30e74
 +step:a066c6dac0b8
-+step:a0c9f6658c59
 +step:a118646b0549
 +step:a1fdcedc5052
 +step:a2305f36a1f1
@@ -2520,6 +3293,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:b312cd8b38d0
 +step:b32b2abf4f42
 +step:b33bb0e1d7dc
++step:b34d354b5a0a
 +step:b3ce0e96c87b
 +step:b5210181412f
 +step:b53509a1c0c0
@@ -2542,8 +3316,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:b860f132a623
 +step:b8974f2cc53b
 +step:b8e4b2c2577b
-+step:b8f51360e7d0
-+step:b90f3a89312b
 +step:b91b122b56c2
 +step:b927d65357f7
 +step:b935b4eb0c91
@@ -2628,10 +3400,12 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:c72f8d30030c
 +step:c771d6ae6e9d
 +step:c7ea7bc48616
++step:c7ee62ad9a5e
 +step:c841afd6e6a7
 +step:c86ee1ef10e8
 +step:c8b62ea0d5de
 +step:c8f225003af5
++step:c914ebf653b0
 +step:c924f242f876
 +step:c97c68ce1f83
 +step:c9ce67fd7165
@@ -2783,6 +3557,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:ee7bf9f4f482
 +step:ee99cd8d250f
 +step:eecfda4d0d9d
++step:ef4d8521f2cd
 +step:ef908001c480
 +step:ef9554595e85
 +step:efaa7553bad5
@@ -2858,6 +3633,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:fc766a938adf
 +step:fc9ce593c3a0
 +step:fcac5dce7b84
++step:fcc02d7a8a96
 +step:fd69861e5141
 +step:fdab0479eaea
 +step:fdcb2054df26
@@ -2872,13 +3648,14 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +step:ffa953098aa8
 +step:ffaa28b4e52b
 +tip:032f1f69ddd1
++tip:04ffcaefa785
 +tip:05ca05850f02
 +tip:06de774d7442
 +tip:06f4bbde9fa3
++tip:070e19e1fad9
 +tip:07624ab5ff83
 +tip:07b790e40fda
 +tip:091f1e5ff777
-+tip:0a3d2a74ed5e
 +tip:0a74077db212
 +tip:0c412227cb0b
 +tip:0d22d81ba4ab
@@ -2927,7 +3704,6 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +tip:314994d684de
 +tip:32c0ea0f7c39
 +tip:3300318f9115
-+tip:3362bfd0a968
 +tip:33e172c42596
 +tip:349dbc2892ac
 +tip:35862f275907
@@ -2988,6 +3764,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +tip:60c09c6f68d4
 +tip:62bd15989218
 +tip:631997c47b3f
++tip:64d7da7d9c4f
 +tip:655ec1b6433a
 +tip:663adfd3e410
 +tip:66f53089d877
@@ -3017,6 +3794,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +tip:7b429c09012b
 +tip:7bb3d0fe2b1b
 +tip:7e05eb8cf159
++tip:7e5ab826f475
 +tip:7f6a8b050759
 +tip:7f8834ae05c7
 +tip:801148dbeadd
@@ -3069,6 +3847,7 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +tip:ad2709982d04
 +tip:ad768ca398da
 +tip:ae55c89dd939
++tip:ae6783380712
 +tip:ae99ba24d83c
 +tip:aeea4c824f76
 +tip:aef6af39db12
@@ -3339,10 +4118,10 @@ index 0000000000000000000000000000000000000000..93cc8727a459d7c3a684f59e2ad4fb41
 +why:ffa8cab7f625
 diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d9903ca01
+index 0000000000000000000000000000000000000000..8e8769106bb3a6ddc129c3098e44779cc60b6b00
 --- /dev/null
 +++ b/docs/platform/writing-standard/long-explanations.txt
-@@ -0,0 +1,3277 @@
+@@ -0,0 +1,3284 @@
 +# Short explanations that were already too long when the writing standard began
 +# (scripts/lib/writingStandard.mjs). This list may get shorter, never longer.
 +# To take fixed ones off: npm run check:writing -- --shrink
@@ -3820,7 +4599,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:1dff9cdc170a  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q1  22 words, limit 20; a sentence of 22 words, limit 15
 +hint:1e0b446d6202  platform  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-cw-9  21 words, limit 20; a sentence of 21 words, limit 15
 +hint:1e51bc81f16b  lesson  algebra2-honors-radicals/L2_Operations_with_Radical_Expressions  a2r2-p-10  a sentence of 17 words, limit 15
-+hint:1e789bdd54fd  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_7  25 words, limit 20; a sentence of 25 words, limit 15
 +hint:1f1c09216e14  platform  algebra2-honors-module1/L1_Day1_Interval_Domain_Range  q_warmup-1_1_2  34 words, limit 20; a sentence of 18 words, limit 15
 +hint:1f22d1928ecd  lesson  algebra2-honors-radicals/L2_Operations_with_Radical_Expressions  a2r2-p-2  24 words, limit 20; a sentence of 24 words, limit 15
 +hint:1f9b7d669afe  lesson  algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors  m3t2l1h-pr-12  21 words, limit 20
@@ -3865,6 +4643,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:28337337168a  lesson  algebra2-honors-module2/L2_Dividing_Polynomials  dp-cw-10  a sentence of 17 words, limit 15
 +hint:28742a4927be  lesson  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q04  a sentence of 16 words, limit 15
 +hint:28b8858528fd  lesson  algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors  srh-p-13  a sentence of 17 words, limit 15
++hint:28de425e1442  lesson  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q17  22 words, limit 20
 +hint:290ce14f34d0  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u5-2  a sentence of 16 words, limit 15
 +hint:29792c8d446e  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u11-5  22 words, limit 20; a sentence of 22 words, limit 15
 +hint:29af7eae1d0f  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution  m3t2l2-pr-1  24 words, limit 20; a sentence of 24 words, limit 15
@@ -3883,6 +4662,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:2d45f8a96575  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-17  30 words, limit 20; a sentence of 30 words, limit 15
 +hint:2d7db1d763dd  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-17  30 words, limit 20; 3 sentences, limit 2; a sentence of 16 words, limit 15
 +hint:2d7ed12e297a  lesson  algebra2-honors-radicals/L3_Rational_Exponents  a2r3-p-1  a sentence of 17 words, limit 15
++hint:2d8946aac9ef  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-15  33 words, limit 20; a sentence of 19 words, limit 15
 +hint:2d924b89b12c  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-pr-5  a sentence of 18 words, limit 15
 +hint:2dd2586ea8e1  platform  algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes  q_classwork-2_2_5  42 words, limit 20; a sentence of 42 words, limit 15
 +hint:2e022216fe3f  lesson  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q10  25 words, limit 20
@@ -3937,7 +4717,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:386aa246f23c  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-wu-3  a sentence of 19 words, limit 15
 +hint:38c1ce49e7bb  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-pr-7  23 words, limit 20; a sentence of 16 words, limit 15
 +hint:38fe51785a58  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors  m3t2l5h-p-11  21 words, limit 20; a sentence of 17 words, limit 15
-+hint:396a87a7742b  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_6  27 words, limit 20; a sentence of 27 words, limit 15
 +hint:399704dfa559  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-p-2  26 words, limit 20; a sentence of 16 words, limit 15
 +hint:39a40ed13457  platform  algebra1-module3/T1_L1_Solving_Linear_Equations_Honors  m3l1h-wu-1  a sentence of 17 words, limit 15
 +hint:39e56dada9d6  lesson  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q04  a sentence of 18 words, limit 15
@@ -3958,7 +4737,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:3d4a78717031  lesson  algebra1-dol5/Algebra1_DOL5_Review_Honors  dol5-honors-q32  a sentence of 17 words, limit 15
 +hint:3d6f4829e40d  platform  algebra2-honors-module1/L1_Day1_Interval_Domain_Range  q_warmup-1_1_1  33 words, limit 20; a sentence of 25 words, limit 15
 +hint:3d8f23c5acd3  lesson  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-1_1_2  31 words, limit 20; a sentence of 19 words, limit 15
-+hint:3d9108b1da06  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-12  22 words, limit 20; a sentence of 22 words, limit 15
 +hint:3de806db0313  platform  algebra2-honors-module1/L2_Day2_Transformations  q_classwork-2_2_7  46 words, limit 20; a sentence of 46 words, limit 15
 +hint:3e0104e7dd11  lesson  algebra2-polynomials-radicals/1_Factoring_Polynomials  fp-cw-5  a sentence of 18 words, limit 15
 +hint:3e015424b658  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-pr-2  22 words, limit 20
@@ -3998,7 +4776,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:466792bd5c7e  lesson  algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review  dol2r-pr-16  a sentence of 20 words, limit 15
 +hint:46d251398a32  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-10  22 words, limit 20
 +hint:46ea484c356e  lesson  algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors  a2h-prt-review-17  28 words, limit 20
-+hint:472b5aa1779c  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-16  a sentence of 16 words, limit 15
 +hint:47689866fb63  path  algebra2  mm_A2_8A_v2_quadratic-second-differences  24 words, limit 20; a sentence of 24 words, limit 15
 +hint:477be92aa81b  platform  algebra2-honors-module1/L4_Operations_on_Functions_Composition  q_classwork-2_2_7  a sentence of 18 words, limit 15
 +hint:47f62e4427c9  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_3  44 words, limit 20; a sentence of 44 words, limit 15
@@ -4036,6 +4813,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:4f4ca8f33028  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-2  25 words, limit 20; a sentence of 25 words, limit 15
 +hint:4fdcc660406a  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-p-4  3 sentences, limit 2
 +hint:50364f27581c  lesson  algebra2-polynomials-radicals/4_Rational_Exponents  re-cw-9  23 words, limit 20; a sentence of 23 words, limit 15
++hint:507818bbe149  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-16  26 words, limit 20
 +hint:5079c7fb26c8  platform  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u4-4  a sentence of 16 words, limit 15
 +hint:50d36ec9afb6  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_practice-3_3_5  31 words, limit 20; a sentence of 19 words, limit 15
 +hint:50fd6df447c8  lesson  algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors  a2h-prt-review-6  a sentence of 17 words, limit 15
@@ -4058,7 +4836,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:54806faad782  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q5  a sentence of 17 words, limit 15
 +hint:54f192228169  platform  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u1-6  64 words, limit 20; 3 sentences, limit 2; a sentence of 32 words, limit 15
 +hint:551e894dea7a  platform  algebra2-honors-module1/L1_Day1_Interval_Domain_Range  q_classwork-2_2_5  32 words, limit 20; a sentence of 19 words, limit 15
-+hint:5550c804bed5  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-15  a sentence of 16 words, limit 15
 +hint:555e7a7f5964  platform  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q07  29 words, limit 20; a sentence of 29 words, limit 15
 +hint:559b3c5529be  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors  tg-u8-h1  a sentence of 18 words, limit 15
 +hint:55aa83fb2de8  lesson  algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions  m4t1l3-cw-1  a sentence of 16 words, limit 15
@@ -4067,6 +4844,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:566bcdcaaaa9  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_practice-3_3_5  a sentence of 18 words, limit 15
 +hint:5691037ec41b  platform  algebra2-honors-module1/L4_Operations_on_Functions_Composition  q_classwork-2_2_6  a sentence of 19 words, limit 15
 +hint:56c9f96ca690  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-10  27 words, limit 20; a sentence of 21 words, limit 15
++hint:56d76cf27117  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-p-9  21 words, limit 20; 3 sentences, limit 2
 +hint:56e8e54e841b  platform  algebra2-honors-module1/L1_Day1_Interval_Domain_Range  q_practice-3_3_4  35 words, limit 20; a sentence of 21 words, limit 15
 +hint:56e9fbc025d1  lesson  algebra1-module3/T2_L1_Solving_Systems_by_Graphing  m3t2l1-pr-12  a sentence of 17 words, limit 15
 +hint:56f5dc520991  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-cw-6  27 words, limit 20; a sentence of 17 words, limit 15
@@ -4254,6 +5032,8 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:80fd979191ee  path  algebra1  mm_A_2G_v2_error-vertical-zero-slope  a sentence of 18 words, limit 15
 +hint:812c6ada3710  lesson  algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions  m4t1l3-cw-1  a sentence of 17 words, limit 15
 +hint:813b943ad7e6  lesson  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-pr-2  a sentence of 16 words, limit 15
++hint:81ad8aac332f  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-12  a sentence of 20 words, limit 15
++hint:81f1ed6ac1ff  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-2_2_2  a sentence of 20 words, limit 15
 +hint:81f3556ed182  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations  m3l1-cw-1  21 words, limit 20
 +hint:823b434f149f  lesson  algebra2-honors-radicals/L2_Operations_with_Radical_Expressions  a2r2-cw-3  21 words, limit 20; 3 sentences, limit 2
 +hint:824278dafe00  lesson  algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice  dol5-staar-q09  a sentence of 20 words, limit 15
@@ -4375,6 +5155,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:9da77fa79f1f  lesson  algebra2-honors-module2/L2_Dividing_Polynomials  dp-pr-16  a sentence of 19 words, limit 15
 +hint:9dbf7cace81a  platform  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q13  a sentence of 19 words, limit 15
 +hint:9e4d38953c95  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-pr-5  a sentence of 18 words, limit 15
++hint:9fb9237438a2  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-wu-1  a sentence of 19 words, limit 15
 +hint:9fc997a03a21  lesson  algebra2-honors-module2/L1_Operations_on_Polynomials  opp-cw-2  24 words, limit 20
 +hint:9fd8b67e229d  lesson  algebra2-honors-radicals/L2_Operations_with_Radical_Expressions  a2r2-cw-9  a sentence of 19 words, limit 15
 +hint:9ff18539e06d  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-cw-4  a sentence of 16 words, limit 15
@@ -4410,6 +5191,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:a6f4f4db7153  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u2-3  3 sentences, limit 2
 +hint:a72a82b24390  platform  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-cw-5  22 words, limit 20; a sentence of 22 words, limit 15
 +hint:a75ba17fed8e  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_2  32 words, limit 20; a sentence of 32 words, limit 15
++hint:a75cca193691  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-p-9  3 sentences, limit 2
 +hint:a7c4e9fee337  lesson  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q02  24 words, limit 20
 +hint:a7f1e3d82fb4  lesson  algebra2-honors-radicals/L3_Rational_Exponents  a2r3-p-5  a sentence of 19 words, limit 15
 +hint:a809117d9802  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-9  29 words, limit 20; a sentence of 29 words, limit 15
@@ -4487,7 +5269,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:bb6ebf19853a  lesson  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-pr-4  a sentence of 19 words, limit 15
 +hint:bb862432c1be  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-wu-3  30 words, limit 20; a sentence of 30 words, limit 15
 +hint:bb9e974c3974  platform  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q05  a sentence of 16 words, limit 15
-+hint:bbff471b0746  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-3_3_10  33 words, limit 20; a sentence of 17 words, limit 15
 +hint:bc0665ceef05  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-cw-2  22 words, limit 20
 +hint:bc14e53737ca  platform  algebra2-honors-module1/L4_Operations_on_Functions_Composition  q_classwork-2_2_1  21 words, limit 20; a sentence of 21 words, limit 15
 +hint:bc18555949ba  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors  m3l3h-pr-13  23 words, limit 20; a sentence of 23 words, limit 15
@@ -4556,7 +5337,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:cb717c1d333b  platform  thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors  tg-u7-h1  29 words, limit 20; a sentence of 29 words, limit 15
 +hint:cbb34fde9919  platform  algebra1-module3/T2_L1_Solving_Systems_by_Graphing  m3t2l1-wu-1  a sentence of 18 words, limit 15
 +hint:cbbfd1b08403  lesson  algebra1-dol5/Algebra1_DOL5_Review_Honors  dol5-honors-q31  a sentence of 18 words, limit 15
-+hint:cbc515eec596  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-2_2_13  32 words, limit 20; 3 sentences, limit 2; a sentence of 16 words, limit 15
 +hint:cbd14ddb843e  lesson  algebra2-honors-radicals/L1_nth_Roots  a2r1-p-15  21 words, limit 20
 +hint:cc455f0308b9  path  asvab  mm_asvab_mk_A_10E_recognising_a_perfect_square  a sentence of 17 words, limit 15
 +hint:cc4e4ac225ed  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_1  28 words, limit 20; a sentence of 28 words, limit 15
@@ -4664,7 +5444,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +hint:e542e6d10db1  lesson  algebra2-honors-module2/L1_Operations_on_Polynomials  opp-cw-10  22 words, limit 20
 +hint:e572f17e2cb2  lesson  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q01  23 words, limit 20
 +hint:e57731bcd864  platform  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u2-5  23 words, limit 20
-+hint:e5ea6a70bd46  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-2_2_2  38 words, limit 20; 3 sentences, limit 2; a sentence of 16 words, limit 15
 +hint:e6148ad85e12  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-2_2_4  40 words, limit 20; a sentence of 21 words, limit 15
 +hint:e61ecb1052ea  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-4  24 words, limit 20; 3 sentences, limit 2
 +hint:e66d51bf9b0c  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-9  29 words, limit 20; a sentence of 17 words, limit 15
@@ -4997,6 +5776,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:038b2b3c33f7  lesson  algebra2-honors-module2/L2_Dividing_Polynomials  dp-pr-16  26 words, limit 15
 +step:03b77561349f  platform  algebra2-honors-module1/L3_Inverse_Linear_Functions  q_practice-3_3_1  16 words, limit 15
 +step:0456a6c34f12  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-pr-14  17 words, limit 15
++step:0488169a738e  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors  m3l3h-pr-11  18 words, limit 15
 +step:04944293e835  lesson  algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions  l2-pr-8  24 words, limit 15
 +step:049c8b7325bd  lesson  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-cw-9  25 words, limit 15
 +step:050aa36f94c4  lesson  algebra2-honors-module2/L2_Dividing_Polynomials  dp-pr-7  26 words, limit 15
@@ -5140,13 +5920,13 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:2270b3e78a07  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors  tg-u2-h1  19 words, limit 15
 +step:22762e85fc52  lesson  algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems  rf-cw-7  33 words, limit 15
 +step:2278b48f79b4  platform  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q04  34 words, limit 15
-+step:22de220e116b  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors  m3l3h-cw-6  16 words, limit 15
 +step:22f980e948e4  lesson  algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review  dol2r-pr-8  18 words, limit 15
 +step:2322fa3046d0  lesson  algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors  fph-cw-5  17 words, limit 15
 +step:235f32eed0fa  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-p-9  21 words, limit 15
 +step:2371929cf3a6  platform  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-17  21 words, limit 15
 +step:239946b7cf11  platform  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-8  16 words, limit 15
 +step:23b29cb661b5  platform  algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review  dol2r-wu-3  19 words, limit 15
++step:23e8cf3f5bb9  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q4  17 words, limit 15
 +step:24b08a34bce4  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations_Honors  m3l1h-cw-1  18 words, limit 15
 +step:24d53fb6ccb5  platform  algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes  q_practice-3_3_4  22 words, limit 15
 +step:24d89de48123  lesson  algebra2-honors-radicals/L3_Rational_Exponents  a2r3-p-7  17 words, limit 15
@@ -5228,6 +6008,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:36b873968091  lesson  algebra2-honors-module2/L1_Operations_on_Polynomials  opp-cw-1  21 words, limit 15
 +step:36c0c0d2a4e4  lesson  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-p-11  22 words, limit 15
 +step:36dee9304d7a  platform  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-1  28 words, limit 15
++step:36ef1e0c9c6a  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q4  17 words, limit 15
 +step:372db43c6f34  lesson  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-p-9  22 words, limit 15
 +step:373c011a4166  lesson  algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors  dol5-staar-q15  22 words, limit 15
 +step:374b0273c581  lesson  algebra2-polynomials-radicals/1_Factoring_Polynomials  fp-p-11  20 words, limit 15
@@ -5596,9 +6377,9 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:81666c8296fc  platform  algebra2-polynomials-radicals/5_Solving_Radical_Equations  sr-p-7  21 words, limit 15
 +step:818206e125a0  platform  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors  m3t2l5h-p-13  30 words, limit 15
 +step:8189501ef929  lesson  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-3_3_10  22 words, limit 15
-+step:8219accbf200  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations_Honors  m3l1h-pr-11  21 words, limit 15
 +step:823eeacb0a9a  platform  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors  m3t2l4h-p-16  30 words, limit 15
 +step:8257fbf14001  lesson  algebra1-dol3/Algebra1_DOL3_Review  dol3-review-q02  26 words, limit 15
++step:82a1de32d87c  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations_Honors  m3l1h-pr-11  25 words, limit 15
 +step:82be9b9a429a  lesson  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-cw-8  20 words, limit 15
 +step:82e2a35eefa1  lesson  algebra2-honors-module2/L1_Operations_on_Polynomials  opp-pr-15  37 words, limit 15
 +step:83576540dd67  lesson  algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions  l2-pr-11  21 words, limit 15
@@ -5716,7 +6497,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:a0316b901ba2  platform  algebra2-honors-module1/L1_Day2_Function_Attributes_Relations  q_classwork-2_2_5  22 words, limit 15
 +step:a05bffe30e74  lesson  algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice  dol5-staar-q06  28 words, limit 15
 +step:a066c6dac0b8  platform  algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes  q_classwork-2_2_4  17 words, limit 15
-+step:a0c9f6658c59  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-wu-1  34 words, limit 15
 +step:a118646b0549  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-pr-2  24 words, limit 15
 +step:a1fdcedc5052  platform  algebra1-module3/T2_L2_Solving_Systems_by_Substitution  m3t2l2-cw-9  19 words, limit 15
 +step:a2305f36a1f1  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u1-q3  17 words, limit 15
@@ -5803,6 +6583,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:b312cd8b38d0  platform  algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828  q_warmup-transform-language_1_1  20 words, limit 15
 +step:b32b2abf4f42  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u10-q4  19 words, limit 15
 +step:b33bb0e1d7dc  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u10-q4  17 words, limit 15
++step:b34d354b5a0a  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-wu-1  47 words, limit 15
 +step:b3ce0e96c87b  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-4  20 words, limit 15
 +step:b5210181412f  platform  algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions  l2-pr-12  27 words, limit 15
 +step:b53509a1c0c0  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-cw-6  19 words, limit 15
@@ -5825,8 +6606,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:b860f132a623  platform  algebra2-honors-module1/L2_Day2_Transformations  q_classwork-2_2_5  22 words, limit 15
 +step:b8974f2cc53b  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-pr-9  20 words, limit 15
 +step:b8e4b2c2577b  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-2_2_1  21 words, limit 15
-+step:b8f51360e7d0  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u2-q4  20 words, limit 15
-+step:b90f3a89312b  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-wu-1  44 words, limit 15
 +step:b91b122b56c2  lesson  algebra2-honors-radicals/L2_Operations_with_Radical_Expressions  a2r2-cw-1  18 words, limit 15
 +step:b927d65357f7  lesson  algebra1-module3/T2_L1_Solving_Systems_by_Graphing  m3t2l1-cw-15  21 words, limit 15
 +step:b935b4eb0c91  lesson  algebra1-dol5/Algebra1_DOL5_Review_Honors  dol5-honors-q28  21 words, limit 15
@@ -5911,10 +6690,12 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:c72f8d30030c  lesson  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-wu-2  25 words, limit 15
 +step:c771d6ae6e9d  platform  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities  m3l3-pr-8  17 words, limit 15
 +step:c7ea7bc48616  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-p-9  23 words, limit 15
++step:c7ee62ad9a5e  lesson  algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors  m3l3h-cw-6  22 words, limit 15
 +step:c841afd6e6a7  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-cw-15  20 words, limit 15
 +step:c86ee1ef10e8  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u5-2  19 words, limit 15
 +step:c8b62ea0d5de  platform  algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes  q_classwork-2_2_1  16 words, limit 15
 +step:c8f225003af5  lesson  algebra2-honors-module2/L1_Operations_on_Polynomials  opp-wu-3  19 words, limit 15
++step:c914ebf653b0  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-wu-1  49 words, limit 15
 +step:c924f242f876  platform  algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review  q_section-3_3_1  16 words, limit 15
 +step:c97c68ce1f83  lesson  algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems  rf-p-13  16 words, limit 15
 +step:c9ce67fd7165  lesson  algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables  m3t2l4-cw-15  16 words, limit 15
@@ -6066,6 +6847,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:ee7bf9f4f482  platform  algebra2-honors-module1/L2_Day2_Transformations  q_classwork-2_2_4  27 words, limit 15
 +step:ee99cd8d250f  platform  algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors  fph-cw-3  16 words, limit 15
 +step:eecfda4d0d9d  lesson  algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions  l2-wu-2  16 words, limit 15
++step:ef4d8521f2cd  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u2-q4  29 words, limit 15
 +step:ef908001c480  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u7-4  17 words, limit 15
 +step:ef9554595e85  lesson  algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors  a2h-prt-review-5  23 words, limit 15
 +step:efaa7553bad5  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u7-q2  16 words, limit 15
@@ -6141,6 +6923,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:fc766a938adf  platform  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-pr-4  25 words, limit 15
 +step:fc9ce593c3a0  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-pr-7  21 words, limit 15
 +step:fcac5dce7b84  lesson  algebra2-polynomials-radicals/1_Factoring_Polynomials  fp-dol-2  18 words, limit 15
++step:fcc02d7a8a96  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors  m3t2l2h-pr-10  17 words, limit 15
 +step:fd69861e5141  lesson  algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice  dol5-staar-q13  17 words, limit 15
 +step:fdab0479eaea  lesson  algebra1-module3/T2_L5_Systems_of_Linear_Inequalities  m3t2l5-p-3  18 words, limit 15
 +step:fdcb2054df26  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations  m3l1-pr-4  17 words, limit 15
@@ -6155,13 +6938,14 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +step:ffa953098aa8  lesson  algebra1-dol5/Algebra1_DOL5_Review  dol5-review-q16  24 words, limit 15
 +step:ffaa28b4e52b  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u7-q6  20 words, limit 15
 +tip:032f1f69ddd1  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u2-4  30 words, limit 25
++tip:04ffcaefa785  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u9-q4  27 words, limit 25
 +tip:05ca05850f02  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u1-1  27 words, limit 25
 +tip:06de774d7442  lesson  algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors  fph-cw-1  28 words, limit 25; a sentence of 17 words, limit 15
 +tip:06f4bbde9fa3  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-cw-9  a sentence of 18 words, limit 15
++tip:070e19e1fad9  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u5-7  67 words, limit 25; a sentence of 31 words, limit 15
 +tip:07624ab5ff83  lesson  algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines  l3-cw-3  a sentence of 18 words, limit 15
 +tip:07b790e40fda  lesson  algebra1-module3/T1_L1_Solving_Linear_Equations  m3l1-cw-1  46 words, limit 25; a sentence of 28 words, limit 15
 +tip:091f1e5ff777  lesson  algebra2-honors-module2/L2_Dividing_Polynomials  dp-cw-1  a sentence of 16 words, limit 15
-+tip:0a3d2a74ed5e  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q4  26 words, limit 25; a sentence of 24 words, limit 15
 +tip:0a74077db212  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u1-q1  27 words, limit 25; a sentence of 25 words, limit 15
 +tip:0c412227cb0b  lesson  algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review  dol2r-cw-2  27 words, limit 25
 +tip:0d22d81ba4ab  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u5-6  27 words, limit 25
@@ -6210,7 +6994,6 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +tip:314994d684de  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors  tg-u6-h1  33 words, limit 25
 +tip:32c0ea0f7c39  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u4-q4  31 words, limit 25; a sentence of 18 words, limit 15
 +tip:3300318f9115  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u2-q2  a sentence of 20 words, limit 15
-+tip:3362bfd0a968  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u5-7  60 words, limit 25; a sentence of 31 words, limit 15
 +tip:33e172c42596  lesson  algebra2-polynomials-radicals/1_Factoring_Polynomials  fp-cw-7  26 words, limit 25
 +tip:349dbc2892ac  lesson  algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices  l3m-cw-3  30 words, limit 25; a sentence of 26 words, limit 15
 +tip:35862f275907  lesson  algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors  rfh-cw-1  a sentence of 16 words, limit 15
@@ -6271,6 +7054,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +tip:60c09c6f68d4  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u6-4  26 words, limit 25; a sentence of 20 words, limit 15
 +tip:62bd15989218  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u3-q4  36 words, limit 25; a sentence of 18 words, limit 15
 +tip:631997c47b3f  lesson  algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors  srh-cw-1  32 words, limit 25; a sentence of 24 words, limit 15
++tip:64d7da7d9c4f  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u10-q4  a sentence of 16 words, limit 15
 +tip:655ec1b6433a  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u11-5  26 words, limit 25
 +tip:663adfd3e410  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u2-q1  a sentence of 20 words, limit 15
 +tip:66f53089d877  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution  m3t2l2-cw-2  28 words, limit 25; a sentence of 26 words, limit 15
@@ -6300,6 +7084,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +tip:7b429c09012b  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u9-1  28 words, limit 25; a sentence of 16 words, limit 15
 +tip:7bb3d0fe2b1b  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u3-q3  33 words, limit 25
 +tip:7e05eb8cf159  lesson  algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review  dol2r-cw-11  a sentence of 19 words, limit 15
++tip:7e5ab826f475  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u2-q4  a sentence of 18 words, limit 15
 +tip:7f6a8b050759  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u3-7  a sentence of 18 words, limit 15
 +tip:7f8834ae05c7  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u4-1  55 words, limit 25; a sentence of 23 words, limit 15
 +tip:801148dbeadd  lesson  algebra2-polynomials-radicals/5_Solving_Radical_Equations  sr-cw-1  39 words, limit 25
@@ -6352,6 +7137,7 @@ index 0000000000000000000000000000000000000000..24c1fb0574b9e85767559e122635370d
 +tip:ad2709982d04  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u1-6  50 words, limit 25; a sentence of 34 words, limit 15
 +tip:ad768ca398da  lesson  algebra1-module3/T2_L2_Solving_Systems_by_Substitution  m3t2l2-cw-4  28 words, limit 25
 +tip:ae55c89dd939  lesson  algebra2-honors-radicals/L1_nth_Roots  a2r1-cw-7  a sentence of 17 words, limit 15
++tip:ae6783380712  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u8-q4  28 words, limit 25; a sentence of 26 words, limit 15
 +tip:ae99ba24d83c  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u8-1  30 words, limit 25; a sentence of 17 words, limit 15
 +tip:aeea4c824f76  lesson  thanksgiving-packet/Algebra1_Thanksgiving_Packet  tg-u7-q1  29 words, limit 25
 +tip:aef6af39db12  lesson  thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet  tgp-u7-5  a sentence of 19 words, limit 15
@@ -6688,10 +7474,10 @@ index 0000000000000000000000000000000000000000..730fb51a178cec9f89bdf38df787d947
 +else console.log(`\nEvery text over a limit is on the list (${listedKeys(contents).length}).`);
 diff --git a/scripts/lib/writingStandard.mjs b/scripts/lib/writingStandard.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9c5fc26f8729e19f8a3374ec9501bf1637e25566
+index 0000000000000000000000000000000000000000..e60e260a38180884302a5deb6545ec7715eb39a1
 --- /dev/null
 +++ b/scripts/lib/writingStandard.mjs
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,79 @@
 +/*
 + * THE WRITING STANDARD: HOW LONG A SHORT EXPLANATION MAY BE
 + * (docs/plans/2026-12-22-moving-mini-explanations-design.md, section 5; the
@@ -6706,6 +7492,7 @@ index 0000000000000000000000000000000000000000..9c5fc26f8729e19f8a3374ec9501bf16
 + * What gathers the texts is writingStandardSurvey.mjs; what holds the
 + * platform to them is tests/platform/writingStandard.test.mjs.
 + */
++import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
 +
 +export const WRITING_KIND = Object.freeze({
 +  STEP: 'step',
@@ -6730,7 +7517,9 @@ index 0000000000000000000000000000000000000000..9c5fc26f8729e19f8a3374ec9501bf16
 +});
 +
 +const text = (value) => (typeof value === 'string' ? value.trim() : '');
-+const formulaAsOneWord = (value) => value.replace(/\$[^$]*\$/g, ' M ');
++/** A text with each formula replaced. The student's screen says what is a formula, so "$5" and "$9" are money and the words between them count. */
++export const formulasAs = (value, mark) => splitMathSegments(value).map((part) => (isMathSegment(part) ? mark : part)).join('');
++const formulaAsOneWord = (value) => formulasAs(value, ' M ');
 +
 +/** The words of a text: runs between spaces or dashes that hold a letter or a digit; a formula is one. */
 +export const wordCount = (value) => formulaAsOneWord(text(value))
@@ -6770,10 +7559,10 @@ index 0000000000000000000000000000000000000000..9c5fc26f8729e19f8a3374ec9501bf16
 +}[measure]);
 diff --git a/scripts/lib/writingStandardSurvey.mjs b/scripts/lib/writingStandardSurvey.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd71377157262a2e9
+index 0000000000000000000000000000000000000000..e44d46c1811ac6b0d6e2694e275cf872029bd13d
 --- /dev/null
 +++ b/scripts/lib/writingStandardSurvey.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,159 @@
 +/*
 + * EVERY SHORT EXPLANATION A STUDENT CAN BE SHOWN, GATHERED FOR THE WRITING
 + * STANDARD (writingStandard.mjs).
@@ -6793,7 +7582,7 @@ index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd7137715
 +import { EXAMPLE_SLIDE, EXAMPLE_SUB_SKILL_MODE, exampleSlides, slideTurnText } from '../../src/platform/supports/workedExample/exampleSlides.js';
 +import { questionHintAudit } from '../../src/platform/supports/hints/questionHints.js';
 +import { resolveGuidedNotes } from '../../src/guidedNotes.js';
-+import { WRITING_KIND, writingFaults } from './writingStandard.mjs';
++import { WRITING_KIND, formulasAs, writingFaults } from './writingStandard.mjs';
 +
 +const text = (value) => (typeof value === 'string' ? value.trim() : '');
 +const list = (value) => (Array.isArray(value) ? value : []);
@@ -6818,6 +7607,21 @@ index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd7137715
 +  slide.last ? slideTurnText(slide) : '',
 +].filter(Boolean).join('\n');
 +
++/**
++ * A platform hint that quotes its problem ("Reread the situation: “A school
++ * bus…”") with the quotation as one word, like a formula. The words are the
++ * lesson author's: they are not the hint's length, and changing them does not
++ * make it a new hint. Only a quotation that is in the question is left out.
++ */
++export const withoutQuotedProblem = (value, question) => {
++  const plain = (part) => part.replace(/\\[nt]/g, ' ').replace(/[\\"]/g, '').replace(/\s+/g, ' ').toLowerCase();
++  const problem = plain(JSON.stringify(question));
++  return value.replace(/“([^”]+)”/g, (quotation, inside) => {
++    const words = plain(inside).replace(/\s*(?:…|\.\.\.)\s*$/, '').trim();
++    return words && problem.includes(words) ? '“$M$”' : quotation;
++  });
++};
++
 +/** The texts of one lesson file: [{ kind, from, file, question, text, screens }]. */
 +export const lessonExplanations = (root, file) => {
 +  const found = [];
@@ -6830,7 +7634,8 @@ index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd7137715
 +    const add = (kind, from, value, extra = {}) => { if (text(value)) found.push({ kind, from, file, question: text(stored.questionId || stored.id), text: text(value), ...extra }); };
 +    if (givesHelp(role)) {
 +      for (const hint of questionHintAudit(question).filter((entry) => entry.shown)) {
-+        add(WRITING_KIND.HINT, hint.source === 'authored' ? 'lesson' : 'platform', hint.text);
++        if (hint.source === 'authored') add(WRITING_KIND.HINT, 'lesson', hint.text);
++        else add(WRITING_KIND.HINT, 'platform', withoutQuotedProblem(hint.text, question));
 +      }
 +      const context = lessonExampleContext({
 +        questions, index, sectionRole: role, lessonSupports, roleOf: (other) => all.find((entry) => entry.question === other)?.role,
@@ -6882,7 +7687,7 @@ index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd7137715
 + * a rewritten sentence is a new one.
 + */
 +export const explanationKey = ({ kind, text: value }) => `${kind}:${createHash('sha256')
-+  .update(value.replace(/\$[^$]*\$/g, '#').replace(/[-\u2212]?\d[\d.,/]*/g, '#').replace(/\s+/g, ' ').toLowerCase())
++  .update(formulasAs(value, '#').replace(/[-\u2212]?\d[\d.,/]*/g, '#').replace(/\s+/g, ' ').toLowerCase())
 +  .digest('hex').slice(0, 12)}`;
 +
 +/** The texts over a limit, one entry for each different text: [{ key, faults, places, ...first place }]. */
@@ -6919,17 +7724,17 @@ index 0000000000000000000000000000000000000000..ec81cf7463bec515d277c28cd7137715
 +};
 diff --git a/tests/platform/writingStandard.test.mjs b/tests/platform/writingStandard.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..acaf694076a696428d04b55b6151649036e65ea8
+index 0000000000000000000000000000000000000000..df00411776ec351ee3cc27388e585284dabcc05c
 --- /dev/null
 +++ b/tests/platform/writingStandard.test.mjs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,112 @@
 +import { createHash } from 'node:crypto';
 +import { readFileSync } from 'node:fs';
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
 +import { fileURLToPath } from 'node:url';
 +import { WRITING_KIND, WRITING_LIMITS, faultInWords, sentencesOf, wordCount, writingFaults } from '../../scripts/lib/writingStandard.mjs';
-+import { FIRST_LIST_FILE, LONG_LIST_FILE, allExplanations, compareWithList, explanationKey, listedKeys, longExplanations } from '../../scripts/lib/writingStandardSurvey.mjs';
++import { FIRST_LIST_FILE, LONG_LIST_FILE, allExplanations, compareWithList, explanationKey, listedKeys, longExplanations, withoutQuotedProblem } from '../../scripts/lib/writingStandardSurvey.mjs';
 +
 +/*
 + * SHORT EXPLANATIONS STAY SHORT
@@ -6943,7 +7748,7 @@ index 0000000000000000000000000000000000000000..acaf694076a696428d04b55b61516490
 + */
 +const root = fileURLToPath(new URL('../../', import.meta.url));
 +const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
-+const FIRST_LIST_SHA256 = 'fdd2f1ba78b272d2eecf65b099d8e75680c38f62033a6549d5adace2a6e7b520';
++const FIRST_LIST_SHA256 = 'd07e814583ab3f384aaeb62caaa3c7432c70fc2181e6f01c39590d5f21ed1962';
 +
 +const explanations = allExplanations(root);
 +const long = longExplanations(explanations);
@@ -7016,6 +7821,24 @@ index 0000000000000000000000000000000000000000..acaf694076a696428d04b55b61516490
 +  const key = (text) => explanationKey({ kind: 'hint', text });
 +  assert.equal(key('Add -3 to $2x - 3$.'), key('Add 14 to $5x + 1$.'));
 +  assert.notEqual(key('Add 3 to each side.'), key('Add 3 to both sides.'));
++});
++
++test('money is not a formula: the words between two amounts count, and are part of the key', () => {
++  const two = 'Each student ticket brings in $5 and each adult ticket brings in $9 today.';
++  assert.equal(wordCount(two), 14);
++  assert.equal(wordCount('Pay $5 now, then use $x = 3$ to find the rest.'), 10);
++  const key = (text) => explanationKey({ kind: 'hint', text });
++  assert.notEqual(key(two), key('Each student ticket brings in $5 and every grown-up pays $9 today.'));
++  assert.equal(key(two), key('Each student ticket brings in $6 and each adult ticket brings in $12 today.'));
++});
++
++test('a platform hint is not blamed for the problem it quotes, and a new wording of the problem is not a new hint', () => {
++  const hint = (words) => withoutQuotedProblem(`Reread the situation: “${words}…” What is asked?`, { prompt: `${words} students to the museum each day.` });
++  const school = hint('A school bus can carry forty eight');
++  assert.equal(school, hint('A city bus can carry forty eight'));
++  assert.equal(wordCount(school), 7);
++  // Only the problem's own words are left out: any other quotation is the hint's.
++  assert.equal(withoutQuotedProblem('Say “rise over run” aloud.', { prompt: 'Find the slope.' }), 'Say “rise over run” aloud.');
 +});
 -- 
 2.43.0
