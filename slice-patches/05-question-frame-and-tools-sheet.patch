@@ -1,0 +1,1753 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 01f19a0f2..93313e449 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -664,6 +664,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewBarText.mjs
++      - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewQuestion.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/docs/handoffs/lanes/student-view-question-frame-try-it.md b/docs/handoffs/lanes/student-view-question-frame-try-it.md
+new file mode 100644
+index 000000000..cf602bbc6
+--- /dev/null
++++ b/docs/handoffs/lanes/student-view-question-frame-try-it.md
+@@ -0,0 +1,59 @@
++# Try it: the new student view's question frame
++
++Everything here is made up: the school, the students and every number. Nothing
++is signed in to and nothing leaves your computer.
++
++## Start it
++
++From the repository, on `claude/lane-student-view-question-frame`:
++
++```
++npm ci
++npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort
++```
++
++That server has the new view's switch forced on. The app's own switch stays off.
++
++1. Open this once. It fills the made-up school and signs in a made-up student
++   (open it again to start over):
++   <http://127.0.0.1:5290/tests/browser/teacherWorkflow/index.html?as=student&studentId=910004&questions=formats&server=1&p3StartMin=20&studentView=new&reset=1>
++2. Then open a question. Every address is
++   `http://127.0.0.1:5290/assignments/a-today/PLACE?as=student&studentId=910004&questions=formats&server=1&p3StartMin=20&studentView=new`
++   with `PLACE` from the table. Or open the first and use **Next**.
++
++| PLACE | The question | How to answer it, by keyboard |
++| --- | --- | --- |
++| `classwork/1` | Typed | `2`, Next part, `5`, Submit |
++| `classwork/2` | One choice | arrow keys to y = 4x + 1, Space, Submit |
++| `classwork/3` | Select two | Space on y = 3x − 4 and on 3x − y = 4, Submit |
++| `classwork/4` | Drop-down | Enter, arrows to "is parallel to", Enter, Submit |
++| `classwork/5` | Tiles in boxes | Enter on −5, then on the top box; 2, then the bottom box; Submit |
++| `classwork/6` | Table | Space on "In" for (3, 4) and "Not in" for (0, 7), Submit |
++| `classwork/7` | Graph a line | on the plane, arrows to (0, 3), Enter, to (1, 1), Enter, Submit |
++| `classwork/8` | Step by step | − 7 on both sides, cross out, 24; ÷ 4, cross out, 6; Submit |
++| `classwork/9` | In steps | 12, 10, 8, 6, 4, 2, 0 in the table, then Next step |
++| `practice/1` | STAAR screen | notepad and line reader; `11` |
++
++## The tools
++
++- **Laptop** (a window 1200px wide or more): Scratchpad, Calculator, Notes, Hint and More are
++  beside the work. `classwork/1` has the graphing calculator and References.
++  `classwork/2` allows no calculator, and says so.
++- **Phone**: make the window 390px wide and 844px tall. The tools are behind
++  **Tools**, in the bar at the bottom.
++- **Notepad and line reader**: `practice/1`. A STAAR section keeps today's STAAR
++  screen.
++- **Full screen**: the last button of the strip; on a phone, in Tools. Escape
++  or the same button leaves it.
++
++Other things to try: `studentId=910005` has large text, high contrast and read-aloud, and dark mode
++follows your computer. Put `classic=1` in place of `studentView=new` for today's
++view of the same question.
++
++## The check that does all this by keyboard
++
++```
++node tests/browser/newStudentViewQuestion.mjs
++```
++
++It starts and stops its own server on port 5290, so stop yours first.
+diff --git a/docs/plans/switch-ledger/notes/student-view-question-frame.md b/docs/plans/switch-ledger/notes/student-view-question-frame.md
+new file mode 100644
+index 000000000..d792d178d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-view-question-frame.md
+@@ -0,0 +1,25 @@
++# The student view's question frame: why each hunk has its box
++
++Lane `claude/lane-student-view-question-frame`, slice 5 of the student view
++build (`student-view-build.md` has the switch and the rule for "off").
++Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
++
++- **What proves off changes nothing:** two exact builds, `main` at
++  `c874fbe1d` and this slice, from two worktrees set up alike, then
++  `diff -r`: no difference in any of the 783 files, the manifest included.
++- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
++  `placeQuestionStage`. Off, it is `stage`, as before.
++- **`MobileViewportContainer.jsx`**: one folded expression. Off, it is
++  `workBar`, as before. It imports nothing for it. When it imported the slot,
++  the build put that (empty) module in a file it shares with App and named the
++  file after it, so the off build was not `main`'s; the slot leaves the
++  component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
++  that only the workspace imports the frame.
++- **`StudentFrameChrome.js`, `studentFrameSlot.js`** (the frame lane's): the
++  Up place reads the open question's way out; the boundary is exported.
++- **The new files** (`studentQuestionSlot.js`, `questionFrameStore.js`,
++  `questionFrameModel.js`, `StudentQuestionFrame.jsx`, `studentQuestion.css`)
++  are not in the off build.
++- No server function, no Firestore read or write, and no answer, check, hint
++  or grade passes through the frame. The tools are the question's own buttons,
++  so the calculator rules decide as they do today.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 000000000..0eb7b88d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"7ed53af1ca4bf8de","at":"+817,13","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+new file mode 100644
+index 000000000..af3b67714
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"79df475a907c1888","at":"+42","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
++{"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
++{"key":"ac98234e6aa121ea","at":"+128","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+new file mode 100644
+index 000000000..5789c83d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f1769595d72fdc17","at":"+1,210 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
+new file mode 100644
+index 000000000..dcd6b2b35
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f9e478a354f32adb","at":"+1,40 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/questionFrameStore.js.json b/docs/plans/switch-ledger/src/app/student/next/questionFrameStore.js.json
+new file mode 100644
+index 000000000..a4b5a2033
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/questionFrameStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9b439ed83444ebe7","at":"+1,33 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+new file mode 100644
+index 000000000..8c7c989d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
+new file mode 100644
+index 000000000..8e0c78e86
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"abf8d7a9ae97e59c","at":"+1,51 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+new file mode 100644
+index 000000000..4d5bcec2a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"152723502c33adf4","at":"+664","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, folded; off, the expression is `workBar` as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+new file mode 100644
+index 000000000..93803ffa3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"098793acb23b0e06","at":"+1,163 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b9..a72fe3e5f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -309,6 +309,9 @@ export const CI_AREAS = {
+     'src/**',
+     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
+     'tests/browser/newStudentViewBarText.mjs',
++    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
++    'tests/browser/newStudentViewQuestion.mjs',
++    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1b..8bd85c18b 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -52,6 +52,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
+ import { db } from '../../firebase.js';
+ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+ import { districtSetting } from '../../platform/district/districtSettings.js';
++import { studentViewOptedIn } from './next/studentFrameSlot.js';
++import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
+ 
+ // No Recovery is open on this assignment: no closed section's tab leads anywhere.
+ const NO_SECTION_DOORS = Object.freeze([]);
+@@ -812,7 +814,19 @@ export function createAssignmentWorkspaceView(
+       sectionId: projectedEntries.find((entry) => entry.storageIndex === currentQuestionIndex)?.logicalSectionId,
+       role: currentNavigationSection?.role,
+     });
+-    const placeQuestionStage = (stage) => (!staarSectionShown ? stage : (
++    // THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js): off,
++    // the build folds this to `stage`, as before. It is drawn beside the stage.
++    const placeQuestionStage = (stage) => (!staarSectionShown ? (globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
++      <StudentQuestionSlot host={{
++        title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
++        backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
++        previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
++        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
++      }}
++      >
++        {stage}
++      </StudentQuestionSlot>
++    ) : stage) : (
+       <Suspense fallback={<p role="status">Opening the test screen…</p>}>
+         <StaarSection host={{
+           assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 4bc96289d..6cda0efe4 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -39,6 +39,7 @@ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student
+ import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
+ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
+ import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
++import { useQuestionFrame } from './questionFrameStore.js';
+ import '../../../components/student/next/studentNext.css';
+ 
+ /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
+@@ -87,6 +88,8 @@ export default function StudentFrameChrome({ frame = null }) {
+     return () => { delete root.dataset.studentLayout; };
+   }, [layout]);
+ 
++  // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
++  const question = useQuestionFrame();
+   const view = studentFrameView(frame, layout);
+   const drawsBar = Boolean(view && view.phone);
+   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
+@@ -122,7 +125,7 @@ export default function StudentFrameChrome({ frame = null }) {
+     h(
+       'header',
+       { className: supportClass ? `sv-top ${supportClass}` : 'sv-top', 'data-student-frame-top': layout },
+-      h(StudentUpPlace, { up: view.up, onUp: go }),
++      h(StudentUpPlace, question?.up ? { up: question.up, onUp: question.leave } : { up: view.up, onUp: go }),
+       view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
+       h('div', { className: 'sv-top__grow' }),
+       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+new file mode 100644
+index 000000000..5e25c9171
+--- /dev/null
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -0,0 +1,210 @@
++/*
++ * THE NEW STUDENT VIEW'S QUESTION FRAME (the build's slice 5; mock-ups 04 and
++ * 05, and p04, p04b and p05 for a phone).
++ *
++ * It is drawn beside today's question, never around it (studentQuestionSlot.js),
++ * and it decides layout only: which columns the page is laid out in, where the
++ * way out is, the phone's dock and Tools sheet, and full screen. It never sees
++ * an answer. Today's parts stay the parts:
++ * - the strip is today's assignment navigator, opened where there is room;
++ * - the task, the work and the tools are today's, placed by studentQuestion.css;
++ * - every button in the tools column and in the Tools sheet is one the question
++ *   drew for itself, so a calculator the rules leave out is not here either.
++ *
++ * `host` is what the workspace knows (assignmentWorkspaceView.jsx): the words
++ * and the handler of its own Back, Previous and Next, where the student is, and
++ * the navigator's fold.
++ */
++import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
++import { createPortal } from 'react-dom';
++import { useModalDialog } from '../../../ui/Dialog.jsx';
++import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
++import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
++import '../../../components/student/next/studentQuestion.css';
++
++const useMedia = (query) => {
++  const subscribe = useCallback((listener) => {
++    const media = window.matchMedia(query);
++    media.addEventListener('change', listener);
++    return () => media.removeEventListener('change', listener);
++  }, [query]);
++  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
++};
++
++const ICONS = {
++  tools: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>,
++  back: <path d="M15 5l-7 7 7 7" />,
++  next: <path d="M9 5l7 7-7 7" />,
++  full: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
++};
++const Icon = ({ name }) => (
++  <svg className="sv-q-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" focusable="false">{ICONS[name]}</svg>
++);
++
++/*
++ * FULL SCREEN (mock-ups 05 and p05). Asked for on the whole page, never on a
++ * part of it: the scratchpad, the calculator and every dialog are drawn
++ * outside the question, and a part shown full screen would hide them. A
++ * browser that has no full screen for a page (an iPhone), or that refuses it,
++ * still gives the question the whole window, and the same button leaves it: a
++ * button that went away when pressed would drop the student's focus. Escape
++ * leaves the browser's own, as the browser says on screen.
++ */
++function useFullScreen() {
++  const [on, setOn] = useState(false);
++  useEffect(() => {
++    const follow = () => setOn(Boolean(document.fullscreenElement));
++    follow();
++    document.addEventListener('fullscreenchange', follow);
++    return () => {
++      document.removeEventListener('fullscreenchange', follow);
++      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
++    };
++  }, []);
++  const toggle = useCallback(() => {
++    const root = document.documentElement;
++    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
++    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
++    root.requestFullscreen().catch(() => setOn(true));
++  }, [on]);
++  return { on, toggle };
++}
++
++function FullScreenButton({ full, className = '', onPressed = null }) {
++  if (!full) return null;
++  return (
++    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
++      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
++    </button>
++  );
++}
++
++/*
++ * THE PHONE'S DOCK (p04) AND ITS TOOLS SHEET (p04b). The question's own bar
++ * still holds Submit; its tools move into the sheet behind "Tools", as the
++ * same buttons with the same handlers. The sheet stays mounted while closed
++ * (hidden), so nothing about a tool restarts when it opens.
++ */
++export function QuestionDock({ children }) {
++  const frame = useQuestionFrame();
++  const [open, setOpen] = useState(false);
++  const sheetRef = useRef(null);
++  const titleId = useId();
++  const close = useCallback(() => setOpen(false), []);
++  // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
++  // closes this first, in the same draw, so that dialog hands focus back to Tools too.
++  useModalDialog(sheetRef, { onClose: close, active: open });
++  useEffect(() => {
++    if (!open) return undefined;
++    document.documentElement.dataset.questionTools = 'open';
++    return () => { delete document.documentElement.dataset.questionTools; };
++  }, [open]);
++  const hasTools = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
++  return (
++    <>
++      {hasTools && (
++        <button type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
++          <Icon name="tools" /> Tools
++          <span className="sv-q-note" data-note="hand">, your hand is raised</span>
++          <span className="sv-q-note" data-note="notes">, your notes can help</span>
++        </button>
++      )}
++      <button type="button" className="sv-q-dock" aria-label="Previous question" disabled={!frame?.previous} onClick={() => frame?.previous?.()}><Icon name="back" /></button>
++      <button type="button" className="sv-q-dock" aria-label="Next question" disabled={!frame?.next} onClick={() => frame?.next?.()}><Icon name="next" /></button>
++      <div className="sv-q-scrim" hidden={!open} onClick={close} aria-hidden="true" />
++      <div ref={sheetRef} className="sv-q-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} data-question-tools-sheet="" hidden={!open}>
++        <h2 id={titleId} className="sv-q-sheet__title">Tools</h2>
++        {/* The handler only watches for a tool's own press; every control in here is a button of its own. */}
++        <div className="sv-q-sheet__tools" onClick={(event) => { if (toolPressClosesSheet(event.target)) close(); }}>
++          {children}
++        </div>
++        <div className="sv-q-sheet__foot">
++          <FullScreenButton full={frame?.full} onPressed={close} />
++          <button type="button" className="sv-q-full" data-question-tools-close="" onClick={close}>Close</button>
++        </div>
++      </div>
++    </>
++  );
++}
++
++export default function StudentQuestionFrame({ host }) {
++  const columns = useMedia(COLUMNS_QUERY);
++  const phone = useMedia(PHONE_QUERY);
++  const layout = questionLayout({ columns, phone });
++  const full = useFullScreen();
++  const latest = useRef(host);
++  useLayoutEffect(() => { latest.current = host; });
++
++  // The page is laid out as a question while this is mounted (studentQuestion.css), and is today's again after.
++  useLayoutEffect(() => {
++    const { dataset } = document.documentElement;
++    dataset.questionLayout = layout;
++    return () => { delete dataset.questionLayout; };
++  }, [layout]);
++  useLayoutEffect(() => {
++    if (!full.on) return undefined;
++    const { dataset } = document.documentElement;
++    dataset.questionFull = '';
++    return () => { delete dataset.questionFull; };
++  }, [full.on]);
++
++  // The handlers stay the same functions while the question is open, so telling the parts elsewhere is one draw of
++  // theirs per change of what they show, not one per draw of the workspace.
++  const { backLabel, hasPrevious, hasNext, collapsed } = host;
++  const { on, toggle } = full;
++  useLayoutEffect(() => {
++    setQuestionFrame({
++      Dock: layout === QUESTION_LAYOUT.PHONE ? QuestionDock : null,
++      up: questionUp(backLabel),
++      leave: () => latest.current.leave(),
++      previous: hasPrevious ? () => latest.current.previous() : null,
++      next: hasNext ? () => latest.current.next() : null,
++      full: { on, toggle },
++    });
++  }, [layout, backLabel, hasPrevious, hasNext, on, toggle]);
++  useLayoutEffect(() => () => setQuestionFrame(null), []);
++
++  // THE STRIP. In columns the navigator is open, with every section and question number in it, and in full screen it is
++  // its one row. Asked once per change of layout: after that the student's own choice stands.
++  const wantsCollapsed = full.on ? true : layout === QUESTION_LAYOUT.COLUMNS ? false : null;
++  const asked = useRef(null);
++  useEffect(() => {
++    if (asked.current === wantsCollapsed) return;
++    asked.current = wantsCollapsed;
++    if (wantsCollapsed !== null && wantsCollapsed !== collapsed) latest.current.toggleNavigator();
++  }, [wantsCollapsed, collapsed]);
++
++  // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
++  const [strip, setStrip] = useState(null);
++  useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
++
++  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
++  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
++  useEffect(() => {
++    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
++    if (!top || typeof IntersectionObserver !== 'function') return undefined;
++    const { dataset } = document.documentElement;
++    const observer = new IntersectionObserver((entries) => {
++      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
++      else delete dataset.questionWayOut;
++    }, { threshold: [0, 0.95, 1] });
++    observer.observe(top);
++    return () => { observer.disconnect(); delete dataset.questionWayOut; };
++  }, [layout]);
++
++  return (
++    <>
++      {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
++      {layout !== QUESTION_LAYOUT.STACK && (
++        <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
++      )}
++      {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
++        <>
++          {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
++          <FullScreenButton full={full} className="sv-q-full--strip" />
++        </>,
++        strip,
++      )}
++    </>
++  );
++}
+diff --git a/src/app/student/next/questionFrameModel.js b/src/app/student/next/questionFrameModel.js
+new file mode 100644
+index 000000000..65d79a072
+--- /dev/null
++++ b/src/app/student/next/questionFrameModel.js
+@@ -0,0 +1,40 @@
++/*
++ * WHAT THE QUESTION FRAME SHOWS, WORKED OUT: which layout, what the way out
++ * says, and which press in the Tools sheet closes it. No DOM, no React.
++ */
++export const QUESTION_LAYOUT = Object.freeze({ COLUMNS: 'columns', STACK: 'stack', PHONE: 'phone' });
++
++/*
++ * Task, work and tools side by side need about 1200px at the browser's normal
++ * text size (the rail takes 96 of them), and more when the student's text is
++ * larger, so the query is in em. Narrower, or on a short screen, the question
++ * keeps today's order: the task above, the tools under it.
++ */
++export const COLUMNS_QUERY = '(min-width: 75em) and (min-height: 31.25em)';
++// The dock is the upright phone's: on its side a phone's tools are in the task panel.
++export const PHONE_QUERY = '(max-width: 37.49em) and (orientation: portrait)';
++
++export const questionLayout = ({ columns = false, phone = false } = {}) => {
++  if (phone) return QUESTION_LAYOUT.PHONE;
++  return columns ? QUESTION_LAYOUT.COLUMNS : QUESTION_LAYOUT.STACK;
++};
++
++/** The top bar's way out of a question, from today's own words for it ("Back to Assignments"). */
++export const questionUp = (backLabel) => {
++  const name = String(backLabel || '').trim();
++  if (!name) return null;
++  const label = name.replace(/^Back to (the )?/, '');
++  return { kind: 'up', level: 'question', label, name };
++};
++
++/**
++ * Whether the press that landed on `target` closes the Tools sheet. A tool
++ * does: what it opens or changes is behind the sheet. "More" does not, because
++ * its menu opens from the sheet; neither does a press between the tools, or on
++ * a tool that is switched off.
++ */
++export const toolPressClosesSheet = (target) => {
++  const button = target?.closest?.('button');
++  if (!button || button.disabled) return false;
++  return !button.hasAttribute('data-work-bar-more-toggle');
++};
+diff --git a/src/app/student/next/questionFrameStore.js b/src/app/student/next/questionFrameStore.js
+new file mode 100644
+index 000000000..b03c4f7aa
+--- /dev/null
++++ b/src/app/student/next/questionFrameStore.js
+@@ -0,0 +1,33 @@
++/*
++ * WHAT THE OPEN QUESTION'S FRAME TELLS THE PARTS DRAWN ELSEWHERE.
++ *
++ * The question frame (StudentQuestionFrame.jsx) is drawn beside the question,
++ * but three things it decides are drawn by others: the way out in the frame's
++ * top bar (StudentFrameChrome.js), the phone's dock in the question's own bar
++ * (QuestionWorkBar, studentQuestionSlot.js) and the full-screen button. It
++ * says what they need here, and takes it back when the question closes, so
++ * each of them reads null and draws as before everywhere else.
++ *
++ * Nothing here runs when the file loads: imported by today's screens, inside
++ * the fold only (tests/platform/studentQuestionFrame.test.mjs).
++ */
++import { useSyncExternalStore } from 'react';
++
++let shown = null;
++let listeners = [];
++
++/** What the open question's frame says, or null when none is drawn. */
++export const questionFrameNow = () => shown;
++
++export const setQuestionFrame = (next) => {
++  if (Object.is(shown, next)) return;
++  shown = next;
++  listeners.forEach((listener) => listener());
++};
++
++export const subscribeQuestionFrame = (listener) => {
++  listeners = [...listeners, listener];
++  return () => { listeners = listeners.filter((entry) => entry !== listener); };
++};
++
++export const useQuestionFrame = () => useSyncExternalStore(subscribeQuestionFrame, questionFrameNow, questionFrameNow);
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index ab64c41cf..79803aca9 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -57,7 +57,7 @@ export function studentViewOptedIn(studentId, options) {
+   return decided.on;
+ }
+ 
+-class StudentFrameBoundary extends Component {
++export class StudentFrameBoundary extends Component {
+   constructor(props) {
+     super(props);
+     this.state = { failed: false };
+diff --git a/src/app/student/next/studentQuestionSlot.js b/src/app/student/next/studentQuestionSlot.js
+new file mode 100644
+index 000000000..18d4f218d
+--- /dev/null
++++ b/src/app/student/next/studentQuestionSlot.js
+@@ -0,0 +1,51 @@
++/*
++ * WHERE THE NEW STUDENT VIEW MEETS TODAY'S QUESTION (the build's slice 5;
++ * docs/plans/2026-12-19-student-view-build-design-check.md, section 8): the
++ * one file today's question screens import for it.
++ *
++ * Two folded places call it, and with the switch off the build drops this
++ * file and everything it alone imports:
++ * - placeQuestionStage (assignmentWorkspaceView.jsx) puts StudentQuestionSlot
++ *   around an ordinary question's stage, on a device opted in. A STAAR section
++ *   keeps the STAAR test screen and never comes here;
++ * - the upright phone's action bar (MobileViewportContainer.jsx) hands its
++ *   tools to the component StudentQuestionSlot leaves it on globalThis. It
++ *   does not import this file, nor this file it: the bar is in the question's
++ *   later files and the slot in App's, so an import either way moves a file
++ *   of the build, and with the switch off the build is not main's (`diff -r`).
++ *
++ * What it guarantees:
++ * - The question itself is not touched. The stage is handed over as it is
++ *   and drawn in one place, outside the boundary and the Suspense: when the
++ *   frame's file arrives or fails, nothing of the question remounts. No
++ *   answer, check, hint or grade passes through this file or the frame.
++ * - The tools are the question's own buttons. The frame adds none and names
++ *   none, so what the calculator rules leave out here is what they leave out
++ *   today.
++ * - A frame that cannot load or draw leaves today's screen (StudentFrameBoundary).
++ *
++ * Plain JS (createElement, no JSX), so a node test can draw it.
++ */
++import { Fragment, Suspense, createElement, lazy } from 'react';
++import { StudentFrameBoundary } from './studentFrameSlot.js';
++import { useQuestionFrame } from './questionFrameStore.js';
++
++const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
++
++/** Today's question stage, with the question frame beside it. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
++export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
++  // Before the stage below draws its bar; the same component every time.
++  globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
++  return createElement(
++    Fragment,
++    null,
++    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host }) : null)),
++    children,
++  );
++}
++
++/** The upright phone's tools: in the frame's dock while a question frame draws one, and as they are otherwise. */
++export function QuestionWorkBar({ children }) {
++  const Dock = useQuestionFrame()?.Dock;
++  return Dock ? createElement(Dock, null, children) : children;
++}
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 383a1719e..843e08800 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -661,7 +661,7 @@ export const MobileViewportContainer = ({
+           bar is 61px instead of a 111px two-row block over the work — see
+           MathToolMobileLayout.css. */}
+       {!workspaceActive && isMobile && !isLandscape && (actionButtons || workBar) && (
+-        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{workBar}{actionButtons}</div>
++        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar ? React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar) : workBar}{actionButtons}</div>
+       )}
+ 
+       {numericKeypad}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+new file mode 100644
+index 000000000..1ae7e336c
+--- /dev/null
++++ b/src/components/student/next/studentQuestion.css
+@@ -0,0 +1,163 @@
++/*
++ * THE NEW STUDENT VIEW'S QUESTION (the build's slice 5; mock-ups 04, 05, p04,
++ * p04b and p05). Loaded only with the question's frame
++ * (src/app/student/next/StudentQuestionFrame.jsx), a later file fetched on a
++ * device opted in while the build's switch is on.
++ *
++ * Every rule sits under <html data-question-layout>, which that frame sets
++ * while it is mounted: "columns" (task, work and tools side by side), "stack"
++ * (today's order, for a tablet or a narrow or short window) or "phone" (the
++ * dock and the Tools sheet). Colours are the theme's tokens only. The layers
++ * stay below 1000, the restroom timer's, as the frame's do (studentNext.css).
++ */
++
++.sv-q-icon { width: 20px; height: 20px; flex: 0 0 auto; }
++.sv-q-full {
++  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 4px 12px;
++  border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface); color: var(--mm-primary-text);
++  font: inherit; font-size: calc(13 * var(--mm-px)); font-weight: 850; white-space: nowrap; cursor: pointer;
++}
++.sv-q-full:hover { background: var(--mm-surface-hover); }
++.sv-q-full:focus-visible, .sv-q-dock:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.sv-q-saved { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 700; }
++
++/* ------------------------------------------------------------ Columns and phone: the strip is the only thing above the work */
++/* What the lesson's header and banners say is in the strip's status button ("More", or the most urgent line), as
++   today's phone has it. */
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen :is(.mathmaster-assignment-header, .mathmaster-assignment-banner, .mathmaster-warmup-banner) { display: none !important; }
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
++/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
++html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
++
++/* ------------------------------------------------------------ Columns (mock-up 04) */
++html[data-question-layout='columns'] {
++  /* Nothing is pinned above or below the work: the task and the tools are beside it. Measured by today's bars and
++     written on this element, so only !important can say so (stickyHeightRef.js, toastClearance.js). */
++  --mm-sticky-task-height: 0px !important; --mm-action-bar-height: 0px !important; --mm-action-bar-clearance: 0px !important;
++}
++html[data-question-layout='columns'][data-student-view='new'] #root { width: auto; }
++html[data-question-layout='columns'] .mathmaster-assignment-screen { padding: 12px 16px 20px !important; }
++html[data-question-layout='columns'] .mathmaster-assignment-shell { max-width: none !important; }
++html[data-question-layout='columns'] .mathmaster-assignment-unified-nav { margin-bottom: 12px; }
++html[data-question-layout='columns'] .mathmaster-assignment-unified-top { justify-content: flex-start; }
++html[data-question-layout='columns'] .mathmaster-section-tabs { justify-content: flex-start; }
++html[data-question-layout='columns'] :is(.mathmaster-section-tab, .mathmaster-overview-button, .mathmaster-question-number, .mathmaster-unified-question-controls button, .mathmaster-unified-question-controls select) { min-height: 40px; }
++html[data-question-layout='columns'] .mathmaster-question-stage { min-height: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
++
++html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) {
++  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) 190px; column-gap: 14px; align-items: start;
++  /* The middle column is as many rows as it has parts; the last row takes what is left when the task is the tallest. */
++  grid-template-rows: repeat(12, auto) minmax(0, 1fr);
++}
++html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) > * { grid-column: 2; min-width: 0; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: max-content minmax(0, 1fr) 190px; }
++
++/* The task: a card of its own, in view as the work scrolls. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-question-anchor {
++  grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--mm-sticky-task-top); z-index: 2; box-sizing: border-box;
++  max-width: none; max-height: calc(100dvh - var(--mm-sticky-task-top, 0px) - 12px); overflow-y: auto; margin: 0; padding: 12px;
++  border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface); text-align: left;
++}
++/* "Hide task" shares the line of the card's own "Your task". */
++html[data-question-layout='columns'] .mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row { top: 6px; max-width: none; padding: 0 10px; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-anchor .mathmaster-desktop-task-toggle-row button { min-height: 32px; font-size: calc(12 * var(--mm-px)); }
++html[data-question-layout='columns'] .mathmaster-desktop-question-anchor > .mathmaster-question-prompt {
++  max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; text-align: left !important;
++}
++html[data-question-layout='columns'] .mathmaster-desktop-question-anchor > .mathmaster-question-prompt > div:first-child { display: flex; align-items: center; min-height: 40px; padding-right: 90px; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor .mathmaster-current-question { max-width: none; margin: 10px 0 0; box-shadow: none; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-question-anchor.is-collapsed { height: auto; padding: 0; border: 0; background: transparent; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-anchor.is-collapsed .mathmaster-desktop-task-toggle-row { height: auto; padding: 0; }
++
++/* The work. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) > .math-tool-workspace {
++  box-sizing: border-box; min-height: 470px; padding: 14px; border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface);
++}
++
++/* The learning goal alone gives the work the top of the column. A student whose own plan gives them language tools keeps
++   those above the work, a press nearer, as today; the page then opens scrolled past them, and the grid is that much
++   taller than the screen, so the tools beside the work do not scroll off with them. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-rows; }
++html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
++html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
++html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
++
++/* The tools: today's bar, stood up beside the work, Submit first. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-action-bar {
++  grid-column: 3; grid-row: 1 / -1; position: sticky; top: var(--mm-sticky-task-top); bottom: auto; z-index: 2; box-sizing: border-box;
++  flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; reading-flow: flex-visual;
++  max-width: none; max-height: calc(100dvh - var(--mm-sticky-task-top, 0px) - 12px); overflow-y: auto; margin: 0; padding: 10px;
++  border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface); box-shadow: none; backdrop-filter: none;
++}
++html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary { order: -1; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
++html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
++html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > button { justify-content: flex-start; border-radius: 9px !important; text-align: left; }
++/* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
++html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
++html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
++
++/* ------------------------------------------------------------ Full screen (mock-ups 05 and p05): the strip, the task, the work and the tools */
++html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
++html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
++html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
++
++/* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
++/* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
++html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
++html[data-question-layout='phone'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { padding-bottom: 0; }
++html[data-question-layout='phone'] .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls { display: none; }
++
++.sv-q-dock {
++  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto !important; min-width: 44px; min-height: 44px; padding: 4px 10px;
++  border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-primary-text);
++  font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 850; cursor: pointer;
++}
++.mathmaster-support-large-text .sv-q-dock { font-size: calc(17 * var(--mm-px)); }
++.sv-q-dock:disabled { color: var(--mm-text-subtle); background: var(--mm-surface-control); cursor: not-allowed; }
++.sv-q-dock--tools { position: relative; }
++/* What a tool in the closed sheet is asking for shows on Tools: a dot, and the words for a screen reader. */
++.sv-q-note { display: none; }
++.portrait-action-bar:has(.sv-q-sheet [data-hand-raised]) .sv-q-note[data-note='hand'],
++.portrait-action-bar:has(.sv-q-sheet [data-notes-nudge]) .sv-q-note[data-note='notes'] {
++  display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
++}
++.portrait-action-bar:has(.sv-q-sheet :is([data-hand-raised], [data-notes-nudge])) .sv-q-dock--tools::after {
++  content: ''; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--mm-surface); border-radius: 999px; background: var(--mm-accent-text);
++}
++
++/* ------------------------------------------------------------ The Tools sheet (p04b) */
++/* The bar is a layer inside the question; while the sheet is open that layer is over the strip and the task. */
++html[data-question-tools='open'] .portrait-action-bar { z-index: 900 !important; }
++html[data-question-tools='open'] .mathmaster-question-stage { position: relative; z-index: 900; }
++.sv-q-scrim { position: fixed; inset: 0; z-index: 1; background: rgba(15, 23, 42, 0.45); }
++.sv-q-scrim[hidden], .sv-q-sheet[hidden] { display: none; }
++.sv-q-sheet {
++  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; box-sizing: border-box; max-height: 80dvh; overflow-y: auto;
++  padding: 10px 14px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--mm-border); border-radius: 18px 18px 0 0;
++  background: var(--mm-surface); color: var(--mm-text); box-shadow: var(--mm-shadow-lg); text-align: left;
++}
++.sv-q-sheet::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto 8px; border-radius: 999px; background: var(--mm-border-strong); }
++.sv-q-sheet:focus { outline: none; }
++.sv-q-sheet__title { margin: 0 0 10px; color: var(--mm-text-strong); font-size: calc(17 * var(--mm-px)); font-weight: 850; letter-spacing: normal; }
++.sv-q-sheet__tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, calc(80 * var(--mm-px))), 1fr)); gap: 8px; }
++/* The question's own buttons, as tiles: the icon above its word. Their looks are written on them, hence !important. */
++.sv-q-sheet .sv-q-sheet__tools > button {
++  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; max-width: none; min-height: 72px !important; margin: 0;
++  padding: 6px 4px !important; border-radius: 12px !important; font-size: calc(13 * var(--mm-px)); line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
++}
++.sv-q-sheet .sv-q-sheet__tools > button > [aria-hidden='true'] { font-size: calc(20 * var(--mm-px)); line-height: 1; }
++.mathmaster-question-container.mode-portrait .portrait-action-bar .sv-q-sheet .sv-q-sheet__tools .mathmaster-action-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
++.sv-q-sheet .sv-q-sheet__tools > button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.sv-q-sheet__foot { display: grid; gap: 8px; margin-top: 12px; }
++.sv-q-sheet__foot .sv-q-full { width: 100%; min-height: 44px; font-size: calc(15 * var(--mm-px)); }
++
++@media (forced-colors: active) { .sv-q-sheet { border: 2px solid CanvasText; } }
++
++/* ------------------------------------------------------------ What focus scrolls into view stops below the strip (WCAG 2.4.11) */
++/* The frame's own padding clears its top bar only (studentNext.css), which let Shift+Tab stop a button under the strip. */
++html[data-question-layout][data-student-view='new']:not([data-question-layout='phone']) {
++  scroll-padding-top: calc(var(--mm-sticky-task-top, 208px) + var(--mm-sticky-task-height, 84px) + 16px);
++}
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+new file mode 100644
+index 000000000..4c055a933
+--- /dev/null
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -0,0 +1,459 @@
++/*
++ * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
++ * src/app/student/next/StudentQuestionFrame.jsx).
++ *
++ * With the build switch on (the harness config below defines it; the app's own
++ * switch stays false), on a lesson with one question of every answer format
++ * (tests/browser/teacherWorkflow/questionFormatsLesson.js), no mouse and no touch:
++ *   answers   each format is answered and submitted in the new frame, and again
++ *             in today's view with the same keys: both are marked right, and
++ *             what the app recorded for the question is the same;
++ *   tools     every tool the question draws opens and closes, and focus comes
++ *             back to it (on a phone, to Tools); a question with no calculator
++ *             opens none, and a grade 6 class has none without a student's own
++ *             accommodation, as in today's view; the STAAR section keeps its
++ *             own screen, with its notepad and line reader;
++ *   frame     one way out in view, before and after the page scrolls; full
++ *             screen and back; the phone's dock and Tools sheet; nothing
++ *             scrolls sideways; what has focus is never under the strip;
++ *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
++ *             and dark, on a laptop and a phone.
++ *
++ *   node tests/browser/newStudentViewQuestion.mjs [--part=answers|tools|frame|a11y] [--only=<words>] [--shots=<dir>]
++ *
++ * It starts its own harness on port 5290 and stops it at the end, or uses the
++ * one NEW_STUDENT_VIEW_HARNESS_ORIGIN names. Exit code 1 on any finding.
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5290;
++const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const PART = arg('part');
++// One case by its words, while working on it.
++const ONLY = arg('only');
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++
++if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
++  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++  // Stopped at the end, on a failure and on a signal: the server is its own process group.
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++  let up = false;
++  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++    if (!up) await wait(500);
++  }
++  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
++}
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const failures = [];
++let checks = 0;
++const check = (ok, label, detail = '') => {
++  checks += 1;
++  if (!ok) failures.push(label);
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  return Boolean(ok);
++};
++const LAPTOP = { viewport: { width: 1366, height: 768 } };
++const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
++
++/** A signed-in made-up student's own browser, on one question. */
++const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false } = {}) => {
++  const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  // The class is 20 minutes in, so the Warm-Up is over and its notices are not on the screen.
++  const query = `as=student&studentId=${student}&questions=formats&server=1&p3StartMin=20&${view}`;
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
++  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
++  if (grade6) {
++    // The app builds with this rule on (courseCalculatorSwitch.js); the harness leaves it undefined, so it is set here.
++    await page.addInitScript(() => { globalThis.__COURSE_CALCULATOR_RULE__ = true; });
++    await page.evaluate(() => {
++      const store = 'mm-teacher-workflow-harness-db-v1';
++      const records = JSON.parse(localStorage.getItem(store).replace(/"course":"algebra[12]"/g, '"course":"grade6"'));
++      // Made-up student 910005's own plan gives a calculator; 910004's does not.
++      const plan = records.find(([key]) => key === 'grades/910005')[1].profile;
++      plan.accommodations = [...(plan.accommodations || []), 'calculator-graphing'];
++      localStorage.setItem(store, JSON.stringify(records));
++    });
++  }
++  await page.goto(`${ORIGIN}/assignments/a-today/${where}?${query}`, { timeout: 180_000 });
++  await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
++  if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
++  await page.waitForTimeout(1800);
++  return { page, errors, close: () => context.close() };
++};
++
++const active = (page) => page.evaluate(() => {
++  const element = document.activeElement;
++  return element?.getAttribute('aria-label') || element?.textContent?.trim().slice(0, 60) || element?.tagName;
++});
++/** Presses Tab until what has focus is the one named, as a student looks for it; false when it is never reached. */
++const tabTo = async (page, name, { key = 'Tab', max = 90 } = {}) => {
++  for (let press = 0; press < max; press += 1) {
++    await page.keyboard.press(key);
++    const found = await page.evaluate(({ source, flags, selector }) => {
++      const element = document.activeElement;
++      if (!element || element === document.body) return false;
++      if (selector) return element.matches(selector);
++      const words = `${element.getAttribute('aria-label') || ''}|${element.labels?.[0]?.textContent || ''}|${element.textContent || ''}`;
++      return new RegExp(source, flags).test(words);
++    }, typeof name === 'string' ? { selector: name } : { source: name.source, flags: name.flags });
++    if (found) return true;
++  }
++  return false;
++};
++const press = async (page, name, key = 'Enter', options = {}) => {
++  const reached = await tabTo(page, name, options);
++  if (!reached) throw new Error(`Tab never reached ${name}`);
++  await page.keyboard.press(key);
++  await page.waitForTimeout(250);
++};
++const typeIn = async (page, name, text) => {
++  if (!await tabTo(page, name)) throw new Error(`Tab never reached ${name}`);
++  await page.keyboard.type(text);
++  await page.waitForTimeout(150);
++};
++const keys = async (page, ...list) => { for (const key of list) await page.keyboard.press(key); };
++
++const SUBMIT = /^\|?\|?(Submit)|^Submit/;
++// How a student answers each format, with nothing but keys. The number is the question's place in Classwork.
++const FORMATS = [
++  ['a typed answer', 1, async (page) => {
++    await typeIn(page, 'math-field[aria-label="Slope"]', '2');
++    await press(page, /Next part/);
++    await typeIn(page, 'math-field[aria-label="y-intercept"]', '5');
++    await press(page, '.mathmaster-bar-submit');
++  }],
++  ['one choice', 2, async (page) => {
++    // A radio group is one Tab stop, and the arrow keys move in it.
++    if (!await tabTo(page, '.math-tool-workspace [role="radio"]')) throw new Error('Tab never reached the choices');
++    for (let step = 0; step < 3 && !/y = 4x \+ 1/.test(await active(page)); step += 1) await page.keyboard.press('ArrowDown');
++    await page.keyboard.press('Space');
++    await press(page, '.mathmaster-bar-submit');
++  }],
++  ['select two', 3, async (page) => {
++    for (const answer of ['a', 'c']) {
++      const label = { a: /y\s*=\s*3\s*x\s*[-−]\s*4/, c: /3\s*x\s*[-−]\s*y\s*=\s*4/ }[answer];
++      await press(page, label, 'Space');
++    }
++    await press(page, SUBMIT);
++  }],
++  ['a drop-down in a sentence', 4, async (page) => {
++    await press(page, '.mm-rf-dropdown-button');
++    for (let step = 0; step < 4; step += 1) {
++      const option = await page.evaluate(() => { const list = document.activeElement; const id = list?.getAttribute('aria-activedescendant'); return (id ? document.getElementById(id) : list)?.textContent || ''; });
++      if (/parallel/.test(option)) break;
++      await page.keyboard.press('ArrowDown');
++    }
++    await page.keyboard.press('Enter');
++    await press(page, SUBMIT);
++  }],
++  ['tiles in boxes', 5, async (page) => {
++    await press(page, /Tile negative 5/);
++    await press(page, /Top of the fraction/);
++    await tabTo(page, /^Tile 2/, { key: 'Shift+Tab' });
++    await page.keyboard.press('Enter');
++    await press(page, /Bottom of the fraction/);
++    await press(page, SUBMIT);
++  }],
++  ['a table to complete', 6, async (page) => {
++    await press(page, /^3, 4: In the solution set/, 'Space');
++    if (!await tabTo(page, /^0, 7:/)) throw new Error('Tab never reached the second row');
++    if (/: In the/.test(await active(page))) await page.keyboard.press('ArrowRight');
++    await page.keyboard.press('Space');
++    await press(page, SUBMIT);
++  }],
++  ['a graphed line', 7, async (page) => {
++    if (!await tabTo(page, /^Coordinate plane/)) throw new Error('Tab never reached the plane');
++    await keys(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter');
++    await press(page, SUBMIT);
++  }],
++  ['step by step', 8, async (page) => {
++    for (const [operation, value, cancels, left] of [['Subtract', '7', /plus 7, select to cancel/, '24'], ['Divide', '4', /^4,.*cancel/, '6']]) {
++      await press(page, new RegExp(`Choose ${operation}`));
++      await page.keyboard.type(value);
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(400);
++      for (const side of ['left', 'right']) {
++        if (!await tabTo(page, new RegExp(`${side} side`, 'i'), { key: 'Shift+Tab' })) throw new Error(`Shift+Tab never reached the ${side} side`);
++        await page.keyboard.press('Enter');
++        await page.waitForTimeout(500);
++      }
++      await page.waitForTimeout(700);
++      // The opposite terms (or equal factors) are marked, and what is left is worked out.
++      await press(page, cancels);
++      await page.waitForTimeout(1500);
++      await typeIn(page, 'math-field:not([read-only])', left);
++      await press(page, /Check my simplification/);
++      await page.waitForTimeout(1500);
++    }
++    await press(page, '.mathmaster-bar-submit');
++  }],
++];
++
++// What the app keeps for the question in the made-up school's store, without times and ids that differ on every run.
++const recordOf = (page, number) => page.evaluate((place) => {
++  const saved = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1') || '[]');
++  const grades = saved.find(([key]) => key === 'grades/910004')?.[1];
++  const tracker = grades?.gradesByAssignment?.['a-today'] || {};
++  // The Warm-Up's one question is stored before Classwork's.
++  return tracker[place] ?? null;
++}, number);
++const VOLATILE = /(At|Ms|Id|Ids|Key|Token|Hash|Seconds|Duration|Time|Timestamp|Version|timeSpent|deviceId|clientSequence)$/;
++const settled = (value) => {
++  if (Array.isArray(value)) return value.map(settled);
++  if (!value || typeof value !== 'object') return value;
++  return Object.fromEntries(Object.entries(value).filter(([key]) => !VOLATILE.test(key)).sort(([a], [b]) => a.localeCompare(b)).map(([key, inner]) => [key, settled(inner)]));
++};
++const pool = async (jobs, size) => {
++  const queue = [...jobs];
++  await Promise.all(Array.from({ length: size }, async () => {
++    while (queue.length) {
++      const [label, job] = queue.shift();
++      try { await job(); } catch (error) { check(false, label, error.message.split('\n')[0]); }
++    }
++  }));
++};
++
++const answers = () => FORMATS.map(([name, number, answer]) => [`answers: ${name}`, async () => {
++  const seen = {};
++  await Promise.all(['studentView=new', 'classic=1'].map(async (view) => {
++    const { page, errors, close } = await openQuestion(`classwork/${number}`, { view });
++    try {
++      await answer(page);
++      for (let tries = 0; tries < 30 && !((await recordOf(page, number))?.totalAttempts > 0); tries += 1) await wait(300);
++      seen[view] = { record: await recordOf(page, number), errors };
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `answer-${number}-${view.split('=')[0]}.png`) });
++    } catch (error) {
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `answer-${number}-${view.split('=')[0]}-failed.png`) });
++      throw new Error(`${view}: ${error.message}`);
++    } finally { await close(); }
++  }));
++  const next = seen['studentView=new'];
++  const today = seen['classic=1'];
++  check(next.record?.totalAttempts === 1 && next.record?.isCorrect !== false && /correct/i.test(String(next.record?.status)), `answers: ${name}, answered by keyboard and marked right`, JSON.stringify(next.record)?.slice(0, 300));
++  check(next.record && JSON.stringify(settled(next.record)) === JSON.stringify(settled(today.record)), `answers: ${name}, recorded as today's view records it`, `${JSON.stringify(settled(next.record))}\n      ${JSON.stringify(settled(today.record))}`);
++  check(next.errors.length === 0, `answers: ${name}, no page error`, next.errors.join('; '));
++}]);
++
++// A question of several steps: its first step by keyboard, and the next one opens in the same frame.
++const staged = () => [['answers: a question in steps', async () => {
++  const { page, errors, close } = await openQuestion('classwork/9');
++  await tabTo(page, 'input[aria-label^="Row 1"]');
++  for (const value of ['12', '10', '8', '6', '4', '2', '0']) { await page.keyboard.type(value); await page.keyboard.press('Tab'); }
++  const next = /Next step/.test(await active(page)) || await tabTo(page, /Next step/);
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(1200);
++  check(next && /Construct the graph/.test(await page.locator('.mathmaster-desktop-question-anchor').textContent()), 'answers: a question in steps, the table by keyboard, then the graph step is the current question');
++  check(errors.length === 0, 'answers: a question in steps, no page error', errors.join('; '));
++  await close();
++}]];
++
++const opened = (page, selector) => page.locator(selector).filter({ visible: true }).count().then((count) => count > 0);
++// What each of the question's own tools opens. `closes`: how a student closes it from the keyboard.
++const TOOLS = [
++  ['Scratchpad', 1, /Scratchpad/, '[data-scratchpad-stroke-count]', 'Escape'],
++  ['Calculator', 1, /[Cc]alculator/, '[data-graphing-calculator]', 'Escape'],
++  ['References', 1, /References/, '[data-reference-sheet]', 'Escape'],
++  ['Notes', 3, /^Notes/, '[data-notes-sheet]', 'Escape'],
++  ['Hint', 1, /^Hint/, '[data-hint-panel]', 'again'],
++  ['More', 1, '[data-work-bar-more-toggle]', '[data-start-question-over]', 'Escape'],
++];
++const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, options]) => TOOLS.map(([name, number, label, what, closes]) => [`tools: ${name} on a ${device}`, async () => {
++  const { page, errors, close } = await openQuestion(`classwork/${number}`, { device: options });
++  const phone = device === 'phone';
++  const at = `tools: ${name} on a ${device}`;
++  const openTool = async () => { if (phone) await press(page, '[data-question-tools]'); await press(page, label); await page.waitForTimeout(phone || name !== 'Calculator' ? 1200 : 2500); };
++  await openTool();
++  check(await opened(page, what), `${at} opens by keyboard`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `tool-${name}-${device}.png`) });
++  if (phone && name !== 'More') check(!await opened(page, '[data-question-tools-sheet]'), `${at} closes the sheet it was opened from`);
++  if (closes === 'again') await openTool(); else { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
++  check(!await opened(page, what), `${at} closes by keyboard`);
++  const back = await page.evaluate((selector) => document.activeElement?.matches(selector), phone && name !== 'More' ? '[data-question-tools]' : '.mathmaster-work-bar-tool');
++  check(back, `${at}, then focus is back ${phone && name !== 'More' ? 'on Tools' : 'on it'}`, await active(page));
++  check(errors.length === 0, `${at}, no page error`, errors.join('; '));
++  await close();
++}])).concat([
++  ['tools: no calculator', async () => {
++    await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
++      const { page, close } = await openQuestion('classwork/2', { device: options });
++      if (device === 'phone') await press(page, '[data-question-tools]');
++      await press(page, /Calculator unavailable/);
++      await page.waitForTimeout(1500);
++      check(!await opened(page, '[data-graphing-calculator], [data-calculator-drawer], [data-work-view-floating-tool]'), `tools: a question that allows no calculator opens none (${device})`);
++      await close();
++    }));
++  }],
++  // Grades 6 and 7: no calculator unless the student's own accommodation gives one. The question here allows a graphing one.
++  ['tools: grade 6', async () => {
++    const offered = {};
++    await Promise.all(['910004', '910005'].flatMap((student) => [['new', 'studentView=new', LAPTOP], ['new phone', 'studentView=new', PHONE], ['today', 'classic=1', LAPTOP]].map(async ([name, view, device]) => {
++      const { page, close } = await openQuestion('classwork/1', { view, device, student, grade6: true });
++      // Every calculator button of the question's own tools, by what it says and whether it can be pressed.
++      offered[`${student} ${name}`] = await page.evaluate(() => [...document.querySelectorAll('.mathmaster-work-bar-tool, .mathmaster-desktop-action-bar-tools button, .sv-q-sheet__tools button')]
++        .map((button) => `${button.getAttribute('aria-label') || button.textContent.trim()}${button.disabled || button.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''}`).filter((text) => /calculator/i.test(text)).sort().join('; '));
++      await close();
++    })));
++    if (process.env.DUMP) console.log(offered);
++    const usable = (text) => text.split('; ').some((entry) => entry && !/unavailable|not (allowed|available)|no calculator|\(off\)/i.test(entry));
++    check(!usable(offered['910004 new']) && !usable(offered['910004 new phone']) && !usable(offered['910004 today']), 'tools: grade 6, no accommodation: no calculator, in either view', JSON.stringify(offered));
++    check(usable(offered['910005 today']) && usable(offered['910005 new']) && usable(offered['910005 new phone']), 'tools: grade 6, with a calculator accommodation: the calculator is there, as in today\'s view', JSON.stringify(offered));
++  }],
++  ['tools: the STAAR section', async () => {
++    const { page, errors, close } = await openQuestion('practice/1');
++    check(await opened(page, '[data-staar-shell]') && !await page.locator('html[data-question-layout]').count(), 'tools: a STAAR section keeps the STAAR screen, with no question frame');
++    await press(page, '[data-staar-tool="notepad"]');
++    check(await opened(page, '.staar-notepad-area'), 'tools: the notepad opens by keyboard on the STAAR screen');
++    await page.keyboard.press('Escape');
++    await press(page, '[data-staar-tool="lineReader"]');
++    check(await page.locator('[data-staar-tool="lineReader"]').getAttribute('aria-pressed') === 'true', 'tools: the line reader turns on by keyboard on the STAAR screen');
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'staar.png') });
++    check(errors.length === 0, 'tools: the STAAR section, no page error', errors.join('; '));
++    await close();
++  }],
++]);
++
++const visibleWaysOut = (page) => page.evaluate(() => [...document.querySelectorAll('[data-student-up="question"], .mathmaster-unified-nav-back')]
++  .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
++const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++const frame = () => [
++  ['frame: the laptop', async () => {
++    const { page, errors, close } = await openQuestion('classwork/9');
++    const columns = await page.evaluate(() => ['.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => { const box = document.querySelector(part).getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top }; }));
++    check(columns[0].right <= columns[1].left && columns[1].right <= columns[2].left && columns.every((box) => box.top < 260), 'frame: the task, the work and the tools are side by side', JSON.stringify(columns));
++    check(await sideways(page) <= 0, 'frame: the laptop page does not scroll sideways');
++    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
++    let ways = await visibleWaysOut(page);
++    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
++    await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
++    ways = await visibleWaysOut(page);
++    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
++    // Round the whole page with Tab and back: what has focus is never under the strip.
++    const hidden = [];
++    for (const key of ['Tab', 'Shift+Tab']) {
++      for (let step = 0; step < 45; step += 1) {
++        await page.keyboard.press(key);
++        await page.waitForTimeout(40);
++        const under = await page.evaluate(() => {
++          const element = document.activeElement;
++          const nav = document.querySelector('.mathmaster-assignment-unified-nav');
++          if (!element || element === document.body || nav.contains(element) || !element.closest('.mathmaster-question-stage')) return null;
++          const box = element.getBoundingClientRect();
++          return box.top < nav.getBoundingClientRect().bottom - 1 ? `${element.getAttribute('aria-label') || element.textContent.slice(0, 30)} at ${Math.round(box.top)}` : null;
++        });
++        if (under) hidden.push(under);
++      }
++    }
++    check(hidden.length === 0, 'frame: nothing Tab reaches is under the strip', hidden.join('; '));
++    // Backwards from the work: a headless browser refuses full screen once Tab has run off the end of the page (it
++    // has no controls of its own for Tab to pass through), so the question is opened again with focus in the work.
++    await page.reload(); await page.waitForSelector('html[data-question-layout]'); await page.waitForTimeout(2000);
++    await press(page, '[data-question-full-screen="off"]', 'Enter', { key: 'Shift+Tab' });
++    await page.waitForTimeout(700);
++    check(await page.evaluate(() => Boolean(document.fullscreenElement) && 'questionFull' in document.documentElement.dataset) && !await opened(page, '.sv-rail') && !await opened(page, '.sv-top'), 'frame: full screen leaves the strip and the question');
++    check((await visibleWaysOut(page)).length === 1, 'frame: full screen has one way out');
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'full-laptop.png') });
++    check(/Exit full screen/.test(await active(page)), 'frame: focus stays on the full screen button', await active(page));
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(700);
++    // A browser that refuses: the question still gets the window, and focus is not lost.
++    await page.evaluate(() => { document.documentElement.requestFullscreen = () => Promise.reject(new TypeError('not granted')); });
++    await page.keyboard.press('Enter'); await page.waitForTimeout(400);
++    check(await page.evaluate(() => !document.fullscreenElement && 'questionFull' in document.documentElement.dataset) && /Exit full screen/.test(await active(page)), 'frame: where the browser refuses full screen, the question still gets the window and focus stays', await active(page));
++    await page.keyboard.press('Enter'); await page.waitForTimeout(400);
++    check(await page.evaluate(() => !document.fullscreenElement) && await opened(page, '.sv-rail') && await page.locator('.mathmaster-section-tabs').count() === 1, 'frame: out of full screen, the rail and the whole strip are back');
++    await press(page, /^Next question/);
++    await page.locator('[data-staar-shell]').waitFor({ timeout: 20_000 }).catch(() => {});
++    check(/practice/.test(new URL(page.url()).pathname) && await page.locator('html[data-question-layout]').count() === 0, 'frame: Next goes on to the next section, and a STAAR section has no question frame', page.url());
++    check(errors.length === 0, 'frame: the laptop, no page error', errors.join('; '));
++    await close();
++  }],
++  ['frame: the phone', async () => {
++    const { page, errors, close } = await openQuestion('classwork/3', { device: PHONE });
++    const dock = await page.evaluate(() => { const box = document.querySelector('.portrait-action-bar').getBoundingClientRect(); return { bottom: Math.round(box.bottom), screen: innerHeight, places: document.querySelector('.sv-bar')?.checkVisibility() ?? false }; });
++    check(dock.bottom === dock.screen && !dock.places, 'frame: the dock is the bottom of the phone, with nothing over it', JSON.stringify(dock));
++    check(await sideways(page) <= 0, 'frame: the phone page does not scroll sideways');
++    check((await visibleWaysOut(page)).length === 1, 'frame: the phone has one way out');
++    await press(page, '[data-question-tools]');
++    const inside = await page.evaluate(() => {
++      const sheet = document.querySelector('[data-question-tools-sheet]');
++      const box = sheet.getBoundingClientRect();
++      const tiles = [...sheet.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
++      return { focus: sheet.contains(document.activeElement), bottom: Math.round(box.bottom), small: tiles.filter((tile) => tile.height < 44).length, over: document.elementFromPoint(195, box.top + 30)?.closest('[data-question-tools-sheet]') !== null };
++    });
++    check(inside.focus && inside.bottom === 844 && inside.small === 0 && inside.over, 'frame: the Tools sheet opens over the question, with focus in it and every control 44px or taller', JSON.stringify(inside));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sheet-phone.png') });
++    let left = false;
++    for (let step = 0; step < 14; step += 1) { await page.keyboard.press('Tab'); left ||= await page.evaluate(() => !document.querySelector('[data-question-tools-sheet]').contains(document.activeElement)); }
++    check(!left, 'frame: Tab stays in the open sheet');
++    await press(page, '[data-question-tools-sheet] [data-question-full-screen="off"]');
++    await page.waitForTimeout(700);
++    check(await page.evaluate(() => Boolean(document.fullscreenElement)) && !await opened(page, '[data-question-tools-sheet]') && !await opened(page, '.mm-identity-bar') && await opened(page, '.portrait-action-bar'), 'frame: full screen from the sheet leaves the strip, the question and the dock');
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'full-phone.png') });
++    await press(page, '[data-question-full-screen="on"]');
++    await page.waitForTimeout(500);
++    await press(page, '[data-question-tools]');
++    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
++    check(!await opened(page, '[data-question-tools-sheet]') && await page.evaluate(() => document.activeElement?.matches('[data-question-tools]')), 'frame: Escape closes the sheet, and focus is on Tools');
++    await press(page, '.sv-q-dock[aria-label="Next question"]');
++    await page.waitForTimeout(1500);
++    check(/Q4 of 9/.test(await page.locator('.mathmaster-location-short').textContent()), 'frame: › in the dock goes to the next question');
++    check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
++    await close();
++  }],
++  ['frame: a narrow laptop', async () => {
++    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
++    check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
++    await close();
++  }],
++  ['frame: large text and high contrast', async () => {
++    await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
++      const { page, errors, close } = await openQuestion('classwork/1', { device: options, student: '910005' });
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `accommodations-${device}.png`) });
++      check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with large text, high contrast and read-aloud, on a ${device}: nothing sideways, no page error`, errors.join('; '));
++      await close();
++    }));
++  }],
++];
++
++const AXE = readFileSync(path.join(repo, 'node_modules/axe-core/axe.min.js'), 'utf8');
++const a11y = () => ['light', 'dark'].flatMap((theme) => [['laptop', LAPTOP], ['phone', PHONE]].map(([device, options]) => [`a11y: ${device}, ${theme}`, async () => {
++  const { page, close } = await openQuestion('classwork/1', { device: options, theme });
++  const scan = async (state) => {
++    await page.evaluate(AXE);
++    const found = await page.evaluate(async () => {
++      const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
++      return result.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.target.join(' ')}`));
++    });
++    check(found.length === 0, `a11y: ${device}, ${theme}, ${state}: axe finds nothing`, found.slice(0, 6).join(' | '));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `a11y-${device}-${theme}-${state.replace(/\W+/g, '-')}.png`) });
++  };
++  await scan('the question');
++  if (device === 'phone') { await press(page, '[data-question-tools]'); await scan('the Tools sheet'); }
++  await close();
++}]));
++
++const PARTS = { answers: () => [...answers(), ...staged()], tools, frame, a11y };
++const wanted = PART ? [PART] : Object.keys(PARTS);
++await pool(wanted.flatMap((name) => PARTS[name]()).filter(([label]) => !ONLY || label.includes(ONLY)), 4);
++await browser.close();
++console.log(`${checks - failures.length} of ${checks} checks passed`);
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index e1566194c..9d4c6c2a3 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
+   : requestedLesson === 'runtime' ? await import('./studentRuntimeLesson.js')
+     : requestedLesson === 'room' ? await import('./textRoomLesson.js')
+       // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
+-      : requestedLesson === 'staar' ? await import('./staarLesson.js') : null;
++      : requestedLesson === 'staar' ? await import('./staarLesson.js')
++        // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
++        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js') : null;
+ const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
+ // `&inspector=1`: today's lesson answered and graded, for the Response
+ // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index d57b26c50..e884220b9 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -243,7 +243,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
+ // `compiledSections`: the lesson compiled by lessonFixtures.js, which the page
+ // loads (fakeFirestore.js) only for `?questions=matrices`, `=dividing` or
+ // `=radicals` (and by studentRuntimeLesson.js for `=runtime`, textRoomLesson.js
+-// for `=room`); a Vite `?raw` import cannot be reached from node.
++// for `=room`, questionFormatsLesson.js for `=formats`); a Vite `?raw` import cannot be reached from node.
+ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, params = null, compiledSections = null } = {}) => {
+   const questionSet = params?.get?.('questions');
+   const sectionsFor = questionSet === 'real' ? realLessonSections
+@@ -251,7 +251,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+     : questionSet === 'familyChoice' ? familyChoiceLessonSections
+     : questionSet === 'lmr' ? lmrLessonSections
+       : questionSet === 'systems' ? systemsLessonSections
+-        : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
++        : ['matrices', 'dividing', 'radicals', 'runtime', 'room', 'formats'].includes(questionSet) && compiledSections ? compiledSections
+           // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
+           : questionSet === 'staar' && compiledSections ? compiledSections
+           : lessonSections;
+diff --git a/tests/browser/teacherWorkflow/questionFormatsLesson.js b/tests/browser/teacherWorkflow/questionFormatsLesson.js
+new file mode 100644
+index 000000000..c538b4cbc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/questionFormatsLesson.js
+@@ -0,0 +1,190 @@
++// ONE QUESTION OF EVERY ANSWER FORMAT, AS ONE LESSON: `?questions=formats`.
++//
++// Today's lesson (a-today) becomes a Classwork with one question of each way a
++// student answers, for the new student view's question frame: the try-it page
++// (docs/handoffs/lanes/student-view-question-frame-try-it.md) and the keyboard
++// check (tests/browser/newStudentViewQuestion.mjs). Practice is in STAAR mode,
++// where the notepad and the line reader are. Every number is made up. Written
++// the way a teacher's import file is and compiled through the chain a teacher
++// import and publish run, as textRoomLesson.js compiles its lesson. Browser
++// only, loaded by fakeFirestore.js only for this value.
++import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../../../src/assignmentBlueprint.js';
++import { buildPreflightReviewedAssignmentV5 } from '../../../src/components/teacher/preflightV5Review.js';
++import { buildAssignmentV5PreflightModel } from '../../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../../src/platform/contract/assignmentSchemaV5.js';
++
++const teks = (code) => ({ standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }] });
++
++export const QUESTION_FORMATS_LESSON = Object.freeze({
++  schemaVersion: 5,
++  assignment: { title: 'Every answer format, one of each', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [
++    {
++      id: 'formats-warmup',
++      role: 'warmup',
++      title: 'Warm-Up',
++      feedbackMode: 'immediate',
++      hintsAllowed: true,
++      attemptsAllowed: 3,
++      questions: [{
++        questionId: 'formats-warmup-1',
++        ...teks('A.5A'),
++        prompt: 'Solve 3y = 21 for y.',
++        studentActions: ['multipleResponses'],
++        responses: [{ id: 'y', label: 'y', answer: '7' }],
++      }],
++    },
++    {
++      id: 'formats-classwork',
++      role: 'classwork',
++      title: 'Classwork',
++      feedbackMode: 'immediate',
++      hintsAllowed: true,
++      attemptsAllowed: 3,
++      questions: [
++        {
++          questionId: 'formats-typed',
++          ...teks('A.3A'),
++          // The calculator and the reference sheet are both offered here.
++          calculatorPolicy: 'graphing',
++          referenceSheet: 'staarAlgebra1',
++          prompt: 'A line passes through (0, 5) and (4, 13). Find its slope and its y-intercept.',
++          studentActions: ['multipleResponses'],
++          responses: [{ id: 'm', label: 'Slope', answer: '2' }, { id: 'b', label: 'y-intercept', answer: '5' }],
++          hints: ['How much does y change, and how much does x change?'],
++        },
++        {
++          questionId: 'formats-choice',
++          ...teks('A.3B'),
++          // No calculator here: the tools say so.
++          calculatorPolicy: 'none',
++          prompt: 'Which line is steeper: y = 4x + 1 or y = x + 9?',
++          studentActions: ['multipleResponses'],
++          responses: [{
++            id: 'steeper', label: 'The steeper line', type: 'choice',
++            options: ['y = 4x + 1', 'y = x + 9', 'They are equally steep'], answer: 'y = 4x + 1',
++          }],
++          hints: ['Which number in each equation tells you how steep the line is?'],
++        },
++        {
++          questionId: 'formats-select-multiple',
++          ...teks('A.2B'),
++          prompt: 'Which equations represent the line with slope 3 that passes through (0, −4)?',
++          studentActions: ['selectMultiple'],
++          options: [
++            { id: 'a', label: '$y = 3x - 4$' }, { id: 'b', label: '$y = -4x + 3$' },
++            { id: 'c', label: '$3x - y = 4$' }, { id: 'd', label: '$3x + y = 4$' },
++          ],
++          correctChoices: ['a', 'c'],
++          selectCount: 2,
++          hints: ['Put each equation in the form y = mx + b.'],
++        },
++        {
++          questionId: 'formats-dropdown',
++          ...teks('A.3E'),
++          prompt: 'Compare f(x) = 2x + 1 and g(x) = 2x − 6.',
++          studentActions: ['chooseFromDropdown'],
++          sentence: 'The graph of $g$ [[rel]] the graph of $f$.',
++          dropdowns: [{ id: 'rel', label: 'How the graphs compare', options: ['is parallel to', 'intersects', 'is the same line as'], correctOption: 'is parallel to' }],
++          hints: ['Compare the slopes first.'],
++        },
++        {
++          questionId: 'formats-tiles',
++          ...teks('A.3A'),
++          prompt: 'What is the slope of 5x + 2y = 8?',
++          studentActions: ['placeTiles'],
++          tiles: [{ id: 'n5', label: '$-5$' }, { id: 'p5', label: '$5$' }, { id: 'p2', label: '$2$' }, { id: 'n2', label: '$-2$' }],
++          lines: ['slope $=$ [[frac:num/den]]'],
++          boxes: [{ id: 'num', label: 'Top of the fraction', correctTile: 'n5' }, { id: 'den', label: 'Bottom of the fraction', correctTile: 'p2' }],
++          acceptedPlacements: [{ num: 'p5', den: 'n2' }],
++          hints: ['Solve for y.'],
++        },
++        {
++          questionId: 'formats-table',
++          ...teks('A.5C'),
++          prompt: 'Consider the system x + y = 7 and 2x − y = 2.',
++          studentActions: ['matchTableGrid'],
++          rowHeader: 'Ordered pair',
++          columns: ['In the solution set', 'Not in the solution set'],
++          rows: [
++            { id: 'p1', label: '$(3, 4)$', correctColumn: 'In the solution set' },
++            { id: 'p2', label: '$(0, 7)$', correctColumn: 'Not in the solution set' },
++          ],
++          hints: ['A solution makes both equations true.'],
++        },
++        {
++          questionId: 'formats-graph',
++          ...teks('A.3C'),
++          prompt: 'Graph the line y = −2x + 3.',
++          studentActions: ['constructLine'],
++          lineIntent: { m: -2, b: 3 },
++          hints: ['Start at the y-intercept.'],
++        },
++        {
++          questionId: 'formats-steps',
++          ...teks('A.5A'),
++          prompt: 'Solve 4x + 7 = 31 for x. Show each step.',
++          studentActions: ['solveStepByStep'],
++          equation: '4x + 7 = 31',
++          hints: ['Undo the addition first.'],
++        },
++        {
++          questionId: 'formats-staged',
++          ...teks('A.3C'),
++          prompt: 'A candle is 12 cm tall and burns 2 cm each hour. Complete the table, graph the function, then give its domain and range.',
++          studentActions: ['completeTable', 'constructGraph', 'stateDomain', 'stateRange'],
++          function: { family: 'linear', m: -2, b: 12 },
++          tableXValues: [0, 1, 2, 3, 4, 5, 6],
++          graph: { xMin: -1, xMax: 8, yMin: -2, yMax: 14 },
++          correctDomain: '0 <= x <= 6',
++          correctRange: '0 <= y <= 12',
++        },
++      ],
++    },
++    {
++      id: 'formats-practice',
++      role: 'practice',
++      title: 'Practice',
++      presentation: 'staar',
++      feedbackMode: 'immediate',
++      hintsAllowed: true,
++      attemptsAllowed: 3,
++      questions: [{
++        questionId: 'formats-staar',
++        ...teks('A.5A'),
++        calculatorPolicy: 'graphing',
++        prompt: 'Solve 5(w − 2) = 3(w + 4) for w.',
++        studentActions: ['multipleResponses'],
++        responses: [{ id: 'w', label: 'w', answer: '11' }],
++        hints: ['Distribute on both sides first.'],
++      }],
++    },
++    {
++      id: 'formats-dol',
++      role: 'dol',
++      title: 'DOL',
++      feedbackMode: 'afterSubmit',
++      attemptsAllowed: 1,
++      questions: [{
++        questionId: 'formats-dol-1',
++        ...teks('A.3A'),
++        prompt: 'Write the slope of y = −4x + 9.',
++        studentActions: ['multipleResponses'],
++        responses: [{ id: 'm', label: 'Slope', answer: '-4' }],
++      }],
++    },
++  ],
++});
++
++let compiled = null;
++// A copy for each assignment that asks, as lessonFixtures.js hands out its lessons.
++export const lessonSectionsFor = () => {
++  if (!compiled) {
++    const parsed = parseAssignmentBlueprintText(JSON.stringify(QUESTION_FORMATS_LESSON));
++    const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}));
++    if (!model.isValid) throw new Error(`Preflight rejected the answer-formats lesson:\n${model.errors.join('\n')}`);
++    const questions = validateAssignmentQuestions(flattenV5Sections(model.assignmentV5), {});
++    compiled = rebuildV5SectionsFromQuestions(model.assignmentV5, questions);
++  }
++  return JSON.parse(JSON.stringify(compiled));
++};
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+new file mode 100644
+index 000000000..d7818846c
+--- /dev/null
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -0,0 +1,222 @@
++// THE NEW STUDENT VIEW'S QUESTION FRAME (the student view build, slice 5;
++// src/app/student/next/studentQuestionSlot.js says what it guarantees). By
++// keyboard in a browser: tests/browser/newStudentViewQuestion.mjs. Here:
++//   the fold     what today's files import and call leaves nothing in the
++//                build while NEW_STUDENT_VIEW is off;
++//   the question is never remounted by the frame arriving, or failing;
++//   the tools    are the question's own buttons, so the calculator rules
++//                (none in grades 6 and 7) decide here as they do today;
++//   the sheet    a stylesheet that cannot reach today's page.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { parseAst } from 'rolldown/parseAst';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { parseCss } from './helpers/cssRules.mjs';
++import { QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
++import { QUESTION_FORMATS_LESSON } from '../browser/teacherWorkflow/questionFormatsLesson.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const raw = (file) => readFileSync(path.join(root, file), 'utf8');
++const squash = (text) => text.replace(/\s+/g, ' ').trim();
++const NEXT = 'src/app/student/next/';
++const WORKSPACE = 'src/app/student/assignmentWorkspaceView.jsx';
++const BAR = 'src/components/student/MobileViewportContainer.jsx';
++
++const walk = (node, visit, parents = []) => {
++  if (!node || typeof node !== 'object') return;
++  if (Array.isArray(node)) { node.forEach((entry) => walk(entry, visit, parents)); return; }
++  if (typeof node.type === 'string') visit(node, parents);
++  const next = typeof node.type === 'string' ? [...parents, node] : parents;
++  for (const [key, value] of Object.entries(node)) if (key !== 'parent' && value && typeof value === 'object') walk(value, visit, next);
++};
++const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__NEW_STUDENT_VIEW__';
++const guards = (test_) => isSwitch(test_) || (test_?.type === 'LogicalExpression' && test_.operator === '&&' && guards(test_.left));
++const folded = (parents, node) => parents.some((parent, index) => parent.type === 'ConditionalExpression' && guards(parent.test)
++  && (parents[index + 1] ?? node) === parent.consequent);
++const astOf = (file) => parseAst(raw(file), { lang: file.endsWith('x') ? 'jsx' : 'js', sourceType: 'module' });
++const sourceFiles = (dir) => readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => (
++  entry.isDirectory() ? sourceFiles(`${dir}/${entry.name}`) : /\.jsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : []));
++
++test('today\'s files reach the frame in two folded places only', () => {
++  const drawn = [];
++  walk(astOf(WORKSPACE), (node, parents) => {
++    if (node.type === 'JSXOpeningElement' && node.name?.name === 'StudentQuestionSlot') drawn.push({ node, parents });
++  });
++  assert.equal(drawn.length, 1);
++  assert.ok(folded(drawn[0].parents, drawn[0].node), 'the slot is in the consequent of a globalThis.__NEW_STUDENT_VIEW__ test');
++  const fold = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
++  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)',
++    'the switch first, never in a teacher\'s preview, and only on a device opted in');
++  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), 'stage', 'off, it is the stage as before');
++  const outer = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-2);
++  assert.equal(raw(WORKSPACE).slice(outer.test.start, outer.test.end), '!staarSectionShown', 'a STAAR section keeps the STAAR screen');
++
++  const bar = [];
++  walk(astOf(BAR), (node, parents) => {
++    if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterQuestionWorkBar') bar.push({ node, parents });
++  });
++  assert.equal(bar.length, 2, 'asked for, then drawn');
++  const barFold = bar[1].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
++  assert.ok(guards(barFold.test) && folded(bar[1].parents, bar[1].node));
++  assert.equal(raw(BAR).slice(barFold.alternate.start, barFold.alternate.end), 'workBar', 'off, the bar holds its tools as before');
++});
++
++test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
++  const importers = sourceFiles('src').filter((file) => !file.startsWith(NEXT) && /(studentQuestionSlot|questionFrameStore|questionFrameModel|StudentQuestionFrame|studentQuestion\.css)/.test(
++    raw(file).split('\n').filter((line) => /\bfrom '|import\(|^import '/.test(line)).join('\n')));
++  assert.deepEqual(importers, [WORKSPACE]);
++});
++
++test('the slot and its store leave nothing behind with the switch off', () => {
++  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'] };
++  for (const [file, expected] of Object.entries(imports)) {
++    const source = raw(NEXT + file);
++    const ast = astOf(NEXT + file);
++    assert.deepEqual(ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value).sort(), expected, file);
++    const unfolded = [];
++    walk(ast, (node, parents) => {
++      if ((node.type === 'ImportExpression' || (node.type === 'CallExpression' && node.callee?.name === 'lazy')) && !folded(parents, node)) unfolded.push(source.slice(node.start, node.end));
++    });
++    assert.deepEqual(unfolded, [], `${file}: every lazy() and import() is folded`);
++    const quiet = (init) => !init || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
++      || (init.type === 'ConditionalExpression' && isSwitch(init.test) && init.alternate.type === 'Literal');
++    const running = ast.body.filter((node) => {
++      const inner = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
++      if (['ImportDeclaration', 'FunctionDeclaration'].includes(inner.type)) return false;
++      return inner.type !== 'VariableDeclaration' || !inner.declarations.every((entry) => quiet(entry.init));
++    }).map((node) => source.slice(node.start, node.end));
++    assert.deepEqual(running, [], `${file}: nothing runs when the file loads`);
++  }
++});
++
++test('the layout, the way out and the press that closes the sheet', () => {
++  assert.equal(questionLayout({ columns: true }), QUESTION_LAYOUT.COLUMNS);
++  assert.equal(questionLayout({ phone: true, columns: true }), QUESTION_LAYOUT.PHONE);
++  assert.equal(questionLayout(), QUESTION_LAYOUT.STACK, 'neither: today\'s order');
++
++  assert.deepEqual(questionUp('Back to Assignments'), { kind: 'up', level: 'question', label: 'Assignments', name: 'Back to Assignments' });
++  assert.equal(questionUp('Back to the lesson').label, 'lesson');
++  assert.equal(questionUp(''), null, 'with no words for it, the frame\'s own Up place stays');
++
++  const button = (over = {}) => ({ disabled: false, hasAttribute: (name) => (over.attributes || []).includes(name), ...over });
++  const on = (found) => ({ closest: (selector) => (selector === 'button' ? found : null) });
++  assert.equal(toolPressClosesSheet(on(button())), true);
++  assert.equal(toolPressClosesSheet(on(button({ disabled: true }))), false);
++  assert.equal(toolPressClosesSheet(on(button({ attributes: ['data-work-bar-more-toggle'] }))), false, 'More opens its menu from the sheet');
++  assert.equal(toolPressClosesSheet(on(null)), false, 'between the tools');
++  assert.equal(toolPressClosesSheet(null), false);
++  assert.match(raw('src/QuestionEngine.jsx') + sourceFiles('src/components').map(raw).join(''), /data-work-bar-more-toggle/, 'the name the More button really carries');
++});
++
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++
++const withReact = async (run) => {
++  const restoreDom = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const caught = [];
++  const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error) });
++  const settle = async () => {
++    for (let round = 0; round < 6; round += 1) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
++  };
++  try {
++    await run({ React, container, caught, settle, render: async (element) => { await React.act(async () => { reactRoot.render(element); }); } });
++  } finally {
++    await React.act(async () => { reactRoot.unmount(); });
++    delete globalThis.mathmasterQuestionWorkBar;
++    restoreDom();
++  }
++};
++
++for (const [how, end] of [
++  ['arrives', (file) => file.resolve({ default: () => null })],
++  ['throws while drawing', (file) => file.resolve({ default: () => { throw new Error('the frame broke'); } })],
++  ['cannot be fetched', (file) => file.reject(new TypeError('Failed to fetch dynamically imported module'))],
++]) {
++  test(`the frame's file ${how}: the question keeps its half-typed answer and is mounted once`, async () => {
++    const { StudentQuestionSlot } = await import('../../src/app/student/next/studentQuestionSlot.js');
++    await withReact(async ({ React, container, settle, render, caught }) => {
++      const mounts = [];
++      let type;
++      function Question() {
++        const [typed, setTyped] = React.useState('');
++        type = setTyped;
++        React.useEffect(() => { mounts.push('mount'); return () => mounts.push('unmount'); }, []);
++        return React.createElement('input', { value: typed, readOnly: true });
++      }
++      let file;
++      const frame = React.lazy(() => new Promise((resolve, reject) => { file = { resolve, reject }; }));
++      await render(React.createElement(StudentQuestionSlot, { host: {}, frame }, React.createElement(Question)));
++      const field = container.querySelector('input');
++      assert.ok(field, 'the question is on the screen before the frame\'s file arrives');
++      await React.act(async () => { type('2x + '); });
++      end(file);
++      await settle();
++      assert.equal(container.querySelector('input'), field, 'the same field');
++      assert.equal(field.value, '2x + ');
++      assert.deepEqual(mounts, ['mount']);
++      assert.equal(caught.length > 0, how !== 'arrives', 'a frame that fails is caught beside the question');
++    });
++  });
++}
++
++test('the phone\'s tools are the question\'s own buttons: the frame draws no calculator the question did not', async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  try {
++    await withReact(async ({ React, container, render }) => {
++      const { QuestionDock } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
++      const own = ['Tools', 'Previous question', 'Next question', 'Close'];
++      const names = () => elements(container).filter((element) => element.localName === 'button')
++        .map((element) => element.getAttribute('aria-label') || element.textContent.replace(/, your.*/, '').trim());
++      const tool = (name, pressed) => React.createElement('button', { key: name, type: 'button', onClick: pressed }, name);
++      await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Hint')]));
++      assert.deepEqual(names(), [own[0], own[1], own[2], 'Scratchpad', 'Hint', own[3]], 'what the question drew, and the frame\'s own four');
++      await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Calculator'), tool('Hint')]));
++      assert.ok(names().includes('Calculator'), 'a calculator the question did draw is kept');
++      await render(React.createElement(QuestionDock, null, null));
++      assert.deepEqual(names(), [own[1], own[2], own[3]], 'with no tools there is no Tools button');
++    });
++  } finally { await server.close(); }
++});
++
++test('no file of the frame decides about a calculator, an answer or a grade', () => {
++  const files = ['StudentQuestionFrame.jsx', 'studentQuestionSlot.js', 'questionFrameStore.js', 'questionFrameModel.js'];
++  for (const file of files) {
++    const imported = astOf(NEXT + file).body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
++    for (const source of imported) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
++    const strings = [];
++    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value)); });
++    assert.deepEqual(strings.filter((text) => /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
++  }
++});
++
++test('the stylesheet cannot reach today\'s page, and stays under the restroom pass timer', () => {
++  const rules = parseCss(raw('src/components/student/next/studentQuestion.css'));
++  assert.ok(rules.length > 40);
++  for (const rule of rules) {
++    for (const selector of rule.selectors) {
++      assert.ok(/^html(:is\()?\[data-question-/.test(selector) || /\.sv-q-[a-z]/.test(selector), `${selector} applies without a question frame`);
++    }
++    const layer = rule.declarations['z-index'];
++    if (layer) assert.ok(Number(layer.value) < 1000, `${rule.selectors[0]}: z-index ${layer.value}`);
++    for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/, 'the layout is chosen once, in script');
++  }
++});
++
++test('the lesson the keyboard check answers has every answer format', () => {
++  // The formats' own titles table: one row for each way of answering.
++  const formats = [...raw('src/tools/responseFormats/ResponseFormats.jsx').matchAll(/^ {2}(\w+): \{ title: '/gm)].map((match) => match[1]);
++  const actions = QUESTION_FORMATS_LESSON.sections.flatMap((section) => section.questions).flatMap((question) => question.studentActions);
++  const byTool = { multiselect: 'selectMultiple', inlineChoice: 'chooseFromDropdown', tileBoxes: 'placeTiles', matchTable: 'matchTableGrid' };
++  assert.ok(formats.length >= 4, formats.join());
++  for (const format of formats) assert.ok(actions.includes(byTool[format]), `${format}: a new answer format needs a question in questionFormatsLesson.js and a turn in newStudentViewQuestion.mjs`);
++  for (const action of ['multipleResponses', 'constructLine', 'solveStepByStep', 'completeTable']) assert.ok(actions.includes(action), action);
++  assert.equal(QUESTION_FORMATS_LESSON.sections.find((section) => section.role === 'practice').presentation, 'staar', 'the notepad and the line reader are on the STAAR screen');
++});
