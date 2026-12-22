@@ -25,7 +25,25 @@ It adds F49 to F52 and **corrects F38**: the invisible letters are there for eve
 
 Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is likeliest to use, in the new student view. It adds F53 and explains F52.
 
-## Current delivery (22 December 2026, 19:14 UTC)
+## Current delivery (22 December 2026, 21:16 UTC)
+
+**Base: main `3c11bfcefb1f3108f362378d71496c258b475c64`** (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Nothing is applied to main.
+
+**Patch 4 alone: `slice-patches/STAAR-REFERENCES-WINDOW-FITS-ALONE.patch`**, box d, needs no owner's yes. sha256 `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86`, tree `9ac5e0bebfc88ae3d04cae0dbc127037b962fde5`, ledger against main exit 0. The
+audit has still to look at it.
+
+- **What depended on patches 1 to 3:** only the switch-ledger record for `StaarShell.css`. Patch 1 makes that file and the stacked form added a line to it; alone, the file is made here with that one line, the same key and words. The one CSS
+  declaration, the note and both tests are the same as in the stacked form.
+- Its browser test: exit 0, 0 misses; on main without it, 6 misses, exit 1. The three platform files that name this stylesheet or window: 14 pass, 0 fail; its own platform test is red on main. Lint and the theme-colour audit exit 0. The full
+  platform suite was not run here.
+- First load, by content: both built, and compared with the hashes in file names taken out. The same 739 files; the only product difference is that declaration in `StaarSection.css`, which is not in any first load. (Four other files differ in the
+  build's time and commit; the manifest in the order of one entry.) The budget exits 0.
+- **If it lands first, patches 1, 2 and 3 stop applying as they are, for that ledger record only.** With the record left out, all three apply on top. They would be cut again for it, and the stacked patch 4 dropped.
+
+**The stacked set on this main**, every file unchanged, confirms the lanes lead's trees; each ledger against its parent exits 0: 1 `bc71df1d8693ba3d5b645d2b10215c7b2c06db99`, 2 `bf96b9aa822d2439fbf819d9d847182e5d9d3d50`, 3
+`4976e82b0ae707695a4d1a885ba8a9e4ab282730`, 4 `c8ae222560aaa983084902ac022dab828165c39d`. The colour test was not run again on this base. Patches 1 to 3 are with the owner as Q225.
+
+## Delivery on main 32a5b9bb (22 December 2026, 19:09 UTC)
 
 **Base: main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9`** (tree `11bdb4bc84fed81828827eacea83b30c60db3623`), which has the calculator fix (#900). All four files apply as they are, in this order; none was changed. Nothing is applied to main.
 Patches 1 to 3 still wait for the owner's yes.
