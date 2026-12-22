@@ -15,12 +15,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../shared/learningDesignSwitches.mjs.json    |   2 +-
  .../switch-ledger/notes/classwork-notes.md    |  12 ++
- .../switch-ledger/src/QuestionEngine.jsx.json |   7 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   7 +-
  .../student/assignmentWorkspaceView.jsx.json  |   5 +
  .../src/app/teacher/TeacherWorkspace.jsx.json |   3 +
  .../workspaceAssignmentActions.js.json        |   5 +
  .../teacher/ClassworkNotesSetup.jsx.json      |   3 +
- .../teacher/LessonPreflightModal.jsx.json     |   4 +
+ .../teacher/LessonPreflightModal.jsx.json     |   4 +-
  .../platform/notes/ClassworkNotes.jsx.json    |   3 +
  .../notes/ClassworkNotesOpening.jsx.json      |   3 +
  .../src/platform/notes/classworkNotes.js.json |   3 +
@@ -41,14 +41,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  tests/platform/classworkNotes.test.mjs        | 135 +++++++++++++++
  .../referenceInformationHierarchy.test.mjs    |   2 +-
  vite.config.js                                |   3 +
- 29 files changed, 917 insertions(+), 5 deletions(-)
+ 29 files changed, 915 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/classwork-notes.md
- create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
@@ -63,7 +61,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  create mode 100644 tests/platform/classworkNotes.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 3ae6d48a4f4336647e0c4f0271dab7a7dd00b8d7..a4eb61e39bd05e5e1b811bbc7412b79a8c09d548 100644
+index a34b8ef6a84bf6fdd0efe2c4d14a73f5db82bf67..99cba187b4e8c8748eb5f979b46e1bfa53ba7f40 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -102,18 +100,21 @@ index 0000000000000000000000000000000000000000..df28247ae986154120956cb1c7e56233
 +
 +What a student fills in is kept with that student's drafts for the assignment (`studentWorkspaceDrafts`): no new collection and no rule change.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..52a1fd3e674c0bb070eca9fbe9ba1eae190ef721
---- /dev/null
+index abb21f7f4184c98a4b2ce8f1274803c64a047af3..3dbb644ebc7e55142e633b4b4b386cb347b41e57 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,5 +1,10 @@
+ [
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+-{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
 +{"key":"690f01650ae269d7","at":"+4343,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): +          {classworkNotesOffered ? ("},
 +{"key":"78f7014cab7a61db","at":"+208,6","box":"b","what":"CLASSWORK_NOTES (off as shipped): +const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')"},
++{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
 +{"key":"9b1a1884d15acc1b","at":"+4436,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): -      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staa"},
 +{"key":"ad1feaa4a47c7126","at":"+3068,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..8ab21295ad8bffee85d4131ebe7bd329c8bae2d3
@@ -155,15 +156,18 @@ index 0000000000000000000000000000000000000000..f44e189d6264b7dc92926fe72ebaf6e9
 +{"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..202e58884549b8fb121f871d9735a022b51a0191
---- /dev/null
+index 8c6bf7711d19291ef345abfe6d1a6e3eb5098c46..af2b0fb002306eb415d93d55966d34a4cb97b9ef 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -2,5 +2,7 @@
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+-{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
++{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
 +{"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..ef2fe029caf537654c51c26ed05bf97cfc51012a
@@ -214,7 +218,7 @@ index a5ccc4ea72ef7e583e7a05dca944d1071e18ca49..e867d134c7fda9ebed2d9b6f64a7bc1d
  export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
  
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 8982b8dd340d897226c9aab10a08460352077982..ecb5383c56f2eddff5bea5c39184816b2e831481 100644
+index 361b41612737fc6d40f181debb4ebe4d1c65225c..10826bbb8ee4539b875035aa57cc650c541ccd35 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -205,6 +205,12 @@ export const ShowTheStepForField = ShowTheStep;
@@ -239,7 +243,7 @@ index 8982b8dd340d897226c9aab10a08460352077982..ecb5383c56f2eddff5bea5c39184816b
    assignmentLocked = false,
    assignmentLockedMessage = '',
    replacementWarning = '',
-@@ -3057,7 +3065,8 @@ function QuestionEngineBody({
+@@ -3087,7 +3095,8 @@ function QuestionEngineBody({
    // What a card says loads with the card, so a lesson whose cards name no
    // built-in card is only known once the Notes have been opened (ReferenceCards
    // onNone): the button then goes, unless there are Guided Notes to show.
@@ -249,7 +253,7 @@ index 8982b8dd340d897226c9aab10a08460352077982..ecb5383c56f2eddff5bea5c39184816b
    // HOW THE TOOL IS WORKED IS IN THE NOTES TOO (owner decision 2026-12-03).
    // Every tool stood a "How to do this (3 steps)" fold between the task and
    // the work. The tool still writes it (ToolShell.jsx TaskCard) and hands it up
-@@ -4331,6 +4340,13 @@ function QuestionEngineBody({
+@@ -4361,6 +4370,13 @@ function QuestionEngineBody({
            footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{lessonNotesAvailable ? NOTES_DONE_LABEL : DIRECTIONS_DONE_LABEL}</button>}
          >
            <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{lessonNotesAvailable ? NOTES_WRITE_DOWN_TEXT : DIRECTIONS_LEAD_TEXT}</p>
@@ -263,7 +267,7 @@ index 8982b8dd340d897226c9aab10a08460352077982..ecb5383c56f2eddff5bea5c39184816b
            {lessonNotesAvailable ? referenceCards : null}
            {guidedNotesAvailable ? guidedCoach : null}
            {toolDirections ? (
-@@ -4417,7 +4433,13 @@ export default function QuestionEngine(props) {
+@@ -4447,7 +4463,13 @@ export default function QuestionEngine(props) {
        savedWorkNote={props.resolutionSavedWorkNote || ''}
        draftKey={props.draftKey || null}
      >
@@ -437,7 +441,7 @@ index 0000000000000000000000000000000000000000..806890b66fbcddc4b22d4c4794811ba1
 +  );
 +}
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index a25113911321035c5f29117d00b452addd37c1b0..5d791de5a96d95e58d02bbe83eaa7f5ad5b4c8ea 100644
+index c2364232e9f6867c9c7b52030986bc571ada7683..9b0fc7669c5d1b7a0c01b29a8a0cc264f972e346 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -97,6 +97,7 @@ import {
@@ -466,7 +470,7 @@ index a25113911321035c5f29117d00b452addd37c1b0..5d791de5a96d95e58d02bbe83eaa7f5a
 +
        {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
          <fieldset style={fieldsetStyle}>
-           <legend style={legendStyle}>Guided Notes by section</legend>
+           <legend style={legendStyle}>Tips by section</legend>
 diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..add6e4d0d825927447465e2dd38628d60d34d472
@@ -1241,10 +1245,10 @@ index 0000000000000000000000000000000000000000..3d3432563df55cf51351b192ba3c390e
 +  assert.equal(actions.split('classworkNotesSetting(').length, 3);
 +});
 diff --git a/tests/platform/referenceInformationHierarchy.test.mjs b/tests/platform/referenceInformationHierarchy.test.mjs
-index dd907158fdb77e782dd63d7986879cb2c106cacc..7113422d85227676ae28de2799e04875606e9cff 100644
+index d5aa5563ace43e63477f1e97aae3acfab4fa6a79..0ad8750935bdaa26288a3293c1c59bf1ed4b089c 100644
 --- a/tests/platform/referenceInformationHierarchy.test.mjs
 +++ b/tests/platform/referenceInformationHierarchy.test.mjs
-@@ -115,7 +115,7 @@ test('Guided Notes are optional help: off the page until the student opens Notes
+@@ -120,7 +120,7 @@ test('Guided Notes are optional help: off the page until the student opens Notes
    const engine = await read('src/QuestionEngine.jsx');
    assert.match(engine, /const \[notesOpen, setNotesOpen\] = useState\(false\);/, 'closed until asked for');
    // Something to show: a card of the lesson's (unless none of them has a built-in card), or a note for this question.
