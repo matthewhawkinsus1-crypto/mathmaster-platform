@@ -3,7 +3,7 @@
 Twelve patches for the nine findings in [review-rules-reads.md](review-rules-reads.md), in `slice-patches/`, each cut alone on
 main `73f7c5aeb75b`. They also apply on main `dc3ce3280282`. On main `c874fbe1d87f`
 all apply but `MASTERY-TEACHER-LIST`, whose switch-ledger file was since created there too: use `MASTERY-TEACHER-LIST-ON-C874FBE1D`
-(same code, ledger redone, its own tests and lint rerun; the full suite was not). Nothing is merged or deployed, and nothing was read from or
+(same code; its ledger keeps main's own five entries beside this patch's; its own tests and lint rerun; the full suite was not). Nothing is merged or deployed, and nothing was read from or
 written to a real project. Each patch's first line says whether it touches `firestore.rules`; `git apply` ignores that line.
 
 **Four touch `firestore.rules`** (two changes, each for main and for PR #880's branch). They need the owner's yes and a rules deploy.
@@ -68,12 +68,12 @@ counts. The number of students is not known here, because finding it means readi
 
 ## Checks
 
-- **Rules suite, full:** each rules patch alone: 426, 425 (main), 433, 432 (PR #880), no failures. All ten main patches together: 433, no failures.
+- **Changed after audit six's review:** `TEACHER-READS-OWN-STUDENT` (both versions) asks the record's own teacher list before the roster row, as `studentCcmrPlans` does, and its tests hold the TEKS dashboard's own list query; `CLASS-GRADES-ONE-MOVED` has a test of what the loader hands the hub (6 of 6, red with the old loader). The whole rules suite on each of the two rules patches as now cut: STILL RUNNING, so these two are not gated yet.
+- **Rules suite, full, before that change:** each rules patch alone: 426, 425 (main), 433, 432 (PR #880), no failures. All ten main patches together: 433, no failures.
 - **Callable suite, full, all ten together:** 675, no failures. Two of its test files were changed afterwards and pass on their own (5 of 5 each).
 - **Lint and switch ledger:** clean on every patch alone.
-- **`test:platform`:** all ten together: 22,041 tests, 22,038 pass, 2 skipped, 1 fails. The one that fails, in `testsAffected.test.mjs`, fails the same way on untouched main in this shallow clone (it reads old pull requests' history), so it is not from these patches; it is worth one run in a full clone. An earlier run found faults in two patches, since fixed.
-- **Each patch alone:** the platform tests that name a file it changes pass, except the one below. The full platform suite was not run for each patch alone.
-- **Not from these patches:** `testsAffected.test.mjs` ("over past pull requests") also fails on untouched main in this shallow clone.
+- **`test:platform`:** all ten together, before that change: 22,041 tests, 22,038 pass, 2 skipped, 1 failed. The one, `testsAffected.test.mjs`, reads old pull requests and needs the full history, which this clone did not have then; with the history fetched it passes, 5 of 5. An earlier run found faults in two patches, since fixed.
+- **Each patch alone:** the platform tests that name a file it changes pass. The full platform suite was not run for each patch alone.
 - **Broken on purpose:** each patch's tests fail when its fix is undone. For the rules, the clause was swapped for any teacher, anyone signed in, always and never.
 - No screen was opened in a browser.
 
@@ -86,16 +86,17 @@ on main is not changed; the `-880` patches carry the same clauses to PR #880's r
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| `TEACHER-READS-OWN-STUDENT` | `e74e30ad62bad987860f0d692bfaeb6926b4bcd684fe4224accefa84d4aef72c` | `73f7c5aeb75b`: `fcce4dd4820adb6f40b2506c843760d3150e1ccb`<br>`dc3ce3280282`: `d33aa3b02ac7c8d79a669390ae687c1a7f4c1b7e` |
-| `TEACHER-READS-OWN-STUDENT-880` | `cdfa2a25afe6f3e420dd09c193e11f1d683de2d1642001af10366a898e2d464a` | `7f193d5c404e`: `f99f15c81d9e5a6e208e2841d3d5a294998a089c` |
+| `TEACHER-READS-OWN-STUDENT` | `3155cb71ad63e2a2e7b9dd771350e138a028436754a600f2c8c2d8052741d4f9` | `73f7c5aeb75b`: `65bb5ac9ba871dc7d7142edc56082ad1e731c1ec`<br>`dc3ce3280282`: `37a96da2ac09264c1201c75310dc163ee5f619b4` |
+| `TEACHER-READS-OWN-STUDENT-880` | `e8a1d6c99ad9b5a7997cd65b42497e37fe3d778f174ca529edb4adb9d00d2dfe` | `7f193d5c404e`: `eb317385439e46aeaf0f703f891246e1deb6e0fc` |
 | `TEACHER-READS-EVIDENCE-HISTORY` | `836f717d5231528c442ddae4544147c6ea347984f295295e6df77e4ec37b7ac2` | `73f7c5aeb75b`: `8d142a36b19dc256ede8397ece7c8f85e1577e40`<br>`dc3ce3280282`: `ffc15c0d8183d665b02be5ef1ff932e9ab992352` |
 | `TEACHER-READS-EVIDENCE-HISTORY-880` | `8fb291675717d1657741f37867ecf9d0c3eda9e4bc4c7e931df03da5707938b9` | `7f193d5c404e`: `0f28ef680f74faf0c4e425dcf16c1a912ed39b45` |
 | `MASTERY-TEACHER-LIST` | `6f350e76a05198f0472a98965593ef0f67efe0bd2fabc4856437092e8f4c0c6b` | `73f7c5aeb75b`: `70187c6f82d1f1ebf8675006aeaa1a4763f28692`<br>`dc3ce3280282`: `ecffa40d2da0e542d08438402224b4135d8cd69d` |
 | `MASTERY-TEACHER-LIST-BACKFILL` | `d21c0201fb648f14567ca29d8fde7d00d6790479cd079b039e4f6c1c60303879` | `73f7c5aeb75b`: `65baf94b87e00fd1bd8760b8ac425654de1af4eb`<br>`dc3ce3280282`: `a6458c5a2f7018bbd4f06e5638b2b993936fdcf2` |
-| `CLASS-GRADES-ONE-MOVED` | `6eb5949c1e6dedb4021e8dabf9a329f6048b618be04a8531aa7b63651a2c6417` | `73f7c5aeb75b`: `67f038df3b6efafa00f139c9f1f76f1aba86163e`<br>`dc3ce3280282`: `302571b351cf78c91b04d330976da24bd9644bb6` |
+| `CLASS-GRADES-ONE-MOVED` | `58cf048f65b0887cf46694352b1d86a44ebc9caf36ef9999b24b86358a069ec1` | `73f7c5aeb75b`: `297ce349040507e75472ffb46dd578afc20a847f`<br>`dc3ce3280282`: `a34535dd3c9202cc35e5e46f2097d4160c66fa74` |
 | `SPOTLIGHT-CLASS-GROUP` | `11432c30749101d6d1adde1d71e818222b9ba10ff5688c1fec62a037265d57c8` | `73f7c5aeb75b`: `65c893edda7f89527b2999898fdddfc3e2e4ca83`<br>`dc3ce3280282`: `fd7d2c92dbbfafd06cb14b411367f3d7687797a3` |
 | `SCREENSHOT-ALREADY-GONE` | `0ff08f8edddfe4dacb84417190fddf6e40df422f44362fa3c3ff52c97459b8c2` | `73f7c5aeb75b`: `36753dab7386773d2f28b499a0532cea1dafb052`<br>`dc3ce3280282`: `c043ee70c17fdd423ee94817be0937778bc2254f` |
 | `CHALLENGE-ROOM-GONE` | `ef30678679c4cfbe7ceefa2c66b870c1e2077ebe9f835a61d07b0f2a796227d6` | `73f7c5aeb75b`: `d5203bba52c48e813fd5141788765d0176860c2b`<br>`dc3ce3280282`: `c12a17ec05389ad7d0fd2da27c749e3f187456b3` |
 | `SCRATCHPAD-READ-FAILED` | `4b7d9740910aeaff125a9eb9ad8b8ad93434f906ad62e7ced2cb13a06cb38d7e` | `73f7c5aeb75b`: `1eed3babd66d33d84b0f79c9d3e0e3c9b5b6b477`<br>`dc3ce3280282`: `c6760fbff62b9f0aafec06e063bae9dd2af17748` |
 | `SCRATCHPAD-REMOVED-PAGE` | `e9cde829850b57f779f5918850a3034a77f410039d6998c93cc8575580bfab17` | `73f7c5aeb75b`: `6cae84e5210b1ce8f700fac3ff5ad5d9b9d6cd5e`<br>`dc3ce3280282`: `8230fb43e699fd7a2b46d17df893bb5461a65ac5` |
+| `MASTERY-TEACHER-LIST-ON-C874FBE1D` | `4733456061944327d033e8f6cbe9b259220788ed1237fda4ee4408ef4374e139` | `c874fbe1d87f`: `f2ff518a1e3473467095585fe669e110bcf1a6bf` |
 

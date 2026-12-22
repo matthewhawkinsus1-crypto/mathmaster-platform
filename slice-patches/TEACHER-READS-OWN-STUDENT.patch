@@ -1,7 +1,7 @@
 touches firestore.rules: YES (needs the owner's yes and a rules deploy). Main version.
 
 diff --git a/firestore.rules b/firestore.rules
-index 85626dfd4..d9254dc16 100644
+index 85626dfd4..0927a6f99 100644
 --- a/firestore.rules
 +++ b/firestore.rules
 @@ -1144,7 +1144,7 @@ service cloud.firestore {
@@ -9,7 +9,7 @@ index 85626dfd4..d9254dc16 100644
  
        match /scratchpads/{scratchpadId} {
 -        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher();
-+        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher();
++        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
          allow create, update: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher();
          allow delete: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || authorizedTeacher();
        }
@@ -18,7 +18,7 @@ index 85626dfd4..d9254dc16 100644
      // No client wrote it (the browser only reads it, masteryStateService.js).
      match /studentMasteryProfiles/{studentId} {
 -      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
-+      allow read: if adminHere() || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher();
++      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
        allow write: if false;
      }
  
@@ -27,7 +27,7 @@ index 85626dfd4..d9254dc16 100644
      // Read exactly as the profile is read; no browser writes it, root included.
      match /studentMasteryHistory/{studentId} {
 -      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
-+      allow read: if adminHere() || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher();
++      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
        allow create, update, delete: if false;
      }
  
@@ -36,20 +36,21 @@ index 85626dfd4..d9254dc16 100644
      // 2026-11-28, R2).
      match /studentRetentionSchedules/{studentId} {
 -      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
-+      allow read: if adminHere() || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher();
++      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
        allow write: if false;
      }
  
 diff --git a/tests/rules/teacherOwnStudentReads.test.mjs b/tests/rules/teacherOwnStudentReads.test.mjs
 new file mode 100644
-index 000000000..abd0b8ba1
+index 000000000..018f8085a
 --- /dev/null
 +++ b/tests/rules/teacherOwnStudentReads.test.mjs
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,145 @@
++import assert from 'node:assert/strict';
 +import test, { after, before } from 'node:test';
 +import { readFile } from 'node:fs/promises';
 +import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
++import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 +
 +import { buildScratchpadWrites } from '../../src/platform/student/scratchpadPages.js';
 +
@@ -145,6 +146,18 @@ index 000000000..abd0b8ba1
 +  await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), named), { dataUrl: 'data:,x', authorizedTeacherEmails: [TEACHER, OTHER] }));
 +  await assertSucceeds(getDoc(doc(teacher(), named)));
 +  await assertFails(getDoc(doc(teacher(), scratchpad('S_MOVED'))));
++});
++
++test('the TEKS dashboard still lists the records that name the teacher, and only by its own query', async () => {
++  // src/platform/mastery/teacherServerMasteryReads.js: a list cannot look up each student's roster row, so it goes by the record's own list.
++  const profile = 'studentMasteryProfiles/S_LISTED';
++  await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), profile), { studentId: 'S_LISTED', profiles: {}, authorizedTeacherEmails: [TEACHER], district: DISTRICT }));
++  const listed = (db, email) => getDocs(query(collection(db, 'studentMasteryProfiles'), where('authorizedTeacherEmails', 'array-contains', email)));
++  const { docs } = await assertSucceeds(listed(teacher(), TEACHER));
++  assert.deepEqual(docs.map((entry) => entry.id), ['S_LISTED']);
++  await assertFails(listed(otherTeacher(), TEACHER));
++  await assertFails(getDocs(collection(teacher(), 'studentMasteryProfiles')));
++  await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), profile)));
 +});
 +
 +test('a teacher with no class in common, another student and a visitor are refused every one of them', async () => {

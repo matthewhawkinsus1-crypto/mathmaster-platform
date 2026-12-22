@@ -192,10 +192,10 @@ index 000000000..393918f0e
 +};
 diff --git a/tests/platform/classGradeRead.test.mjs b/tests/platform/classGradeRead.test.mjs
 new file mode 100644
-index 000000000..5704b9ba5
+index 000000000..bfeee1ca5
 --- /dev/null
 +++ b/tests/platform/classGradeRead.test.mjs
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,68 @@
 +// One student moved to another teacher must not cost the class its progress
 +// (docs/handoffs/lanes/review-rules-reads.md, finding 5): the hub's grade read
 +// leaves that student out and says so, and any other failure is still one.
@@ -204,7 +204,9 @@ index 000000000..5704b9ba5
 +import { readFile } from 'node:fs/promises';
 +
 +import { notOpenedSentence, readClassGradeRecords } from '../../src/platform/assignments/classGradeRead.js';
-+import { executableSource } from './helpers/sourceContract.mjs';
++import { normalizeStudentProfile } from '../../src/studentSupport.js';
++import { studentsInClass } from '../../functions/shared/classModel.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
 +
 +const refused = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
 +const roster = ['s1', 'moved', 's3'].map((id) => ({ id }));
@@ -241,6 +243,26 @@ index 000000000..5704b9ba5
 +  assert.match(hub, /notOpened: loaded\.notOpened \|\| 0/);
 +  // Recovery reuses the records Progress loaded, so it is told whom they leave out.
 +  assert.match(hub, /notOpened=\{hasGradeRecords \? 0 : fetched\?\.notOpened \|\| 0\}/);
++});
++
++test('the loader the hub is handed answers { students, notOpened }, for the class asked for', async () => {
++  // The function itself, run on a fake database: the module it is in opens the real one.
++  const source = executableSource(await readFile(new URL('../../src/app/teacher/controls/gradebookNavigation.js', import.meta.url), 'utf8'));
++  const text = region(source, 'const loadClassGradeRecords = async (classId) => {', 'const openGradeExport =', 'class grade loader');
++  const allStudents = [{ id: 's1', classId: 'c1' }, { id: 'moved', classId: 'c1' }, { id: 'new', classId: 'c1' }, { id: 'other', classId: 'c2' }];
++  const names = {
++    allStudents, classes: [{ classId: 'c1', period: 'Period 1' }, { classId: 'c2', period: 'Period 2' }], db: {}, studentsInClass, readClassGradeRecords, normalizeStudentProfile,
++    doc: (_db, _collection, id) => id,
++    getDoc: async (id) => {
++      if (id === 'moved') throw refused();
++      return { id, exists: () => id !== 'new', data: () => ({ gradesByAssignment: { a1: {} } }) };
++    },
++    joinResponseDetail: async (_db, _id, data) => ({ ...data, joined: true }),
++  };
++  const load = new Function(...Object.keys(names), `${text}\nreturn loadClassGradeRecords;`)(...Object.values(names));
++  const { students, notOpened } = await load('c1');
++  assert.equal(notOpened, 1);
++  assert.deepEqual(students.map(({ id, joined }) => ({ id, joined })), [{ id: 's1', joined: true }]);
 +});
 diff --git a/tests/platform/recoveryV2Visibility.test.mjs b/tests/platform/recoveryV2Visibility.test.mjs
 index 3e33bce55..30c0304da 100644
