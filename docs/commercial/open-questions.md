@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q167 | Integrator (mastery lane) | Screens show the better of two things: the evidence level and the assignment average. The assignment average says Mastered at 90% from any number of questions at any difficulty (your product decision 8), so one right middle-level assignment question shows Mastered, whatever Q165 does. Should the assignment average be able to show Mastered at all? | No: let it show at most Secure, so "Mastered" always means the Q165 rule was met. | Whether Q165's fix reaches every "Mastered" a student sees. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
