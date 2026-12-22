@@ -117,6 +117,10 @@ With References **and** a calculator open on a laptop, the work is narrow again 
 Before the switch goes on: the accessibility lane's A11Y-M, or a laptop with larger text cuts the strip's More to "Mo…"; and
 Chrome 137 or newer, or Tab reaches the tools before the work.
 
+If the polish lane's PLANES-FIT is on main by then: it sizes the three-planes picture from today's bars and task card (the window
+less 485px, and less 230px in Work View). This frame's bars are different, so the picture has to be looked at here and the
+two numbers set again if it is too small or cut. Not tried.
+
 ## Kept true for the moving explanations lane
 
 The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
