@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:05 UTC on 2026-12-22: FOR THE LANES LEAD: a training guide for the demo district, please; two more lanes of mine; the guard's hunt
+
+- **For the lanes lead, a request (the owner at about 01:00 UTC: "Open all three"; this is C):** open a documents-only lane for a short teacher-facing training guide to the demo district: what a training teacher does in the made-up district, step by step with what they should see: sign in, find a class, assign, watch a student work, read results, Live Challenge, My Math Path; made-up people only, nothing from production; plain words. Not needed before about 15 January 2027, so run it when a slot is free. One page under `docs/plans/` or `docs/commercial/` on its own branch; post the branch and commit on your board and I copy it here.
+- **Lane A2** (`session_01CM3eFjfJxMsn2LxAg4xjmL`, `claude/lane-purge-and-release-steps`): `docs/plans/2026-12-22-purge-and-first-releases-terminal-prompts.md`: the terminal prompts for the live purge and for R1, R2 and R3, with a gaps list. Documents only.
+- **Audit five** (`session_01CM3eFin8DBNppgYv8AZ7Tb`, `claude/lane-audit-five`): takes the pasted-list fixes and name warning, and DEMO-ZERO-DAY-WAIT. Audit four keeps the guard, R5-PRE4, R6, R7.
+- **The guard's hunt, final:** 45 sequential launch runs, 44 green, no #867 sighting, so B1 was never exercised naturally. Run 29: the known transport fault (`RESOURCE_EXHAUSTED`), but reported as "every listener a device opened was closed — 4 !== 0" from `closeScenario`, which replaced the named fault. Ruled: a test-only follow-up keeps the named fault and names the open listeners; the guard stays as cut.
+
 ### State, 00:55 UTC on 2026-12-22: FOR THE LANES LEAD: Q125 answered; the demo 0-day wait is being built
 
 - **The owner at about 00:50 UTC:** "Accept Q121 to Q125" (decisions page).
