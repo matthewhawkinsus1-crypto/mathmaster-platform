@@ -22,6 +22,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
 | Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 5 (`ed29b266ca7d`; circle graphs, off) | TAKE WITH CHANGES | Words that grow with larger text and can be read on a narrow phone, a title that is not cut off, and one test. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Lesson content fixes (no switch; lesson files only)
@@ -188,6 +189,18 @@ Not owed, now fixed too: removing the "Draft" mark left the node tests green; re
 **Second cut, checked again:** sha256 and trees match; ledger 0; lint 0; both off builds 783 of 783 identical; the lane's tests 22 of 22; the panel check, 0 problems; the owner's page has the new words; all 52 new pictures looked at, everything in them made up. My 28 questions now give 28, but the two it had missed were taught to it, so that is not a new score. My 4 new faults: 3 red (Draft mark, a renamed tab, the renamed special-times button); taking out one search phrase stayed green because others cover it. The walk: 0 problems in the new view. In the classic view, 1 failure in my first run, with two walks running at once (`dol-open-close` step 5, waiting for "DOL reopened"), then 0 in three runs of that guide and one of all 10.
 
 Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen reader.
+
+### Grades 6 to 8, patch 5: circle graphs (`PATH_DATA_DISPLAYS`, off)
+
+`GRADES-6-8-5-circle-graphs` (`ed29b266ca7d`), on main `d542afea7b2f` with patches 1 to 3. **TAKE WITH CHANGES.** The answer keys and the server's part are audit ten's.
+
+- sha256 and tree (`235e268e4f25`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as patch 3's. Its test file: 36 of 36.
+- **What reads well:** at normal text on a laptop and at 390 wide, light, dark and in a contrast theme. I measured every part's arc in the drawing, for the five questions and five harder graphs of my own: each matches its number. No name touches another or the circle. A screen reader's table has the same numbers.
+- **Owed 1: on a phone, larger text makes the graph's words smaller.** In `circle-part` and `circle-two-parts` at 390 wide they are 13.3 px at normal text, 12.5 at 150% and 12.0 at 200%. In the bar graph, histogram, dot plot and box plot they go from 13 to 19.5 and 23.4. At normal text they are 10.3 px at 360 wide and 6.3 at 320, too small to read.
+- **Owed 2: a title is cut off.** "How students get to school" runs off both sides of the picture at 150% and 200% on a 390 phone, and at 150% on a 360 one.
+- **Planted faults:** 5 of 6 red. Letting a part as thin as a twentieth of the circle through stays green; the rule is a tenth, so a test just under a tenth is owed too.
+- **Raised, not owed here:** if the text size changes while a question is open, no display's drawing follows until the page is resized or opened again. Patch 2 has the same.
+- Not run: my own full suite.
 
 ### Grades 6 to 8, the latest cuts (22 December, evening)
 
