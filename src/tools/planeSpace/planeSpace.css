@@ -21,6 +21,7 @@
   grid-template-columns: minmax(280px, var(--ps-picture, 430px)) minmax(300px, 1fr);
   gap: 14px;
   align-items: start;
+  text-align: left;
 }
 :root[data-theme='dark'] .mm-plane-space {
   --ps-plane-a: #56b4e9;
@@ -96,7 +97,7 @@
 }
 .mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
 .mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
-.mm-plane-space .ps-planes { display: grid; gap: 6px; margin: 0 0 10px; }
+.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; }
 .mm-plane-space .ps-plane {
   display: flex;
   align-items: center;
@@ -116,23 +117,24 @@
 }
 .mm-plane-space .ps-plane .ps-letter { font-weight: 900; }
 .mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; }
-.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 10px; padding: 8px 10px; min-width: 0; }
+.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
 .mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
 .mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
 .mm-plane-space .ps-stepper { display: flex; align-items: center; gap: 4px; }
 .mm-plane-space .ps-stepper .ps-name { flex: 1 1 auto; font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
 .mm-plane-space .ps-stepper output { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
 .mm-plane-space .ps-meeting {
-  margin: 0 0 10px;
-  padding: 8px 10px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: var(--mm-surface-sunken);
   color: var(--mm-text);
   font-size: calc(14 * var(--mm-px));
   line-height: 1.4;
 }
-.mm-plane-space .ps-meeting strong { display: block; color: var(--mm-text-strong); }
-.mm-plane-space .ps-note { margin: 6px 0 0; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); min-height: 1.4em; }
+.mm-plane-space .ps-meeting strong { color: var(--mm-text-strong); margin-right: 6px; }
+/* (margins set below) */
+.mm-plane-space .ps-note { font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); min-height: 1.4em; }
 .mm-plane-space .ps-submit {
   background: var(--mm-primary);
   color: var(--mm-on-primary);
@@ -143,3 +145,9 @@
 .mm-plane-space .ps-sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+.mm-plane-space .ps-do { font-weight: 800; border-color: var(--mm-primary); color: var(--mm-primary-text); }
+.mm-plane-space button[aria-pressed='true'] { background: var(--mm-primary-subtle); border-color: var(--mm-primary); box-shadow: inset 0 0 0 1px var(--mm-primary); }
+.mm-plane-space [data-plane-space-dial-value] { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
+.mm-plane-space .ps-log { margin: 0 0 8px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); max-height: 3.1em; overflow: auto; }
+.mm-plane-space .ps-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.mm-plane-space .ps-note { margin: 4px 0; }

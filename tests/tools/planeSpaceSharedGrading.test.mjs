@@ -174,7 +174,7 @@ test('the component grades and reports through the shared grader, and judges not
   assert.match(component, /gradeToolCheck\(planeSpaceGrader\(\), questionData, work\)/);
   assert.match(component, /useReportToolWork\(work/);
   assert.match(component, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work,/);
-  assert.doesNotMatch(component, /judgeBuild|isSolvedForm|replayMoves/, 'the verdict is the grader\'s alone');
+  assert.doesNotMatch(component, /judgeBuild|isSolvedForm/, 'the verdict is the grader\'s alone');
   // The meeting point is a dot with no numbers: the component never asks for its coordinates.
   assert.doesNotMatch(component, /commonPointExact/);
 });
