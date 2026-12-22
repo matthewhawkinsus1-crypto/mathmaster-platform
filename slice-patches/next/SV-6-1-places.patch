@@ -1,0 +1,1422 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 108f70cc0..13ef98225 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -684,6 +684,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewGrades.mjs
++      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewPlaces.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
+new file mode 100644
+index 000000000..f475229f6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-view-places.md
+@@ -0,0 +1,34 @@
++# The new student view's places: why each hunk has its box
++
++Lane `claude/lane-student-view-places`, slice 6: My Path, Recovery, the Test
++Cycle with its Corrections and reviews, Tests, and My Rewards. They stay
++today's screens. No server function, rule or Firestore record is new or changed.
++
++## The switch
++
++`NEW_STUDENT_VIEW` (`src/platform/student/newStudentViewSwitch.js`), **false**.
++What proves off changes nothing is the whole build: two exact builds, before
++and after the slice, then `diff -r`: no difference in any file.
++
++## Every hunk is (b)
++
++- **`src/app/lazyScreens.js`**: five screens are chosen in a fold whose off side
++  is today's line, word for word. `tests/platform/helpers/newStudentScreens.mjs` reads the
++  file as the build ships it, for the tests that hold those lines.
++- **`SectionRecoveryRunner.jsx`, `PathSessionPlayer.jsx`, `TestCycleCard.jsx`,
++  `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props
++  only, on each screen's own Back button and on the box round a question. They
++  import nothing: an import from a later file moves the build's files.
++- **New files**, reached only from there: `studentPlaceLoad.js`, which is small
++  because it joins the first load of a build with the switch on, and what it
++  fetches with a place: `studentPlaceSlot.js`, `StudentPlace.jsx`,
++  `studentPlaceState.js`, `studentPlaces.css`.
++
++`tests/platform/newStudentViewPlaces.test.mjs` holds the shape of every one.
++
++**With the switch on**, a device opted in makes the reads, server calls and
++writes it makes today, counted place by place in
++`tests/browser/newStudentViewPlaces.mjs`.
++
++- **"Hide grade" on the places** (`WeeklyPathGoalPanel.jsx`, `TestCycleCard.jsx`, `SecureExamReview.jsx`): each number is
++  `{switch ? mathmasterPlace?.placeGrade(x) ?? x : x}`. The off side is today's `{x}`; a test holds the three copies equal.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+new file mode 100644
+index 000000000..719e07bc5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b18973a4f49059f8","at":"+1,64 (added)","box":"b","what":"Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentPlaceLoad.js.json b/docs/plans/switch-ledger/src/app/student/next/studentPlaceLoad.js.json
+new file mode 100644
+index 000000000..942836490
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentPlaceLoad.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8a90b4b983862f87","at":"+1,19 (added)","box":"b","what":"Slice 6, a new file: fetches the box beside a place's own screen. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
+new file mode 100644
+index 000000000..8192d967a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c16a0ec3657684d","at":"+1,75 (added)","box":"b","what":"Slice 6, a new later file: the box round today's screen. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+new file mode 100644
+index 000000000..6a5e9e5c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1f4a1a0570d70efb","at":"+1,90 (added)","box":"b","what":"Slice 6, a new later file: the places' look, only inside their box and only while the frame is drawn. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json
+new file mode 100644
+index 000000000..76abdf322
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 234851670..83ab1912f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -322,6 +322,10 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+     'tests/browser/newStudentViewFrame.mjs',
+     'tests/browser/newStudentViewGrades.mjs',
++    // My Path, Recovery, the Test Cycle, Tests and Rewards in it (slice 6), and the page a Path session is drawn on.
++    'tests/browser/newStudentViewPlaces.mjs',
++    'tests/browser/newStudentViewPlaces.html',
++    'tests/browser/newStudentViewPlacesMain.jsx',
+     'tests/browser/newStudentGradesQa.html',
+     'tests/browser/newStudentGradesQaMain.jsx',
+     'tests/browser/support/newStudentViewHarness.mjs',
+diff --git a/src/app/student/next/StudentPlace.jsx b/src/app/student/next/StudentPlace.jsx
+new file mode 100644
+index 000000000..b4d93c90f
+--- /dev/null
++++ b/src/app/student/next/StudentPlace.jsx
+@@ -0,0 +1,64 @@
++/*
++ * THE NEW LOOK'S PART OF A PLACE (the build's slice 6), drawn beside today's
++ * screen (studentPlaceSlot.js). All it draws itself is one
++ * hidden heading, for a Path question that has none. It says two
++ * things the screen marked (studentPlaceState.js) to the parts that show them:
++ *
++ * - the frame's Up place and breadcrumb: what is open below the place, and
++ *   how to leave it (the frame's own hook, studentFrameInside.js);
++ * - the question frame (StudentQuestionFrame.jsx): an open question's title,
++ *   its number, and today's own Previous and Next. That frame decides layout
++ *   only; the question, its tools and Submit are today's, so the calculator
++ *   rules decide here as they do there.
++ */
++import { createElement, useLayoutEffect, useSyncExternalStore } from 'react';
++import { LEVEL } from '../../../platform/student/navigationModel.js';
++import { useTellFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
++import { leavePlace, placeQuestionFacts, placeState, subscribePlace } from '../../../platform/student/nextView/studentPlaceState.js';
++import '../../../components/student/next/studentPlaces.css';
++
++/** The level of today's navigation each place is, and what the way out of an open question says. */
++export const PLACES = Object.freeze({
++  path: Object.freeze({ level: LEVEL.MATH_PATH, back: 'Back to My Path' }),
++  recovery: Object.freeze({ level: LEVEL.ASSIGNMENT_RESULT, back: 'Back to Assignment' }),
++  testCycle: Object.freeze({ level: LEVEL.TEST_CYCLE, back: 'Back to Test' }),
++  tests: Object.freeze({ level: LEVEL.SECURE_EXAMS, back: 'Back to Tests' }),
++  rewards: Object.freeze({ level: LEVEL.REWARDS, back: '' }),
++});
++
++// The Up place says where today's own button says it goes: "Back to my corrections" is "My corrections". No words: the place's name.
++const upWords = (label) => {
++  const where = String(label || '').replace(/^←\s*/, '').replace(/^Back to /, '');
++  return where ? where[0].toUpperCase() + where.slice(1) : null;
++};
++
++export default function StudentPlace({ place, StudentQuestionSlot }) {
++  const { exit, question } = useSyncExternalStore(subscribePlace, placeState, placeState);
++  const { level, back } = PLACES[place];
++  useTellFrameInside({ level, title: exit?.facts.title || null, upLabel: upWords(exit?.facts.label), onUp: leavePlace });
++  // What opens starts at its top. The page before it may have been scrolled to the button that opened it, and on a phone
++  // the question would then be above the screen.
++  const opened = exit?.facts.title || '';
++  useLayoutEffect(() => { if (opened) window.scrollTo(0, 0); }, [opened]);
++  // A plain Path question has no heading of its own, and the question frame, which gives one, is not drawn round it.
++  if (!question) return place === 'path' && exit ? createElement('h1', { className: 'mm-visually-hidden' }, `My Path: ${exit.facts.title}`) : null;
++  const { title, sectionLabel, number, count, previous, next } = question.facts;
++  return createElement(StudentQuestionSlot, {
++    host: {
++      title,
++      sectionLabel,
++      number,
++      count,
++      backLabel: exit ? back : '',
++      leave: leavePlace,
++      hasPrevious: Boolean(previous),
++      hasNext: Boolean(next),
++      previous: () => placeQuestionFacts()?.previous?.(),
++      next: () => placeQuestionFacts()?.next?.(),
++      // There is no list of sections to fold here, and no status panel: the frame asks once and is told nothing.
++      collapsed: false,
++      toggleNavigator: () => {},
++      statusOpen: false,
++    },
++  });
++}
+diff --git a/src/app/student/next/studentPlaceLoad.js b/src/app/student/next/studentPlaceLoad.js
+new file mode 100644
+index 000000000..5235f89a4
+--- /dev/null
++++ b/src/app/student/next/studentPlaceLoad.js
+@@ -0,0 +1,19 @@
++/*
++ * HOW A PLACE OF TODAY'S GETS ITS BOX (the build's slice 6), kept small: this
++ * is in the first load of a build with the switch on, and the box is not.
++ *
++ * src/app/lazyScreens.js calls it only inside a fold. `load` is today's
++ * import() of the screen. The box (studentPlaceSlot.js) is fetched beside it,
++ * when the student opens the place. If the box cannot load, the screen comes
++ * alone, which is today's screen; if the screen cannot, that fails as today.
++ *
++ * The box is handed the two parts the first load already has. A later file
++ * that imported them would split them out of App's file.
++ */
++import { StudentFrameBoundary } from './studentFrameSlot.js';
++import { StudentQuestionSlot } from './studentQuestionSlot.js';
++
++export function inPlace(load, place) {
++  return () => Promise.all([load(), globalThis.__NEW_STUDENT_VIEW__ ? import('./studentPlaceSlot.js').catch(() => null) : null])
++    .then(([screen, box]) => (box ? { default: box.placeScreen(screen.default, place, { StudentFrameBoundary, StudentQuestionSlot }) } : screen));
++}
+diff --git a/src/app/student/next/studentPlaceSlot.js b/src/app/student/next/studentPlaceSlot.js
+new file mode 100644
+index 000000000..01a49eb4b
+--- /dev/null
++++ b/src/app/student/next/studentPlaceSlot.js
+@@ -0,0 +1,75 @@
++/*
++ * WHERE THE NEW STUDENT VIEW MEETS TODAY'S PLACES (the build's slice 6): My
++ * Path, Recovery, the Test Cycle, Tests and Rewards, inside the new frame.
++ *
++ * A later file: studentPlaceLoad.js fetches it beside a place's own screen, on
++ * a build with the switch on.
++ *
++ * What it guarantees while on:
++ * - Today's screen is the screen. It is drawn once, with the props App gave
++ *   it, so what it reads, what it saves and what it grades are today's.
++ * - The new look is a box around it (`svp`), a stylesheet that only reaches
++ *   inside that box, and StudentPlace.jsx, drawn beside it, which tells the
++ *   frame the way out and lays out an open question.
++ * - "Hide grade", pressed on Home or Grades, hides the grades on these places too (the owner's answer 181): the screen
++ *   hands its number to `placeGrade`, and a sentence that says one to `placeGradeWords`. A sentence that tells it
++ *   without a number ("that whole range is below …") goes to `placeGradeAway`.
++ * - While no frame is drawn (today's view, a secure Test in progress, a frame
++ *   that failed) today's screen has no box, no style and nothing beside it.
++ * - The new parts that cannot load or draw leave today's screen, with its own
++ *   Back button (studentPlaces.css hides that only while the frame draws one).
++ *
++ * The screens do not import this: they read `globalThis.mathmasterPlace`,
++ * inside the fold, because an import from a later file moves files of the
++ * build (the question frame's slot has the same note).
++ *
++ * Plain JS (createElement, no JSX), so a node test can draw it.
++ */
++import { Fragment, createElement, useSyncExternalStore } from 'react';
++import StudentPlace from './StudentPlace.jsx';
++import { placeExit, placeQuestion } from '../../../platform/student/nextView/studentPlaceState.js';
++import HiddenGradeMask from '../../../components/student/HiddenGradeMask.jsx';
++import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
++
++// The frame marks the page while it is drawn (StudentFrameChrome.js): not for a student on today's view, a teacher's
++// preview, a secure Test in progress, or a frame that failed.
++const frameIsDrawn = () => typeof document !== 'undefined' && document.documentElement?.dataset?.studentFrame === 'drawn';
++const watchFrame = (onChange) => {
++  if (typeof MutationObserver !== 'function') return () => {};
++  const observer = new MutationObserver(onChange);
++  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-student-frame'] });
++  return () => observer.disconnect();
++};
++
++/**
++ * A grade, or its mask while this student hides grades. `words`: a sentence, whose percents alone are masked, but for the
++ * teacher's own rule ("passing is 70%"). `away`: a sentence that is not drawn at all.
++ */
++function PlaceGrade({ studentId, value, words, away }) {
++  const [hidden] = useGradesHidden(studentId);
++  if (!hidden) return value;
++  if (away) return null;
++  if (!words) return createElement(HiddenGradeMask);
++  return String(value).split(/((?<![\d.]|passing is )\d+(?:\.\d+)?%)/).map((part, index) => createElement(Fragment, { key: index }, index % 2 ? createElement(HiddenGradeMask) : part));
++}
++const placeGrades = (studentId) => ({
++  placeGrade: (value) => createElement(PlaceGrade, { studentId, value }),
++  placeGradeWords: (value) => createElement(PlaceGrade, { studentId, value, words: true }),
++  placeGradeAway: (value) => createElement(PlaceGrade, { studentId, value, away: true }),
++});
++
++/** `today`: today's screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). The rest: studentPlaceLoad.js. */
++export function placeScreen(today, place, { StudentFrameBoundary, StudentQuestionSlot, Beside = StudentPlace }) {
++  const Screen = (props) => {
++    const framed = useSyncExternalStore(watchFrame, frameIsDrawn, () => false);
++    globalThis.mathmasterPlace = { placeExit, placeQuestion, ...placeGrades(props.studentId) };
++    // The same element either way, so today's screen is never drawn afresh when the frame comes or goes. With no frame it has no box.
++    return createElement(
++      'div',
++      framed ? { className: `svp svp--${place}`, 'data-student-place': place } : { style: { display: 'contents' } },
++      framed ? createElement(StudentFrameBoundary, { key: 'beside' }, createElement(Beside, { place, StudentQuestionSlot })) : null,
++      createElement(today, { key: 'today', ...props }),
++    );
++  };
++  return Screen;
++}
+diff --git a/src/components/student/next/studentPlaces.css b/src/components/student/next/studentPlaces.css
+new file mode 100644
+index 000000000..6b304ee0b
+--- /dev/null
++++ b/src/components/student/next/studentPlaces.css
+@@ -0,0 +1,90 @@
++/*
++ * THE NEW LOOK OF MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS (the
++ * build's slice 6). Loaded only with src/app/student/next/StudentPlace.jsx, a
++ * later file fetched on a device opted in while the build's switch is on.
++ *
++ * The screens are today's, so their looks are mostly written on their elements
++ * (hence !important), and every rule sits inside `.svp`, the box drawn around
++ * them only in the new view, and only while the frame is drawn. A secure Test
++ * in progress has no frame, so none of this reaches it.
++ * Colours are the theme's tokens only.
++ *
++ * While the frame draws no Up button (it failed, or this level is not one it
++ * takes over) today's own Back button stays in view.
++ */
++
++/* ------------------------------------------------------------ Every place */
++html[data-student-frame='drawn'] .svp { box-sizing: border-box; min-width: 0; color: var(--mm-text); text-align: left; }
++html[data-student-frame='drawn'] .svp :is(h1, h2, h3) { letter-spacing: normal !important; }
++/* The place's name is in the top bar. The page's own heading stays for a screen reader, and takes the focus as it does today. */
++[data-student-frame-slot]:has(> .sv-top) :is(.svp--rewards .rw-header, .svp--tests > div > main > header h1, .svp--path > div > header:has(> div > nav) > div:first-child) {
++  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
++}
++html[data-student-frame='drawn'] .svp :is(h1, h2):focus:not(:focus-visible) { outline: none; }
++
++/* One way out: the top bar's, while it draws one and is in view. */
++html:not([data-question-layout='phone']) [data-student-frame-slot]:has(> .sv-top button[data-student-up]) .svp [data-place-exit] { display: none !important; }
++
++/* ------------------------------------------------------------ My Path */
++html[data-student-frame='drawn'] .svp--path > div { min-height: 0 !important; background: transparent !important; }
++html[data-student-frame='drawn'] .svp--path > div > header:has(> div > nav) { position: relative; justify-content: flex-start !important; min-height: 0 !important; padding: 0 20px !important; }
++html[data-student-frame='drawn'] .svp--path > div > header:has(> div > nav) > div:last-child { align-items: flex-start !important; }
++html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] { flex-wrap: wrap; gap: 4px !important; }
++html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] > button { padding: 10px 12px 7px !important; font-size: calc(14 * var(--mm-px)); font-weight: 800 !important; }
++html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] > button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
++html[data-student-frame='drawn'] .svp--path > div > main > div { max-width: 1240px !important; padding-inline: 20px !important; }
++
++/* The week's sessions two across on a laptop, so the whole week is on one screen. */
++html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) > li > div { box-sizing: border-box; height: 100%; align-content: start; }
++
++/* What a Start could not do is said above the week's list. It stays under the top bar while the list is scrolled, so a
++   student who pressed a button far down a phone sees the answer. */
++html[data-student-frame='drawn'] .svp--path > div > main > :is([role='status'], [role='alert']) { position: sticky; top: calc(var(--sv-stack-height, 56px) + 8px); z-index: 5; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
++
++/* ------------------------------------------------------------ Recovery */
++/* One main heading for a screen reader: today's, which is on the screen. The question frame's says the same. */
++html[data-student-frame='drawn'] .svp--recovery [data-question-heading] { display: none; }
++html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] { max-width: 1240px !important; padding: 12px 20px 28px !important; gap: 12px !important; }
++html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] > header { justify-content: flex-start !important; align-items: center !important; }
++html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] h1 { font-size: calc(20 * var(--mm-px)) !important; font-weight: 800; line-height: 1.25; }
++html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner]:is([data-recovery-runner='complete'], [data-recovery-runner='held'], [data-recovery-runner='closed']) { max-width: 760px !important; }
++html[data-student-frame='drawn'] .svp--recovery nav[aria-label='Recovery questions'] > button { min-width: 44px !important; min-height: 40px; }
++html[data-student-frame='drawn'] .svp--recovery :is(button):focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++
++/* ------------------------------------------------------------ An open question (the question frame, studentQuestion.css) */
++/* That sheet lays out the question itself. Its sticky columns stop below the top bar: there is no pinned strip here. */
++html[data-student-frame='drawn'][data-question-layout]:has(.svp) { --mm-sticky-task-top: calc(var(--sv-stack-height, 56px) + 12px); }
++html[data-student-frame='drawn'][data-question-layout='phone'][data-question-full]:has(.svp) { --mm-sticky-task-top: 12px; }
++/* In full screen, and in a window too short for the rail, that sheet hides the top bar: a lesson's question has its way out
++   and "Exit full screen" in its strip. There is no strip here, so the top bar stays, and with it the focus on the button. */
++html[data-student-frame='drawn'][data-question-layout]:not([data-question-layout='phone']):has(.svp [data-place-question]) .sv-top { display: flex !important; }
++html[data-student-frame='drawn'][data-question-full]:not([data-question-layout='phone']):has(.svp [data-place-question]) .sv-top { grid-column: 1; }
++@media (max-height: 31.24em) { html[data-student-frame='drawn'][data-question-layout='stack']:has(.svp [data-place-question]) .sv-top { grid-column: 1; } }
++html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-place-question] { max-width: none !important; padding: 12px 16px 20px !important; }
++
++/* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */
++html[data-student-frame='drawn'] .svp [data-place-question='one'] .sv-q-dock[aria-label] { display: none; }
++/* A Recovery's title and its question numbers share one line, so the question starts higher. */
++html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] { display: flex !important; flex-wrap: wrap; align-items: center; }
++html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > * { order: 1; flex: 1 0 100%; box-sizing: border-box; min-width: 0; }
++html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > :is(header, nav, nav + p) { order: 0; flex: 0 1 auto; }
++html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > header { flex: 1 1 0; }
++/* The phone's dock has Previous and Next: not twice. */
++html[data-student-frame='drawn'][data-question-layout='phone'] .svp--recovery [data-recovery-runner='assessment']:has(.sv-q-dock[aria-label]) > div:last-child > div:first-child { display: none !important; }
++
++/* ------------------------------------------------------------ Test Cycle */
++html[data-student-frame='drawn'] .svp--testCycle [data-test-cycle-stage] { text-align: left; }
++
++/* ------------------------------------------------------------ Tests */
++html[data-student-frame='drawn'] .svp--tests > div:has(> main > header) { min-height: 0 !important; padding: 16px 20px 32px !important; background: transparent !important; }
++html[data-student-frame='drawn'] .svp--tests > div > main { max-width: 1240px !important; }
++html[data-student-frame='drawn'] .svp--tests > div > main > header p { font-size: calc(14 * var(--mm-px)); margin-bottom: 14px !important; }
++html[data-student-frame='drawn'] .svp--tests section[aria-labelledby] > div:not(:first-child) { border: 1px solid var(--mm-border-soft); }
++html[data-student-frame='drawn'] .svp--tests h2 { font-weight: 800; }
++
++/* ------------------------------------------------------------ Rewards */
++html[data-student-frame='drawn'] .svp--rewards .rw-page { min-height: 0; padding: 16px 20px 32px; background: transparent; font-family: inherit; }
++html[data-student-frame='drawn'] .svp--rewards .rw-page__inner { max-width: 1240px; gap: 14px; position: relative; }
++html[data-student-frame='drawn'] .svp--rewards .rw-card { border-width: 1px; border-radius: 12px; padding: 14px 16px; }
++html[data-student-frame='drawn'] .svp--rewards .rw-card h2 { font-size: calc(16 * var(--mm-px)); font-weight: 800; }
+diff --git a/src/platform/student/nextView/studentPlaceState.js b/src/platform/student/nextView/studentPlaceState.js
+new file mode 100644
+index 000000000..9b6a3798e
+--- /dev/null
++++ b/src/platform/student/nextView/studentPlaceState.js
+@@ -0,0 +1,85 @@
++/*
++ * WHAT A PLACE OF THE NEW STUDENT VIEW SAYS ABOUT ITSELF (the build's slice 6:
++ * My Path, Recovery, the Test Cycle, Tests and Rewards).
++ *
++ * These screens stay today's screens. Two things of theirs are drawn by the
++ * frame instead: the way out, and the layout of an open question. So today's
++ * screen marks two of its own elements, inside a fold of the build's switch:
++ *
++ * - its Back button, with `placeExit(title)`. The frame's Up place then names
++ *   the level above, and pressing it presses that same button, so leaving does
++ *   exactly what it does today;
++ * - the box around a question, with `placeQuestion(facts)`: its title, which
++ *   question of how many, and today's own Previous and Next.
++ *
++ * Both give props to spread on the element. A mark lives as long as its
++ * element is on the page. Two kept at once (a review drawn over Corrections):
++ * the last one marked is the one in front.
++ *
++ * Read only by the new view's later files, so with the switch off nothing
++ * imports this. No DOM is touched here but the press; no React.
++ */
++let marks = [];
++let listeners = [];
++let shown = { exit: null, question: null };
++
++const last = (kind) => {
++  for (let i = marks.length - 1; i >= 0; i -= 1) if (marks[i].kind === kind && marks[i].node) return marks[i];
++  return null;
++};
++
++const publish = () => {
++  marks = marks.filter((mark) => mark.node);
++  const next = { exit: last('exit'), question: last('question') };
++  const same = (a, b) => (a && b ? a.node === b.node && a.words === b.words : !a && !b);
++  if (same(next.exit, shown.exit) && same(next.question, shown.question)) return;
++  // Copies: an element taken again changes its mark in place, and what was shown must not change with it.
++  shown = { exit: next.exit && { ...next.exit }, question: next.question && { ...next.question } };
++  listeners.forEach((listener) => listener());
++};
++
++// React hands a new callback on every draw: it lets go of the element, then takes it again, in one commit. Told at the
++// end of that commit, so a draw that changes nothing tells nobody.
++let asked = false;
++const publishSoon = () => {
++  if (asked) return;
++  asked = true;
++  queueMicrotask(() => { asked = false; publish(); });
++};
++
++const markFor = (kind, words, facts, alsoRef = null) => {
++  let mine = null;
++  return (node) => {
++    if (alsoRef) alsoRef.current = node;
++    if (node) {
++      // An element taken again keeps its place in the order: a draw of the screen behind does not bring it to the front.
++      const before = marks.find((mark) => mark.was === node && mark.kind === kind);
++      mine = Object.assign(before || { kind, was: node }, { node, words, facts });
++      if (!before) marks = [...marks, mine];
++    } else if (mine) {
++      mine.node = null;
++      mine = null;
++    }
++    publishSoon();
++  };
++};
++
++/** Props for today's own Back button. `title`: what is open, for the breadcrumb. `label`: the level above, when it is not the place. */
++export const placeExit = (title, label = '') => ({ ref: markFor('exit', `${label}|${title}`, { title, label }), 'data-place-exit': '' });
++
++/** Props for the box around an open question. Null facts: no question is drawn in it now. `alsoRef`: the box's own ref, kept. */
++export const placeQuestion = (facts, alsoRef = null) => (facts
++  ? { ref: markFor('question', JSON.stringify([facts.title, facts.sectionLabel, facts.number, facts.count, Boolean(facts.previous), Boolean(facts.next)]), facts, alsoRef), 'data-place-question': facts.previous || facts.next ? 'steps' : 'one' }
++  : null);
++
++/** The open question's handlers as they are now: they change with every draw, and nobody is told. */
++export const placeQuestionFacts = () => last('question')?.facts || null;
++
++/** Presses today's own Back button. */
++export const leavePlace = () => last('exit')?.node.click();
++
++export const placeState = () => shown;
++export const subscribePlace = (listener) => {
++  listeners = [...listeners, listener];
++  return () => { listeners = listeners.filter((entry) => entry !== listener); };
++};
+diff --git a/tests/browser/newStudentViewPlaces.html b/tests/browser/newStudentViewPlaces.html
+new file mode 100644
+index 000000000..a25c77fb5
+--- /dev/null
++++ b/tests/browser/newStudentViewPlaces.html
+@@ -0,0 +1,5 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>New student view: a My Path session</title></head>
++  <body><div id="root"></div><script type="module" src="./newStudentViewPlacesMain.jsx"></script></body>
++</html>
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+new file mode 100644
+index 000000000..6161453bd
+--- /dev/null
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -0,0 +1,538 @@
++/*
++ * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
++ * VIEW, IN A BROWSER (the student view build, slice 6).
++ *
++ * With the build switch on (newStudentView.vite.config.mjs; the app's own
++ * switch stays false), on a 1366 x 768 laptop and a 390 wide phone, light and
++ * dark, each place:
++ *   - has nothing axe reports (WCAG A and AA) and does not scroll sideways;
++ *   - shows one way out, never none and never two, and one heading that names it;
++ *   - has no control smaller than the design's 32 px (laptop) and 44 px (phone)
++ *     that today's view does not have at that size.
++ * Then what must be today's:
++ *   - the reads and the server calls of opening each place, counted, are the
++ *     same as in today's view;
++ *   - by keyboard alone: a Recovery answer is saved, kept after leaving with
++ *     the Up button and coming back; a My Path answer sends what it sends today;
++ *   - grades 6 and 7 are offered no calculator in a My Path session;
++ *   - on a phone, a Start that cannot start says why on the screen;
++ *   - "Hide grade", pressed once on Grades, hides the grade on every place that shows one, each checked by name, and
++ *     "Show grade" brings every one back;
++ *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
++ *     way out that today does not have;
++ *   - a secure practice test, once started, is today's screen: no frame, the
++ *     same words, every control in the same place.
++ *
++ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,room,path,hide,leave,secure]
++ *
++ * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
++ * started and stopped (support/newStudentViewHarness.mjs).
++ */
++import { mkdirSync } from 'node:fs';
++import { auditAccessibility } from './accessibilityAudit.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
++
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const { browser, origin } = await startNewStudentView();
++const failures = [];
++const check = (name, ok, detail = '') => {
++  console.log(`${ok ? '✓' : '✗'} ${name}${ok || !detail ? '' : ` — ${detail}`}`);
++  if (!ok) failures.push(name);
++};
++const LAPTOP = { width: 1366, height: 768 };
++const PHONE = { width: 390, height: 844 };
++const VIEWS = [[LAPTOP, false], [LAPTOP, true], [PHONE, false], [PHONE, true]].map(([size, dark]) => ({ size, dark, phone: size.width < 600, name: `${size.width}${dark ? ' dark' : ''}` }));
++
++const openPage = async ({ size, dark = false, path, today = false, before = async () => {} }) => {
++  const phone = size.width < 600;
++  const context = await newSchoolContext(browser, { viewport: size, isMobile: phone, hasTouch: phone, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  const errors = [];
++  await before(page);
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${origin}${path}${path.includes('?') ? '&' : '?'}${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load', timeout: 180000 });
++  return { context, page, errors };
++};
++const SCHOOL = 'reset=1&as=student&studentId=910975&recovery=p0&innerScreens=1';
++const press = (page, words) => page.getByRole('button', { name: words }).first().click({ timeout: 15000 });
++// The assignment page's own button, behind "Second chances"; today's result page has it in view.
++const openRecovery = (words) => async (page) => {
++  const go = page.getByRole('button', { name: words }).first();
++  const section = page.getByRole('button', { name: /^Second chances/ }).last();
++  await go.or(section).first().waitFor({ timeout: 60000 });
++  if (!(await go.isVisible())) await section.click();
++  await go.click({ timeout: 15000 });
++};
++const PLACES = [
++  { name: 'My Path', path: `/path?${SCHOOL}`, ready: 'text=Your Weekly Math Path', up: false },
++  { name: 'My Path progress', path: `/path/progress?${SCHOOL}`, ready: 'text=Your progress over time', up: false },
++  { name: 'Tests', path: `/tests?${SCHOOL}`, ready: '#exam-group-simulations', up: false },
++  { name: 'Rewards', path: `/rewards?${SCHOOL}`, ready: '#practice-pass-heading', up: false },
++  { name: 'Test Cycle', path: `/test-cycle/a-unit4-test-cycle?${SCHOOL}`, ready: '[data-test-cycle-stage="corrections"]', up: true },
++  { name: 'Corrections', path: `/test-cycle/a-unit4-test-cycle?${SCHOOL}`, ready: '[data-test-cycle-corrections="working"] math-field', up: true, steps: (page) => press(page, 'Start Corrections') },
++  { name: 'Recovery', path: `/assignments/a-recovery-c/results?${SCHOOL}`, ready: '[data-recovery-runner="assessment"] math-field', up: true, question: true, steps: openRecovery(/^Continue Exit ticket Recovery/) },
++  { name: 'Recovery practice', path: `/assignments/a-recovery-b/results?${SCHOOL}`, ready: '[data-recovery-runner="practice"] math-field', up: true, question: true, steps: openRecovery(/^Practice for Exit ticket Recovery/) },
++  { name: 'Path session', path: '/tests/browser/newStudentViewPlaces.html?kind=tool', ready: 'math-field', up: true, question: true },
++  { name: 'Path session, plain question', path: '/tests/browser/newStudentViewPlaces.html?kind=generic', ready: 'math-field', up: true },
++];
++const openPlace = async (place, options) => {
++  const opened = await openPage({ ...options, path: place.path });
++  await place.steps?.(opened.page);
++  await opened.page.waitForSelector(place.ready, { timeout: 60000 });
++  if (!options.today) await opened.page.waitForFunction((question) => document.documentElement.dataset.studentFrame === 'drawn' && (!question || document.documentElement.dataset.questionLayout), Boolean(place.question), { timeout: 15000 });
++  await opened.page.waitForTimeout(900);
++  return opened;
++};
++
++// Opened from a button far down the page, a question must still be on the screen (a fault this slice had).
++const opensAtItsTop = async (view) => {
++  for (const place of PLACES.filter((entry) => entry.steps)) {
++    const { context, page } = await openPlace(place, { size: { ...view.size, height: 600 } });
++    const top = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
++    check(`${place.name}, ${view.name}: opens at its top`, top[0] === 0 && top[1] > 0, JSON.stringify(top));
++    await context.close();
++  }
++};
++
++// The harness's school has published no practice, so a session cannot start, and My Path says why above the list.
++const startAnswers = async () => {
++  const { context, page } = await openPlace(PLACES[0], { size: PHONE });
++  const start = page.getByRole('button', { name: /^Start session [2-9] of/ }).last();
++  await start.scrollIntoViewIfNeeded({ timeout: 15000 });
++  await page.evaluate(() => window.scrollBy(0, 200));
++  const from = await page.evaluate(() => scrollY);
++  await start.click({ timeout: 15000 });
++  const notice = page.locator('[data-student-place] [role="status"]').filter({ hasText: 'does not have enough' });
++  await notice.waitFor({ timeout: 15000 });
++  await page.waitForTimeout(500);
++  const seen = await notice.evaluate((element) => {
++    const box = element.getBoundingClientRect();
++    const over = document.elementFromPoint(box.x + 30, box.y + box.height / 2);
++    return { top: Math.round(box.top), bottom: Math.round(box.bottom), clear: element.contains(over), bar: Math.round(document.querySelector('.sv-bar').getBoundingClientRect().top), head: Math.round(document.querySelector('.sv-top').getBoundingClientRect().bottom) };
++  });
++  check('My Path, 390: a Start that cannot start says why where the student is looking', from > 300 && seen.clear && seen.top >= seen.head && seen.bottom <= seen.bar, JSON.stringify([from, seen]));
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-notice-phone.png` });
++  await context.close();
++};
++
++// Each place that shows a student their own grade: the words around it, and in brackets the number or its mask.
++const GRADED = [
++  { name: 'Home', place: 'Home', at: '[data-student-next="home"]', says: /(\d+%|••)[^%•]*MathMaster/ },
++  { name: 'Assignments', place: 'Assignments', at: '[data-next-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
++  { name: 'Grades', place: 'Grades', at: '[data-hide-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
++  { name: 'My Path, "Grade so far"', place: 'My Path', at: 'text=/^Grade so far$/i', says: /grade so far\s*([\d.]+|••)\s*\/ 100/i },
++  { name: 'Test Cycle, its sentence', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Your test was (\d+%|••) \(passing is 70%\)/ },
++  { name: 'Test Cycle, the Test\'s score', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Original Test\s*(\d+%|••)/ },
++  { name: 'Test Cycle, the recorded grade', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Recorded grade\s*(\d+%|••)/ },
++  { name: 'Test Cycle, the Test\'s results', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*(\d+%|••)/i },
++];
++// A finished practice test's results, from Tests: the harness's review and its first practice test, made a finished ACT.
++const practiceTestDone = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
++  const response = await route.fetch();
++  let source = await response.text();
++  for (const [was, is] of [
++    [/examType: ["']courseTest["']/, "examType: 'act'"],
++    [/sessions: \[/, "sessions: [{ ...practiceTest({ examSessionId: INNER_SCREENS_TEST_SESSION_ID, examType: 'act', title: 'ACT Math — done', status: 'submitted', answered: 10 }), feedbackReleased: true },"],
++  ]) {
++    if (!was.test(source)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
++    source = source.replace(was, is);
++  }
++  await route.fulfill({ response, body: source });
++});
++const estimateHidden = async (view) => {
++  const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}`, before: practiceTestDone });
++  const menu = (words) => page.locator('.sv-rail, .sv-bar').locator('a, button').filter({ hasText: words, visible: true }).first();
++  const toggle = () => page.locator('[data-hide-grade]').first().click({ timeout: 60000 });
++  const read = async () => {
++    // Tests is in More on a phone. A page still taking its reads closes an open More, so it is opened again.
++    const tests = page.locator('button, a, [role="menuitem"]').filter({ hasText: /^\W*Tests/, visible: true }).first();
++    for (let i = 0; view.phone && i < 5 && !(await tests.isVisible()); i += 1) { await page.waitForTimeout(1500); await menu(/^\W*More\W*$/).click({ timeout: 15000 }); await page.waitForTimeout(500); }
++    await tests.click({ timeout: 15000 });
++    await press(page, 'See your results');
++    await page.waitForSelector('#results-estimate', { timeout: 20000 });
++    await page.waitForTimeout(500);
++    const text = (await page.evaluate(() => document.querySelector('[data-student-place]').innerText)).replace(/\s+/g, ' ').replaceAll('•• grade hidden', '••');
++    if (SHOTS) await page.screenshot({ path: `${SHOTS}/estimate-${view.phone ? 'phone' : 'laptop'}-${text.includes('••') ? 'hidden' : 'shown'}.png` });
++    await menu(/^\W*Grades/).click({ timeout: 15000 });
++    return { estimate: text.match(/About (\d+–\d+|••) on the/)?.[1], says: / whole range is |is inside that range/.test(text), score: text.match(/Score (\d+%|••)/i)?.[1], count: /\d+ of \d+ questions? correct/.test(text), skills: text.match(/\d+ of \d+ correct/i)?.[0], basis: /Based on/.test(text) };
++  };
++  const before = await read();
++  await toggle();
++  const hidden = await read();
++  await toggle();
++  const after = await read();
++  const seen = JSON.stringify([before, hidden, after]);
++  check(`A practice test's results, ${view.name}: "Hide grade" hides the score, its count, the score estimate and what it says about a benchmark`, /^\d/.test(before.estimate) && before.says && before.count && hidden.estimate === '••' && !hidden.says && !hidden.count && hidden.score === '••', seen);
++  check(`A practice test's results, ${view.name}: the skill counts stay`, Boolean(before.skills) && hidden.skills === before.skills && hidden.basis, seen);
++  check(`A practice test's results, ${view.name}: "Show grade" brings it all back`, JSON.stringify(after) === JSON.stringify(before), seen);
++  check(`A practice test's results, ${view.name}: no error`, !errors.length, errors.join(' | '));
++  await context.close();
++};
++
++const hiddenEverywhere = async (view) => {
++  const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}` });
++  // By the page's own menu, as a student moves: a reload shows grades again, as today.
++  const menu = (words) => page.locator('.sv-rail, .sv-bar').locator('a, button').filter({ hasText: words, visible: true }).first();
++  const control = (words) => page.locator('main, [data-student-next]').locator('a, button').filter({ hasText: words, visible: true }).first();
++  const go = async (place) => {
++    if (place === 'Test Cycle') {
++      await menu(/^\W*Assignments/).click({ timeout: 15000 });
++      await control(/^\W*(Open Review|Unit 4 Test)/).click({ timeout: 15000 });
++      const card = page.locator('[data-test-cycle-stage]').first();
++      await card.or(control(/^\W*Open Review/)).first().waitFor({ timeout: 15000 });
++      if (!(await card.isVisible())) await control(/^\W*Open Review/).click({ timeout: 15000 });
++      await card.waitFor({ timeout: 15000 });
++    } else await menu(new RegExp(`^\\W*${place}`)).click({ timeout: 15000 });
++  };
++  const read = async (place) => {
++    const on = (selector) => page.locator(selector).first().isVisible();
++    if (place.place !== 'Test Cycle') await go(place.place);
++    else if (!(await on(place.at))) {
++      if (!(await on('[data-test-cycle-stage]'))) await go(place.place);
++      if (place.open) await press(page, place.open);
++    }
++    await page.locator(place.at).first().waitFor({ timeout: 20000 });
++    await page.waitForTimeout(700);
++    const text = await page.evaluate(() => (document.querySelector('[data-student-place]') || document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').replaceAll('•• grade hidden', '••'));
++    return text.match(place.says)?.[1] || `not said: ${text.slice(0, 300)}`;
++  };
++  const all = async () => { const seen = []; for (const place of GRADED) seen.push(await read(place).catch((error) => `not opened: ${error.message.split('\n')[0]}`)); return seen; };
++  const toggle = async () => { await go('Grades'); await page.locator('[data-hide-grade]').first().click({ timeout: 30000 }); };
++  await page.locator('[data-hide-grade]').first().waitFor({ timeout: 60000 });
++  const before = await all();
++  await toggle();
++  const hidden = await all();
++  await toggle();
++  const after = await all();
++  GRADED.forEach((place, index) => {
++    check(`${place.name}, ${view.name}: "Hide grade" hides it`, /^\d/.test(before[index]) && hidden[index] === '••', JSON.stringify([before[index], hidden[index]]));
++    check(`${place.name}, ${view.name}: "Show grade" brings it back`, /^\d/.test(before[index]) && after[index] === before[index], JSON.stringify([before[index], after[index]]));
++  });
++  check(`hiding grades, ${view.name}: no error`, !errors.length, errors.join(' | '));
++  await context.close();
++};
++
++const measure = () => {
++  const seen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getBoundingClientRect().width > 1;
++  const words = (element) => (element.getAttribute('aria-label') || element.textContent).replace(/\s+/g, ' ').trim();
++  return {
++    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++    exits: [...document.querySelectorAll('[data-place-exit], .sv-top button[data-student-up]')].filter(seen).map(words),
++    headings: [...document.querySelectorAll('h1')].filter((element) => element.checkVisibility()).map((element) => element.textContent),
++    controls: [...document.querySelectorAll('[data-student-place] button, [data-authenticated-student-shell] button')].filter(seen).map((element) => ({ name: words(element), height: Math.round(element.getBoundingClientRect().height) })),
++  };
++};
++
++// The h1s a screen reader hears: drawn, or hidden from sight only.
++const mainHeadings = (page) => page.evaluate(() => [...document.querySelectorAll('h1')].filter((heading) => heading.checkVisibility({ visibilityProperty: true }) && !heading.closest('[aria-hidden="true"]')).map((heading) => heading.textContent.trim()));
++
++const audit = async (view) => {
++  for (const place of PLACES) {
++    const label = `${place.name}, ${view.name}`;
++    try {
++      const { context, page, errors } = await openPlace(place, view);
++      const seen = await page.evaluate(measure);
++      // Opened by its address or by a button, a place is in the new look, and stays in it.
++      check(`${label}: drawn in the new look`, await page.evaluate(() => document.querySelectorAll('[data-student-place]').length) === 1);
++      check(`${label}: no sideways scroll`, seen.sideways <= 0, `${seen.sideways}px`);
++      check(`${label}: ${place.up ? 'one way out' : 'a place has no Up'}`, seen.exits.length === (place.up ? 1 : 0), JSON.stringify(seen.exits));
++      check(`${label}: drawn ${view.dark ? 'dark' : 'light'}`, await page.evaluate(() => document.documentElement.dataset.theme) === (view.dark ? 'dark' : 'light'));
++      check(`${label}: a heading`, seen.headings.length >= 1, JSON.stringify(seen.headings));
++      const main = await mainHeadings(page);
++      let mainToday = 1;
++      if (main.length > 1) {
++        const before = await openPlace(place, { ...view, today: true });
++        mainToday = (await mainHeadings(before.page)).length;
++        await before.context.close();
++      }
++      check(`${label}: one main heading for a screen reader, or as many as today`, main.length >= 1 && main.length <= mainToday, JSON.stringify([main, mainToday]));
++      const small = seen.controls.filter((control) => control.height < (view.phone ? 44 : 32));
++      if (small.length) {
++        const before = await openPlace(place, { ...view, today: true });
++        const then = (await before.page.evaluate(measure)).controls;
++        const worse = small.filter((control) => !then.some((entry) => entry.name === control.name && entry.height <= control.height));
++        check(`${label}: no control smaller than the design that is not today's`, !worse.length, JSON.stringify(worse));
++        await before.context.close();
++      }
++      const found = await auditAccessibility(page, { name: label, viewport: view.name });
++      const violations = Object.values(found.details);
++      check(`${label}: axe`, violations.length === 0, JSON.stringify(violations.map((entry) => [entry.ruleId, entry.targets, entry.examples[0]?.summary])).slice(0, 400));
++      check(`${label}: no error`, !errors.length, errors.join(' | '));
++      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${place.name.toLowerCase().replace(/[^a-z]+/g, '-')}-${view.phone ? 'phone' : 'laptop'}${view.dark ? '-dark' : ''}.png` });
++      await context.close();
++    } catch (error) { check(`${label}: opens`, false, String(error.message).split('\n')[0]); }
++  }
++};
++
++// What a place asks for: every document read, query, listener and server call, by name, from the page's start.
++const asked = (page) => page.evaluate(() => {
++  const { reads, queries, subscriptions, callables, clientWrites } = window.__mmHarnessStore.stats();
++  return { reads, queries, subscriptions, callables, writes: clientWrites.map((entry) => entry.path || JSON.stringify(entry)).sort() };
++});
++// One read is gone, and not by this slice: today's Home, drawn for a moment before any of these, reads the Path's coverage
++// for its Recommended skills, which the new Home leaves to My Path (slice 4).
++const sameReads = async () => {
++  for (const place of PLACES.filter((entry) => entry.path.startsWith('/') && !entry.path.startsWith('/tests/browser'))) {
++    try {
++      const [now, before] = await Promise.all([openPlace(place, { size: LAPTOP }), openPlace(place, { size: LAPTOP, today: true })]);
++      await Promise.all([now, before].map(({ page }) => page.waitForTimeout(2500)));
++      const [a, b] = await Promise.all([asked(now.page), asked(before.page)]);
++      const differs = Object.keys(a).flatMap((kind) => [...new Set([...Object.keys(a[kind]), ...Object.keys(b[kind])])]
++        .filter((key) => JSON.stringify(a[kind][key]) !== JSON.stringify(b[kind][key]) && !(kind === 'reads' && key.startsWith('pathCoverage/') && !a[kind][key])).map((key) => `${kind} ${key}: ${JSON.stringify(b[kind][key])} today, ${JSON.stringify(a[kind][key])} new`));
++      const total = (value) => Object.values(value).reduce((sum, entry) => sum + Number(entry || 0), 0);
++      check(`${place.name}: the same reads, listeners, calls and writes as today (${total(a.reads)} reads, ${total(a.queries)} queries, ${total(a.subscriptions)} listeners, ${total(a.callables)} calls, ${a.writes.length} writes)`, !differs.length, differs.join('; ').slice(0, 700));
++      await Promise.all([now.context.close(), before.context.close()]);
++    } catch (error) { check(`${place.name}: reads counted`, false, String(error.message).split('\n')[0]); }
++  }
++};
++
++const focusOn = (page) => page.evaluate(() => { const element = document.activeElement; return element === document.body ? '' : (element?.getAttribute('aria-label') || element?.textContent || element?.localName || '').replace(/\s+/g, ' ').trim(); });
++const tabTo = async (page, words, limit = 60) => {
++  for (let i = 0; i < limit; i += 1) {
++    if (words.test(await focusOn(page))) return true;
++    await page.keyboard.press('Tab');
++  }
++  return false;
++};
++// A place's question has no strip of its own, so in full screen and in a short window (a laptop zoomed to 200%) the top
++// bar stays: the way out, and the button that ends full screen, with the focus still on it.
++const roomToLeave = async () => {
++  for (const name of ['Recovery', 'Recovery practice', 'Path session']) {
++    const place = PLACES.find((entry) => entry.name === name);
++    const seen = (page) => page.evaluate(() => {
++      const drawn = (selector) => [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility({ visibilityProperty: true })).map((element) => (element.getAttribute('aria-label') || element.innerText).trim());
++      return { full: Boolean(document.fullscreenElement), focus: (document.activeElement?.getAttribute('aria-label') || document.activeElement?.innerText || '').trim().slice(0, 30), buttons: drawn('[data-student-full-screen]'), ways: [...drawn('.sv-top button[data-student-up]'), ...drawn('[data-place-exit]')], rail: drawn('.sv-rail').length };
++    });
++    const { context, page } = await openPlace(place, { size: LAPTOP });
++    const label = `${name}, 1366`;
++    // From the top of the page: Tab past its end is the browser's own bar, and a page without the focus is refused full screen.
++    await page.locator('.sv-top button[data-student-up]').focus();
++    check(`${label}: Tab reaches Full screen`, await tabTo(page, /^Full screen$/, 60), await focusOn(page));
++    await page.keyboard.press('Enter');
++    await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
++    await page.waitForTimeout(500);
++    const during = await seen(page);
++    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-full.png` });
++    check(`${label}: in full screen, one "Exit full screen", still in focus, one way out, and no rail`, during.full && during.buttons.join() === 'Exit full screen' && during.focus === 'Exit full screen' && during.ways.length === 1 && during.rail === 0, JSON.stringify(during));
++    await page.keyboard.press('Enter');
++    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
++    await page.waitForTimeout(500);
++    const after = await seen(page);
++    check(`${label}: the same press ends it, and the page is as it was`, !after.full && after.buttons.join() === 'Full screen' && after.focus === 'Full screen' && after.rail > 0, JSON.stringify(after));
++    await context.close();
++    const small = await openPlace(place, { size: { width: 683, height: 384 } });
++    const zoomed = await seen(small.page);
++    if (SHOTS) await small.page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-zoomed.png` });
++    check(`${name}, a laptop at 200%: one way out`, zoomed.ways.length === 1, JSON.stringify(zoomed));
++    await small.context.close();
++  }
++};
++
++const recoveryByKeyboard = async (view) => {
++  const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Recovery'), view);
++  const label = `Recovery by keyboard, ${view.name}`;
++  await page.locator('[data-recovery-runner] math-field').first().focus();
++  await page.keyboard.type('3');
++  check(`${label}: Tab reaches Submit`, await tabTo(page, /^Submit your|^Submit only|^Submit\b(?!.*Recovery)/));
++  await page.keyboard.press('Enter');
++  const saved = await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false);
++  check(`${label}: the answer is saved to the account`, saved);
++  const upWords = view.phone ? /^Back$/ : /^Up to |^Back to /;
++  check(`${label}: Tab reaches the way out`, await tabTo(page, upWords, 120), await focusOn(page));
++  await page.keyboard.press('Enter');
++  check(`${label}: it leaves the Recovery for the assignment`, await page.waitForSelector('[data-recovery-runner]', { state: 'detached', timeout: 15000 }).then(() => true, () => false));
++  check(`${label}: the question's layout goes with it`, await page.evaluate(() => !document.documentElement.dataset.questionLayout));
++  if (view.phone) {
++    await openRecovery(/^Continue Exit ticket Recovery/)(page);
++    // The dock's arrows are today's own Next and Previous.
++    const at = (number) => page.waitForFunction((which) => new RegExp(`Question ${which} of 3`).test(document.querySelector('[data-recovery-runner]')?.innerText || ''), number, { timeout: 5000 }).then(() => true, () => false);
++    await press(page, 'Next question');
++    const second = await at(2);
++    await press(page, 'Previous question');
++    check(`${label}: the dock's Next and Previous go to the next question and back`, second && await at(1), String(second));
++  }
++  if (!view.phone) {
++    await openRecovery(/^Continue Exit ticket Recovery/)(page);
++    check(`${label}: the answer is there on coming back`, await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false));
++    await press(page, 'Next question').catch(() => press(page, 'Next'));
++    check(`${label}: Next is today's own`, /Question 2 of 3/.test(await page.locator('[data-recovery-runner]').innerText()));
++    check(`${label}: the question frame counts with it`, await page.waitForFunction(() => /question 2 of 3/i.test(document.querySelector('[data-question-heading]')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false));
++  }
++  await context.close();
++};
++// Corrections go back to the Test's own page, and that page to the list: each by the top bar's Up, today's buttons out of sight.
++const cycleByKeyboard = async (view) => {
++  const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Corrections'), view);
++  const label = `Corrections by keyboard, ${view.name}`;
++  check(`${label}: Tab reaches Up`, await tabTo(page, /^Up to My assignment/, 120), await focusOn(page));
++  await page.keyboard.press('Enter');
++  check(`${label}: it is the Test's page again`, await page.waitForSelector('[data-test-cycle-stage="corrections"]', { timeout: 15000 }).then(() => true, () => false));
++  check(`${label}: then Up to the list`, await tabTo(page, /^Up to Assignments/, 120), await focusOn(page));
++  await page.keyboard.press('Enter');
++  check(`${label}: and the list opens`, await page.waitForURL(/\/assignments(\?|$)/, { timeout: 15000 }).then(() => true, () => false), page.url());
++  await context.close();
++};
++const pathSends = async ({ kind, size }) => {
++  const sent = [];
++  for (const today of [true, false]) {
++    const place = { path: `/tests/browser/newStudentViewPlaces.html?kind=${kind}`, ready: 'math-field', question: kind === 'tool' };
++    const { context, page } = await openPlace(place, { size, today });
++    await page.locator('math-field').first().focus();
++    await page.keyboard.type('1');
++    await tabTo(page, kind === 'tool' ? /^Submit/ : /^Check my answer/);
++    await page.keyboard.press('Enter');
++    await page.waitForFunction(() => window.__places.sent.length > 0, null, { timeout: 10000 }).catch(() => {});
++    sent.push(await page.evaluate(() => JSON.stringify(window.__places.sent)));
++    if (!today) {
++      await tabTo(page, size.width < 600 && kind === 'tool' ? /Back to My Math Path/ : /^Up to |^Back to My Path/, 120);
++      await page.keyboard.press('Enter');
++      check(`Path session (${kind}), ${size.width}: the way out presses today's`, await page.evaluate(() => window.__places.left === 1 && !window.__places.went.length));
++    }
++    await context.close();
++  }
++  check(`Path session (${kind}), ${size.width}: an answer sends exactly what it sends today`, sent[0] !== '[]' && sent[0] === sent[1], `${sent[0]} | ${sent[1]}`.slice(0, 500));
++};
++const calculators = async () => {
++  for (const [course, offered] of [['grade6', false], ['grade7', false], ['algebra1', true]]) for (const kind of ['tool', 'generic']) {
++    const { context, page } = await openPlace({ path: `/tests/browser/newStudentViewPlaces.html?kind=${kind}&course=${course}`, ready: 'math-field', question: kind === 'tool' }, { size: LAPTOP });
++    const found = await page.getByRole('button', { name: /calculator/i }).filter({ visible: true }).evaluateAll((buttons) => buttons.filter((button) => !/not available|no calculator/i.test(button.getAttribute('aria-label') || button.title || '')).map((button) => button.getAttribute('aria-label') || button.textContent));
++    check(`${course}, Path session (${kind}): ${offered ? 'a calculator' : 'no calculator'}`, Boolean(found.length) === offered, JSON.stringify(found));
++    await context.close();
++  }
++};
++const secureTest = async (size) => {
++  const look = async (today) => {
++    const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Tests'), { size, today });
++    await press(page, 'Start');
++    await press(page, 'Start test');
++    // The frame's stylesheet lets the app use the whole window (`#root`, slice 1b), here too. That is the frame's, so
++    // today's page is given it as well, and what is compared is everything else.
++    if (today) await page.addStyleTag({ content: '#root { width: auto !important; max-width: none !important; border-inline: 0 !important; }' });
++    await page.waitForSelector('text=/Question 1/', { timeout: 20000 });
++    await page.waitForTimeout(1200);
++    const seen = await page.evaluate(() => ({
++      frame: document.documentElement.dataset.studentFrame || null,
++      bars: document.querySelectorAll('.sv-top, .sv-rail, .sv-bar').length,
++      layout: document.documentElement.dataset.questionLayout || null,
++      controls: [...document.querySelectorAll('button, math-field, input, h1, h2')].filter((element) => element.checkVisibility()).map((element) => {
++        const box = element.getBoundingClientRect(); const style = getComputedStyle(element);
++        return [(element.getAttribute('aria-label') || element.textContent).replace(/\d+:\d\d/g, 'TIME').trim().slice(0, 60), Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height), style.fontSize, style.color, style.textAlign].join(' / ');
++      }),
++    }));
++    if (SHOTS) await page.screenshot({ path: `${SHOTS}/secure-${size.width}-${today ? 'today' : 'new'}.png` });
++    await context.close();
++    return seen;
++  };
++  const [before, now] = [await look(true), await look(false)];
++  check(`A secure test, ${size.width}: no frame, no bar, no question layout`, !now.frame && !now.bars && !now.layout, JSON.stringify([now.frame, now.bars, now.layout]));
++  const differs = now.controls.filter((entry, index) => entry !== before.controls[index]);
++  check(`A secure test, ${size.width}: every control and heading is where it is today (${now.controls.length})`, before.controls.length > 5 && before.controls.length === now.controls.length && !differs.length, `${before.controls.length} today; ${differs.slice(0, 3).join(' ;; ')}`);
++};
++
++// A started Test, and every way a student might leave it, in both views. A class Test (its Test Cycle page) has no way
++// out on the page at all. A practice Test (the Tests page) has today's row of buttons above it in today's view, so there
++// the rule is only that the new view adds none.
++const WAYS_OUT = /^(Home|Assignments|Grades|My (Math )?Path|Rewards|My Rewards|Tests|Tests & Exams|More|Up to .*|Back to .*|Back)\b/;
++// The harness's Unit 4 Test is released already. This serves its card at the Test, not started.
++const classTestReady = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
++  const response = await route.fetch();
++  const [was, source] = ['examSessionId: testSessionId,', await response.text()];
++  if (!source.includes(was)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
++  // The card's own is the last; the one before it is the record it is worked out from.
++  const at = source.lastIndexOf(was);
++  await route.fulfill({ response, body: `${source.slice(0, at)}examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',${source.slice(at + was.length)}` });
++});
++const tryToLeave = async (kind, size) => {
++  const attempt = async (today) => {
++    // From Home by the page's own buttons, as a student arrives: the browser's Back then has a page of the app to go to.
++    const { context, page } = await openPage({ size, today, path: `/?${SCHOOL}`, before: kind === 'class' ? classTestReady : undefined });
++    const control = (words) => page.locator('button, a, [role="menuitem"]').filter({ hasText: words, visible: true }).first();
++    if (kind === 'class') {
++      await control(/^\W*(Open Review|Unit 4 Test)/).click({ timeout: 60000 });
++      // On a phone the new Home opens the assignment page first; its button goes on to the Test Cycle.
++      const start = page.getByRole('button', { name: 'Start Test' }).first();
++      await start.or(control(/^\W*Open Review/)).first().waitFor({ timeout: 30000 });
++      if (!(await start.isVisible())) await control(/^\W*Open Review/).click({ timeout: 15000 });
++      await start.click({ timeout: 30000 });
++    } else {
++      const tests = control(/^\W*Tests/);
++      const more = control(/^\W*More\W*$/);
++      await tests.or(more).first().waitFor({ timeout: 60000 });
++      // Home draws itself again as its reads arrive, which closes an open More.
++      await page.waitForTimeout(4000);
++      if (!(await tests.isVisible())) await more.click();
++      await tests.click({ timeout: 15000 });
++      await page.waitForSelector('#exam-group-simulations', { timeout: 30000 });
++      await press(page, 'Start');
++    }
++    const asks = [];
++    page.on('dialog', async (dialog) => { asks.push(dialog.type()); await dialog.accept().catch(() => {}); });
++    const inTest = () => page.evaluate(() => Boolean(document.querySelector('[data-secure-focus-guard]')) && /Question 1/.test(document.body.innerText));
++    const ways = () => page.evaluate((source) => [...document.querySelectorAll('a[href], button, [role="link"], [role="menuitem"], [role="tab"]')]
++      .filter((element) => element.checkVisibility()).map((element) => (element.getAttribute('aria-label') || element.innerText || '').replace(/\s+/g, ' ').trim())
++      .filter((words) => new RegExp(source).test(words)), WAYS_OUT.source);
++    const seen = { framedBefore: await page.evaluate(() => document.querySelectorAll('.sv-top, .sv-rail, .sv-bar').length) };
++    await page.getByRole('button', { name: /^Start test$/i }).last().click({ timeout: 15000 });
++    await page.waitForSelector('text=/Question 1/', { timeout: 20000 });
++    await page.waitForTimeout(1200);
++    seen.started = await inTest();
++    // The rail, the bottom bar, More, and any other control named after a place.
++    seen.ways = await ways();
++    seen.bars = await page.evaluate(() => document.querySelectorAll('.sv-top, .sv-rail, .sv-bar, .sv-more, [data-student-place]').length);
++    // Tab, all the way round and back.
++    const reached = new Set();
++    for (let i = 0; i < 45; i += 1) { await page.keyboard.press(i < 30 ? 'Tab' : 'Shift+Tab'); reached.add((await focusOn(page)).replace(/\d+:\d\d/g, 'TIME').slice(0, 60)); }
++    seen.reached = [...reached].sort();
++    seen.reachedWays = seen.reached.filter((words) => WAYS_OUT.test(words));
++    seen.afterTab = await inTest();
++    // The browser's Back, twice.
++    const address = page.url();
++    seen.entries = await page.evaluate(() => window.history.length);
++    for (let i = 0; i < 2; i += 1) { await page.evaluate(() => window.history.back()); await page.waitForTimeout(700); }
++    seen.afterBack = await inTest() && page.url() === address;
++    seen.toldOnBack = await page.getByText('Your test is still open').first().isVisible().catch(() => false);
++    if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-${kind}-${size.width}-${today ? 'today' : 'new'}.png` });
++    // A typed address. The browser asks first, in both views, and a student who says yes has left, as today.
++    await page.goto(`${origin}/grades?as=student&studentId=910975&innerScreens=1&${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load' });
++    seen.asks = asks;
++    await context.close();
++    return seen;
++  };
++  const [before, now] = [await attempt(true), await attempt(false)];
++  const name = `Leaving a started ${kind} Test, ${size.width}`;
++  check(`${name}: the frame was there before it started, and the Test is running`, now.framedBefore > 0 && now.started && before.started, JSON.stringify([now.framedBefore, now.started, before.started]));
++  check(`${name}: no rail, bottom bar, More or other way to a place`, !now.bars && (kind === 'class' ? !now.ways.length : JSON.stringify(now.ways) === JSON.stringify(before.ways)), JSON.stringify([now.bars, now.ways, before.ways]));
++  check(`${name}: Tab reaches what it reaches today, and no place`, now.afterTab && !now.reachedWays.length && now.reached.length > 5 && JSON.stringify(now.reached) === JSON.stringify(before.reached), JSON.stringify([now.reachedWays, now.reached.filter((entry) => !before.reached.includes(entry)), before.reached.filter((entry) => !now.reached.includes(entry))]));
++  check(`${name}: the browser's Back stays in the Test and says so`, now.afterBack && now.toldOnBack && before.afterBack && before.toldOnBack, JSON.stringify([now.afterBack, now.toldOnBack, now.entries, before.afterBack, before.toldOnBack, before.entries]));
++  check(`${name}: a typed address is asked about first, as today`, now.asks.includes('beforeunload') && JSON.stringify(now.asks) === JSON.stringify(before.asks), JSON.stringify([now.asks, before.asks]));
++};
++
++// `--part=looks,reads,…` runs some of them.
++const runs = Object.entries({
++  ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
++  reads: sameReads,
++  recovery: async () => {
++    await startAnswers();
++    await opensAtItsTop(VIEWS.find((entry) => entry.phone));
++    for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
++  room: roomToLeave,
++  hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) { await hiddenEverywhere(view); await estimateHidden(view); } },
++  path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
++  'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
++  'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },
++  secure: async () => { await calculators(); await secureTest(LAPTOP); await secureTest(PHONE); },
++}).filter(([name]) => !arg('part') || arg('part').split(',').some((part) => name.startsWith(part))).map(([, run]) => run);
++let next = 0;
++await Promise.all([0, 1, 2, 3].map(async () => {
++  while (next < runs.length) {
++    const run = runs[next];
++    next += 1;
++    try { await run(); } catch (error) { check('a journey runs to its end', false, String(error.stack || error).slice(0, 400)); }
++  }
++}));
++await browser.close();
++console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/newStudentViewPlacesMain.jsx b/tests/browser/newStudentViewPlacesMain.jsx
+new file mode 100644
+index 000000000..a34ebdc7b
+--- /dev/null
++++ b/tests/browser/newStudentViewPlacesMain.jsx
+@@ -0,0 +1,65 @@
++// A MY PATH SESSION IN THE NEW FRAME, for tests/browser/newStudentViewPlaces.mjs.
++//
++// The teacher-workflow harness has no question bank, so a session cannot be
++// started there. This draws the real PathSessionPlayer, through the real
++// placeScreen and inside the real frame, on made-up questions. What is graded
++// and what is saved is not this page's: `window.__places` records what the
++// session hands on.
++//
++//   ?kind=tool      a question drawn by the app's own question engine
++//   ?kind=generic   one drawn by the session's own renderer
++//   ?course=grade6  the student's course, for the calculator rule
++//   ?today=1        today's view of the same session, to compare
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import '../../src/index.css';
++import '../../src/App.css';
++import PathSessionPlayer from '../../src/components/student/PathSessionPlayer.jsx';
++import { StudentFrameBoundary, StudentFrameSlot, studentViewOptedIn } from '../../src/app/student/next/studentFrameSlot.js';
++import { StudentQuestionSlot } from '../../src/app/student/next/studentQuestionSlot.js';
++import { placeScreen } from '../../src/app/student/next/studentPlaceSlot.js';
++import { CourseRuleContext } from '../../src/platform/policies/courseRuleContext.js';
++import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
++import { installMathMasterTheme } from '../../src/theme/mathMasterTheme.js';
++import { observeThenPublish } from '../../src/platform/layout/publishAfterResize.js';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++// The build defines this from courseCalculatorSwitch.js; the harness does not.
++globalThis.__COURSE_CALCULATOR_RULE__ = COURSE_CALCULATOR_RULE;
++installMathMasterTheme();
++const params = new URLSearchParams(window.location.search);
++const kind = params.get('kind') || 'tool';
++window.__places = { left: 0, sent: [], went: [] };
++
++studentViewOptedIn('harness-student', { search: params.get('today') ? '' : '?studentView=new' });
++const session = { sessionId: 's', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } };
++const common = { questionInstanceId: `q-${kind}`, teksCode: 'A.5A', activityRole: 'practice', attemptsAllowed: 3, attemptCount: 0 };
++const questionInstance = kind === 'generic'
++  ? { ...common, prompt: 'Solve 3x + 4 = 19 for x.', responseFields: [{ id: 'answer', label: 'x', inputProfile: 'number' }] }
++  : { ...common, canonicalQuestion: { id: 'c', questionId: 'c', type: 'multiAnswer', prompt: 'Solve for x. $2x-5=-3$', answerFields: [{ id: 'x', label: 'x', answer: '1', inputProfile: 'number' }] } };
++
++const Session = (props) => <PathSessionPlayer {...props} />;
++const Place = placeScreen(Session, 'path', { StudentFrameBoundary, StudentQuestionSlot });
++const frame = {
++  activeView: 'dashboard',
++  routes: { studentDashboardMode: 'mathPath', assignmentResultRoute: null, activeTestCycleOrigin: null, navigateStudent: (level) => window.__places.went.push(level), openStudentOriginLevel: (level) => window.__places.went.push(level) },
++  observeThenPublish,
++  pathFor: () => '/',
++};
++const screen = (
++  <div data-authenticated-student-shell="student">
++    <Place
++      session={session}
++      questionInstance={questionInstance}
++      studentProfile={{}}
++      onSubmitAnswer={async (...args) => { window.__places.sent.push(JSON.parse(JSON.stringify(args))); }}
++      onExit={() => { window.__places.left += 1; }}
++    />
++  </div>
++);
++createRoot(document.getElementById('root')).render(
++  <CourseRuleContext.Provider value={params.get('course') || 'algebra1'}>
++    {params.get('today') ? screen : <StudentFrameSlot frame={frame}>{screen}</StudentFrameSlot>}
++  </CourseRuleContext.Provider>,
++);
+diff --git a/tests/platform/helpers/newStudentScreens.mjs b/tests/platform/helpers/newStudentScreens.mjs
+new file mode 100644
+index 000000000..463cdf967
+--- /dev/null
++++ b/tests/platform/helpers/newStudentScreens.mjs
+@@ -0,0 +1,43 @@
++/*
++ * src/app/lazyScreens.js AS THE BUILD SHIPS IT, WITH NEW_STUDENT_VIEW OFF, for the tests that read its lines.
++ *
++ * A place that stays today's screen inside the new look's box (slice 6) is chosen in a fold of the build's switch:
++ *
++ *   export const Name = globalThis.__NEW_STUDENT_VIEW__
++ *     ? lazy(inPlace(<today's import()>, 'place'))
++ *     : <today's line>;
++ *
++ * or, for a student screen of its own, `studentScreen(inPlace(<today's import()>, 'place'), 'Opening …')`.
++ *
++ * This answers the source with each such choice replaced by its off side, today's line, which is what the build keeps
++ * (newStudentViewFold.test.mjs). It throws when a declaration uses the switch in any other shape, or when the two copies
++ * of today's line differ, so a test that reads its answer cannot pass on a screen that would not ship.
++ */
++import assert from 'node:assert/strict';
++
++const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? (lazy|studentScreen)\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)((?:, '[^\n']+')?)\)\n {2}: ((?:lazy|studentScreen)\([^\n]+\);)$/gm;
++
++export const asShipped = (source) => {
++  const shipped = source.replace(PLACE, (_, name, by, wrapped, opening, today) => {
++    assert.equal(`${by}(${wrapped}${opening});`, today, `${name}the new view must fall back to today's screen`);
++    return `${name}${today}`;
++  });
++  assert.doesNotMatch(shipped, /^export const [A-Za-z0-9]+ = globalThis/m, 'a declaration that uses the switch has this one shape');
++  return shipped;
++};
++
++/*
++ * One of today's screens as it ships, with the marks slice 6 puts on it folded away (newStudentViewPlaces.test.mjs holds
++ * the marks to these two shapes): a spread of a mark goes, and a grade that can be masked is its off side, today's text.
++ * It throws when the two copies of today's text differ, or when the switch is left in any other shape.
++ */
++const MARK = /\s+\{\.\.\.\(globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.[A-Za-z]+\((?:(?!__NEW_STUDENT_VIEW__)[\s\S])*?\) : null\)\}/g;
++const GRADE = /\{globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.placeGrade(?:Words|Away)?\(([\w.]+)\) \?\? ([\w.]+) : ([\w.]+)\}/g;
++export const screenAsShipped = (source) => {
++  const shipped = source.replace(MARK, '').replace(GRADE, (_, masked, without, today) => {
++    assert.deepEqual([masked, without], [today, today], 'a grade that can be masked is today\'s, on every side');
++    return `{${today}}`;
++  });
++  assert.doesNotMatch(shipped, /__NEW_STUDENT_VIEW__/, 'a mark has one of these two shapes');
++  return shipped;
++};
+diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
+new file mode 100644
+index 000000000..c0aa2bcef
+--- /dev/null
++++ b/tests/platform/newStudentViewPlaces.test.mjs
+@@ -0,0 +1,262 @@
++// MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT VIEW
++// (the student view build, slice 6). They stay today's screens. Held here:
++// - placeScreen draws today's screen once, with the props it was given; alone
++//   when the student is not on the new view; still when the new part breaks;
++// - the marks today's screens make: what the frame is told, and that the way
++//   out presses today's own Back button;
++// - every line added to today's files is a prop folded away with the switch
++//   off, and none is on a screen a secure Test is taken on.
++// The look, the reads and the secure Test are tests/browser/newStudentViewPlaces.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { asShipped } from './helpers/newStudentScreens.mjs';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { parseCss } from './helpers/cssRules.mjs';
++import { leavePlace, placeExit, placeQuestion, placeQuestionFacts, placeState, subscribePlace } from '../../src/platform/student/nextView/studentPlaceState.js';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const raw = (file) => readFileSync(path.join(root, file), 'utf8');
++const settled = () => new Promise((resolve) => { queueMicrotask(resolve); });
++const button = (log, name) => ({ click: () => log.push(name) });
++
++test('the way out presses today\'s own Back button, the one in front, and nothing when there is none', async () => {
++  const pressed = [];
++  const behind = placeExit('Corrections');
++  const front = placeExit('Your answers');
++  const [back, over] = [button(pressed, 'corrections'), button(pressed, 'review')];
++  behind.ref(back);
++  await settled();
++  front.ref(over);
++  await settled();
++  assert.equal(placeState().exit.facts.title, 'Your answers');
++  leavePlace();
++  // The screen behind is drawn again: React lets go of its button and takes it back. It does not come to the front.
++  behind.ref(null);
++  const again = placeExit('Corrections');
++  again.ref(back);
++  await settled();
++  leavePlace();
++  front.ref(null);
++  await settled();
++  assert.equal(placeState().exit.facts.title, 'Corrections');
++  leavePlace();
++  assert.deepEqual(pressed, ['review', 'review', 'corrections']);
++  again.ref(null);
++  await settled();
++  assert.equal(placeState().exit, null);
++});
++
++test('the frame is told when what it shows changes, and not on every draw', async () => {
++  let told = 0;
++  const stop = subscribePlace(() => { told += 1; });
++  const node = {};
++  const facts = (number, next) => ({ title: 'T', sectionLabel: 'S', number, count: 3, previous: null, next });
++  const draw = async (before, now) => { before?.ref(null); now.ref(node); await settled(); return now; };
++  let mark = await draw(null, placeQuestion(facts(1, () => 'old')));
++  assert.equal(told, 1);
++  mark = await draw(mark, placeQuestion(facts(1, () => 'new')));
++  assert.equal(told, 1, 'the same words, a new handler: nobody is told');
++  assert.equal(placeQuestionFacts().next(), 'new', 'and the press uses the handler of the last draw');
++  mark = await draw(mark, placeQuestion(facts(2, () => 'new')));
++  assert.equal(told, 2);
++  mark.ref(null);
++  await settled();
++  assert.deepEqual([told, placeState().question, placeQuestionFacts()], [3, null, null]);
++  stop();
++});
++
++test('the breadcrumb\'s words follow the screen: the same button, a new title', async () => {
++  const node = {};
++  const titles = [];
++  const stop = subscribePlace(() => titles.push(placeState().exit?.facts.title));
++  const first = placeExit('Slope');
++  first.ref(node);
++  await settled();
++  first.ref(null);
++  const second = placeExit('Intercepts');
++  second.ref(node);
++  await settled();
++  second.ref(null);
++  await settled();
++  assert.deepEqual(titles, ['Slope', 'Intercepts', undefined]);
++  stop();
++});
++
++test('a question with steps says so, one without does not, none gives no mark, and the box\'s own ref is kept', () => {
++  const facts = { title: 'T', sectionLabel: 'S', number: 1, count: 1 };
++  assert.equal(placeQuestion(facts)['data-place-question'], 'one');
++  assert.equal(placeQuestion({ ...facts, next: () => {} })['data-place-question'], 'steps');
++  assert.equal(placeQuestion(null), null);
++  const own = { current: null };
++  const mark = placeQuestion(facts, own);
++  const node = {};
++  mark.ref(node);
++  assert.equal(own.current, node);
++  mark.ref(null);
++  assert.equal(own.current, null);
++});
++
++test('placeScreen draws today\'s screen: with no box while there is no frame, in its box while there is, never drawn afresh, and still when the new part breaks', async (t) => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' }, server: { middlewareMode: true, hmr: false, watch: null } });
++  const restore = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const quiet = console.error;
++  t.after(async () => { console.error = quiet; delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++  const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
++  const watching = [];
++  globalThis.MutationObserver = class { constructor(told) { watching.push(told); } observe() {} disconnect() {} };
++  const drawn = [];
++  let mounts = 0;
++  const Today = (props) => { drawn.push(props); React.useEffect(() => { mounts += 1; }, []); return React.createElement('p', null, 'today'); };
++  const Beside = ({ place }) => React.createElement('i', null, `beside ${place}`);
++  const given = () => {};
++  const open = async (Screen, run) => {
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const made = createRoot(container);
++    await React.act(async () => { made.render(React.createElement(Screen, { onExit: given })); });
++    const seen = () => { const [box] = container.childNodes; return [container.textContent, box.getAttribute('data-student-place'), box.getAttribute('class')]; };
++    const frame = (is) => React.act(async () => { if (is) document.documentElement.dataset.studentFrame = 'drawn'; else delete document.documentElement.dataset.studentFrame; watching.forEach((told) => told()); });
++    await run({ seen, frame });
++    await React.act(async () => { made.unmount(); });
++  };
++  const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
++  await open(Place, async ({ seen, frame }) => {
++    assert.deepEqual(seen(), ['today', null, null]);
++    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion', 'placeGrade', 'placeGradeWords', 'placeGradeAway'], 'the marks are there for the screen to use');
++    await frame(true);
++    assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
++    await frame(false);
++    assert.deepEqual(seen(), ['today', null, null], 'a secure Test starts: the frame goes, and the box with it');
++    await frame(true);
++  });
++  assert.equal(mounts, 1, 'today\'s screen is mounted once, whatever the frame does');
++  console.error = () => {};
++  await open(placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside: () => { throw new Error('planted'); } }), async ({ seen }) => assert.deepEqual(seen(), ['today', 'recovery', 'svp svp--recovery']));
++  assert.ok(drawn.every((props) => props.onExit === given && Object.keys(props).length === 1), 'today\'s screen is given App\'s props and no others');
++});
++
++test('each place is today\'s own screen, and with the switch off it is today\'s line (lazyScreens.js)', () => {
++  const source = raw('src/app/lazyScreens.js');
++  const shipped = asShipped(source);
++  const called = [...source.matchAll(/(\w+)\(inPlace\((.*?\)), '([A-Za-z]+)'\)/g)].map(([, by, load, place]) => [place, by, load]);
++  assert.deepEqual(called, [
++    ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
++    ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
++    ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
++    ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
++    ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
++  ]);
++  for (const [, by, load] of called) assert.ok(shipped.includes(` = ${by}(${load}`), load);
++  // Rewards says what today's says while it opens.
++  assert.equal(source.split("StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')").length, 2);
++  assert.equal(shipped.split('inPlace(').length, 1, 'no call is left with the switch off');
++  // Never through StudentNextScreen: a place opened by its address would settle on today's look before the frame is here.
++  assert.doesNotMatch(source, /withNextScreen\([^\n]*inPlace/);
++});
++
++test('the box is fetched beside today\'s screen, and a box that cannot load leaves the screen alone', async (t) => {
++  const { createServer } = await import('vite');
++  const on = async (value) => createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': value }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
++  const server = await on('true');
++  t.after(() => server.close());
++  const { inPlace } = await server.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js');
++  const module = { default: () => null };
++  const boxed = await inPlace(async () => module, 'path')();
++  assert.notEqual(boxed.default, module.default);
++  await assert.rejects(inPlace(async () => { throw new Error('offline'); }, 'path')(), /offline/, 'a screen that cannot load fails as today');
++  // Nothing of the box is in the first load: this small file imports only the two parts App's file already has.
++  const source = raw('src/app/student/next/studentPlaceLoad.js');
++  assert.deepEqual([...source.matchAll(/^import .*'(.*)';$/gm)].map((match) => match[1]), ['./studentFrameSlot.js', './studentQuestionSlot.js']);
++  assert.match(source, /globalThis\.__NEW_STUDENT_VIEW__ \? import\('\.\/studentPlaceSlot\.js'\)\.catch\(\(\) => null\) : null/);
++  // The same with no box to be had.
++  const off = await on('false');
++  t.after(() => off.close());
++  assert.equal(await (await off.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js')).inPlace(async () => module, 'path')(), module);
++});
++
++// Every mark in today's files: how many, and of which kind.
++const MARKED = {
++  'src/components/student/SectionRecoveryRunner.jsx': ['placeExit', 'placeQuestion', 'placeQuestion'],
++  'src/components/student/PathSessionPlayer.jsx': ['placeExit', 'placeQuestion'],
++  'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeGradeWords', 'placeGrade', 'placeExit'],
++  'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
++  'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
++  'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
++};
++const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
++test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
++  for (const [file, marks] of Object.entries(MARKED)) {
++    const found = [];
++    const walk = (node, parents) => {
++      if (node.type === 'MemberExpression' && node.object?.name === 'globalThis' && ['__NEW_STUDENT_VIEW__', 'mathmasterPlace'].includes(node.property?.name)) {
++        const spread = parents.findLast((parent) => parent.type === 'JSXSpreadAttribute');
++        const drawn = parents.findLast((parent) => parent.type === 'JSXExpressionContainer');
++        if (!spread && drawn?.expression.type === 'ConditionalExpression') {
++          // A grade: what is asked to be masked, what is drawn with no place, and the off side are one expression, today's.
++          const { test: by, consequent, alternate } = drawn.expression;
++          const call = consequent.left?.type === 'ChainExpression' ? consequent.left.expression : consequent.left;
++          assert.ok(by.property?.name === '__NEW_STUDENT_VIEW__' && consequent.operator === '??' && same(call.arguments[0], alternate) && same(consequent.right, alternate), file);
++          if (node.property.name === 'mathmasterPlace') found.push(parents.at(-1).property.name);
++          return;
++        }
++        assert.ok(spread, `${file}: the switch or the place is read outside a spread prop`);
++        const fold = spread.argument.type === 'ParenthesizedExpression' ? spread.argument.expression : spread.argument;
++        assert.deepEqual([fold.type, fold.test?.property?.name, fold.alternate?.type, fold.alternate?.value], ['ConditionalExpression', '__NEW_STUDENT_VIEW__', 'Literal', null], file);
++        if (node.property.name === 'mathmasterPlace') found.push(parents.at(-1).property.name);
++      }
++      for (const value of Object.values(node)) for (const child of [value].flat()) if (child && typeof child.type === 'string') walk(child, [...parents, node]);
++    };
++    const source = raw(file);
++    walk(parseAst(source, { lang: 'jsx', sourceType: 'module' }), []);
++    assert.deepEqual(found, marks, file);
++    assert.doesNotMatch(source, /import[^;]*(?:studentPlace|nextView)/, `${file}: an import here, off, moves the build's files`);
++  }
++});
++
++test('a hidden grade is hidden on a place, for that student only; a sentence keeps its words; shown again, it is today\'s text', async (t) => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
++  const restore = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  t.after(async () => { delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++  const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
++  const { setGradesHidden } = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
++  globalThis.MutationObserver = class { observe() {} disconnect() {} };
++  const Today = () => [['a', 'placeGrade', 58.5], ['b', 'placeGradeWords', 'Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.'], ['c', 'placeGradeAway', ' Below 480.']].map(([key, mark, value]) => React.createElement('p', { key }, globalThis.mathmasterPlace[mark](value)));
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const made = createRoot(container);
++  await React.act(async () => { made.render(React.createElement(placeScreen(Today, 'testCycle', { StudentFrameBoundary, Beside: () => null }), { studentId: 's1' })); });
++  const shown = '58.5Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done. Below 480.';
++  assert.equal(container.textContent, shown);
++  await React.act(async () => { setGradesHidden('s1', true); });
++  assert.equal(container.textContent.replaceAll('••grade hidden', '#'), '#Retest # did not beat the Test (#, passing is 70%). 2 of 3 done.', 'hidden at once, with the screen open');
++  await React.act(async () => { setGradesHidden('s2', true); });
++  assert.equal(container.textContent, shown, 'another student\'s choice is not this student\'s');
++  await React.act(async () => { setGradesHidden('s1', true); setGradesHidden('s1', false); });
++  assert.equal(container.textContent, shown);
++  await React.act(async () => { made.unmount(); });
++});
++
++test('the screen a secure Test is taken on has no mark, and no rule of the new look reaches a page without the frame', () => {
++  for (const file of ['SecureExamContainer', 'SecureExamQuestionPlayer', 'SecureExamNavigator', 'SecureExamSubmitReview', 'StudentSecureExamDashboard'].map((name) => `src/components/assessment/${name}.jsx`)) assert.doesNotMatch(raw(file), /mathmasterPlace|__NEW_STUDENT_VIEW__/, file);
++  const rules = parseCss(raw('src/components/student/next/studentPlaces.css'));
++  assert.ok(rules.length > 20);
++  for (const rule of rules) for (const selector of rule.selectors) {
++    assert.match(selector.trim(), /^html\[data-student-frame='drawn'\]|\[data-student-frame-slot\]:has\(> \.sv-top/, 'a secure Test in progress has no frame, so no rule here may reach it');
++    assert.match(selector, /\.svp/);
++  }
++});

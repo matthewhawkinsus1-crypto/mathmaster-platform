@@ -1,0 +1,160 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+index 719e07bc5..33ae24178 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b18973a4f49059f8","at":"+1,64 (added)","box":"b","what":"Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"e5fa771c22e6b256","at":"+1,65 (added)","box":"b","what":"Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+ ]
+diff --git a/src/app/student/next/StudentPlace.jsx b/src/app/student/next/StudentPlace.jsx
+index b4d93c90f..18c3a5482 100644
+--- a/src/app/student/next/StudentPlace.jsx
++++ b/src/app/student/next/StudentPlace.jsx
+@@ -24,6 +24,7 @@ export const PLACES = Object.freeze({
+   testCycle: Object.freeze({ level: LEVEL.TEST_CYCLE, back: 'Back to Test' }),
+   tests: Object.freeze({ level: LEVEL.SECURE_EXAMS, back: 'Back to Tests' }),
+   rewards: Object.freeze({ level: LEVEL.REWARDS, back: '' }),
++  liveChallenge: Object.freeze({ level: LEVEL.LIVE_CHALLENGE, back: '' }),
+ });
+ 
+ // The Up place says where today's own button says it goes: "Back to my corrections" is "My corrections". No words: the place's name.
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+index 6161453bd..f7cf727aa 100644
+--- a/tests/browser/newStudentViewPlaces.mjs
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -28,7 +28,8 @@
+  * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
+  * started and stopped (support/newStudentViewHarness.mjs).
+  */
+-import { mkdirSync } from 'node:fs';
++import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ import { auditAccessibility } from './accessibilityAudit.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+@@ -510,6 +511,116 @@ const tryToLeave = async (kind, size) => {
+   check(`${name}: a typed address is asked about first, as today`, now.asks.includes('beforeunload') && JSON.stringify(now.asks) === JSON.stringify(before.asks), JSON.stringify([now.asks, before.asks]));
+ };
+ 
++// A Live Challenge joined from Grades: its lobby, an ordinary round, a full-screen round (a Rush, which keeps its own
++// Exit), and the game cancelled by the teacher. The top bar has the way out, it goes where today's button goes, and the
++// game says what it says today. This harness serves no rush graphs, so the Rush stays on its "Loading…".
++// A real choice question of the Path bank, issued by the server's own code (as accessibilityCertification.mjs does).
++const roundQuestion = async () => {
++  const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++  const bank = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
++  for (const file of readdirSync(bank).filter((name) => name.endsWith('.json')).sort()) {
++    const parsed = JSON.parse(readFileSync(new URL(file, bank), 'utf8'));
++    for (const item of Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || [])) {
++      const made = await mathPath.instantiateQuestion(item, `places|${item.id}`);
++      const plan = made?.question && mathPath.isChoiceOnlyPathQuestion(made.question) ? await mathPath.buildIssuePlan(made.question) : null;
++      if (plan?.issuable) return { ...mathPath.buildSanitizedQuestion(made.question, { questionInstanceId: 'challenge_places-room_r1', attemptsAllowed: 1, attemptsUsed: 0, toolPayload: plan.toolPayload }), challengeRound: 0 };
++    }
++  }
++  throw new Error('No choice question in the Path bank for the Live Challenge round.');
++};
++const liveChallenge = async (view) => {
++  const room = { schemaVersion: 2, roomId: 'places-room', title: 'Period 3 Live Challenge', status: 'lobby', roundCount: 2, roundSeconds: 30, currentRound: -1, currentQuestion: null, roundStartedAt: null, roundEndsAt: null };
++  const question = await roundQuestion();
++  const game = async (today) => {
++    const { context, page, errors } = await openPage({ ...view, today, path: `/grades?${SCHOOL}` });
++    const set = (path, value) => page.evaluate(([where, what]) => window.__mmHarnessStore.set(where, what), [path, value]);
++    await page.waitForFunction(() => window.__mmHarnessStore && document.querySelector('h1'), null, { timeout: 60000 });
++    await page.waitForTimeout(3000);
++    const join = async () => {
++      await set('liveChallengeRooms/places-room', room);
++      await set('liveChallengeRooms/places-room/players/places-player', { playerKey: 'places-player', alias: 'Swift Otter', joined: false, score: 0, correctCount: 0, roundsAnswered: 0, streak: 0, answeredRound: -1 });
++      await set('liveChallengeInvites/910975', { roomId: 'places-room', title: room.title, alias: 'Swift Otter', playerKey: 'places-player', status: 'invited' });
++      const enter = page.getByRole('button', { name: 'Enter Challenge Lobby' }).filter({ visible: true }).first();
++      await enter.waitFor({ timeout: 20000 });
++      await enter.focus();
++      await page.keyboard.press('Enter');
++      await page.getByText('Waiting for your teacher to start').first().waitFor({ timeout: 30000 });
++      await page.waitForTimeout(1200);
++    };
++    await join();
++    const look = (name) => page.evaluate((shot) => {
++      const seen = (element) => element.checkVisibility({ visibilityProperty: true });
++      const said = (element) => (element.getAttribute('aria-label') || element.innerText).replace(/\s+/g, ' ').trim();
++      const up = document.querySelector('.sv-top button[data-student-up]');
++      return { shot, up: up && seen(up) ? said(up) : null, back: [...document.querySelectorAll('.mm-gp-arena-page button')].filter((button) => seen(button) && /^(Back|Exit)/.test(said(button))).map(said), box: document.querySelector('[data-student-place]')?.dataset.studentPlace || null, says: document.querySelector('[data-mm-student-stage]')?.innerText.replace(/\s+/g, ' ').replace(/Back to Grades ?/g, '').trim(), wide: document.documentElement.scrollWidth > innerWidth };
++    }, name);
++    const shoot = async (name) => { if (SHOTS && !today) await page.screenshot({ path: `${SHOTS}/live-${name}-${view.name}.png` }); };
++    const lobby = await look('lobby');
++    await shoot('lobby');
++    const leave = async () => {
++      const button = today ? page.getByRole('button', { name: 'Back to Grades' }).first() : page.locator('.sv-top button[data-student-up]');
++      await button.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(1500);
++      return new URL(page.url()).pathname;
++    };
++    const left = await leave();
++    await join();
++    // Started two seconds ago by the page's own (school) clock.
++    const started = async (more) => { const startsAt = await page.evaluate(() => Date.now()) - 2000; return { ...room, status: 'running', currentRound: 0, roundVersion: 1, roundState: 'open', phase: 'answering', startsAt, endsAt: startsAt + 600000, roundStartedAt: startsAt, roundEndsAt: startsAt + 600000, ...more }; };
++    await set('liveChallengeRooms/places-room', await started({ roundToken: 'places-1', currentQuestion: question }));
++    await page.locator('[role="radio"], input[type="radio"]').first().waitFor({ timeout: 30000 });
++    await page.waitForTimeout(1200);
++    const round = await look('round');
++    await shoot('round');
++    await set('liveChallengeRooms/places-room', await started({ roundToken: 'places-2', challengeMode: 'graphFeatureRush', currentQuestion: { questionInstanceId: 'challenge_places-room_r1', prompt: 'Tap each feature you are asked for.', challengeRound: 0 } }));
++    await page.waitForSelector('.mm-rush-shell', { timeout: 30000 });
++    await page.waitForTimeout(1200);
++    const rush = await look('rush');
++    await shoot('rush');
++    const shell = await page.evaluate(() => { const box = document.querySelector('.mm-rush-shell').getBoundingClientRect(); const top = document.querySelector('.sv-top')?.getBoundingClientRect(); return { top: Math.round(box.top), under: top ? Math.round(top.bottom) : null }; });
++    // What a student sees over the round that is not the round's, at points all over it.
++    const over = await page.evaluate(() => {
++      const round = document.querySelector('.mm-rush-shell');
++      const box = round.getBoundingClientRect();
++      const found = new Set();
++      for (let x = box.left + 6; x < box.right; x += 24) for (let y = box.top + 6; y < box.bottom; y += 24) {
++        const at = document.elementFromPoint(x, y);
++        if (at && !round.contains(at)) found.add(`${at.tagName}.${String(at.className?.baseVal ?? at.className).split(' ')[0]} ${at.innerText?.slice(0, 30) || ''}`);
++      }
++      return [...found];
++    });
++    // Tab from the top bar, right round: nothing outside the round and the top bar takes the focus.
++    const strays = [];
++    await page.locator('.mm-rush-exit').focus();
++    for (let step = 0; step < 40; step += 1) {
++      await page.keyboard.press('Tab');
++      const stray = await page.evaluate(() => { const at = document.activeElement; return !at || at === document.body || at.closest('.mm-rush-shell, .sv-top') ? null : (at.getAttribute('aria-label') || at.innerText || at.tagName).slice(0, 40); });
++      if (stray && !strays.includes(stray)) strays.push(stray);
++    }
++    await set('liveChallengeRooms/places-room', await started({ roundVersion: 2, status: 'cancelled', roundState: 'closed' }));
++    await page.getByText('This challenge was cancelled.').waitFor({ timeout: 15000 });
++    await page.waitForTimeout(800);
++    const cancelled = await look('cancelled');
++    await shoot('cancelled');
++    const leftAgain = await leave();
++    await context.close();
++    return { lobby, round, rush, shell, over, strays, cancelled, left, leftAgain, errors };
++  };
++  const before = await game(true);
++  const now = await game(false);
++  const name = `Live Challenge, ${view.name}`;
++  const seen = JSON.stringify([now, before]);
++  check(`${name}: the lobby's one way out is the top bar's, and names where it goes`, now.lobby.box === 'liveChallenge' && now.lobby.up === 'Up to Grades' && now.lobby.back.length === 0 && before.lobby.back.length === 1, seen);
++  check(`${name}: it goes where today's button goes, from the lobby and from a cancelled game`, now.left === before.left && now.leftAgain === before.leftAgain && /grades/.test(now.left), seen);
++  check(`${name}: the game says what it says today, lobby and cancelled`, Boolean(before.lobby.says) && now.lobby.says === before.lobby.says && now.cancelled.says === before.cancelled.says, seen);
++  check(`${name}: in a round the top bar still has it, and today's button is not drawn twice`, now.round.up === 'Up to Grades' && !now.round.back.length && before.round.back.length === 1, seen);
++  check(`${name}: over a full-screen round too, which starts under the top bar and keeps its own Exit`, now.rush.up === 'Up to Grades' && now.rush.back.join() === before.rush.back.join() && now.shell.top === now.shell.under, seen);
++  check(`${name}: nothing of the page is drawn over a full-screen round, but what is today`, now.over.every((seenOver) => before.over.includes(seenOver)), JSON.stringify([now.over, before.over]));
++  check(`${name}: Tab reaches nothing behind a full-screen round, but what it does today`, now.strays.every((stray) => before.strays.includes(stray)), JSON.stringify([now.strays, before.strays]));
++  check(`${name}: no sideways scroll, no error`, !now.lobby.wide && !now.round.wide && !now.cancelled.wide && !now.errors.length, seen);
++};
++
+ // `--part=looks,reads,…` runs some of them.
+ const runs = Object.entries({
+   ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
+@@ -523,6 +634,7 @@ const runs = Object.entries({
+   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
+   'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
+   'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },
++  live: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) await liveChallenge(view); },
+   secure: async () => { await calculators(); await secureTest(LAPTOP); await secureTest(PHONE); },
+ }).filter(([name]) => !arg('part') || arg('part').split(',').some((part) => name.startsWith(part))).map(([, run]) => run);
+ let next = 0;

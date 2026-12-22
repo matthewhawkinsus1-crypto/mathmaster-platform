@@ -13,6 +13,27 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 of this lane's browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. It rests on other lanes' patches; each says on its
 own page whether it is gated alone.
 
+**Audit eleven, 22 December: `SV-6-3` TAKE; `SV-6-1` and `SV-6-2` TAKE WITH CHANGES** (read at 401b8d751). All are made, in `slice-patches/next/`,
+which goes on the next copy (below). They replace the files of the same name when that copy is published.
+
+| What was wrong | Now |
+| --- | --- |
+| A Recovery or Path question in full screen had no button to leave it, and the focus was lost | The top bar stays on a place's question. The button keeps the focus and says "Exit full screen" |
+| Found while fixing it: at 200% zoom (683 x 384) such a question had no way out at all | The top bar stays there too |
+| Two main headings in a Recovery question for a screen reader | One, today's. The driver now counts them on every place, against today's view |
+| No check that Recovery's Previous reaches the phone's dock | The driver presses Next and Previous there |
+| `SV-6-1` alone failed the switch ledger | Its ledger records are in it |
+
+Each was red before its change, or with the fault put back. On the next copy: 474 of 474 browser checks, 198 node tests, lint 0, ledger 0 on `SV-6-1` and
+`SV-6-2` each, switch off exact. The full suite is running.
+
+| Next | sha256 |
+| --- | --- |
+| `next/SV-6-1-places.patch` | `7bb29baa53662095928e28d8d0ded10832669acb4a34a9f72451050f93dab08b` |
+| `next/SV-6-2-mount.patch` | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` |
+| `next/SV-6-4-live-challenge.patch` | `abb4dc9126d401efd9d19460328effd049c07720dba9b91a5ef8843bb130eaff` |
+| `next/SV-6-5-live-challenge-mount.patch` | `40a6eebf128bcb7818f8edaa2fcb45cd29fd29847c1821c9ac4690057dff88ff` |
+
 **New: Live Challenge hands its way out to the top bar** (`SV-6-4`, `SV-6-5`). In a lobby and in
 a round the top bar's Up names where today's button goes, and presses it; today's button is not drawn a second time. A full-screen
 round (Rush, Graph the Line) starts under the top bar and keeps its own Exit. A finished or cancelled game keeps its "Back to …" in the
