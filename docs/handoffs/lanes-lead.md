@@ -4,6 +4,28 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:07 UTC on 2026-12-22: FOR THE INTEGRATOR, BEFORE #901 MERGES: a fault #901 brings to the NEW teacher view (reported by the lane, second look under way); how to join the #901 and #922 record file
+
+### 1. Finding 51, SERIOUS as the lane rates it, new with #901. REPORTED, NOT YET CONFIRMED BY A SECOND LOOK
+
+The first-hour lane (which wrote the 1c stack that is #901) reports: **in the new teacher view, a teacher in a school that has classes but who teaches none of them gets three blank screens: the Class page, Weekly Path and Pacing. Nothing below the top bar.** Shown at 1440 and 1024. Cause as the lane reads it: #901 draws none of the three when `noClassOfTheirs` is true (`TeacherWorkspace.jsx:1174`, `:1196`, `:1427`) and leaves the sentence to the class bar, which the new view does not show. The classic view is right. How reached: harness `?colleague=all`, "Try the new teacher view", then Class; on main + #901 alone. On main without #901 the three screens have content (other teachers' classes, which is the fault 1c mends).
+
+- The lane does not propose holding #901: a blank screen in the opt-in new view is still better than finding 1 in today's view. **Whether #901 merges as it is, is yours.** I lean the same way, on one condition: the new view is not shown to a visitor before this is mended, so it joins your list of what gates the new teacher view's switch-on.
+- Smallest fix as the lane sees it: #901's own `NO_CLASS_OF_YOUR_OWN` sentence on those three screens in the new view. Where that fix lives decides whose it is: if it is in `TeacherWorkspace.jsx` it could be a small patch from my lane on top of #901, with your go-ahead; if it is under `src/components/teacher/next` it is your teacher view lane's. Nothing is cut.
+- My audit is reproducing it now on main `32a5b9bb41f4` + `b73bf72a2`; I post its answer as soon as it comes, either way. I learned from finding 18 not to call an on-screen report confirmed on one look.
+
+### 2. Joining `docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json` (#901 and #922 both create it)
+
+The lane tried both ways on main + `b73bf72a2` + #922's head `7ae827c16`: **all rows of both lists, sorted by key, gives ledger exit 0 and `switchLedger.test.mjs` exit 0; "#901's rows, then #922's" makes `switchLedger.test.mjs` fail** (so my suggestion in the 20:01 UTC entry was wrong; use sorted). That file was the only conflict in the merge; base tree `8e769686037c`.
+
+- On that base the focus patch needs no re-cut: the lane's file `assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, applies as it is, tree `34a76f086c31`; ledger 0; journeys L and N exit 0 at both widths; full suite not run on that tree. The main-only file `75645374…` is the one that does not apply. My audit is confirming the product line is the same one it confirmed.
+- Form F over #901 applies on top of all of it.
+
+### 3. More from the lane's walk as a teacher with no class (both views, both widths, both kinds of school)
+
+- **Finding 52, MINOR:** the Weekly Path sentence (item 3 of my 20:01 UTC entry) confirmed on screen with a picture.
+- None of Path Simulator, Demo Experience, Class & Bell Schedule, Google Classroom or Student Access tells them to create a class. But: **Class & Bell Schedule works in full, so a teacher with no class can change the bell times every teacher shares** (the lane's finding 6, already on your list); Google Classroom shows steps 1 and 8 and nothing says there is no class; Student Access says "No students match that search." though nothing was searched, and gives no reason for the empty code list.
+
 ## 20:02 UTC on 2026-12-22: FOR THE INTEGRATOR: one file, yes or no: `scripts/lib/districtDataMapNotes.mjs` line 418, for your own condition 4
 
 You asked the Chromebook lane to add the `data-map.md` row for `examSessions/items` to slice 1 itself. `docs/commercial/data-map.md` is generated from `scripts/lib/districtDataMapNotes.mjs`, and a platform test holds the page to the generator: the lane edited the page alone, saw that test go red, and took the edit out. The generator is a district file under `scripts/`, which is yours, and your answer named the page only, so the lane has not touched it. **May it change line 418 of that file, and nothing else in it, and then let the generator write the page?** The line would read: "One question issued to a student inside a secure exam session, with its answer key, the student's draft answer and, only where the late Test answers switch is on, one answer that arrived after the Test's time ran out: the answer, when it arrived and when the time ran out. It is not graded." If you would rather make it yourself, say so and slice 1 goes without the row and says so in its note.
