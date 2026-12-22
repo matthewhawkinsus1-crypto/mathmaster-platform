@@ -18,11 +18,15 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | 05-D | `66bbe350fa56` | SV-1c | `5860ba17b64d` (matches) | Audit seven's; rebuilt here only as a base |
 | 05-E short window | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | 05-D | `a7670bf209a7` (matches) | **TAKE**, with 05-D; two small tests owed |
 | 05-F follow-ups | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | 05-E | `11412b4f3f46` (matches) | **TAKE**; one test owed, one limit to know |
-| 05-G larger text once | `8cf91b5470fc3d78d7c0afd78393da2dbadab815e98ca3c287d264b49720d186` | 05-F and A11Y-M | not rebuilt | **NOT YET**: nobody has put A11Y-M under this stack |
+| 05-G larger text once | `8cf91b5470fc3d78d7c0afd78393da2dbadab815e98ca3c287d264b49720d186` | 05-F and A11Y-M | no cut tree holds both | **NOT YET**: right and needed, but A11Y-M does not apply on this stack as cut (third round, below) |
 | SV-6-1 places | `985cffa650cc9532724c93e11bbf0e02523cda9f2918a77c5533bd95a5d3626d` | combined copy, row 22 (`6a4dc8242e88`) | `f1c008b32d4a` (matches) | **TAKE WITH CHANGES** (three, below), only together with SV-6-2 |
 | SV-6-2 mount | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | SV-6-1 | `1f27785897d8` (matches) | **TAKE WITH CHANGES**, the same three |
 | SV-6-3 first-load check | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | the lane's SV-4-3 copy (`4a7f6e4a752c`) | `14c8008c84b4` (matches) | **TAKE** |
-| SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: built and counted, not read hunk by hunk |
+| SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
+| SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
+| SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
+| Grab the Graph 01 handles, 02 CI, 03 follow-ups | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976` (all match) | Screen half of 01 and 03: **TAKE WITH CHANGES** (one test), full suite still to run here |
+| Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: no fault found; verdict when the full suite ends. One-try routes: see third round |
 | LC-19 step 1, the careful clock | `5df6767481e006675767b5c7c8d8f5bb617773a0c9c92b05f866f2459877e753` | main `32a5b9bb4` | `253bf8adaeb2` (matches) | **TAKE WITH CHANGES** (two, below), switch off |
 
 **First load: 0 bytes added by any patch here with its switch off.** Each builds to the same files as the tree under it.
@@ -260,6 +264,119 @@ red; **Recovery's Previous not handed to the phone's dock, green in the node tes
 - Grades 6 and 7 without a calculator in a Path session: the lane's driver passes it; not driven by hand.
 - Nothing was written to any real data; every run used the made-up school.
 
+## Third round, 22 December: Grab the Graph, Plane Space, 05-G over A11Y-M, Live Challenge's place, SV-4-3
+
+### Grab the Graph 01 and 03 (screen half; 02 is CI only and was applied, not judged)
+
+Lane branch `claude/lane-build-grab-the-graph` at `d39a813c0`. Applied in order on main `32a5b9bb4`; the three trees match.
+
+| Check | Tree | Result |
+| --- | --- | --- |
+| Switch-off build against main | after 01, after 03 | 783 files, `diff -r` 0 lines, both |
+| Switch ledger against main | after 03 | exit 0 |
+| Lint | after 03 | exit 0 |
+| First load, switch off | after 03 | within baseline, same as main |
+| First load, switch ON (I set the switch true, built, set it back) | after 03 | student 707,532 gzip bytes against main's 707,552; sign-in 136,884 both. **0 bytes added**: the handles are in the Transformations Lab's own file, loaded on demand |
+| `grabTheGraphFold`, `grabTheGraphModel`, `forcedColorsStylesheet` tests | after 03 | 44 of 44 |
+| The lane's browser check, `node tests/browser/grabTheGraph.mjs` | after 03 | 64 of 64 |
+
+**Planted faults: 17, 16 red.** Node tests caught: the fold taken out; the switch shipped on; the build told "true"; any family
+offered handles; a question with a b box offered handles; a rounded to 2 places; the message after Submit gone; the hint
+panel gone; a target off the grid; an identify question offered handles. The browser check caught: a cancelled drag kept; Escape
+not putting a held handle back; no focus ring; nothing said to a screen reader; a drag costing more than one Undo.
+**Stayed green:** the arrow keys no longer stopped from scrolling the page (`event.preventDefault()` taken out of the handle's
+key handler). In my own drive the page did not move, so I could not show harm at 1366x768, but nothing holds that line.
+
+**Driven myself, keyboard only, no touch,** at 1366x768, 683x384 (200% zoom), 390 wide, and dark with reduced motion: Tab goes
+boxes, vertex, arm, Submit; arrows move each handle, Shift with an arrow takes the big step; the equation, the boxes and the
+spoken line agree after every move; the focus ring is drawn; Enter on Submit sends `a=4, h=1, k=1.5`, the same as the boxes; the
+message after Submit shows; no sideways scroll, no page error. A mouse drag alone, after arrow keys, and after opening and closing
+Hint each worked.
+
+**The hint panel**, which the lane asked me to open: in the question engine the Hint button in the bar opens the platform's own
+panel by keyboard ("Show a hint", "Try a similar one"), and the lab's panel is rightly not drawn. The lab's own panel shows only
+where no host takes the hints; I did not find such a screen to open, so that one is still held by the source test alone.
+
+**Change asked:** one check that an arrow key on a handle does not scroll the page (it goes red with `preventDefault` out).
+
+Not checked: the server half; Work View beyond the lane's check; a real Chromebook; a screen reader's own speech; the full suite
+(queued behind Plane Space's here).
+
+### Plane Space 1, the switch (screen half)
+
+Lane branch `claude/lane-build-plane-space` at `d941e0b72`. Tree matches. Switch-off build is main's (783 files, `diff -r` 0), no
+trace of the tool in it; ledger 0; lint 0; first load within baseline; 31 of 31 in its three test files; 12 planted faults, 12 red;
+with the switch on the placeholder opens at 1366x768 and 390 with no page error. **Switch on: 230 gzip bytes added to a student's
+first load** (707,782 against 707,552) and 18 to sign-in. The full suite was still running when this was written.
+
+### Plane Space and one-try sections (the owner's Q226; the integrator asked)
+
+Read on patches 1 to 6 applied in order (tree `5b700560a63c`); only patch 1 is gated. The refusal lives in Pre-Flight
+(`src/platform/preflight/planeSpacePreflight.js`). The server does not refuse by the section's role. **Other routes exist.**
+
+| Route | How I know | Result |
+| --- | --- | --- |
+| An Exit Ticket question of another type with a Plane Space item in its `variants` | Ran the rule, switch on | No error. `selectVariant` (`src/problemGenerator.js`) lays the variant over the question at run time |
+| A Plane Space item whose `activityRole` is an unknown word, such as "exit ticket" | Ran the rule | No error: read as Classwork. (That the student app then falls back to quiz or test is read, not run) |
+| Full Assignment Audit, "Apply Selected Repairs" | Read `FullAssignmentAudit.jsx` and `functions/lib/fullAssignmentRepair.js` | No Pre-Flight in the browser (its own comment says so); the server checks ids and the revision, not tool or role |
+| Content Version upgrade of a live copy; a direct write; a family-backed Warm-Up item coming back in Section Recovery | A search's report, not checked by me line by line | Reported open |
+| Create, edit after assigning, the question editor, duplicate, library reuse, My Math Path, Live Challenge, secure Tests, Test Cycle retests | The same search | Reported closed |
+
+A refusal on the first three routes is a condition of landing patch 5; one rule on the server that reads every variant against
+the role the runtime will use would cover them. `supportsAssessmentMode: false` is declared and read by nothing.
+
+### 05-G over accessibility group 3
+
+A11Y-M (`236c98cabac7`, checksum matches the accessibility lane's index) does not apply on 05-F: three conflicts (the ledger
+record for `assignmentWorkspaceView.jsx`, `StudentDashboardView.jsx` at line 458, `tests/browser/newStudentViewBarText.mjs` at
+line 123). To read it I put A11Y-M's product hunks alone on 05-F, a reading copy that was not kept, and measured in Chromium
+with the made-up students 910004 (plain) and 910005 (larger text), new view, a question open.
+
+| Text | Plain | Larger text, A11Y-M without 05-G | Larger text, with 05-G |
+| --- | --- | --- | --- |
+| A tools button, 1366x768 | 13.3px | 20.4px (1.53 times: twice) | 16.0px (1.2 times: once) |
+| The Tools dock button, 390 wide | 14px | 20.4px | 16.8px (once) |
+| A place's label in the rail, 1366x768 | 11.5px | 16.8px | 16.8px (1.46 times: still twice) |
+| The Up button | 16px | 22.8px | 22.8px (still twice) |
+| The question's words | 18px | 21.6px | 21.6px (once) |
+
+So 05-G does what it says and must land with A11Y-M, never alone. It leaves the frame's own bar growing twice: 18 hand-set
+larger-text rules remain in `studentNext.css` and `studentNextScreens.css`. Nothing ran off the screen. To become TAKE it needs
+one cut tree with both, a check that measures those two buttons and goes red with the rules put back, and a decision on the bar.
+
+### SV-6-4 and SV-6-5: Live Challenge hands its way out to the top bar
+
+Places lane branch at `334964619`; checksums unchanged. I took the two patches off the lane's copy in turn and got its stated trees
+for rows 27 and 26, so both match. Rows 1 to 26 on main `3c11bfcef` were not rebuilt by me from each lane's file this time.
+
+| Check | Result |
+| --- | --- |
+| Switch-off build, rows 27 and 28 against row 26 | 783 files, `diff -r` 0 lines, both: **0 bytes** |
+| Switch ledger against main `3c11bfcef`, each row checked out in turn | exit 0, 0 without a box |
+| Lint, row 28 | exit 0 |
+| `newStudentViewPlaces`, `liveChallengeStudentScreen`, `switchLedger` tests, row 28 | 36 of 36 |
+| The lane's browser driver, `--part=live`, row 28 | 16 of 16 |
+| Planted faults | 5 of 5 red: the mark taken out, the wrong place, the screen not mounted (node test and browser); the fold taken off the mount, the fold taken off the mark (node test) |
+
+Driven myself by keyboard at 1366x768 and 390 against today's view: in the lobby and in a round the focus is on the game's
+heading in both views; there is one heading; "Up to Grades" is in the top bar and today's "Back to Grades" is not drawn twice;
+no sideways scroll, no page error. The full-screen Rush was seen only on its "Loading…", as the lane says.
+
+To know, not this patch's: in the new view Tab in a round also reaches the rail (Home, Assignments, Grades, My Path, Rewards,
+Tests), where today's view has only "Back to Grades" and "Log Out". A Live Challenge is not a secure Test, so this is the frame
+lane's choice (SV-2f), but it is more ways out of a timed round than today.
+
+Not checked: the full suite on this tree (the lane reports 0 failed; SV-6-5 is to be cut again, and I will run it on that cut);
+a finished game; Graph the Line; a real Rush graph.
+
+### SV-4-3, Home on demand (the places lane's copy `f763f53149f7`)
+
+Read hunk by hunk. With the switch on, App.jsx's import of today's Home is swapped by a build alias for a small file that loads
+either Home on demand, and sign-in asks early for the one Home this student will see. With the switch off there is no alias and
+the off build was identical (second round). No verdict here: the places lane says the screens lane's own final cut (`598bb429`)
+replaces this copy, and that is the one to judge when its lane calls it gated. Two things to look at then: a build config that
+sets the switch true without the alias (the lane names a test for it), and what a student sees if the Home file fails to load.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -276,3 +393,7 @@ Raised only; none holds a patch.
 | A Recovery question, full screen (slice 6) | No "Exit full screen" anywhere | See slice 6, change 1 |
 | The Test Cycle page, laptop (slice 6) | A narrow card in the middle of a wide page; My Path beside it fills the width | Two places of one app at two widths |
 | A Recovery, phone, opened or left (today's view too) | Focus is on the page, not on the heading | Not this slice's; the same today |
+| Grab the Graph at 200% zoom | The k box shows "1.5" cut off at its right edge | A number box too narrow for its number |
+| Live Challenge, full-screen Rush, laptop (SV-6-5 with the frame) | An empty white corner where the rail was, left of "‹ Grades" | The bar looks as if something failed to draw |
+| Live Challenge round on a phone (today's view too) | A "2 Recovery opportunities" notice covers the game's title, score and Sound button while the clock runs | A notice about other work over a timed game |
+| Larger text, new view (A11Y-M with 05-G) | The rail and top bar grow about 1.45 times, the question 1.2 times | One setting, two sizes |
