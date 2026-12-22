@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
@@ -78,6 +79,8 @@ export default defineConfig(() => {
       // tests/platform/firstLoadRe2jsAlias.test.mjs).
       alias: [
         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
+        // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
+        ...(NEW_STUDENT_VIEW ? [STUDENT_HOME_ON_DEMAND] : []),
       ],
     },
   }

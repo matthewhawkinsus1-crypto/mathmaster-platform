@@ -12,9 +12,8 @@ and after the slice, then `diff -r`: no difference in any file.
 
 ## Every hunk is (b)
 
-- **`src/app/lazyScreens.js`**: four screens are chosen in a fold whose off side
-  is today's line, word for word, and My Rewards has one line in the folded
-  block of slice 3. `tests/platform/helpers/newStudentScreens.mjs` reads the
+- **`src/app/lazyScreens.js`**: five screens are chosen in a fold whose off side
+  is today's line, word for word. `tests/platform/helpers/newStudentScreens.mjs` reads the
   file as the build ships it, for the tests that hold those lines.
 - **`SectionRecoveryRunner.jsx`, `PathSessionPlayer.jsx`, `TestCycleCard.jsx`,
   `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props

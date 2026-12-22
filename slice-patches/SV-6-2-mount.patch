@@ -12,19 +12,20 @@ index f9edbd114..a20ba7cea 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 2aef3ffbd..703812ba6 100644
+index 2aef3ffbd..4c27287ab 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-@@ -1,5 +1,8 @@
+@@ -1,5 +1,9 @@
  [
 -{"key":"0e029f7f97e191d7","at":"+156,10","box":"b","what":"mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"0e029f7f97e191d7","at":"+167,10","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4) in one folded statement: with NEW_STUDENT_VIEW off it is dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"4bb5eb51b8f819e4","at":"+13,2","box":"b","what":"the imports slices 3 and 6 use only inside folds: with NEW_STUDENT_VIEW off they are dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 -{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
-+{"key":"ce1eb2679fbbcdee","at":"+165,12","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4, and My Rewards in slice 6) in one folded statement: with NEW_STUDENT_VIEW off it is dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
 new file mode 100644
@@ -106,12 +107,12 @@ index 000000000..b6ac70eed
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
 new file mode 100644
-index 000000000..e7fc5c00e
+index 000000000..3c58fc5f2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a236c00c2119c3a9","at":"+1,79 (added)","box":"b","what":"Slice 6, a new later file: the places' look, only inside their box and only while the frame is drawn. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"3df04e900002acfd","at":"+1,83 (added)","box":"b","what":"Slice 6, a new later file: the places' look, only inside their box and only while the frame is drawn. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json
 new file mode 100644
@@ -123,7 +124,7 @@ index 000000000..76abdf322
 +{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index 702d50906..bc6b25aa5 100644
+index 702d50906..cc78e23e3 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
 @@ -11,6 +11,7 @@ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.
@@ -167,15 +168,17 @@ index 702d50906..bc6b25aa5 100644
  
  /*
   * THE STUDENT'S GRADES, ASSIGNMENTS, REWARDS AND RESULT SCREENS (PF01).
-@@ -159,6 +168,8 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
-   withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
-   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
-   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
-+  // Rewards stays today's screen, in the new look's box (slice 6), like My Path, Tests, the Test Cycle and Recovery above.
-+  withNextScreen(StudentRewardsCenter, studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…'));
-   // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
-   const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
-   StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
+@@ -151,7 +160,9 @@ const studentScreen = (load, opening) => {
+ };
+ export const StudentGradeCenter = studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…');
+ export const StudentAssignmentsCenter = studentScreen(() => import('../components/student/StudentAssignmentsCenter.jsx'), 'Opening your assignments…');
+-export const StudentRewardsCenter = studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
++export const StudentRewardsCenter = globalThis.__NEW_STUDENT_VIEW__
++  ? studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')
++  : studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
+ export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
+ // THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
+ // whole statement is folded away, its import()s too, and each screen above is today's.
 diff --git a/src/components/assessment/SecureExamReview.jsx b/src/components/assessment/SecureExamReview.jsx
 index 855c81ddd..7eb71b782 100644
 --- a/src/components/assessment/SecureExamReview.jsx
@@ -342,6 +345,49 @@ index d72eedc6c..5e7bfff34 100644
    ], 'lazyScreens.js imports a screen eagerly');
  });
  
+diff --git a/tests/platform/firstLoadStudentScreens.test.mjs b/tests/platform/firstLoadStudentScreens.test.mjs
+index fa658306d..239eac580 100644
+--- a/tests/platform/firstLoadStudentScreens.test.mjs
++++ b/tests/platform/firstLoadStudentScreens.test.mjs
+@@ -21,6 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
+ import { importsComponent } from './helpers/componentImport.mjs';
++import { asShipped } from './helpers/newStudentScreens.mjs';
+ 
+ const graph = firstLoadGraph();
+ const SCREENS = {
+@@ -67,7 +68,7 @@ for (const [file, why] of [
+ }
+ 
+ test('App takes each screen from lazyScreens.js, as a student screen of its own module', () => {
+-  const lazyScreens = readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8');
++  const lazyScreens = asShipped(readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8'));
+   for (const [name, file] of Object.entries(SCREENS)) {
+     assert.equal(importsComponent('src/App.jsx', name, file), 'onDemand', `App imports ${name} statically, or not at all`);
+     const loaded = `../${path.posix.relative('src', file)}`.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+diff --git a/tests/platform/helpers/componentImport.mjs b/tests/platform/helpers/componentImport.mjs
+index 0080e0691..0f2da1885 100644
+--- a/tests/platform/helpers/componentImport.mjs
++++ b/tests/platform/helpers/componentImport.mjs
+@@ -29,6 +29,7 @@
+  */
+ import { readFileSync } from 'node:fs';
+ import path from 'node:path';
++import { asShipped } from './newStudentScreens.mjs';
+ 
+ const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.meta.url), 'utf8');
+ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+@@ -53,7 +54,8 @@ export const importsComponent = (sourcePath, name, componentPath) => {
+     if (!imported || !imported[1].split(',').map((entry) => entry.trim()).includes(name)) continue;
+     const loaded = escape(relativeSpecifier(modulePath, componentPath));
+     const entry = new RegExp(`^export const ${name} = (?:${helpers})\\(\\(\\) => import\\('${loaded}'\\)`, 'm');
+-    return entry.test(read(modulePath)) ? 'onDemand' : null;
++    // As it ships: a screen the new student view draws in its own box is chosen in a fold, whose off side is the entry.
++    return entry.test(asShipped(read(modulePath))) ? 'onDemand' : null;
+   }
+   return null;
+ };
 diff --git a/tests/platform/sectionRecovery.test.mjs b/tests/platform/sectionRecovery.test.mjs
 index 8b020744b..be2f0123f 100644
 --- a/tests/platform/sectionRecovery.test.mjs

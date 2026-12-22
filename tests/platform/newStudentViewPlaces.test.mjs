@@ -159,8 +159,9 @@ test('each place is today\'s own screen, and with the switch off it is today\'s 
   for (const [, by, load] of called) assert.ok(shipped.includes(` = ${by}(${load}`), load);
   // Rewards says what today's says while it opens.
   assert.equal(source.split("StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')").length, 2);
-  // Rewards is mounted in the folded block with the other new screens; no other call is left with the switch off.
-  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('inPlace(').length, 1);
+  assert.equal(shipped.split('inPlace(').length, 1, 'no call is left with the switch off');
+  // Never through StudentNextScreen: a place opened by its address would settle on today's look before the frame is here.
+  assert.doesNotMatch(source, /withNextScreen\([^\n]*inPlace/);
 });
 
 test('the box is fetched beside today\'s screen, and a box that cannot load leaves the screen alone', async (t) => {

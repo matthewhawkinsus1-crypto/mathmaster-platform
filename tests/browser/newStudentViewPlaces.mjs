@@ -15,6 +15,7 @@
  *   - by keyboard alone: a Recovery answer is saved, kept after leaving with
  *     the Up button and coming back; a My Path answer sends what it sends today;
  *   - grades 6 and 7 are offered no calculator in a My Path session;
+ *   - on a phone, a Start that cannot start says why on the screen;
  *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
  *     way out that today does not have;
  *   - a secure practice test, once started, is today's screen: no frame, the
@@ -94,6 +95,27 @@ const opensAtItsTop = async (view) => {
   }
 };
 
+// The harness's school has published no practice, so a session cannot start, and My Path says why above the list.
+const startAnswers = async () => {
+  const { context, page } = await openPlace(PLACES[0], { size: PHONE });
+  const start = page.getByRole('button', { name: /^Start session [2-9] of/ }).last();
+  await start.scrollIntoViewIfNeeded({ timeout: 15000 });
+  await page.evaluate(() => window.scrollBy(0, 200));
+  const from = await page.evaluate(() => scrollY);
+  await start.click({ timeout: 15000 });
+  const notice = page.locator('[data-student-place] [role="status"]').filter({ hasText: 'does not have enough' });
+  await notice.waitFor({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  const seen = await notice.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const over = document.elementFromPoint(box.x + 30, box.y + box.height / 2);
+    return { top: Math.round(box.top), bottom: Math.round(box.bottom), clear: element.contains(over), bar: Math.round(document.querySelector('.sv-bar').getBoundingClientRect().top), head: Math.round(document.querySelector('.sv-top').getBoundingClientRect().bottom) };
+  });
+  check('My Path, 390: a Start that cannot start says why where the student is looking', from > 300 && seen.clear && seen.top >= seen.head && seen.bottom <= seen.bar, JSON.stringify([from, seen]));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-notice-phone.png` });
+  await context.close();
+};
+
 const measure = () => {
   const seen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getBoundingClientRect().width > 1;
   const words = (element) => (element.getAttribute('aria-label') || element.textContent).replace(/\s+/g, ' ').trim();
@@ -111,6 +133,8 @@ const audit = async (view) => {
     try {
       const { context, page, errors } = await openPlace(place, view);
       const seen = await page.evaluate(measure);
+      // Opened by its address or by a button, a place is in the new look, and stays in it.
+      check(`${label}: drawn in the new look`, await page.evaluate(() => document.querySelectorAll('[data-student-place]').length) === 1);
       check(`${label}: no sideways scroll`, seen.sideways <= 0, `${seen.sideways}px`);
       check(`${label}: ${place.up ? 'one way out' : 'a place has no Up'}`, seen.exits.length === (place.up ? 1 : 0), JSON.stringify(seen.exits));
       check(`${label}: drawn ${view.dark ? 'dark' : 'light'}`, await page.evaluate(() => document.documentElement.dataset.theme) === (view.dark ? 'dark' : 'light'));
@@ -336,6 +360,7 @@ const runs = Object.entries({
   ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
   reads: sameReads,
   recovery: async () => {
+    await startAnswers();
     await opensAtItsTop(VIEWS.find((entry) => entry.phone));
     for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },

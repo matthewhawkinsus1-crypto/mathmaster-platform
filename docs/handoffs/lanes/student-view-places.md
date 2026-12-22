@@ -8,32 +8,39 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 22 December
 
-**Slice 6 is WORKING, NOT GATED, and was cut again today** to take its box out of the first load. Passed on the new cut: lint, the
-switch ledger (exit 0), two exact builds with the switch off identical by `diff -r`, this slice's 9 node tests with 20 planted
-faults all red, and its browser driver at 1366 x 768 and 390 wide, light and dark, by keyboard. Six faults planted in the browser
-were red on the cut before this one. A seventh, `main`'s open rail during a Test, is red on this one. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
+**Slice 6 is WORKING, NOT GATED: the full platform suite is running on this cut.** Cut again on `main` `4d3a1e29f`. Passed on it:
+lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 714 student-view and related
+node tests; and every part of its browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. **Slice 7 is not built:** it waits for question 2 below.
+
+**Two faults of this lane, fixed in this cut:**
+
+- **My Rewards opened by its address or a refresh** came up in today's look: its own card, "My Rewards" under "Rewards". It was
+  drawn through the screen swap, which settles on today's look when the frame is not here yet. It is now chosen in a fold, like the
+  other four. The driver checks that every place is in the new look; the old way turns that red.
+- **"Start session" on a phone looked dead** when the skill had too few questions: the reason was above the screen. The message now
+  stays under the top bar. Checked at 390 wide; without the rule the check is red.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
 in the combined copy, with their `SV-2b-join-hide`.
 
 ## The patches
 
-Under `slice-patches/`, on the frame lane's stack: `main` `53cb8403c`, then SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, 2c, 2d as its page
-lists them at 776ada462 (tree `9435612b1`). Slice 6 needs 2d. Checked in a clean worktree with `git apply --index`.
+Under `slice-patches/`, on rows 1 to 14 of the combined copy below (tree `5a3f5d251`). Checked in a clean worktree with
+`git apply --index`.
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `f1c7b144471f495303181ef4a0c8d60e767466d7ebfa40f24efc3670923a144e` | `b0f1ce68d0513f0a6dde82586402aacf078a558b` |
-| 6 | `SV-6-2-mount.patch` | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | `59974cefa37937182037d52ee89cb890c9d8ca07` |
+| 6 | `SV-6-1-places.patch` | `0445f2e9812d3acc775097f086ddfb9b8172ba8e84d3660caa8ed178190179f9` | `83712552abcb285e6fd123db88992617f6c2aec1` |
+| 6 | `SV-6-2-mount.patch` | `21f333f46fd602ea149c992a429914f56a85b47465a971cbcae32f3dcc1f6eb2` | `9f93ddd34a75f3c1a42a4d9f949495d6f35dc796` |
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
 
 ## The combined copy
 
-This branch's files, apart from `slice-patches/` and this page, are `main` `53cb8403c` with every student-view lane's current patch
+This branch's files, apart from `slice-patches/` and this page, are `main` `4d3a1e29f` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `5792ca7e7c342fb8402390996a6288fd94cf9b6e`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `1a6cf79dd230edfb701d0ebf6ac205d608bd4a9d`.
 
 | # | Patch | From | sha256 | Goes on | Conflicts |
 | --- | --- | --- | --- | --- | --- |
@@ -42,7 +49,7 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `5792
 | 3 | `SV-3-3-hide-guard.patch` | screens `655069d95` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | the row above | none |
 | 4 | `SV-4-1-screen.patch` | screens `655069d95` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | SV-3 | none |
 | 5 | `SV-4-2-mount.patch` | screens `655069d95` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | SV-3 | none |
-| 6 | `base-05-A-on-SV-4.patch` | frame `776ada462` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | SV-4 | none. The question lane's own `05-A` (`c9d6fd21`) clashes with SV-3 and SV-4 on neighbouring rows; this is it with both sides kept |
+| 6 | `base-05-A-on-SV-4.patch` | frame `776ada462` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | SV-4 | none. The question lane's own `05-A` (`c9d6fd21`) clashes with SV-3 and SV-4 on neighbouring rows; this is it with both sides kept. Then brought up to the question lane's newer `05-A` (`43844464`, at 9874f3418) by hand |
 | 7 | `base-05-C-on-SV-4.patch` | frame `776ada462` | `6db9311b079d93befb12f2ad329be24dad0cae8e9b268b3a31f1660c05d4d53d` | 05-A | none. The same, for `05-C` (`45c92eba`) |
 | 8 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `776ada462` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | 05-C | none |
 | 9 | `SV-2a-late-pass-move.patch` | frame `776ada462` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | 1c | none |
@@ -50,25 +57,25 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `5792
 | 11 | `SV-2c-late-passes.patch` | frame `776ada462` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | 2b | none |
 | 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
 | 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
-| 14 | `05-D-one-full-screen.patch` | question frame `46cb0643a` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | 1c (also applies after 2d) | none |
-| 15 | `SV-6-1-places.patch` | this lane | `f1c7b144471f495303181ef4a0c8d60e767466d7ebfa40f24efc3670923a144e` | 2d | none |
-| 16 | `SV-6-2-mount.patch` | this lane | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | the row above | none |
+| 14 | `05-E` | question frame `9874f3418` | `d249220d2ae838eb305246b092806b55fa1165a6089c3dee995ac0d5f34dc1c4` | 05-A | none |
+| 15 | `SV-6-1-places.patch` | this lane | `0445f2e9812d3acc775097f086ddfb9b8172ba8e84d3660caa8ed178190179f9` | 2d | none |
+| 16 | `SV-6-2-mount.patch` | this lane | `21f333f46fd602ea149c992a429914f56a85b47465a971cbcae32f3dcc1f6eb2` | the row above | none |
+| 17 | `base-SV-4-3-on-SV-6.patch` | screens `bb9a58eb3`, cut again here | `a9377bcbe44d46565dd127b9f736e7860fbbd875b6ac376c20bf1ac672269a65` | SV-6 | Their own `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line and now clashes at `src/app/lazyScreens.js` 173 and its ledger file. This is it with the old Rewards line gone, nothing else changed |
 
-**Checked on 22 December, on the whole copy:** the student-view tests with `appShellSplit`, `sectionRecovery`,
-`firstLoadStudentScreens` and `latePassFinish`: 253 pass, 0 fail. The switch ledger exits 0. With the switch off, `diff -r` finds
-no difference from the stack without these last four patches.
+**Checked on 22 December, on the whole copy:** 714 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
+every part of this lane's browser driver. The full platform suite is running.
 
-The clashes found on the first combined copy are settled by the frame lane's re-cut: `src/app/lazyScreens.js` (one folded block,
-`withNextScreen` for every new screen), the fold tests, `scripts/lib/ciAreas.mjs`, the browser-gates workflow and the every-switch-off
-page. Two failures seen then:
+**With the switch off, the copy is `main` except one file.** `StudentRewardsCenter.js`, fetched on demand, is 149 bytes larger as
+written: the frame lane's 2a moves the open Late Passes to a file of their own, as its ledger records say. Slice 6 and `SV-4-3` add no
+difference.
 
-- `appShellSplit.test.mjs`: the screens and frame lanes each declared their screens in a shape the other's test refused. Gone.
-- `latePassFinish.test.mjs`: nobody's. It needs `functions/node_modules`, which a fresh container does not have. It passes with it.
+**Left out: `05-D`.** It and the question lane's new `05-A` change the same lines of `assignmentWorkspaceView.jsx` (about 814 to 834),
+so it has to be cut again on it. Until then the preview has the question frame's full screen as it was before `05-D`.
 
-**Not in yet:** the question frame lane's new `05-A` (`325a985b`, at 5faed9fdf). It and their `05-D` change the same lines of
-`assignmentWorkspaceView.jsx` (about 814 to 834), so `05-D` has to be cut again on it. Slice 6 applies on the new `05-A` unchanged.
+`latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
+stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
 
-**The goal panel, tried on top.** The goal lane's five student patches (63e0ee940) apply cleanly on the combined copy, and their
+**The goal panel, tried on top.** The goal lane's five student patches (63e0ee940) applied cleanly on the copy before this one, and their
 `studentGoalNewView.mjs` passes, 76 of 76. The panel is in My Progress: slice 6 puts a box round `MyMathPathApp` and hands it App's
 props as they are (a test holds that), so `myGoal` is not lost. They are not in the copy: goals are off for every district.
 
@@ -140,52 +147,44 @@ row. The new view keeps this as it is, because nothing may differ from today. Ra
 
 One thing differs during a secure Test and is the frame's, not this slice's: the app uses the whole window (`#root`, slice 1b).
 
-## First load, in bytes (as written / gzip)
+## First load: what a student downloads before Home draws
 
-Slice 6 on 2d. Off, `diff -r` of two exact builds finds no difference in any file.
+Measured on 22 December on this combined copy. Bytes as downloaded. The first line is what `scripts/check-first-load-budget.mjs`
+counts; it does not see the frame and the new Home, which are fetched after it.
 
-| | signIn | studentHome | teacherHome |
-| --- | --- | --- | --- |
-| Off, 2d and 6 | 431,517 / 136,885 | 2,173,760 / 707,529 | 2,520,352 / 821,216 |
-| On, 2d | 432,231 / 137,184 | 2,183,051 / 712,350 | 2,529,643 / 826,042 |
-| On, 6 | 432,231 / 137,182 | 2,183,652 / 712,425 | 2,530,244 / 826,121 |
-
-## The first load with the switch on: over, and how to get under
-
-Measured on 22 December on the combined copy, the same way as `scripts/check-first-load-budget.mjs`: student Home, bytes as
-downloaded. Baseline 701,435, allowance 8,192, so the limit is 709,627. **The combined copy is 712,476: 2,849 over the limit.**
-
-| Step | Adds | What it is |
+| Before Home draws | Today's view | New view |
 | --- | --- | --- |
-| `main`, switch off | 6,094 | Not the new view. `main` has already used three quarters of the allowance |
-| `main`, switch on | 1,215 | Frame lane: the frame's slot, its error boundary, the opt-in |
-| SV-3 | 1,216 | Screens lane: the screen swap; and five shared files split out of `RecoveryOpportunities` and `App` |
-| SV-4 | 1,133 | Screens lane: Home's props; and `whatChangedModel` and `waysToRaiseModel` split out of `StudentDashboardView` |
-| 05-A, 05-C | 947 | Question frame lane: its slot, `questionFrameStore` and `questionCalculatorPlace` |
-| 1c to 2d, and the Hide join | 282 | Frame and screens lanes |
-| 05-D | 87 | Question frame lane |
-| SV-6 | 67 | This lane. It was 742: the box is now fetched with its place |
+| The first load the check counts | 707,529 | 697,437 |
+| The frame (frame lane) | none | 11,094 |
+| The new Home (screens lane) | none | 27,599 |
+| **All of it** | **707,529** | **736,130: 28,601 more** |
 
-Most of SV-3 and SV-4 is little new code: a later file shares a model with a first-load file, so the build splits it into a file of
-its own, which compresses worse.
+The check's limit is 709,627 (baseline 701,435 and 8,192). The part it counts is 12,190 under. All of it is 26,503 over.
+Today's Home left the new view's first load with the screens lane's `SV-4-3`. Slice 6 itself adds 67.
 
-**What could load later.** The rail, More, full screen, Late Pass, Hide and the places' box already do. What is left in the first
-load is the switch-over code, needed before Home draws, and the question frame's slot, which Home does not need. The large part is
-not new: **today's Home** is in the first load, and a student in the new view never sees it.
+**What Home does not need before it draws.** Sizes of the built files; the frame's is an estimate from its sources. None is built.
 
-**Proposal, one change: with the switch on, load today's Home on demand (screens lane).** Tried here as a build only: 712,476 becomes
-**697,566**. That is 3,869 under the baseline and 12,061 under the limit, with room for the slices to come. To settle when it is built:
+| Lane | What could wait | Saves about |
+| --- | --- | --- |
+| Screens | TEAMS grades (`myTeamsGrades`, `useMyTeamsGrades`) | 3,400 |
+| Screens | Late Pass (`latePass`, `latePassCandidates`, its hook). `studentNextWork` takes one constant from it | 5,000 |
+| Screens | `ClassPointsCelebrations`, `BuildStamp` | 900 |
+| Frame | The More sheet, account menu, log-out, full screen, Live chip | 2,000 to 2,500 |
+| Question frame | Its slot, needed only in an assignment | 900 at most |
 
-- With the switch on, a device that has not opted in still gets today's Home, now as a second download. Start it as soon as the
-  student is known, so nobody waits longer than now. Not measured.
-- `StudentDashboardView.jsx` itself hands over to the new Home, so that choice has to move out of it.
-- It must be a fold: the switch-off build stays identical.
+With all of it, about 12,000 less: some 724,000, still about 14,500 over the limit and 16,500 more than today. The rest is the new
+Home and the frame themselves. The baseline is the owner's to decide; nothing here raises it.
 
-If more is wanted later: the question frame's slot could go with the workspace (question frame lane, at most 947).
+**Time until Home is drawn.** Production build of the test harness, 1366 x 768, nothing cached, processor slowed four times as
+the student performance suite does. Median of three runs, two rounds. "Drawn" is the Open Recovery button on screen, and in the new view the rail too.
 
-**What the check does not see.** It counts only what is always loaded. After it, the new view fetches the frame (11,350) and the
-new Home (26,673), 38,023 in all, before Home is drawn. So a student in the new view downloads about 750,499 before Home today, and about 736,500 with the proposal, against
-707,529 now. Raised for the integrator: the check could count those files too, once the switch is on.
+| | Today's view | New view |
+| --- | --- | --- |
+| Slow processor | 2,571 and 2,694 ms | 2,608 and 2,607 ms |
+| Slow processor, 5 Mbps and 60 ms added (this lane's own setting) | 6,085 and 5,908 ms | 5,995 and 5,967 ms |
+
+No difference larger than the change from one round to the next. Not measured: a phone, a real Chromebook, the real server.
+Taken on the copy before slice 6's last fix, which moved the first load by 14 bytes.
 
 ## Departures from the approved design
 
@@ -217,7 +216,7 @@ Raised only, not fixed.
 
 | Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it |
 | --- | --- | --- | --- |
-| My Path, a skill whose question bank is short, Start session | Start is offered, then refused: "does not have enough published course practice" | A button that cannot work | Students, both views |
+| My Path, a skill whose question bank is short, Start session | Start is offered, then refused (now said where the student is looking): "does not have enough published course practice" | A button that cannot work | Students, both views |
 | My Rewards with fewer than 100 points | "Trade 100 points for a pass" looks pressable and is not | Disabled does not look disabled | Students, both views |
 | A Path question | "TEKS A.5A" and "CCMR connection · 4 assessments" beside the title | A teacher's words on a student's page | Students, both views |
 | A Recovery, with notices waiting | "2 Recovery opportunities" covers the tools or the Submit button | It hides the thing being used, to announce what is open | Students, both views |
@@ -226,10 +225,10 @@ Raised only, not fixed.
 | My Rewards, the Practice Pass card | Five sentences in one card | Reads as terms and conditions | Students, both views |
 | My Path beside Recovery | Two different blues for the main button | Two products' buttons | Students, both views |
 | Recovery on a phone | "Submit" and "Submit Exit ticket Recovery" one above the other | Two submits; the difference is not said | Students, new view |
-| My Path, My Rewards, Tests & Exams | The bar says "My Path", "Rewards", "Tests"; the heading under it says "My Math Path", "My Rewards", "Tests & Exams" | Two names for one place, and the page named twice | Students, new view |
-| Rewards | A white card holding only "My Rewards" and the student's name, before the first useful line | Empty header; the bar has said it | Students, new view |
 | Rewards, and Grades' "Report card (TEAMS)" | "TEAMS" | The district's software, not a student's word | Students, both views |
 
 **The lead's six points, on the combined copy.** Gone: the second row of coloured buttons, on Home and every other place; "All work saved" twice (the
 bar says it once on a laptop; More says it on a phone); the tall headers on Home, where the first useful line is now about 106
-pixels down. Still there, and this lane's: the two names and the doubled heading above. Not this lane's: "TEAMS" on Grades.
+pixels down; and one name for each place. An earlier version of this page said two names and a doubled heading were still there. That
+was wrong for My Path and Tests, whose second heading is only for screen readers. It was true of My Rewards opened by its address,
+and is fixed. Not this lane's: "TEAMS" on Grades.

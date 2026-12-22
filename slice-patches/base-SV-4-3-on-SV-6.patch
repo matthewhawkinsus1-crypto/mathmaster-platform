@@ -1,0 +1,506 @@
+diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
+index 32a7e8ad4..ec20b4b55 100644
+--- a/docs/plans/switch-ledger/notes/student-view-screens.md
++++ b/docs/plans/switch-ledger/notes/student-view-screens.md
+@@ -53,3 +53,11 @@ does not read the policy: Home offers no pass. The TEAMS answer is the one
+ Home, Assignments and the assignment page read the one choice in
+ `studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
+ grade. No hunk is in a shared file, and there is no new read.
++
++## Today's Home on demand (after slice 6): every hunk is (b)
++
++With the switch on, `vite.config.js` resolves App.jsx's import of today's Home
++to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
++is fetched, and App.jsx asks for it, folded, when sign-in names the student.
++With the switch off there is no such alias, `StudentDashboardView.jsx` is
++main's file again, and the build is main's by `diff -r`. No new read.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index e4db65a89..18f27ec1b 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,7 +1,8 @@
+ [
+ {"key":"0830feb567ff3890","at":"+4506","box":"b","what":"Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
++{"key":"94906ec01683920d","at":"+2304","box":"b","what":"one folded statement that asks for Home's code when sign-in names the student: with NEW_STUDENT_VIEW off it is dropped"},
++{"key":"c0f445e5a4938e62","at":"+4644","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 4c27287ab..6ef7cfd3b 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"0e029f7f97e191d7","at":"+167,10","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4) in one folded statement: with NEW_STUDENT_VIEW off it is dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"0b0788ad0288f237","at":"+168,13","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4, and Home on demand) in one folded statement: with NEW_STUDENT_VIEW off it is dropped"},
+ {"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+-{"key":"4bb5eb51b8f819e4","at":"+13,2","box":"b","what":"the imports slices 3 and 6 use only inside folds: with NEW_STUDENT_VIEW off they are dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"4919f8966233a8c5","at":"+13,2","box":"b","what":"the new view's screen mounts (slices 3, 4 and 6), used only in folded statements: with NEW_STUDENT_VIEW off these imports are dropped"},
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+-{"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json b/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
+new file mode 100644
+index 000000000..225d07a63
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7024aed121c7d465","at":"+1,5 (added)","box":"b","what":"a new file that only the vite.config.js alias reaches, and that alias exists only with NEW_STUDENT_VIEW on: off, it is not in the build"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+index be157b015..6405bff13 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"2a7da7936a9d56f2","at":"+1,70 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+deleted file mode 100644
+index 5d120ce16..000000000
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"32622dd9fcc68c62","at":"+460,4","box":"b","what":"one folded statement before today's return: with NEW_STUDENT_VIEW off it is dropped"}
+-]
+diff --git a/scripts/lib/studentHomeOnDemand.mjs b/scripts/lib/studentHomeOnDemand.mjs
+new file mode 100644
+index 000000000..25a685780
+--- /dev/null
++++ b/scripts/lib/studentHomeOnDemand.mjs
+@@ -0,0 +1,23 @@
++/*
++ * WITH NEW_STUDENT_VIEW ON, APP.JSX'S HOME LOADS ON DEMAND.
++ *
++ * A student in the new view never sees today's Home, and it is about 15 KB
++ * gzip of the first load. App.jsx imports it statically, and a static import
++ * cannot be folded: its file stays in the first load for its own top-level
++ * code even when nothing uses it, and choosing between the two in App.jsx
++ * leaves bytes behind with the switch off (both tried). So the choice is made
++ * where the import is resolved: with the switch on, App.jsx's import, and only
++ * that one, is src/app/student/next/studentHomeOnDemand.js. With it off this
++ * alias is not there, and App.jsx is today's file.
++ *
++ * vite.config.js adds it with the switch, and so must any other config that
++ * defines globalThis.__NEW_STUDENT_VIEW__ as true
++ * (tests/platform/studentHomeOnDemand.test.mjs).
++ */
++import { fileURLToPath } from 'node:url';
++
++export const STUDENT_HOME_ON_DEMAND = Object.freeze({
++  // App.jsx's own spelling: the teacher's preview of a student's Home, and the on-demand import itself, spell it differently.
++  find: /^\.\/components\/student\/StudentDashboardView\.jsx$/,
++  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
++});
+diff --git a/src/App.jsx b/src/App.jsx
+index 9307eb289..34b1df804 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2301,6 +2301,7 @@ function App() {
+           throw new Error('Your signed-in account does not have a MathMaster student ID.');
+         }
+         const studentId = session.studentId;
++        if (globalThis.__NEW_STUDENT_VIEW__) StudentDashboardView.prefetchFor(studentId);
+         holdSignInTarget(doc(db, 'grades', studentId));
+         const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
+         markStartupStage('record');
+@@ -4640,7 +4641,7 @@ function App() {
+           pathOptions: studentPathOptionsNow(),
+           onChooseSkill: handleChooseSkill,
+         }}
+-        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
++        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
+         />
+       </>,
+     );
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index cc78e23e3..0d3f6ad0f 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -10,7 +10,7 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
+ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.js';
+ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
+ import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
+-import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
++import { StudentNextScreen, withNextHome, withNextScreen } from './student/next/studentNextScreen.js';
+ import { inPlace } from './student/next/studentPlaceLoad.js';
+ 
+ export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
+@@ -147,7 +147,8 @@ const studentScreen = (load, opening) => {
+   const StudentScreen = (props) => {
+     // The way Home each screen is handed: Grades, Assignments and Rewards
+     // navigate (onNavigate); the result page has its own (onBackToHome).
+-    const home = props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
++    // Home itself has none (isHome, set only with the new student view on: off, folded away).
++    const home = globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.isHome ? null : props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
+     // The new student view's screen in its place, where it has one (off: folded away).
+     if (globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.next) {
+       return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, props)) });
+@@ -170,9 +171,12 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
+   withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
+   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
+   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
+-  // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
+-  const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
+-  StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
++  // Home's two (slice 4). A student in the new view never sees today's, so with the switch on it leaves the first load:
++  // App.jsx's import of it is this instead (scripts/lib/studentHomeOnDemand.mjs).
++  StudentAssignmentsCenter.home = withNextHome(
++    studentScreen(() => import('../components/student/StudentDashboardView.jsx'), 'Opening Home…'),
++    studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…'),
++  );
+ }
+ 
+ /*
+diff --git a/src/app/student/next/studentHomeOnDemand.js b/src/app/student/next/studentHomeOnDemand.js
+new file mode 100644
+index 000000000..d1101b703
+--- /dev/null
++++ b/src/app/student/next/studentHomeOnDemand.js
+@@ -0,0 +1,5 @@
++// What App.jsx's StudentDashboardView is while NEW_STUDENT_VIEW is on (scripts/lib/studentHomeOnDemand.mjs): both Homes,
++// each loaded only when it is drawn (app/lazyScreens.js). With the switch off nothing imports this file.
++import { StudentAssignmentsCenter } from '../../lazyScreens.js';
++
++export default StudentAssignmentsCenter.home;
+diff --git a/src/app/student/next/studentNextScreen.js b/src/app/student/next/studentNextScreen.js
+index 0a495c84b..e18766142 100644
+--- a/src/app/student/next/studentNextScreen.js
++++ b/src/app/student/next/studentNextScreen.js
+@@ -57,3 +57,14 @@ export function withNextScreen(screen, next) {
+   const { prefetch } = screen;
+   return Object.assign(screen, { next, prefetch: () => Promise.all([prefetch(), frameIsDrawn() ? next.prefetch() : null]) });
+ }
++
++/**
++ * Home's pair. Unlike the other screens Home is what the student is waiting
++ * for, so App asks for its code as soon as sign-in names the student, while
++ * their class and work are still being read: the one Home this device will
++ * draw, never both.
++ */
++export function withNextHome(today, next) {
++  Object.assign(next, { isHome: true });
++  return Object.assign(today, { next, isHome: true, prefetchFor: (studentId) => (studentViewOptedIn(studentId) ? next : today).prefetch() });
++}
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index 6c2cb17fc..eaf2e33ca 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -457,10 +457,6 @@ export default function StudentDashboardView({
+   const openGrades = onNavigate ? () => onNavigate(STUDENT_DESTINATION.GRADES) : null;
+   const raiseCount = Number(waysToRaise?.count) || 0;
+ 
+-  // The new student view's Home in its place, for a student opted in (slice 4; lazyScreens.js). Off, this folds away.
+-  // eslint-disable-next-line prefer-rest-params
+-  if (globalThis.__NEW_STUDENT_VIEW__ && arguments[0].next) return arguments[0].next.draw(arguments[0], () => <StudentDashboardView {...arguments[0]} next={null} />);
+-
+   return (
+     <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
+       <div style={{ maxWidth: '920px', margin: '0 auto' }}>
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 5b66e75a6..f9a26de9f 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -254,8 +254,29 @@ const hideEverywhere = async () => {
+   await context.close();
+ };
+ 
++// With the switch on, a page fetches the Home it draws and not the other, and asks for it before the student's record is read.
++const oneHome = async () => {
++  for (const [what, view, drawn, mine, other] of [
++    ['opted in', '&studentView=new', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
++    ['not opted in', '', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
++  ]) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++    const page = await context.newPage();
++    const asked = [];
++    page.on('request', (request) => asked.push(request.url()));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${view}`, { waitUntil: 'load', timeout: 180000 });
++    await page.waitForSelector(drawn, { timeout: 90000 });
++    await page.waitForFunction(() => !document.querySelector('[data-student-screen-opening]') && /Systems of Equations/.test(document.body.innerText), null, { timeout: 60000 });
++    await page.waitForTimeout(1500);
++    const times = (name) => asked.filter((url) => url.includes(`/src/components/student/${name.startsWith('StudentNext') ? 'next/' : ''}${name}`)).length;
++    check(`one Home is fetched, ${what}`, times(mine) === 1 && times(other) === 0, `${times(mine)} and ${times(other)}`);
++    await context.close();
++  }
++};
++
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+index f892b506a..2e1860b5f 100644
+--- a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+@@ -9,10 +9,13 @@
+  *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
+  */
+ import base from './vite.config.mjs';
++import { STUDENT_HOME_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
+ 
+ export default {
+   ...base,
+   define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
++  // As vite.config.js does with the switch on: App.jsx's Home loads on demand.
++  resolve: { ...base.resolve, alias: [...base.resolve.alias, STUDENT_HOME_ON_DEMAND] },
+   // Its own dependency cache, so it never invalidates the plain harness's when both run.
+   cacheDir: `${base.cacheDir}-new-student-view`,
+ };
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+index b66749aca..dbe5c94b9 100644
+--- a/tests/platform/newStudentViewFold.test.mjs
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -21,8 +21,9 @@
+ //   folded trailing argument to createStudentShellViews instead (V1) leaves
+ //   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
+ // - the one other thing App.jsx does for the new view is hand two of its
+-//   screens a `next` prop, each a folded spread of null (slice 3), and
+-//   lazyScreens.js mounts them in two folded `if` statements;
++//   screens a `next` prop, each a folded spread of null (slice 3), and ask for
++//   Home's code when sign-in names the student (slice 4), and lazyScreens.js
++//   mounts them in folded `if` statements;
+ // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
+ //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
+ //   declaration with nothing to run, and the only static imports are ones the
+@@ -63,7 +64,10 @@ const APP_SCREEN_LINES = [
+   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
+ ];
+ // Slice 4: Home's, between the list's and the page's.
+-const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
++const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
++
++// And Home's code is asked for when sign-in names the student (studentHomeOnDemand.test.mjs).
++const APP_HOME_AHEAD = 'if (globalThis.__NEW_STUDENT_VIEW__) StudentDashboardView.prefetchFor(studentId);';
+ 
+ // Slices 2b and 2c: Grades', between the list's and the page's.
+ const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
+@@ -127,15 +131,17 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as
+   assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
+ });
+ 
+-test('App.jsx reaches the new view in one folded statement, straight after the shell is made', () => {
++test('App.jsx reaches the new view in two folded statements: Home\'s code ahead, and the routes straight after the shell is made', () => {
+   const source = raw(APP);
+   const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+   const touching = [];
+   walk(ast, (node, parents) => {
+     if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
+   });
+-  assert.equal(touching.length, 1, 'one statement in App.jsx tests the switch');
+-  const [{ node, parents }] = touching;
++  assert.equal(touching.length, 2, 'two statements in App.jsx test the switch');
++  const [ahead, { node, parents }] = touching;
++  assert.equal(squash(source.slice(ahead.node.start, ahead.node.end)), APP_HOME_AHEAD);
++  assert.equal(ahead.node.alternate, null, 'nothing runs with the switch off');
+   assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
+   assert.equal(node.alternate, null, 'nothing runs with the switch off');
+ 
+@@ -150,7 +156,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
+ 
+   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
+     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
+-  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
++  assert.deepEqual(mentions, [APP_HOME_AHEAD, APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
+   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
+ });
+ 
+@@ -201,7 +207,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
+   const outside = [];
+   walk(ast, (node, parents) => {
+     const imports = node.type === 'ImportExpression' && node.source.value.includes('/student/next/');
+-    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
++    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextHome', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
+     if (imports) newScreens.push(node.source.value);
+     if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
+   });
+@@ -217,14 +223,6 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
+   }
+ });
+ 
+-test('today\'s Home has one new statement, folded away, and imports nothing of the new view (slice 4)', () => {
+-  const source = raw('src/components/student/StudentDashboardView.jsx');
+-  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+-  const imported = ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
+-  assert.deepEqual(imported.filter((name) => /next/i.test(name)), [], 'an import here, off, makes a shared file and moves every hash');
+-  const body = ast.body.find((node) => node.type === 'ExportDefaultDeclaration').declaration.body.body;
+-  const [added, last] = body.slice(-2);
+-  assert.deepEqual([last.type, last.argument.type], ['ReturnStatement', 'JSXElement']);
+-  assert.ok(added.type === 'IfStatement' && switchGuards(added.test) && !added.alternate);
+-  assert.equal(source.split('__NEW_STUDENT_VIEW__').length - 1, 1);
++test('today\'s Home knows nothing of the new view: the choice is made above it (slice 4)', () => {
++  assert.doesNotMatch(raw('src/components/student/StudentDashboardView.jsx'), /__NEW_STUDENT_VIEW__|studentNext|student\/next|StudentNext/);
+ });
+diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
+new file mode 100644
+index 000000000..de1872df3
+--- /dev/null
++++ b/tests/platform/studentHomeOnDemand.test.mjs
+@@ -0,0 +1,133 @@
++// TODAY'S HOME AND THE FIRST LOAD (the student view build, after slice 4).
++//
++// With NEW_STUDENT_VIEW off, App.jsx draws today's Home from the first load,
++// and the build is main's, file for file. With it on, a student in the new
++// view never sees today's Home, so App.jsx's import of it becomes an on-demand
++// pair (scripts/lib/studentHomeOnDemand.mjs): only the Home that is drawn is
++// fetched, asked for as soon as sign-in names the student.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync, readdirSync } from 'node:fs';
++import { pathToFileURL } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
++import { STUDENT_HOME_ON_DEMAND } from '../../scripts/lib/studentHomeOnDemand.mjs';
++import { NEW_STUDENT_VIEW } from '../../src/platform/student/newStudentViewSwitch.js';
++import { newStudentViewStorageKey } from '../../src/platform/student/nextView/studentViewPreference.js';
++import viteConfig from '../../vite.config.js';
++
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const TODAY = path.join(repo, 'src/components/student/StudentDashboardView.jsx');
++const isHomeAlias = ({ find }) => String(find) === String(STUDENT_HOME_ON_DEMAND.find);
++
++test('switch off: App.jsx\'s Home is today\'s own file, in the first load, and the build has no swap', async () => {
++  assert.equal(NEW_STUDENT_VIEW, false);
++  const { resolve } = await viteConfig({ command: 'build', mode: 'production' });
++  assert.equal(resolve.alias.filter(isHomeAlias).length, 0);
++  assert.match(read('vite.config.js'), /^\s*\.\.\.\(NEW_STUDENT_VIEW \? \[STUDENT_HOME_ON_DEMAND\] : \[\]\),$/m, 'the swap follows the one switch');
++  assert.equal(firstLoadGraph().get(TODAY), path.join(repo, 'src/App.jsx'), 'only App.jsx brings it');
++});
++
++test('switch on: the swap takes App.jsx\'s import and no other, so nothing in the first load reaches today\'s Home', () => {
++  const spelled = [];
++  const visit = (dir) => readdirSync(path.join(repo, dir), { withFileTypes: true }).forEach((entry) => {
++    const file = `${dir}/${entry.name}`;
++    if (entry.isDirectory()) visit(file);
++    else if (/\.jsx?$/.test(entry.name)) {
++      for (const [, specifier] of read(file).matchAll(/(?:from\s+|import\()['"]([^'"]*\/StudentDashboardView\.jsx)['"]/g)) spelled.push([file, STUDENT_HOME_ON_DEMAND.find.test(specifier)]);
++    }
++  });
++  visit('src');
++  assert.deepEqual(spelled.sort(), [
++    ['src/App.jsx', true],
++    ['src/app/lazyScreens.js', false], // the import() itself: swapped, it would load itself for ever
++    ['src/components/teacher/SimulatedStudentExperience.jsx', false], // a teacher's preview draws today's Home
++  ]);
++  const imports = [...read(path.relative(repo, STUDENT_HOME_ON_DEMAND.replacement)).matchAll(/from '([^']+)'/g)].map((match) => match[1]);
++  assert.deepEqual(imports, ['../../lazyScreens.js'], 'what stands in for it brings only a file the first load has');
++});
++
++test('every config that turns the switch on makes the swap too', async () => {
++  const dir = path.join(repo, 'tests/browser');
++  const configs = readdirSync(dir, { recursive: true }).filter((file) => /vite\.config\.m?js$/.test(file))
++    .filter((file) => /'globalThis\.__NEW_STUDENT_VIEW__': *'true'/.test(readFileSync(path.join(dir, file), 'utf8')));
++  assert.ok(configs.length > 0);
++  for (const file of configs) {
++    const { default: config } = await import(pathToFileURL(path.join(dir, file)));
++    assert.equal(config.resolve.alias.filter(isHomeAlias).length, 1, file);
++    assert.ok(config.resolve.alias.length > 1, `${file} keeps the harness's own`);
++  }
++});
++
++const saved = new Map();
++const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: (key) => saved.delete(key) };
++const asked = [];
++let server;
++let restoreDom;
++let React;
++let createRoot;
++test.before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    root: repo, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
++    plugins: [{
++      // The two Homes, as names: what matters here is which one is asked for.
++      name: 'two-homes', enforce: 'pre',
++      load: (id) => {
++        const [, name] = /\/(StudentDashboardView|StudentNextHome)\.jsx$/.exec(id) || [];
++        return name ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard);` : null;
++      },
++    }],
++  });
++  restoreDom = installMinimalDom({ localStorage });
++  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __NEW_STUDENT_VIEW__: true, __homesAskedFor: asked });
++  React = (await import('react')).default;
++  ({ createRoot } = await import('react-dom/client'));
++});
++test.after(async () => { restoreDom?.(); await server?.close(); delete globalThis.__NEW_STUDENT_VIEW__; delete globalThis.__homesAskedFor; });
++const settle = () => React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)); });
++
++for (const [what, optedIn, frame, expected] of [
++  ['a device not opted in is given today\'s Home, and never fetches the new one', false, false, 'StudentDashboardView'],
++  ['a device opted in is given the new Home, and never fetches today\'s', true, true, 'StudentNextHome'],
++]) {
++  test(`${what}; its code is asked for before Home is drawn`, async () => {
++    server.moduleGraph.invalidateAll();
++    asked.length = 0;
++    const studentId = `student-${optedIn}`;
++    if (optedIn) saved.set(newStudentViewStorageKey(studentId), 'on');
++    if (frame) document.documentElement.dataset.studentView = 'new'; else delete document.documentElement.dataset.studentView;
++    const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++    assert.deepEqual(asked, [], 'importing it loads neither');
++    await Home.prefetchFor(studentId);
++    assert.deepEqual(asked, [expected]);
++
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const reactRoot = createRoot(container);
++    await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', next: { student: { id: studentId } } })); });
++    // Its code was here: no "Opening Home…" on the way.
++    assert.equal(container.textContent, `${expected} week`);
++    await settle();
++    assert.deepEqual(asked, [expected], 'the other Home was not fetched');
++    await React.act(async () => { reactRoot.unmount(); });
++  });
++}
++
++test('a new view whose frame never arrives still gets today\'s Home, fetched then', async () => {
++  server.moduleGraph.invalidateAll();
++  asked.length = 0;
++  saved.set(newStudentViewStorageKey('no-frame'), 'on');
++  delete document.documentElement.dataset.studentView;
++  const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const reactRoot = createRoot(container);
++  await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', next: { student: { id: 'no-frame' } } })); });
++  assert.match(container.textContent, /Opening/);
++  await React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 4200)); });
++  await settle();
++  assert.equal(container.textContent, 'StudentDashboardView week');
++  await React.act(async () => { reactRoot.unmount(); });
++});
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025..60756e563 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
++import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+@@ -78,6 +79,8 @@ export default defineConfig(() => {
+       // tests/platform/firstLoadRe2jsAlias.test.mjs).
+       alias: [
+         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
++        // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
++        ...(NEW_STUDENT_VIEW ? [STUDENT_HOME_ON_DEMAND] : []),
+       ],
+     },
+   }

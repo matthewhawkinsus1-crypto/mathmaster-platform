@@ -28,9 +28,8 @@ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assi
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
-/* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
-   not a script, so it does not matter which of the two arrives first. */
-html[data-question-layout='columns']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
+html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
 
 /* ------------------------------------------------------------ Columns (mock-up 04) */
@@ -126,6 +125,20 @@ html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*
 html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
+
+/* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+/* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+   strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
+@media (max-height: 31.24em) {
+  html[data-question-layout='stack'] :is(.sv-rail, .sv-top, .sv-bar) { display: none !important; }
+  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; padding-bottom: 0; }
+}
+/* Beside a task the strip is one row of today's buttons with no room for this one's words: its picture stays, and its
+   name for a screen reader. Where the row is still too wide (250%), it takes a second line instead of leaving the screen. */
+html[data-question-layout='stack'] .sv-q-full--strip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-question-layout='stack'] .sv-q-full--strip { position: relative; flex: 0 0 auto; }
+@media (max-height: 20em) { html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; } }
 
 /* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
 /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */

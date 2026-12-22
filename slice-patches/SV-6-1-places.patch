@@ -16,10 +16,10 @@ index 853ed9cee..673d6a8dc 100644
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
 new file mode 100644
-index 000000000..982a6ff2f
+index 000000000..2046cd7af
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-places.md
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +# The new student view's places: why each hunk has its box
 +
 +Lane `claude/lane-student-view-places`, slice 6: My Path, Recovery, the Test
@@ -34,9 +34,8 @@ index 000000000..982a6ff2f
 +
 +## Every hunk is (b)
 +
-+- **`src/app/lazyScreens.js`**: four screens are chosen in a fold whose off side
-+  is today's line, word for word, and My Rewards has one line in the folded
-+  block of slice 3. `tests/platform/helpers/newStudentScreens.mjs` reads the
++- **`src/app/lazyScreens.js`**: five screens are chosen in a fold whose off side
++  is today's line, word for word. `tests/platform/helpers/newStudentScreens.mjs` reads the
 +  file as the build ships it, for the tests that hold those lines.
 +- **`SectionRecoveryRunner.jsx`, `PathSessionPlayer.jsx`, `TestCycleCard.jsx`,
 +  `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props
@@ -223,10 +222,10 @@ index 000000000..61b322e45
 +}
 diff --git a/src/components/student/next/studentPlaces.css b/src/components/student/next/studentPlaces.css
 new file mode 100644
-index 000000000..1a8d1ab99
+index 000000000..4640853a5
 --- /dev/null
 +++ b/src/components/student/next/studentPlaces.css
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,83 @@
 +/*
 + * THE NEW LOOK OF MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS (the
 + * build's slice 6). Loaded only with src/app/student/next/StudentPlace.jsx, a
@@ -266,6 +265,10 @@ index 000000000..1a8d1ab99
 +/* The week's sessions two across on a laptop, so the whole week is on one screen. */
 +html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 +html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) > li > div { box-sizing: border-box; height: 100%; align-content: start; }
++
++/* What a Start could not do is said above the week's list. It stays under the top bar while the list is scrolled, so a
++   student who pressed a button far down a phone sees the answer. */
++html[data-student-frame='drawn'] .svp--path > div > main > :is([role='status'], [role='alert']) { position: sticky; top: calc(var(--sv-stack-height, 56px) + 8px); z-index: 5; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
 +
 +/* ------------------------------------------------------------ Recovery */
 +html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] { max-width: 1240px !important; padding: 12px 20px 28px !important; gap: 12px !important; }
@@ -410,10 +413,10 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..e5906d7e9
+index 000000000..e9494afb0
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,381 @@
 +/*
 + * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
 + * VIEW, IN A BROWSER (the student view build, slice 6).
@@ -431,6 +434,7 @@ index 000000000..e5906d7e9
 + *   - by keyboard alone: a Recovery answer is saved, kept after leaving with
 + *     the Up button and coming back; a My Path answer sends what it sends today;
 + *   - grades 6 and 7 are offered no calculator in a My Path session;
++ *   - on a phone, a Start that cannot start says why on the screen;
 + *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
 + *     way out that today does not have;
 + *   - a secure practice test, once started, is today's screen: no frame, the
@@ -510,6 +514,27 @@ index 000000000..e5906d7e9
 +  }
 +};
 +
++// The harness's school has published no practice, so a session cannot start, and My Path says why above the list.
++const startAnswers = async () => {
++  const { context, page } = await openPlace(PLACES[0], { size: PHONE });
++  const start = page.getByRole('button', { name: /^Start session [2-9] of/ }).last();
++  await start.scrollIntoViewIfNeeded({ timeout: 15000 });
++  await page.evaluate(() => window.scrollBy(0, 200));
++  const from = await page.evaluate(() => scrollY);
++  await start.click({ timeout: 15000 });
++  const notice = page.locator('[data-student-place] [role="status"]').filter({ hasText: 'does not have enough' });
++  await notice.waitFor({ timeout: 15000 });
++  await page.waitForTimeout(500);
++  const seen = await notice.evaluate((element) => {
++    const box = element.getBoundingClientRect();
++    const over = document.elementFromPoint(box.x + 30, box.y + box.height / 2);
++    return { top: Math.round(box.top), bottom: Math.round(box.bottom), clear: element.contains(over), bar: Math.round(document.querySelector('.sv-bar').getBoundingClientRect().top), head: Math.round(document.querySelector('.sv-top').getBoundingClientRect().bottom) };
++  });
++  check('My Path, 390: a Start that cannot start says why where the student is looking', from > 300 && seen.clear && seen.top >= seen.head && seen.bottom <= seen.bar, JSON.stringify([from, seen]));
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-notice-phone.png` });
++  await context.close();
++};
++
 +const measure = () => {
 +  const seen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getBoundingClientRect().width > 1;
 +  const words = (element) => (element.getAttribute('aria-label') || element.textContent).replace(/\s+/g, ' ').trim();
@@ -527,6 +552,8 @@ index 000000000..e5906d7e9
 +    try {
 +      const { context, page, errors } = await openPlace(place, view);
 +      const seen = await page.evaluate(measure);
++      // Opened by its address or by a button, a place is in the new look, and stays in it.
++      check(`${label}: drawn in the new look`, await page.evaluate(() => document.querySelectorAll('[data-student-place]').length) === 1);
 +      check(`${label}: no sideways scroll`, seen.sideways <= 0, `${seen.sideways}px`);
 +      check(`${label}: ${place.up ? 'one way out' : 'a place has no Up'}`, seen.exits.length === (place.up ? 1 : 0), JSON.stringify(seen.exits));
 +      check(`${label}: drawn ${view.dark ? 'dark' : 'light'}`, await page.evaluate(() => document.documentElement.dataset.theme) === (view.dark ? 'dark' : 'light'));
@@ -752,6 +779,7 @@ index 000000000..e5906d7e9
 +  ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
 +  reads: sameReads,
 +  recovery: async () => {
++    await startAnswers();
 +    await opensAtItsTop(VIEWS.find((entry) => entry.phone));
 +    for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
 +  path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
@@ -843,10 +871,10 @@ index 000000000..a34ebdc7b
 +);
 diff --git a/tests/platform/helpers/newStudentScreens.mjs b/tests/platform/helpers/newStudentScreens.mjs
 new file mode 100644
-index 000000000..d7604323b
+index 000000000..28e58940f
 --- /dev/null
 +++ b/tests/platform/helpers/newStudentScreens.mjs
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,27 @@
 +/*
 + * src/app/lazyScreens.js AS THE BUILD SHIPS IT, WITH NEW_STUDENT_VIEW OFF, for the tests that read its lines.
 + *
@@ -856,17 +884,19 @@ index 000000000..d7604323b
 + *     ? lazy(inPlace(<today's import()>, 'place'))
 + *     : <today's line>;
 + *
++ * or, for a student screen of its own, `studentScreen(inPlace(<today's import()>, 'place'), 'Opening …')`.
++ *
 + * This answers the source with each such choice replaced by its off side, today's line, which is what the build keeps
 + * (newStudentViewFold.test.mjs). It throws when a declaration uses the switch in any other shape, or when the two copies
 + * of today's line differ, so a test that reads its answer cannot pass on a screen that would not ship.
 + */
 +import assert from 'node:assert/strict';
 +
-+const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? lazy\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)\)\n {2}: (lazy\([^\n]+\);)$/gm;
++const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? (lazy|studentScreen)\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)((?:, '[^\n']+')?)\)\n {2}: ((?:lazy|studentScreen)\([^\n]+\);)$/gm;
 +
 +export const asShipped = (source) => {
-+  const shipped = source.replace(PLACE, (_, name, wrapped, today) => {
-+    assert.equal(`lazy(${wrapped});`, today, `${name}the new view must fall back to today's screen`);
++  const shipped = source.replace(PLACE, (_, name, by, wrapped, opening, today) => {
++    assert.equal(`${by}(${wrapped}${opening});`, today, `${name}the new view must fall back to today's screen`);
 +    return `${name}${today}`;
 +  });
 +  assert.doesNotMatch(shipped, /^export const [A-Za-z0-9]+ = globalThis/m, 'a declaration that uses the switch has this one shape');
@@ -874,10 +904,10 @@ index 000000000..d7604323b
 +};
 diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
 new file mode 100644
-index 000000000..e85203f79
+index 000000000..45aeb7d25
 --- /dev/null
 +++ b/tests/platform/newStudentViewPlaces.test.mjs
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,223 @@
 +// MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT VIEW
 +// (the student view build, slice 6). They stay today's screens. Held here:
 +// - placeScreen draws today's screen once, with the props it was given; alone
@@ -1039,8 +1069,9 @@ index 000000000..e85203f79
 +  for (const [, by, load] of called) assert.ok(shipped.includes(` = ${by}(${load}`), load);
 +  // Rewards says what today's says while it opens.
 +  assert.equal(source.split("StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')").length, 2);
-+  // Rewards is mounted in the folded block with the other new screens; no other call is left with the switch off.
-+  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('inPlace(').length, 1);
++  assert.equal(shipped.split('inPlace(').length, 1, 'no call is left with the switch off');
++  // Never through StudentNextScreen: a place opened by its address would settle on today's look before the frame is here.
++  assert.doesNotMatch(source, /withNextScreen\([^\n]*inPlace/);
 +});
 +
 +test('the box is fetched beside today\'s screen, and a box that cannot load leaves the screen alone', async (t) => {
