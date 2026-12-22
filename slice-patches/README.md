@@ -1,0 +1,13 @@
+# Grab the Graph: the patch
+
+| | |
+| --- | --- |
+| File | `slice-patches/01-grab-the-graph.patch` |
+| sha256 | `b5f1e00a8a3ee60cc666e0d1db3f27a24fb6b34e2e453ed8f9743b9466e5469f` |
+| Base commit | `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` |
+| Tree after | `87393e2d32732518fe1a72fdabe2c8688a22f993` |
+| Switch | `GRAB_THE_GRAPH`, off |
+
+Apply it with `git apply --index` on the base commit; `git write-tree` then gives the tree above.
+
+With the switch off, the built app is the same as main's: two exact builds, the base commit and this patch, with the same commit stamp and time, have no difference under `diff -r`. The patch holds its switch ledger records, its tests and its browser check. The results, and what was not checked, are in `docs/handoffs/lanes/build-grab-the-graph.md`.

@@ -1,0 +1,72 @@
+# Build: Grab the Graph
+
+Branch `claude/lane-build-grab-the-graph`, cut from main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9`. Built behind a switch that is off. Not merged, not deployed, nothing written to production data. The patch, its sha256 and the tree after are in `slice-patches/README.md`.
+
+## What it does
+
+With `GRAB_THE_GRAPH` on, a student matching an absolute value graph in the Transformations Lab (TEKS A2.6C) gets two handles on the grid.
+
+- The **vertex** slides the graph and changes h and k.
+- The **arm** makes the graph steeper or flips it and changes a. The student can also press anywhere on their own graph's arms to take hold of it.
+- The equation is rewritten as they drag. The a, h and k boxes stay beside it, and typing moves the graph.
+- By keyboard: Tab to a handle, arrow keys to move half a unit, Shift with an arrow to move five times as far. The focused handle has a ring and two guide lines. A screen reader hears the equation shortly after the movement stops.
+- One drag is one Undo.
+
+Both handles land on the half-unit grid. The arm's a is rise over run from the vertex, sent to four decimals (1/3 is sent as 0.3333).
+
+## What stays the same
+
+- The answer sent is still a, h and k. The server's grader is not changed.
+- `src/tools/shared/CoordinatePlane.jsx` is not touched, so every other tool that uses it draws from the same file. The handles are a layer on top of it.
+- Every other family and mode, an item with a b box, and a target that is off the half-unit grid keep today's panel. The "identify" mode keeps its boxes.
+- With the switch off, the built app is byte for byte main's.
+
+## Files
+
+Changed: `vite.config.js` (one import, one define), `src/tools/transformations/TransformationsLab.jsx` (two imports, one fold), `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (two rows), `tests/platform/forcedColorsStylesheet.test.mjs` (one line in its list of drawings).
+
+New: `grabTheGraphSwitch.js`, `grabTheGraphModel.js` and `grab/GrabTheGraph.jsx` in `src/tools/transformations/`; two tests in `tests/platform/`; the browser check `tests/browser/grabTheGraph.mjs` with its page and two configs; the switch ledger's four records and notes.
+
+## Checks
+
+Run on commit `ef04a7ccd`, whose tree is the patch's tree.
+
+| Check | Result |
+| --- | --- |
+| Full platform suite | 22,116 tests: 22,114 pass, 0 fail, 2 skipped (they need the emulator) |
+| Tools suite (`tests/tools`) | 2,029 tests: 2,029 pass, 0 fail, 0 skipped |
+| Off build against main's | no difference under `diff -r` |
+| Lint, writing standard, production build | pass |
+| First-load budget | within baseline |
+| Functions manifests | 280 and 4 functions, every definition identical |
+| Switch ledger | six hunks, all behind the switch |
+| Browser check, 1366x768 | 58 of 58: by mouse, by keyboard alone, typing, reload, dark, forced colours, phone width, Work View, and in the app with its bars |
+| Accessibility scan (axe) | the switch adds no finding |
+
+The new tests fail on main without the change. They also fail when the fold is removed, when the switch is turned on, and when a is rounded too far. The real grader accepts 1/2, 1/3 and 1/4 as dragged, and refuses a graph one grid step off.
+
+The first full run failed four platform tests and one tools test because of this change, and all five are fixed in the product. The panel moved to its own folder, the handle layer is named for the contrast themes, and the fold goes around the lab's whole panel so its six modes read as on main. One existing test gained a line: `forcedColorsStylesheet.test.mjs` lists every drawing, and the handle layer is now on its list. No test was loosened.
+
+## Not checked
+
+- A real screen reader. The words it is given were read from the page, not heard.
+- A real school Chromebook. The browser was desktop Chromium at 1366x768.
+- Dragging by touch.
+- Teacher review and View Student Work were not opened in a browser. No file of theirs changed, and the answer they read is the same a, h and k. A teacher who previews the live question does see the handles, as the integrator ruled.
+- The rules and emulator suites, and CI's other browser checks. No file they cover changed, apart from the lab behind the switch.
+
+## For the integrator
+
+- **CI does not run the browser check.** No workflow names `tests/browser/grabTheGraph.mjs`. As ruled, `scripts/lib/ciAreas.mjs` and the workflows are untouched. The small patch would be one path in the `student-runtime-browser-gates` area and one step after `newStudentViewBarText.mjs` in the same job. The check takes about 25 seconds and starts its own servers.
+- Turning it on is one line, `GRAB_THE_GRAPH = true`. `grabTheGraphFold.test.mjs` pins it to false, so that test changes with it.
+- `vite.config.js` will need a re-cut when the other waiting patches land.
+
+## Polish notes
+
+- The names "vertex" and "arm" are always shown. At the start they can sit on an axis number, and on a phone they are close together. They could hide after the first drag.
+- In the dark theme the a, h and k labels sit on a slightly lighter patch than the panel.
+- At 1366x768 with the app's bars, the grid and Submit fit on one screen only after the student scrolls to the question.
+- A drag still held when time runs out is not in the answer. Only a released drag is.
+- The arm's dot can be far from the vertex when a is small: at a = 1/3 it is three units across.
+- "Identify", where the student reads a, h and k off a drawn graph, could show the handles' equation as a check after it closes. Not built.
+- Parabolas would work with the same two handles. Not built.
