@@ -64,7 +64,7 @@ const DAY = 24 * HOUR;
  * LOOKBACK_MINUTES ago; OPEN's ends 2 minutes from now. So before reading the
  * clock this file waits, on the real clock and only when it must, until its
  * whole run falls inside one Chicago school day at least that far into it
- * (support/schoolDay.mjs): at most about 25 minutes, just after midnight.
+ * (support/schoolDay.mjs): at most 34 minutes, begun 10 before midnight (10 + 24).
  * These tests used to skip themselves within 75 minutes of midnight.
  */
 const PERIOD_MINUTES = 11;
