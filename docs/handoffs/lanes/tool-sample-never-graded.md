@@ -27,7 +27,7 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 
 **Decisions**
 
-- **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own.
+- **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own, or draw a picture with none (a sign chart whose factors are bare numbers had no critical points).
 - **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
 - **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
 - **An input the tool picks inside the author's own mathematics is not a gap**, such as the x of a composition. It is shown on screen.
@@ -35,9 +35,20 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 
 ## The count
 
-`node scripts/report-tool-data-gaps.mjs --project <id> --confirm-project <id>` is for the owner's terminal only. It reads two collections by field mask, writes nothing and prints counts by district, with no name, id or question. It has not been run on any real project.
+`node scripts/report-tool-data-gaps.mjs --project <id> --confirm-project <id>` is for the owner's terminal only. It reads two collections by field mask, writes nothing and prints counts by district, with no name, id or question. It has not been run on any real project. It goes to the owner as its own patch, ahead of the fix.
 
-Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 14 "has no effect" warnings to committed lessons and refuse none.
+It prints four counts, each by itself:
+
+| Count | Meaning |
+| --- | --- |
+| WRONG: the tool does not get the question's numbers | This fault. |
+| WRONG: a number line drawn over the author's numbers | `chooseNumberLine`: `src/problemGenerator.js` draws a target and choices for each student over the author's own. The screen and the mark both use the drawn target, so the student is asked and marked on a question the author did not write. Not fixed here. |
+| LOOK AT: one number left out | The tool uses the agreed value (h = 0). Usually meant. If the author misnamed it, a right answer is marked wrong: shown for a composed function and for a radical's index and power. |
+| CANNOT TELL: a line with slope 1 or intercept 0 | Import writes those for a number left out, so an honest y = 2x is counted too. An upper bound. |
+
+It cannot count a line whose author wrote `h` (import dropped it, and stored nothing or `h: 0`), nor a function whose family was left out.
+
+Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 14 "has no effect" warnings to committed lessons and refuse none. The count's own reading of 64 compiled lessons (1,795 questions) finds 0, 0 and 10 for its first three; the ten are eight matrix questions without an `operation` and two intervals without `maxClosed`.
 
 ## What a repair would be (listed, not done)
 
@@ -54,24 +65,24 @@ The owner has ruled against rescoring without his choice. For each question the 
 - **A stored lesson is not re-checked** until someone opens it in Pre-Flight or repairs it. The count finds them.
 - If the setting cannot be read within 4 seconds, the screen opens as before. The server reads it for itself.
 - The Response Inspector's replay and the preview of a recovered draft still show the old verdict. Neither writes a grade.
-- A misspelt name inside a list, such as one card's `label`, is not named. No tool shows its own example for one.
+- A misspelt name inside a list, such as one card's `label`, is not named in the warning. No tool shows its own example for one.
 - My Math Path has no such example: it does not issue a question whose data is missing (tested for every Path tool).
 - With the switch off, each section Recovery action reads one more settings document.
 
 ## Found beside it (raise only)
 
-- **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected.
+- **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected. It is the next patch, IMPORT-KEEPS-EVERY-NUMBER.
+- **`chooseNumberLine` draws over its author's numbers** (see The count). Its own patch, NUMBER-LINE-USES-THE-AUTHORS-TARGET. No committed lesson uses the action.
 
 ## Polish notes
 
 - A graph window given to the analysis actions (`findVertex` and the like) has no effect. The author is now told.
 - `solveLiteral` with `answer` rather than `acceptedAnswers` is never marked by the server (`no-answer-key`).
-- `chooseNumberLine` always redraws its numbers at random.
 
 ## Verify
 
 ```
-node --test tests/platform/toolSampleNeverGraded.test.mjs
+node --test tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataCount.test.mjs
 npm run test:challenge-finish      # includes tests/integration/toolDataGapsReport.test.mjs, in the emulator
 npm run ledger:switches
 ```
