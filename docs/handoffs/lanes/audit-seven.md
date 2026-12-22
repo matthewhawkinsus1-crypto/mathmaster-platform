@@ -14,16 +14,28 @@ Every number below is this lane's own unless it says otherwise. Product code and
 | T-1 secure navigation check | `8ae4454d87a8` | **TAKE** (a test only) |
 | SV-3-1, 3-2, 3-3, 3-4 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725`, `3780581b15c4` | **TAKE**, the four together, with 1c |
 | SV-4-1, 4-2, 4-2b Home | `615ba8089487`, `d0ad905ecb47`, `13806370ef96` | **TAKE**, after SV-3, with 1c |
-| 05-A question frame | `6148989e9753`; for the landing order `83cf6c717284` | **TAKE**, with 05-C, 1c and 05-D |
-| 05-C the Up place | `45c92eba8a83` | **TAKE**, with 05-A |
-| 05-A, 05-C, cut again on `32a5b9bb4` | `c0525b2d3c26`, `bcf4b1defd47` | Read and run; nothing owed. Their lane's gate is still running |
-| 05-D one full screen | `66bbe350fa56` | Read and run; land it with 05-E (below). Its lane's gate is still running |
-| 05-E, 05-F, 05-G | | With audit eleven |
-| SV-1c frame, top bar, More, full screen | `d1007a094655` | **TAKE**, with 05-D |
-| 2a to 2d, the Hide join | being cut again | Read on the earlier cuts; nothing blocking found |
+| 05-A question frame, on SV-4 | `44420841e744` | **TAKE**, with 05-C, 1c and 05-D |
+| 05-C the Up place, on SV-4 | `45e53d65a418` | **TAKE**, with 05-A |
+| SV-1c frame, top bar, More, full screen | `0213e3480fe8` on that 05-C (`d1007a094655` on the older one; same result) | **TAKE**, with 05-D |
+| 05-D one full screen | `66bbe350fa56` | **TAKE**, together with 05-E |
+| SV-2a, 2b, 2c, 2d Grades and Late Passes | `8ee4b5e7bc0c`, `30e81351cde7`, `6278b01a8856`, `57c25ea6fe0c` | **TAKE**, after 1c |
+| SV-2b-join-hide | `96080992f76f` (not `7dcd9c134b97`) | **TAKE**, beside 2b |
+| SV-2f under a Live Challenge round | `cada5dadb33e` | **TAKE**, after 2d |
+| T-2, T-3 (tests only) | `3f7b3f71cfcf`, `86133f85b36a` | **TAKE**, after 2f |
+| 05-E, 05-F, 05-G | | With audit eleven; 05-E is in my runs, the verdict is theirs |
 | SV-4-3, and the places lane's slice 6 | | With audit eleven |
 
-**One full platform suite is still owed, on the final stack** with 05-D, 05-E and 2a to 2d.
+**Nothing is owed by any lane on the patches above.**
+
+## The whole set together
+
+Order: SV-0, TV-1, T-1, SV-3-1 to 3-4, SV-4-1, 4-2, 4-2b, 05-A, 05-C, 1c, 05-D, 05-E, 2a, 2b, 2c, 2d, the Hide join, 2f, T-2, T-3. On main `3c11bfcef`, tree `83f461913423`.
+
+- **Full platform suite: 22,234 tests, 22,232 pass, 0 fail, 2 skipped.**
+- **Browser, switch on: 716 of 716.** Frame 110, Grades 89, Assignments and Home 74, bar text 12, leaving a secure Test 193, the question 238.
+- Switch off, the build is identical to main with SV-0 and TV-1. Ledger and lint exit 0.
+- **On the newer main, `870b3d781`**, the set applies without a clash and the ledger exits 0. Because #916 there changes Next in a secure Test, I ran both secure Test checks again: leaving a Test 193 of 193, moving inside one 610 of 610. Nothing else was rerun there.
+- Not in it: 05-F, 05-G, SV-4-3 and slice 6.
 
 ## SV-1c, on main `32a5b9bb4`
 
@@ -32,7 +44,7 @@ Under it: SV-0, TV-1, T-1, SV-3, SV-4, 05-A, 05-C. **Nothing owed.**
 - Trees `35261e67ff3b` before it and `9d224385d6fd` after, as stated. Ledger and lint exit 0. Switch off, the build is identical to main with SV-0 and TV-1.
 - Full platform suite: 22,183 tests, 22,181 pass, 0 fail, 2 skipped.
 - Browser, switch on: frame 100 of 100, leaving a secure Test 193, the question 193, Assignments and Home 70, bar text 12. In one busy run the frame gave 98 of 100, both in "every place opens at its top". That scene alone then passed three times, and the whole file passed again.
-- **Four of my planted faults are caught by nothing.** The code is right today; these are tests to add, not to wait for:
+- **Four of my planted faults were caught by nothing** until T-2:
   - A phone hides a save problem in the top bar.
   - Log Out forgets the full-screen choice.
   - Log Out leaves the page in full screen.
@@ -42,10 +54,11 @@ Under it: SV-0, TV-1, T-1, SV-3, SV-4, 05-A, 05-C. **Nothing owed.**
 
 ## 05-A, 05-C and 05-D, cut again
 
+Later the same evening A and C were cut once more, with two ledger records in key order. Nothing else changed, and the tree with 1c is the same (`67efa528a2f0`).
+
 - Trees as stated, to `5860ba17b64d` with 05-D. A and C change one style rule, one browser check and two tests from the cuts I took. With 05-D on top: switch-off build unchanged, ledger and lint 0, 191 related node tests pass, leaving a secure Test 193 of 193, frame 100 of 100.
 - **05-D fixes both gaps** (the forgotten full-screen choice, two ways out). Five faults of mine in it are all caught in the browser.
 - **Land 05-D with 05-E.** On 05-D alone, in a 683 by 384 window, Log Out in the strip's More starts at the bottom edge and must be scrolled to, so 05-D's own browser check fails (82 pass, 1 fail). The account menu in the top bar still has Log Out. With 05-E it is on the screen and the whole part passes.
-- No full platform suite of mine on 05-D yet.
 
 ## Slices 3, 4 and 5 in landing order
 
@@ -117,16 +130,13 @@ Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen p
 
 ## 1c to 2d, the frame, Grades and Late Passes
 
-**Will be owed on 2b**
-1. **Tests for a held grade.** Showing the Test Cycle breakdown, or the workload receipt's grade, while the teacher holds it is caught by neither the platform tests nor the browser check. The code is right today.
-2. **Tests for "Hide grade"** on the projected number, a past marking period's number and what a Late Pass could gain. Each was shown while hidden, and nothing failed.
+**Nothing owed.** The recut answers everything I had on the earlier cuts: a held or hidden grade shown in any place I could plant it now fails a test, and 2a no longer touches today's My Rewards.
 
-**Departures from the design that are not on the lane's page**
-1. The grade panel has no "Open the assignment", and no Google Classroom number.
-2. Work open on a Late Pass is not listed under "Raise my grade", on the side panel or the tab. The design puts it first. On a phone the Late Passes come last.
-3. On a phone the sections are a table, not the picture's four cards, and the numbers fill most of the first screen.
-
-**Suggested tests** (green in both): a phone shows a save problem in its bar; "Start" lands on the question it names; a past period offers no Late Pass; the last student's Late Pass uses.
+- Trees as stated, 2a `ffa10c5e0964` to 2d `9becfc4fb82a`, then 2f, T-2 and T-3 to `ef288afe8898`.
+- Seven faults of mine that nothing caught (four on 1c, three on Grades) are all red with T-2 and T-3.
+- **The first Hide join failed its own browser check on 2b.** It looked for "Show grade" in the button's text, which 2b's phone button splits over two lines. The page was right. Fixed in `96080992f76f`.
+- **2f:** Tab no longer reaches the places behind a round, and the account menu opens over it. With its first rule removed, 4 checks fail. The check draws a plain box with the games' own position rule. No one has opened a real Graph the Line round in the new view.
+- **Departures from the design** are now on the lane's page, with its questions for the owner. The numbers on a phone are one line, as in the picture.
 
 ## Teacher view: handed to audit nine
 
@@ -159,8 +169,6 @@ Raised only; none of these holds a patch.
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
 | The same, sideways order (05-A) | On a browser without the newer focus-order rule, Tab reaches the tools before Submit | The order on screen and by keyboard differ | Keyboard students on older browsers |
-| Any new student screen | Tab goes through the rail before "Skip to main content" | The skip link comes too late to skip anything | Keyboard students; on main since 1b |
 | Attendance, any press (P2) | "Student support note recorded. The event was added to the append-only student support history." beside "Attendance correction saved" | Two messages for one press, one in a programmer's words | Teachers |
 | Attendance on a laptop (P2) | The messages cover "Reason and earlier marks" on the rows under them | The next thing to press is hidden | Teachers |
 | Attendance on a phone (P2) | An empty band under "Reason and earlier marks" in every row | Long list for few students | Teachers |
-| Grades on a phone (2b) | The three numbers are stacked with a five-line sentence, so the list starts at the bottom of the screen; the picture has them in one row | The list is what the student came for | Students, new view |
