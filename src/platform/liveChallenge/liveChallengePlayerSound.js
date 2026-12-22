@@ -37,13 +37,17 @@ export const countdownCue = (lastStep, { running = false, step = null } = {}) =>
   return { step: null, cue: running && lastStep === 1 ? 'countdownGo' : null };
 };
 
+const asksForLessMotion = () => {
+  try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true; } catch { return false; }
+};
+
 /*
  * One Audio element per cue, made when first needed and used again, so a fast
  * round never piles them up. Off means none is made: no file is fetched.
  * A student who has not chosen gets sound, except with reduced motion asked
  * for, where it starts off.
  */
-export const createPlayerSound = ({ AudioClass = null, storage = null, reducedMotion = false } = {}) => {
+export const createPlayerSound = ({ AudioClass = null, storage = null, reducedMotion = asksForLessMotion() } = {}) => {
   const Sound = AudioClass || globalThis?.Audio || null;
   let store = storage;
   try { store = store || globalThis?.localStorage || null; } catch { store = null; }

@@ -80,9 +80,7 @@ const formatClock = (milliseconds) => {
 // This device's Live Challenge sound, for the live student screen only: a
 // teacher's dry run and practice never make one.
 function usePlayerSound() {
-  const [player] = useState(() => createPlayerSound({
-    reducedMotion: typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
-  }));
+  const [player] = useState(() => createPlayerSound());
   const [on, setOn] = useState(player.isOn);
   useEffect(() => () => player.dispose(), [player]);
   return { on, toggle: () => setOn(player.setOn(!player.isOn())), play: player.play };
