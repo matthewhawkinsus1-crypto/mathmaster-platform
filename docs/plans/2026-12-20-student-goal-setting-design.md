@@ -2,6 +2,8 @@
 
 **Design only. Nothing here is built.** Written 2026-12-20 on `claude/lane-goal-setting-design` (cut from `main` `0d98233`), for the owner, the builder lead and the audit lane. Every name and number in the pictures is invented.
 
+**Changed 2026-12-22 on the owner's answers (Q125 to Q129):** administrators neither dictate nor read goals inside the product, so the campus and district counts, their server function and their picture are taken out of this plan. The goals are the students' own, used by their teacher as evidence of their practice. The teacher's evidence page is the next slice and has its own design, `docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build`; where that page and section 3.5 here differ, that page governs.
+
 **Revised 2026-12-20 after the integrator's audit** (TAKE AS A DESIGN WITH CHANGES, eight changes): the worked-example plan corrected against the code; the ladder uses the mastery rule's own words; teacher clicks counted honestly, with a batched reply; the typed words expire on their own; the Path leaning toward a goal moved out of any first release; the goal card costs nothing where the feature is off; the per-teacher question set apart; the WWC sentence cited to its page.
 
 **It builds on, and does not replace, the think-tank page of 17 December** (`docs/plans/2026-12-17-student-goal-setting.md` on `claude/district-platform-phase2`, "Model A, one skill, three weeks", decisions D1 to D17). That page's records, its deletion, merge and class-move answers, and its "verdict from the mastery history" rule were audited twice and are kept here unless this page says otherwise. What this page adds:
@@ -22,7 +24,6 @@
 | `…/02-student-phone.html` | The offer on the phone's Home; step 1 (pick a skill); step 3 (the plan, in a sheet); My Path › My Progress |
 | `…/03-teacher.html` | The weekly card in the teacher's To Review list; the class Goals view with one student opened |
 | `…/04-evidence-export.html` | The printable evidence page for an appraisal conference |
-| `…/05-campus-district.html` | What a campus or district sees: counts only |
 
 ---
 
@@ -33,7 +34,7 @@
 - **Student:** about 60 seconds to set, 30 seconds a week to look back, never in the middle of work, "Not now" always works. Choices first; typing is optional and off unless the district turns it on.
 - **Teacher:** **nothing required.** One card a week in To Review ("4 reached, 2 asked for help, 3 stalled"). A week like the one in the pictures (2 asked for help, 4 reached their goal) is **4 clicks**: open the card, "Reply to the 2 who asked", Send, and one tap to tell the 4 who reached it. Opening a student's detail is 1 more click each, when the teacher wants it. The evidence page for T-TESS is **3 clicks per appraisal conference.**
 - **Evidence:** the student's goal and look-backs, their mastery record on that skill, and **what the teacher already did on that skill** (assignments with questions on it, Ask-my-teacher answers, Recovery, Path recommendations), all from records MathMaster already keeps, worded as "during", never "because".
-- **District:** counts only, by campus and course, the pilot report's small-numbers rule, **no per-teacher column and no leaderboard of any kind.**
+- **Campus and district administrators:** nothing (the owner's Q125 and Q129). A goal reaches an administrator only if the teacher chooses to share or export it.
 - **Never:** visible to other students, a grade, points, a rank, a score target, or a pop-up at sign-in.
 - **Honest limit:** the federal What Works Clearinghouse rates "teach students to examine their own data and set learning goals" as **Low** evidence. Its parts (specific near learning goals, self-monitoring, task-level feedback, a plan with a "when", no public ranking) are well or moderately supported; the whole is not proven to raise scores, and nothing should be sold as if it were (section 1).
 - **Cannot be switched on before** the district spine's stamping step: a goal must carry its district from its first write (section 5.2).
@@ -202,7 +203,7 @@ Design A, with five changes:
 1. **A plan with a "when"** (an implementation intention, section 1): "When I *get one wrong*, I will *look at a worked example before my next question*", from two short lists. The "I will" list holds only things MathMaster records the student doing, each checked against the code (3.1, "The plan's choices, checked"), so the look-back can say "you did it twice" truthfully. "Check my work before I submit" was dropped: nothing records it.
 2. **The look-back names an obstacle and can ask for help.** "What got in the way?" includes **"I want help from my teacher"**. That answer is the one thing the teacher's weekly card leads with.
 3. **The teacher's one-tap acknowledgement**, shown to the student on the goal card. Feedback from a person is what makes monitoring matter (section 1), but praise of the person ("Great job!") helps least. So the tap offers **sentences about the skill and the plan, built from the student's data** ("You moved up on 8.5I." "Your plan worked: you used the worked example 3 times."), with a free line only if the teacher wants one.
-4. **The evidence page** (3.5) and **the district counts** (3.7), designed now so the records carry what they need.
+4. **The evidence page** (3.5), designed now so the records carry what they need.
 5. **A teacher may suggest a skill** to a student who has not picked one (one tap); the student still chooses.
 
 **Rejected as the goal itself** (kept only as parts):
@@ -215,7 +216,6 @@ Design A, with five changes:
 | Helps the student (specific, near, chosen, monitored, with feedback) | Mostly; no "when", no way to ask | Yes | **Yes** |
 | Teacher work per week | ~0, but a table to scan | 4+ hours a unit | **0 required; 4 clicks in a typical week** |
 | Evidence for T-TESS | Goals only | Strong but manual | **Goals, look-backs and the teacher's own actions, on one page** |
-| District value | Counts | Hard to count | **Counts, by campus and course, small-numbers rule** |
 | Look-at-me risk | Low | Low | **Low** (section 6) |
 | Build size | 3 slices | Small | **9 slices** (5 are A's) |
 
@@ -319,7 +319,7 @@ MathMaster already shows students a "weekly goal" (sessions per week, graded). T
 
 ### 3.7 What a campus or district sees
 
-Counts only (picture 05): by campus and course, students who set a goal, did a look-back, moved up at least one level, asked for help; the most-chosen skills (a planning signal for coaches). Every count rounded to 5; a group under 10 students not shown, the pilot report's rule. **No per-teacher column in the district view in this design**; whether districts may ever see goal data by teacher is set apart as the owner's alone (section 9). A per-teacher "goal rate" is the fastest way to turn this into a look-at-me metric for teachers. A teacher's own numbers reach their appraiser only through the evidence page the teacher prints.
+**Nothing, inside the product** (the owner's Q125 and Q129, 2026-12-22). No screen and no function shows an administrator a goal, or a count of goals. A teacher may choose to share the evidence page they print.
 
 ---
 
@@ -331,12 +331,12 @@ A typed goal is a **child's free text in an education record.** The design keeps
 
 - **Off unless the district turns it on** (G5). With it off, every goal is built from choices and nothing is typed.
 - **At most 140 characters**, control characters stripped, as the Corrections reflection does (`functions/shared/testCycleReflection.mjs`).
-- **Who can read it:** the student and the teacher(s) of their class. Not other students, not the campus or district view, not the evidence page (unless the teacher ticks "include students' words", G12), not families until G13 says so.
+- **Who can read it:** the student and the teacher(s) of their class. Not other students, not an administrator, not the evidence page (unless the teacher ticks "include students' words", G12), not families until G13 says so.
 - **A fixed line beside the box:** "Only you and your teacher can read this. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time." Honest about what the box is.
 - **Gone when the goal ends, even if nobody ever opens it again** (the audit's change 4; the first draft cleared it only "at the first read", which left a child's words on a goal nobody opened). Three things, together:
   1. **The words live in their own record**, `studentGoalWords/{goalId}`, not on the goal, because Firestore's time-to-live deletes whole documents, not single fields.
   2. **That record carries `expireAt`** = the goal's `endsAt`, and a **time-to-live policy on `expireAt`** deletes it in the background without any read or job. Firestore removes expired documents some time after the time, not at the instant (the build checks the current Firebase documentation for the delay and states it in the privacy summary). **No collection on the platform uses time-to-live today** (`firestore.indexes.json` sets `"ttl": false` everywhere): this is the first, so it is an operator step in the release and a check in readiness.
-  3. **Every function that ends, settles or lists a goal deletes the words in the same write** (`setMyGoal` when a new goal replaces one, `updateClassGoal` when a teacher ends it, and `getMyGoal`, `listClassGoals`, `getGoalEvidenceReport`, `getGoalDistrictCounts` when they settle an ended goal), so a goal that *is* read never shows words past its end.
+  3. **Every function that ends, settles or lists a goal deletes the words in the same write** (`setMyGoal` when a new goal replaces one, `updateClassGoal` when a teacher ends it, and `getMyGoal`, `listClassGoals`, when they settle an ended goal; `getGoalEvidenceReport` writes nothing and never returns the words), so a goal that *is* read never shows words past its end.
   The record is listed `'district'` in the tenancy inventory and in the deletion lists, so a student's or a district's deletion removes it too. The choices, look-backs and verdict are kept with the student's other records.
 - **Ask my teacher's 500 characters** need the same decision (they are kept today with no end): G6b in section 9.
 
@@ -422,7 +422,6 @@ All three (`studentGoals`, `studentGoalCheckIns`, `studentGoalWords`) are **top-
 - Every function is wrapped in `withCallerDistrict` and listed under `studentGoals` in `DISTRICT_FEATURE_FUNCTIONS` (`functions/shared/districtFeatureGate.mjs`), so a switched-off district is refused on the server, not only hidden.
 - **Goals exist only where the district is known, not assumed** (the 17 December page and the restroom pass design's F1): stamping on, the caller's district claim present, and the class record naming the same district. Today stamping is off (`DISTRICT_TENANCY.stampNewWrites: false`), so **the feature cannot be switched on until the district spine's stamping step is done**. That is deliberate: a record born without its district is the expensive kind to fix.
 - The teacher's reads use the class's district and the teacher-of-record check the rules draft uses for other student records (`authorizedTeacher`, `teachesStudent`, `rosterInCallerDistrict` in `firestore.rules.district-draft`); the functions apply the same tests in code, since the browser never reads the records directly.
-- District counts read only the caller's district (`districtScope`) and apply the small-numbers rule before anything leaves the server.
 
 ### 5.3 The switch
 
@@ -454,7 +453,6 @@ New, all behind `studentGoals`:
 | `updateClassGoal` | Teacher of the class | End a goal; hide the student's words; with who and when |
 | `suggestClassGoal` | Teacher of the class | Suggest a skill to a student with no goal (later slice; G8) |
 | `getGoalEvidenceReport` | Teacher | The evidence page's tables for their own classes and dates; read-only |
-| `getGoalDistrictCounts` | Campus or district administrator | Counts only, small-numbers rule (later slice; G11) |
 
 Changed, not new: `permanentlyDeleteStudent` and `combineStudentAccounts` (through their lists), `reauthorizeStudentRecords` and its callers (a goal follows a class move). **With the switch off, each answers exactly as today**, pinned by a test, as the two-leads page requires. **No trigger and no nightly job:** an ended goal is settled by the first function that reads it.
 
@@ -473,7 +471,7 @@ Three blocks, `studentGoals/{id}`, `studentGoalCheckIns/{id}` and `studentGoalWo
 | 5 | **`listClassGoals`, `acknowledgeGoalCheckIns`, `updateClassGoal`, the teacher card and view** | Only the class's teacher (and root) gets answers; a teacher of another class, or of another district, refused; nothing writes to grades, Classroom or the gradebook (a test asserts no such write path); sorting puts "asked for help" first; no average or rank is computed; the batched reply sends one message per student who asked, in one call; an ended goal's words are deleted in the same write that settles it |
 | 6 | **`getGoalEvidenceReport` and the evidence page** | Only the teacher's own classes; students' words absent unless asked for; initials by default; the T-TESS quotes match a checked-in copy of the rubric text exactly; the words "because", "caused" and "led to" never appear in the page's generated text |
 | 7 | **Class move and merge** | An active goal follows a class move and the old teacher loses it; on a merge, goals stay with the retired account |
-| 8 | **`getGoalDistrictCounts` and the campus view** (if G11 says now) | Counts rounded to 5; under 10 not shown; shares from rounded counts; no teacher id or name in the answer; only the caller's district |
+| 8 | *Taken out* (the owner's Q129) | The administrators' counts are not built |
 | 9 | **`suggestClassGoal`** (if G8) | The student still chooses; the suggestion is deleted when the student sets a goal or after 21 days |
 
 **Not a slice of this design:** the weekly Path leaning toward the goal's skill. It changes what is graded; it is the owner's decision (section 9), and if ever built it is its own design.
@@ -488,7 +486,7 @@ Being adversarial with this design:
 
 | The risk | How it would happen | What the design does |
 | --- | --- | --- |
-| **"% of students with a goal" becomes the product** | A district sets a target; teachers make students click through; goals become a compliance ritual | No target anywhere; the district view leads with "moved up", not "set"; no per-teacher column; the card never blocks anything |
+| **"% of students with a goal" becomes the product** | A district sets a target; teachers make students click through; goals become a compliance ritual | No target anywhere; no administrator sees goals or counts of them; the card never blocks anything |
 | **The plan works against the verdict** | Any attempt made after a worked example is opened counts as *not independent*, a retry of the same question included (`attemptPolicy.mjs` 386 to 395); on My Path the review is carried forward to every later attempt on that item (`mathPath.js` 916 to 925); Mastered needs two successes on their own | The plan says "before my **next question**", so the next question can be their own; it is offered and counted on assignments only (3.1); the look-back shows "on your own" beside "with help"; the Mastered target says it needs tries on their own |
 | **Students pick the easiest skill** | Reaching the goal is what is praised | Every suggestion is a skill they are *close on*, not mastered; "moved up" counts; no points or badges for reaching; the teacher's acknowledgement goes as easily to a student who moved up as to one who reached |
 | **Mastery rises with practice, not learning** | The status moves because a student did many easy items | Mastered needs independent successes and a DOK-3 item; the district view says plainly that "moved up" is practice that showed up in the work, not a test result; the honest growth measure remains the pilot report's start/end check |
@@ -543,7 +541,7 @@ Each has a recommendation and what waits on it.
 - **G7. The teacher's acknowledgement shown to the student, as a sentence about the skill or plan (not "Great job!").** *Recommended: yes.* Waits: slice 5.
 - **G8. A teacher may suggest a skill (one tap; the student still chooses).** *Recommended: yes, as a later slice.* Waits: slice 9.
 - **G10. No points or rewards for setting or reaching a goal.** *Recommended: none.* Waits: nothing is built for it.
-- **G11. Campus and district counts (no names, small-numbers rule): in the first release?** *Recommended: later, after a pilot.* Waits: slice 8. (Whether districts ever see them by teacher is set apart below.)
+- **G11. Campus and district counts.** *Answered by the owner on 2026-12-22 (Q129): taken out of the plan.*
 - **G12. The evidence page: initials or names; students' words included?** *Recommended: initials; words left out unless the teacher ticks a box.* Waits: slice 6.
 - **G13. Families see goals?** *Recommended: later, opt-in by the teacher, through the family message feature.* Waits: nothing now.
 - **G14. Class move and merge.** *Recommended: as decided 17 December (D9, D10): a goal follows a class move; on a merge, goals stay with the retired account.* Waits: slice 7.
@@ -557,6 +555,6 @@ Each has a recommendation and what waits on it.
 - **Paid or core?** Whether goal setting is part of the base platform or a paid feature, and its price.
 - **Marketing it as T-TESS evidence.** Whether and how sales material names T-TESS, and its wording (with counsel). The quotes in section 1.2 are exact, but saying the product "supports" a dimension is a claim.
 - **The district agreement's data elements.** Whether the agreement's list of data collected must name "student goals and reflections" before any district turns this on, and how (counsel).
-- **Whether districts may ever see goal data by teacher** (from the first draft's G11). Employment and appraisal policy as much as product; this design shows none.
+- **Whether districts may ever see goal data by teacher.** *Answered by the owner on 2026-12-22 (Q125): no, unless the teacher chooses to share or export it.*
 - **Whether the weekly Path should ever lean toward a student's goal** (the first draft's G9). It changes what a student is graded on (`functions/shared/weeklyPathGrade.mjs` 127 to 134, sent to Classroom). If ever: a teacher's class setting, off by default, after a pilot, never a student's choice, and its own design. Not in any release this page proposes.
 - **The 17 December page's D7, D8 and D13**, now answered or overtaken: D7 by section 1.2, D8 above, D13 by section 5.1.
