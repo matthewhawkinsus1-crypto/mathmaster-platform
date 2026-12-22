@@ -7,19 +7,26 @@ Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5
 | WRITING-STANDARD | `main` | nothing | No. Tests and a list. |
 | MOVING-EQUATIONS | the patch above | `MOVING_EXPLANATIONS`, off | No. |
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
-| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. But it **needs the owner's yes on 20 bytes of first load** (below). |
+| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds about 50 bytes to the first load, which the owner accepted (below). |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
 | TIPS-RENAME | `main`, alone | **no switch** | **Yes. The owner's own yes is needed.** |
 
-Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for the 20 bytes; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
+Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
-## NOTES-CLOZE needs the owner's yes on 20 bytes of first load
+## NOTES-CLOZE adds about 50 bytes to the first load, and the owner accepted that
 
-**Do not open it until the owner answers.** With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load.
+With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load. On 22 December the owner accepted this exception, question Q156: **about 50 bytes, 0.05 KB, as downloaded**, as the integrator passed it on. That is a yes to the bytes, not to merging. 
+
+**Open: which figure the 50 is held to.** Against `main` it is within it; against the slice below it is not, because MOVING-EQUATIONS and MOVING-GRAPHS happen to make the download 11 bytes smaller. I have asked the integrator, and I do not push this patch until that is answered.
+
+| As downloaded | `main` | After MOVING-GRAPHS | After NOTES-CLOZE | Over `main` | This slice alone |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A student's Home | 707,527 | 707,516 | 707,569 | +42 | +53 |
+| A teacher's Home | 821,226 | 821,215 | 821,276 | +50 | +61 |
 
 - **Why they are there.** The form that adds none hands the question a second group of props. I tried it, and it breaks `App hands QuestionEngine no function or object made in its render` (`tests/platform/questionEngineStableProps.test.mjs`), at `assert.equal(spreads.length, 1, 'one spread: the handlers')`: 2 where it wants 1. That test keeps the question from being drawn again on every render, so I left it as it is.
 - **The baseline does not move.** `scripts/first-load-baseline.json` is untouched, and the budget check passes without a change to it.
-- **As downloaded (compressed), everything up to and including this patch against `main`:** a student's Home is 707,569 bytes against 707,527 (+42), and a teacher's 821,276 against 821,226 (+50). The check stops at 709,627 and 828,676. These count the renamed files and variables too, so they are more than the 20.
+- **The check itself stops at** 709,627 bytes for a student's Home and 828,676 for a teacher's.
 
 ## Gates
 
