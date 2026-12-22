@@ -32,7 +32,7 @@ A My Math Path question can carry a dot plot, box plot, histogram, bar graph or 
 - **The picture is held to its numbers.** The test reads each mark against the numbers printed on its own axis, on 8 draws of each question: every line of a box plot, the top and foot of each bar, each dot, and the key of a stem-and-leaf plot.
 - **Planted faults:** 16 of 16 turned a test red. Then 7 of 7 more, including the four audit eight planted (median line, whisker, bars at half height, stem-and-leaf key). Then 3 of 3 for the contrast theme names.
 - **Screens** looked at with the switch on: 1366x768, 390 wide, dark, and 390 wide with text at 1.5 times. I also looked at a dot plot, box plots, a histogram and a bar graph in a dark and a light contrast theme. No sideways scroll and no words on top of each other.
-- **Suite:** running; the result will be added here. **Lint** and the **ledger** exit 0.
+- **Suite:** 22,142 pass, 0 fail, 2 skipped. **Lint** and the **ledger** exit 0.
 
 ## For whoever lands it
 
