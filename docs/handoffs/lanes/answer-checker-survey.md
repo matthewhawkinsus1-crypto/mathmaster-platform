@@ -7,11 +7,13 @@
 
 ## Polish notes
 
-Things seen in passing that fall short of a commercial product. Raised only; nothing here is fixed by this lane.
+Things seen in passing that fall short of a commercial product. Newest at the top. Raised only; nothing here is fixed by this lane.
 
-| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-| --- | --- | --- | --- |
-| Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." | It is written for the teacher but shown to the student, who cannot replace a round | Students. Main's own draws never reach it from the bank; a safeguard is part of the Live Challenge patch |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any number answer box: open a question that asks for a number and type the number and its unit in words | Letters turn into math symbols while typing. "40 visitors" shows as "40visit ∨ s", "40 candles" as "40c ∧ les", "40 adults" as "40adu < s", "40 points" as "40po" and an integral sign with an empty box, "40 floors" as "40" and an s in floor brackets. The space after the number is lost as well. The unit patch marks these right; it does not change how they look | yes | student, teacher (preview), visitor | `src/platform/math/mathInlineShortcuts.js`, which already turns off two such shortcuts | the words typed into the real answer box on the test page `tests/browser/answerRoundTrip.html`, main `53cb8403c` |
+| My Math Path, Algebra I, the question about a line's intercepts and features (`mm_A_3C_v2_multi-feature-intercepts`), its 2nd version | Six answer boxes that are never marked: only the graph counts. A student can fill them wrongly and hear nothing about it | yes | student | `functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json`, from line 7767 | the bank's own question, issued and marked by the server's code; not looked at on screen |
+| Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." It is written for the teacher and shown to the student, who cannot replace a round | yes, if it appears. Main's own draws from the bank never reach it; the Live Challenge patch adds a safeguard | student | `src/components/liveChallenge/LiveChallengeFieldQuestion.jsx`, line 274 | none; read in the code |
 
 ## A worked example can state a number the question accepts
 
