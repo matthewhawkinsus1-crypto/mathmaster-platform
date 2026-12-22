@@ -25,7 +25,7 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` (the part for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | 22117 tests, 22112 pass, 3 fail, 2 skipped |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` (the part for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | not run yet |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` (the part for this patch) | `b333dfd00091b4cb05b80f2af1840d430e011e7b` | `475bcbb8e3c0569570458d1746c36d78d6981b8df1252d7eeb0f88b01b07ce95` | 3 | not run yet |
 | `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `4c3c5d0abfce21ef273d459bbd846696c7515683` | `d55a0de41da6fde164d7517b43d9b72581cc7f7e581a65928993af2d2a59b27d` | 4 | not run yet |
 
@@ -44,6 +44,7 @@ With the switch on (measured on a build made for the purpose, never shipped): th
 No file of today's planes tool (the Systems Workspace's 3D model) is touched, and nothing in `CoordinatePlane.jsx` or the Transformations Lab.
 
 - Patch 1, one switched line or block each: `functions/shared/learningDesignSwitches.mjs`, `vite.config.js`, `src/tools/toolCatalog.js`, `toolRegistry.js`, `toolCapabilities.js`, `toolSchemas.js`, `toolStatePersistence.js`, `workViewInventory.js`, `src/platform/mobile/mobileToolProfiles.js`, `src/dev/MathToolsLab.jsx`, `functions/shared/questionValue.mjs`, `functions/shared/serverGrading/gradingManifest.mjs`, `functions/shared/serverGrading/toolGraders.mjs`, `functions/shared/submissionIngestion.mjs`, and a row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`.
+- Patch 2, test support only, not yet seen by the integrator: `tests/platform/forcedColorsStylesheet.test.mjs` (one line in `CANVASES`), `tests/platform/fixtures/toolDraftScenes.mjs` (one scene in `TOOL_DRAFT_SWITCHED_SCENES`; a second in patch 3; both re-shaped to named planes in patch 5), `tests/platform/helpers/toolDraftRender.mjs` (one line in `SWITCH_DEFINES`).
 - Patch 5, agreed by the integrator, one switched line or block each (line numbers as on the branch's tip):
   - `src/platform/contract/authoringIntentV5Core.js`: line 28 (the import); lines 1205 to 1209 (a question with a `planeSpace` block goes to the tool); lines 2461 to 2466 (the block is compiled to the tool's question).
   - `src/platform/preflight/assignmentV5PreflightModel.js`: lines 35 and 36 (two imports); lines 321 to 323 (the Plane Space check joins Pre-Flight).
@@ -178,27 +179,7 @@ finished 21:25:12Z
 
 ### PLANE-SPACE-2-BUILD
 
-```
-PATCH PLANE-SPACE-2-BUILD  head 5700c5ff47aadad7e694e9269cc757b9f4610a3f  tree 4c3bbee5b0ee258d40c88a56a6cd6755c3756c0a
-started 21:38:30Z
-lint: exit 0 ; lines naming planeSpace: 0
-tests/tools: exit 0 ; # tests 2065 # pass 2065 # fail 0 # skipped 0 
-off build: exit 0 ; files 783
-off build against main's, every file: diff exit 0 ; lines of difference 0
-first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
-on build: exit 0 ; files 788
-first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.2 KB gzip in 194 files teacherHome: 802.3 KB gzip in 233 files First-load budget: within baseline. 
-on build, files naming the tool: 5 ; PlaneSpace-3cUi3dCJ.js 18042B PlaneSpace-u3gQ9V6Z.css 4175B planeSpace-DzU5UBiK.js 221B planeSpace-YEJxPWIM.js 776B planeSpaceMath-ICOc_aIv.js 6109B 
-build:firebase: exit 0
-functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
-check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
-audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
-test:platform: exit 1 ; # tests 22117 # pass 22112 # fail 3 # cancelled 0 # skipped 2 # todo 0  ; real	46m28.452s
-not ok 6255 - every canvas a screen paints is listed, and the graph workspace's drag images are drawn in the theme's Highlight
-not ok 11158 - no student-facing tool renders an Undo or Redo of its own
-not ok 20648 - every field a tool keeps in its draft is rendered by a scene, so none escapes the sweep
-finished 22:29:04Z
-```
+The gates for this patch have not finished yet. This page is updated when they do.
 
 ### PLANE-SPACE-3-TURN
 
