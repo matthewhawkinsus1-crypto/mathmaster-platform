@@ -10,9 +10,12 @@
 2. **The state test is changing.** STAAR ends in 2027. The Student Success Tool (SST) replaces it from the 2027–28 school year. Our pages speak only of STAAR.
 3. **The same law limits practice tests.** From 2027–28 a district or campus may not require most practice or vendor-made standards tests in grades 3 to 8.
 4. **The teacher evaluation system is changing too.** T-TESS 2 is recommended for 2027–28 and statewide in 2028–29.
-5. **Our biggest gaps are not about math.** They are keeping two districts' data apart, a privacy agreement we can sign, and an accessibility report a person has tested.
+5. **The state's 2027 review is closed to new products.** The last day to apply was 2 September 2026. The next chance is Cycle 2028, for classrooms in 2029–30.
+6. **Our biggest gaps are not about math.** They are keeping two districts' data apart, a privacy agreement we can sign, and an accessibility report a person has tested.
 
-**Contents:** [the ten gaps](#the-ten-gaps-in-order) · [first-meeting list](#what-to-hand-a-coordinator-at-the-first-meeting) · [the calendar](#the-calendar) · [the full table](#the-full-table) · [what I could not read](#what-i-could-not-read)
+**Contents:** [the ten gaps](#the-ten-gaps-in-order) · [exact words to act on](#exact-words-the-owner-will-act-on) · [first-meeting list](#what-to-hand-a-coordinator-at-the-first-meeting) · [the calendar](#the-calendar) · [the full table](#the-full-table) · [what I could not read](#what-i-could-not-read)
+
+**With this page:** [our first look at the state's math rubric](math-quality-rubric-first-look.md) · [every place that says STAAR or T-TESS](staar-and-t-tess-wording-list.md)
 
 ---
 
@@ -25,10 +28,10 @@ The order is by what stops a purchase first. Row numbers point to the full table
 | 1 | **A second district cannot be held safely yet.** Separation is not enforced, and the administrator account belongs to the first district. | A technology director will ask. The honest answer today is no. | The January switches and the company account, already planned. | 17 |
 | 2 | **No privacy agreement is ready to sign.** The exhibits are not written, export and deletion have never run live, and there is no insurance. | No signed agreement, no student data. | Fill in Exhibits A and B, run one real export and deletion, get the insurance quote. | 16 |
 | 3 | **The accessibility report is an unsigned draft.** No person has tested with a screen reader, and the teacher's side is not covered. | Districts must meet the standard from 26 April 2027 or 26 April 2028, including for products they license. | Book the reviewer, fix what is found, publish a signed report and a dated plan. | 20, 21 |
-| 4 | **Our words lean on STAAR and T-TESS, and both are ending.** | A coordinator planning 2027–28 already knows. It makes us look out of date. | One page on SST, new wording, and a rule for how our tests are described under the practice-test limit. | 9 to 14, 24 |
-| 5 | **Our TEKS evidence is too thin to check.** We say which standard a question family is tagged to. We do not show each part of the standard, in student and teacher materials, with a link. No outside person has checked it. | This is the first thing a coordinator opens. | Start with Algebra I: a table of every part of every standard, with links. Then a Texas math specialist reads it. | 4, 5 |
+| 4 | **Our words lean on STAAR and T-TESS, and both are ending.** | A coordinator planning 2027–28 already knows. It makes us look out of date. | One page on SST, new wording, and a rule for how our tests are described under the practice-test limit. The places to fix are [listed by file and line](staar-and-t-tess-wording-list.md). | 9 to 14, 24 |
+| 5 | **Our TEKS evidence is too thin to check.** We say which standard a question family is tagged to. We do not show each part of the standard, in student and teacher materials, with a link. No outside person has checked it. We have few written guides for teachers, leaders or families. | This is the first thing a coordinator opens. | Start with Algebra I: a table of every standard and its parts, with links. Then a Texas math specialist reads it. Next, the five short documents in [the rubric first look](math-quality-rubric-first-look.md#what-to-write-first). | 4, 5, 6 |
 | 6 | **Grades 6 to 8 are practice only.** There are no lessons, and 12 personal financial literacy standards have nothing. | We cannot say a middle school course is covered. | Write the 12 missing sets first. Until then, offer grades 6 to 8 as practice. | 5, 6 |
-| 7 | **We are not state-reviewed.** | A district cannot use the $40 fund on us. 129 supplemental math programs were approved in the 2025 cycle. | Say it plainly and early. Find the Cycle 2027 dates and decide whether to apply. | 1 to 3 |
+| 7 | **We are not state-reviewed.** | A district cannot use the $40 fund on us. Others are on the list: by my count, at least 11 publishers have an approved Algebra I supplement. | Say it plainly and early. **Cycle 2027 closed on 2 September 2026.** Decide in spring 2027 whether to prepare for Cycle 2028. | 1 to 3 |
 | 8 | **Parents have no way in.** | State law tells a district that assigns materials through an online portal to give each parent a login. | A read-only parent view, or an agreed way for the district to show parents the materials. | 8 |
 | 9 | **Rosters are by hand.** No ClassLink, Clever or LTI, and only one gradebook connection. | A larger district may stop here. A small one may not. | Finish the roster file import, then start the ClassLink and Clever talks. | 18, 19 |
 | 10 | **The buying file is thin.** No price, outside security test, stated backups or support hours. | Purchasing cannot open a file without these. | A price, a support page, a backup test, and the vendor papers gathered in one folder. | 22, 23, 25 |
@@ -36,6 +39,65 @@ The order is by what stops a purchase first. Row numbers point to the full table
 **Read before any free pilot or price is offered:** row 23. State law says a publisher must give Texas its lowest price in the United States, and must give material free "to the same extent" as it does to any other district.
 
 **Also worth knowing:** student goal setting is a core feature by the owner's ruling, but students have no screen for setting a goal yet ([design](../../plans/2026-12-22-teacher-goal-evidence-page.md)). It cannot be shown at a first meeting.
+
+---
+
+## Exact words the owner will act on
+
+Copied from the official pages on 22 December 2026. The plain words after each are my reading, not legal advice.
+
+### A. STAAR ends, and practice tests are limited
+
+**The end of STAAR.** <https://tea.texas.gov/taa-letters/school-year-2027-28-student-assessment-testing-calendar> (TEA, 19 March 2026)
+
+> "replaces the State of Texas Assessments of Academic Readiness (STAAR®) starting with the 2027–28 school year (the last administration of STAAR will be spring 2027 for grades 3–8 and December 2027 for end of course)"
+
+**The limit.** Education Code §39.0263, <https://tcss.legis.texas.gov/resources/ED/htm/ED.39.htm>
+
+> (a) "'benchmark assessment instrument' means a district-required or campus-required assessment instrument that is administered to all or most students for a subject or course in a particular grade level and that is not directly linked to instructional material recently covered in the classroom. The term includes an assessment instrument designed to prepare students for a corresponding state-administered assessment instrument, such as: (1) a practice test; (2) a nationally norm-referenced assessment instrument; (3) a district-created standards assessment; or (4) a vendor-created assessment of state standards."
+>
+> (b) "a school district or campus may not administer to any student: (1) in grades three through eight, a benchmark assessment instrument other than an alternative assessment instrument under Section 39.023(q); and (2) in a grade other than the grades described by Subdivision (1), more than two benchmark assessment instruments during a school year before the administration of an end-of-year or end-of-course assessment instrument."
+>
+> (c) "The prohibition prescribed by this section does not apply to: … (2) an independent classroom examination designed or adopted and administered by a classroom teacher"
+
+**When it starts.** TEA's HB 8 questions, assessment question 3, <https://tea.texas.gov/data-reports/staar/hb-8-faq-update.pdf>, on whether the old rule still applies:
+
+> "Yes, but only through 2026–27. The changes to TEC §39.0262 and §39.0263 are not effective until the 2027–28 school year."
+
+**In plain words:** a teacher's own test is fine. A practice test that a district or campus requires of everyone is not allowed in grades 3 to 8 from fall 2027, and is limited to two a year in high school.
+
+### B. T-TESS 2
+
+<https://tea.texas.gov/taa-letters/t-tess-2-update-and-implementation-survey> (TEA, 12 November 2026)
+
+> "2026–27: Pilot implementation, planning, and statewide preparation."
+> "2027–28: Recommended implementation year for school systems adopting T-TESS 2."
+> "2028–29: Full statewide transition to T-TESS 2."
+> "Note: The pilot rubric continues to be refined based on feedback and learnings from pilot districts."
+
+**In plain words:** both names will be in use during 2027–28. The rubric's words may still change.
+
+### C. A login for every parent (gap 8)
+
+Education Code §26.006(e), <https://tcss.legis.texas.gov/resources/ED/htm/ED.26.htm>
+
+> "Each school district and open-enrollment charter school that uses a learning management system or any online learning portal to assign, distribute, present, or make available instructional materials as defined by Section 31.002 to students shall provide login credentials to the system or portal to each student's parent."
+
+**In plain words:** the duty is the district's. If teachers assign work in MathMaster, a district may ask us for parent logins. **NOT VERIFIED:** how TEA applies this to a supplement. I found no TEA guidance.
+
+### D. Lowest price, and free material on equal terms
+
+Education Code §31.151(a), <https://tcss.legis.texas.gov/resources/ED/htm/ED.31.htm>. A publisher:
+
+> (1) "shall furnish any instructional material the publisher or manufacturer offers in this state at a price that does not exceed the lowest price at which the publisher offers that instructional material for adoption or sale to any state, public school, or school district in the United States;"
+>
+> (2) "shall automatically reduce the price of instructional material sold for use in a school district or open-enrollment charter school to the extent that the price is reduced elsewhere in the United States;"
+>
+> (3) "shall provide any instructional material or ancillary item free of charge in this state to the same extent that the publisher or manufacturer provides the instructional material or ancillary item free of charge to any state, public school, or school district in the United States;"
+
+Who counts as a publisher, §31.002, same page: "'Publisher' includes an on-line service or a developer or distributor of electronic instructional materials." The penalty, §31.151(b): the State Board "may impose a reasonable administrative penalty against a publisher or manufacturer who knowingly violates Subsection (a)."
+
+**In plain words:** one price list, and one free offer on the same terms for any Texas district. **NOT VERIFIED:** whether a short trial counts as "free of charge". No ruling found; ask an attorney.
 
 ---
 
@@ -87,14 +149,18 @@ The order is by what stops a purchase first. Row numbers point to the full table
 | 4 January 2027 | Last day for revisions to programs the state proposed to reject. | [TEA letter, 3 Dec 2026][imra26] |
 | 1 to 5 February 2027 | SST field test in chosen schools: grades 3 to 8 math and Algebra I. | [TEA field test page][ft] |
 | **26 February to 15 April 2027** | **The state ordering system (EMAT) is closed.** | [TEA certification page][cert] |
+| 5 March 2027 | Publishers already chosen for review Cycle 2027 hand in their products. We are not one of them. | [Cycle 2027 request][rfim27] |
 | By 1 April 2027 | TEA "recommends" that districts finish the yearly certification that students have materials for every standard. The board approves it in an open meeting. | [TEA certification page][cert] |
 | Spring 2027 | Last STAAR for grades 3 to 8. | [TEA letter, 19 March 2026][calendar] |
 | **26 April 2027** | **Accessibility rule starts for areas of 50,000 or more people.** | [28 CFR 35.200][ada] |
+| About summer 2027 | **Watch for the Cycle 2028 application.** My guess from last year: Cycle 2027 opened on 30 June 2026 and closed on 2 September. The state says only that 2028 information "will be coming soon". | [Future cycles][future] |
 | August 2027 | School opens with SST and the practice-test limit. T-TESS 2 is "recommended". | [Education Code ch. 39][ed39]; [T-TESS 2 letter][ttess2] |
 | After 1 September 2027 | The next $40 per student arrives. A new two-year period starts. | [TEA funding page][fund] |
+| 15 to 19 November 2027 | The State Board votes on Cycle 2027 products. | [Cycle 2027 request][rfim27] |
 | December 2027 | Last STAAR Algebra I. | [TEA letter, 19 March 2026][calendar] |
 | 26 April 2028 | Accessibility rule starts for smaller areas. | [28 CFR 35.200][ada] |
 | 2028–29 | T-TESS 2 statewide. First classroom year for programs approved in review Cycle 2027. | [T-TESS 2 letter][ttess2]; [multi-year plan][multi] |
+| 2029–30 | First classroom year for programs approved in Cycle 2028. | [Multi-year plan][multi] |
 
 **My reading, not a source:** for a fall 2027 start, a first meeting in January or February is best. The coordinator then has time before the spring board meetings, and the district can still order from mid-April. A meeting in May is late.
 
@@ -110,13 +176,13 @@ The order is by what stops a purchase first. Row numbers point to the full table
 
 | # | Item | Who asks | The source, quoted | In plain words | Where we stand | What closes the gap |
 |---|---|---|---|---|---|---|
-| 1 | Is it state-approved (IMRA)? | IC, P, B | District money may buy "instructional materials, regardless of whether the instructional materials are on the list of approved instructional materials" ([Education Code §31.0211(c)(1)(A)][ed31]). Programs neither approved nor rejected "may continue to be used and purchased with [IMTA] or local funds" ([TEA letter, 3 Dec 2026][imra26]). | Approval is not needed to buy. A **rejected** product may not be used at all (§31.024). | **Missing.** We have not been reviewed. Nothing in the repository mentions IMRA. | Say it first. Prepare the sentence in the first-meeting list. |
+| 1 | Is it state-approved (IMRA)? | IC, P, B | District money may buy "instructional materials, regardless of whether the instructional materials are on the list of approved instructional materials" ([Education Code §31.0211(c)(1)(A)][ed31]). Programs neither approved nor rejected "may continue to be used and purchased with [IMTA] or local funds" ([TEA letter, 3 Dec 2026][imra26]). | Approval is not needed to buy. A **rejected** product may not be used at all (§31.024). | **Missing.** We have not been reviewed. We are on neither the [approved list][approved] nor the [rejected list][rejected] (both read 22 December 2026). In the 2025 cycle alone, "129 are supplemental math programs" ([TEA letter, 11 Dec 2025][imra25]). | Say it first. Prepare the sentence in the first-meeting list. |
 | 2 | Can the $40 fund pay for it? | P | The extra $40 is only for material "reviewed by the agency", "placed on the list of approved instructional materials", and able to be in a parent portal ([§48.307][ed48]). | Not for us today. The regular allotment and local money can. | **Missing.** | Decide on row 3. |
-| 3 | Will it be reviewed? | IC | "The SBOE has not established a minimum quality score required for approval" ([Publisher Handbook, phase 3][ph3]). Of the programs approved in 2025, "129 are supplemental math programs" ([TEA letter, 11 Dec 2025][imra25]). Math is planned again for 2027, for classrooms in 2028–29 ([multi-year plan][multi]). | The review is open to supplemental math. It costs work: links for every part of a standard, an editorial check, a parent portal, fixed components and prices. A weak entry can end on the rejected list. | **Missing.** For 2026 the first form was due 31 October 2025, so 2027's date may have passed. **NOT VERIFIED**; the state board's site would settle it. | Look up the dates on `sboe.texas.gov`. Do not enter before rows 4, 8 and 20 are ready. |
-| 4 | Proof of TEKS coverage | IC | Publishers give correlations "for materials designed for student use and materials designed for teacher use", with "evidence of coverage of each student expectation, in the context of the lesson" ([19 TAC §67.23(d)][tac67b]). "You must provide at least two citations for each breakout" ([Handbook, phase 3][ph3]). | A standard is split into parts, called breakouts. Each part needs two exact links. These are review rules, but coordinators know this form. | **Partly.** Every family names one standard: [alignment summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** breakouts, teacher materials, links, an outside check. | A breakout table for Algebra I first. The breakout lists are on a site I could not open. |
+| 3 | Will it be reviewed? | IC | "The deadline for Response Form A is Wednesday, September 2, 2026, at 11:59 p.m. CDT." Approved Cycle 2027 products are sold "beginning in the 2028–29 school year". There is no "minimum quality score required for approval" ([Cycle 2027 request][rfim27]). Cycle 2028 is planned and includes supplemental math for K–12 ([multi-year plan][multi]). | The review is open to supplemental math once a year. It costs work: links to the rubric and standards, an editorial check, an outside accessibility test at our cost, a parent portal, fixed parts and prices. A weak entry can end on the rejected list, and then no Texas school may use it. | **Missing, and Cycle 2027 is closed.** I found nothing in the repository that says we applied. | Decide by spring 2027 about Cycle 2028. Do not enter before rows 4, 8 and 20 are ready. |
+| 4 | Proof of TEKS coverage | IC | Publishers give correlations "for materials designed for student use and materials designed for teacher use", with "evidence of coverage of each student expectation, in the context of the lesson" ([19 TAC §67.23(d)][tac67b]). "You must provide at least two citations for each breakout" ([Handbook, phase 3][ph3]). For supplements the newest document says: "Publishers of supplemental materials must demonstrate coverage of any SE the publisher claims the materials cover" ([Cycle 2027 request][rfim27]). An SE is one lettered standard, such as A.5(A). | A standard is split into parts, called breakouts. A full course must link every part. The newest document speaks of whole standards for a supplement, so the bar may be lower for us. These are review rules, but coordinators know this form. | **Partly.** Every family names one standard: [alignment summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** breakouts, teacher materials, links, an outside check. | A table for Algebra I first, by standard. Add the parts once the state's breakout list can be opened: it is on `brandfolder.com`, which is blocked (**NOT VERIFIED**). |
 | 5 | How much is covered | IC | Full course: "100% of the [TEKS] and applicable [ELPS]". Supplemental: "the publisher will indicate which TEKS are applicable", and must cover all of those ([19 TAC §67.25(1), (3)][tac67b]). | As a supplement, we choose our list and must cover all of it. | **Have:** Algebra I 49 of 49, Algebra II 48 of 48. **Partly:** Grade 6 45 of 52, Grade 7 40 of 43, Grade 8 43 of 45: [summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** the English language standards (ELPS). **Being built:** Geometry, Precalculus, Calculus. | Call it a supplement. Write the 12 missing sets. |
-| 6 | Lessons at grade level | IC, B | A district must certify each year that students have materials covering "all elements" of the standards ([§31.1011][ed31]). The state's classroom review rubric asks whether an assignment lets students show "depth of understanding", use "various representations" and "explain or justify ways to solve problems" ([local review rubric][localrubric]). | The rubric has 8 checks for one math assignment. A parent can ask for this review ([19 TAC §67.69][tac67c]). | **Have:** Algebra lesson sets in [`teacher-import-jsons/`](../../../teacher-import-jsons). **Missing:** grades 6 to 8 lessons ([plan](../../plans/2026-12-17-grades-6-8-teks-tools-and-fluency.md)). No lesson has been scored on the rubric. | Score five of our lessons on the 8 checks. It is free, one page, and a strong handout. |
-| 7 | Suitability and factual errors | IC, B | Districts certify that they protect students "from obscene or harmful content" ([§31.1011(a)(1)(B)][ed31]). Material sold must be "free from factual error" ([§31.151(a)(5)][ed31]). | The content must be suitable, and a wrong answer key is a legal matter as well as a teaching one. | **Partly.** Math content carries little risk. Teachers' own text and AI help are not screened: [checklist](../../commercial/sales-readiness-checklist.md). No simple way to report a bad question. | A "report a problem with this question" button and a stated fix time. The suitability rubric itself: **NOT VERIFIED** (blocked site). |
+| 6 | Lessons at grade level | IC, B | A district must certify each year that students have materials covering "all elements" of the standards ([§31.1011][ed31]). The state's classroom review rubric asks whether an assignment lets students show "depth of understanding", use "various representations" and "explain or justify ways to solve problems" ([local review rubric][localrubric]). | That rubric has 8 checks for one math assignment. The state's own review rubric for supplements is longer, with 63 checks: [our first look](math-quality-rubric-first-look.md). A parent can ask for this review ([19 TAC §67.69][tac67c]). | **Have:** Algebra lesson sets in [`teacher-import-jsons/`](../../../teacher-import-jsons). **Missing:** grades 6 to 8 lessons ([plan](../../plans/2026-12-17-grades-6-8-teks-tools-and-fluency.md)). No lesson has been scored on the rubric. | Score five of our lessons on the 8 checks. It is free, one page, and a strong handout. |
+| 7 | Suitability and factual errors | IC, B | Districts certify that they protect students "from obscene or harmful content" ([§31.1011(a)(1)(B)][ed31]). Material sold must be "free from factual error" ([§31.151(a)(5)][ed31]). | The content must be suitable, and a wrong answer key is a legal matter as well as a teaching one. | **Partly.** Math content carries little risk. Teachers' own text and AI help are not screened: [checklist](../../commercial/sales-readiness-checklist.md). No simple way to report a bad question. | A "report a problem with this question" button and a stated fix time. A written internet-safety assurance, which the state's [suitability rubric][suit] asks for: [what it means for us](math-quality-rubric-first-look.md#the-suitability-rubric-applied-to-us). |
 | 8 | Parents can see it | IC, IT, B | A district that uses "any online learning portal to assign, distribute, present, or make available instructional materials … shall provide login credentials to the system or portal to each student's parent" ([§26.006(e)][ed26]). Approved publishers must host a parent portal, searchable by keyword ([§31.154][ed31]), with single sign-on ([19 TAC §67.83(c)][tac67d]). | The first rule is on the district, for any portal. The second is on publishers with approved material. | **Missing.** "No parent accounts exist": [questionnaire](../../commercial/security-questionnaire-answers-draft.md). | A read-only parent view of a child's lessons, by unit, without unfinished tests. |
 
 ### The state test
@@ -140,7 +206,7 @@ The order is by what stops a purchase first. Row numbers point to the full table
 | 18 | Rosters and sign-in | IT | For approved material the state posts each product's "authentication or login requirements" and "interoperability considerations" ([Handbook, phase 3, 3.19][ph3]). | No law found that requires ClassLink or Clever. It is a practical question. | **Have:** Google sign-in, or student ID and PIN. **Partly:** a OneRoster file reader that only reports. **Missing:** ClassLink, Clever: [connectors](../../plans/2026-12-10-rostering-and-gradebook-connectors.md). | Finish the import. A one-page technical sheet can use the state's own headings now. |
 | 19 | Learning system and gradebook | IT, IC | A parent portal must be "capable of single-sign-on with the learning management system" (approved material only, [19 TAC §67.83(c)(2)][tac67d]). | They will ask, "Does it work with ours?" | **Have:** Google Classroom ([how](../../google-classroom-sync.md)), one gradebook through a browser extension, and a grade file. **Missing:** LTI, so no Canvas or Schoology. | Say which three work. Do not promise dates for the rest. |
 | 20 | Accessibility law | IT, P | "Beginning April 26, 2027, a public entity … with a total population of 50,000 or more shall ensure that the web content and mobile apps that the public entity provides or makes available, directly or through contractual, licensing, or other arrangements, comply with Level A and Level AA success criteria" of WCAG 2.1 ([28 CFR §35.200(b)][ada]). Smaller areas: 26 April 2028. | The duty is the district's and reaches products it licenses. The dates were moved back one year in April 2026 ([ADA.gov][adagov]). | **Partly.** Automated checks pass; many points are "Partially Supports": [draft report](../../accessibility/VPAT_2.5_WCAG_MathMaster.md). | Gap 3. Offer a dated plan, not a guarantee: [legal research 14](../../commercial/legal-research/14-accessibility-promises.md). |
-| 21 | Accessibility report (VPAT) | IT, P | State review requires that "materials meet the Web Content Accessibility Guidelines (WCAG)" and Section 508's technical standards ([19 TAC §67.25(6)][tac67b]). | Not a law for every purchase, but the usual paper to ask for. | **Draft.** Unsigned, student side only, never tested with a screen reader. | As above. The current VPAT form: **NOT VERIFIED** (site not on the allowed list). |
+| 21 | Accessibility report (VPAT) | IT, P | State review requires that "materials meet the Web Content Accessibility Guidelines (WCAG)" and Section 508's technical standards ([19 TAC §67.25(6)][tac67b]). Publishers must "contract with a reputable third party to evaluate accessibility", at their own cost ([Cycle 2027 request][rfim27]). | Not a law for every purchase, but the usual paper to ask for. | **Draft.** Unsigned, student side only, never tested with a screen reader. | As above. The current VPAT form: **NOT VERIFIED** (site not on the allowed list). |
 | 22 | Security questions and TX-RAMP | IT | TX-RAMP covers cloud services "that process the data of a state agency", and "a state agency shall require" it of vendors ([Government Code §2063.408][gv2063]). | By its words it is for state agencies. A district may still ask for it. | **Draft** answers with many "No"s: [questionnaire](../../commercial/security-questionnaire-answers-draft.md). No SOC 2, outside test, chosen framework or stated backups. | Choose a framework, test a restore, buy an outside test. The state's TX-RAMP page would not open, so whether it mentions school districts is **NOT VERIFIED**. |
 
 ### Buying
@@ -175,12 +241,14 @@ TEA on the change: 2027–28 is the "Recommended implementation year" and 2028�
 
 ## What I could not read
 
+`sboe.texas.gov` and `im.tea.texas.gov` were opened later the same day, and this page now uses them.
+
 I did not work around any of these.
 
 | Host | What I needed from it |
 |---|---|
-| `sboe.texas.gov` | **Most important.** Math quality rubrics, the suitability rubric, approved and rejected lists, Cycle 2027 dates. |
-| `im.tea.texas.gov` | **Most important.** The math breakout documents and other products' review reports. |
+| `brandfolder.com` | **Most important.** The state's breakout lists: "IMRA 2027 \| Mathematics (English)" and "Middle School Advanced Mathematics". TEA's [breakouts page][breakouts] opens, but every list on it is a link to this host. |
+| `app.smartsheet.com` | The log of changes to the math breakouts, linked from the same page. |
 | `dir.texas.gov` (TX-RAMP page, refused) | Whether the state's own page says anything about school districts. |
 | `texreg.sos.state.tx.us` | The official rule text. I read TEA's own copies instead (April 2026, May 2025 and March 2024 updates). |
 | `www.texasassessment.gov` | Practice tests and online tools. |
@@ -217,3 +285,9 @@ I did not work around any of these.
 [ttrub]: https://teachfortexas.org/Resource_Files/Evaluation_Process/T-TESS_2_Pilot_Rubric.pdf
 [ada]: https://www.ecfr.gov/api/versioner/v1/full/2026-12-18/title-28.xml?part=35&section=35.200
 [adagov]: https://www.ada.gov/resources/2024-03-08-web-rule/
+[rfim27]: https://sboe.texas.gov/state-board-of-education/imra/imra-cycle-2027-rfim.pdf
+[suit]: https://sboe.texas.gov/state-board-of-education/imra/imra25-sboe-suitability-rubric-approved-11-22-24.pdf
+[approved]: https://sboe.texas.gov/state-board-of-education/imra/imra-list-of-sboe-approved-instructional-materials.pdf
+[rejected]: https://sboe.texas.gov/state-board-of-education/imra/imra-list-of-sboe-rejected-instructional-materials.pdf
+[future]: https://sboe.texas.gov/state-board-of-education/imra/future-imra-cycles
+[breakouts]: https://im.tea.texas.gov/rubrics-and-breakout-documents

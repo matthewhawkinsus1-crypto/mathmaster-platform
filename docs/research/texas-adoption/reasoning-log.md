@@ -6,9 +6,10 @@
 
 **How I worked.**
 
-- I read only official sites: TEA, the Legislature's own copy of the statutes, eCFR, ADA.gov and TEA's T-TESS site. All on 22 December 2026.
+- I read only official sites: TEA, the State Board of Education, the Legislature's own copy of the statutes, eCFR, ADA.gov and TEA's T-TESS site. All on 22 December 2026.
 - `statutes.capitol.texas.gov` shows an empty page to a program. I read the same statutes on the Legislature's file server, `tcss.legis.texas.gov`, which the legal research lane also used.
 - For the state board's rules I read TEA's posted copies. They are marked "April 2026 Update" (review), "May 2025 Update" (local choice) and "March 2024 Update" (publisher duties). A later change would not show.
+- The State Board's site and TEA's `im.tea.texas.gov` were blocked at first and opened later the same day. Entries 3, 4 and 16 to 18 use them.
 - I used web search only to find pages. No search summary is used as a source.
 - After writing, I ran a check that looked for every quoted passage in the saved source. All matched. The 28 CFR 35.200 quote was checked by eye against the page.
 - I read our repository. I did not run the product or look at the live system.
@@ -28,19 +29,21 @@
 - **Steps:** All four conditions must be met. We meet none of the first three.
 - **Confidence:** high.
 
-## 3. Applying for state review is a choice, and not yet
+## 3. Cycle 2027 is closed; Cycle 2028 is a choice for spring 2027
 
-- **Sources:** Publisher Handbook, phases 3 and 4; 19 TAC §67.25; multi-year plan; TEA letter of 11 December 2025.
-- **Steps:** A supplement picks its own standards and must cover all of them. The score is the accepted parts divided by the parts claimed. Under 75% there is no ordinary appeal. A program can end on the rejected list, and then no district may use it. So a weak entry is worse than none.
-- **Unsure of:** The Cycle 2027 dates. Cycle 2026 opened on 23 September 2025 and its first form was due 31 October 2025. If 2027 followed that pattern, the window has closed. That is a guess from a pattern. The dates are on a blocked site.
+- **Sources:** Cycle 2027 request document (issued 30 June 2026); "Current IMRA Cycle" and "Future IMRA Cycles" pages; Publisher Handbook, phases 3 and 4; 19 TAC §67.25; multi-year plan.
+- **Correction:** An earlier version of this entry guessed from the 2026 pattern that the window had closed. The document now confirms it: Form A was due 2 September 2026, Form B on 9 October, and publishers were told on 7 December.
+- **Steps:** A supplement names its own standards and must cover all of them. A score below 65% has no appeal at all; 75% to 99.9% may send new evidence; 65% to 74.99% may ask for a hearing. A program can end on the rejected list, and then no district may use it. So a weak entry is worse than none.
+- **Unsure of:** When Cycle 2028 opens. "About summer 2027" is my guess from one year's dates; the cycle before opened in September. Whether we ever applied: I found nothing in the repository; the owner would know.
 - **Also noticed:** The handbook's worked example says 33 of 44 is 82.50%. It is 75%. Do not rely on its arithmetic.
-- **Confidence:** high on the rules; low on the 2027 dates.
+- **Confidence:** high on the 2027 dates and the rules; low on the 2028 opening date.
 
 ## 4. TEKS evidence is a gap even though nobody requires breakouts of us
 
 - **Sources:** 19 TAC §67.23(d); Handbook 3.5; `docs/commercial/teks-staar-alignment-summary.md`.
 - **Steps:** The two-links-per-part rule applies to review only. But 652 programs are now on the approved list, and each went through it. My inference is that coordinators will expect a similar table. Our summary counts standards, not parts, and says no specialist has read it.
-- **Unsure of:** How many parts Algebra I has, because the breakout list is on a blocked site. How often coordinators really ask for this: I found no source.
+- **Two documents differ.** The Handbook asks for two links for each part. The Cycle 2027 request says partial and full courses must show every part, and supplements must show "any SE the publisher claims". I read the newer one as a lighter rule for us. I am not certain, and TEA's help desk could settle it.
+- **Unsure of:** How many parts Algebra I has, because the breakout list is on a blocked host (`brandfolder.com`). How often coordinators really ask for this: I found no source.
 - **Confidence:** high that we lack it; medium that it slows a supplemental purchase.
 
 ## 5. "Supplement, not a full course"
@@ -129,14 +132,39 @@
 
 ---
 
+## 16. The first look at the math rubric
+
+- **Sources:** Supplemental Mathematics K–12 Quality Rubric (updated 14 February 2025), grades 6–12 column; our repository.
+- **Steps:** I listed the 63 checks by script, grouped them by the rubric's own 17 headings, and looked in the code and documents for each. "Missing" means I searched and found nothing. "Partly" means some checks under the heading have something behind them.
+- **What I did not do:** play lessons, score anything, or read every lesson file. "Likely a strength" is an impression from the tool list.
+- **Which version:** the file name says 2025, and the Cycle 2027 request names the same rubric. A 2028 version may differ.
+- **Confidence:** high on what the rubric asks; medium on where we stand.
+
+## 17. How many others are approved
+
+- **Source:** the State Board's approved list, updated 1 December 2026.
+- **Steps:** I counted publishers with a supplemental math product by course: Algebra I 11, Algebra II 6, Geometry 6, grade 6 17 (one of them Spanish only and without a state contract yet), grades 7 and 8 15 each.
+- **Unsure of:** The list is a PDF and some rows wrap, so I say "at least".
+- **Confidence:** medium-high.
+
+## 18. The STAAR and T-TESS wording list
+
+- **Steps:** I searched both branches in any letter case and sorted hits by who reads them. A script then opened each file at each line given and confirmed the word is there.
+- **A finding that saves work:** the readiness and supporting labels, and the four level names, stay under the new test. They need no change.
+- **Unsure of:** I did not watch the video clips, open the public website, or run the app. Text built from pieces at run time would not show in a search.
+- **Confidence:** high on the list; medium that nothing on a screen is missed.
+
+---
+
 ## What was not found or not opened
 
 | Question | What would settle it |
 |---|---|
-| The math quality rubric and suitability rubric, item by item | `sboe.texas.gov`. An older copy on `tea.texas.gov` returned "not found". |
-| Cycle 2027 application dates | `sboe.texas.gov`, "Future IMRA Cycles" |
-| Algebra I and grades 6 to 8 breakouts | `im.tea.texas.gov`, "Rubrics and Breakout Documents" |
-| Which products are approved for the same courses | the approved list on `sboe.texas.gov` |
+| Algebra I and grades 6 to 8 breakouts | `brandfolder.com`, linked from TEA's "Rubrics and Breakout Documents" page |
+| Changes made to the breakouts | `app.smartsheet.com`, linked from the same page |
+| When Cycle 2028 opens | the State Board's "Future IMRA Cycles" page, checked monthly from March 2027 |
+| Whether a supplement must link every part of a standard | TEA's instructional materials help desk |
+| What the SST screen and its reference sheet look like | TEA, when published |
 | SST calculator policy | TEA, when published |
 | Whether the state says TX-RAMP covers districts | `dir.texas.gov`, or a written answer from that agency |
 | The Texas privacy agreement in use in 2027 | the district's own copy |
