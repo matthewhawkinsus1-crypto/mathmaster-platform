@@ -75,3 +75,8 @@ probe('row 11', N2, 'a2r2-cw-8', 'radicand', { acceptedAnswers: ['1,000a^3'] }, 
 probe('row 11', 'District_DOL2_Absolute_Value_and_3x3_Systems_Review', 'dol2r-wu-4', 'money', { acceptedAnswers: ['15a+6s+5c=1,953'] }, ['15a+6s+5c=1,953', '6s+15a+5c=1,953']);
 probe('row 12, the words as the editor sends them', 'Algebra1_DOL5_Review', 'dol5-review-q13', 'months', { units: ['months'] }, ['4 months', '4mon\\operatorname{\\mathrm{th}}s']);
 probe('row 12, the words as the editor sends them', I, 'm3l3-dol-2', 'whole', { unit: 'minutes' }, ['176 minutes', '176\\operatorname{\\mathrm{mi}}\\nu tes']);
+title('rows 9 and 14 again: the accepted answer listed in both orders, tried in the spellings the editor sends');
+const r9 = ['\\frac{5\\left(5+\\sqrt{11}\\right)}{14}', '\\frac{5\\left(\\sqrt{11}+5\\right)}{14}', '\\frac{\\left(5\\left(5+\\sqrt{11}\\right)\\right)}{14}', '\\frac{5}{14}\\left(5+\\sqrt{11}\\right)', '\\frac{5}{5-\\sqrt{11}}', '\\frac{10\\left(5+\\sqrt{11}\\right)}{28}', '\\frac{25+5\\sqrt{11}}{14}'];
+probe('row 9', N2, 'a2r2-dol-3', 'simplified', { acceptedAnswers: ['\\frac{5(5+\\sqrt{11})}{14}', '\\frac{5(\\sqrt{11}+5)}{14}'] }, r9);
+probe('row 14', '2_Remainder_and_Factor_Theorems_Honors', 'rfh-cw-10', 'big', { acceptedAnswers: ['\\frac{2+\\sqrt{12}}{2}', '\\frac{\\sqrt{12}+2}{2}', '\\frac{2+2\\sqrt{3}}{2}', '\\frac{2\\sqrt{3}+2}{2}'] }, ['\\frac{2+\\sqrt{12}}{2}', '\\frac{\\left(2+\\sqrt{12}\\right)}{2}', '\\frac{\\sqrt{12}+2}{2}', '\\frac{2+2\\sqrt{3}}{2}', '1+\\sqrt{3}', '\\frac{2-\\sqrt{12}}{2}', '\\frac{2+\\sqrt{4-4(-2)}}{2}']);
+show('row 9: is this one the question typed back?', seat('3_Radical_Expressions_Honors', 'rxh-cw-6'), 'lin', ['-4(2+√3)', '-8-4√3']);

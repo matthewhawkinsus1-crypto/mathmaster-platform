@@ -304,3 +304,24 @@
   m3l3-dol-2 · whole · "The least whole number of minutes after which the troop is below 3200 feet" · key "176" · number · row 12, the words as the editor sends them {"unit":"minutes"}
       "176 minutes" -> right
       "176\\operatorname{\\mathrm{mi}}\\nu tes" -> wrong
+
+--- rows 9 and 14 again: the accepted answer listed in both orders, tried in the spellings the editor sends
+  a2r2-dol-3 · simplified · "Simplified" · key "(25+5√11)/14" +["\\frac{5(5+\\sqrt{11})}{14}","\\frac{5(\\sqrt{11}+5)}{14}"] · simplestRadicalForm · row 9 {"acceptedAnswers":["\\frac{5(5+\\sqrt{11})}{14}","\\frac{5(\\sqrt{11}+5)}{14}"]}
+      "\\frac{5\\left(5+\\sqrt{11}\\right)}{14}" -> right
+      "\\frac{5\\left(\\sqrt{11}+5\\right)}{14}" -> right
+      "\\frac{\\left(5\\left(5+\\sqrt{11}\\right)\\right)}{14}" -> right
+      "\\frac{5}{14}\\left(5+\\sqrt{11}\\right)" -> wrong
+      "\\frac{5}{5-\\sqrt{11}}" -> wrong
+      "\\frac{10\\left(5+\\sqrt{11}\\right)}{28}" -> wrong
+      "\\frac{25+5\\sqrt{11}}{14}" -> right
+  rfh-cw-10 · big · "Larger irrational zero" · key "1+√3" +["\\frac{2+\\sqrt{12}}{2}","\\frac{\\sqrt{12}+2}{2}","\\frac{2+2\\sqrt{3}}{2}","\\frac{2\\sqrt{3}+2}{2}"] · simplestRadicalForm · row 14 {"acceptedAnswers":["\\frac{2+\\sqrt{12}}{2}","\\frac{\\sqrt{12}+2}{2}","\\frac{2+2\\sqrt{3}}{2}","\\frac{2\\sqrt{3}+2}{2}"]}
+      "\\frac{2+\\sqrt{12}}{2}" -> right
+      "\\frac{\\left(2+\\sqrt{12}\\right)}{2}" -> right
+      "\\frac{\\sqrt{12}+2}{2}" -> right
+      "\\frac{2+2\\sqrt{3}}{2}" -> right
+      "1+\\sqrt{3}" -> right
+      "\\frac{2-\\sqrt{12}}{2}" -> wrong
+      "\\frac{2+\\sqrt{4-4(-2)}}{2}" -> right
+  rxh-cw-6 · lin · "−4(2 + √3) =" · key "-8-4√3" · simplestRadicalForm · row 9: is this one the question typed back?
+      "-4(2+√3)" -> wrong
+      "-8-4√3" -> right

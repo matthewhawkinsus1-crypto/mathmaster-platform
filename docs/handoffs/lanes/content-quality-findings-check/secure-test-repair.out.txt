@@ -1,0 +1,4 @@
+a2h_pr_rationalize_binomial {"versions":78,"withDenominator":57,"before":30,"after":498,"tried":498,"signMoved":14,"signTried":156,"loosened":0,"wrongTried":390} 
+a2h_pr_rationalize_ratio {"versions":14,"withDenominator":8,"before":48,"after":76,"tried":76,"signMoved":28,"signTried":28,"loosened":0,"wrongTried":70} 
+a2h_pr_multiply_radicals {"versions":46,"withDenominator":0,"before":0,"after":92,"tried":92,"signMoved":6,"signTried":92,"loosened":0,"wrongTried":230} 
+a2h_pr_square_radical_binomial {"versions":96,"withDenominator":0,"before":0,"after":192,"tried":192,"signMoved":0,"signTried":192,"loosened":0,"wrongTried":480} 

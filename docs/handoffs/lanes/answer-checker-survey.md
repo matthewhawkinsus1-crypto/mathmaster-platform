@@ -7,6 +7,12 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-22T11:35Z: SECURE UNIT TEST (row T1) checked
+
+- **DIFFERENT: true and wider.** The server refuses a whole number kept in front in 210 of 210 versions of three families; the review had 102 in two.
+- A data-only repair works: accepted answers on the families. None of 1,170 wrong answers became right.
+- Corrected in the same report: rows 9 and 14 can also be repaired with accepted answers, and rxh-cw-6 is not part of row 9.
+
 ### 2026-12-22T11:32Z: DONE, CONTENT-QUALITY CHECK, all 41 BLOCKER rows
 
 - Report: `content-quality-findings-check.md`. **27 CONFIRMED, 13 DIFFERENT, 1 REFUTED**, on main `89f122214`.

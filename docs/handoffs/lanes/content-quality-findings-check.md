@@ -30,9 +30,41 @@ I also typed the main slips, key by key, into the product's math editor in a rea
 | `row-12-units.mjs` | row 12, all 124 boxes of list U, and my own scan | 0 |
 | `rows-21-41.mjs` | rows 21 to 41, the two tool rows included | 0 |
 | `scan-rules.mjs` | how wide the rules of rows 5 to 17 go over all 57 lesson files, and trials of data-only fixes | 0 |
+| `secure-test.mjs`, `secure-test-repair.mjs` | row T1, the secure tests | 0, 0 |
 | `typed-in-editor.mjs`, `unit-words-in-editor.mjs` | the same entries typed in the real editor | 0, 0 |
 
 Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file beside each one. Run one with `MM_ROOT=<a checkout of main with node_modules> node <script>`. Row 12 also needs `MM_REVIEW=<the review's report>`. The two editor scripts need `npx vite --port 5199 --strictPort` running in that checkout.
+
+## Row T1: the Algebra II Honors secure unit test
+
+**DIFFERENT: true, and wider than stated.** Checked on main `89f122214` with `secure-test.mjs` and `secure-test-repair.mjs` (exit 0, 0). Every version of all 45 secure-test families was issued and graded by the server's own functions (`buildIssuePlan`, `storableItem`, `gradeIssuedItem`). All stored keys are right, so a "wrong" is the product's.
+
+**The browser does not mark a Test answer.** It sends it, and the server marks it once, at the end. The screen does not hold these answers back either. I typed `9(1+√3)/2` in the real editor and graded what it sent: wrong. `(9+9√3)/2` is right.
+
+| Family | Versions | Whole number in front | Refused |
+|---|---|---|---|
+| `a2h_pr_rationalize_binomial` | 96 | 71 | **71** |
+| `a2h_pr_multiply_radicals` | 96 | 43 | **43** |
+| `a2h_pr_square_radical_binomial` (not in the review) | 96 | 96 | **96** |
+| `a2h_pr_rationalize_ratio` | 84 | 0 | only a minus in front, such as `-(3+2√2)`: 6 of 14 |
+
+- **210 refused of 210.** The review says 102 (59 and 43). For the first family I find 71 versions, not 59.
+- The first family matters most: "Rationalize the denominator and simplify" says nothing against `9(1+√3)/2`.
+- `square_radical_binomial` says "**Expand** and simplify", so refusing `3(3+2√2)` is defensible. "Multiply and simplify" is a judgment.
+- **A second exposure, not in the review:** a quotient typed in factors is refused in 71 versions of four families, as in row 15: `a2h_pr_long_division_quadratic` (36), `a2h_pr_long_division_linear` (24), `a2h_pr_synthetic_cubic` (7) and `a2h_pr_factor_find_k` (4, where the prompt asks for "the quadratic factor").
+- The District DOL2 secure test has no box of either kind.
+
+**What decides it.** `functions/lib/mathPath.js:801` (`valuesEquivalent`) sends a box with `equivalence: 'simplestRadicalForm'` to `functions/shared/simplestRadicalFormEquivalence.mjs:761`. The refusal is at `:624`, where a bracket inside a term counts as "a product still to multiply out". No `answerForm` rule is involved, mine included.
+
+**It is deliberate.** The comment at `:51-52` gives the reason: in one lesson question `−4(2 + √3)` is the question itself, typed back. `tests/platform/simplestRadicalFormEquivalence.test.mjs:222-228` pins it, `7(3-√7)/2` included. A change to the shared rule would have to change those tests and would touch every radical lesson.
+
+**Data only is enough.** I listed the factored form in each version's `accepted`, in both orders (two entries for a product; eight for a fraction, which cover every way the editor can build it), and tried it in memory:
+
+- all 234 versions with a factored form, a lone minus included, then take every listed spelling (858 of 858);
+- **none of 1,170 wrong or unfinished answers became right**: the question typed back, the factor doubled, a fraction not in lowest terms, a wrong denominator, the factor missing;
+- still refused: a sign moved, such as `-2(1-√5)`.
+
+The repair belongs in the generator, `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs`, with a rebuilt seed and new family versions. An item already issued keeps the grading it was issued with, so a Test already handed out would not change. I recommend doing it for `rationalize_binomial` and `rationalize_ratio` now, and asking the owner about the "Multiply" and "Expand" families.
 
 ## Rows 1 to 20
 
@@ -46,7 +78,7 @@ Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file b
 | 6 | **DIFFERENT, narrower on one question** | Eight of the nine are confirmed. tgp-u3-7 refuses the unexpanded `2(x^2+1)-3`, `(2x-3)^2` and `(2x-3)^2+1`; it only takes the half-finished `2x^2+2-3`. In the other number boxes of these questions, `2*4`, `6^(-2)` and `1/6^2` are held, with no try used. |
 | 7 | **DIFFERENT, wider** | All 14 are confirmed: a non-solution, or no point at all, scores 1. An eighth question in each lesson, m3t2l5-cw-5 and m3t2l5h-cw-5, also scores 1 with **no point**. (There the prompt only asks for "a point", so a non-solution is fine.) |
 | 8 | **DIFFERENT, wider** | All 14 are confirmed. Six more questions name no notation and refuse the other one: re-p-2, **re-dol-2 (exit ticket)**, reh-cw-4, reh-p-3, reh-p-11, reh-dol-3. |
-| 9 | **DIFFERENT, wider** | All five are confirmed. Seven more keys refuse a factor taken out: rx-p-9 `2(23+8√5)`, rxh-cw-4, rxh-cw-6, rxh-p-5, rxh-p-9, a2r2-p-5 `9(3+√7)`, a2h-prt-review-11 (unit test). |
+| 9 | **DIFFERENT, wider** | All five are confirmed. Six more keys refuse a factor taken out: rx-p-9 `2(23+8√5)`, rxh-cw-4, rxh-p-5, rxh-p-9, a2r2-p-5 `9(3+√7)`, a2h-prt-review-11. (**Corrected:** I first listed rxh-cw-6 too. There `-4(2+√3)` is the question itself, so refusing it is right.) |
 | 10 | **CONFIRMED** | All five boxes in the four questions; there are no others. `|69-c|`, `|x-(-2)|` and sides swapped are right, so only the order inside the bars is refused. |
 | 11 | **DIFFERENT, wider** | All seven are confirmed. m4t1l1h-pr-7 does it too, and so do two point boxes, m3l3-cw-3 and m3l3h-cw-2, where a comma really is ambiguous. All 24 plain number boxes take the comma. |
 | 12 | **CONFIRMED** | All 124 boxes: the number alone is right, and the number with its unit is wrong. None is held. There is a second fault underneath: see "Row 12". |
@@ -69,12 +101,12 @@ Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file b
 | 6 printed expression | `answerEquivalence.mjs:2400-2411` for expressions; the number reader for `8x^0` | **Data.** `answerForm: 'simplifiedPolynomial'` fixes every box in the row, number boxes included. It marks wrong rather than holding. | Partly. That setting is older than mine. My `fraction` rule also stops `8x^0` and `10^2`, and holds them, but its sentence ("Write it as a fraction") does not suit these boxes. The key check from #888 covers keys on boxes with a rule. |
 | 7 own point | `functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs:406` and `:429`. The Check button is never blocked: `src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx:1166` | **Code**, or reword the prompts. The point's parts are only made when a point is placed, and nothing asks whether it is a solution. | No. It is a tool. |
 | 8 radical or exponent | `functions/shared/simplestRadicalFormEquivalence.mjs:767` | **Data.** Listing the other form in `acceptedAnswers` works, and other unsimplified forms stay wrong. Or name the notation in the label. | No. |
-| 9 factored numerator | same file, `:700` and `:721` (a whole number in front of a bracket "stays a product to multiply out": a deliberate rule) | **Label, or code.** `acceptedAnswers` is a poor fix: it takes only that exact arrangement (`(5(5+√11))/14` right, `5(5+√11)/14` still wrong). | No. |
+| 9 factored numerator | same file, `:700` and `:721` (a whole number in front of a bracket "stays a product to multiply out": a deliberate rule) | **Data, label or code.** **Corrected:** I first called `acceptedAnswers` a poor fix, from plain text. With both orders listed, everything the editor sends for `5(5+√11)/14` is right, and unfinished forms stay wrong. | No. |
 | 10 inside the bars | `answerEquivalence.mjs`, the equation comparisons from `:2399` | **Data** for these five boxes: one more entry in `acceptedAnswers`. A general fix is code; a comparison by solutions exists (`sameAbsoluteValueLinearEquation`) but only My Math Path uses it (`functions/lib/mathPath.js:855`). | No. |
 | 11 comma | `answerEquivalence.mjs:585` and `:2393`: a comma is read only when the whole entry is one number | **Code.** `acceptedAnswers` works for dol2r-wu-4 and `1,000a^3`, but not for the four admission and seating boxes: their `equivalence` setting reads the key and the entry as polynomials, and neither can hold a comma. | No. |
 | 12 units | `functions/shared/fieldUnits.mjs:117` | See below. | No. |
 | 13 point | the number reader; the similar hold is `src/platform/interaction/answerShapeGuard.js:61` | **Label** ("y-intercept, b"), or **code**: hold a point in a number box as `y = -5` is held. Six of the 19 come from a generator (`questionFamiliesSystemsGraphing.mjs:186`), so their label is code. | No. |
-| 14 exact zero | `simplestRadicalFormEquivalence.mjs:769` | **Label.** `equivalentExpression` cannot read roots here: it refused the key itself. `acceptedAnswers` takes only the exact arrangement listed. | No. |
+| 14 exact zero | `simplestRadicalFormEquivalence.mjs:769` | **Label, or data.** Listing `(2+√12)/2` and `(2+2√3)/2` in both orders works for what the editor sends, but it also takes `(2+√(4-4(-2)))/2`. `equivalentExpression` cannot read roots: it refused the key itself. | No. |
 | 15 factored quotient | `answerEquivalence.mjs:2406` | **Data.** `gradingMode: 'equivalentExpression'` fixes both; the question typed back stays wrong. | No. |
 | 16 tolerance | the box's `numericTolerance`, read at `functions/shared/answerUtils.mjs:221` | **Data.** With 0.05 for tenths, a2r1-p-9 refuses 6.7 and still takes 6.8. | No. |
 | 17 stated form | see below | **Both.** | No. |
