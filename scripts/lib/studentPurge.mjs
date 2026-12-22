@@ -48,6 +48,7 @@ import path from 'node:path';
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { LEFTOVER_ACCOUNTS_FILE, findLeftoverAccounts, leftoverAccountsLine } from './studentPurgeLeftovers.mjs';
 
 export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
 export const STUDENT_PURGE_DRY_RUN_FILE = 'student-purge-dry-run.json';
@@ -510,9 +511,21 @@ export const runStudentPurge = async ({
       // eslint-disable-next-line no-await-in-loop
       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
     }
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+    // The accounts the rule will not reach, by uid, in a private file of their own (not the journal: a finished purge
+    // removes that). Its sha256 goes in the dry-run file, which the run records.
+    let leftovers;
+    try {
+      leftovers = await findLeftoverAccounts({ db, auth, district, plannedIds: current.students.map((row) => row.studentId) });
+    } catch (error) {
+      unwritePlan();
+      throw error;
+    }
+    const leftoverText = `${JSON.stringify({ planSha256: sha, ...leftovers }, null, 2)}\n`;
+    writeNew(path.join(outDir, LEFTOVER_ACCOUNTS_FILE), leftoverText);
+    const leftoverAccountsSha256 = createHash('sha256').update(leftoverText).digest('hex');
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, leftoverAccountsSha256, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
     // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
-    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, checkoutVouchedBy: planned.checkoutVouchedBy };
+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -803,20 +816,49 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
 };
 
 /**
+ * The finished Live Challenge match results and rooms that hold recognition lists, which the deletion keeps, and how
+ * many of each still name a player who is in no standing of the match (so has been deleted). Counts only.
+ */
+export const keptFinishedMatches = async (db) => {
+  const kept = { results: 0, resultsNaming: 0, rooms: 0, roomsNaming: 0 };
+  const results = await db.collection('liveChallengeMatchResults').get();
+  for (const result of results.docs) {
+    const data = result.data() ?? {};
+    const standing = new Set((Array.isArray(data.standings) ? data.standings : []).map((row) => String(row?.playerKey ?? '')));
+    const keysOf = (held) => (Array.isArray(held?.recognitions) ? held.recognitions : [])
+      .flatMap((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys.map(String) : []));
+    const names = (held) => keysOf(held).some((key) => !standing.has(key) && !key.startsWith('deleted-student:'));
+    // eslint-disable-next-line no-await-in-loop
+    const room = (await db.collection('liveChallengeRooms').doc(result.id).get()).data();
+    if (keysOf(data).length) kept.results += 1;
+    if (names(data)) kept.resultsNaming += 1;
+    if (keysOf(room).length) kept.rooms += 1;
+    if (names(room)) kept.roomsNaming += 1;
+  }
+  return kept;
+};
+export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming }) => `kept, not deleted: finished Live Challenge records with recognition lists: ${results} match result(s) and ${rooms} room(s). `
+  + (resultsNaming + roomsNaming
+    ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
+    : 'None names a deleted player.');
+
+/**
  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
- * from the database, not from arithmetic. Four lines, each PASS or FAIL, with why (counts, never a student):
+ * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
  *   1. every planned student is finished in the journal, or has no roster row;
  *   2. a fresh look at the plan's scope finds no student, and the rule's dry run over the planned ids would delete and
  *      rewrite nothing;
  *   3. no document names a planned id (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
  *      the kept records searched too when the plan deletes them);
  *   4. the teachers' content: no top-level collection the plan's dry run deletes nothing from has fewer documents than
- *      when the plan was made.
+ *      when the plan was made;
+ *   5. no sign-in account the rule does not reach is left, unless the operator acknowledged the exact count.
  * `findStudentTraces` is handed in, as the rule is. Gives { lines: [{ number, check, status, why }], pass }.
  */
 export const verifyStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
   classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null, programIds = programDistrictIds(),
+  acknowledgedLeftovers = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
@@ -910,6 +952,13 @@ export const verifyStudentPurge = async ({
   } catch (error) {
     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
   }
+  // Information under line 3: the finished Live Challenge records, which the deletion keeps. The search above is for
+  // ids; a name shown in a match carries none.
+  try {
+    lines.at(-1).info = [keptMatchesLine(await keptFinishedMatches(db))];
+  } catch (error) {
+    lines.at(-1).info = [`finished Live Challenge records are kept; they could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
+  }
 
   // 4. The teachers' content: no collection the plan deletes nothing from has lost a document (a FAIL); then, as
   // information, what became of the collections it rewrites, and whether those it never writes changed since the plan.
@@ -963,5 +1012,41 @@ export const verifyStudentPurge = async ({
     }
     lines.at(-1).info = info;
   }
-  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), dryRunSha256: dryRunFileSha256(outDir) };
+  // 5. Sign-in accounts the deletion does not reach (read only: studentPurgeLeftovers.mjs). Those tied to a planned
+  // student fail; for a whole-district plan, so do those with no owner on record. Only --acknowledge-leftover-accounts
+  // with the exact count passes over them. A narrower plan reports the unowned ones as information.
+  const wholeDistrict = reviewed.scope.classId === null && !reviewed.scope.studentIdsFromFile;
+  let recorded = null;
+  try {
+    const text = fs.readFileSync(path.join(outDir, LEFTOVER_ACCOUNTS_FILE), 'utf8');
+    if (createHash('sha256').update(text).digest('hex') === dry?.leftoverAccountsSha256) recorded = JSON.parse(text);
+  } catch {
+    recorded = null;
+  }
+  let leftovers = null;
+  try {
+    leftovers = await findLeftoverAccounts({ db, auth, district, plannedIds, recorded: recorded?.tied ?? [] });
+  } catch (error) {
+    say(5, 'no sign-in account left behind', false, `the accounts could not be read: ${String(error?.message ?? error).slice(0, 200)}`);
+  }
+  let acknowledged = 0;
+  if (leftovers) {
+    const blocking = leftovers.tied.length + (wholeDistrict ? leftovers.unowned.length : 0);
+    const counts = `${leftovers.tied.length} tied to a planned student, ${leftovers.unowned.length} with no owner on record${wholeDistrict ? '' : ' (information: this plan is not the whole district)'}`;
+    // The uids are in the plan's private file; this check writes nothing, so one that appeared since is only counted.
+    const listed = new Set([...(recorded?.tied ?? []), ...(recorded?.unowned ?? [])].map((entry) => entry.uid));
+    const unlisted = [...leftovers.tied, ...leftovers.unowned].filter((entry) => !listed.has(entry.uid)).length;
+    if (!recorded) {
+      say(5, 'no sign-in account left behind', false, `${counts}; the plan's ${LEFTOVER_ACCOUNTS_FILE} is missing, changed or was never written (an older tool), so accounts its rows tied to a student cannot be told`);
+    } else if (blocking && acknowledgedLeftovers === blocking) {
+      acknowledged = blocking;
+      say(5, 'no sign-in account left behind', true, `${counts}: ${blocking} LEFT AND ACKNOWLEDGED by the operator, not deleted`);
+    } else {
+      say(5, 'no sign-in account left behind', blocking === 0 && acknowledgedLeftovers === null, blocking === 0
+        ? `${counts}${acknowledgedLeftovers === null ? '' : `; --acknowledge-leftover-accounts ${acknowledgedLeftovers} names a count that is not there`}`
+        : `${counts}: ${blocking} remain.${acknowledgedLeftovers === null ? '' : ` --acknowledge-leftover-accounts ${acknowledgedLeftovers} is not that count.`} Their uids are in ${LEFTOVER_ACCOUNTS_FILE}${unlisted ? ` (${unlisted} of those counted appeared since the plan and are not in it)` : ''}. Deal with them, or pass --acknowledge-leftover-accounts ${blocking}`);
+    }
+    lines.at(-1).info = [leftoverAccountsLine(leftovers)];
+  }
+  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), acknowledged, dryRunSha256: dryRunFileSha256(outDir) };
 };
