@@ -4,6 +4,19 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:40 UTC on 2026-12-22: ACCESSIBILITY, second part: 1 BLOCKER in the STAAR view (a student cannot see the answer they type in three colour choices)
+
+`docs/handoffs/lanes/review-accessibility.md` on `claude/lane-review-accessibility` at `e3431a15b`. Totals now **1 BLOCKER, 9 SERIOUS, 16 MINOR.** One lane's findings; no screen reader run.
+
+- **BLOCKER, F21 (shown):** in the STAAR view, light theme, a student who picks "Yellow on Blue", "White on Black" or "White on Red" cannot see the answer they type: **1.01:1, 1.3:1 and 1.61:1.** It affects only sections a teacher marks for the STAAR view, but those colour choices exist for the students who need them. A two-line trial fix in `StaarShell.css` (`--mm-input-text`, `--mm-input-bg`) gave 14.91, 21 and 10.01:1; removed. Probe P7 on the branch: red on the product, green with the fix. **Ordered from the lane at 11:40 UTC: that fix as its own patch file for my audit** (`slice-patches/STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` on `main` `89f122214128`), with the first-load measurement; it comes to you as an audited row.
+- **New SERIOUS:** F22: in the same colour choices, Hint, Read aloud, Vocabulary and other labels fall to between 1.28 and 2.68:1, and a notice is white on white. F23: in both teacher views, opening a screen from the navigation for the first time in a visit drops keyboard focus to the page body, nothing announced.
+- **The conformance draft:** 1.4.3 is now also overclaimed in the detail: its remarks leave out the STAAR colour choices.
+- **F3 corrected by the lane (still SERIOUS):** "Not yet. Try again." under "Check my answer" on My Math Path also depends on scroll position. Assuming a 1366 by 768 Chromebook leaves 633 px (48 px shelf, 87 px of Chrome bars: **the lane's assumption, not a measurement; one real device should be checked**), a typed answer, keyboard only and not scrolled, has the message 100% hidden at every height tried from 616 to 681, and visible at 584, 600 and 768; at 633 it is hidden for about half the scroll positions and never at the bottom of the page.
+- **The Path Simulator freeze: Simulator only.** Not reproduced in a student's own My Math Path (ten keys in a number box and a text box, a choice: no freeze, no errors; session calls answered by a stand-in). Cause: `resolveSimulatedNow` (`simulationSlots.js:162`) returns a new `Date.now()` on every render, which restarts an effect in a loop; with that clock held still the freeze is gone. A teacher's tool, so SERIOUS for teachers, nothing for students.
+- **Sound:** Graph Feature Rush and Graph the Line are playable by keyboard and well described; Live Challenge round results are in a live region; confetti stops under reduced motion.
+
+Next from it: the STAAR review page and graph questions in every colour choice, then phones.
+
 ## 11:40 UTC on 2026-12-22: goal evidence E1 re-cut: audit TAKE, nothing owed; the Chromebook-day review's full page (19 findings); one question for the owner about answers that arrive after the close
 
 ### Goal evidence E1, re-cut: audit TAKE (11:39 UTC)
