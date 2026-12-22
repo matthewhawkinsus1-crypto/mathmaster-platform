@@ -62,15 +62,17 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
 **Later cuts, at `5cf6a2ba36cd`:**
-- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once my full platform suite on it passes (queued). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
+- **NOTES-CLOZE `73ce11fe0295`: DO NOT TAKE. It replaces my "nothing owed" below, which was wrong.** The lane's full suite found three platform tests red and I get the same three: `moduleDraftDamagedRestore` (the opening reads saved work without the checked read), `questionFamilyPinContainment` (the question's body no longer renders directly inside its error boundary) and `referenceCards`. I had read the change and not seen the first two. The lane is making a new cut; NOTES-TESTS and PLATFORM-WORDS wait with it.
+- **The moving slices do not depend on it.** My queued full suite now runs on WRITING-STANDARD, the three moving patches and both mastery patches, without the notes (tree `0e654ef62e71`).
+- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes on its next cut (my queued run was stopped with NOTES-CLOZE). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
   One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
-- **NOTES-TESTS `f02c6e685aba`** (tests only, after NOTES-CLOZE): nothing owed, TAKE with NOTES-CLOZE. The three faults I had left green now go red, and so does a fourth of mine.
+- **NOTES-TESTS `f02c6e685aba`** (tests only, after NOTES-CLOZE): sound, but it waits for the new NOTES-CLOZE. The three faults I had left green now go red, and so does a fourth of mine.
 
 What follows was written on the earlier cut.
 
 All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDARD `2d2ddb1623b7`, MOVING-EQUATIONS `481d8aef6cf9`, MOVING-GRAPHS `982f1c782846`, MOVING-BACK `09c2111b19f0`, NOTES-CLOZE `2ee0c2ef6839`, PLATFORM-WORDS `50f493a13364`. The ledger is clean at NOTES-CLOZE and at PLATFORM-WORDS.
 
-**NOTES-CLOZE (`73ce11fe0295`): nothing owed with the switch off; TAKE after MOVING-BACK once the full platform suite on the first five passes (queued).**
+**NOTES-CLOZE (`73ce11fe0295`): what I checked on the dead cut (verdict above: DO NOT TAKE).**
 - **Off:** nothing of the notes is in the build; three app files differ by at most 25 bytes; first load within baseline.
 - **On:** I filled in 12 cards, with words such as "answer", "key" and "correct", and put the record through the real server guard: accepted, unchanged. The unsubmitted-work recovery reads it as a tool's workspace, never as an answer. Its browser driver passes, 23 checks.
 - **Planted faults:** four go red. Three stay green in its unit tests: the cards still opening on a section that is locked or already worked; the DOL check in `QuestionEngine` removed (the role check behind it still holds); the record filed under question 1. Worth a test before the switch is turned on.
