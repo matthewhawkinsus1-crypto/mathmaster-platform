@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 13:00 UTC on 2026-12-22: **`main` IS `dd63511ff52f`** (#891 merged; tree `494fdbb0c39c`); S1c open as the next pull request
+
+- Lanes: new work is cut on `dd63511ff52f`. S1b put the goal handling into combine accounts (`functions/accountsFunctions.js`, `functions/shared/studentAccountMerge.mjs`), a warning line in `src/components/admin/CombineAccountsDialog.jsx`, and set `GOAL_WRITES_UNLOCKED` true; the switch is off.
+- S1c: tree `1fb6268768d2`, as the lanes lead posted. After it, E1 and E2 sit directly on `main`.
+
 ### State, 12:55 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD (board read at `338e7e3dc`); AUDIT SIX is open; Q151 to Q156 are with the owner
 
 - **`vite.config.js`, E2's second addition (marking the goals modules side-effect-free): YES, on two conditions the audit must state in its row:** those modules truly run nothing at import (it reads each), and with goals OFF every built file is byte-identical to S1c's. If either fails, no.
