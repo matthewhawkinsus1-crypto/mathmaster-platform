@@ -268,7 +268,7 @@ so its ledger row is box **a** and it waits for the owner. The bars at the top k
 | `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
 | First-load budget | exit 0 | exit 0 |
 | Related platform tests | 1,600 pass, 0 fail | 385 pass, 0 fail (a shorter list) |
-| Full `npm run test:platform` | not run on patch 1 alone | shard 1 of 4 exit 0; 2 to 4 still running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | not run on patch 1 alone | shards 1 and 2 of 4 exit 0 (at `89f122214`); 3 and 4 still running when this was written: **not a pass until reported** |
 
 **Built files.** 783 files, built before and after with the same fixed time and commit. With the fingerprints in file
 names masked, **781 are byte for byte the same**. The other two are `assets/StaarSection-*.css` (20,142 bytes; 20,340
@@ -306,10 +306,33 @@ F6 give: the height.
 
 | # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- |
-| F30 | SERIOUS | 2.1.1 (the only way round is to drag; 2.5.7 in 2.2) | **SHOWN**, and on laptops too. The STAAR view's References window starts 110 px down and is up to 604 px tall, so it ends at y 714 whatever the window's height. In a 1366 by 633 window it runs **81 px** off the bottom: scrolled to its end, the denominator of "Axis of symmetry" is still cut, and the source line is never seen. Sideways phone: 86 px. Dragging the title bar brings it back; no key moves it. At 1366 by 768 nothing is cut. Picture: `review-accessibility/f30-staar-references-1366x633.png` (633 px is an assumed Chromebook height; any window under 714 px is affected) | Anyone in a short window; keyboard-only and switch users have no way round | `StaarShell.css`, `.staar-floating:not(.is-sheet)`: `max-height: calc(100dvh - 118px); min-height: 0`. Tried in the page: the end is then reached at both sizes |
+| F30 | SERIOUS | 2.1.1 (the only way round is to drag; 2.5.7 in 2.2) | **SHOWN**, and on laptops too. The STAAR view's References window starts 110 px down and is up to 604 px tall, so it ends at y 714 whatever the window's height. In a 1366 by 633 window it runs **81 px** off the bottom: scrolled to its end, the denominator of "Axis of symmetry" is still cut, and the source line is never seen. Sideways phone: 86 px. Dragging the title bar brings it back; no key moves it. At 1366 by 768 nothing is cut. Picture: `review-accessibility/f30-staar-references-1366x633.png` (633 px is an assumed Chromebook height; any window under 714 px is affected) | Anyone in a short window; keyboard-only and switch users have no way round | `StaarShell.css`, `.staar-floating:not(.is-sheet)`: `height: min(604px, calc(100dvh - 118px))`. Patch below |
 | F31 | MINOR | none failed | **SHOWN**, STAAR view sideways only. While scrolling, "Open Work View" (z-index 50) and the answer keypad (24) are drawn over the sticky question header (5), hiding its line and name. Not at 1366 by 768 or 1366 by 633 | Students on a sideways phone | Raise the header above them, or keep them inside their pane |
 
 Also seen, not counted: sideways, a lesson's "More" button shows as "Mo…" (its spoken name is whole).
+
+## A patch for F30, not applied
+
+`slice-patches/STAAR-REFERENCES-WINDOW-FITS.patch`, cut 22 December 2026, 12:42 UTC on main `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`,
+where it applies alone. One declaration in `StaarShell.css`; ledger box **d (a fix)**. From 722 px of window height up,
+and on the phone sheet, nothing changes.
+
+| Gate | Result |
+| --- | --- |
+| Browser test, keyboard only, 1366 wide by 560, 633, 768 and 900 | exit 1 without (6 misses, at 560 and 633) / exit 0 with |
+| Platform test, every height from 560 to 1600 | exit 1 without / exit 0 with |
+| Ledger | exit 1 without a row / exit 0 with it |
+| Lint; build; first-load budget | exit 0 each |
+| Existing STAAR journeys (`staarModeJourneys.mjs`) | exit 0 |
+| Built files, fingerprints masked | 781 of 783 the same; the STAAR stylesheet and the manifest (same entries, other order) differ. No first-load file's content |
+| Full `npm run test:platform` | running when this was written: **not a pass until reported** |
+
+**Keyboard.** Tab reaches the text and End reaches its end in Chromium with this rule alone, because Chromium lets Tab
+stop on a scrolling box. Safari may not; that would take `tabIndex={0}` and a name on the box in `StaarShell.jsx`. Not
+in the patch, not tested. The formulas are drawn as they scroll into view, so End may need pressing more than once.
+
+**With the colour patches:** no line of code collides, but both add the same new ledger record
+(`docs/plans/switch-ledger/src/components/staar/StaarShell.css.json`), so whichever goes second needs its row added by hand.
 
 **Against the conformance report:** 1.3.4 Orientation is **supported as claimed**: every scene worked both ways round.
 2.5.8 Target Size is **supported as claimed** on the student scenes and one STAAR question; the teacher screens' own
