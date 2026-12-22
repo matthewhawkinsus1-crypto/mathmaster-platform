@@ -252,6 +252,33 @@ test('the frame is given Classroom\'s grade only when the student may see it', (
   }
 });
 
+test('the frame is given the daily classwork grade only in a lesson that has classwork', () => {
+  let given = null;
+  walk(astOf(WORKSPACE), (node, parents) => {
+    if (node.type === 'Property' && node.key?.name === 'dailyClasswork' && parents.some((parent) => parent.type === 'JSXOpeningElement' && parent.name?.name === 'StudentQuestionSlot')) given = node.value;
+  });
+  const daily = new Function('assignmentHasClasswork', 'classworkGradesByAssignment', 'assignment', `return (${raw(WORKSPACE).slice(given.start, given.end)});`);
+  assert.equal(daily(false, { a: { score: 100 } }, { id: 'a' }), null);
+  assert.deepEqual(daily(true, { a: { score: 100 } }, { id: 'a' }), { score: 100 });
+  assert.deepEqual(daily(true, {}, { id: 'a' }), {});
+});
+
+test('the top bar\'s way out of a question is the question\'s own, which saves first', () => {
+  const file = `${NEXT}StudentFrameChrome.js`;
+  let given = null;
+  walk(astOf(file), (node) => { if (node.type === 'CallExpression' && node.callee?.name === 'h' && node.arguments[0]?.name === 'StudentUpPlace') given = node.arguments[1]; });
+  const props = new Function('question', 'view', 'go', 'goUp', 'fullScreen', `return (${raw(file).slice(given.start, given.end)});`);
+  const went = [];
+  const [view, goUp, fullScreen] = [{ up: { label: 'Home' } }, () => went.push('go'), { leave() {} }];
+  const open = props({ up: { label: 'Classwork' }, leave: () => went.push('question') }, view, goUp, goUp, fullScreen);
+  open.onUp();
+  assert.deepEqual([open.up.label, went], ['Classwork', ['question']]);
+  went.length = 0;
+  const none = props(null, view, goUp, goUp, fullScreen);
+  none.onUp();
+  assert.deepEqual([none.up.label, went], ['Home', ['go']]);
+});
+
 test('Next and Previous go where the question says, and a closed question leaves nothing behind', async () => {
   const { createServer } = await import('vite');
   const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });

@@ -533,6 +533,22 @@ const frame = () => [
       await close();
     }));
   }],
+  ['frame: Hide task beside an open calculator', async () => {
+    // With one open the task is above the work: its button is on it, seen and pressed, and not under the tools.
+    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator']].map(async ([tool, name]) => {
+      const { page, close } = await openQuestion('classwork/1');
+      await press(page, tool);
+      await page.waitForTimeout(1200);
+      const seen = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('button')].find((entry) => /^(Hide|Show) task/.test(entry.innerText) && entry.checkVisibility());
+        const card = button.closest('.mathmaster-desktop-question-anchor').getBoundingClientRect();
+        const at = button.getBoundingClientRect();
+        return { inside: at.left >= card.left && at.right <= card.right && at.top >= card.top, seen: button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)) };
+      });
+      check(seen.inside && seen.seen, `frame: with ${name} open, Hide task is on the task and nothing is over it`, JSON.stringify(seen));
+      await close();
+    }));
+  }],
 ];
 
 const shown = (page, selector) => page.locator(selector).filter({ visible: true }).allInnerTexts().then((texts) => texts.join(' | ').replace(/\s+/g, ' '));
