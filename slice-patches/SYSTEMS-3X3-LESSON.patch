@@ -1,0 +1,432 @@
+diff --git a/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json b/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
+index 18dce8534..dd7b03f8b 100644
+--- a/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
++++ b/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
+@@ -7,6 +7,83 @@
+     "instructionalPurpose": "lesson",
+     "gradingPurpose": "classwork"
+   },
++  "lessonSupports": {
++    "examples": [
++      {
++        "id": "ex-elimination-3x3",
++        "source": "authored",
++        "roles": [
++          "classwork",
++          "practice"
++        ],
++        "problem": "Solve by elimination: (1) $x + y + z = 19$, (2) $2x + y - z = 7$, (3) $x + 3y + z = 33$.",
++        "steps": [
++          {
++            "show": "Look at the z-terms: +z, −z, +z.",
++            "why": "+z and −z add to 0, so z is easy to cancel."
++          },
++          {
++            "show": "Add (1) and (2): $3x + 2y = 26$. Call this A.",
++            "why": "The z is gone. Two letters are left."
++          },
++          {
++            "show": "Add (2) and (3): $3x + 4y = 40$. Call this B.",
++            "why": "Use a new pair, but cancel z again."
++          },
++          {
++            "show": "Subtract A from B: $2y = 14$, so $y = 7$.",
++            "why": "Both have 3x, so subtracting cancels x."
++          },
++          {
++            "show": "Put 7 in for y in A: $3x + 14 = 26$, so $x = 4$.",
++            "why": "Subtract 14 from both sides. Then divide by 3."
++          },
++          {
++            "show": "Put 4 and 7 into (1): $4 + 7 + z = 19$, so $z = 8$.",
++            "why": "Go back to an equation that still has z."
++          },
++          {
++            "show": "Check (2): $8 + 7 - 8 = 7$. Check (3): $4 + 21 + 8 = 33$.",
++            "why": "A solution must make every equation true."
++          },
++          {
++            "show": "The solution is $(4, 7, 8)$.",
++            "why": "Write the values in order: x, y, z."
++          }
++        ]
++      },
++      {
++        "id": "ex-elimination-2x2",
++        "source": "authored",
++        "roles": [
++          "practice"
++        ],
++        "problem": "Solve by elimination: (1) $x + y = 9$, (2) $3x - y = 19$.",
++        "steps": [
++          {
++            "show": "Add (1) and (2): $4x = 28$.",
++            "why": "+y and −y add to 0, so y is gone."
++          },
++          {
++            "show": "Divide both sides by 4: $x = 7$.",
++            "why": "Now one letter is known."
++          },
++          {
++            "show": "Put 7 in for x in (1): $7 + y = 9$, so $y = 2$.",
++            "why": "Go back to an equation that still has y."
++          },
++          {
++            "show": "Check (2): $21 - 2 = 19$.",
++            "why": "A solution must make both equations true."
++          },
++          {
++            "show": "The solution is $(7, 2)$.",
++            "why": "Write the values in order: x, y."
++          }
++        ]
++      }
++    ]
++  },
+   "sections": [
+     {
+       "id": "warmup",
+@@ -132,9 +209,9 @@
+               "inputProfile": "choice",
+               "label": "What does a solution to all three equations represent?",
+               "options": [
+-                "A point that lies on all three planes.",
+                 "A different point on each plane.",
+                 "Three separate intercepts.",
++                "A point that lies on all three planes.",
+                 "A point that only has to lie on two planes."
+               ],
+               "answer": "A point that lies on all three planes."
+@@ -176,7 +253,11 @@
+             "z"
+           ],
+           "requireVerification": true,
+-          "prompt": "Solve the 3×3 system by elimination with your teacher. Choose the variable to eliminate, choose two different equation pairs, complete any needed scaling and cancellation, solve the reduced 2×2 system, back-substitute, and verify the ordered triple in all three original equations."
++          "prompt": "Solve the 3×3 system by elimination with your teacher. Choose the variable to eliminate, choose two different equation pairs, complete any needed scaling and cancellation, solve the reduced 2×2 system, back-substitute, and verify the ordered triple in all three original equations.",
++          "supportHints": [
++            "Find a letter you can cancel by adding two equations. Then cancel the same letter in another pair."
++          ],
++          "example": "ex-elimination-3x3"
+         },
+         {
+           "questionId": "3x3-d1-cw-3",
+@@ -223,13 +304,16 @@
+               "inputProfile": "choice",
+               "label": "Which statement best explains the connection?",
+               "options": [
+-                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
+                 "Each coordinate belongs to a different plane.",
++                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
+                 "The ordered triple only needs to satisfy two equations.",
+                 "The ordered triple gives the three y-intercepts."
+               ],
+               "answer": "The ordered triple satisfies all three equations, so the point lies on all three planes."
+             }
++          ],
++          "supportHints": [
++            "Pick the point where all three planes meet. Ask what it does in each equation."
+           ]
+         }
+       ]
+@@ -273,7 +357,10 @@
+             "z"
+           ],
+           "requireVerification": true,
+-          "prompt": "Solve the system by elimination. Choose the variable and the equation pairs yourself, reduce to a 2×2 system, back-substitute, and verify your ordered triple."
++          "prompt": "Solve the system by elimination. Choose the variable and the equation pairs yourself, reduce to a 2×2 system, back-substitute, and verify your ordered triple.",
++          "supportHints": [
++            "Compare the z-terms in equations 1 and 2. What happens when you add those equations?"
++          ]
+         },
+         {
+           "questionId": "3x3-d1-pr-2",
+@@ -305,7 +392,10 @@
+             "z"
+           ],
+           "requireVerification": true,
+-          "prompt": "Solve the 3×3 system. Choose substitution or elimination based on the structure you see, then verify the ordered triple in the original equations."
++          "prompt": "Solve the 3×3 system. Choose substitution or elimination based on the structure you see, then verify the ordered triple in the original equations.",
++          "supportHints": [
++            "The z-terms are 2z, −z and 2z. What could you multiply equation 2 by so they cancel?"
++          ]
+         },
+         {
+           "questionId": "3x3-d1-pr-3",
+@@ -337,7 +427,10 @@
+             "z"
+           ],
+           "requireVerification": true,
+-          "prompt": "Solve the system by elimination. This system requires thoughtful scaling. Enter the multipliers, distribute them across the equations, mark the cancelling terms, build the reduced equations, and complete the solve."
++          "prompt": "Solve the system by elimination. You may need to multiply an equation by a number before you add. Then check your ordered triple in all three equations.",
++          "supportHints": [
++            "Equation 1 has −z. Multiply it so its z-term cancels with the 2z in equation 2."
++          ]
+         },
+         {
+           "questionId": "3x3-d1-pr-4",
+@@ -384,13 +477,16 @@
+               "inputProfile": "choice",
+               "label": "What does the model show?",
+               "options": [
+-                "The three planes share one common point.",
+                 "The three planes share no common point.",
+                 "All three planes are the same plane.",
+-                "The planes only intersect the coordinate axes."
++                "The planes only intersect the coordinate axes.",
++                "The three planes share one common point."
+               ],
+               "answer": "The three planes share one common point."
+             }
++          ],
++          "supportHints": [
++            "Hide and show one plane at a time. Look for a place that is on every plane."
+           ]
+         },
+         {
+@@ -423,7 +519,10 @@
+             "z"
+           ],
+           "requireVerification": true,
+-          "prompt": "Solve the system. Choose an efficient elimination path instead of following a prescribed pair order, then verify the ordered triple."
++          "prompt": "Solve the system by elimination. Start with the variable you think is easiest to cancel. Then check your ordered triple in all three equations.",
++          "supportHints": [
++            "Equation 3 has −z. Try adding it to each of the other two equations."
++          ]
+         },
+         {
+           "questionId": "3x3-d1-pr-6-ccmr-bridge",
+@@ -453,7 +552,11 @@
+             "y"
+           ],
+           "requireVerification": true,
+-          "prompt": "College-readiness transfer: solve the two-variable system x + y = 11 and 2x - y = 4. Use the same elimination reasoning you rely on inside a 3×3 system, then verify the ordered pair."
++          "prompt": "Use elimination to solve x + y = 11 and 2x - y = 4. Then check your ordered pair in both equations.",
++          "supportHints": [
++            "One equation has +y and the other has −y. What happens when you add them?"
++          ],
++          "example": "ex-elimination-2x2"
+         }
+       ]
+     },
+@@ -513,7 +616,7 @@
+               "code": "A2.3A"
+             }
+           ],
+-          "purpose": "geometric interpretation of a solved three-variable system",
++          "purpose": "test a point against the three planes",
+           "type": "systemsWorkspace",
+           "mode": "spatial",
+           "studentActions": [
+@@ -535,20 +638,20 @@
+             "kind": "threePlanes",
+             "allowSolutionReveal": false
+           },
+-          "prompt": "Use the 3D model of this system. Rotate the three planes. When all three planes pass through one common point, what does that point mean algebraically?",
++          "prompt": "Test the point (5, −3, 1) in all three equations. Rotate the model if it helps. Where is this point?",
+           "answerFields": [
+             {
+               "id": "geometry",
+               "type": "choice",
+               "inputProfile": "choice",
+-              "label": "Choose the correct interpretation.",
++              "label": "Choose the statement that is true.",
+               "options": [
+-                "Its coordinates make all three equations true at the same time.",
+-                "Each coordinate names a different plane.",
+-                "Its coordinates only have to make two of the three equations true.",
+-                "Its coordinates are three separate intercepts."
++                "On all three planes, so it is the solution.",
++                "On planes 1 and 2 only, so it is not a solution.",
++                "On planes 1 and 2 only, so it is a solution.",
++                "On plane 3 only, so it is not a solution."
+               ],
+-              "answer": "Its coordinates make all three equations true at the same time."
++              "answer": "On planes 1 and 2 only, so it is not a solution."
+             }
+           ]
+         }
+diff --git a/tests/platform/assignmentKeyExposureReport.test.mjs b/tests/platform/assignmentKeyExposureReport.test.mjs
+index 99202cc8a..bd6f77d6f 100644
+--- a/tests/platform/assignmentKeyExposureReport.test.mjs
++++ b/tests/platform/assignmentKeyExposureReport.test.mjs
+@@ -226,13 +226,14 @@ test('on the 16 lesson files it reproduces the design\'s count (§1.2): question
+   // bridge's own template, q_practice-absolute-value-focus_3_8: ingestion
+   // grades it from its delivery pin, so the report counts a family slot.
+   assert.deepEqual(byRole, {
++    // The 3×3 systems Day 1 lesson has hints of its own since 2026-12-22: 2 on Classwork, 6 on Practice.
+     // withHints counts authored hints. Module 1's follow-ups (2026-11-06) gave
+     // seven items hints of their own instead of the generic ones: the District
+     // DOL 1 review's Warm-Up 2-4, CW 12, PR 7 and PR 8, and the transformations bridge's
+     // PR 3 (8 -> 11, 27 -> 28, 37 -> 40). The design's other counts are unchanged.
+     warmup: { questions: 44, withStoredKey: 27, serverGradable: 42, familySlots: 2, deviceOnly: 0, withHints: 11 },
+-    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 28 },
+-    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 40 },
++    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 30 },
++    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 46 },
+     dol: { questions: 45, withStoredKey: 30, serverGradable: 44, familySlots: 1, deviceOnly: 0, withHints: 0 },
+   });
+ });
+diff --git a/tests/platform/day1V5FinalAssignment.test.mjs b/tests/platform/day1V5FinalAssignment.test.mjs
+index 343e00a84..57ac55c0c 100644
+--- a/tests/platform/day1V5FinalAssignment.test.mjs
++++ b/tests/platform/day1V5FinalAssignment.test.mjs
+@@ -7,7 +7,10 @@
+  * must not hand a student the numeric answer to the solve it follows.
+  *   - CW3 no longer prints CW2's (3, 1, 5) and cannot reveal the point.
+  *   - PR4 stands alone and cannot reveal PR3's point.
+- *   - DOL2 asks what a common point means, never naming DOL1's (1, −2, 4).
++ *   - DOL2 asks where a given point is, never naming DOL1's (1, −2, 4).
++ * Since 2026-12-22 (content review V13, V19, V32): the right choice is not first,
++ * the elimination questions have hints and a worked example of the lesson's own,
++ * and no prompt carries a note to the author.
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -15,6 +18,9 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { WRITING_KIND, writingFaults } from '../../scripts/lib/writingStandard.mjs';
++import { authoredExampleVerdict } from '../../src/platform/supports/workedExample/examplePlayer.js';
+ import { classifyLinearSystem, linearEquationForm } from '../../src/tools/systemsWorkspace/algebraicSystemsEngine.js';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -26,6 +32,7 @@ const solutionOf = (question) => classifyLinearSystem(
+   question.variables,
+ );
+ // The triple as a student could read it: "(3, 1, 5)", "3,1,5", "(1, −2, 4)".
++const plainMath = (text) => text.replace(/\$/g, '').replace(/−/g, '-');
+ const signed = (n) => (n < 0 ? `[-−]\\s*${-n}` : `${n}`);
+ const tripleText = ({ x, y, z }) => new RegExp(`${signed(x)}\\s*,\\s*${signed(y)}\\s*,\\s*${signed(z)}`);
+ 
+@@ -66,12 +73,73 @@ for (const [spatialId, solveId] of [['3x3-d1-cw-3', '3x3-d1-cw-2'], ['3x3-d1-pr-
+   });
+ }
+ 
+-test('PR4 stands alone and DOL2 asks the generic meaning of a common point', () => {
++test('PR4 stands alone; DOL2 tests a point that is on planes 1 and 2 only', () => {
+   assert.doesNotMatch(byId('3x3-d1-pr-4').prompt, /just solved|previous|PR ?3/i);
+   const dol2 = byId('3x3-d1-dol-2');
++  const [, x, y, z] = /\((\d), −(\d), (\d)\)/.exec(dol2.prompt);
++  const point = { x: Number(x), y: -Number(y), z: Number(z) };
++  const on = dol2.equations.map((equation) => {
++    const form = linearEquationForm(equation, dol2.variables);
++    return dol2.variables.reduce((sum, name) => sum + form.coefficients[name] * point[name], 0) === form.constant;
++  });
++  assert.deepEqual(on, [true, true, false]);
+   const [field] = dol2.answerFields;
+-  assert.ok(field.options.includes(field.answer));
+-  assert.match(field.answer, /all three equations true/);
++  assert.equal(field.answer, 'On planes 1 and 2 only, so it is not a solution.');
++  // Something new: no Classwork question asks it.
++  lesson.sections[1].questions.forEach((question) => assert.doesNotMatch(JSON.stringify(question.answerFields || []), /planes 1 and 2 only/));
++});
++
++const PLANE_ITEMS = ['3x3-d1-cw-1', '3x3-d1-cw-3', '3x3-d1-pr-4', '3x3-d1-dol-2'];
++test('the plane questions: the right choice is never the first, and the server marks it right and the others wrong', () => {
++  PLANE_ITEMS.forEach((id) => {
++    const question = byId(id);
++    const [field] = question.answerFields;
++    assert.equal(new Set(field.options).size, 4, id);
++    assert.ok(field.options.indexOf(field.answer) > 0, `${id}: the key is not the first choice`);
++    field.options.forEach((option) => assert.equal(gradeToolWork({ toolId: 'systemsWorkspace', question, work: { responses: [{ id: field.id, value: option }] } }).isCorrect, option === field.answer, `${id}: ${option}`));
++  });
++  assert.ok(new Set(PLANE_ITEMS.map((id) => byId(id).answerFields[0].options.indexOf(byId(id).answerFields[0].answer))).size >= 3, 'no one place is always right');
++});
++
++test('each elimination question on Classwork and Practice has a hint and an example that plays, and neither gives its answer', () => {
++  const solving = [...lesson.sections[1].questions, ...lesson.sections[2].questions].filter((question) => question.mode === 'algebraic');
++  assert.equal(solving.length, 6);
++  solving.forEach((question) => {
++    const [hint] = question.supportHints;
++    assert.ok(hint.length > 20, question.questionId);
++    const { solution } = solutionOf(question);
++    Object.entries(solution).forEach(([name, value]) => assert.doesNotMatch(hint.replace(/−/g, '-'), new RegExp(`${name} ?= ?${value}\\b`), question.questionId));
++    const verdict = authoredExampleVerdict(question, { lessonSupports: lesson.lessonSupports, sectionRole: 'practice', coveringExample: 'ex-elimination-3x3' });
++    assert.equal(verdict.shown, true, `${question.questionId}: ${JSON.stringify(verdict.refusal)}`);
++  });
++  lesson.sections[3].questions.forEach((question) => assert.deepEqual([question.example, question.supportHints], [undefined, undefined]));
++});
++
++test('the worked examples are right, line by line, and are no question of this lesson', () => {
++  const three = ['x + y + z = 19', '2x + y - z = 7', 'x + 3y + z = 33'];
++  const two = ['x + y = 9', '3x - y = 19'];
++  const solve = (equations, variables) => classifyLinearSystem(equations.map((equation) => linearEquationForm(equation, variables)), variables).solution;
++  assert.deepEqual(solve(three, ['x', 'y', 'z']), { x: 4, y: 7, z: 8 });
++  assert.deepEqual(solve(two, ['x', 'y']), { x: 7, y: 2 });
++  const [big, small] = lesson.lessonSupports.examples;
++  [[big, three], [small, two]].forEach(([example, equations]) => {
++    equations.forEach((equation) => assert.ok(plainMath(example.problem).includes(equation), equation));
++    questions.forEach((question) => assert.notDeepEqual(question.equations, equations));
++  });
++  // Each combined line holds at the solution.
++  assert.deepEqual(solve(['3x + 2y = 26', '3x + 4y = 40'], ['x', 'y']), { x: 4, y: 7 });
++  ['3x + 2y = 26', '3x + 4y = 40', '2y = 14'].forEach((line) => assert.ok(big.steps.some((step) => plainMath(step.show).includes(line)), line));
++  // Both keep the writing standard.
++  lesson.lessonSupports.examples.forEach((example) => assert.deepEqual(writingFaults(WRITING_KIND.EXAMPLE, '', { screens: example.steps.length }), [], example.id));
++  lesson.lessonSupports.examples.flatMap((example) => example.steps).forEach((step) => {
++    assert.deepEqual(writingFaults(WRITING_KIND.STEP, step.show), [], step.show);
++    assert.deepEqual(writingFaults(WRITING_KIND.WHY, step.why), [], step.why);
++  });
++  questions.flatMap((question) => question.supportHints || []).forEach((hint) => assert.deepEqual(writingFaults(WRITING_KIND.HINT, hint), [], hint));
++});
++
++test('no prompt carries a note to the author', () => {
++  questions.forEach((question) => assert.doesNotMatch(question.prompt, /college-readiness|transfer:|thoughtful scaling|prescribed pair|elimination path instead/i, question.questionId));
+ });
+ 
+ test('the no-leak check can fail: a printed triple is caught', () => {
+diff --git a/tests/platform/hintsThatFit.test.mjs b/tests/platform/hintsThatFit.test.mjs
+index db104e7a6..98dda22fc 100644
+--- a/tests/platform/hintsThatFit.test.mjs
++++ b/tests/platform/hintsThatFit.test.mjs
+@@ -246,8 +246,9 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
+   // Answer Formats sample's 30 (three on each of its 10 questions,
+   // docs/assignments/staar-answer-formats/), and the Algebra I DOL
+   // #5 STAAR Format Practice 96 (three on each of the 14 questions of the
+-  // regular file and the 18 of its Honors file), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
+-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96);
++  // regular file and the 18 of its Honors file), and the 3×3 systems Day 1 lesson 8 (one on
++  // each Classwork and Practice question but the first), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
++  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8);
+   assert.equal(BASE_DROPPED.length, 32);
+   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
+   // ids), so each hint that is shown now is listed once, not once per file.
+@@ -343,8 +344,9 @@ test('the fallback fits the kind of question, and names no method step the item
+   // the Regular lesson's three graph-choice items with no hint of their own.
+   // Seven have their own hints since the 2026-11-06 walkthrough: the District
+   // DOL 1 review's three sorts, its vertex choice and its two sequences, and the
+-  // transformations bridge's |x| item.
+-  assert.equal(genericOnly.length, 50 + 3 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 7 have their own hints now');
++  // transformations bridge's |x| item. Seven more since 2026-12-22: the 3×3
++  // systems Day 1 lesson's elimination and plane questions.
++  assert.equal(genericOnly.length, 50 + 3 - 7 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 14 have their own hints now');
+   const kinds = {};
+   genericOnly.forEach((question) => {
+     const kind = fallbackKind(question);
+@@ -354,9 +356,9 @@ test('the fallback fits the kind of question, and names no method step the item
+   // No systems, matrix, sort, graph or build item gets "keep the two sides equal" now.
+   // Less the walkthrough's seven: sorts 3, graph choice 1, general 2 (the
+   // sequences), choice 1 (the |x| item).
+-  assert.deepEqual(kinds, { sort: 7 - 3, graphChoice: 4 + 3 - 1, choice: 10 - 1, graph: 2, build: 5, systems: 20 });
++  assert.deepEqual(kinds, { sort: 7 - 3, graphChoice: 4 + 3 - 1, choice: 10 - 1, graph: 2, build: 5, systems: 20 - 7 });
+   const systems = genericOnly.filter((question) => question.type === 'systemsWorkspace');
+-  assert.equal(systems.length, 20);
++  assert.equal(systems.length, 20 - 7);
+   systems.forEach((question) => assert.equal(fallbackKind(question), 'systems'));
+   assert.equal(fallbackKind({ type: 'matrixLab' }), 'matrix');
+   assert.equal(fallbackKind({ type: 'graphing2' }), 'graph');
+diff --git a/tests/platform/kSweep_v5DocsAssignments.test.mjs b/tests/platform/kSweep_v5DocsAssignments.test.mjs
+index 2981eedc8..3b674796d 100644
+--- a/tests/platform/kSweep_v5DocsAssignments.test.mjs
++++ b/tests/platform/kSweep_v5DocsAssignments.test.mjs
+@@ -199,7 +199,7 @@ const CHOICE_KEYS = {
+   [`${SYSTEMS_DAY1}#2`]: { meaning: 'A point that lies on all three planes.' },
+   [`${SYSTEMS_DAY1}#4`]: { connection: 'The ordered triple satisfies all three equations, so the point lies on all three planes.' },
+   [`${SYSTEMS_DAY1}#8`]: { classification: 'The three planes share one common point.' },
+-  [`${SYSTEMS_DAY1}#12`]: { geometry: 'Its coordinates make all three equations true at the same time.' },
++  [`${SYSTEMS_DAY1}#12`]: { geometry: 'On planes 1 and 2 only, so it is not a solution.' },
+   '#0': { geometric_meaning: 'An ordered triple that satisfies all three equations simultaneously.' },
+   // Equations 1 and 3 both carry +2z; Equation 2's −z needs only ×2.
+   '#1': { strategy_first_variable: 'z (since both equations have +2z, subtracting eliminates z immediately)',

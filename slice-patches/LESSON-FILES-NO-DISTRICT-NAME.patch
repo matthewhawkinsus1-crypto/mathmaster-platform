@@ -1,0 +1,188 @@
+diff --git a/scripts/content/build_algebra2_honors_dol2_review.py b/scripts/content/build_algebra2_honors_dol2_review.py
+index 786ae933d..46aa17dfe 100644
+--- a/scripts/content/build_algebra2_honors_dol2_review.py
++++ b/scripts/content/build_algebra2_honors_dol2_review.py
+@@ -7,7 +7,7 @@ writes teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_an
+ audited Digital SAT items are converted by the platform's own
+ functions/lib/ccmrAssignmentBank.js, exactly as an Honors class would get them.
+ 
+-Blueprint (DeSoto ISD, SY26-27, 20 items):
++Blueprint (district, SY26-27, 20 items):
+   A2.2A 3 | A2.3A 2 | A2.3B 2 | A2.6C 3 | A2.6D 3 | A2.6E 3 | A2.6F 3
+ Out of scope (struck on the blueprint): sqrt, 1/x, x^3, cbrt, b^x, log_b x,
+ asymptotic behavior, linear-quadratic systems.
+@@ -595,7 +595,7 @@ classwork = [
+             {'framework': 'teks', 'code': 'A2.3B', 'role': 'secondary'},
+         ],
+         'dok': 3, 'difficultyBand': 3,
+-        'prompt': 'In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
++        'prompt': 'In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
+         'studentActions': ['solveMatrixEquation'],
+         'equations': ['x + y + z = 34', 'x + 2y + 3z = 70', 'y = x + z + 6'],
+         'showEquations': False,
+@@ -1595,7 +1595,7 @@ assignment = {
+         'gradingPurpose': 'classwork',
+         'essentialQuestion': 'How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?',
+         'teacherNotes': (
+-            'Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
++            'Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
+             'A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. '
+             'Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, '
+             'and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL '
+@@ -1639,7 +1639,7 @@ assignment = {
+             {
+                 'name': 'Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf',
+                 'role': 'district assessment blueprint',
+-                'notes': 'DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
++                'notes': 'District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
+             },
+         ],
+     },
+diff --git a/teacher-import-jsons/algebra1-dol3/README.md b/teacher-import-jsons/algebra1-dol3/README.md
+index 77515482c..35c4446a2 100644
+--- a/teacher-import-jsons/algebra1-dol3/README.md
++++ b/teacher-import-jsons/algebra1-dol3/README.md
+@@ -1,6 +1,6 @@
+ # Algebra I and Algebra I Honors — District DOL #3 Review
+ 
+-Two Assignment V5 teacher imports prepare students for DeSoto ISD's DOL #3, which they take in Eduphoria. Algebra I and Algebra I Honors share one SY26-27 blueprint of 13 items, so both reviews cover the same 13 questions. Each review is one Practice section. The DOL itself is not in MathMaster.
++Two Assignment V5 teacher imports prepare students for the district's DOL #3, which they take in Eduphoria. Algebra I and Algebra I Honors share one SY26-27 blueprint of 13 items, so both reviews cover the same 13 questions. Each review is one Practice section. The DOL itself is not in MathMaster.
+ 
+ | File | For | Questions |
+ |---|---|---|
+diff --git a/teacher-import-jsons/algebra1-dol5/README.md b/teacher-import-jsons/algebra1-dol5/README.md
+index fad8808dd..9efc7eb52 100644
+--- a/teacher-import-jsons/algebra1-dol5/README.md
++++ b/teacher-import-jsons/algebra1-dol5/README.md
+@@ -1,6 +1,6 @@
+ # Algebra I and Algebra I Honors — District DOL #5 Review
+ 
+-Two Assignment V5 teacher imports prepare students for DeSoto ISD's DOL #5 (week of Dec 7–11, 2026). Algebra I and Algebra I Honors share one blueprint of 13 items. Each review is one Practice section. The DOL itself is not in MathMaster.
++Two Assignment V5 teacher imports prepare students for the district's DOL #5 (week of Dec 7–11, 2026). Algebra I and Algebra I Honors share one blueprint of 13 items. Each review is one Practice section. The DOL itself is not in MathMaster.
+ 
+ **The review is twice the size of the DOL**, so students are over-prepared rather than under-prepared. Questions 1–13 follow the blueprint once, in its order. Questions 14–26 follow it again, and **each one comes at its TEKS from a different angle** than the other questions on that TEKS: a different representation (a graph instead of a table), a different direction (working backward), a different situation, or a different kind of thinking (finding a mistake, saying what a number means).
+ 
+diff --git a/teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json b/teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json
+index 2621fb4ba..f13eb0baf 100644
+--- a/teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json
++++ b/teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json
+@@ -7,7 +7,7 @@
+     "instructionalPurpose": "review",
+     "gradingPurpose": "classwork",
+     "essentialQuestion": "How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?",
+-    "teacherNotes": "Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
++    "teacherNotes": "Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
+   },
+   "variantPolicy": {
+     "mode": "personalized",
+@@ -146,7 +146,7 @@
+       {
+         "name": "Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf",
+         "role": "district assessment blueprint",
+-        "notes": "DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
++        "notes": "District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
+       }
+     ]
+   },
+@@ -1159,7 +1159,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
++          "prompt": "In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
+           "studentActions": [
+             "solveMatrixEquation"
+           ],
+diff --git a/teacher-import-jsons/algebra2-honors-dol2/README.md b/teacher-import-jsons/algebra2-honors-dol2/README.md
+index d4fbf49bf..7ca4caa31 100644
+--- a/teacher-import-jsons/algebra2-honors-dol2/README.md
++++ b/teacher-import-jsons/algebra2-honors-dol2/README.md
+@@ -1,6 +1,6 @@
+ # Algebra II Honors — District DOL #2 Review
+ 
+-`District_DOL2_Absolute_Value_and_3x3_Systems_Review.json` is an Assignment V5 teacher import that prepares Algebra II Honors students for DeSoto ISD's DOL #2, taken in Eduphoria (SY26-27 blueprint, 20 items). It is the review, not the DOL: students work every blueprint standard in MathMaster before they test.
++`District_DOL2_Absolute_Value_and_3x3_Systems_Review.json` is an Assignment V5 teacher import that prepares Algebra II Honors students for the district's DOL #2, taken in Eduphoria (SY26-27 blueprint, 20 items). It is the review, not the DOL: students work every blueprint standard in MathMaster before they test.
+ 
+ ## Before importing: deploy Hosting
+ 
+diff --git a/teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json b/teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json
+index 45c9379cc..54cf34fae 100644
+--- a/teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json
++++ b/teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json
+@@ -10,7 +10,7 @@
+     "teacherNotes": "Instructional sequence intentionally begins with general transformation language in a graph-mapping progression, then narrows to absolute value. Reinforce the class rule “x’s lie; y’s tell the truth”: inside/x changes use opposite signs and reciprocal scale factors; outside/y changes act exactly as written. Require students to move defining points before connecting the transformed graph."
+   },
+   "lessonMetadata": {
+-    "provider": "DeSoto ISD source lesson",
++    "provider": "District source lesson",
+     "lesson": 1,
+     "title": "Graphing Absolute Value Functions",
+     "teks": [
+diff --git a/tests/platform/algebra2HonorsDol2Review.test.mjs b/tests/platform/algebra2HonorsDol2Review.test.mjs
+index 3bb68203e..2977e4b53 100644
+--- a/tests/platform/algebra2HonorsDol2Review.test.mjs
++++ b/tests/platform/algebra2HonorsDol2Review.test.mjs
+@@ -2,7 +2,7 @@
+  * ALGEBRA II HONORS · DISTRICT DOL #2 REVIEW — EVERY BLUEPRINT STANDARD,
+  * WORKED IN A TOOL THAT DOES THE MATHEMATICS, READY FOR REGULAR AND HONORS.
+  *
+- * DeSoto ISD's Algebra II Honors DOL #2 blueprint (SY26-27, 20 items) tests
++ * The district's Algebra II Honors DOL #2 blueprint (SY26-27, 20 items) tests
+  * A2.2A (3 items), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3) and
+  * A2.6F (3). It strikes the √x, 1/x, x³, ∛x, bˣ and log_b(x) parent
+  * functions, asymptotic behavior, and linear-quadratic systems. The review
+diff --git a/tests/platform/lessonFilesNameNoDistrict.test.mjs b/tests/platform/lessonFilesNameNoDistrict.test.mjs
+new file mode 100644
+index 000000000..579fa00fb
+--- /dev/null
++++ b/tests/platform/lessonFilesNameNoDistrict.test.mjs
+@@ -0,0 +1,49 @@
++/*
++ * NO LESSON FILE NAMES A REAL DISTRICT OR SCHOOL (integrator, 2026-12-22).
++ *
++ * The repository is public, and a lesson can be shown to any district. Two
++ * lessons named the first district: one in a story students read, both in
++ * their notes. The names come from the platform's own district record, so this
++ * page holds none.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const walk = (directory) => readdirSync(directory).flatMap((name) => {
++  const full = path.join(directory, name);
++  return statSync(full).isDirectory() ? walk(full) : [full];
++});
++// The lessons and their pages, what builds them, and every question bank.
++const PLACES = ['teacher-import-jsons', 'docs/assignments', 'scripts/content', 'seed', 'drafts', 'functions/seeds'];
++const files = [
++  ...PLACES.flatMap((place) => walk(path.join(ROOT, place))),
++  ...readdirSync(ROOT).filter((name) => /^SAMPLE_.*\.json$/.test(name)).map((name) => path.join(ROOT, name)),
++].filter((file) => /\.(?:json|md|mjs|js|py)$/.test(file));
++
++const { shortName } = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID];
++const escaped = shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++const OUR_DISTRICT = new RegExp(escaped, 'i');
++// Any district or school by its full name: "Oak Hill ISD", "Lincoln High School".
++const NAMED = /\b[A-Z][a-z]+(?: [A-Z][a-z]+)* (?:C?ISD|Independent School District|(?:High|Middle|Elementary) School)\b/;
++
++test('no lesson, lesson page, lesson builder or question bank names a real district or school', () => {
++  assert.ok(files.length > 100, `${files.length} files read`);
++  assert.ok(shortName.length > 3);
++  const found = files.flatMap((file) => {
++    const text = readFileSync(file, 'utf8');
++    return [OUR_DISTRICT, NAMED].map((pattern) => pattern.exec(text)?.[0]).filter(Boolean).map((name) => `${path.relative(ROOT, file)}: ${name}`);
++  });
++  assert.deepEqual(found, []);
++});
++
++test('the check can fail: it sees a district and a school by name', () => {
++  assert.match(`the ${shortName} team`, OUR_DISTRICT);
++  assert.match('students at Oak Hill ISD', NAMED);
++  assert.match('Lincoln High School sells tickets', NAMED);
++  assert.doesNotMatch('A high school sells tickets for its games.', NAMED);
++});

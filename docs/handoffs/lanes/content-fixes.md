@@ -10,14 +10,16 @@
 |---|---|---|
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | delivered 22 December, with audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | delivered 22 December, with audit six |
-| CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | delivered 22 December, to audit six; full run comes with 2-COURSE |
-| SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | in its full run |
-| LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | in the same full run |
-| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | built; full run next |
+| CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | second version 22 December, with audit six; full run comes with 2-COURSE |
+| SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | delivered 22 December, to audits ten and eight |
+| LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | delivered 22 December, to audit eight |
+| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | in its full run |
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run after that |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | built; full run after that |
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks | built; full run after that |
 | CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | built; full run after those |
+| CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | built and tried in a browser; full run after those |
+| Hints for 649 grade 6 to 8 families, six patches | each family gets a hint for its own question | built; full run after those |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.
 
@@ -52,15 +54,15 @@
 
 **Near neighbours, no overlap found.** `claude/lane-grades-6-8-tools` has pushed nothing yet and does not fix old questions. `claude/lane-grades-6-8-review` changed only the two grade 7 questions now on `main` (#860). WRITING-STANDARD measures lesson texts and changes none. The bank patches held by the answer-checker lane touch the same seed files in other families; only the release identity conflicts, and it is rebuilt.
 
-## Passed on, or waiting on an agreement
+## Passed on, or agreed with other lanes
 
 **Checker code: passed to the lead as findings.** [`docs/plans/content-fixes-checker-findings.md`](../../plans/content-fixes-checker-findings.md) lists every question marked wrongly because of the grader's code. Each has the key, the answer, the proof and the line. Rows 5, 9, 11, 13, 29, 33, 39, 52, 78, and M7 to M11, M16, M29, M46, M48 to M50, M82, M84.
 
-**Tool code: this lane fixes it, once three lanes agree file by file.** Asked on 22 December: tool-sample-never-graded, grades-6-8-tools and new-courses-geometry-precalc-calculus.
+**Tool code: this lane fixes it.** Agreed on 22 December by tool-sample-never-graded, grades-6-8-tools and new-courses-geometry-precalc-calculus.
 
 | Row | File | What would change |
 |---|---|---|
-| 26 | `src/tools/linearTableWorkbench/LinearTableWorkbench.jsx` | the panel names the two rows in x order |
+| 26 | `src/tools/linearTableWorkbench/LinearTableWorkbench.jsx`, and `src/tools/representationBridge/RepresentationBridge.jsx`, which had the same fault | the panel names the two rows in x order |
 | 7 | `functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs` | the student's own point is required, and must be a solution |
 | 43 | `src/tools/shared/CoordinatePlane.jsx`, `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | separate snapping for x and y |
 
