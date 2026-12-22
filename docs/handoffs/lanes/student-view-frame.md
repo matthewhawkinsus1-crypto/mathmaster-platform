@@ -73,6 +73,9 @@ Checked 22 December: plain `git apply --index` takes all 23 in this order, on ma
    05-F (`13363c8f`). Their SV-1c is SV-1c `d1007a09` without the sorting of two ledger records, which their new 05-A and 05-C now do.
 4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`96080992`, their branch at `d54b1b3a8`), SV-2c, SV-2d, SV-2f, T-2, and T-3 (cut after the 23 were checked, and it applies)
 
+Not on the list yet, the lead's to say: the question lane's `05-H-three-owed-checks` (`9c54ef19`, their branch at `120aecb16`), one browser check file, right after 05-F. It also
+applies on top of the whole set (tree `4a951e19` on main `3c11bfcef`), where the question check then passes 272 of 272. Audit eleven has not read it.
+
 On the whole set on main `3c11bfcef`, 22 December:
 
 - Full platform suite (without T-3, which has only tests): 22,231 tests, 22,229 passed, 0 failed, 2 skipped, exit 0. Ledger exit 0.
