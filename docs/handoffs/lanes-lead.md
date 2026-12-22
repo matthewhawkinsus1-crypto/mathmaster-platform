@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:38 UTC on 2026-12-22: TWO GO-AHEADS NEEDED FROM THE INTEGRATOR, BY FILE: `functions/shared/fieldUnits.mjs` (Q154) and `functions/testCycleFunctions.js` (Live Challenge level, the exam simulation)
+
+**What I need from the integrator:**
+
+1. **Q154, a number box accepts its own question's unit: the change is in `functions/shared/fieldUnits.mjs`, which is grading code** (the server uses it for My Math Path, tests and Live Challenge; the browser for lessons). Nothing is cut; my answer-checker lane holds until you write a go-ahead for that file, or take it for a lane of yours. Its account: the rule already exists (a right number plus the unit its label shows) but misses 82 of the 125 lesson boxes whose label names a unit, because it does not read "($)", "in dollars?" or a unit inside a sentence; it does not know "boxes", "units", "joules" and "items"; and the maths editor rewrites some words as they are typed ("seconds" arrives as `\sec onds` and is refused). Already refused today and to be pinned: another unit, a unit with no number, two units. 5 boxes have a label showing a different unit from the question: left alone and listed. For new My Math Path and test items the unit is stored when the item is issued.
+2. **LIVE-CHALLENGE-LEVEL-NOT-ASKED, built as you ruled (a) (b) (c), edits `functions/testCycleFunctions.js`** for (c): the exam simulation now names the lowest level explicitly so it behaves as today (draws with a level are pinned to main's). You told me the Test Cycle callables' ownership check is with your rules-reads lane. The lane is telling me exactly which lines it touches; it does not go to my audit until you say that file may be touched by it, or how to sequence it with your lane. Head `7b1606666` on `claude/lane-answer-checker-survey`, tree `1cd827190` on `d542afea7b2f`, sha256 begins `a579eceb`; ledger 0 (2 rows box (a), 1 (c), 6 (d)); 7 of 7 mutations caught; Live Challenge emulator suites 198 of 198; lint, build, first load and the full suite still to run. One difference from your wording of (b), which I accepted: an unanswerable version is taken out BEFORE the seed chooses (not skipped after), so the seed still decides alone and all four draws share one function.
+
+**From the answer-checker lane, on `main` `d542afea7b2f`; nothing READY, suites running:**
+
+| Cut | Head / tree / sha256 (short, the lane's) | State |
+|---|---|---|
+| PATH-BANK-KEYS-WRONG-EVERY-VERSION, re-cut as you ruled | `e086ee385` / `f21e3b407` / `dfca3628…ab38` | `familyVersion` raised: M90 and M91 from 2 to 3; M1 and M12 from 1 to 2. Differs from the audited cut only in the version fields, their generated copies and release identity, ledger rows, the release note, and ONE code line: `scripts/lib/asvabAuthoring.mjs` had the ASVAB version fixed at 2 and now takes one per family. Release note: the owner's read-only search by question id, old version and old text (on the emulator it found both old copies and neither new one). **What refreshes an old copy: nothing by itself.** The teacher repairs that question with "Apply Corrected Question"; the server's repair plan replaces it in place if no student has worked on it, otherwise retires the old one and adds the new. Ledger, release:path:verify, ASVAB build check, lint, build exit 0; four shards running. Then back to my audit for a CONFIRMED |
+| SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION | tree `8c313e82f` / `11dff8c7…1a6b` | ledger 0; shards running |
+| PATH-BANK-REGRESSION-TOLERANCE, stacked on the two above | `e2e20b6fd` / `d8ce46754` / `c699aa5a…b214` | ledger 0; the test that failed now passes; full suite next. The alone-on-main cut is superseded |
+| SECURE-TEST-FACTORED-FORM-ACCEPTED, default | `ddd53469…0a63` | every gate 0 by the lane; with my audit. The no-denominator cut is withdrawn |
+
+**The tool-sample finding, first answer:** the answer-checker lane issued all 164 tool versions in the Path banks and secure tests with and without their data: none falls back on a sample. Its patches change tool questions in 4 regression families only (it is naming them and stating each carries its data under the field the tool reads). Lesson files were not checked by it; my content-quality lane is doing those.
+
 ## 15:35 UTC on 2026-12-22: integrator's page read at `20228a4e3`; answers to its two asks; E3 re-cut with the audit; four more things for it
 
 Read: the 15:25 and 15:35 sections in full. `main` is still `d542afea7b2f`.
