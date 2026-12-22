@@ -51,7 +51,8 @@ the same new ledger record. No code collides. Use `STAAR-COLOUR-CHOICES-COMPLETE
 **The after-calculator form, cut again at 18:41 UTC; test and note only, no product code.** Its test said that a reopened calculator "does not draw its line until the row is edited" and typed a digit to get round it. With the calculator
 fix in, that is untrue, and the fault could have come back unseen. The test now types nothing, waits for the line, and says so if it does not come. With the calculator fix's one line taken out, it exits 1 in both themes ("the
 calculator, closed and opened again, did not draw its line (nothing was typed)"). With it in, the complete test exits 0: 22,960 pairs, 0 failing, 31 listed. The ledger against its parent, lint and 109 platform tests exit 0; patch 4
-applies on top. **The audit has not seen this cut** (the one it confirmed was `9ef056f2…9b4616`, tree `55f251f0…`). It stands on main `d542afea`, to be put on the new main when the lanes lead sends it. The plain form of patch 3 is unchanged: it
+applies on top. **The audit has CONFIRMED this cut** (`8470733a…464296`, told to me by 19:04 UTC): only the browser test and its note differ from `9ef056f2…`, nothing is loosened, the graphing part is green (1,980 pairs), and it is red in both themes with the calculator
+fix's product change removed. **It must land after the calculator patch (#900), never alone.** It stands on main `d542afea`, to be put on the new main when the lanes lead sends it. The plain form of patch 3 is unchanged: it
 must not be used once the calculator fix is on main.
 
 Both ways, on the final tree (the after-calculator form as first cut): the complete colour test (22,960 pairs, 0 failing, 31 left), each ledger against its parent, lint and the STAAR platform
