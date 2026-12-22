@@ -18,6 +18,25 @@ colour choice. It adds F32 to F35; **the first two colour patches do not finish 
 Sixth part added 22 December 2026, 13:36 UTC: a third colour patch that does, and one test that reads every pair in every choice. F32 is
 less than I said; F36 is new.
 
+## Delivery: four patches, for one audit (22 December 2026, 13:45 UTC)
+
+Applied in this order on main `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b`). **Each
+applies as is, with no hand step.** Nothing is applied to main. Patches 1 to 3 (box a) need the owner's yes and do not have it.
+
+| # | `slice-patches/` | Box | sha256 of the file | Tree after it |
+| --- | --- | --- | --- | --- |
+| 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` | a | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `e01251b68db05d7d77f57503a5bd6b32f4ead6a8` |
+| 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` | a | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `8aaae42140c6dc28b9443a55c18e155918df7833` |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE.patch` | a | `06126709e102fb1697641595470c3b40eb49bc4616f4899902127d9b38730c78` | `32f633bd27471a70b640387fdaccb195b328816a` |
+| 4 | `STAAR-REFERENCES-WINDOW-FITS.patch` | d | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `2dfa689313f55245c231c349d55f816d3d1d127b` |
+
+At each of the four steps there: ledger with `--base` its parent, lint, `audit:theme-colors`, build and first-load budget, **exit 0
+each**; and the ledger for the whole set against main, exit 0. Patch 4 now carries its own ledger row inside the record patches 1 to 3
+make, so it goes on after them and no longer on main alone. Main has no such record, so no row of main's is touched.
+
+Full `npm run test:platform`, all four together on `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`: **still running, not a pass until reported here.**
+Under `src/`, that run's tree and the one above differ only by main's own `CombineAccountsDialog.jsx`.
+
 ## The answer first
 
 - **Three BLOCKERS, for students who use the STAAR view's colour choices (F21, F27, F33).** F33 (dark theme, a light choice: ticked
@@ -321,7 +340,7 @@ Also seen, not counted: sideways, a lesson's "More" button shows as "Mo…" (its
 ## A patch for F30, not applied
 
 `slice-patches/STAAR-REFERENCES-WINDOW-FITS.patch`, cut 22 December 2026, 12:42 UTC on main `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`,
-where it applies alone. One declaration in `StaarShell.css`; ledger box **d (a fix)**. From 722 px of window height up,
+where it applied alone; since cut again to go on after the colour patches (Delivery). One declaration in `StaarShell.css`; ledger box **d (a fix)**. From 722 px of window height up,
 and on the phone sheet, nothing changes.
 
 | Gate | Result |
@@ -338,8 +357,7 @@ and on the phone sheet, nothing changes.
 stop on a scrolling box. Safari may not; that would take `tabIndex={0}` and a name on the box in `StaarShell.jsx`. Not
 in the patch, not tested. The formulas are drawn as they scroll into view, so End may need pressing more than once.
 
-**With the colour patches:** no line of code collides, but both add the same new ledger record
-(`docs/plans/switch-ledger/src/components/staar/StaarShell.css.json`), so whichever goes second needs its row added by hand.
+**With the colour patches:** no line of code collides, and the ledger row is folded in (Delivery).
 
 **Against the conformance report:** 1.3.4 Orientation is **supported as claimed**: every scene worked both ways round.
 2.5.8 Target Size is **supported as claimed** on the student scenes and one STAAR question; the teacher screens' own
@@ -418,7 +436,7 @@ check. The line is gone and the check passes on all four patches.
 
 ## All four patches together
 
-The two earlier colour patches, this one, and F30's, on `0bf98dfbd`. F30's ledger row was added by hand.
+The two earlier colour patches, this one, and F30's, on `0bf98dfbd`. F30's ledger row was added by hand for this run; the patch now carries it (Delivery).
 
 | Gate | Result |
 | --- | --- |

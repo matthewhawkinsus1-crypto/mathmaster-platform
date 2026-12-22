@@ -25,19 +25,22 @@ index 000000000..fde6c6061
 +
 +Tests: `tests/platform/staarReferencesWindowFits.test.mjs` (red without the change) and the hand-run `tests/browser/staarReferencesWindowFits.mjs` (keyboard only, at 560, 633, 768 and 900 tall: 6 misses before, 0 after).
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-new file mode 100644
-index 000000000..4a4f07299
---- /dev/null
+index 94dc8d4cd..d90b3d12c 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-@@ -0,0 +1,3 @@
-+[
+@@ -4,5 +4,6 @@
+ {"key":"5b86d330e077ef33","at":"+22","box":"a","what":"A comment: the badge's words are white in the light theme only, now (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
+ {"key":"6d0b66e2b36ca01b","at":"+803","box":"a","what":"The graphing calculator's focus ring follows a STAAR colour choice (F34). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
+ {"key":"c078015141e1853c","at":"+107,43","box":"a","what":"The STAAR screen's colour choices reach its dialogs, menus, Items strip, notices, header, labels and messages (accessibility review, F22 and F27). Visible in a colour choice only; waits for the owner's yes; notes/staar-colour-choices-labels.md"},
+-{"key":"cdde432753cd078e","at":"+159,95","box":"a","what":"The rest of the STAAR screen in a colour choice (answer formats, tick marks, focus rings, edges, calculator chooser, round buttons: F33, F34), and Default's red words, box edges, origin 0 and Next Question lines on that screen (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"}
++{"key":"cdde432753cd078e","at":"+159,95","box":"a","what":"The rest of the STAAR screen in a colour choice (answer formats, tick marks, focus rings, edges, calculator chooser, round buttons: F33, F34), and Default's red words, box edges, origin 0 and Next Question lines on that screen (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
 +{"key":"d28894e49b8bea3d","at":"+554","box":"d","what":"The STAAR screen's References window ends on screen in a window under 722px tall (accessibility review, F30); at 722px and up, and on the phone sheet, nothing changes; notes/staar-references-window.md"}
-+]
+ ]
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
-index 15beac01e..097c5aadf 100644
+index 7badb3130..08f56963d 100644
 --- a/src/components/staar/StaarShell.css
 +++ b/src/components/staar/StaarShell.css
-@@ -551,7 +551,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
+@@ -702,7 +702,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
    display: flex;
    flex-direction: column;
    width: min(604px, calc(100vw - 16px));
