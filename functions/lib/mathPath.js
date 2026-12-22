@@ -135,6 +135,19 @@ async function improperFractionPolicy() {
   return improperFractionModule;
 }
 
+// The form a box asks for on top of its value (answerForm; answerFormRules.mjs,
+// the owner's Q51 and Q52), stored at issue on the box's private grading.
+let answerFormRulesModule = null;
+async function answerFormRules() {
+  if (!answerFormRulesModule) answerFormRulesModule = await import('../shared/answerFormRules.mjs');
+  return answerFormRulesModule;
+}
+// The same list as answerFormRules.mjs ANSWER_FORM_RULES (this CommonJS module
+// reads it at issue, before that module is loaded;
+// tests/platform/answerFormRules.test.mjs keeps the two the same).
+const ANSWER_FORM_RULES = Object.freeze(['complexStandardForm', 'fraction']);
+const answerFormOf = (field) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? { answerForm: field.answerForm } : {});
+
 // Feedback, hints and the solution review. Loaded the same lazy way, and shared
 // with the Teacher Path Simulator so a teacher previewing a question sees the
 // student's actual sequence rather than a teacher-only summary.
@@ -354,6 +367,10 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
       // Short instruction rendered with the input ("Give your answer in interval
       // notation"). Presentation only.
       responseHint: field?.responseHint ? String(field.responseHint).slice(0, 160) : null,
+      // The form the box asks for (answerFormRules.mjs), so the screen can hold
+      // an entry not in it back before a try is spent. Not a key; only a box
+      // that has one carries it.
+      ...answerFormOf(field),
       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
       ...(Array.isArray(field?.choices) ? { choices: normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }) } : {}),
       // SP-3: the parts this field's label builds on, so the screen writes the
@@ -695,6 +712,9 @@ function privateGradingDefinition(question) {
       // A number box whose answer is a calculation (GR01: answerEquivalence
       // fieldAllowsArithmetic). Stored on new issues only, like the kind below.
       ...(field?.allowArithmetic === true ? { allowArithmetic: true } : {}),
+      // The form the box asks for on top of the value (answerFormRules.mjs).
+      // Stored on new issues only: a stored item keeps what it was issued with.
+      ...answerFormOf(field),
       // What kind of answer the field takes, so the grader can tell a list
       // or a pair (where `1,250` is two values) from one number
       // (answerEquivalence fieldAcceptsThousandsSeparators). Stored on new
@@ -793,6 +813,9 @@ async function valuesEquivalent(typedValue, field) {
   if (equivalence.refusesTypedEntry(actual, candidates)) return false;
   // A mixed number where the question asked for an improper fraction.
   if (field.mixedNumbers === false && equivalence.looksLikeMixedNumber(String(actual ?? ''))) return false;
+  // A box that asks for a form on top of the value (answerFormRules.mjs): an
+  // entry not written in it is refused, as the Path screen holds it back.
+  if ((await answerFormRules()).answerFormProblem(field, actual, candidates)) return false;
   // A number followed by the unit stored from the field's label is that
   // number, graded as the number alone; another unit is never removed.
   if (Array.isArray(field.units) && field.units.length) {

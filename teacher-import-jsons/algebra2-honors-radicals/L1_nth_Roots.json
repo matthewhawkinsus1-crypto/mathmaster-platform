@@ -1109,28 +1109,32 @@
               "label": "√(−4) =",
               "answer": "2i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             },
             {
               "id": "rootMinus",
               "label": "The other square root of −4 is",
               "answer": "-2i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             },
             {
               "id": "cypRoot",
               "label": "√(−16) =",
               "answer": "4i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             },
             {
               "id": "cypOther",
               "label": "The other square root of −16 is",
               "answer": "-4i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             }
           ],
           "hints": [
@@ -2422,14 +2426,16 @@
               "label": "√(−{{p}}) =",
               "answer": "{{n}}i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             },
             {
               "id": "rootMinus",
               "label": "The other square root of −{{p}} is",
               "answer": "-{{n}}i",
               "inputProfile": "expression",
-              "type": "math"
+              "type": "math",
+              "answerForm": "complexStandardForm"
             },
             {
               "id": "cube",

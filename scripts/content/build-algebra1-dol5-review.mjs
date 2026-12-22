@@ -556,7 +556,7 @@ const q10 = {
   questionWeight: 1,
   prompt: 'Look at this system of equations: {{p}}x + {{q}}y = 0 and y = x − {{k}}. What is the value of x in the solution of the system? Write it as a fraction.',
   responses: [
-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
+    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'The second equation is already solved for y. Substitute x − {{k}} for y in the first equation.',
@@ -605,7 +605,7 @@ const q11 = {
   questionWeight: 1,
   prompt: 'What is the slope of the line {{A}}x {{B|signed}}y = {{C}}? Write it as a fraction in simplest form.',
   responses: [
-    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number' },
+    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Solve the equation for y, so it is in the form y = mx + b.',
@@ -1143,7 +1143,7 @@ const q20 = {
   questionWeight: 1,
   prompt: 'What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.',
   responses: [
-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
+    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Get the x-terms on one side: add x to both sides.',
@@ -1358,7 +1358,7 @@ const q24 = {
     ],
   },
   responses: [
-    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number' },
+    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Slope is the change in y divided by the change in x. Use any two rows.',

@@ -1,0 +1,3 @@
+[
+{"key":"8abc83aa6d2bccb2","at":"+1,150 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the two forms a box may ask for on top of its value, complexStandardForm and fraction, read only on a box with the setting. An imaginary term may carry its coefficient before or after i (i2, i*9, i(-9), as the graders take today); one pair of brackets round the whole entry is allowed; the sentence says what the entry lacks (terms to combine, or a term to simplify). Test: tests/platform/answerFormRules.test.mjs."}
+]
