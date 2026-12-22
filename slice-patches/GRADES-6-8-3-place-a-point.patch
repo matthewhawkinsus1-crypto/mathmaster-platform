@@ -1,4 +1,4 @@
-From 74a3136a51f177ff1451ae41f2ef0a58a73a72f5 Mon Sep 17 00:00:00 2001
+From 2d2a50d26554fc4067c17570921738d7c711f076 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:01 +0000
 Subject: [PATCH 1/4] Number Line and Intervals: a place-a-point mode, switched
@@ -1449,7 +1449,7 @@ index 00a525d99..d9fc7f80b 100644
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
 
-From f0012e7f318f3c92b03edadca9af4516aa7839ad Mon Sep 17 00:00:00 2001
+From 2eee765e829577f32c00b402cb34d2e48a2aa9ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:02 +0000
 Subject: [PATCH 2/4] Switch ledger: the boxes for place a point
@@ -1558,7 +1558,7 @@ index 000000000..c84501925
 +{"key":"dcd9ab5bfc1b56bf","at":"+1,91 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index a672a5033..6661447f1 100644
+index 73ab1b46a..504c11673 100644
 --- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 +++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 @@ -7,3 +7,7 @@
@@ -1616,7 +1616,7 @@ index 000000000..a6c2db0c8
 +{"key":"8b9fdf4b798a259c","at":"+127,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
 
-From 635f7c392d2f5199c16f61d42cd39947e5ee683b Mon Sep 17 00:00:00 2001
+From 42374ce94d247a3023a8f2ef9a9adac0d3914270 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:33:51 +0000
 Subject: [PATCH 3/4] Place a point: a blank key is refused, and work is
@@ -1679,7 +1679,7 @@ index 75d60d4c9..ef29a551e 100644
    const question = { type: 'intervalNumberLine', prompt: 'Graph $x>2$.', min: -10, max: 10, step: 1, ask: ['graph'], intervals: [{ min: 2, max: null, minClosed: false }] };
    const { grading, tool } = await issue(question);
 
-From ff6e3c3a1a79f4591c6ade87aadbd5deca143d81 Mon Sep 17 00:00:00 2001
+From aad59cf9dfc4b9e7e474e36d652b4b16505173c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:33:53 +0000
 Subject: [PATCH 4/4] Switch ledger: the box for the blank key

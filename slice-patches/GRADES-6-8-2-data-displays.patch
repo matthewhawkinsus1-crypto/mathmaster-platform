@@ -1,7 +1,7 @@
-From 2aa0a1be5d4d646a3ed70ad58e8a0097a44d81ea Mon Sep 17 00:00:00 2001
+From 0ef49011ffa2d3a1145dd6e0815a24d094ea476c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 1/4] Data displays as given material, switched off, and the 21
+Subject: [PATCH 1/6] Data displays as given material, switched off, and the 21
  questions that read one
 
 Dot plots, box plots, histograms, bar graphs and stem-and-leaf plots, drawn
@@ -3953,10 +3953,10 @@ index 4db8c7025..00a525d99 100644
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
 
-From c9fd1c87af9b2097835c47b4159f2f9035de77db Mon Sep 17 00:00:00 2001
+From 1ae07a0ea070f905ff4ea4be60376eee3a7df000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 2/4] Switch ledger: the boxes for data displays
+Subject: [PATCH 2/6] Switch ledger: the boxes for data displays
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -4018,11 +4018,11 @@ index 000000000..3dd186d9f
 +{"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index 42a93d986..a672a5033 100644
+index c4588e156..73ab1b46a 100644
 --- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 +++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
 @@ -3,3 +3,7 @@
- - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 10 questions are rewritten and 15 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+ - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 9 questions are rewritten and 16 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
  - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
  - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
 +
@@ -4049,10 +4049,10 @@ index 000000000..e4fff48bb
 +{"key":"256daff38488edda","at":"+7,5","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +]
 
-From 8b401ca2a1cf7bae98f2db95cb941e61d3ff7aa3 Mon Sep 17 00:00:00 2001
+From 6cca96d84738d1c50e769489821674caeeb0ae8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:43:59 +0000
-Subject: [PATCH 3/4] Data displays: the picture is held to its numbers, and a
+Subject: [PATCH 3/6] Data displays: the picture is held to its numbers, and a
  histogram count must be readable
 
 The tests now read each drawing against the numbers printed on its own axis:
@@ -4214,10 +4214,10 @@ index f5e804b41..7fd387916 100644
      const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
      assert.match(beside, /Read this\./);
 
-From 434d64aef54027f324eb75b5668d6ab3fadd92cf Mon Sep 17 00:00:00 2001
+From 2e43d0f0dfb3d223c73ccc9aadaaeffd2e888402 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:44:08 +0000
-Subject: [PATCH 4/4] Switch ledger: the box for the data display check
+Subject: [PATCH 4/6] Switch ledger: the box for the data display check
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -4232,4 +4232,178 @@ index e155def12..47c066b37 100644
  [
 -{"key":"00206a7f714f3a27","at":"+1,161 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
 +{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+
+From f65fcd77f1ab464b24c919998de6f60e3c046e44 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:50:47 +0000
+Subject: [PATCH 5/6] Data displays: drawn in the theme's colors under a
+ contrast theme
+
+The drawing names itself and every mark names its part, as the platform's
+other drawings do, so the shared stylesheet draws them. A test holds each
+mark to a part the stylesheet has.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ src/components/student/DataDisplay.jsx        | 31 ++++++++++---------
+ .../platform/forcedColorsStylesheet.test.mjs  |  1 +
+ tests/platform/pathDataDisplays.test.mjs      |  9 ++++++
+ 3 files changed, 26 insertions(+), 15 deletions(-)
+
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index 7cd8b5f19..2c4bef8d9 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -11,7 +11,8 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
+  * axis is as large on a phone as on a Chromebook, and grows with the student's
+  * text size. One color, and every mark is a shape with an outline, so nothing
+  * is told by color. No value is printed beside a mark: reading it from the
+- * axis is the task. A screen reader gets the same numbers as a table.
++ * axis is the task. A screen reader gets the same numbers as a table. Under a
++ * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
+  */
+ const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
+ const WIDEST = 620;
+@@ -53,10 +54,10 @@ const NumberAxis = ({ display, at, y, unit, left, right }) => {
+   const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
+   return (
+     <g style={INK}>
+-      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" />
++      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+       {ticks.map((tick, index) => (
+         <g key={tick}>
+-          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" />
++          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+           {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
+         </g>
+       ))}
+@@ -94,7 +95,7 @@ function DotPlot({ display, room }) {
+           {named && <g style={INK}><Label x={4} y={top + size * 1.2} size={size} anchor="start" bold>{group.label}</Label></g>}
+           <g style={MARK}>
+             {group.counts.flatMap((entry) => Array.from({ length: entry.count }, (_, dotIndex) => (
+-              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" />
++              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" data-mm-plane-part="point" />
+             )))}
+           </g>
+           <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
+@@ -118,7 +119,7 @@ function BoxPlot({ display, room }) {
+       <>
+         {/* Down to the number line, so a line of the box can be followed to its number. */}
+         <g style={FAINT}>
+-          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />)}
++          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" data-mm-plane-part="grid" />)}
+         </g>
+         {display.groups.map((group, index) => {
+           const top = index * row + (named ? size * 1.9 : 8);
+@@ -127,12 +128,12 @@ function BoxPlot({ display, room }) {
+             <g key={group.label || index}>
+               {named && <g style={INK}><Label x={4} y={top - size * 0.55} size={size} anchor="start" bold>{group.label}</Label></g>}
+               <g style={MARK} stroke="currentColor" strokeWidth="2" data-mm-box={group.label || 'box'}>
+-                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} />
+-                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} />
+-                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} />
+-                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} />
+-                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" />
+-                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" />
++                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" data-mm-plane-part="chip" />
++                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" data-mm-plane-part="line" />
+               </g>
+             </g>
+           );
+@@ -169,20 +170,20 @@ function Bars({ display, room }) {
+         <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
+         {ticks.map((tick) => (
+           <g key={tick}>
+-            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" /></g>}
++            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
+             <g style={INK}><Label x={left - 7} y={up(tick) + size * 0.35} size={size} anchor="end">{mark(tick)}</Label></g>
+           </g>
+         ))}
+         {bars.map((entry, index) => (
+           <g key={entry.name}>
+             <g style={MARK}>
+-              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" />}
++              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
+             </g>
+             <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
+           </g>
+         ))}
+         <g style={INK}>
+-          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" />
++          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+           <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
+         </g>
+       </>
+@@ -223,7 +224,7 @@ export default function DataDisplay({ display }) {
+     <figure aria-label={dataDisplayWords(display)} style={{ margin: 0 }}>
+       <div ref={ref} style={{ display: 'grid', justifyItems: 'center', minWidth: 0 }}>
+         <span aria-hidden="true" style={{ width: 'calc(100 * var(--mm-px))', height: 0 }} />
+-        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }}>
++        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }} data-mm-drawing="">
+           {marks}
+         </svg>
+       </div>
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 4ac9bbb61..850da10ca 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -484,6 +484,7 @@ const DRAWINGS = [
+   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
++  ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
+   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
+   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
+   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index 7fd387916..cbc9a3b1c 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -336,6 +336,7 @@ test('the picture: every mark, read against its own axis, is the number sent; a
+   t.after(() => vite.close());
+   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
+   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
++  const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
+   for (const question of QUESTIONS) {
+     for (const { question: other } of samplePathInstances(question, 8)) {
+       const { display: another } = (await serve(other)).served.stimulus;
+@@ -348,6 +349,14 @@ test('the picture: every mark, read against its own axis, is the number sent; a
+     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+     assert.match(html, /<table/);
+     holdPictureToNumbers[display.kind](html, display);
++    // Under a contrast theme: every mark names its part, and the stylesheet draws that part in the theme's colors.
++    if (display.kind !== 'stemAndLeaf') {
++      assert.match(html, /<svg [^>]*data-mm-drawing=""/);
++      for (const mark of html.match(/<(?:line|rect|circle|path)\b[^>]*>/g)) {
++        const part = /data-mm-plane-part="([a-z-]+)"/.exec(mark)?.[1];
++        assert.ok(part && contrast.includes(`[data-mm-plane-part="${part}"] {`), mark);
++      }
++    }
+     assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
+     const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
+     assert.match(beside, /Read this\./);
+
+From b1174579080a33d7e2d3957bde7ce68ecaf0b8c4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:50:59 +0000
+Subject: [PATCH 6/6] Switch ledger: the box for the contrast theme colors
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../switch-ledger/src/components/student/DataDisplay.jsx.json   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index d56cae8ea..19de441e7 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1f02a367daa696e1","at":"+1,241 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
  ]

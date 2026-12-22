@@ -5,9 +5,9 @@ For audit eight (screens) and audit ten (server). Behind `PLACE_A_POINT`, which 
 | | |
 |---|---|
 | Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
-| sha256 | `93b2cbad996e262d4a8e9444fbb992f108f8183f589a68d33a220d248999b5aa` |
-| Base | Patch 2's head, `434d64aef540` |
-| Head, tree | `ff6e3c3a1a79`, tree `da7cc676b9a9` |
+| sha256 | `87451e9e1c575699612e4f1a12f0dfef4fb72ef99ade6743bee1106f57465552` |
+| Base | Patch 2's head, `b1174579080a` |
+| Head, tree | `aad59cf9dfc4`, tree `93c35154c32f` |
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 

@@ -8,7 +8,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 | | Piece | State | Patch and note |
 |---|---|---|---|
-| 1 | The first batch: 25 questions (10 rewritten, 15 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
+| 1 | The first batch: 25 questions (9 rewritten, 16 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
 | 2 | Data displays drawn in a question, and 21 questions that read one | Built, off (`PATH_DATA_DISPLAYS`) | `slice-patches/GRADES-6-8-2-data-displays-delivery.md` |
 | 3 | Place a point on a number line, and 6 questions | Built, off (`PLACE_A_POINT`) | `slice-patches/GRADES-6-8-3-place-a-point-delivery.md` |
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
@@ -39,6 +39,12 @@ Audit eight read all three patches: 1 and 2 "take with changes", 3 "take". Its c
 - **Patch 2:** the tests now hold every drawing to its numbers, and a histogram count between two lines of the scale is refused.
 
 Audit ten read the keys and the server's part. It takes patches 1 and 2 as they are once their full runs are clean. Its two points on patch 3 are in: a blank answer key is refused, and a test holds that a half-placed answer is not complete.
+
+Audit ten's own full run then found two standing tests broken, and my run found a third. All three were faults in the patches, and no test was changed to pass:
+
+- **Step Algebra count (patch 1).** Rewriting a second 7.11A Step by Step question took the count to 38, below the 40 a test needs. The question is back as it was, and the ticket story is a new question. My earlier run missed this because a file the release build writes, which git ignores, was counted too.
+- **Snap note (patch 1).** The Graphing tool's note was reworded in the code, and a test reads that code. The words a student sees did not change.
+- **Contrast themes (patch 2).** The data displays did not name themselves, so a contrast theme left them in the app's own colors. Now they do.
 
 ## Left out, and why
 

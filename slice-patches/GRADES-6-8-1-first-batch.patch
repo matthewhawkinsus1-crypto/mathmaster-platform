@@ -1,7 +1,7 @@
 From efd0812de39ed1cc466adbeeb4e745c1ed4e60d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:25:40 +0000
-Subject: [PATCH 01/16] Grades 6 to 8: the first batch of questions, 11
+Subject: [PATCH 01/20] Grades 6 to 8: the first batch of questions, 11
  rewritten and 14 new
 
 Content only: no grader, contract or tool change. 6.7A, 6.6C, 6.10A, 7.4A,
@@ -7882,7 +7882,7 @@ index 58573f390..410352202 100644
 From 5ad15accb39de70fab306fbb6b5b552b34312a73 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:26:03 +0000
-Subject: [PATCH 02/16] Switch ledger: the boxes for the grades 6 to 8 first
+Subject: [PATCH 02/20] Switch ledger: the boxes for the grades 6 to 8 first
  batch
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -8120,7 +8120,7 @@ index 000000000..039f3311f
 From 47333fffe5409c7a0c7a82cf88820cf297f09a65 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:26:03 +0000
-Subject: [PATCH 03/16] Course Path release identity rebuilt for the grades 6
+Subject: [PATCH 03/20] Course Path release identity rebuilt for the grades 6
  to 8 first batch
 
 npm run release:path:build. Publishes nothing: production keeps the release
@@ -8495,7 +8495,7 @@ index f15aee269..217b83688 100644
 From aab672811ddf9d13366dcf0c21f3fa003377c203 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:26:10 +0000
-Subject: [PATCH 04/16] Switch ledger: the box for the rebuilt release identity
+Subject: [PATCH 04/20] Switch ledger: the box for the rebuilt release identity
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -8518,7 +8518,7 @@ index 000000000..bef47dc46
 From f79217355050242975a9c5fa0105b7563478d6b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:54:07 +0000
-Subject: [PATCH 05/16] Grades 6 to 8: four choice questions keep one fixed key
+Subject: [PATCH 05/20] Grades 6 to 8: four choice questions keep one fixed key
 
 The bank requires a choice field first, with a fixed option as its key, and
 no option worth the same as the key. The label now carries the number that
@@ -9643,7 +9643,7 @@ index 821e73098..74bb4c37e 100644
 From 1e741a81353f7d36267184bc6b801e02577a8026 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:54:12 +0000
-Subject: [PATCH 06/16] Course Path release identity rebuilt for the four
+Subject: [PATCH 06/20] Course Path release identity rebuilt for the four
  changed questions
 
 npm run release:path:build. Publishes nothing.
@@ -9767,7 +9767,7 @@ index 217b83688..24eadc50c 100644
 From f7a597acc262fd121f993e1deb8f74476a7f2d0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:54:27 +0000
-Subject: [PATCH 07/16] Switch ledger: the boxes for the four changed questions
+Subject: [PATCH 07/20] Switch ledger: the boxes for the four changed questions
  and the rebuilt identity
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -9858,7 +9858,7 @@ index bef47dc46..e593fe502 100644
 From e73d084579802bf54d882f4cb20b8fe4dd9b7ae8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:15 +0000
-Subject: [PATCH 08/16] 7.11A: the Step by Step question with a negative
+Subject: [PATCH 08/20] 7.11A: the Step by Step question with a negative
  constant stays; the temperature story is a new question
 
 Rewriting it had taken away the only Step by Step practice with a negative
@@ -10331,7 +10331,7 @@ index 410352202..4a15c336e 100644
 From ae90b67708a909c51f482d95c207c1ac956f021a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:18 +0000
-Subject: [PATCH 09/16] Course Path release identity rebuilt for the 7.11A
+Subject: [PATCH 09/20] Course Path release identity rebuilt for the 7.11A
  change
 
 npm run release:path:build. Publishes nothing.
@@ -10444,7 +10444,7 @@ index 24eadc50c..0e2c379f4 100644
 From bcd03cde01cebc9448d75340547f198d3df13b08 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:19 +0000
-Subject: [PATCH 10/16] Switch ledger: the boxes for the 7.11A change
+Subject: [PATCH 10/20] Switch ledger: the boxes for the 7.11A change
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -10853,7 +10853,7 @@ index e593fe502..887c4b925 100644
 From b9000293e7cd6afb15c5c160a934588234aa7227 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:41 +0000
-Subject: [PATCH 11/16] Switch ledger: the boxes left open in the last commit
+Subject: [PATCH 11/20] Switch ledger: the boxes left open in the last commit
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -10920,7 +10920,7 @@ index 887c4b925..9d42a05b2 100644
 From 71d955e18be467df679424d4e67644b98783bfea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:42:59 +0000
-Subject: [PATCH 12/16] Graphs drawn from a story: the tool's hints no longer
+Subject: [PATCH 12/20] Graphs drawn from a story: the tool's hints no longer
  state the slope
 
 Seven new questions tell a story and ask for the line. The Graphing tool's
@@ -11227,7 +11227,7 @@ index 2a2c23461..f1fb99204 100644
 From 2a80106df781e179e90c4493f3ac70e6be5ebdf0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:43:01 +0000
-Subject: [PATCH 13/16] Course Path release identity rebuilt for the story
+Subject: [PATCH 13/20] Course Path release identity rebuilt for the story
  hints
 
 npm run release:path:build. Publishes nothing.
@@ -11381,7 +11381,7 @@ index 0e2c379f4..095fbf6b3 100644
 From 25946502e256833822517e05f9059b26f68da40d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:43:23 +0000
-Subject: [PATCH 14/16] Switch ledger: the boxes for the story hints
+Subject: [PATCH 14/20] Switch ledger: the boxes for the story hints
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -11760,7 +11760,7 @@ index 000000000..db2a0a6d2
 From d4000c6eae0bb75e57c72749a8e8f662a9e51482 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:52:02 +0000
-Subject: [PATCH 15/16] Graphs drawn from a story: the directions no longer
+Subject: [PATCH 15/20] Graphs drawn from a story: the directions no longer
  state the equation
 
 "How to do this", also reached from Notes and Work View's Help, said "Graph
@@ -11877,7 +11877,7 @@ index f1fb99204..4915159ca 100644
 From 1bc09e428ef2db3bf3ee9ff5372fbfcf0d6c5f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:52:03 +0000
-Subject: [PATCH 16/16] Switch ledger: the boxes for the story directions
+Subject: [PATCH 16/20] Switch ledger: the boxes for the story directions
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -11909,3 +11909,1098 @@ index db2a0a6d2..ee878845d 100644
 +{"key":"af9e3a842a86b9bc","at":"+133,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
 +{"key":"d0cdd9315b2b57ea","at":"+124,10","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
  ]
+
+From 051f3bfb7d8ea6e284c187efa0f034a4c30b3f4c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:48:45 +0000
+Subject: [PATCH 17/20] 7.11A: the subtraction Step by Step question stays; the
+ ticket story is a new question
+
+Rewriting it took the repository's Step Algebra items to 38, below the 40 a
+standing test needs. A generated file had hidden that from the earlier full
+run. The batch is still 25: 9 rewritten and 16 new.
+
+The Graphing tool's snap note is written so the standing test that reads its
+source still finds it. Its words are unchanged.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../2026-12-11-site-claims-ledger.md          |  4 +-
+ .../teks-staar-alignment-summary.md           |  4 +-
+ drafts/grade7.json                            | 66 ++++++++++++++++++-
+ .../PATH_BANK_COVERAGE_MANIFEST.json          | 12 ++--
+ .../grade7_pathQuestionBank_seed.json         | 66 ++++++++++++++++++-
+ .../PATH_BANK_COVERAGE_MANIFEST.json          | 12 ++--
+ .../grade7_pathQuestionBank_seed.json         | 66 ++++++++++++++++++-
+ src/tools/graphing2/Graphing2.jsx             | 11 ++--
+ .../gradesSixToEightFirstBatch.test.mjs       |  8 +--
+ .../pathBuiltInBankValidation.test.mjs        |  4 +-
+ tests/platform/pathSeedMirrorSync.test.mjs    |  4 +-
+ tests/platform/siteClaimsStandards.test.mjs   |  4 +-
+ 12 files changed, 227 insertions(+), 34 deletions(-)
+
+diff --git a/docs/commercial/2026-12-11-site-claims-ledger.md b/docs/commercial/2026-12-11-site-claims-ledger.md
+index eb2830653..2b761952d 100644
+--- a/docs/commercial/2026-12-11-site-claims-ledger.md
++++ b/docs/commercial/2026-12-11-site-claims-ledger.md
+@@ -42,7 +42,7 @@ Recount every number with the commands in "Recount commands" below, or run `node
+ | # | Claim (site's words) | Status | Evidence | Pinned by | Safe rewording |
+ |---|---|---|---|---|---|
+ | S1 | 272 Texas math expectations loaded, Grade 6 to Algebra II | **PARTLY** | 272 unique codes: `functions/shared/texasStandards.mjs:250-259`, with per-course arrays in `texasMiddleSchoolStandards.mjs:6, :68, :121` and `texasStandards.mjs:91, :185`. 35 of them are process standards. Geometry is `registryStatus: 'planned'` with none loaded (`texasStandards.mjs:35`), so "Grade 6 to Algebra II" reads as if it includes Geometry. | `siteClaimsStandards.test.mjs` (new): 272, unique, five courses, and the framework summary matches. | "272 Texas math expectations (237 content, 35 process) for Grade 6, Grade 7, Grade 8, Algebra I and Algebra II." |
+-| S2 | 1,161 practice question families, each tagged to one TEKS expectation (**the site must say 1,176 once the 22 December 2026 grades 6 to 8 questions are published in a course Path release; until then students are given 1,161**) | **TRUE TODAY** for course practice | Five course seeds `functions/seeds/pathQuestionBank/{grade6,grade7,grade8,algebra1,algebra2}_pathQuestionBank_seed.json`: 241 + 217 + 233 + 245 + 240 = 1,176 in the files (237 + 212 + 227 + 245 + 240 = 1,161 in the release before), all active, ids unique. Each has exactly one `texas:` key, to a content expectation of its own course. Release: `src/platform/path/pathReleaseManifest.generated.js:17`. The 2,176 CCMR families are not in this count and are not single-tagged. | New test (one tag, its own course, a content expectation, active, unique, total 1,176). Before it: nothing; `pathBankSeed.test.mjs:104` accepts one or more tags. | "1,161 course practice families (Grade 6 to Algebra II), each tagged to exactly one TEKS content expectation." |
++| S2 | 1,161 practice question families, each tagged to one TEKS expectation (**the site must say 1,177 once the 22 December 2026 grades 6 to 8 questions are published in a course Path release; until then students are given 1,161**) | **TRUE TODAY** for course practice | Five course seeds `functions/seeds/pathQuestionBank/{grade6,grade7,grade8,algebra1,algebra2}_pathQuestionBank_seed.json`: 241 + 218 + 233 + 245 + 240 = 1,177 in the files (237 + 212 + 227 + 245 + 240 = 1,161 in the release before), all active, ids unique. Each has exactly one `texas:` key, to a content expectation of its own course. Release: `src/platform/path/pathReleaseManifest.generated.js:17`. The 2,176 CCMR families are not in this count and are not single-tagged. | New test (one tag, its own course, a content expectation, active, unique, total 1,176). Before it: nothing; `pathBankSeed.test.mjs:104` accepts one or more tags. | "1,161 course practice families (Grade 6 to Algebra II), each tagged to exactly one TEKS content expectation." |
+ | S3 | Algebra I 49 of 49 and Algebra II 48 of 48 content standards with practice | **TRUE TODAY** | Every content expectation has 5 or more active families (`functions/shared/pathCoverage.mjs:35`). | `tests/platform/pathBankSeed.test.mjs:210-224`; new test. | Keep. |
+ | S4 | Grade 8 43 of 45, Grade 7 40 of 43, Grade 6 45 of 52 (the gaps are personal financial literacy) | **TRUE TODAY** | The 12 gaps are 6.14A, B, D, E, F, G, H; 7.13B, C, D; 8.12E, F. All are in the personal financial literacy strands. Not every such expectation is a gap: 12 of 21 are uncovered. | New test: each fraction, and every gap is personal financial literacy. | "… content expectations with practice; every gap is a personal financial literacy expectation." |
+ | S5 | every practice question names its TEKS expectation and its depth of knowledge | **PARTLY** | True of all 1,161 course families. The SAT, ACT and TSIA2 families carry up to 151 TEKS tags each, and only the first is attached to the question a student gets. DOK is shown to teachers and hidden from students by design. | New test (course families: one tag plus DOK). | "Every course practice family is tagged to one TEKS expectation and a depth-of-knowledge level teachers can see." Do not say "every question". |
+@@ -147,7 +147,7 @@ A family is served only while it is active: `active !== false` is the filter for
+ | The site prints | Written (in the data) | A student can get it (active) | Quote |
+ |---|---|---|---|
+ | 272 Texas math expectations | 272 loaded | 225 content expectations with active practice (272 less 35 process, less the 12 personal financial literacy gaps) | "272 loaded; 225 with practice" |
+-| 1,161 practice question families | 1,176 | 1,161 until the next course Path release, then 1,176 | 1,161, then 1,176 |
++| 1,161 practice question families | 1,177 | 1,161 until the next course Path release, then 1,177 | 1,161, then 1,177 |
+ | Algebra I 49 of 49, Algebra II 48 of 48, Grade 8 43 of 45, Grade 7 40 of 43, Grade 6 45 of 52 | (counted on active families) | the same | as printed |
+ | SAT math 664 | **664** | **663** (one family, `mathmaster:sat:A.3H:ccmr-challenge-intersection-feasible-vertex`, is `active: false`) | **663** |
+ | ACT math 136 | 136 | 136 | 136 |
+diff --git a/docs/commercial/teks-staar-alignment-summary.md b/docs/commercial/teks-staar-alignment-summary.md
+index 8b2bc5b3c..b53f50dc3 100644
+--- a/docs/commercial/teks-staar-alignment-summary.md
++++ b/docs/commercial/teks-staar-alignment-summary.md
+@@ -17,12 +17,12 @@
+ 
+ Geometry and Precalculus have places in the course list and are marked "planned": their standards are not loaded and there is no content for them.
+ 
+-**Practice content (My Math Path).** The released course bank holds **1,176 question families** (`functions-path-admin/release/coursePathReleaseV2.manifest.json`). A family is a question pattern that produces many versions with different numbers, so a student who retries meets a new version. Every family names the one TEKS expectation it assesses and its depth of knowledge (DOK) level.
++**Practice content (My Math Path).** The released course bank holds **1,177 question families** (`functions-path-admin/release/coursePathReleaseV2.manifest.json`). A family is a question pattern that produces many versions with different numbers, so a student who retries meets a new version. Every family names the one TEKS expectation it assesses and its depth of knowledge (DOK) level.
+ 
+ | Course | Question families | Content standards with at least one family | DOK 1 / 2 / 3 |
+ | --- | --- | --- | --- |
+ | Grade 6 | 241 | 45 of 52 | 88 / 141 / 12 |
+-| Grade 7 | 217 | 40 of 43 | 79 / 126 / 12 |
++| Grade 7 | 218 | 40 of 43 | 80 / 126 / 12 |
+ | Grade 8 | 233 | 43 of 45 | 83 / 138 / 12 |
+ | Algebra I | 245 | **49 of 49** | 32 / 185 / 28 |
+ | Algebra II | 240 | **48 of 48** | 0 / 127 / 113 |
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index 573bfdeeb..e1e7a8090 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -11147,7 +11147,71 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11A:gen-subtract-equation",
+-      "familyVersion": 2,
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.11A",
++      "taskType": "representationTranslation",
++      "representation": "verbal",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "stepAlgebra",
++      "prompt": "A number is multiplied by {{m}}, then {{b}} is subtracted, and the result is {{rhs}}. Model the statement with the workspace and solve for the number.",
++      "equation": "{{m}}x-{{b}}={{rhs}}",
++      "variable": "x",
++      "answer": "{{v}}",
++      "workspaceDifficulty": "standard",
++      "solutionReview": {
++        "headline": "Translate the verbal operations, then undo them in reverse order.",
++        "reasoning": [
++          "The statement models ${{m}}x-{{b}}={{rhs}}$.",
++          "Add {{b}} to both sides and divide by {{m}} to get $x={{v}}$."
++        ],
++        "answerSummary": "Review the completed representation."
++      },
++      "attemptFeedback": [
++        "Check your representation against the original condition."
++      ],
++      "supportHints": [
++        "Use the relationship shown to plan the next step."
++      ],
++      "generator": {
++        "parameters": {
++          "m": {
++            "type": "int",
++            "min": 2,
++            "max": 10
++          },
++          "b": {
++            "type": "int",
++            "min": 1,
++            "max": 20
++          },
++          "v": {
++            "type": "int",
++            "min": -10,
++            "max": 15
++          }
++        },
++        "derived": {
++          "rhs": "m*v-b"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_7_7_11A_ticket-coupon",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.11A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
++      "familyVersion": 1,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+diff --git a/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json b/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
+index b47e04c45..cc88a9aea 100644
+--- a/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
++++ b/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
+@@ -2,9 +2,9 @@
+   "schemaVersion": 3,
+   "generatedBy": "scripts/rebuild-path-manifest.mjs from actual bundled seed contents",
+   "totals": {
+-    "documents": 3352,
++    "documents": 3353,
+     "standards": 226,
+-    "courseDocuments": 1176,
++    "courseDocuments": 1177,
+     "assessmentDocuments": 2176,
+     "authoredStandards": 225,
+     "productionQualityStandards": 225,
+@@ -12,7 +12,7 @@
+   },
+   "frameworks": {
+     "course": {
+-      "documents": 1176,
++      "documents": 1177,
+       "standards": 225
+     },
+     "digitalSAT": {
+@@ -887,10 +887,10 @@
+       }
+     },
+     "7.11A": {
+-      "familyCount": 46,
+-      "authored": 46,
++      "familyCount": 47,
++      "authored": 47,
+       "upgradedStarter": 0,
+-      "courseFamilies": 6,
++      "courseFamilies": 7,
+       "assessmentFamilies": {
+         "act": 24,
+         "asvab": 8,
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a793b972a..d46105968 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -11147,7 +11147,71 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11A:gen-subtract-equation",
+-      "familyVersion": 2,
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.11A",
++      "taskType": "representationTranslation",
++      "representation": "verbal",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "stepAlgebra",
++      "prompt": "A number is multiplied by {{m}}, then {{b}} is subtracted, and the result is {{rhs}}. Model the statement with the workspace and solve for the number.",
++      "equation": "{{m}}x-{{b}}={{rhs}}",
++      "variable": "x",
++      "answer": "{{v}}",
++      "workspaceDifficulty": "standard",
++      "solutionReview": {
++        "headline": "Translate the verbal operations, then undo them in reverse order.",
++        "reasoning": [
++          "The statement models ${{m}}x-{{b}}={{rhs}}$.",
++          "Add {{b}} to both sides and divide by {{m}} to get $x={{v}}$."
++        ],
++        "answerSummary": "Review the completed representation."
++      },
++      "attemptFeedback": [
++        "Check your representation against the original condition."
++      ],
++      "supportHints": [
++        "Use the relationship shown to plan the next step."
++      ],
++      "generator": {
++        "parameters": {
++          "m": {
++            "type": "int",
++            "min": 2,
++            "max": 10
++          },
++          "b": {
++            "type": "int",
++            "min": 1,
++            "max": 20
++          },
++          "v": {
++            "type": "int",
++            "min": -10,
++            "max": 15
++          }
++        },
++        "derived": {
++          "rhs": "m*v-b"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_7_7_11A_ticket-coupon",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.11A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
++      "familyVersion": 1,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+diff --git a/seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json b/seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
+index b47e04c45..cc88a9aea 100644
+--- a/seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
++++ b/seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
+@@ -2,9 +2,9 @@
+   "schemaVersion": 3,
+   "generatedBy": "scripts/rebuild-path-manifest.mjs from actual bundled seed contents",
+   "totals": {
+-    "documents": 3352,
++    "documents": 3353,
+     "standards": 226,
+-    "courseDocuments": 1176,
++    "courseDocuments": 1177,
+     "assessmentDocuments": 2176,
+     "authoredStandards": 225,
+     "productionQualityStandards": 225,
+@@ -12,7 +12,7 @@
+   },
+   "frameworks": {
+     "course": {
+-      "documents": 1176,
++      "documents": 1177,
+       "standards": 225
+     },
+     "digitalSAT": {
+@@ -887,10 +887,10 @@
+       }
+     },
+     "7.11A": {
+-      "familyCount": 46,
+-      "authored": 46,
++      "familyCount": 47,
++      "authored": 47,
+       "upgradedStarter": 0,
+-      "courseFamilies": 6,
++      "courseFamilies": 7,
+       "assessmentFamilies": {
+         "act": 24,
+         "asvab": 8,
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a793b972a..d46105968 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -11147,7 +11147,71 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.11A:gen-subtract-equation",
+-      "familyVersion": 2,
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.11A",
++      "taskType": "representationTranslation",
++      "representation": "verbal",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "stepAlgebra",
++      "prompt": "A number is multiplied by {{m}}, then {{b}} is subtracted, and the result is {{rhs}}. Model the statement with the workspace and solve for the number.",
++      "equation": "{{m}}x-{{b}}={{rhs}}",
++      "variable": "x",
++      "answer": "{{v}}",
++      "workspaceDifficulty": "standard",
++      "solutionReview": {
++        "headline": "Translate the verbal operations, then undo them in reverse order.",
++        "reasoning": [
++          "The statement models ${{m}}x-{{b}}={{rhs}}$.",
++          "Add {{b}} to both sides and divide by {{m}} to get $x={{v}}$."
++        ],
++        "answerSummary": "Review the completed representation."
++      },
++      "attemptFeedback": [
++        "Check your representation against the original condition."
++      ],
++      "supportHints": [
++        "Use the relationship shown to plan the next step."
++      ],
++      "generator": {
++        "parameters": {
++          "m": {
++            "type": "int",
++            "min": 2,
++            "max": 10
++          },
++          "b": {
++            "type": "int",
++            "min": 1,
++            "max": 20
++          },
++          "v": {
++            "type": "int",
++            "min": -10,
++            "max": 15
++          }
++        },
++        "derived": {
++          "rhs": "m*v-b"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_7_7_11A_ticket-coupon",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.11A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
++      "familyVersion": 1,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+diff --git a/src/tools/graphing2/Graphing2.jsx b/src/tools/graphing2/Graphing2.jsx
+index 540dcb9c0..49344f733 100644
+--- a/src/tools/graphing2/Graphing2.jsx
++++ b/src/tools/graphing2/Graphing2.jsx
+@@ -124,11 +124,12 @@ const resolveSnapStep = (questionData, target) => {
+ // A reference-line or story question assesses the slope: "the nearest 0.5"
+ // would say it is not a whole number (TL20).
+ export const snapNote = (questionData, snapStep, { methodWithheld = false } = {}) => {
+-  const reference = questionData.mode === 'pointSlope' ? referenceLineOf(questionData) : null;
+-  if (methodWithheld || reference || questionData.storyHints === true) return 'Points snap to the grid as you place them.';
+-  return snapStep === 1
+-    ? 'Points snap to whole numbers, so you cannot land between the gridlines.'
+-    : `This line passes between gridlines, so points snap to the nearest ${snapStep}.`;
++  const reference = questionData.storyHints === true || (questionData.mode === 'pointSlope' && referenceLineOf(questionData));
++  return methodWithheld || reference
++    ? 'Points snap to the grid as you place them.'
++    : snapStep === 1
++      ? 'Points snap to whole numbers, so you cannot land between the gridlines.'
++      : `This line passes between gridlines, so points snap to the nearest ${snapStep}.`;
+ };
+ 
+ /*
+diff --git a/tests/platform/gradesSixToEightFirstBatch.test.mjs b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+index 4915159ca..59d8a9bfc 100644
+--- a/tests/platform/gradesSixToEightFirstBatch.test.mjs
++++ b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+@@ -11,7 +11,7 @@ import { RECAP_INSTANCE_DRAWS, RECAP_MIN_DISTINCT_INSTANCES } from '../../functi
+ import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
+ 
+ /*
+- * THE FIRST BATCH OF GRADES 6 TO 8 QUESTIONS: 10 rewritten, 15 new.
++ * THE FIRST BATCH OF GRADES 6 TO 8 QUESTIONS: 9 rewritten, 16 new.
+  *
+  * Every answer here is worked out again from what the STUDENT can see (the
+  * prompt, and the graph where there is one), never from the template's own
+@@ -124,7 +124,7 @@ const CASES = {
+   } },
+   'mm_gen_6_6_6C_graph-times-rule': { version: 1, solve: (q) => line(numbers(q.prompt)[0], 0, q.graphBounds) },
+   'mm_gen_6_6_6C_graph-plus-rule': { version: 1, solve: (q) => line(1, numbers(q.prompt)[0], q.graphBounds) },
+-  'mm_gen_7_7_11A_subtract-equation': { version: 2, solve: (q) => { const [m, b, paid] = numbers(q.prompt); return story({ value: (paid + b) / m, models: [`${m}n-${b}=${paid}`, `-${b}+${m}n=${paid}`, `${paid}=${m}n-${b}`, `${m}*n-${b}=${paid}`], traps: [`${m}n+${b}=${paid}`, `${b}n-${m}=${paid}`, `${m}n=${paid}`, `${m}n=${paid + b}`] }); } },
++  'mm_gen_7_7_11A_ticket-coupon': { version: 1, solve: (q) => { const [m, b, paid] = numbers(q.prompt); return story({ value: (paid + b) / m, models: [`${m}n-${b}=${paid}`, `-${b}+${m}n=${paid}`, `${paid}=${m}n-${b}`, `${m}*n-${b}=${paid}`], traps: [`${m}n+${b}=${paid}`, `${b}n-${m}=${paid}`, `${m}n=${paid}`, `${m}n=${paid + b}`] }); } },
+   'mm_gen_7_7_11A_temperature-rise': { version: 1, solve: (q) => { const [c, m, end] = numbers(q.prompt); assert.ok(c < 0); return story({ value: (end - c) / m, models: [`${c}+${m}n=${end}`, `${m}n+(${c})=${end}`, `${m}n-${-c}=${end}`, `${end}=${c}+${m}n`], traps: [`${-c}+${m}n=${end}`, `${m}+${c}n=${end}`, `${m}n=${end}`, `${m}n=${end - c}`] }); } },
+   'mm_gen_7_7_4A_graph-distance': { version: 1, solve: (q) => line(numbers(q.prompt)[0], 0, q.graphBounds) },
+   'mm_gen_7_7_4A_graph-from-one-pair': { version: 1, solve: (q) => { const [pages, minutes] = numbers(q.prompt); return line(pages / minutes, 0, q.graphBounds); } },
+@@ -205,10 +205,10 @@ const isRight = async (grading, answer) => {
+   return (await mathPath.gradePathToolResponse(grading, payload)).isCorrect;
+ };
+ 
+-test('the batch is 25 questions: 10 rewritten at a raised version, 15 new', () => {
++test('the batch is 25 questions: 9 rewritten at a raised version, 16 new', () => {
+   assert.equal(IDS.length, 25);
+   for (const id of IDS) assert.equal(template(id)?.familyVersion, CASES[id].version, id);
+-  assert.deepEqual([1, 2].map((version) => IDS.filter((id) => CASES[id].version === version).length), [15, 10]);
++  assert.deepEqual([1, 2].map((version) => IDS.filter((id) => CASES[id].version === version).length), [16, 9]);
+ });
+ 
+ for (const id of IDS) {
+diff --git a/tests/platform/pathBuiltInBankValidation.test.mjs b/tests/platform/pathBuiltInBankValidation.test.mjs
+index 49ae7bfaa..b1622f00f 100644
+--- a/tests/platform/pathBuiltInBankValidation.test.mjs
++++ b/tests/platform/pathBuiltInBankValidation.test.mjs
+@@ -7,13 +7,13 @@ const require = createRequire(import.meta.url);
+ const mathPath = require('../../functions/lib/mathPath.js');
+ const seedDir = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
+ 
+-test('all 3,352 bundled Path templates pass the production template issuer', async () => {
++test('all 3,353 bundled Path templates pass the production template issuer', async () => {
+   const files = readdirSync(seedDir).filter((name) => name.endsWith('_pathQuestionBank_seed.json'));
+   const items = files.flatMap((name) => {
+     const parsed = JSON.parse(readFileSync(new URL(name, seedDir), 'utf8'));
+     return Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || []);
+   });
+-  assert.equal(items.length, 3352);
++  assert.equal(items.length, 3353);
+   const rejected = [];
+   for (const item of items) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/platform/pathSeedMirrorSync.test.mjs b/tests/platform/pathSeedMirrorSync.test.mjs
+index b85d4f17f..cfa5b9003 100644
+--- a/tests/platform/pathSeedMirrorSync.test.mjs
++++ b/tests/platform/pathSeedMirrorSync.test.mjs
+@@ -27,7 +27,7 @@ test('all deployable Path-bank files are byte-identical in both bundled location
+ // literal braces, and the old check could not see that at all.
+ const PLACEHOLDER = /\{\{[^}]+\}\}/;
+ 
+-test('the synchronized active bank contains exactly 3,352 renderable documents', async () => {
++test('the synchronized active bank contains exactly 3,353 renderable documents', async () => {
+   let total = 0;
+   for (const name of names.filter((name) => name.endsWith('_pathQuestionBank_seed.json'))) {
+     const parsed = JSON.parse(await readFile(resolve(primary, name), 'utf8'));
+@@ -53,5 +53,5 @@ test('the synchronized active bank contains exactly 3,352 renderable documents',
+       }
+     }
+   }
+-  assert.equal(total, 3352);
++  assert.equal(total, 3353);
+ });
+diff --git a/tests/platform/siteClaimsStandards.test.mjs b/tests/platform/siteClaimsStandards.test.mjs
+index 4a15c336e..7b554e26a 100644
+--- a/tests/platform/siteClaimsStandards.test.mjs
++++ b/tests/platform/siteClaimsStandards.test.mjs
+@@ -30,7 +30,7 @@ export const PUBLISHED = Object.freeze({
+   expectations: 272,
+   // of them, content expectations a student can practise (an active family is tagged to each)
+   expectationsWithPractice: 225,
+-  courseFamilies: 1176,
++  courseFamilies: 1177,
+   // content expectations with practice / content expectations, per course
+   coverage: { grade6: [45, 52], grade7: [40, 43], grade8: [43, 45], algebra1: [49, 49], algebra2: [48, 48] },
+   // the families a student can be given (active), per CCMR bank
+@@ -56,7 +56,7 @@ test('"272 Texas math expectations loaded, Grade 6 to Algebra II": 272 unique co
+   }
+ });
+ 
+-test('"1,176 practice question families, each tagged to one TEKS expectation" and "names its TEKS expectation and its depth of knowledge"', () => {
++test('"1,177 practice question families, each tagged to one TEKS expectation" and "names its TEKS expectation and its depth of knowledge"', () => {
+   const ids = new Set();
+   let total = 0;
+   for (const course of COURSES) {
+
+From c6d3a55d852e91726795a7dd9cc36bfc7141142a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:48:46 +0000
+Subject: [PATCH 18/20] Course Path release identity rebuilt for the ticket
+ story
+
+npm run release:path:build. Publishes nothing.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../release/coursePathReleaseV2.manifest.json | 27 ++++++++++++-------
+ .../path/pathReleaseManifest.generated.js     | 10 +++----
+ 2 files changed, 22 insertions(+), 15 deletions(-)
+
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 526dc5bc2..3beddc77f 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,9 +2,9 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-4bdd34938c1e232a",
+-  "contentHash": "4bdd34938c1e232a677b2651dced38aa7dea73495535b53e976d67aa6a51649b",
+-  "questionCount": 1176,
++  "releaseId": "course-path-v2-abf0ea5bcdf1e93d",
++  "contentHash": "abf0ea5bcdf1e93d230717fa6392c0dfdf9e579985e8648aa146390edf0ef07f",
++  "questionCount": 1177,
+   "courses": [
+     "grade6",
+     "grade7",
+@@ -14,7 +14,7 @@
+   ],
+   "courseCounts": {
+     "grade6": 241,
+-    "grade7": 217,
++    "grade7": 218,
+     "grade8": 233,
+     "algebra1": 245,
+     "algebra2": 240
+@@ -30,8 +30,8 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "2b95bbc0db96e6287cc4c481491a57452da002ab5f65f4f42a714d2da82f8b8e",
+-      "bytes": 441470
++      "sha256": "0135040cb98216462d0455eaf25fdb4cc8b524af7321db3381f1b4cfdf45c376",
++      "bytes": 443390
+     },
+     {
+       "courseId": "grade8",
+@@ -5279,7 +5279,7 @@
+       "id": "mm_gen_7_7_11A_subtract-equation",
+       "familyId": "mathmaster:7.11A:gen-subtract-equation",
+       "courseId": "grade7",
+-      "contentHash": "953c44411f3b693a16b66302da137afae72b5d3bfbeb25e8c058a55874398472",
++      "contentHash": "929693d1dfee0221ef46da9ecfd08e24c8b93ae56a3f5a4be7f5e22bedd88c34",
+       "samples": 12
+     },
+     {
+@@ -5289,6 +5289,13 @@
+       "contentHash": "59b983ee6c8a18cbae5ca5202429a4e68ee770433dda7f8d20e697568db53a9d",
+       "samples": 12
+     },
++    {
++      "id": "mm_gen_7_7_11A_ticket-coupon",
++      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
++      "courseId": "grade7",
++      "contentHash": "7b034728e43b2b81bbbd72df2191dbd208b67700552141aa6e5e4fe9d8ac3872",
++      "samples": 12
++    },
+     {
+       "id": "mm_gen_7_7_11B_boundary-inclusive",
+       "familyId": "mathmaster:7.11B:gen-boundary-inclusive",
+@@ -8287,10 +8294,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-22T16:43:01.285Z",
++    "builtAt": "2026-12-22T18:48:46.613Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "71d955e18be467df679424d4e67644b98783bfea",
++    "gitCommit": "051f3bfb7d8ea6e284c187efa0f034a4c30b3f4c",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1823
++    "certificationMs": 1140
+   }
+ }
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 095fbf6b3..c6063814d 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-4bdd34938c1e232a",
+-  contentHash: "4bdd34938c1e232a677b2651dced38aa7dea73495535b53e976d67aa6a51649b",
++  releaseId: "course-path-v2-abf0ea5bcdf1e93d",
++  contentHash: "abf0ea5bcdf1e93d230717fa6392c0dfdf9e579985e8648aa146390edf0ef07f",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+-  questionCount: 1176,
++  questionCount: 1177,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+-  courseCounts: Object.freeze({"grade6":241,"grade7":217,"grade8":233,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-22T16:43:01.285Z",
++  courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":233,"algebra1":245,"algebra2":240}),
++  builtAt: "2026-12-22T18:48:46.613Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+
+From a8e08d6b6968035a7efc29016f110b6d746a0484 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:49:02 +0000
+Subject: [PATCH 19/20] Switch ledger: the boxes for the ticket story
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../PATH_BANK_COVERAGE_MANIFEST.json.json         | 12 ++++++------
+ .../grade7_pathQuestionBank_seed.json.json        | 15 +--------------
+ .../plans/switch-ledger/notes/grades-6-8-tools.md |  2 +-
+ .../path/pathReleaseManifest.generated.js.json    |  6 +++---
+ .../src/tools/graphing2/Graphing2.jsx.json        |  4 ++--
+ 5 files changed, 13 insertions(+), 26 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
+index 9c26cd52e..1c0b4fff5 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
+@@ -1,19 +1,19 @@
+ [
+-{"key":"158f76d7fa1e56ea","at":"+15","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"0f8a042e936c7302","at":"+15","box":null,"what":"NEEDS A BOX: -      \"documents\": 1161,"},
+ {"key":"2154d3213e219f75","at":"+314","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"2154d3213e219f75#2","at":"+580","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"2154d3213e219f75#3","at":"+767","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"2c5cb0982fe45940","at":"+1083","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"2c5cb0982fe45940#2","at":"+1447","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"4ca85006aa248b1f","at":"+303","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6c0623bfaf217fcf","at":"+890,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4ca85006aa248b1f#2","at":"+893","box":null,"what":"NEEDS A BOX: -      \"courseFamilies\": 5,"},
+ {"key":"6f92ae90c9b9dfd8","at":"+764,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"704db543d69113a0","at":"+311,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9a041c877d19f426","at":"+893","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9ffaa4adfdb9fbda","at":"+5","box":null,"what":"NEEDS A BOX: -    \"documents\": 3337,"},
++{"key":"b070a535d99bbfb3","at":"+7","box":null,"what":"NEEDS A BOX: -    \"courseDocuments\": 1161,"},
+ {"key":"b358ad35260ee919","at":"+1080,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"c291f76fd08432c6","at":"+1444,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"e1b0f523af291de7","at":"+890,2","box":null,"what":"NEEDS A BOX: -      \"familyCount\": 45,"},
+ {"key":"e1e0abc02b5b1f62","at":"+577,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ed190bc7279c00f9","at":"+5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ee7cfba964aebfb5","at":"+300,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ef0057f8cf12f82f","at":"+7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"ee7cfba964aebfb5","at":"+300,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index efc731624..d7dc381ca 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -1,19 +1,6 @@
+ [
+-{"key":"184fb02ae763d9d7","at":"+11215,6","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4ae0eecd0156feb8","at":"+11206,85","box":null,"what":"NEEDS A BOX: +    {"},
+ {"key":"54a541427ba5d33b","at":"+11287,86","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"56ec44f75fc4fef7","at":"+11153,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"5e537cca93427d94","at":"+11146","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6de9577c641466c7","at":"+11180,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"79c450689233b95f","at":"+11184","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"8dba32cd129a0317","at":"+11199","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"952166e92dea30e3","at":"+11178","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"96fa84e215da928d","at":"+11150","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"bc0ad27926e910a1","at":"+11159,18","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c3df4c156f7d5f6e","at":"+11203,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c764b78437edfd67","at":"+11191,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dd36fe50a574631d","at":"+11208,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"e83b1965c666de09","at":"+11187,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"e9fedf49a8c7196d","at":"+11213","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"f43ed834f82d3e16","at":"+1454,139","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"f76bbee417db582c","at":"+7444,147","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index 42a93d986..c4588e156 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -1,5 +1,5 @@
+ # GRADES-6-8-FIRST-BATCH: the boxes
+ 
+-- **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 10 questions are rewritten and 15 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
++- **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 9 questions are rewritten and 16 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+ - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
+ - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 41f6bc734..836cabce4 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"12c8a92f117db095","at":"+19,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+-{"key":"1883f4c33092c802","at":"+13,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+-{"key":"ebc9fa7d7286533c","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."}
++{"key":"0be4360f7e17e98c","at":"+17","box":null,"what":"NEEDS A BOX: -  questionCount: 1161,"},
++{"key":"596e0f66d2c2f7f5","at":"+19,2","box":null,"what":"NEEDS A BOX: -  courseCounts: Object.freeze({\"grade6\":237,\"grade7\":212,\"grade8\":227,\"algebra1\":245,\"algebra2\":240}),"},
++{"key":"b40c2d00143d6069","at":"+13,2","box":null,"what":"NEEDS A BOX: -  releaseId: \"course-path-v2-ae29536d56d74986\","}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+index ee878845d..cf78a8313 100644
+--- a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"049f8da2a00addc7","at":"+459","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"8313022914e1251f","at":"+124,11","box":null,"what":"NEEDS A BOX: +export const snapNote = (questionData, snapStep, { methodWithheld = false } = {}) => {"},
+ {"key":"9f5d205b3f307daa","at":"+93,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"9f608673167b3e92","at":"+91","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"af9e3a842a86b9bc","at":"+133,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"d0cdd9315b2b57ea","at":"+124,10","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"af9e3a842a86b9bc","at":"+133,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+
+From f92f220c731290556807cd823803a216f96d0263 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:50:18 +0000
+Subject: [PATCH 20/20] Switch ledger: the boxes left open in the last commit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../PATH_BANK_COVERAGE_MANIFEST.json.json     |  34 ++---
+ .../grade6_pathQuestionBank_seed.json.json    | 134 +++++++++---------
+ .../grade7_pathQuestionBank_seed.json.json    |   8 +-
+ .../grade8_pathQuestionBank_seed.json.json    | 130 ++++++++---------
+ .../pathReleaseManifest.generated.js.json     |   6 +-
+ .../src/tools/graphing2/Graphing2.jsx.json    |   2 +-
+ 6 files changed, 157 insertions(+), 157 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
+index 1c0b4fff5..9f1906b5e 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json.json
+@@ -1,19 +1,19 @@
+ [
+-{"key":"0f8a042e936c7302","at":"+15","box":null,"what":"NEEDS A BOX: -      \"documents\": 1161,"},
+-{"key":"2154d3213e219f75","at":"+314","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2154d3213e219f75#2","at":"+580","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2154d3213e219f75#3","at":"+767","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2c5cb0982fe45940","at":"+1083","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2c5cb0982fe45940#2","at":"+1447","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4ca85006aa248b1f","at":"+303","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4ca85006aa248b1f#2","at":"+893","box":null,"what":"NEEDS A BOX: -      \"courseFamilies\": 5,"},
+-{"key":"6f92ae90c9b9dfd8","at":"+764,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"704db543d69113a0","at":"+311,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9ffaa4adfdb9fbda","at":"+5","box":null,"what":"NEEDS A BOX: -    \"documents\": 3337,"},
+-{"key":"b070a535d99bbfb3","at":"+7","box":null,"what":"NEEDS A BOX: -    \"courseDocuments\": 1161,"},
+-{"key":"b358ad35260ee919","at":"+1080,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c291f76fd08432c6","at":"+1444,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"e1b0f523af291de7","at":"+890,2","box":null,"what":"NEEDS A BOX: -      \"familyCount\": 45,"},
+-{"key":"e1e0abc02b5b1f62","at":"+577,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ee7cfba964aebfb5","at":"+300,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No grader, contract, tool or switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"0f8a042e936c7302","at":"+15","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2154d3213e219f75","at":"+314","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2154d3213e219f75#2","at":"+580","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2154d3213e219f75#3","at":"+767","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2c5cb0982fe45940","at":"+1083","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2c5cb0982fe45940#2","at":"+1447","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4ca85006aa248b1f","at":"+303","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4ca85006aa248b1f#2","at":"+893","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"6f92ae90c9b9dfd8","at":"+764,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"704db543d69113a0","at":"+311,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9ffaa4adfdb9fbda","at":"+5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b070a535d99bbfb3","at":"+7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b358ad35260ee919","at":"+1080,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c291f76fd08432c6","at":"+1444,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"e1b0f523af291de7","at":"+890,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"e1e0abc02b5b1f62","at":"+577,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"ee7cfba964aebfb5","at":"+300,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+index 791671143..379ce2fbd 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -1,69 +1,69 @@
+ [
+-{"key":"0073b304f35a180d","at":"+12274","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"0073b304f35a180d#2","at":"+12354","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"07beb0c1d624e838","at":"+8594,131","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"0a56e1874ec67340","at":"+8727","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"0fa5b4ad24928f6b","at":"+8510","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"109b2db60ff7badd","at":"+8573,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"14001c448d3f8c7b","at":"+12314,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"1574a83b5e741fe8","at":"+12467,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"1a537bc452cf63d2","at":"+12405,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"21979c41fd9f9c3b","at":"+8459","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"21979c41fd9f9c3b#2","at":"+8530","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"21979c41fd9f9c3b#3","at":"+12270","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"21979c41fd9f9c3b#4","at":"+12350","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"21979c41fd9f9c3b#5","at":"+12430","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"255346e4e43dcc52","at":"+12415,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"27c50f6c5688ceba","at":"+8571","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"28389ca8bf898ca6","at":"+12408","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"29af6f0993198378","at":"+8577","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2c78b9c4e37da0ba","at":"+12446,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"304a94b8c94f65e4","at":"+8497","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"3456b6c471a382e3","at":"+8500,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"364611b6b8d0cef4","at":"+8731,110","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"3d9f2fb066e3324b","at":"+12366,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"42339ddd1a7928f1","at":"+8478,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"42d40cac117ac87f","at":"+12325,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"470e687180e32262","at":"+12394,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4962168aedff2df1","at":"+8472","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4b190e3fabbb48f0","at":"+12398,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4e998a6f1b36e80c","at":"+12471","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4f352fa784238eec","at":"+8505","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"54ddc6d8fa41c918","at":"+8494","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"56c6f274148078e2","at":"+12357","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"667e567a0dae7e74","at":"+8580","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6707c07816cbfd72","at":"+12465","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6e83972579b75255","at":"+8543,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"7878a3609348b1c2","at":"+12485,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"8eefbf1773ca541f","at":"+12330,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"8fe1e2542e10fe52","at":"+8490,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"949242eed5a9ab62","at":"+12410,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"95bce315b69756a0","at":"+12305","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"973f63012478bb47","at":"+8590,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"98d63be791acfc36","at":"+12474,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9b7fe79c590a0d33","at":"+8565,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9c66e85df9683b6d","at":"+12311","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9f5e994229b343dc","at":"+12385","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"a0a34d460cb3ddd4","at":"+12318,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"a4222b6bc2ad7ba6","at":"+12443","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"a964f53f8560fdc4","at":"+12283","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b0140111717b07ce","at":"+8110,131","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b2d7ace768ca85a5","at":"+8517,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b50a5b84d4ae282e","at":"+12335,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b6153dc78d22bb62","at":"+12391","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b627eaff58dfdaf5","at":"+12307,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"bf745b4833c203ea","at":"+12387,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c2c93e4265ac943b","at":"+12496,4","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c2e1385a593fb333","at":"+8488","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c2f92925ba4dc466","at":"+12363","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"caf0359624f0780f","at":"+8475,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"d1f150ca7ffa3765","at":"+12286,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"d4e0462e31b305b3","at":"+8583,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ea05952de7d653de","at":"+8537,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"ecc24a84860487c2","at":"+8533","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"edf1782766838083","at":"+12478,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"f60a354662cb6957","at":"+12490,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"f9642f2e34ebe09b","at":"+8467","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"fa1a1193dda86270","at":"+12277,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"fa1a1193dda86270#2","at":"+12437,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"0073b304f35a180d","at":"+12274","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"0073b304f35a180d#2","at":"+12354","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"07beb0c1d624e838","at":"+8594,131","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"0a56e1874ec67340","at":"+8727","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"0fa5b4ad24928f6b","at":"+8510","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"109b2db60ff7badd","at":"+8573,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"14001c448d3f8c7b","at":"+12314,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"1574a83b5e741fe8","at":"+12467,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"1a537bc452cf63d2","at":"+12405,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"21979c41fd9f9c3b","at":"+8459","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"21979c41fd9f9c3b#2","at":"+8530","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"21979c41fd9f9c3b#3","at":"+12270","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"21979c41fd9f9c3b#4","at":"+12350","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"21979c41fd9f9c3b#5","at":"+12430","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"255346e4e43dcc52","at":"+12415,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"27c50f6c5688ceba","at":"+8571","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"28389ca8bf898ca6","at":"+12408","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"29af6f0993198378","at":"+8577","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2c78b9c4e37da0ba","at":"+12446,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"304a94b8c94f65e4","at":"+8497","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"3456b6c471a382e3","at":"+8500,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"364611b6b8d0cef4","at":"+8731,110","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"3d9f2fb066e3324b","at":"+12366,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"42339ddd1a7928f1","at":"+8478,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"42d40cac117ac87f","at":"+12325,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"470e687180e32262","at":"+12394,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4962168aedff2df1","at":"+8472","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4b190e3fabbb48f0","at":"+12398,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4e998a6f1b36e80c","at":"+12471","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4f352fa784238eec","at":"+8505","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"54ddc6d8fa41c918","at":"+8494","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"56c6f274148078e2","at":"+12357","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"667e567a0dae7e74","at":"+8580","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"6707c07816cbfd72","at":"+12465","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"6e83972579b75255","at":"+8543,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"7878a3609348b1c2","at":"+12485,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"8eefbf1773ca541f","at":"+12330,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"8fe1e2542e10fe52","at":"+8490,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"949242eed5a9ab62","at":"+12410,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"95bce315b69756a0","at":"+12305","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"973f63012478bb47","at":"+8590,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"98d63be791acfc36","at":"+12474,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9b7fe79c590a0d33","at":"+8565,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9c66e85df9683b6d","at":"+12311","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9f5e994229b343dc","at":"+12385","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"a0a34d460cb3ddd4","at":"+12318,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"a4222b6bc2ad7ba6","at":"+12443","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"a964f53f8560fdc4","at":"+12283","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b0140111717b07ce","at":"+8110,131","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b2d7ace768ca85a5","at":"+8517,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b50a5b84d4ae282e","at":"+12335,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b6153dc78d22bb62","at":"+12391","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b627eaff58dfdaf5","at":"+12307,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"bf745b4833c203ea","at":"+12387,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c2c93e4265ac943b","at":"+12496,4","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c2e1385a593fb333","at":"+8488","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c2f92925ba4dc466","at":"+12363","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"caf0359624f0780f","at":"+8475,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"d1f150ca7ffa3765","at":"+12286,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"d4e0462e31b305b3","at":"+8583,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"ea05952de7d653de","at":"+8537,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"ecc24a84860487c2","at":"+8533","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"edf1782766838083","at":"+12478,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"f60a354662cb6957","at":"+12490,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"f9642f2e34ebe09b","at":"+8467","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"fa1a1193dda86270","at":"+12277,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"fa1a1193dda86270#2","at":"+12437,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index d7dc381ca..88db1397a 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"4ae0eecd0156feb8","at":"+11206,85","box":null,"what":"NEEDS A BOX: +    {"},
+-{"key":"54a541427ba5d33b","at":"+11287,86","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"f43ed834f82d3e16","at":"+1454,139","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"f76bbee417db582c","at":"+7444,147","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"4ae0eecd0156feb8","at":"+11206,85","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"54a541427ba5d33b","at":"+11287,86","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"f43ed834f82d3e16","at":"+1454,139","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"f76bbee417db582c","at":"+7444,147","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+index b3300f55e..e348f14d2 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+@@ -1,67 +1,67 @@
+ [
+-{"key":"03e321ac8a3cd02a","at":"+10985,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"1186e2f6aa69f826","at":"+2233","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"1abc92c3a0dd3c97","at":"+10947,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"207b04b7efb1c332","at":"+10958,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"24c7cbec34a18032","at":"+2314,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"256844b1a905d113","at":"+2397,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"2c9e13b14883f83e","at":"+2281,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"307476d7f16533dd","at":"+10920","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"320cf4336eacf986","at":"+11062","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"36650621073e7d47","at":"+11064,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"3fa479236b6c009d","at":"+10988,4","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"41bf65ecfb0571f9","at":"+2355,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"43ae16a417f38e79","at":"+11054,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"45de58e92c22a9f9","at":"+10945","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4892ee2c1b9bb04a","at":"+2297,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"48d019d2f20eac3a","at":"+2345,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"48d019d2f20eac3a#2","at":"+10916,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"4d2474b3304ae6ca","at":"+2304,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"5127c38dea9f616c","at":"+2239,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"56fabc94e09af2d9","at":"+11040","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"5af4231770b4f845","at":"+2324,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6610e78e273309ed","at":"+2401","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"68881e199d6d5a46","at":"+11036,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"6cdee8988e6d3508","at":"+2413","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"76b8df76e47dbff9","at":"+10954,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"7a531183b459c2a8","at":"+11074,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"7e0fa477d984e869","at":"+11005","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"7ed0ee7f545ebea7","at":"+2423","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"85dc5052edef7876","at":"+10926","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"894942e5626148d0","at":"+11052","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"899f1b31f0ee4263","at":"+2426,6","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"8db5d5d202a52e83","at":"+11060","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"95faa5a3071820d5","at":"+2404,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"97becce1a24b2217","at":"+11057","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9981c007b4d97a9e","at":"+10951","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9bc0ad12e2d8d6cf","at":"+10929,11","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"9ff43a02fe63b799","at":"+11069,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"a0d8ae202f09713d","at":"+2229,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"a34c1b6160744180","at":"+2435,10","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"abcfe51a109fb42d","at":"+2307,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"adb0fad65b0a2af3","at":"+2395","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b088f2565ec1d23b","at":"+2420,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b2bff62ea83b89f3","at":"+2415,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b3e1ecac06f79b3c","at":"+11034","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"b6d9c6753d152528","at":"+11015","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c0240642fc54e37d","at":"+2270,6","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c4b4ab223e5078c1","at":"+11018,11","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"c6ed131ab3e21aab","at":"+2279","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"cdccabae4dc19fa4","at":"+2285","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"cfa28cc61b55a068","at":"+15888,271","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"d0b5b305dc1489ab","at":"+2292,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"d35c9d6cc194b1a9","at":"+2376,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dac8e1f43eee3eb3","at":"+11009,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"de36456071e4aa5a","at":"+2418","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"defdc8d9fbe9f15e","at":"+2260,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"df5e5a061a02c575","at":"+3410,340","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dfa9da5d5154c4e7","at":"+2226","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dfa9da5d5154c4e7#2","at":"+2342","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dfa9da5d5154c4e7#3","at":"+10913","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"dfa9da5d5154c4e7#4","at":"+11002","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"e12082eb25f9973a","at":"+2288,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"e84a320fbbe25343","at":"+11047,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"edb187d10066f777","at":"+11067","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"f75a5c7382c5e729","at":"+2408,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"facfc6dc50a08fc5","at":"+11043,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 10 questions rewritten and 15 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"03e321ac8a3cd02a","at":"+10985,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"1186e2f6aa69f826","at":"+2233","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"1abc92c3a0dd3c97","at":"+10947,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"207b04b7efb1c332","at":"+10958,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"24c7cbec34a18032","at":"+2314,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"256844b1a905d113","at":"+2397,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"2c9e13b14883f83e","at":"+2281,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"307476d7f16533dd","at":"+10920","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"320cf4336eacf986","at":"+11062","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"36650621073e7d47","at":"+11064,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"3fa479236b6c009d","at":"+10988,4","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"41bf65ecfb0571f9","at":"+2355,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"43ae16a417f38e79","at":"+11054,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"45de58e92c22a9f9","at":"+10945","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4892ee2c1b9bb04a","at":"+2297,5","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"48d019d2f20eac3a","at":"+2345,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"48d019d2f20eac3a#2","at":"+10916,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"4d2474b3304ae6ca","at":"+2304,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"5127c38dea9f616c","at":"+2239,19","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"56fabc94e09af2d9","at":"+11040","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"5af4231770b4f845","at":"+2324,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"6610e78e273309ed","at":"+2401","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"68881e199d6d5a46","at":"+11036,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"6cdee8988e6d3508","at":"+2413","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"76b8df76e47dbff9","at":"+10954,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"7a531183b459c2a8","at":"+11074,7","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"7e0fa477d984e869","at":"+11005","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"7ed0ee7f545ebea7","at":"+2423","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"85dc5052edef7876","at":"+10926","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"894942e5626148d0","at":"+11052","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"899f1b31f0ee4263","at":"+2426,6","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"8db5d5d202a52e83","at":"+11060","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"95faa5a3071820d5","at":"+2404,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"97becce1a24b2217","at":"+11057","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9981c007b4d97a9e","at":"+10951","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9bc0ad12e2d8d6cf","at":"+10929,11","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"9ff43a02fe63b799","at":"+11069,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"a0d8ae202f09713d","at":"+2229,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"a34c1b6160744180","at":"+2435,10","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"abcfe51a109fb42d","at":"+2307,3","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"adb0fad65b0a2af3","at":"+2395","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b088f2565ec1d23b","at":"+2420,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b2bff62ea83b89f3","at":"+2415,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b3e1ecac06f79b3c","at":"+11034","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"b6d9c6753d152528","at":"+11015","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c0240642fc54e37d","at":"+2270,6","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c4b4ab223e5078c1","at":"+11018,11","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"c6ed131ab3e21aab","at":"+2279","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"cdccabae4dc19fa4","at":"+2285","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"cfa28cc61b55a068","at":"+15888,271","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"d0b5b305dc1489ab","at":"+2292,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"d35c9d6cc194b1a9","at":"+2376,14","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"dac8e1f43eee3eb3","at":"+11009,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"de36456071e4aa5a","at":"+2418","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"defdc8d9fbe9f15e","at":"+2260,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"df5e5a061a02c575","at":"+3410,340","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"dfa9da5d5154c4e7","at":"+2226","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"dfa9da5d5154c4e7#2","at":"+2342","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"dfa9da5d5154c4e7#3","at":"+10913","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"dfa9da5d5154c4e7#4","at":"+11002","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"e12082eb25f9973a","at":"+2288,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"e84a320fbbe25343","at":"+11047,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"edb187d10066f777","at":"+11067","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"f75a5c7382c5e729","at":"+2408,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"facfc6dc50a08fc5","at":"+11043,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): content only, 9 questions rewritten and 16 new, in both copies of the bank and in drafts/. No change to marking and no switch. No student is given one until a course Path release is published. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 836cabce4..2ab67a9d1 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"0be4360f7e17e98c","at":"+17","box":null,"what":"NEEDS A BOX: -  questionCount: 1161,"},
+-{"key":"596e0f66d2c2f7f5","at":"+19,2","box":null,"what":"NEEDS A BOX: -  courseCounts: Object.freeze({\"grade6\":237,\"grade7\":212,\"grade8\":227,\"algebra1\":245,\"algebra2\":240}),"},
+-{"key":"b40c2d00143d6069","at":"+13,2","box":null,"what":"NEEDS A BOX: -  releaseId: \"course-path-v2-ae29536d56d74986\","}
++{"key":"0be4360f7e17e98c","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
++{"key":"596e0f66d2c2f7f5","at":"+19,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
++{"key":"b40c2d00143d6069","at":"+13,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+index cf78a8313..c47708d96 100644
+--- a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"049f8da2a00addc7","at":"+459","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"8313022914e1251f","at":"+124,11","box":null,"what":"NEEDS A BOX: +export const snapNote = (questionData, snapStep, { methodWithheld = false } = {}) => {"},
++{"key":"8313022914e1251f","at":"+124,11","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"9f5d205b3f307daa","at":"+93,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"9f608673167b3e92","at":"+91","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"af9e3a842a86b9bc","at":"+133,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
