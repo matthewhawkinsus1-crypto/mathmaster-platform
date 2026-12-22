@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q168 | Integrator (new courses lane) | Which calculus should the platform be built to: AP Calculus AB, AP Calculus BC, or a college-credit (dual credit) calculus? Texas rules name AP Calculus AB and BC but give no content of their own; they point to the College Board's publication. | AP Calculus AB first: BC contains all of AB, so nothing built is wasted. | The calculus standards list; Geometry and Precalculus do not wait. |
+| Q169 | Integrator (polish walk) | The first ranked polish list is in: 117 things, 51 that would embarrass in a demo. May a lane start fixing the top of the list (each fix its own small patch, audited, held for your yes to merge)? | Yes, starting with the three that cover a student's work during a Warm-Up and on a question. | Fixing anything on the polish list. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
