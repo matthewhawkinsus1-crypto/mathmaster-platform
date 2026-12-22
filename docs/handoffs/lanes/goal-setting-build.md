@@ -11,6 +11,17 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 19:34 UTC: the January restack, all in one place (nothing cut now)
+
+What the restack of E1, E2 and E3 must settle:
+1. **E3 goes on top of the STAAR and T-TESS wording lane** (`claude/lane-staar-ttess-wording`), which goes first. Both change `src/TexasStandardsDashboard.jsx`: that lane near lines 342 and 358, E3 near 25, 333 to 338 and 360 to 371.
+2. **E2 and E3: the `studentGoals` row** of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (see "To settle it" below).
+3. **E1 and solver support's slice 0:** code, ledger record and test pin (see the correction below).
+
+**Words, for that restack:** the integrator's Texas research (relayed by the lanes lead) says STAAR's last administration is spring 2027 and T-TESS is being replaced, so new words should name the standard, not the test.
+**This lane has one product sentence it touches,** the last line of a printed copy, `EVIDENCE_LINE` in E3: "I may use this page as my own evidence, for example for T-TESS. It is not a rating." The owner approved that line (Q140, item 5), so it is not changed here.
+**Question for the owner, through the lanes lead:** should it name no system? This lane suggests: "I may use this page as my own evidence. It is not a rating." The page check, the journey and the unit tests pin the present words and would change with it.
+
 ## 2026-12-22 19:11 UTC: E3-SMALL-NUMBERS-WORDS delivered (the owner's Q206); E2 and E3 no longer apply whole on main
 
 **The owner decided both wordings** (relayed by the lanes lead). E3-SMALL-NUMBERS did not carry them, so this is the delta on top; that file is untouched. Off. Not before Friday 8 January 2027.
