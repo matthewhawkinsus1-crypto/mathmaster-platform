@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 11:58:39 +0000
+Date: Tue, 22 Dec 2026 16:30:08 +0000
 Subject: [PATCH] Platform words: the platform's own hints and tips are short
 
 Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
@@ -69,7 +69,7 @@ index 0000000000000000000000000000000000000000..4f40f3f12235f113caafaf60405bd166
 +- Three saved copies of what a question's supports say are updated (`tests/platform/fixtures/*SupportSurfaces.json`), in their hints alone.
 diff --git a/docs/plans/switch-ledger/src/guidedNotes.js.json b/docs/plans/switch-ledger/src/guidedNotes.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4acc11fbbff34c4d17c3b7558fcfb6fa8e7cf4af
+index 0000000000000000000000000000000000000000..5ff4c44610a122d184e172790dfddf34b2fd60ca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/guidedNotes.js.json
 @@ -0,0 +1,18 @@
@@ -86,14 +86,14 @@ index 0000000000000000000000000000000000000000..4acc11fbbff34c4d17c3b7558fcfb6fa
 +{"key":"c52d4e744e7cb28f","at":"+126,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Use the function structure', 'Locate the family’s key feature first, then generate enough accurate points to reveal the shape. Keep"},
 +{"key":"c6bf9d84bb988d8b","at":"+122,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Use the function structure', 'Start with the key structural feature of the function family (such as an intercept, vertex, or asympt"},
 +{"key":"ccb6a5cd94af3637","at":"+110","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Build the inequality graph', 'Place the boundary value first. Use a closed endpoint for ≤ or ≥ and an open endpoint for < or >, the"},
++{"key":"da07568328852910","at":"+75,11","box":"a","what":"Platform words: -    quantityRoles: 'Ask which quantity can be chosen or measured first. That quantity is the independent input; the quantity whose value ch"},
 +{"key":"e0c1815ee8fe4b5a","at":"+142","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Satisfy the constraints, not one secret equation', 'Translate each required characteristic into a feature of the function family. A"},
-+{"key":"eb5217cab9cf6669","at":"+75,11","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    quantityRoles: 'Ask which quantity can be chosen or measured first. That quantity is the independent input; the quantity whose value ch"},
 +{"key":"f4205e5113128e6a","at":"+113","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Build the interval', 'Match each bracket/parenthesis decision to the endpoint: included endpoints are closed and excluded endpoints"},
 +{"key":"fddda874890a722f","at":"+139","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Create a mathematical sorting rule', 'Choose a property that can be checked on every card, such as function/non-function, continuou"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1c7fddd8456fbaee709b210ad59def6507a3896a
+index 0000000000000000000000000000000000000000..8fb624a90c6fc3e8a54f3e07f8d8908988ecfc0d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
 @@ -0,0 +1,93 @@
@@ -124,12 +124,12 @@ index 0000000000000000000000000000000000000000..1c7fddd8456fbaee709b210ad59def65
 +{"key":"3714fc038fd9cc69","at":"+1935,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['First gather the x-terms on one side of {1}: add {2} to both sides.', 'Primero reúne los términos en x en un lado de {1}: suma {2} en l"},
 +{"key":"3a4ddedcc96ccd07","at":"+438,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Then use the rule to find the slope of your line.', 'Luego usa la regla para hallar la pendiente de tu recta.'],"},
 +{"key":"3af9df50534cbb4a","at":"+490,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['In ({1} ∘ {2}){3}, {4} acts on {5} first and {6} acts on g’s output; in ({7} ∘ {8}){9} the order is reversed.', 'En ({1} ∘ {2}){3}, {4}"},
-+{"key":"431c0081a20daa19","at":"+1064,687","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): +const shortHints = ["},
 +{"key":"455eb1bf93d75746","at":"+432,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['In {1} only {2} is named: every point on the line has the same x-coordinate, and {3} can be anything.', 'En {1} solo se nombra {2}: tod"},
 +{"key":"462d84218c866e21","at":"+443,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Find the rate (how much the output changes each time the input goes up by one) and the starting value (the output when the input is zer"},
 +{"key":"494d130aa90e5744","at":"+457,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['In each ordered pair, the first number is an input and the second is an output.', 'En cada par ordenado, el primer número es una entrad"},
 +{"key":"49a3c197da5582b7","at":"+460,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Plot a point and its swapped partner, such as {1} and {2}: where does the line {3} sit between them?', 'Marca un punto y su pareja inte"},
 +{"key":"56208d4c1499078f","at":"+441,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Mark it on the number line first, then decide which side of it holds the solutions.', 'Márcalo primero en la recta numérica y luego dec"},
++{"key":"58ec09393c8978c4","at":"+1064,687","box":"a","what":"Platform words: +const shortHints = ["},
 +{"key":"5dc85f03602db31f","at":"+423,4","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Each ordered pair in {{1}, {2}, {3}, {4}} is one input and its output: the first number is the input, the second is the output.', 'Cada"},
 +{"key":"5e3a763ee6d7e0dc","at":"+472,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['Check by substituting any value of {1} into both the original product and your polynomial: the results must match.', 'Comprueba sustitu"},
 +{"key":"5e5524e4cfde3376","at":"+470,0","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  ['For {1}, multiply each term of {2} by each term of {3}, then combine like terms.', 'Para {1}, multiplica cada término de {2} por cada t"},
@@ -202,7 +202,7 @@ index 0000000000000000000000000000000000000000..6c76cd146f0904b3bd53be229cc35c95
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/families/functionFeatures.js.json b/docs/plans/switch-ledger/src/platform/supports/families/functionFeatures.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a56beb5ab0c859df768c419d1842277d7626db3
+index 0000000000000000000000000000000000000000..6ab076fc6f7e6b3197bf37b6ca0debe374b5f34e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/families/functionFeatures.js.json
 @@ -0,0 +1,66 @@
@@ -228,7 +228,6 @@ index 0000000000000000000000000000000000000000..0a56beb5ab0c859df768c419d1842277
 +{"key":"5661f6fcc3c4dc2c","at":"+1306","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): +  // Each part of the work, said in full when it is the only one and shortly when there are two."},
 +{"key":"59c449344f73aff8","at":"+1427","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      return 'Decide whether an input in between makes sense here, for example one and a half of the input. If only whole-number inputs mak"},
 +{"key":"5a4534801d54f3f3","at":"+1576","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  out.push('An explicit rule gives any term straight from its position n; a recursive rule gives each term from the one before it, together"},
-+{"key":"6106cc4f9a7d43f5","at":"+1683","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      return 'An asymptote is a line the graph approaches but never reaches. A vertical one comes from an input that is not allowed; a hori"},
 +{"key":"65c724dee51fd411","at":"+1503","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    'Each blank is the output for the x-value in its row: put that x-value into the rule.'));"},
 +{"key":"6d3383b5133a28cc","at":"+1406","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      return 'Follow the graph far to one side: the horizontal line it gets closer and closer to without touching is the asymptote. Write i"},
 +{"key":"6e0737375e599d0c","at":"+1686,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -        equation && `The y-intercept is the output when the input is zero: evaluate ${equation} there and write the point as an ordered pai"},
@@ -251,6 +250,7 @@ index 0000000000000000000000000000000000000000..0a56beb5ab0c859df768c419d1842277
 +{"key":"a904a84922adab2c","at":"+1506,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    first && model.ruleVisible && `Start with the row x = ${dec(first.x)}: replace x with (${dec(first.x)}) in ${rhs} and evaluate step by "},
 +{"key":"a97f9a5c44e38463","at":"+1331,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    const sentence = `${capitalize(words.join('; '))}.`;"},
 +{"key":"ae0eac97487792c0","at":"+1441","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -        'Substitute each x-value into the rule, one row at a time, and keep the order of operations: multiply before you add.');"},
++{"key":"b3944b689b2437a6","at":"+1683","box":"a","what":"Platform words: -      return 'An asymptote is a line the graph approaches but never reaches. A vertical one comes from an input that is not allowed; a hori"},
 +{"key":"bf484899f8e7bb2b","at":"+1489","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    out.push('The domain is the list of first numbers and the range is the list of second numbers; write each value only once, from least t"},
 +{"key":"c6a4e8fa62e70f24","at":"+1317,7","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    procedure.push(equation"},
 +{"key":"c71c98a6df383e3d","at":"+1313,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -        ? 'Treat each branch on its own side of the vertical asymptote: does each one rise or fall as x increases? The asymptote splits the"},
@@ -3880,7 +3880,7 @@ index a7d77ec704a71632edeff91c28c7836ca37ff844..92af811c9d7ba6af375127466af5ae73
  teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-5  hint:aa096594154d  20  lesson
  teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-5  tip:19edd7afbb0f  23  lesson
 diff --git a/src/guidedNotes.js b/src/guidedNotes.js
-index 1e1d333099996b047c6ca0c8e5af265ad83abecb..34ef19a1839da64351747d656ec3073629f456ae 100644
+index 1e1d333099996b047c6ca0c8e5af265ad83abecb..e8a3fbc7bae0ba803b7bbd22806ca5d3a65e6f68 100644
 --- a/src/guidedNotes.js
 +++ b/src/guidedNotes.js
 @@ -72,17 +72,17 @@ const stageGuidance = (stage = {}, question = {}) => {
@@ -3904,8 +3904,8 @@ index 1e1d333099996b047c6ca0c8e5af265ad83abecb..34ef19a1839da64351747d656ec30736
 +    tableInput: 'Substitute each input into the rule and write the output. Keep exact fractions and decimals.',
 +    functionGraph: `Plot accurate key points from your table or equation${graphMode === 'continuous' ? ', then connect them' : ''}. Keep the table values exact.`,
 +    coordinatePlot: 'Each row is a point (input, output). Connect the points only if values between them make sense.',
-+    domainInput: `List every allowable input, not just the ones shown. ${notation === 'set' ? 'Use set notation.' : 'Use an interval; check which endpoints are included.'}`,
-+    rangeInput: `List every output the relation can make. ${notation === 'set' ? 'Write each value once.' : 'Use an interval; look for a highest or lowest value.'}`,
++    domainInput: `Give every allowable input, not just the ones shown. ${notation === 'set' ? 'Use set notation.' : 'Use an interval; check which endpoints are included.'}`,
++    rangeInput: `Give every output the relation can make. ${notation === 'set' ? 'Write each value once.' : 'Use an interval; look for a highest or lowest value.'}`,
 +    classification: 'Time, distance and volume are usually continuous. Counts are discrete.',
 +    intervalConstruction: 'Put a dot at each endpoint: closed for ≤ or ≥, open for < or >. Shade the solutions.',
 +    mappingDiagram: 'List each input and output once, and draw an arrow for every pair. A function has one arrow from each input.',
@@ -3984,7 +3984,7 @@ index 1e1d333099996b047c6ca0c8e5af265ad83abecb..34ef19a1839da64351747d656ec30736
    };
    return (specs[type] || []).map(([title, instruction], index) => ({ id: `type-${type}-${index + 1}`, title, instruction }));
 diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
-index 611b5bc06010790bdd6171a6dff45b09f156e391..edaa2b5f28710067e9de7d1021135e95967e2b99 100644
+index 611b5bc06010790bdd6171a6dff45b09f156e391..803ae825775ef62e3387c49e4df93b3661126ab4 100644
 --- a/src/platform/language/packs/esSupport.js
 +++ b/src/platform/language/packs/esSupport.js
 @@ -420,334 +420,90 @@ const backUpChoices = [
@@ -4612,7 +4612,7 @@ index 611b5bc06010790bdd6171a6dff45b09f156e391..edaa2b5f28710067e9de7d1021135e95
 +  ['{1} is zero at an x-intercept.', '{1} es cero en una intersección con el eje x.'],
 +  ['Answer one part at a time.', 'Responde una parte a la vez.'],
 +  ['Check each choice against the function, not the other choices.', 'Compara cada opción con la función, no con las otras opciones.'],
-+  ['Look for a vertical one and a horizontal one.', 'Busca una vertical y una horizontal.'],
++  ['A function can have one, two or none.', 'Una función puede tener una, dos o ninguna.'],
 +  ['What is done to {1} in {2}?', '¿Qué se le hace a {1} en {2}?'],
 +  ['Look for a power, root, bars, exponent, logarithm or denominator.', 'Busca una potencia, raíz, barras, exponente, logaritmo o denominador.'],
 +  ['In {1} log_{2}, which x-values can the logarithm accept?', 'En {1} log_{2}, ¿qué valores de x acepta el logaritmo?'],
@@ -5249,7 +5249,7 @@ index 6636124ecd8e534b55ba8676f92c57638a76c2dc..de2ae188ddef82aa71c5a826438d4634
      out.push([null, `Check: the family you choose should have the smallest ${metricName} in the lab’s list, and its curve should pass close to the points.`]);
    } else {
 diff --git a/src/platform/supports/families/functionFeatures.js b/src/platform/supports/families/functionFeatures.js
-index 73056900d88b31100cb1e513fd45e84e8548b713..45eedc5920520d399172e2edf1954e5215bc9cdc 100644
+index 73056900d88b31100cb1e513fd45e84e8548b713..09b534b8d6d7b504751d803ead193cfb53cbaa6d 100644
 --- a/src/platform/supports/families/functionFeatures.js
 +++ b/src/platform/supports/families/functionFeatures.js
 @@ -1232,33 +1232,33 @@ const featureHint = (spec, equation) => {
@@ -5653,7 +5653,7 @@ index 73056900d88b31100cb1e513fd45e84e8548b713..45eedc5920520d399172e2edf1954e52
 +        'What is done to x? Look for a power, root, bars, exponent, logarithm or denominator.');
      case 'asymptote':
 -      return 'An asymptote is a line the graph approaches but never reaches. A vertical one comes from an input that is not allowed; a horizontal one from an output the function approaches far to the left or right. Check each function separately.';
-+      return 'An asymptote is a line the graph approaches but never reaches. Look for a vertical one and a horizontal one.';
++      return 'An asymptote is a line the graph approaches but never reaches. A function can have one, two or none.';
      case 'intercept':
        return firstSafe(guard,
 -        equation && `The y-intercept is the output when the input is zero: evaluate ${equation} there and write the point as an ordered pair.`,

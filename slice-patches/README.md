@@ -1,6 +1,6 @@
 # Moving explanations and Classwork notes: the patches
 
-Seven patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merged. The other six apply in the order below, with no conflict, on `main` `53cb8403c`. WRITING-STANDARD, MOVING-EQUATIONS and MOVING-GRAPHS were gated on `73f7c5aeb75b`, and their trees below are from there. The last three are cut and gated on `53cb8403c`. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
+Eight patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merged. The other seven apply in the order below, with no conflict, on `main` `53cb8403c`. WRITING-STANDARD, MOVING-EQUATIONS and MOVING-GRAPHS were gated on `73f7c5aeb75b`, and their trees below are from there. The rest are cut on `53cb8403c`, and their gates run there. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ Seven patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merg
 | MOVING-BACK | the patch above | the same switch, off | No. Back stops Play; CI runs the moving checks. |
 | NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
+| NOTES-TESTS | NOTES-CLOZE, or the patch above | nothing | No. Three more tests for the notes, asked for by audit six. |
 | TIPS-RENAME | `main`, alone | **no switch** | **Merged** on 22 December (#894). |
 
 Order: top to bottom. MOVING-BACK answers audit six and must be in before `MOVING_EXPLANATIONS` is turned on: without it, Back pressed while an example plays is undone two seconds later. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way.
@@ -71,7 +72,8 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | ledger 0, lint 0, build 0, first load 0, suite 0: 22050 pass, 0 fail, 2 skipped |
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | **running, not finished** |
 | NOTES-CLOZE | `73ce11fe029572c7da78a32ee97c862850f9413e61007c032c60ddec7addf107` | `2ee0c2ef683974472c23076ec2a1ab85a7d3fa66` | **running, not finished** |
-| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `50f493a133640b0f5311d9c2c77e4722af0d2224` | **running, not finished** |
+| PLATFORM-WORDS | `6c832fe8583d2092f27db1ae82c7a7c6c277bcaa28693a57c92417beeaeae839` | `5d1f765325a2b54cd208b89860c3b0b8844f5709` | **running, not finished** |
+| NOTES-TESTS | `f02c6e685aba20c0c10641cc8b4ffb84b034c4b00ec390261209e3993fac65c1` | `e76faa0989f7f94e821eca7be4c8134a51924faa` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.

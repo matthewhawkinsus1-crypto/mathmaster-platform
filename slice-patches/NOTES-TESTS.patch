@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:30:38 +0000
+Subject: [PATCH] Test only: three guards round the Classwork notes
+
+A locked or already worked section opens on the question; the engine refuses
+notes on a DOL itself; the notes' draft sits past every question's number.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ tests/platform/classworkNotes.test.mjs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index 3d3432563df55cf51351b192ba3c390e9a17cc05..03b53a47fb89ba3dc550f763e93c3eeb64238600 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -1,6 +1,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
+ import {
+   blanksLeft, classworkNotesFor, classworkNotesSetting, filledWords, noteCard, noteCards, noteLines, noteLinesFromTips, notesRecord, noteWarnings, placeWord,
+ } from '../../src/platform/notes/classworkNotes.js';
+@@ -97,6 +100,8 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+   assert.match(engine, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(record\.totalAttempts\) \|\| 0\) > 0\}>/);
+   assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \/>/);
++  // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
++  assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
+   // Notes that cannot load never stand between a student and the question.
+   assert.match(engine, /import\('\.\/platform\/notes\/ClassworkNotesOpening\.jsx'\)\s*\.catch\(\(\) => \(\{ default: \(\{ children \}\) => children \}\)\)/);
+ });
+@@ -104,6 +109,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+ test('the record is kept with the student\'s drafts, belongs to no question, and is never read as an answer', () => {
+   const key = `${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'a1', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
+   assert.equal(parseQuestionDraftKey(key).questionIndex, NOTES_DRAFT_INDEX);
++  assert.ok(NOTES_DRAFT_INDEX >= 1000, 'past the last question of any lesson: a real question\'s number would put the notes on its draft');
+   const [card] = noteCards([LINE]);
+   const saved = placeWord(notesRecord({ started: true }), card, 0, 'equation');
+   assert.equal(sanitizeWorkspaceDraftValue(saved, { key }).ok, true, 'the student\'s own backup takes it');
+@@ -133,3 +139,14 @@ test('the switch is off as shipped, and every place that offers, saves or draws
+   assert.equal(actions.match(/globalThis\.__CLASSWORK_NOTES__ && (?:teacherReview|draft)\.classworkNotes \? \{ classworkNotes: classworkNotesSetting\(/g).length, 2, 'a new assignment and an edited one');
+   assert.equal(actions.split('classworkNotesSetting(').length, 3);
+ });
++
++test('a locked section, or one with work in it, opens on the question and not on the notes', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: Opening } = await server.ssrLoadModule('/src/platform/notes/ClassworkNotesOpening.jsx');
++    const notes = { lines: [LINE], draftKey: 'notes-opening-test', generation: 1 };
++    const drawn = (skip) => renderToStaticMarkup(React.createElement(Opening, { notes, studentProfile: null, skip }, React.createElement('p', null, 'The question')));
++    assert.equal(drawn(true), '<p>The question</p>');
++    assert.doesNotMatch(drawn(false), /The question/, 'a student who has not started meets the notes first');
++  } finally { await server.close(); }
++});
+-- 
+2.43.0
+
