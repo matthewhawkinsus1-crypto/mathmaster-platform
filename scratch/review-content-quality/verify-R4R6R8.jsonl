@@ -1,0 +1,32 @@
+{"lesson":"L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions","q":"l2-cw-3","field":"tTerms","try":["f(x) + 3","f(x + 3)"]}
+{"lesson":"L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions","q":"l2-pr-12","field":"hTerms","try":["f(3x) − 2","3f(x) − 2"]}
+{"lesson":"L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions","q":"l2-pr-7","field":"p1kind","try":["Down","Right"]}
+{"lesson":"T1_L1-2_Properties_of_Integer_Exponents","q":"m4t1l1-pr-8","field":"simplified","try":["0.5x","x/2"]}
+{"lesson":"T1_L3_Geometric_Sequences_and_Exponential_Functions","q":"m4t1l3-cw-5","field":"after7","try":["0.079","0.078","0.077"]}
+{"lesson":"T1_L4_Rewriting_Square_Roots_Honors","q":"m4t1l4h-prh-1","all":{"n":"0","value":"0"}}
+{"lesson":"Algebra1_DOL5_Review_Honors","q":"dol5-honors-q30","field":"equation","try":["y=-1/4x-19/4","y+4=-1/4(x+3)","x+4y=-19"]}
+{"lesson":"Algebra1_DOL5_Review","q":"dol5-review-q02","field":"rule","try":["5x+y=-2","f(x)=-5x-2"]}
+{"lesson":"District_DOL2_Absolute_Value_and_3x3_Systems_Review","q":"dol2r-cw-5","field":"eqB","try":["|2+x|=5","|x+2|=5"]}
+{"lesson":"District_DOL2_Absolute_Value_and_3x3_Systems_Review","q":"dol2r-pr-6","field":"equation","try":["|1+x|=2","|x+1|=2"]}
+{"lesson":"Algebra2_Honors_Thanksgiving_Packet","q":"tgp-u4-5","field":"center","try":["37°F","37"]}
+{"lesson":"Algebra2_Honors_Thanksgiving_Packet","q":"tgp-u10-4","field":"product","try":["x^1.5","x^(6/4)","x^(3/2)"]}
+{"lesson":"L2_Dividing_Polynomials","q":"dp-pr-8","field":"other","try":["(3x+5)","3x+5"]}
+{"lesson":"L2_Dividing_Polynomials","q":"dp-cw-11","field":"remainder","try":["4/(2y+1)","4"]}
+{"lesson":"District_DOL2_Absolute_Value_and_3x3_Systems_Review","q":"dol2r-wu-1","field":"range","try":["(-infinity, 5]","(-∞, 5]"]}
+{"lesson":"4_Rational_Exponents","q":"re-cw-7","field":"power","try":["2/3","2^(4/6)","2^(2/3)"]}
+{"lesson":"4_Rational_Exponents","q":"re-p-7","field":"b","try":["(4x)^(1/3)","∛(4x)"]}
+{"lesson":"4_Rational_Exponents_Honors","q":"reh-cw-3","field":"q","try":["x^(1/6)","root(6)(x)"]}
+{"lesson":"4_Rational_Exponents","q":"re-cw-6","field":"negative","try":["∛x/x","x^(1/3)/x"]}
+{"lesson":"4_Rational_Exponents","q":"re-p-6","field":"negative","try":["∜y/y","y^(1/4)/y"]}
+{"lesson":"4_Rational_Exponents","q":"re-cw-8","field":"simplified","try":["(y+2√y+1)/(y-1)","(y^(1/2)+1)^2/(y-1)"]}
+{"lesson":"4_Rational_Exponents","q":"re-p-8","field":"simplified","try":["(x-2√x+1)/(x-1)"]}
+{"lesson":"4_Rational_Exponents","q":"re-p-11","field":"b","try":["6^(1/2)","√6"]}
+{"lesson":"2_Remainder_and_Factor_Theorems_Honors","q":"rfh-cw-10","field":"big","try":["(2+√12)/2","1+√3"]}
+{"lesson":"2_Remainder_and_Factor_Theorems_Honors","q":"rfh-p-9","field":"big","try":["(4+√12)/2","2+√3"]}
+{"lesson":"3_Radical_Expressions_Honors","q":"rxh-p-2","field":"simplified","try":["3(6-√10)","18-3√10"]}
+{"lesson":"3_Radical_Expressions_Honors","q":"rxh-dol-2","field":"simplified","try":["4(√5+1)","4√5+4"]}
+{"lesson":"3_Radical_Expressions","q":"rx-p-10","field":"second","try":["5(5√3-6)/39","(25√3-30)/39"]}
+{"lesson":"5_Solving_Radical_Equations_Honors","q":"srh-cw-6","field":"sq1","try":["1+2√(x+1)+x+1","x+2+2√(x+1)"]}
+{"lesson":"2_Remainder_and_Factor_Theorems_Honors","q":"rfh-cw-4","field":"quotient","try":["(2x-1)(x+2)","2x^2+3x-2"]}
+{"lesson":"6_Unit_Test_Polynomials_Radicals_Honors","q":"a2h-prt-review-7","field":"quotient","try":["(2x-1)(x+1)","2x^2+x-1"]}
+{"lesson":"4_Rational_Exponents_Honors","q":"reh-p-13","field":"simplified","try":["1/(125|x|^3)","1/(125x^3)"]}

@@ -1,0 +1,13 @@
+T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-5 | solution | 180 + 20b <= 1500 | key b<=66 | Solve the inequality for b.
+T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-6 | solution | 80 - 4t >= 20 | key t<=15 | Solve the inequality for t.
+T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-11 | fix | -3x + 4 > 19 | key x<-5 | The correct solution
+T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-pr-11 | fix | -3x > 15 | key x<-5 | The correct solution
+T1_L3_Modeling_and_Solving_Linear_Inequalities | m3l3-dol-2 | solution | 6000 - 16m < 3200 | key m>175 | Solve the inequality for m.
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-4 | solution | 4800 - 20m < 2500 | key m>115 | Solve the inequality for m.
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-5 | solution | 175 + 20b <= 1000 | key b<=41.25 | Solve the inequality for b.
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-13 | fix | -(1/2)(4x - 6) < 2x + 9 | key x > -3/2 | The correct solution set
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-13 | fix | -2x + 3 < 2x + 9 | key x > -3/2 | The correct solution set
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-13 | fix | -4x < 6 | key x > -3/2 | The correct solution set
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-pr-15 | sol | 3(x - 2) > 5x + 4 | key x < -5 | The solution set
+T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors | m3l3h-dol-2 | solution | 80 - 4t >= 25 | key t<=13.75 | Solve the inequality for t.
+tried 90

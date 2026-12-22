@@ -1,0 +1,38 @@
+TOL 0.5 unit null  Algebra1_DOL5_Review dol5-review-q13 months key 4 | About how many months (x)?
+TOL 5 unit null  Algebra1_DOL5_Review dol5-review-q13 dollars key 35 | About how many dollars (y)?
+TOL 0.5 unit null  Algebra1_DOL5_Review_Honors dol5-review-q13 months key 4 | About how many months (x)?
+TOL 5 unit null  Algebra1_DOL5_Review_Honors dol5-review-q13 dollars key 35 | About how many dollars (y)?
+TOL 0.01 unit null  T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-p-15 yCal key 38.46 | The calorie boundary crosses the y-axis at y =
+TOL 0.01 unit null  T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-p-15 xMeet key 19.43 | The time and calorie boundaries meet at x =
+TOL 0.01 unit null  T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-p-15 yMeet key 25.57 | …and y =
+COPY T1_L1-2_Properties_of_Integer_Exponents m4t1l1-dol-3 zero | typed 8x^0 | key 8 | - | 8x⁰ =
+COPY T1_L1-2_Properties_of_Integer_Exponents_Honors m4t1l1h-dol-3 zero | typed 5x^0 | key 5 | - | 5x⁰ =
+TOL 0.001 unit 0.001 WIDE T1_L3_Geometric_Sequences_and_Exponential_Functions m4t1l3-cw-5 after7 key 0.078125 | Length after 7 cuts (feet, nearest thousandth)
+TOL 0.001 unit 0.001 WIDE T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors m4t1l3h-cw-5 after7 key 0.078125 | Length after 7 cuts (feet, nearest thousandth)
+COPY T1_L4_Rewriting_Square_Roots_Honors m4t1l4h-wu-1 square | typed 10^2 | key 100 | - | 10² =
+COPY L1_nth_Roots a2r1-cw-11 radicand | typed 8a^2 * 18a^2 | key 144a^4 | - | Radicands: 8a² · 18a² =
+TOL 0.001 unit 0.001 WIDE L1_nth_Roots a2r1-cw-13 diameter key 1.237 | (a) d ≈ (millimeters, nearest thousandth)
+TOL 0.001 unit 0.001 WIDE L1_nth_Roots a2r1-cw-13 divided key 2.882 | (b) Divide by 0.926: ∛k ≈ (nearest thousandth)
+TOL 0.1 unit 0.1 WIDE L1_nth_Roots a2r1-cw-13 energy key 23.9 | (b) Cube each side: k ≈ (joules, nearest tenth)
+TOL 0.001 unit 0.001 WIDE L1_nth_Roots a2r1-cw-14 divided key 0.796 | (b) Divide by 2π: √(L/32) ≈ (nearest thousandth)
+TOL 0.1 unit 0.1 WIDE L1_nth_Roots a2r1-cw-14 length key 20.3 | (b) Square, then multiply by 32: L ≈ (feet, nearest tenth)
+COPY L1_nth_Roots a2r1-p-6 radicand | typed 3x * 12x | key 36x^2 | - | Radicands: 3x · 12x =
+TOL 0.1 unit 0.1 WIDE L1_nth_Roots a2r1-p-9 inside key 310.4 | 3V/(4π) ≈ (nearest tenth)
+TOL 0.1 unit 0.1 WIDE L1_nth_Roots a2r1-p-9 radius key 6.8 | r ≈ (centimeters, nearest tenth)
+TOL 0.001 unit 0.001 WIDE L1_nth_Roots a2r1-p-10 cubeRoot key 4.394 | ∛k ≈ (nearest thousandth)
+TOL 0.15 unit 0.1 WIDE L1_nth_Roots a2r1-p-10 energy key 84.8 | k ≈ (joules, nearest tenth)
+TOL 0.001 unit 0.001 WIDE L1_nth_Roots a2r1-dol-3 root key 0.81 | √(L/32) ≈ (nearest thousandth)
+TOL 0.015 unit 0.01 WIDE L1_nth_Roots a2r1-dol-3 period key 5.09 | T ≈ (seconds, nearest hundredth)
+COPY L2_Operations_with_Radical_Expressions a2r2-wu-3 binomials | typed (x + 8)(x - 8) | key x^2-64 | equivalentExpression | (x + 8)(x − 8) =
+COPY L2_Operations_with_Radical_Expressions a2r2-cw-8 radicand | typed 100a^2 * 10a | key 1000a^3 | - | 100a² · 10a =
+COPY L2_Operations_with_Radical_Expressions a2r2-p-4 radicand | typed 4a^2 * 2a | key 8a^3 | - | 4a² · 2a =
+TOL 0.001 unit 0.001 WIDE L2_Operations_with_Radical_Expressions a2r2-p-15 divided key 4.348 | For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)
+TOL 0.1 unit 0.1 WIDE L2_Operations_with_Radical_Expressions a2r2-p-15 mass key 82.2 | M ≈ (kilograms, nearest tenth)
+TOL 1 unit 1 WIDE L3_Rational_Exponents a2r3-cw-6 power key 3635 | $168^{8/5}$ ≈ (nearest whole number)
+TOL 0.1 unit 0.1 WIDE L3_Rational_Exponents a2r3-cw-6 quotient key 40.2 | $146{,}230 \div 168^{8/5}$ ≈ (nearest tenth)
+TOL 1 unit 1 WIDE L3_Rational_Exponents a2r3-cw-6 mass key 472 | M ≈ (kilograms, nearest whole number)
+TOL 1 unit 1 WIDE L3_Rational_Exponents a2r3-cw-6 cyp key 380 | For B = 80 kilograms, M ≈ (kilograms, nearest whole number)
+TOL 1 unit 1 WIDE L3_Rational_Exponents a2r3-p-6 power key 1387 | $92^{8/5}$ ≈ (nearest whole number)
+TOL 1 unit 1 WIDE L3_Rational_Exponents a2r3-p-6 mass key 407 | M ≈ (kilograms, nearest whole number)
+TOL 0.01 unit 0.01 WIDE L3_Rational_Exponents a2r3-p-15 value key 2.08 | $3^{ 2/3 }$ ≈ (nearest hundredth)
+copies tried 1788 tolerance boxes 29

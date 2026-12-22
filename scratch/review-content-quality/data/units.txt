@@ -1,0 +1,151 @@
+brackets right 35 wrong 6 refused 0
+sentence right 20 wrong 104 refused 0
+($) right 0 wrong 14 refused 0
+WRONG brackets Algebra1_DOL5_Review|dol5-review-q07|jk|11 units|JK (units)
+WRONG brackets Algebra1_DOL5_Review|dol5-review-q07|jl|14 units|JL (units)
+WRONG brackets Algebra1_DOL5_Review_Honors|dol5-review-q07|jk|11 units|JK (units)
+WRONG brackets Algebra1_DOL5_Review_Honors|dol5-review-q07|jl|14 units|JL (units)
+WRONG brackets L1_nth_Roots|a2r1-cw-13|energy|23.9 joules|(b) Cube each side: k ≈ (joules, nearest tenth)
+WRONG brackets L1_nth_Roots|a2r1-p-10|energy|84.8 joules|k ≈ (joules, nearest tenth)
+right brackets T1_L1_Solving_Linear_Equations|m3l1-cw-16|x|2.5 inches|The value of x (inches)
+right brackets T1_L1_Solving_Linear_Equations|m3l1-cw-16|area|60 square inches|The area of each rectangle (square inches)
+right brackets T1_L1_Solving_Linear_Equations_Honors|m3l1h-cw-16|x|2.5 inches|The value of x (inches)
+right brackets T1_L1_Solving_Linear_Equations_Honors|m3l1h-cw-16|area|60 square inches|The area of each rectangle (square inches)
+WRONG sentence Algebra1_DOL5_Review|dol5-review-q09|adult|7 shirts|Adult T-shirts
+WRONG sentence Algebra1_DOL5_Review|dol5-review-q13|months|4 months|About how many months (x)?
+WRONG sentence Algebra1_DOL5_Review|dol5-review-q13|dollars|35 dollars|About how many dollars (y)?
+WRONG sentence Algebra1_DOL5_Review|dol5-review-q19|start|800 gallons|The y-intercept means the pool starts with ___ gallons.
+WRONG sentence Algebra1_DOL5_Review|dol5-review-q19|empty|40 minutes|The x-intercept means the pool is empty after ___ minutes.
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-review-q09|adult|7 shirts|Adult T-shirts
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-review-q13|months|4 months|About how many months (x)?
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-review-q13|dollars|35 dollars|About how many dollars (y)?
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-review-q19|start|800 gallons|The y-intercept means the pool starts with ___ gallons.
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-review-q19|empty|40 minutes|The x-intercept means the pool is empty after ___ minutes.
+WRONG sentence Algebra1_DOL5_Review_Honors|dol5-honors-q33|answer|4 hours|Hours
+WRONG sentence L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions|l2-cw-5|upEquivalent|8 units|Shifting j(x) LEFT 4 units gives the same graph as shifting it UP how many units?
+WRONG sentence L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions|l2-pr-7|p1amt|7 units|g(x) = f(x − 7): number of units
+WRONG sentence L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions|l2-pr-7|p6amt|5 units|g(x) = f(x + 5): number of units
+WRONG sentence T1_L1_Solving_Linear_Equations_Honors|m3l1h-pr-11|h|4 hours|The number of hours for which the charges are equal
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-3|boxes|420 boxes|The number of boxes Elijah must sell to make exactly $1,600
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-4|sample|400 dollars|Total sales, in dollars, if Elijah sells 100 boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-6|sample|1603.75 dollars|Total sales, in dollars, if Elijah sells 421 boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-8|c|180 boxes|How many boxes would Elijah have to sell to earn exactly $700?
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-10|boxes|287 boxes|The least number of boxes Elijah can sell to make the deposit
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-10|check|1101.25 dollars|Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-10|short|1097.5 dollars|Total sales, in dollars, for one box fewer
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-11|mostA|153 boxes|a. The greatest whole number of boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-11|checkA|598.75 dollars|a. Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-11|leastB|394 boxes|b. The least whole number of boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-11|checkB|1502.5 dollars|b. Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-pr-5|whole|66 boxes|The greatest number of boxes the elevator can carry with the operator
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-pr-6|whole|15 hours|The greatest whole number of hours of video before the battery drops below 20%
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-dol-2|whole|176 minutes|The least whole number of minutes after which the troop is below 3200 feet
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-2|boxes|420 boxes|The number of boxes Elijah must sell to make exactly $1,600
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-5|c|180 boxes|How many boxes would Elijah have to sell to earn exactly $700?
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-6|least|21 items|The least whole number of items for which candles earn more
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-8|boxes|287 boxes|The least number of boxes Elijah can sell to make the deposit
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-8|check|1101.25 dollars|Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-8|short|1097.5 dollars|Total sales, in dollars, for one box fewer
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-9|mostA|153 boxes|a. The greatest whole number of boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-9|checkA|598.75 dollars|a. Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-9|leastB|394 boxes|b. The least whole number of boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-9|checkB|1502.5 dollars|b. Total sales, in dollars, for that many boxes
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-4|whole|116 minutes|The least whole number of minutes after which the troop is below 2500 feet
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-5|whole|41 boxes|The greatest number of boxes the elevator can carry with the operator
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-11|least|3 months|The least whole number of months for which Gym A costs less
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-14|empty|20 hours|The number of hours until the phone reaches 0%
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-16|t|75 miles|The greatest number of miles
+WRONG sentence T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-dol-2|whole|13 hours|The greatest whole number of hours of video before the battery drops below 25%
+WRONG sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-cw-1|adults|100 tickets|If 400 student tickets are sold, how many adult tickets must be sold?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-cw-1|students|200 tickets|If 200 adult tickets are sold, how many student tickets must be sold?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-cw-9|gap|15 dollars|How much more has Diego saved than Samuel after 5 weeks, in dollars?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-cw-13|week6|100 dollars|How much will each of them have after 6 weeks, in dollars?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-pr-10|gap|6 centimeters|How much taller is Candle A than Candle B after 3 hours, in centimeters?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing_Honors|m3t2l1h-cw-1|adults|100 tickets|If 400 student tickets are sold, how many adult tickets must be sold?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing_Honors|m3t2l1h-cw-1|students|200 tickets|If 200 adult tickets are sold, how many student tickets must be sold?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing_Honors|m3t2l1h-cw-9|gap|15 dollars|How much more has Diego saved than Samuel after 5 weeks, in dollars?
+WRONG sentence T2_L1_Solving_Systems_by_Graphing_Honors|m3t2l1h-cw-13|week6|100 dollars|How much will each of them have after 6 weeks, in dollars?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-3|onions|3 pounds|Estimate from the graph: about how many pounds of onions, to the nearest whole pound?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-3|potatoes|25 pounds|Estimate from the graph: about how many pounds of potatoes, to the nearest whole pound?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-7|ninety|10.5 dollars|How much has Daniel earned after 90 minutes, in dollars?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-11|combinations|6 tickets|How many whole-number combinations of student and adult tickets are possible?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-18|charge|88 dollars|What should Mia charge, in dollars?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-4|x|62 tickets|a, the number of adult tickets sold
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-4|y|59 tickets|s, the number of student tickets sold
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-6|x|6 hours|h, the number of hours when the two shops cost the same
+WRONG sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-16|order|23 dollars|How much do 4 hot dogs and 5 drinks cost, in dollars?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-cw-7|ninety|10.5 dollars|How much has Daniel earned after 90 minutes, in dollars?
+WRONG sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-5|x|4 months|m, the number of months when the two gyms cost the same
+WRONG sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-10|x|12.5 pounds|Pounds of $8 beans
+WRONG sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-10|y|7.5 pounds|Pounds of $12 beans
+WRONG sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-dol-2|x|4 hours|h, the number of hours when the two shops cost the same
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-1|game1|18 points|6 two-point shots and 2 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-1|game2|20 points|7 two-point shots and 2 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-1|game3|26 points|7 two-point shots and 4 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-4|below|13 points|Kai’s points for 2 two-point shots and 3 three-point shots, (2, 3)
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-4|onLine|20 points|Kai’s points for 1 two-point shot and 6 three-point shots, (1, 6)
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-cw-16|aunt|75 minutes|He talks to his aunt in Mexico for 70 minutes. The most minutes he can then talk to his cousin in New York
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-p-4|extra|23 dollars|How many dollars over the goal is that?
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-dol-3|most|17 tickets|Greatest number of adult tickets with no student tickets
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-1|game1|18 points|6 two-point shots and 2 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-1|game2|20 points|7 two-point shots and 2 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-1|game3|26 points|7 two-point shots and 4 three-point shots: total points
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-4|below|13 points|Kai’s points for 2 two-point shots and 3 three-point shots, (2, 3)
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-4|onLine|20 points|Kai’s points for 1 two-point shot and 6 three-point shots, (1, 6)
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-cw-16|aunt|75 minutes|He talks to his aunt in Mexico for 70 minutes. The most minutes he can then talk to his cousin in New York
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-4|extra|8 dollars|How many dollars over the goal is that?
+WRONG sentence T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-dol-3|least|25 tickets|Least number of adult tickets
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-9|allVigorous|468 calories|Calories burned in 45 minutes, all at vigorous effort
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-11|cal1|433 calories|Workout 1 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-11|cal2|398 calories|Workout 2 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-11|cal3|415 calories|Workout 3 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities|m3t2l5-p-9|least|8 hours|If Kim lifeguards 12 hours, the only number of tutoring hours that meets both constraints
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-9|allVigorous|468 calories|Calories burned in 45 minutes, all at vigorous effort
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-11|cal1|433 calories|Workout 1 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-11|cal2|398 calories|Workout 2 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-11|cal3|415 calories|Workout 3 calories
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-9|least|8 hours|If Kim lifeguards 12 hours, the only number of tutoring hours that meets both constraints
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-15|least|39 minutes|Least whole number of vigorous minutes with no light minutes
+WRONG sentence T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-dol-3|most|20 prints|Greatest number of large prints
+WRONG sentence T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors|m4t1l3h-prh-2|a10|600 dollars|Plan A after 10 weeks
+WRONG sentence T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors|m4t1l3h-prh-2|b10|1024 dollars|Plan B after 10 weeks
+WRONG sentence L3_Inverse_Linear_Functions|q_dol-4_4_3|months|6 months|Months represented by a total cost of $115
+WRONG sentence L1_Operations_on_Polynomials|opp-cw-9|value|3500 dollars|The profit, in dollars, when 1000 units are sold
+WRONG sentence L1_Operations_on_Polynomials|opp-pr-9|at800|27.1 dollars|The interest, in dollars, if she invests $800 in the bond
+WRONG sentence L1_Operations_on_Polynomials|opp-pr-13|atTwo|224 cubic units|The volume, in cubic units, when p = 2
+WRONG sentence L1_Operations_on_Polynomials|opp-dol-3|value|3150 dollars|The profit, in dollars, when 500 items are sold
+WRONG sentence 1_Factoring_Polynomials_Honors|fph-cw-11|vol|64 cubic inches|V(2) = (cubic inches)
+right sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-pr-9|a10|104 dollars|Total cost of Plan A after 10 months, in dollars
+right sentence T2_L1_Solving_Systems_by_Graphing|m3t2l1-pr-9|b10|128 dollars|Total cost of Plan B after 10 months, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-7|danielNoon|35 dollars|Daniel’s earnings by noon, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-cw-7|chloeNoon|24.5 dollars|Chloe’s earnings by noon, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-4|followUp|620 dollars|The money collected from adult tickets, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-6|y|48 dollars|c, the cost at that number of hours, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution|m3t2l2-pr-6|followUp|64 dollars|The lower of the two shops’ prices for a 10-hour rental, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-cw-7|danielNoon|35 dollars|Daniel’s earnings by noon, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-cw-7|chloeNoon|24.5 dollars|Chloe’s earnings by noon, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-5|y|170 dollars|c, the total cost at that number of months, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-5|followUp|50 dollars|The lower of the two gyms’ total costs for 1 month, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-pr-6|followUp|68 dollars|The amount paid for the hot dogs alone, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-dol-2|y|60 dollars|c, the cost at that number of hours, in dollars
+right sentence T2_L2_Solving_Systems_by_Substitution_Honors|m3t2l2h-dol-2|followUp|90 dollars|The lower of the two shops’ prices for a 10-hour rental, in dollars
+right sentence T1_L3_Geometric_Sequences_and_Exponential_Functions|m4t1l3-pr-4|after|1120 bacteria|Bacteria after 4 hours
+right sentence T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors|m4t1l3h-pr-4|after|1280 bacteria|Bacteria after 3 hours
+right sentence T2_L3_Solving_Systems_with_Matrices|l3m-wu-1|grocery25|8050 dollars|Total money collected selling $25 grocery cards (both months), in dollars
+right sentence T2_L3_Solving_Systems_with_Matrices|l3m-wu-1|gas50|44900 dollars|Total money collected selling $50 gas cards (both months), in dollars
+right sentence 6_Unit_Test_Polynomials_Radicals_Honors|a2h-prt-review-18|speed|60 miles per hour|(a) Speed, in miles per hour
+right sentence 6_Unit_Test_Polynomials_Radicals_Honors|a2h-prt-review-18|skid|54 feet|(b) Length of the skid, in feet
+WRONG ($) T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-p-4|money|273 dollars|Money raised by 35 muffins and 19 smoothies ($)
+WRONG ($) T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-4|money|258 dollars|Money raised by 30 muffins and 23 smoothies ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-wu-3|paid|68 dollars|Money paid by 4 adults and 4 students ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-2|m1|250 dollars|First trip: money ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-2|m2|375 dollars|Second trip: money ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-p-4|raised|170 dollars|Money the plan raises ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-p-9|e1|250 dollars|10 hours tutoring and 10 hours lifeguarding: earnings ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities|m3t2l5-p-9|e2|210 dollars|4 hours tutoring and 15 hours lifeguarding: earnings ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-wu-3|paid|146 dollars|Money paid by 5 adults and 8 students ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-2|m1|250 dollars|First trip: money ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-2|m2|375 dollars|Second trip: money ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-4|raised|166 dollars|Money the plan raises ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-9|e1|250 dollars|10 hours tutoring and 10 hours lifeguarding: earnings ($)
+WRONG ($) T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-9|e2|210 dollars|4 hours tutoring and 15 hours lifeguarding: earnings ($)
