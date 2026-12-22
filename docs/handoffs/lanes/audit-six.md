@@ -61,8 +61,9 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
-**Later cuts, at `60f181a61c4d`:**
-- **PLATFORM-WORDS `6c832fe8583d`** (tree `5d1f765325a2`, matches; `3ea05b30386b` is dead): still TAKE WITH CHANGES. The asymptote sentence, its Spanish and the "Give" wording are fixed, and nothing else changed. The two red tests below are still red and are all that is owed, then a full platform suite, then the owner's yes.
+**Later cuts, at `5cf6a2ba36cd`:**
+- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once my full platform suite on it passes (queued). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
+  One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
 - **NOTES-TESTS `f02c6e685aba`** (tests only, after NOTES-CLOZE): nothing owed, TAKE with NOTES-CLOZE. The three faults I had left green now go red, and so does a fourth of mine.
 
 What follows was written on the earlier cut.
@@ -110,8 +111,8 @@ All of it applies together on main `53cb8403c` (tree `007ad0866dab`): ledger cle
 - **SIGN-IN-ADDRESS-SERVER-ONLY:** no browser may write `linkedEmail` on a student's row. Permanently deleting a student removes the sign-in account that field names, so a teacher could have pointed it at someone else's. I looked for a browser write of it in `src/` and found none, so nothing legitimate breaks; the two functions that write it are not bound by rules.
 - **Ran:** 123 tests in the changed platform files; Test Cycle certification, 1b's file and 2's file, 60 of 60; lint on the boundary four, no errors.
   On the first re-cut, whose rules are the same and whose functions differ only in 1b's fix: the full rules suite with 1a, 467 of 467, and the whole functions emulator suite, 691 of 691. Journeys on 1c that pass so far: colleagueClassJourneys (C1 to C12), journeys, studentNameJourneys, appUrlJourneys, findWorkJourneys.
-- **Full rules suite with every rules patch, on main:** 481 of 481.
-- **Running or queued, on the tree with everything:** the full rules suite on #880, the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
+- **Full rules suite with every rules patch:** 481 of 481 on main, 468 of 468 on #880.
+- **Running or queued, on the tree with everything:** the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
 
 ## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
 
