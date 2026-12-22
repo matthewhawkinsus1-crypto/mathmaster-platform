@@ -119,3 +119,23 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 ## Not run
 
 - The new teacher view was not opened with these patches. It uses the same screen.
+
+## Batch three: cut, gates still owed
+
+**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. Pictures, first-load bytes and a full suite are owed. No word changes.
+
+| Patch | What a teacher sees change | Row |
+| --- | --- | --- |
+| `ACTION-CENTER-NAMES-THE-LESSON` | Each row names its lesson; before, every grade export of a class read the same. | 169 (behaviour) |
+| `TEST-CHECKS-FOLD` | A Test's passed checks are one line that opens; what must be fixed is always in view. | 147 (looks) |
+| `ANALYTICS-FITS-THE-CLASS` | The Algebra I table is not drawn for a class in another course, and the page starts at the left. | 154 (behaviour), accessibility P36 (looks) |
+| `PARENT-CONTACTS-FORM` | Names over their boxes, boxes inside their card. | 158 (looks) |
+
+| Patch | sha256 | Tree on `870b3d781` |
+| --- | --- | --- |
+| `ACTION-CENTER-NAMES-THE-LESSON` | `56d91d4abcc15c591f9ee2b2f9048bae76502fa99ccbe88cb7beafc7c396f4b9` | `a3f39dc24e7703f1730ee334ab3a4c39425bf9db` |
+| `TEST-CHECKS-FOLD` | `b2b65a8a4cdbbac44c02a9027da81a79ff36195b6cbdd002ce1a1b3ca7b07f4f` | `e06ce252e4133447787598187ae831f4b2a84183` |
+| `ANALYTICS-FITS-THE-CLASS` | `5512eafef7b360441eb80eeed0a41a785c250bb20a7575c88560297cc54a0b59` | `7dfa9d48d6a33ed011e7f522b1f09407bb15f993` |
+| `PARENT-CONTACTS-FORM` | `cb89ecb98c02b153a42a414eed3b53922c7eea4a780ee9a200e6886eafe577b2` | `eec46afe9b37d92c2cc50f3f3041996c9344ae4f` |
+
+`ANALYTICS-FITS-THE-CLASS` needs no change in `TeacherWorkspace.jsx` after all: each student's course is already on their learning profile. It changes the line that teacher view `P20` also changes in `TeacherAnalyticsDashboard.jsx`.

@@ -1,0 +1,128 @@
+From 753a9e00631560998091b0943c6a8ae893fe6d8e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:19:44 +0000
+Subject: [PATCH 1/2] Each row of the Action Center names its lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/action-center-names-the-lesson.md   | 11 +++++
+ .../teacher/TeacherActionCenter.jsx           |  4 +-
+ .../actionCenterNamesTheLesson.test.mjs       | 41 +++++++++++++++++++
+ 3 files changed, 55 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+ create mode 100644 tests/platform/actionCenterNamesTheLesson.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+new file mode 100644
+index 000000000..e225e2431
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+@@ -0,0 +1,11 @@
++# Each row of the Action Center names its lesson (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Prepare grade export" read the same on every row of a class, so a page of them could not be told apart. Which lesson each row was about was known and not shown.
++
++**What changes:** the lesson's own title is under the row's reason.
++
++**What does not:** which rows are listed, their order, what each button does, and every word already there.
++
++Held by `tests/platform/actionCenterNamesTheLesson.test.mjs`.
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index c165d29e5..fd1b214d0 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -52,6 +52,8 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   // named from the roster by id — projected items may carry no name — and a
+   // student with no name on file reads "Name unavailable" with the id beneath.
+   const identityIndex = useMemo(() => studentIdentityIndexFor(students), [students]);
++  // Which lesson a row is about: without it, every grade export of a class read the same.
++  const lessonTitles = useMemo(() => new Map(assignments.map((assignment) => [String(assignment.id), assignment.title])), [assignments]);
+   const studentCell = (item) => {
+     if (!item.studentId) return <strong>{item.studentName || 'Class-wide'}</strong>;
+     const name = resolveRosterStudentName({ studentId: item.studentId, index: identityIndex, historicalName: item.studentName });
+@@ -78,7 +80,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+       <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
+       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
+         <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
+-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
++        <td><strong>{item.title}</strong>{item.assignmentId && lessonTitles.get(String(item.assignmentId)) ? <div data-action-lesson>{lessonTitles.get(String(item.assignmentId))}</div> : null}<div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+         <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
+         <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+diff --git a/tests/platform/actionCenterNamesTheLesson.test.mjs b/tests/platform/actionCenterNamesTheLesson.test.mjs
+new file mode 100644
+index 000000000..f10574fd0
+--- /dev/null
++++ b/tests/platform/actionCenterNamesTheLesson.test.mjs
+@@ -0,0 +1,41 @@
++// EACH ROW OF THE ACTION CENTER NAMES ITS LESSON.
++//
++// "Prepare grade export" for one class read the same on every row, eighteen of them on one school: which lesson was
++// known and not shown.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const item = (id, assignmentId) => ({ id, kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', assignmentId, createdAt: '2026-12-18', availableActions: [] });
++
++test('two exports for one class can be told apart, and a row about no lesson, or one that is gone, names none', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    assignments: [{ id: 'a1', title: 'Slope Foundations' }, { id: 'a2', title: 'Linear Functions' }],
++    projectedItems: [item('i1', 'a1'), item('i2', 'a2'), item('i3', null), item('i4', 'gone')],
++  });
++  const rows = all(output, (element) => element.type === 'tr').slice(1);
++  const lessons = rows.map((row) => all(row, (element) => 'data-action-lesson' in element.props).map(words));
++  assert.deepEqual(lessons.flat().sort(), ['Linear Functions', 'Slope Foundations']);
++  assert.equal(lessons.filter((names) => names.length === 0).length, 2);
++});
+-- 
+2.43.0
+
+
+From b394899e38a32ab29503c9e9cd7bbf34b2038428 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:19:45 +0000
+Subject: [PATCH 2/2] Ledger: Each row of the Action Center names its lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/TeacherActionCenter.jsx.json       | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+new file mode 100644
+index 000000000..b14ca25fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1d74222e1b848717","at":"+55,2","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"},
++{"key":"a0b72e3a7be00bf8","at":"+83","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,115 @@
+From 8ff5de2d72136aa31dd96149ece3094a48780295 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:20:15 +0000
+Subject: [PATCH 1/2] A Test's passed checks fold into one line
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/notes/test-checks-fold.md   | 11 +++++++++
+ src/components/teacher/TestCycleControls.jsx  |  7 ++++--
+ tests/platform/testChecksFold.test.mjs        | 23 +++++++++++++++++++
+ 3 files changed, 39 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-fold.md
+ create mode 100644 tests/platform/testChecksFold.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/test-checks-fold.md b/docs/plans/switch-ledger/notes/test-checks-fold.md
+new file mode 100644
+index 000000000..bed069a03
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-fold.md
+@@ -0,0 +1,11 @@
++# A Test's passed checks fold into one line (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** ten ticks stood above the students of a Test, for a teacher who wants names and scores first.
++
++**What changes:** when every check has passed, the list is closed and opens from its own heading. When a Test cannot be assigned, the list is open as before, and what must be fixed is always in view.
++
++**What does not:** every word, every check, and when a Test can be assigned.
++
++Held by `tests/platform/testChecksFold.test.mjs`.
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff96..1bc8b9bf8 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -534,9 +534,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               cannot issue equivalent secure coverage must not reach a classroom. */}
+           {preflight && (
+             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
+-              <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
++              {/* Passed: one line, and the list opens from it, so the students come first. Not passed: the list is open. */}
++              <details open={blocked}>
++              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+                 {blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+-              </strong>
++              </summary>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                 {(preflight.checks || []).map((check) => (
+@@ -545,6 +547,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   </li>
+                 ))}
+               </ul>
++              </details>
+               {(preflight.errors || []).map((error) => (
+                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
+               ))}
+diff --git a/tests/platform/testChecksFold.test.mjs b/tests/platform/testChecksFold.test.mjs
+new file mode 100644
+index 000000000..499d12c9a
+--- /dev/null
++++ b/tests/platform/testChecksFold.test.mjs
+@@ -0,0 +1,23 @@
++// A TEST'S PASSED CHECKS ARE ONE LINE, SO ITS STUDENTS COME FIRST (Secure Exams).
++//
++// Ten ticks stood above the students. Passed, the heading opens them; not passed, they are open, as before.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const panel = region(executableSource(readFileSync(new URL('../../src/components/teacher/TestCycleControls.jsx', import.meta.url), 'utf8')), '{preflight && (', '{Array.isArray(preflight.secureRendering)', 'the checks panel');
++const fold = region(panel, '<details', '</details>', 'the fold');
++
++test('the list of checks opens from its heading, closed when all passed and open when the Test cannot be assigned', () => {
++  assert.match(fold, /^<details open=\{blocked\}>\s*<summary /);
++  assert.match(fold, /<summary [^>]*>\s*\{blocked \? '[^']+' : '[^']+'\}\s*<\/summary>\s*(?:\{ \}\s*)?<ul /, 'the heading is what opens it');
++  assert.match(fold, /\{\(preflight\.checks \|\| \[\]\)\.map\(/, 'and the checks are inside');
++});
++
++test('what a teacher must fix is never folded away', () => {
++  const after = panel.slice(panel.indexOf('</details>'));
++  assert.match(after, /\(preflight\.errors \|\| \[\]\)\.map\(/);
++  assert.match(after, /\(preflight\.warnings \|\| \[\]\)\.map\(/);
++  assert.doesNotMatch(fold, /preflight\.(errors|warnings)/);
++});
+-- 
+2.43.0
+
+
+From aef3ac9aba29eb210eecdfc7bb44a464e3dd06c2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:20:16 +0000
+Subject: [PATCH 2/2] Ledger: A Test's passed checks fold into one line
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/TestCycleControls.jsx.json        | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 000000000..0b7142af9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3b51e2335d8c9e63","at":"+541","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"b18a28e5801c51ef","at":"+537,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"dfcc70f41ea191d7","at":"+550","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"}
++]
+-- 
+2.43.0
+

@@ -8,7 +8,8 @@ Newest first.
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
 - **Eleven wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered A to K. No full suite and no pictures yet.
 - **On hold:** rows 9, 10 and 42 in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
-- **Still to cut:** row 147's ticks closed by default; row 154's "Algebra I strand" for an Algebra II class (one prop, go-ahead given); row 169's repeated rows; the Analytics rows centred under left headings.
+- **Delivered to audit one:** the seven, 23:15 UTC. **Owed on them:** one full platform run on their final tree, alone, with the history fetched, after the wording suite ends.
+- **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures, bytes and a full suite are owed.
 
 ### The rows left open to this lane: 49, 152, 157, 158 and 160
 
@@ -126,6 +127,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 23:18 UTC, the lanes lead:** the seven are with audit one. "(1) one full platform run on the seven's final tree with history fetched so testsAffected passes, tracked, alone, AFTER the wording suite ends; real counts to me. (2) Row 158: yours. 157, 49, 152, 160: not yours, agreed; I raise 152 and 160 with the integrator as needing an owner. (3) Wording A to K: finish the suite and the pictures, then send; D's +5/+8 compressed bytes and J's server words (a functions deploy) go on my board as needing the owner's yes by number; K's warning about functions/shared/myTeamsGrades.mjs:206 goes on my board for every lane. (4) The proctor monitor's Submit with no 'are you sure?': add it as a polish row, embarrassing yes, and I raise it. (5) Rows 9, 10, 42 still wait for the integrator's two hashes." The Submit row was already in the Polish notes below, marked yes.
 
 - **2026-12-22, 22:59 UTC, the lanes lead, from the integrator's page (22:58 UTC):** polish walk row 4 was being fixed twice. This lane keeps it; the integrator's lane has dropped its copy.
 
