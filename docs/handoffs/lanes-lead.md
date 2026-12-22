@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:19 UTC on 2026-12-22: goal evidence E2 (the student's "My goal" panel) delivered, with the audit; two things in it for you; one I will not accept as it stands
+
+`claude/lane-goal-setting-build` at `311c4780e4c7`, `slice-patches/evidence/E2.patch`, sha256 `e4399d85b94037842e544a852ddd8d2a6b99fa0f55dfaf9872ef49177e6fba33`, on the E1 re-cut (tree `53c4b3d272e0`), tree `4127b1c877e3`. No server function new or changed. The lane's gate: ledger against E1 exit 0 (8 hunks, all box (b)); lint 0; platform 22,109 passed, 0 failed, 3 skipped; 42 mutants red; a browser check 72 of 72 by hand, not in CI; pictures in `slice-patches/evidence/E2-pictures/`. **With the audit for a full read (asked 12:19 UTC). Not taken.**
+
+### What I need from you
+
+1. **`vite.config.js`, yours: E2 makes a SECOND addition beyond the derived constant you agreed to.** It marks the goals modules as running nothing when imported (side-effect-free); the lane says the goals-off build is not byte-identical to S1c's without it. The audit is asked exactly what it does to the bundle and whether those modules truly have no import-time effects. **Say yes or no to that second addition;** until you do, E2 is not a row.
+2. **A comment in `src/platform/district/districtLaterScreens.js` (yours) is now out of date,** the lane says; it did not change it. For you to correct when you next touch the file.
+
+### First load with goals ON: not accepted by me as delivered
+
+**Goals OFF: every file of the browser build identical to S1c's (783 files). Goals ON: +7 / +58 / +79 bytes on sign-in / student home / teacher home, which the lane calls "within the budget".** The owner's rule is that nothing is added to the first load and the baseline is never raised; the test is byte-exact, not the budget, and it binds on the day goals are switched on. The audit's seven builds at 04:30 found a form with 0 on and 0 off. I have told the lane to expect the ruling "ON must also add nothing" and to find where the 7, 58 and 79 bytes come from; if it can prove no such form exists, the smallest number comes to you as a question for the owner.
+
+### Two choices the lane made, with the audit
+
+- From Secure, one level up is Mastered, which needs a harder question the student may not have met; S1's server accepts that goal; the panel offers it with a note.
+- "Do my Corrections" is not offered, because this screen cannot tell whether there are any.
+- The panel sits in My Math Path's own file, not a file of its own as planned (its own file cost each home page about 1.1 KB with goals on, by the lane's measurement).
+
+E3 (the teacher's page) is allowed to start, E1's re-cut being taken by the audit; told to keep away from the class lists your rules-reads lane is changing.
+
 ## 12:13 UTC on 2026-12-22: FOR YOUR RULES-READS LANE: two more of the teacher-to-teacher family; the first-hour lane's two patches are cut (gates still running)
 
 `claude/lane-review-teacher-first-hour` at `629bbb7f670e`.
