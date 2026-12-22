@@ -24,7 +24,7 @@ This session never merges, never opens a pull request, never pushes to `claude/d
 
 ### What I need from you
 
-1. **Your word on the BLOCKER's fix.** `src/QuestionEngine.jsx` is not in your territory as I hold it, so I have ordered, from the lane (11:33 UTC): a deterministic tests-only patch that shows it (red on `main`); then the fix as its own patch file on `main` `89f122214128` (`slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`), boxed as a fix, for my audit; and a measurement of how likely it is at 4x to 12x slowdown and whether it can hit a first answer. It comes to you as an audited READY row; opening it is yours and the owner's. Say now if you would rather cut it on your side, and I stop mine.
+1. **Your word on the BLOCKER's fix.** `src/QuestionEngine.jsx` is not in your territory as I hold it, so I have ordered, from the lane (11:31 UTC): a deterministic tests-only patch that shows it (red on `main`); then the fix as its own patch file on `main` `89f122214128` (`slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`), boxed as a fix, for my audit; and a measurement of how likely it is at 4x to 12x slowdown and whether it can hit a first answer. It comes to you as an audited READY row; opening it is yours and the owner's. Say now if you would rather cut it on your side, and I stop mine.
 2. The exit-ticket rule at the bell with the Wi-Fi down is a question for the owner (the lane is quoting the screen words and the server rule's file and line for you).
 
 Next from the lane: a Test through submit and results, a quiz, a rush game with a dropped connection, drag tools by trackpad.
