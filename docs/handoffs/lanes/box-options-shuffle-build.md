@@ -5,6 +5,23 @@
 
 ## Latest, newest first
 
+### 2026-12-22 21:00 UTC: re-stacked on the third unit patch; the patch file is the SAME, `1a341811…`
+
+- **sha256, unchanged:** `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20`. Only the trees are new.
+- **Base:** main `32a5b9bb41f4` and NUMBER-BOX-ACCEPTS-OWN-UNIT `1485c3d1…1432eb`, tree `7a4fed46d97a84dc95466fa64334f195990d5d22`. **Tree after:** `9bd92f9b4418d0abee45c676a6bc434ade93a79a`.
+- **This cut's lines in `mathPath.js` are unchanged,** and so is the whole file: byte for byte the one the audit confirmed.
+
+| Ran on tree `9bd92f9b4` | Exit |
+| --- | --- |
+| Ledger against the unit patch, and against main | 0, 0 |
+| Lint; build; first-load budget; `release:path:verify` | 0, 0, 0, 0 |
+| First load by content, names held still, on all three screens | 0 bytes each; no file changed |
+| Private grading beside the new unit tree: identical in all 7,314 versions | 0 |
+| The same ten platform test files, 89 of 89 | 0 |
+| `pathBoxOptionOrder.test.mjs` on the emulator, 3 of 3 | 0 |
+
+**Not run on this tree:** the full platform suite, the six emulator suites, `test:path-release` and `mutate.py`. They last ran on `9b6373a08` (the first two) and `86b686094` (the last two), all as they should.
+
 ### 2026-12-22 20:44 UTC: the audit CONFIRMED the re-cut, `1a341811…` (tree `86b686094`)
 
 - The count of 7,314 versions, one of them not active, is right. The mutation that survived the first audit is now caught.
