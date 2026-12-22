@@ -1,7 +1,7 @@
 # Lane review: a student's day on a Chromebook
 
 Branch `claude/lane-review-student-chromebook-day`, base `main` at `dc3ce328`. First page written 2026-12-22, 11:30 UTC;
-added to until 25 December.
+findings 16 to 18 added at 11:38 UTC. Numbers do not change once given, so a later serious finding sits lower down.
 
 **The short answer.** Work that reaches the device's outbox is safe: across lost connections, closed tabs, refreshes,
 lost server replies, server errors, two tabs and an offline log-out, every submitted answer was recorded exactly once.
@@ -41,6 +41,9 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | 13 | MINOR | SHOWN | **After a miss, the pinned task card covers the top of the answer box.** At 1366 by 633, box label and tries left are hidden behind "YOUR TASK" (`shots/n1-after-633.png`). | The student fixes an answer they can only half see. | Allow for the pinned card when scrolling to feedback. |
 | 14 | MINOR | SHOWN | **A student with no class is told their class has no work:** "Period Unassigned" and "No assignments have been given to your class yet." (`e2.mjs`, `shots/e2-no-class.png`). | Student and teacher wait for work that cannot arrive. | With no class: "You are not in a class yet. Tell your teacher." |
 | 15 | MINOR | SHOWN | **A mistyped student ID is treated as a first sign-in:** an unknown ID answers "First time here? Enter your class code and choose a PIN." (`e1.mjs`). | A returning student with one wrong digit starts making a new PIN. | Add to that notice: "If you have signed in before, check your student ID." It gives nothing away about which IDs exist. |
+| 16 | **SERIOUS** | SHOWN | **Submitting a Test with no connection shows one word: "internal".** Review page, "Submit test", offline: a red box says "internal" and nothing else; it stays after reconnecting (`p1.mjs`, `shots/p1-submit-offline.png`). The same word appears when the Test **was** submitted and only the reply was lost; after a refresh the page says "TEST SUBMITTED". No answers were lost (3 of 3 on the server). | The worst moment of a Test, and the screen does not say whether it went in, whether the answers are safe, or what to do. | In `src/components/assessment/SecureExamContainer.jsx`, about line 1029, a `network` problem gets its own words, as opening a question already does at line 682: "Your test has not been turned in yet. Your answers are saved. Check the Wi-Fi, then press Submit test again." On a lost reply, read the session again before saying anything (`refreshSession`, already used when time runs out). |
+| 17 | MINOR | SHOWN | **Grades says a Test the student has not started has nothing to grade:** "NOT STARTED", "Not counted — this assignment has no gradeable questions." beside a "Start" button (`p2.mjs`). After release it reads "0% GRADED". | A student may decide the Test does not count. | For a Test, before its result: "Not counted yet. Your Test counts once your teacher releases results." (`src/platform/student/studentGradeCenterModel.js:144`, chosen about line 285). |
+| 18 | MINOR | SHOWN | **With the large-text support on, the pinned bars take about 300 of the 768 pixels:** question bar and task card at the top, a two-row toolbar at the bottom (`shots/s3-large-text.png`). | The students with this support get the smallest window onto the question; with Chrome's bars showing it is smaller still. | Keep the toolbar on one row on a short screen, the rest under "More", or let the task card scroll away. |
 
 ### Finding 1 in detail
 
@@ -57,6 +60,12 @@ so Enter submits at once with that earlier answer. The Submit button never waits
 | Processor slowed 6 times, 90 ms a key | right, 3 of 3 |
 | Stalled 300 ms, or not stalled | right, 6 of 6 |
 | Throwaway build with the proposed fix, stalled 1200 ms, Enter and click | right, 6 of 6 |
+
+Test that shows it: `slice-patches/chromebook-day-0001-submit-what-is-shown.patch` (tests only; adds
+`tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, for the harness on `main`, no emulator, under a minute). On `main` it
+fails for both Enter and the Submit button ("the box shows 3/4, the server graded 1/9", exit 1); with the proposed fix it
+passes both (exit 0). With the fix in, the Enter and submit platform tests passed (44 of 44); the full suite was not run
+on it. The driver is not in a CI workflow yet; whoever applies the fix should place it in one.
 
 How often a real Chromebook stalls for half a second at that moment is not known from here; see "Not covered".
 
@@ -79,6 +88,14 @@ change alone made no difference.
   submitted by an online student was turned in at the bell (`d4`).
 - **Offline is said plainly:** "Offline — your work is saved on this device and will send when you reconnect"; at sign-in,
   "Can't reach MathMaster right now. Check the Wi-Fi and try again."
+- **A quiz, offline from start to finish** (one try each): both answers reached the server once. While offline each said
+  "Waiting for connection", and no verdict was shown (`p2`).
+- **Graph Feature Rush** says "Reconnecting… your answers are saved" without moving the graph, and a refresh puts the
+  player back in the round (`r1`). No right answer was given while offline, so its score was not checked.
+- **Graphing tools:** the wheel over a graph still scrolls the page; points placed by clicking are still there after a
+  refresh (`s1`, `s4`).
+- **Wrong or old links** say what happened and land somewhere useful: "That assignment is not available", "That page is not
+  in MathMaster", "That question has moved". A closed lesson says "Closed — practice here earns no credit." (`s2`).
 - **An hour idle:** "Are you still working?", "Your timer has been paused due to inactivity. Your work stays where you left
   it."; the answer was still there and submitted once (`o2`; the page's clock was moved, not the server's).
 - **Keyboard only:** sign-in to a graded answer with no trackpad; the answer box has focus on arrival (`n1`).
@@ -94,5 +111,5 @@ change alone made no difference.
 - **Google sign-in** and arriving from Google Classroom: no Google account can be used here.
 - **Token expiry** after a true hour, and the Firestore SDK's own long reconnect back-off.
 - **Scheduled jobs** do not run by themselves on the emulator; the deadline job was run by hand (`rig/runScheduled.mjs`).
-- Still to do in this window: a quiz as an assignment type, submitting and seeing a Test's results, graph and other
-  drag tools by trackpad, Practice after the due date, and a Live Challenge rush game under a dropped connection.
+- Dragging (as against clicking) a point or a card with the trackpad; a scored rush answer given while offline; a Test's
+  corrections and retest under a lost connection; a timed Test whose time runs out offline.
