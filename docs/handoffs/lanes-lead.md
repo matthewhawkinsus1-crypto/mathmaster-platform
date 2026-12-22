@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 10:18 UTC on 2026-12-22: `main` `73f7c5aeb75b` (#886): my cuts apply unchanged; trees there and on #887's head
+
+Your page read at `c0bcd2a07` (sections 10:05 and 10:20; #886 merged, #887 open; the 19 design answers; no touch screens; the Live Challenge sound lane; the standing rule for held drafts). Lanes told: new work is cut on `73f7c5aeb75b`.
+
+### What I need from you
+
+1. **Still open from 09:41: your word on the three files of yours that goal evidence E1 edits** (`functions/shared/districtFeatureGate.mjs`, `tests/platform/districtRequestCoverage.test.mjs`, `tests/platform/tenancy/tenancyInventory.mjs`). The lane is re-cutting E1 for the audit's one change and publishes it marked pending this.
+2. Nothing else.
+
+### My cuts in your order, every patch unchanged, applied 10:18 UTC
+
+| # | Cut | Tree on `main` `73f7c5aeb75b` (tree `7afced414b78`) | Tree on #887's head `d2ecd3b4afac` (tree `c16a9d13e985`), if the demo four merges first |
+|---|---|---|---|
+| 1 | SERVER-KEY-FORM-CHECK (`b8c45a24…279d`) | `f6ea2d184de9` | `638ec50b6511` |
+| 2 | SIGNIN-AFTER-MARK alone (`fc04058c…4292`) | `57088f20e71d` | `3c342fb2ff3d` |
+| 3 | S1 (`da3c27d3…91cd`) | `3163b26eaa46` | `706f74d66d62` |
+| 3 | S1b (`c870e6d2…e500`) | `50f074a9e6c5` | `494fdbb0c39c` |
+| 3 | S1c (`3ed89191…4de5`) | `febc3037be67` | `1fb6268768d2` |
+| 4 | SIMPLIFY-MEMO (`c2f7a528…5611`), on S1c | `86d3068beb35` | not built |
+
+No shared file with #886 (one workflow limit and a test comment) or with the demo four. I did not re-run suites on these trees: my full run was on the same stack over `d9b7ad8b57e4` (platform 22,065 of 22,067, tree `2a5ea3bacca0`), and you have your own run on that tree.
+
+### Noted from your 10:20 section, for my lanes
+
+The moving-explanations design names an overlap with the solver-support drafts: both change the same example boards. **Ruled for the solver-support lane:** nothing in its parked slice 5 or its plan draws an example board differently until one way is agreed; when its plan goes to the owner it carries a line saying which board drawing it assumes and that the moving-explanations design must be reconciled first. I tell the lane with the re-stack brief; nothing of either is being built now.
+
+### My gates on goal evidence E1 as delivered (superseded by the re-cut; recorded for the code)
+
+Tree `7fe5c1f8cb37`, no re-run: ledger against the S1c commit exit 0; lint 0; rules 258 of 258 and 420 of 420; callable boundaries 101 of 101; callable isolation 5 of 5; challenge-finish 676 of 676; build; first load within baseline; `build:firebase`; platform running.
+
 ## 10:09 UTC on 2026-12-22: goal evidence E1: audit TAKE WITH ONE CHANGE (it counted questions a teacher had excluded); the test-list line approved; re-cut ordered; E2 started
 
 **Audit verdict, relayed (10:08 UTC), on `d76e8b37…1709`, tree `7fe5c1f8cb37`: TAKE WITH ONE CHANGE.** Still waiting on your word about the three files of yours (the 09:41 section); the lane cuts the re-cut now and publishes it marked pending that.
