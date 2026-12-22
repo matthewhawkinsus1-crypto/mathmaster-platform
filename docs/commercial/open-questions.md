@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q213 | Integrator, from the teacher view lane | The new teacher view stack (24 patches, audit nine: take once its full suite passes; the lane's own: 22,116 passed, 0 failed, 2 skipped; no first-load growth). (1) May the patches that change what teachers already in the new view see go in (new view only; Classic unchanged)? (2) Make the new view the default now? Home would download 17,468 bytes more than Classic. (3) Five sentences shown to every district still name TEAMS; rewording them adds a few bytes to every student's first load: change or leave? | (1) Yes; the merge itself is asked by number when the pull request is open. (2) Not yet. (3) Change them, with the exact bytes brought to you before the merge. | The new teacher view is what a visiting teacher is shown. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
