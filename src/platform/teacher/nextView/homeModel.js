@@ -160,6 +160,9 @@ export const NEEDS_YOU_KIND = Object.freeze({
   INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
 });
 
+/** The alerts Home counts and lists: the students on no roster have a line of their own there. */
+export const attentionRows = (queue) => list(queue).filter((alert) => alert.rule !== 'unplaceableStudents');
+
 /*
  * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
  * waitingSources): every event that opens or closes a review or a follow-up,
@@ -216,16 +219,20 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
     });
   }
 
-  const attention = list(needsAttention);
+  // The students on no roster have their own line above.
+  const attention = attentionRows(needsAttention);
   if (attention.length) {
+    // Students, not alerts: one alert can name several students, two can name the same one, and one about the platform names none.
+    const about = new Set(attention.flatMap((alert) => (alert.students?.length ? alert.students : [alert]).map((entry) => entry.studentId)).filter(Boolean)).size;
     rows.push({
       key: 'attention',
       kind: NEEDS_YOU_KIND.ATTENTION,
-      title: `${attention.length} student${attention.length === 1 ? '' : 's'} to check on`,
+      title: about ? `${about} student${about === 1 ? '' : 's'} to check on` : 'Something to check',
       studentId: null,
-      detail: 'Falling behind, missing work or a weekly goal at risk',
-      action: 'See who',
-      target: { tab: 'students' },
+      detail: about ? 'Falling behind, missing work or a weekly goal at risk' : 'About the platform, not a student',
+      // Names and reasons stay behind a press: Home is often on the projector.
+      action: about ? 'See who' : 'See what',
+      target: { attention: true },
     });
   }
   return rows;

@@ -91,3 +91,13 @@ export holds a grade with (`recoveryHoldFor`). Nothing new is read and nothing
 is saved. "Open work" is the queue's own hand-off to the gradebook, where the
 decision is made. Tests: `newTeacherViewGrading.test.mjs` and the journey
 `held`.
+
+## Patch 9: Home says who needs a check, and why
+
+"See who" opens the classic Home's own list (`NeedsAttentionQueue.jsx`) under
+its line. It used to open the Students screen, which gives no reasons. Names stay behind a
+press: Home is often on the projector. The count is of students, not alerts,
+and the students on no roster, who have their own line, are not counted twice.
+The classic list loses an unused option and two needless steps, to pay for its
+export; it draws the same. Tests: `newTeacherView.test.mjs` and the journey
+`attention`.

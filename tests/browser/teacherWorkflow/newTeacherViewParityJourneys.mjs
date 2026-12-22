@@ -203,6 +203,26 @@ const JOURNEYS = [
     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
   }, AT_SCALE],
+  // The made-up school's one alert here is about the platform; the rows that name students are the classic list's own.
+  ['attention', 'Home: what needs a check opens under its line, with the reason, and closes again', async (page, done) => {
+    await chooseClass(page, 'c-alg1-p1');
+    const row = page.locator('.tn-needs__row', { hasText: 'to check' });
+    await row.waitFor({ timeout: WAIT });
+    const list = row.locator('.tn-needs__more');
+    if (await list.count()) throw new Error('the reasons are drawn before they are asked for');
+    const button = row.getByRole('button', { name: 'See what' });
+    await button.click();
+    await list.getByRole('heading', { name: 'Needs your attention' }).waitFor({ timeout: WAIT });
+    if (await list.locator('li').count() !== 1 || !(await list.locator('li p').innerText()).trim()) throw new Error('no reason is given');
+    const [line, below] = [await row.locator('.tn-needs__what').boundingBox(), await list.boundingBox()];
+    if (below.y < line.y + line.height || below.width < line.width) throw new Error('the list is beside its line, not under it');
+    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw new Error('scrolls sideways');
+    await done('attention');
+    const hide = row.getByRole('button', { name: 'Hide' });
+    if (await hide.getAttribute('aria-expanded') !== 'true') throw new Error('not said to be open');
+    await hide.click();
+    await list.waitFor({ state: 'detached', timeout: WAIT });
+  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=cut&p3Over=1')],
   ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
     await place(page, 'grading');
     await tab(page, 'To review');

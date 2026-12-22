@@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
 };
 // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
 harness.failNextPersists = harness.failNextPersists || 0;
-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
+harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
+// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
+harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
 harness.calls = [];
 harness.unimplementedCalls = [];
 // The signed-in teacher is a teacher of record, not the root administrator.
@@ -1329,7 +1331,7 @@ const handlers = {
   },
   getTeacherWeeklyPathCompletions: () => {
     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
-    return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
+    return { byStudentId: {}, goalsByStudentId: {}, truncated: harness.weeklyPathCut };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's
