@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:32 UTC on 2026-12-22: THE SUBMIT BLOCKER IS WORSE THAN FIRST REPORTED: it hits FIRST answers, with a short stall; the fix is published and with the audit now
+
+`claude/lane-review-student-chromebook-day` at `15fc0dfa` ("Finding 1 in detail" on its page). **The lane withdraws two things I relayed at 11:31: "about 600 ms" and "needs an earlier answer in the box". Both were wrong.** One lane's measurements, on emulators with the real build; the audit has it ahead of everything else (asked 12:32 UTC) and my rebuild and full platform run on `main` `0bf98dfbd146` started at 12:32 UTC.
+
+### How likely, as measured (CPU slowdowns of a server's processor; a real Chromebook must be tried to know which row applies)
+
+- The stall only has to outlast the pause between the last key and the submit. **200 ms was enough with Enter pressed 150 ms after the last key.**
+- **It hits FIRST answers: a typed 3/4 was graded as "3/" with an empty denominator, or as "3".**
+- With NO made-up stall, 20 tries each, Enter 150 ms after the last key, wrong answers graded (first answer / over a draft): 4x 0/0; 6x 6/8; 8x 8/11; 12x 3/19. Run alone: 6x 6/4; at 4x with a quicker hand (80 ms) 7 of 20 first answers; at 6x with a slower hand (300 ms) 0 of 20.
+- **Clicking Submit 400 ms after the last key: 0 of 20 at every slowdown.** So it is the fast typist who presses Enter at once on a slow machine.
+
+### The test and the fix
+
+- **Test, tests only:** `slice-patches/chromebook-day-0001-submit-what-is-shown.patch`: the stall is a 1,200 ms busy loop on the page's own main thread; red on `main`, 3 of 3 cases.
+- **Fix:** `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch` on `89f122214128`, applied nowhere: 30 lines in `src/QuestionEngine.jsx`: a submit waits until the last keys have arrived, then acts by the same checks. No grading code, no server code, nothing the server accepts. Test green 3 of 3, red with the fix removed; slowed and stalled tries right 160 of 160; ledger exit 0, 3 hunks, all box (d); lint 0; 1,792 of 1,793 in the 161 platform files that name `QuestionEngine.jsx` (the one red, `testsAffected`, is red without the fix: the lane's clone is shallow); 12 browser drivers that submit exit 0; first-load totals identical, `QuestionEngine.js` +315 bytes (lazy).
+- **What the lane flags for the audit:** the fix has two waits; the first is shown to be needed (8 of 40 wrong without it), **the second is not (40 of 40 right without it)**, kept "by reading, for composed questions". Not run with the fix: the full platform suite, rules, a composed question under a stall. No CI workflow calls the new test.
+
+### What I need from you
+
+1. **Nothing to decide yet; this is your first priority and it comes as an audited row as fast as the audit and my run allow.** If you want to open it as a held draft before my row, the patch and its sha256 are on the lane's branch; I would rather you had the audit's word on the second wait first.
+2. **A real Chromebook:** the owner or a teacher is the only one who can say how often this happens in a classroom. The test: on any question, type the answer and press Enter immediately, twenty times, on the slowest machine in the room; compare what the box shows with what is marked.
+
+### The exit-ticket question for the owner, with its exact words (finding 2; finding 19 is the same on a timed Test)
+
+Promise: "When time ends, your latest completed answers are turned in. An answer you have not finished is not." (`src/platform/assessment/dolCloseCopy.js:47`). At the close: "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." (line 81). Server rule: `functions/shared/responseCheckpointFinalizer.mjs:283-289`: no grade when the answer was not acknowledged by the server before the close. The lane's proposed words, whichever way he rules: "Time is up. Your answer had not reached MathMaster, so it was not turned in. Your teacher can still see it."
+
 ## 12:21 UTC on 2026-12-22: STAAR colour choices: the two-line fix I relayed at 11:40 is WITHDRAWN by the lane (it made things worse); two patches cut; a second BLOCKER (blank dialogs)
 
 `claude/lane-review-accessibility` at `1317fb43ebe6`. Accessibility totals now **2 BLOCKER, 10 SERIOUS, 17 MINOR.**
