@@ -61,7 +61,7 @@ Every sha256 and tree matches the lane's. They apply on current main with `git a
 - **Before a second district starts:** with record stamps on and `scopeJobWalks` off, the Monday job now ends as failed for one district. The fault was there before, unseen; the lane pins it and labels it a known gap. Turn the scoping on first.
 - **Not run by me on this cut:** the other emulator suites (the lane reports all 42 pass); browser drivers; any Google or production call.
 
-## MASTERED-NEEDS-RIGHT, re-cut with a third patch (`claude/lane-mastered-needs-right` at `8466cc349`, `slice-patches/recut/`): nothing owed with both switches off; TAKE once my full platform suite passes (queued)
+## MASTERED-NEEDS-RIGHT, re-cut with a third patch (`claude/lane-mastered-needs-right` at `8466cc349`, `slice-patches/recut/`): TAKE all three, both switches off
 
 | Patch | sha256 | Tree on the stack at PLATFORM-WORDS (`ecd05385f4b7`) |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ They apply after the moving and notes patches, so the clash I raised is gone. 01
 - **Emulator, 17 files:** 107 of 107 as shipped; 105 of 107 with both forced on. One is the lane's test of the shipped state; the other builds its students with the rule already on, so the tool rightly counts three drops where it expects one.
 - **For the owner, before turning it on:** a skill that is Mastered only by the assignment average drops to Secure **that day**, with no new answer from the student, and its place on the Path can change. The count tool says how many; it reads real records, so only the operator can run it.
 - **Two cut-offs at 90% stay as they are, and the lane's page says so:** the weekly plan still labels a skill at 90 or more as "Challenge" work (`recommendationV2.js:169`), and the server still lets a Challenge open at a stored estimate of 90 (`courseChallengeEarned`, `mathPathFunctions.js:1246`). Neither shows the word Mastered.
+- **Full platform suite** on `ebeb1991597a` (the moving stack, PLATFORM-WORDS and these three): 22,148 tests, 22,146 pass, 2 skipped, 0 fail.
 - **Not run:** the rules suite (no rules change); browser journeys.
 
 ## MASTERED-NEEDS-RIGHT, first cut (`00bd1b293`): replaced by the re-cut above; its checks stand
@@ -115,7 +116,7 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
   - Closed work that is practice only never opens on notes: the check on closed work still comes first.
   - Browser driver, 23 of 23 with the switch on. Build with it off: the notes are not in it, no app file but the example player (the moving patches) differs by more than 25 bytes, first load within baseline.
 - **NOTES-TESTS `01fab9a47e0a`:** nothing owed, TAKE with NOTES-CLOZE.
-- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). After NOTES-TESTS the tree is `ecd05385f4b7`; my full suite is queued on that with the three mastery patches on top (`ebeb1991597a`). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
+- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): **TAKE, with the owner's own yes.** It has no switch: every student sees the new words. The full platform suite passes with it and the three mastery patches on the moving stack (`ebeb1991597a`): 22,148 tests, 0 fail. The lane's run of it alone there (`ecd05385f4b7`): 22,115, 0 fail. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). No Spanish speaker has read its new Spanish. The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
   One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
 
 What follows was written on the earlier cut.
