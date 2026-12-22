@@ -1,0 +1,158 @@
+From 5e7037bb3d22aea9a4bc5f56986b9eaf878dd2b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:40 +0000
+Subject: [PATCH 1/2] Modeling Lab: Submit is in Work View's side list
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/modeling-lab-submit-in-work-view.md | 11 +++++
+ .../labs/InteractiveModelingLabPlayer.jsx     | 13 ++++-
+ .../assignmentChromeJourneys.mjs              | 47 +++++++++++++++++++
+ 3 files changed, 70 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/modeling-lab-submit-in-work-view.md
+
+diff --git a/docs/plans/switch-ledger/notes/modeling-lab-submit-in-work-view.md b/docs/plans/switch-ledger/notes/modeling-lab-submit-in-work-view.md
+new file mode 100644
+index 000000000..d815a66a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/modeling-lab-submit-in-work-view.md
+@@ -0,0 +1,11 @@
++# Modeling Lab: Submit is in Work View's side list (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in Work View the modeling lab was the one tool with no Submit in the side list; its own button was below the screen.
++
++**What changes:** the side list has "Submit Modeling Lab". It waits for the same work as the lab's own button and calls the same submit.
++
++**What does not:** the lab's own button, what is sent, and marking.
++
++Held by `labSubmitRail` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/components/labs/InteractiveModelingLabPlayer.jsx b/src/components/labs/InteractiveModelingLabPlayer.jsx
+index 6fa17ff99..f7914f8ee 100644
+--- a/src/components/labs/InteractiveModelingLabPlayer.jsx
++++ b/src/components/labs/InteractiveModelingLabPlayer.jsx
+@@ -1,9 +1,10 @@
+-import React, { useMemo, useRef, useState } from 'react';
++import React, { useCallback, useMemo, useRef, useState } from 'react';
+ import usePersistentToolState, { TOOL_DRAFT_COALESCE_MS } from '../../tools/shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape } from '../../tools/shared/toolDraftShape.js';
+ import { normalizeLabDefinition } from '../../platform/labs/labDefinitionSchema.js';
+ import { submitModelingLab } from '../../services/modelingLabService.js';
+ import { modelingLabResultView } from './modelingLabResultView.js';
++import { usePublishWorkViewCapabilities } from '../../platform/workView/workViewCapabilities.js';
+ import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ 
+ /*
+@@ -90,6 +91,16 @@ export const InteractiveModelingLabPlayer = ({
+     }
+   };
+ 
++  // Work View's side list carries Submit, as it does for the other tools: here
++  // the button sits under the last box, below the screen until it is scrolled to.
++  const cannotSubmit = disabled || busy || !trialHistory.length || !justification.trim();
++  const handleSubmitRef = useRef(handleSubmit);
++  handleSubmitRef.current = handleSubmit;
++  const submitFromWorkView = useCallback(() => handleSubmitRef.current(), []);
++  usePublishWorkViewCapabilities('modeling-lab', useMemo(() => (evaluation ? null : {
++    primaryActions: [{ id: 'submit-modeling-lab', label: 'Submit Modeling Lab', onAction: submitFromWorkView, disabled: cannotSubmit }],
++  }), [evaluation, cannotSubmit, submitFromWorkView]));
++
+   // What the submitted lab says about itself (modelingLabResultView.js).
+   const result = modelingLabResultView({ evaluation, revealEvaluation });
+ 
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..d78b1068b 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -374,6 +394,33 @@ if (wanted('warmupWarnings')) {
+   await context.close();
+ }
+ 
++/* ---------------------------------------------------- labSubmitRail */
++// labSubmitRail: Work View's side list has the modeling lab's Submit, as it has every other tool's. It waits for the
++// same work as the lab's own button, and a press of it submits once.
++if (wanted('labSubmitRail')) {
++  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
++  const { context, page } = await openOnly({ ...QUESTION_TYPE_CATALOG.modelingLab.example, type: 'modelingLab' });
++  await page.getByRole('button', { name: /Open Work View/ }).first().click();
++  await page.waitForTimeout(700);
++  const rail = page.locator('[data-work-view-action="submit-modeling-lab"]');
++  for (const height of CHROMEBOOK_HEIGHTS) {
++    await setHeight(page, height);
++    const box = await rail.boundingBox().catch(() => null);
++    check(box && box.y >= 0 && box.y + box.height <= height, `1366×${height}: Submit is in Work View's side list, on the screen`, JSON.stringify(box));
++  }
++  const waiting = async () => (await rail.count() ? rail.evaluate((button) => button.disabled || button.getAttribute('aria-disabled') === 'true') : null);
++  check(await waiting() === true, 'before a trial and a justification, Submit waits');
++  await page.getByRole('button', { name: /Record Trial/ }).click();
++  await page.getByPlaceholder(/Use your trial evidence/).fill('The growth factor matches the trial.');
++  await page.waitForTimeout(300);
++  check(await waiting() === false, 'with a trial and a justification, Submit is ready');
++  if (await rail.count()) await rail.click();
++  await page.waitForTimeout(1200);
++  const after = (await page.locator('.mathmaster-interactive-lab').innerText()).replace(/\s+/g, ' ');
++  check(/Submitting securely|not confirmed|Trying again cannot count it twice/i.test(after) || await page.locator('[data-lab-result]').count() > 0, 'its press submits the lab', after.slice(-160));
++  await context.close();
++}
++
+ /* ---------------------------------------------------------- statusChip */
+ if (wanted('statusChip')) {
+   const late = await openLesson(PHONE, {
+-- 
+2.43.0
+
+
+From 2721352552208a6a557d5536f6a58eae863bfe61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:40 +0000
+Subject: [PATCH 2/2] Ledger: Modeling Lab: Submit is in Work View's side list,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../components/labs/InteractiveModelingLabPlayer.jsx.json    | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+new file mode 100644
+index 000000000..563d5ee84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"bc49039a2dbdd8a5","at":"+7","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"},
++{"key":"cd1aa47af8919043","at":"+94,10","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"},
++{"key":"e62ee000487ca3ce","at":"+1","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"}
++]
+-- 
+2.43.0
+

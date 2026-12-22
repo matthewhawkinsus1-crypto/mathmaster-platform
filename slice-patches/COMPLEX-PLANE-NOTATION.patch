@@ -1,0 +1,223 @@
+From 8a839266c4c469c8ed4772a392ee58bb9ee9f7e1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:33 +0000
+Subject: [PATCH 1/2] Complex Plane writes i and 3 + i, with axes Re and Im
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/complex-plane-notation.md           | 11 ++++++
+ src/tools/complexPlane/ComplexPlaneLab.jsx    | 29 ++++++++------
+ .../assignmentChromeJourneys.mjs              | 38 +++++++++++++++++++
+ 3 files changed, 67 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/complex-plane-notation.md
+
+diff --git a/docs/plans/switch-ledger/notes/complex-plane-notation.md b/docs/plans/switch-ledger/notes/complex-plane-notation.md
+new file mode 100644
+index 000000000..79c9587d6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/complex-plane-notation.md
+@@ -0,0 +1,11 @@
++# Complex Plane writes i and 3 + i, with axes Re and Im (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** "Multiply by i^1", "3 + 1i", and axes named x and y.
++
++**What it reads now:** "Multiply by i", then i², i³ and so on; "3 + i" and "2 − i"; axes Re and Im.
++
++**What does not change:** marking, saved answers, the shared number formatter in `functions/shared`, and every other plane's axes.
++
++The notation is content, so it is the owner's to choose. Held by `complexWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
+index ccad3a01a..462bb42b2 100644
+--- a/src/tools/complexPlane/ComplexPlaneLab.jsx
++++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
+@@ -24,6 +24,12 @@ import {
+   toComplex,
+ } from './complexMath';
+ 
++// As a student writes it: 3 + i, not 3 + 1i.
++const complexText = (value) => formatComplex(value).replace(/(^|[^\d.])1i$/, '$1i');
++// i, i², i³: the power as a raised number, as the hints write it, and no power on a plain i.
++const powerOfI = (power) => (power === 1 ? 'i' : `i${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
++const COMPLEX_AXES = { x: 'Re', y: 'Im' };
++
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+ const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
+ const hintProps = (onAction, hints) => ({ hints, onHintUsed: () => onAction?.('HINT_USED') });
+@@ -70,6 +76,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
+   const bound = Math.min(20, Math.ceil(largest + 2));
+   return <Panel title={title}>
+     <CoordinatePlane
++      axisNames={COMPLEX_AXES}
+       xMin={-bound}
+       xMax={bound}
+       yMin={-bound}
+@@ -80,7 +87,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
+     >
+       {({ sx, sy }) => <>{items.map((item) => <line key={item.label} x1={sx(0)} y1={sy(0)} x2={sx(item.value.re)} y2={sy(item.value.im)} stroke={item.color} strokeWidth="2" opacity="0.7" data-mm-plane-part="line" />)}</>}
+     </CoordinatePlane>
+-    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>{items.map((item) => <span key={item.label} style={{ color: item.color, fontWeight: 800 }}>{item.label} = {formatComplex(item.value)}</span>)}</div>
++    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>{items.map((item) => <span key={item.label} style={{ color: item.color, fontWeight: 800 }}>{item.label} = {complexText(item.value)}</span>)}</div>
+   </Panel>;
+ }
+ 
+@@ -114,7 +121,7 @@ function Features({ questionData, feedback, submit, onAction }) {
+     <ToolGrid min={340}>
+       <ComplexVisual values={[{ value: z, label: 'z' }, { value: conjugate, label: 'z̄', color: '#8a3ffc', isAnswer: true }]} title="z and its conjugate" />
+       <Panel title="Analyze z">
+-        <p><strong>z = {formatComplex(z)}</strong></p>
++        <p><strong>z = {complexText(z)}</strong></p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>Its direction angle is approximately {Number.isFinite(angle) ? `${round(angle, 1)}°` : 'undefined at the origin'}. The conjugate reflects z across the real axis.</p>
+         <label>|z|<input value={magnitudeAnswer} onChange={(event) => setMagnitudeAnswer(event.target.value)} style={inputStyle} /></label>
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}><label>Re(z̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(z̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label></div>
+@@ -146,11 +153,11 @@ function Operations({ questionData, feedback, submit, onAction }) {
+     <ToolGrid min={340}>
+       <ComplexVisual values={[{ value: z, label: 'z' }, { value: w, label: 'w', color: '#d93025' }, { value: expected, label: 'result', color: '#137333', isAnswer: true }]} title="Operands + result geometry" />
+       <Panel title="Compute the result">
+-        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) {symbol} ({formatComplex(w)})</p>
++        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) {symbol} ({complexText(w)})</p>
+         {operation === 'multiply' ? <p style={{ color: 'var(--mm-text-muted)' }}>Use i² = −1 when combining the cross-products.</p> : null}
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check operation</SubmitText></button>
+-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${formatComplex(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
++        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${complexText(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
+               <HintPanel {...hintProps(onAction, ['Treat i like a variable while you expand, and only afterwards use the fact that i² = −1.', 'For (a + bi)(c + di), the four products are ac, adi, bci and bd·i².', 'bd·i² becomes −bd, which moves into the real part.'])} />
+       </Panel>
+     </ToolGrid>
+@@ -177,11 +184,11 @@ function Division({ questionData, feedback, submit, onAction }) {
+     <ToolGrid min={330}>
+       <ComplexVisual values={[{ value: z, label: 'numerator' }, { value: w, label: 'denominator', color: '#d93025' }, { value: quotient, label: 'quotient', color: '#137333', isAnswer: true }]} title="Division on the complex plane" />
+       <Panel title="Rationalize and divide">
+-        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) ÷ ({formatComplex(w)})</p>
++        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) ÷ ({complexText(w)})</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>Multiply numerator and denominator by the denominator’s conjugate. Then w·w̄ = |w|² is real.</p>
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Re(w̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(w̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label><label>Quotient real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Quotient imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button>
+-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${formatComplex(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
++        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${complexText(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
+               <HintPanel {...hintProps(onAction, ['Dividing by a complex number is awkward, so we turn the denominator into a real number first.', 'Multiplying w by its own conjugate gives |w|², which has no i in it at all.', 'Whatever you multiply the bottom by, you must also multiply the top by, so the value does not change.'])} />
+       </Panel>
+     </ToolGrid>
+@@ -207,12 +214,12 @@ function Powers({ questionData, feedback, submit, onAction }) {
+     <ToolGrid min={330}>
+       <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `z^${exponent}`, color: '#137333', isAnswer: true }]} title="Base and power" />
+       <Panel title={`Compute z^${exponent}`}>
+-        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {formatComplex(z)}</p>
++        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <label style={{ display: 'block', marginTop: 10 }}>|z<sup>{exponent}</sup>|<input value={magnitude} onChange={(event) => setMagnitude(event.target.value)} style={inputStyle} /></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check power</SubmitText></button>
+-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Power and magnitude agree: ${formatComplex(expected)}.` : 'Check the repeated multiplication and then verify the result’s distance from the origin.'}</ResultPill></div> : null}
++        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Power and magnitude agree: ${complexText(expected)}.` : 'Check the repeated multiplication and then verify the result’s distance from the origin.'}</ResultPill></div> : null}
+               <HintPanel {...hintProps(onAction, ['A power just means repeated multiplication — do it one step at a time rather than all at once.', 'After each multiplication, tidy the result back into a + bi form before multiplying again.', 'Magnitudes multiply: |zⁿ| = |z|ⁿ, so you can check your answer independently.'])} />
+       </Panel>
+     </ToolGrid>
+@@ -236,9 +243,9 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+   return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
+     <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
+     <ToolGrid min={330}>
+-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `i^${quarterTurns}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
+-      <Panel title={`Multiply by i^${quarterTurns}`}>
+-        <p><strong>Starting point:</strong> {formatComplex(z)}</p>
++      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${powerOfI(quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
++      <Panel title={`Multiply by ${powerOfI(quarterTurns)}`}>
++        <p><strong>Starting point:</strong> {complexText(z)}</p>
+         {/* The rule the item measures ("powers of i cycle every four turns") is not
+             written on the work: the task card's steps carry the method, and are
+             withheld where the method is (R-10; owner decision 2026-12-03). */}
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..ab63ff936 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -258,6 +278,24 @@ if (wanted('focusView')) {
+   }
+ }
+ 
++/* ------------------------------------------------------ complexWords */
++// complexWords: the Complex Plane writes i, i² and 3 + i as a student does, and names its axes Re and Im.
++if (wanted('complexWords')) {
++  for (const [turns, z, title, value] of [[1, { re: 3, im: 1 }, 'Multiply by i', '3 + i'], [2, { re: 2, im: -1 }, 'Multiply by i²', '2 − i'], [3, { re: 1, im: 11 }, 'Multiply by i³', '1 + 11i']]) {
++    const { context, page } = await openOnly({ type: 'complexPlaneLab', mode: 'rotation', z, quarterTurns: turns });
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const work = page.locator('.mathmaster-tool-shell');
++      const words = (await work.innerText()).replace(/\s+/g, ' ');
++      check(await work.getByRole('heading', { name: title, exact: true }).count() === 1, `1366×${height}: the card says "${title}"`, words.slice(0, 160));
++      check(words.includes(`Starting point: ${value} `) && !/\^|(^|[^\d.])1i/.test(words), `1366×${height}: the number is written ${value}`, words.slice(0, 200));
++      const axes = await page.evaluate(() => [...document.querySelectorAll('.mathmaster-tool-shell svg.mathmaster-responsive-canvas text')].map((text) => text.textContent).filter((text) => /^[A-Za-z]+$/.test(text) && text !== 'z'));
++      check(axes.join() === 'Re,Im', `1366×${height}: the axes are Re and Im`, axes.join());
++    }
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------- tabClear */
+ if (wanted('tabClear')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+-- 
+2.43.0
+
+
+From 9adb287307e4b3a6106316336e00dadca932b0f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:34 +0000
+Subject: [PATCH 2/2] Ledger: Complex Plane writes i and 3 + i, with axes Re
+ and Im, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/complexPlane/ComplexPlaneLab.jsx.json | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+new file mode 100644
+index 000000000..8e671d617
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"1e564537879ee6c0","at":"+124","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"240e9126b589d2af","at":"+191","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"2ae53719b86ae6ad","at":"+90","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"37740e0e3f508400","at":"+160","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"42681118059d58d2","at":"+217","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"48dad525038cb57f","at":"+79","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"9711770c39459354","at":"+187","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"a67ae18302364000","at":"+222","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"a6b391e86800e44d","at":"+246,3","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"bc15d1af5d98fd6b","at":"+156","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"f9ca3b004e7809bc","at":"+27,6","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"}
++]
+-- 
+2.43.0
+

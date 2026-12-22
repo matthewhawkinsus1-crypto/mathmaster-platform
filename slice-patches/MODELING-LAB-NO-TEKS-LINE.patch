@@ -1,0 +1,135 @@
+From 3cfc797b74f622a5d84fa9ef6eb4f92e368b22f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:12:09 +0000
+Subject: [PATCH 1/2] Modeling Lab: a student is not told "No TEKS alignment"
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/modeling-lab-no-teks-line.md        |  9 +++++
+ .../labs/InteractiveModelingLabPlayer.jsx     |  6 +++-
+ .../assignmentChromeJourneys.mjs              | 36 +++++++++++++++++++
+ 3 files changed, 50 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md
+
+diff --git a/docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md b/docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md
+new file mode 100644
+index 000000000..03374e673
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md
+@@ -0,0 +1,9 @@
++# Modeling Lab: a student is not told "No TEKS alignment" (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a lab with no standard told the student "No TEKS alignment".
++
++**What changes:** the student sees nothing there. A lab that has a standard still names it, and a teacher's preview still says "No TEKS alignment", because the teacher can act on it.
++
++Held by `labTeksLine` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/components/labs/InteractiveModelingLabPlayer.jsx b/src/components/labs/InteractiveModelingLabPlayer.jsx
+index 6fa17ff99..455d1af89 100644
+--- a/src/components/labs/InteractiveModelingLabPlayer.jsx
++++ b/src/components/labs/InteractiveModelingLabPlayer.jsx
+@@ -35,6 +35,10 @@ export const InteractiveModelingLabPlayer = ({
+   revealEvaluation = true,
+ }) => {
+   const lab = useMemo(() => normalizeLabDefinition(rawLabSpec || {}), [rawLabSpec]);
++  // That a lab names no standard is for its teacher's preview; a student is told nothing.
++  const teksLine = lab.teksAlignments.length
++    ? `TEKS ${lab.teksAlignments.join(', ')}`
++    : /^teacher/.test(executionScope) ? 'No TEKS alignment' : '';
+   const defaultParams = useMemo(() => Object.fromEntries(lab.parameters.map((parameter) => [parameter.id, parameter.defaultValue])), [lab]);
+   // The student's work — the hypothesis, the parameters, every recorded trial
+   // and the justification — is draft-backed, so another question, a reload or
+@@ -96,7 +100,7 @@ export const InteractiveModelingLabPlayer = ({
+   return (
+     <section className="mathmaster-interactive-lab" style={{ width: '100%', maxWidth: 1100, margin: '0 auto', padding: 'clamp(14px, 3vw, 24px)', boxSizing: 'border-box', textAlign: 'left', background: 'var(--mm-surface)', borderRadius: 12, border: '1px solid var(--mm-border)', touchAction: 'pan-y' }}>
+       <header style={{ borderBottom: '2px solid #1a73e8', paddingBottom: 14, marginBottom: 18 }}>
+-        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span><span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{lab.teksAlignments.length ? `TEKS ${lab.teksAlignments.join(', ')}` : 'No TEKS alignment'}</span></div>
++        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span>{teksLine ? <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{teksLine}</span> : null}</div>
+         <h2 style={{ margin: '9px 0 5px' }}>{lab.title}</h2>
+         <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.5 }}>{lab.scenarioDescription}</p>
+       </header>
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..84beac344 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -424,6 +444,22 @@ if (wanted('statusChip')) {
+   await desktop.context.close();
+ }
+ 
++/* ------------------------------------------------------ labTeksLine */
++// labTeksLine: a student's modeling lab says nothing of a standard it has none of, and still names one it has.
++if (wanted('labTeksLine')) {
++  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
++  const { example } = QUESTION_TYPE_CATALOG.modelingLab;
++  for (const [teksAlignments, line] of [[[], ''], [['A.9C'], 'TEKS A.9C']]) {
++    const { context, page } = await openOnly({ ...example, type: 'modelingLab', labDefinition: { ...example.labDefinition, teksAlignments } });
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const heading = (await page.locator('.mathmaster-interactive-lab-heading').innerText()).replace(/\s+/g, ' ').trim();
++      check(line ? heading.includes(line) : !/TEKS/.test(heading), `1366×${height}: the lab's first row ${line ? `names ${line}` : 'has no TEKS line'}`, heading);
++    }
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------ sections */
+ if (wanted('sections')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+-- 
+2.43.0
+
+
+From caae4d7bb4370fd1f35563f093dd8e954a14fed3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:12:09 +0000
+Subject: [PATCH 2/2] Ledger: Modeling Lab: a student is not told "No TEKS
+ alignment", box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/components/labs/InteractiveModelingLabPlayer.jsx.json | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+new file mode 100644
+index 000000000..1aeff5fbb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0da031e169a058de","at":"+38,4","box":"a","what":"A student's modeling lab says nothing of a standard it has none of (waits for the owner's yes) (notes/modeling-lab-no-teks-line.md)"},
++{"key":"fb42faf795ff972d","at":"+103","box":"a","what":"A student's modeling lab says nothing of a standard it has none of (waits for the owner's yes) (notes/modeling-lab-no-teks-line.md)"}
++]
+-- 
+2.43.0
+

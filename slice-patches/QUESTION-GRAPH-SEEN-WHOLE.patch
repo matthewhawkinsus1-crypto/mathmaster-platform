@@ -1,0 +1,188 @@
+From 0d3b2d33f8e11d58d4bbc35fe5f545e109bd47ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:29 +0000
+Subject: [PATCH 1/2] A question's graph can be seen whole on a Chromebook
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/question-graph-seen-whole.md        | 13 +++++
+ src/GraphDisplay.jsx                          |  4 +-
+ src/components/common/WorkViewShell.css       | 18 ++++++
+ .../assignmentChromeJourneys.mjs              | 55 +++++++++++++++++++
+ 4 files changed, 89 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-graph-seen-whole.md
+
+diff --git a/docs/plans/switch-ledger/notes/question-graph-seen-whole.md b/docs/plans/switch-ledger/notes/question-graph-seen-whole.md
+new file mode 100644
+index 000000000..2b872357e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-graph-seen-whole.md
+@@ -0,0 +1,13 @@
++# A question's graph can be seen whole on a Chromebook (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** with a Chromebook's own bars showing (inner height 633), a question's graph was taller than the room between the pinned task card and the work bar. At the best place of the scroll a student saw 85% of a Graphing Lines graph and 71% of an Interpret a Point graph.
++
++**Why:** `GraphDisplay.jsx` set `max-height: 100%` inline since the first import (2026-08-08). The app's own limit came later (2026-09-05) and the inline style switches it off.
++
++**What changes:** on a laptop the graph is as tall as the measured room, never under 220px. At 768 one graph of four is 7px shorter; the others are the same.
++
++**What does not:** phones, tablets, Work View and enlarged figures. Taking the inline style away would have drawn the graph 150px tall on a phone held sideways, too small to read.
++
++Held by `graphFits` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/GraphDisplay.jsx b/src/GraphDisplay.jsx
+index 97c6209e9..1c58f8264 100644
+--- a/src/GraphDisplay.jsx
++++ b/src/GraphDisplay.jsx
+@@ -593,8 +593,10 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
+         aria-labelledby={named.parts ? nameId : undefined}
+         aria-describedby={descriptionId}
+         lang={named.lang}
+-        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: '100%', maxHeight: '100%' }}
++        // Whole between the pinned bars on a laptop, and as tall as its box everywhere else (WorkViewShell.css).
++        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: '100%', maxHeight: 'var(--mm-question-graph-cap, 100%)' }}
+         data-mm-plane=""
++        data-mm-question-graph=""
+       >
+         <title>{named.text}</title>
+         <rect x={plotLeft} y={PADDING} width={innerWidth} height={innerHeight} fill="var(--mm-graph-bg)" stroke="#cfd4da" data-mm-plane-part="paper" />
+diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
+index 1d7937705..7fd2e43b6 100644
+--- a/src/components/common/WorkViewShell.css
++++ b/src/components/common/WorkViewShell.css
+@@ -1286,3 +1286,21 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+   align-items: flex-start !important;
+   padding-top: calc(var(--mm-work-view-opener-bottom, 52px) + 8px) !important;
+ }
++
++/* A question's own graph is never taller than the room between the pinned task
++   card and the work bar, so a student can see the whole of it at once. The
++   bars are measured (App.css, stickyHeightRef); where nothing publishes them,
++   the fallbacks add up to the 240px every other plane leaves.
++
++   A laptop only. On a phone held sideways the same limit would draw the graph
++   150px tall, too small to read, so there it keeps its full size. And not in an
++   enlarged figure, whose surface has no pinned bars. */
++@media (min-width: 1025px) and (min-height: 501px) {
++  [data-mm-question-graph] {
++    --mm-question-graph-cap: max(220px, min(70dvh, calc(100dvh - var(--mm-sticky-task-top, 80px) - var(--mm-sticky-task-height, 84px) - var(--mm-action-bar-height, 64px) - 12px)));
++  }
++
++  .mathmaster-enlarged-figure [data-mm-question-graph] {
++    --mm-question-graph-cap: 100%;
++  }
++}
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..f94b5eee9 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -167,6 +187,41 @@ if (wanted('room')) {
+   }
+ }
+ 
++/* --------------------------------------------------------- graphFits */
++// graphFits: a question's own graph can be seen whole at some place of the scroll, between the pinned task and the
++// work bar. An inline height switched the app's cap off, so at 633 a Graphing Lines graph was 85% there at best and
++// Interpret a Point's, under a two-line task, 71%. On a phone held sideways the graph keeps a size that can be read.
++if (wanted('graphFits')) {
++  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
++  for (const type of ['graphing', 'graphStory', 'multiAnswer', 'contextInterpretation']) {
++    const { context, page } = await openOnly({ ...QUESTION_TYPE_CATALOG[type].example, type });
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const graph = await page.evaluate(async () => {
++        const plane = document.querySelector('.mathmaster-question-stage svg.mathmaster-responsive-canvas[data-mm-plane]');
++        if (!plane) return null;
++        const tall = plane.getBoundingClientRect().height;
++        let shown = 0;
++        for (let y = 0; y < document.documentElement.scrollHeight; y += 12) {
++          window.scrollTo(0, y);
++          await new Promise((resolve) => { requestAnimationFrame(resolve); });
++          const box = plane.getBoundingClientRect();
++          const top = document.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect().bottom;
++          const foot = document.querySelector('.mathmaster-desktop-action-bar').getBoundingClientRect().top;
++          shown = Math.max(shown, Math.min(box.bottom, foot) - Math.max(box.top, top));
++        }
++        return { tall: Math.round(tall), shown: Math.round(shown) };
++      });
++      check(graph && graph.tall >= 220 && graph.shown >= graph.tall * 0.97, `1366×${height}: the ${type} graph can be seen whole`, `${graph?.shown} of ${graph?.tall}px`);
++    }
++    await context.close();
++  }
++  const { context, page } = await openLesson({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question: { ...QUESTION_TYPE_CATALOG.graphing.example, type: 'graphing' } } });
++  const sideways = await page.evaluate(() => document.querySelector('.mathmaster-question-stage svg.mathmaster-responsive-canvas[data-mm-plane]')?.getBoundingClientRect().height || 0);
++  check(sideways >= 300, 'phone 844×390, held sideways: the graph keeps a size that can be read', `${Math.round(sideways)}px tall`);
++  await context.close();
++}
++
+ /* ------------------------------------------------------------ phoneRow */
+ if (wanted('phoneRow')) {
+   const { context, page } = await openLesson(PHONE);
+-- 
+2.43.0
+
+
+From afe3ac9290c02fc4e254152b4c90507d4485d15a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:11:30 +0000
+Subject: [PATCH 2/2] Ledger: A question's graph can be seen whole on a
+ Chromebook, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/GraphDisplay.jsx.json            | 4 ++++
+ .../src/components/common/WorkViewShell.css.json              | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/GraphDisplay.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+
+diff --git a/docs/plans/switch-ledger/src/GraphDisplay.jsx.json b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
+new file mode 100644
+index 000000000..a61e7d1bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"638823ee425d4367","at":"+596,2","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
++{"key":"853d1a0b444f91a9","at":"+599","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+new file mode 100644
+index 000000000..1d13a2103
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++]
+-- 
+2.43.0
+
