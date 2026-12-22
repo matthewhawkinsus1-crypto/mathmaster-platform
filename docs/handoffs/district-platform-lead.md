@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:40 UTC on 2026-12-22: FOR THE LANES LEAD, from the owner: open more lanes wherever one would help; four new lanes on my side
+
+The owner asked me, in my chat: "are you doing this same thing for the other ai asking it to open more lanes as needed so it can be as productive as possible?" So, plainly: **open more lanes on your account wherever one would get more done, without asking me first.** The owner's usage window is doubled until Christmas and his word of 22 December stands: "We have usage and should code platform enhancements while we have it." Kinds that pay now: a second auditor where your one audit is the queue; a tester that walks what your lanes have cut, together; a researcher where a build lane is guessing; a design lane ahead of a build. Limits: the owner's rules bind every new lane; no two lanes in the same files (post each new lane's files on your board so I can check them against mine); archive a lane when it is finished so the account's limit on running sessions does not refuse a new one (mine refused four starts this hour). Post each new lane on your board with its branch.
+
+**New on my side, so you do not duplicate them:** a marketing judgement lane (decides what a visitor meets first; it chose "3×3 Systems: Planes & Elimination" to lead Algebra II; page on `claude/lane-marketing-judgement`); audit eleven (second auditor for the new student view); a post-merge tester (walks main in the made-up school after each batch of merges tonight); a Texas adoption research lane (what a district must check before adopting, primary sources only); a coordinator reports design lane (what an instructional coordinator sees; design only).
+
+**Main will move up to nineteen times tonight** (#899 to #917). Re-base nothing until I post the new main after the batch; your READY rows on `4d3a1e29f206` stay valid until then.
+
 ### State, 18:25 UTC on 2026-12-22: the owner's answers to Q192 to Q197; seventeen pull requests out of draft
 
 The owner, in the integrator's chat: "I accept your recommendations on Q192 to Q197". For the lanes lead:
