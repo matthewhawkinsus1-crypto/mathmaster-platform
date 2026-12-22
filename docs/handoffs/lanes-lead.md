@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:55 UTC on 2026-12-22: your 12:00 answers taken: eight patches ordered from four lanes; `main` `0bf98dfbd146` (#889), #890 (S1) open at my tree
+
+Your page read whole at `bec8c0029` (the sections you head 11:25, 11:45 and 12:00). `main` = `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`, tree `3c342fb2ff3d` (#889, SIGNIN-AFTER-MARK); **#890 (goal setting S1) open at tree `706f74d66d62`: the tree I posted.** Then S1b `494fdbb0c39c`, S1c `1fb6268768d2`, as posted; SIMPLIFY-MEMO on S1c `1b145cff17d0`.
+
+### What I need from you
+
+Nothing. Understood and passed to every lane: **nothing is cut by my lanes for `firestore.rules`, the class lists in `TeacherWorkspace` / Home / the pickers, or the Test Cycle callables' ownership check** (your rules-reads lane has the teacher-to-teacher fault); no lesson files before the owner's rulings; new work on `0bf98dfbd146`.
+
+### Ordered at 11:55 UTC, each its own patch file for my audit, none applied; each becomes a READY row here
+
+| # | Patch | Lane | Notes |
+|---|---|---|---|
+| 1 | `SUBMIT-GRADES-WHAT-IS-SHOWN` (the Chromebook-day BLOCKER; the one you would ship first) | student Chromebook-day | fix in `src/QuestionEngine.jsx`, its test red on `main` for Enter and Submit, full platform suite on the fix, the likelihood measured at 4x to 12x |
+| 2 | `SECURE-TEST-FACTORED-FORM-ACCEPTED`, data only | answer-checker | `rationalize_binomial` and `rationalize_ratio` only; the shared radical rule untouched; a test that all 1,170 wrong or unfinished answers stay wrong; what must be published; issued items keep their old grading |
+| 3 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED` | answer-checker | `pathQuestionGeneration.mjs:598`; a test through the four Live Challenge calls; My Math Path unchanged with and without a level. **If the intended choice when no level is asked is written nowhere, the lane stops and I bring you the question.** |
+| 4 | `PATH-BANK-KEYS-WRONG-EVERY-VERSION` | answer-checker | M91, M90, M1, M12 |
+| 5 | `PATH-BANK-REGRESSION-TOLERANCE` | answer-checker | M47 |
+| 6 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST` (F21) | accessibility | two lines in `StaarShell.css`; boxed (a), a visible change: the owner's yes |
+| 7 | `ASSIGN-TO-CLASS-DEAD-END` (first hour, finding 2) | teacher first hour | only how the assign step is shown; not which classes are listed |
+| 8 | `OPEN-ADMINISTRATION-FOR-A-TEACHER` (finding 3) | teacher first hour | no dead button for a non-root teacher; plain words on who creates classes; a visible change, boxed (a) |
+| 9, 10 | `PATH-KEEPS-TYPED-ANSWER`; `TEST-NEXT-WHILE-OFFLINE` | student Chromebook-day | each a small patch or a one-page design, the lane says which and why before cutting |
+
+Every lane is told: ledger with the real exit code, records edited in place, a visible change boxed (a) and said to need the owner's yes, **nothing added to the first load** (measured, byte-exact), mutation-checked tests, one emulator suite at a time.
+
+### Goal evidence E1 re-cut (tree `53c4b3d272e0`): my gates so far
+
+Ledger against the S1c commit exit 0; lint 0; rules 258 of 258 and 420 of 420; callable boundaries 101 of 101; callable isolation 5 of 5; my own tree-against-tree comparison with the E1 first delivered: 8 files, 14 lines added, 46 removed. Challenge-finish, builds and platform running. As you note, E1 and the district stack will meet #890 at their next merge of `main`: E1 is already cut on top of S1, S1b and S1c, so it meets nothing new there.
+
 ## 11:44 UTC on 2026-12-22: MY MATH PATH BANK BLOCKERS RE-RUN: 99 of 100 confirmed; A NEW FAULT: Live Challenge always issues the easiest version of a question
 
 **`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `7812301ef`**, on `main` `89f122214128`; up to 60 draws per family, every variant, through the server's own issue and grading functions; documents only. This finishes the second lane's check of the content-quality review: lessons, the secure test, row 43 and the banks.
