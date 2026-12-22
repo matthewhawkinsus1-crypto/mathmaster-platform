@@ -1,7 +1,7 @@
 From 74a3136a51f177ff1451ae41f2ef0a58a73a72f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:01 +0000
-Subject: [PATCH 1/2] Number Line and Intervals: a place-a-point mode, switched
+Subject: [PATCH 1/4] Number Line and Intervals: a place-a-point mode, switched
  off
 
 The student moves a marker with the arrow keys, the buttons or a click and
@@ -1452,7 +1452,7 @@ index 00a525d99..d9fc7f80b 100644
 From f0012e7f318f3c92b03edadca9af4516aa7839ad Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:02 +0000
-Subject: [PATCH 2/2] Switch ledger: the boxes for place a point
+Subject: [PATCH 2/4] Switch ledger: the boxes for place a point
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1615,3 +1615,86 @@ index 000000000..a6c2db0c8
 +{"key":"55a0c4522b67c2b3","at":"+135,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
 +{"key":"8b9fdf4b798a259c","at":"+127,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
+
+From 635f7c392d2f5199c16f61d42cd39947e5ee683b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:33:51 +0000
+Subject: [PATCH 3/4] Place a point: a blank key is refused, and work is
+ complete only when every point is placed
+
+Number(' ') and Number([]) are 0, so a blank key passed the check and the
+question was marked against 0. Only a number, or one written as text, is
+read now. A test holds isComplete, which a deadline goes by.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../intervalNumberLine/placePoint.mjs         |  3 ++-
+ tests/platform/placePointOnTheLine.test.mjs   | 21 +++++++++++++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
+index cb3b01ba3..ffffa98ac 100644
+--- a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
++++ b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
+@@ -17,7 +17,8 @@ const MOST_POINTS = 4;
+ const MOST_PLACES = 40;
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+-const number = (value) => (value === null || value === '' || typeof value === 'boolean' || value === undefined ? NaN : Number(value));
++// A number, or one written as text. Number(' ') and Number([]) are 0, so a blank key would be marked against 0.
++const number = (value) => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN);
+ const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
+ 
+ /** The line and the points to place, without where they belong: what a student may have. */
+diff --git a/tests/platform/placePointOnTheLine.test.mjs b/tests/platform/placePointOnTheLine.test.mjs
+index 75d60d4c9..ef29a551e 100644
+--- a/tests/platform/placePointOnTheLine.test.mjs
++++ b/tests/platform/placePointOnTheLine.test.mjs
+@@ -108,6 +108,27 @@ test('a question that cannot be answered, or would give its answer away, is neve
+   }
+ });
+ 
++test('a key that is blank, or is not a number, is refused and never read as 0', async () => {
++  const asked = (value) => ({ type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A.', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value }] });
++  for (const value of ['', ' ', '\t', [], [2], {}, null, undefined, false, true, 'two', NaN, Infinity]) {
++    assert.equal(placePointFault(asked(value)), 'no_key', JSON.stringify(value));
++    assert.equal((await mathPath.buildIssuePlan(asked(value))).issuable, false);
++    assert.equal(grader.support(asked(value)).supported, false);
++  }
++  for (const value of [0, '0', '1.5', ' -2 ']) assert.equal(placePointFault(asked(value)), null, JSON.stringify(value));
++  // The same for the line itself.
++  for (const blank of [' ', []]) for (const field of ['min', 'max', 'labelStep', 'snapStep', 'pointTolerance']) assert.equal(placePointFault({ ...asked(2), [field]: blank }), 'line', field);
++});
++
++test('work is complete only when every point is placed: a deadline submits finished work', () => {
++  const question = { type: 'intervalNumberLine', mode: 'placePoint', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 2 }, { label: 'B', value: -1 }] };
++  const complete = (work) => { const result = grader.grade(question, work); return [result.isComplete, ...result.parts.map((part) => part.isComplete)]; };
++  assert.deepEqual(complete({ points: [] }), [false, false, false]);
++  assert.deepEqual(complete(asWork({ A: 2 })), [false, true, false]);
++  assert.deepEqual(complete(asWork({ B: 3 })), [false, false, true]);
++  assert.deepEqual(complete(asWork({ A: 0, B: 3 })), [true, true, true], 'finished, and wrong');
++});
++
+ test('a question on intervals is issued and graded as before', async () => {
+   const question = { type: 'intervalNumberLine', prompt: 'Graph $x>2$.', min: -10, max: 10, step: 1, ask: ['graph'], intervals: [{ min: 2, max: null, minClosed: false }] };
+   const { grading, tool } = await issue(question);
+
+From ff6e3c3a1a79f4591c6ade87aadbd5deca143d81 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:33:53 +0000
+Subject: [PATCH 4/4] Switch ledger: the box for the blank key
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../shared/toolMath/intervalNumberLine/placePoint.mjs.json      | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
+index c84501925..154749a7d 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"dcd9ab5bfc1b56bf","at":"+1,91 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++{"key":"64016a50e3a93b6e","at":"+1,92 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+ ]

@@ -1,6 +1,6 @@
 # Grades 6 to 8, patch 2: data displays drawn in a question
 
-For audit eight. Behind `PATH_DATA_DISPLAYS`, which is **false**.
+For audit eight (screens) and audit ten (server). Behind `PATH_DATA_DISPLAYS`, which is **false**.
 
 | | |
 |---|---|

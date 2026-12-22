@@ -1,13 +1,13 @@
 # Grades 6 to 8, patch 3: place a point on a number line
 
-For audit eight. Behind `PLACE_A_POINT`, which is **false**.
+For audit eight (screens) and audit ten (server). Behind `PLACE_A_POINT`, which is **false**.
 
 | | |
 |---|---|
 | Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
-| sha256 | `51e781b0494b05510d036ff3a444fb0a95459718430b318bbfe0f7413d5e9b05` |
+| sha256 | `93b2cbad996e262d4a8e9444fbb992f108f8183f589a68d33a220d248999b5aa` |
 | Base | Patch 2's head, `434d64aef540` |
-| Head, tree | `f0012e7f318f`, tree `88db66f6d324` |
+| Head, tree | `ff6e3c3a1a79`, tree `da7cc676b9a9` |
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 
@@ -20,6 +20,8 @@ Number Line and Intervals gets a mode where the student places named points.
 - **The rule for a right answer.** Each point must be on its exact place. If the question states a distance, a point within that distance is right, and a point exactly that far away counts. The student sees the distance under the line.
 - **The server grades it**, with the same code the browser uses. The answer never goes to the browser in My Math Path.
 - **It refuses a question that cannot be answered fairly:** a place between two marks, a point where the marker already starts, or a distance so wide that the wrong mark would pass.
+- **It refuses a blank answer key.** Audit ten found that one made of a space was read as 0.
+- **A half-placed answer is not complete**, so a deadline does not hand it in. A test holds this.
 - **Six questions wait in `drafts/`:** 6.2B (1), 6.2C (4) and 8.2B (1). They are in neither bank.
 
 ## With the switch off
@@ -29,8 +31,8 @@ Number Line and Intervals gets a mode where the student places named points.
 
 ## Proof
 
-- `placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs`: 16 tests, one of which drives the tool with keys only.
-- **Planted faults:** 20 of 20 turned a test red.
+- `placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs`: 18 tests, one of which drives the tool with keys only.
+- **Planted faults:** 20 of 20 turned a test red, then 2 of 2 for audit ten's two points.
 - **A real browser**, switch on, all six questions by keyboard alone: every point landed where it should, at 1366x768 and 390 wide, with no sideways scroll. I looked at dark mode too.
 - **A trial with both switches on** and all the drafts in the bank: the bank-wide key check passes. Only the tests that pin the bank's counts, and the tests that pin "off", fail.
 - **Suite:** running; the result will be added here. **Lint** and the **ledger** exit 0.

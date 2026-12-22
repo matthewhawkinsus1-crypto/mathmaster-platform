@@ -28,7 +28,7 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 ## With other lanes
 
 - **Shapes on the plane (8.10C):** the new courses lane builds the tool. This lane builds no second one.
-- **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed.
+- **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed. Its button should then use `SubmitText`, not `useSubmitLabel`, or it says "enter an answer first" while it still works.
 - **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
 
 ## What the audits asked for
@@ -38,7 +38,7 @@ Audit eight read all three patches: 1 and 2 "take with changes", 3 "take". Its c
 - **Patch 1:** the Graphing tool no longer states the slope or the equation on the seven story questions.
 - **Patch 2:** the tests now hold every drawing to its numbers, and a histogram count between two lines of the scale is refused.
 
-Patch 1's questions and keys go to audit ten.
+Audit ten read the keys and the server's part. It takes patches 1 and 2 as they are once their full runs are clean. Its two points on patch 3 are in: a blank answer key is refused, and a test holds that a half-placed answer is not complete.
 
 ## Left out, and why
 
