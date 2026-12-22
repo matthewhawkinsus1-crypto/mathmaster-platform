@@ -18,7 +18,7 @@
 | 5 | SERIOUS | A finished Live Challenge room keeps a deleted student's name; `--verify` does not see it | SHOWN |
 | 6 | SERIOUS | A combined (retired) second account survives a one-student deletion and a class purge | SHOWN |
 | 7 | SERIOUS | Sign-in accounts have no routine backup; teacher accounts have none at all | READ |
-| 8 | MINOR | A stale address on one roster row deletes another, out-of-scope student's Google account | SHOWN (reach unproven) |
+| 8 | SERIOUS | A stale address on one roster row deletes another, out-of-scope student's Google account | SHOWN |
 | 9 | MINOR | After a partial failure the receipt calls a short account count exact | SHOWN |
 | 10 | MINOR | A district purge can orphan uploaded lesson PDFs in Storage | READ |
 | 11 | MINOR | The data map and the deletion's coverage test disagree with the code in places | SHOWN / READ |
@@ -100,6 +100,19 @@ Nothing else counts them either. The pre-purge account file keeps only `student:
 
 **Smallest fix.** A read-only report that lists sign-in accounts by what they are tied to (teacher directory, administrator, rostered student, nothing) and names the "nothing" ones in a private file, run before and after a purge and at contract end.
 
+**Patch (cut, not applied): `slice-patches/purge-leftover-accounts.patch`** (findings 4 and 6). The plan counts, and `--verify` fails on, sign-in accounts the deletion does not reach, unless `--acknowledge-leftover-accounts <n>` names the exact count. It deletes nothing. 
+- sha256 `712afccf57a08d0d3ee4197d34f7a2983ecb74ca0b5667612c98417882e4e6e1`. Applies to `main` at `dc3ce3280`; tree with it applied `3507501e01bcc1f0d20a11e18eb7ceddf4d32186`. `main` has since moved to `30508f5c2`; the patch still applies there, and was not re-run there.
+- On that tree: full `npm run test:platform` 22046 pass, 0 fail (full history); student-purge emulator suite 31 of 31; switch ledger and lint clean.
+- Planted faults, each red: the staff guard, the teacher-address guard, the other-district label, the other-student guard, the retired-record district guard, the plan's record, and accepting any acknowledged number.
+- A whole-district plan already includes retired records, so there the rule deletes their accounts; the retired-half gap is in class and list purges.
+- `tests/platform/studentPurge.test.mjs` changed: the stand-in sign-in service gained `listUsers`, and expectations gained line 5.
+
+**How the leftovers would be deleted (not built).** Open `student-purge-leftover-accounts.json` beside the plan and find each uid in the console's Authentication list.
+- *Tied to a planned student:* the evidence is a combined record, a label with their id, or their row's Google address. Delete after reading the account's address.
+- *No owner on record:* nothing proves whose it is. It can be a teacher who signed in and was never authorized, a member of staff, someone at another district who has not linked yet, or a parent who tried the sign-in button. Check each address against the district's own list. Where there is doubt, disable rather than delete: disabling can be undone.
+- What can go wrong: a deleted account cannot be brought back with the same uid except from an accounts export (runbook 1b on the newer branch), so take that export first. A teacher deleted by mistake loses their sign-in until re-invited.
+- What the count never includes, each with a test in `tests/platform/studentPurgeLeftovers.test.mjs`: an account a teacher record names (address or uid), the root administrator's, a staff role label, another district's label, an account another student's record leads to, and a retired record of another district. It does not protect a teacher who has no teacher record and no role label: that account shows as "no owner".
+
 ## 5. SERIOUS: a deleted student's name stays on a finished Live Challenge room
 
 **Evidence.** A finished room document stores `recognitions` with `aliases` and `playerKeys` (`functions/liveChallengeFunctions.js` about line 2206). The alias is the student's real name when the teacher chose a name setting (the data map says so for `liveChallengeRooms`). The scrub list covers `rounds`, `hostRounds` and `standings` but not the room document (`functions/lib/studentSharedRecordScrub.js` header); no deletion file mentions `recognition`.
@@ -138,11 +151,11 @@ The admin screen's one-student deletion runs the same rule and has no `--verify`
 
 **Smallest fix.** Export accounts on the same schedule as the database backups, to a locked bucket with the same lifetime. (The file holds names, addresses and teachers' password hashes: it is a deletion-promise item too, and must expire.)
 
-## 8. MINOR: a stale address deletes someone else's account
+## 8. SERIOUS: a stale address deletes someone else's account
 
 `linkedEmail` on a row is taken as that student's (`accountsFunctions.js` about line 2937) even when the directory says the address is another student's.
 
-**Run.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's row and directory entry intact and **their Google account deleted**. Today's linking code writes both together and unlinking removes both, so this needs older or hand-edited data; this lane could not show that any exists. **Fix:** skip an address whose directory row names another student.
+**Run.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's row and directory entry intact and **their Google account deleted**. Today's linking code writes both together and unlinking removes both. **But the rules let a teacher write `linkedEmail` from the browser** (rules emulator, 22 December: a teacher of record set it to another address on their own student's row, and created a row carrying one; both ALLOWED; the student themselves refused). So a teacher can cause any non-teacher Google account to be deleted by a later deletion. Also worth doing: add `linkedEmail` to the fields no browser may write (a rules change, not patched). **Fix:** skip an address whose directory row names another student.
 
 ## 9. MINOR: "exact" count that is short
 
