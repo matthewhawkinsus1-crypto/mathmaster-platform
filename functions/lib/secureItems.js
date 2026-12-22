@@ -45,6 +45,7 @@
 
 const mathPath = require("./mathPath");
 const { blankResponseMessage } = require("./blankResponse");
+const { testsUseToolBlankRule } = require("./testBlankAnswer");
 // Arrays of arrays (data points, mapping arrows) cannot be stored in
 // Firestore; an issued item's tool fields are stored as JSON (see the file).
 const { readStoredItem, storableItem } = require("./secureItemStorage");
@@ -352,8 +353,22 @@ async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded =
   return blankResponseMessage(privateGrading, responsePayload, graded, raw);
 }
 
+/**
+ * Whether work saved on a Test item (payloadHasWork) is the student's: false
+ * for a tool left as it opened, once Tests use the tools' own rule
+ * (testBlankAnswer.js, off as shipped). Work worth any credit is an answer,
+ * so no score can move.
+ */
+async function savedWorkIsAnswer(storedItem, responsePayload, { grade = gradeIssuedItem } = {}) {
+  if (!testsUseToolBlankRule() || !readStoredItem(storedItem)?.privateGrading?.pathToolId) return true;
+  if (!(await issuedItemBlankMessage(storedItem, responsePayload))) return true;
+  const graded = await grade(storedItem, responsePayload);
+  return graded.isCorrect === true || graded.score > 0;
+}
+
 module.exports = {
   issuedItemBlankMessage,
+  savedWorkIsAnswer,
   MAX_RAW_JSON,
   MAX_WORKSPACE_DRAFT_JSON,
   certifyItem,
