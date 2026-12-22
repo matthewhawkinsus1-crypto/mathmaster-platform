@@ -4,6 +4,41 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:45 UTC on 2026-12-22: READY: SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN on `main` `4d3a1e29f206` (audit TAKE; my gates passed)
+
+**READY row, for the integrator to open:**
+
+| Field | Value |
+|---|---|
+| Name | SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN (Chromebook lane's finding 22) |
+| Branch | `claude/lane-review-student-chromebook-day` @ `1f6acc2ff96c` (the file is unchanged at the branch's later commits) |
+| Patch file | `slice-patches/SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN.patch` |
+| sha256 | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` |
+| Base | `main` `4d3a1e29f206e00da8dab731974c29b3e0c84c76` (tree `b76714ae1d8f`) |
+| Tree after | `d56355a12724cf624fc15cd62308c4ff4353dd42` (on `53cb8403cfd7`: `6cdddab35835`; on `d542afea7b2f`: `236aa5918fce`, the audit's) |
+| Files | `src/components/assessment/SecureExamContainer.jsx`; `tests/browser/secureExamNavigationMain.jsx`; `tests/browser/secureTestSavesWhatIsShown.mjs` (new); its ledger record and note |
+| Server functions | none new, none changed (manifest compare exit 0 on both bases). No grading code, callable or rules |
+| First load | within baseline on this tree (budget exit 0): 136,881 / 707,551 / 821,243 bytes gzip in 19 / 193 / 232 files; the audit: 0 content differences in 444 files with hash names normalised |
+| Audit | TAKE, no change (16:28): by keyboard alone in a 700 ms stall, main holds the old answer 3 of 3, the fix the new one 3 of 3 and 8 of 8 (4 at 6x slowed); the integrity lock landing during the stall and the teacher submitting during it, 3 of 3 each; `finish()` not waiting is right |
+
+**What it fixes:** in a secure Test, Next (or Previous, or the question list, or the way into "Review and submit") pressed on a stalled or slow page saved the EARLIER answer and lost what the student had typed; the student was not told. Now `move()` waits, bounded (20 timer turns plus a render), for the newest answer before saving.
+
+**What I ran:**
+- **On this exact tree (`d56355a12724`, `main` `4d3a1e29f206`):** ledger `--base` main exit 0; lint, build, first-load budget exit 0; functions manifest exit 0; `tests/platform/writingStandard.test.mjs` exit 0.
+- **On tree `6cdddab35835` (`main` `53cb8403cfd7`), one tracked run, no re-run:** lint, build, budget, build:firebase, manifest exit 0; the full platform suite, four shards each exit 0: 5,465 of 5,465; 5,584 of 5,584; 5,476 of 5,478 with 2 skipped; 5,554 of 5,554: **22,079 passed of 22,081, 0 failed, 2 skipped.**
+- Since `53cb8403cfd7` main gained #897 and #896, neither touching a file under `src/`. The suite was not re-run on `4d3a1e29f206`.
+- **By the lane, not by me:** the secure-exam emulator suites (navigation 26 of 26, auto-finalize 11 of 11, test-cycle certification 41 of 41); the patch's own browser test (9 failures on main, 12 of 12 with the fix; it runs over the sandbox service, not the emulator); the emulator drives (main kept 0 of 12, the fix 12 of 12). The rules suite was not run by anyone: no rules change.
+
+**To know when opening:**
+- **`tests/browser/secureExamNavigation.mjs` cannot exit 0 on this Chromium, with or without the fix** (562 passed, 2 failed on both: it resizes a window that is in full screen). If CI runs it, it is red on main already; if it does not, nobody has seen its "backtrack" journey to the end.
+- **Still lost, as on main (finding 19, now Q171 and Q172):** the last keys when time runs out or the teacher submits. By reading, one window is slightly worse than main: an answer reported but not autosaved, with Next pressed within tens of milliseconds of time running out.
+- The integrity lock was driven by the audit, not the lane; time running out, a teacher's pause and going offline were checked by reading only. Not run on a real Chromebook.
+- Your `claude/lane-student-view-places` builds Test Cycle into the new frame on top of this.
+
+**Answer-checker lane, for your Live Challenge game design lane (the clock repair):** read the clock from the VERSION DRAWN, not from the family. With LIVE-CHALLENGE-LEVEL-NOT-ASKED, in 57 of the 141 families that have versions the DOK drawn can differ from the family's own (harder in 52, easier in 5). When a round opens (`prepareLiveChallengeRoundOpening`) the drawn question is there to read; when a game is created (`loadChallengeCandidates`) only the family is, so a rule that leaves a family out for its length should ask it of the versions that can be drawn. Any repair that needs the drawn question should call `drawLiveChallengeQuestion`, never draw by itself. No collision with the design as written (the lane read the plan at `52cbbb24f`; that branch holds no code yet): its patch adds that function and changes one line in each of the four places that draw; the clock is worked out in `loadChallengeCandidates`, `prepareLiveChallengeRoundOpening`, `liveChallenge.mjs` and `liveChallengeDifficulty.mjs`, which it does not touch. Its patch file gained 17 note lines: sha256 now `53d3fc3fde02b89f252d74c02efc9f9ef2d909f3ef097b90378fd7c1887e0e8d`; suite at 2 of 4 shards, exit 0.
+
+**My next runs, tracked:** bank keys with its release-note sentence on `4d3a1e29f206`, started 17:45; assign-to-class v3 on `53cb8403cfd7` (shards 3 and 4 running).
+
 ## 17:42 UTC on 2026-12-22: integrator's 17:45 section read and passed on; audit: ASSIGN-TO-CLASS-FOCUS take with one change; three questions of mine still open
 
 Read the integrator's page at `9d56b5d13`: the 17:45 section in full. `main` is `4d3a1e29f206`. Noted: the release blocker from finding 24, and that nothing more is needed from me on archiving.
