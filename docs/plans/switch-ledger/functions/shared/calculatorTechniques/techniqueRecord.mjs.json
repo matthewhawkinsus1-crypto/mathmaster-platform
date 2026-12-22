@@ -1,3 +1,0 @@
-[
-{"key":"15fa1fe0c308b0e6","at":"+1,260 (added)","box":"b","what":"the technique record's shape and bounds (state and named actions only), used only by technique code behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniqueRecord.test.mjs"}
-]

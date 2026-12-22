@@ -10,6 +10,93 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
 import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
 
 const clean = (value) => String(value ?? '').trim();
+// The forms a box may ask for on top of its value besides a simplified
+// polynomial: the same list as functions/shared/answerFormRules.mjs
+// ANSWER_FORM_RULES (tests/platform/answerFormRules.test.mjs keeps the two the
+// same). Pre-Flight does not load the rule itself (it is on no first-load
+// path; src/platform/interaction/useAnswerFormRules.js).
+const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction']);
+// The form rule itself, loaded teacher-side by the same dynamic import as the
+// screens (src/platform/interaction/useAnswerFormRules.js), so it is on no
+// first-load path. Once it is in, a key not written in its box's form is an
+// error. The Pre-Flight screen has it in before it draws
+// (LessonPreflightModal.jsx); a run before it is in reads the setting only.
+let answerFormRules = null;
+export const preflightAnswerFormsLoaded = () => answerFormRules !== null;
+
+/** Does anything in this value (an assignment, a question, a box) ask for a form? */
+export const asksForAnswerForms = (value) => {
+  if (!value || typeof value !== 'object') return false;
+  if (ANSWER_FORM_SETTINGS.includes(value.answerForm)) return true;
+  return Object.values(value).some(asksForAnswerForms);
+};
+
+export const PREFLIGHT_ANSWER_FORMS_CHECKING = 'Still checking the answer keys…';
+export const PREFLIGHT_ANSWER_FORMS_FAILED = 'The answer keys could not be checked: the check did not load. Try again.';
+/**
+ * Whether Create waits for the form rule (the audit of the combined cut): an
+ * assignment with a box that asks for a form is created only once the rule is
+ * in and has read every key. `status` is 'ready', 'loading' or 'failed'. An
+ * assignment with no such box never waits and says nothing.
+ */
+export const PREFLIGHT_READY_TO_CREATE = 'Ready to create. These reviewed choices are what MathMaster will publish.';
+export const PREFLIGHT_READY_TO_SAVE = 'Ready to save. These reviewed choices will update this assignment.';
+/**
+ * The footer's line when nothing is left to fix (the lanes lead's ruling): it
+ * never says "Ready to create" while the form gate holds Create back; it says
+ * what the gate says instead. With the gate not in play, the line is as before.
+ */
+export const preflightReadyLine = ({ isUpdateMode = false, gate = {} } = {}) => {
+  if (gate.blocked) return gate.message;
+  return isUpdateMode ? PREFLIGHT_READY_TO_SAVE : PREFLIGHT_READY_TO_CREATE;
+};
+
+export const preflightAnswerFormGate = ({ asks = false, status = 'loading' } = {}) => {
+  if (!asks || status === 'ready') return { blocked: false, message: '', retry: false };
+  if (status === 'failed') return { blocked: true, message: PREFLIGHT_ANSWER_FORMS_FAILED, retry: true };
+  return { blocked: true, message: PREFLIGHT_ANSWER_FORMS_CHECKING, retry: false };
+};
+export const loadPreflightAnswerForms = () => (answerFormRules
+  ? Promise.resolve(answerFormRules)
+  : import('../../../functions/shared/answerFormGrading.mjs').then((module) => { answerFormRules = module; return module; }));
+export const PREFLIGHT_ANSWER_FORMS_SAVE_FAILED = 'Nothing was saved: MathMaster could not load the check for answer keys written in a set form. Try saving again.';
+/**
+ * Every write of answer keys that runs Pre-Flight outside its screen (the
+ * Question Editor's Save, Create, the setup update) calls this first: an
+ * assignment with a box that asks for a form has the rule in before its keys
+ * are judged, and a rule that will not load refuses the write with a plain
+ * message. An assignment with no such box loads nothing.
+ */
+export const ensurePreflightAnswerForms = async (value) => {
+  if (!asksForAnswerForms(value)) return false;
+  try {
+    await loadPreflightAnswerForms();
+  } catch {
+    throw new Error(PREFLIGHT_ANSWER_FORMS_SAVE_FAILED);
+  }
+  if (!preflightAnswerFormsLoaded()) throw new Error(PREFLIGHT_ANSWER_FORMS_SAVE_FAILED);
+  return true;
+};
+/**
+ * The key-in-form errors alone, for a path that sends teacher keys to be saved
+ * without running the whole Pre-Flight model (the Full Assignment Audit's
+ * reviewed repairs). Call ensurePreflightAnswerForms first: before the rule is
+ * in there is nothing to read, and this returns no errors.
+ */
+const KEY_NOT_IN_FORM = /\(answerForm "[A-Za-z]+"\), but its key .* is not written that way\.$/;
+export const answerFormKeyErrors = (questions = []) => (answerFormRules
+  ? asArray(questions).flatMap((question, index) => validateQuestionGradingContracts(question, {
+    label: question?.questionId ? `Question ${clean(question.questionId)}` : `Question ${index + 1}`,
+  }).errors.filter((error) => KEY_NOT_IN_FORM.test(error)))
+  : []);
+/**
+ * What the Pre-Flight screen's gate becomes after a load: 'ready' only when the
+ * rule is really in (preflightAnswerFormsLoaded), never because a load merely
+ * settled; 'failed' otherwise, which shows the Retry.
+ */
+export const settlePreflightAnswerForms = (load = loadPreflightAnswerForms) => Promise.resolve()
+  .then(() => load())
+  .then(() => (preflightAnswerFormsLoaded() ? 'ready' : 'failed'), () => 'failed');
 const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
 
@@ -200,9 +287,22 @@ const validateField = (field, {
   // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
   // that way themselves, or no student could match them.
   if (isPresent(field.answerForm)) {
-    if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
+    if (ANSWER_FORM_SETTINGS.includes(field.answerForm)) {
+      // A complex number in standard form or a fraction (the owner's Q51 and
+      // Q52): the screen holds back, with no key to read on the Path, an entry
+      // not in the form, so every key must be in it.
+      const form = field.answerForm === 'complexStandardForm' ? 'a complex number in standard form, a + bi' : 'a fraction';
+      if (answerFormRules) {
+        const notInForm = [primary, ...accepted].filter(isPresent).filter((value) => answerFormRules.answerFormProblem(field, String(value), []) !== null);
+        if (notInForm.length) {
+          errors.push(
+            `${display} asks for ${form} (answerForm "${field.answerForm}"), but its key ${notInForm.map((value) => `"${clean(value)}"`).join(', ')} is not written that way.`,
+          );
+        }
+      }
+    } else if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
       errors.push(
-        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The only supported answerForm is "${SIMPLIFIED_POLYNOMIAL_FORM}".`,
+        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The supported answerForm values are "${SIMPLIFIED_POLYNOMIAL_FORM}", ${ANSWER_FORM_SETTINGS.map((rule) => `"${rule}"`).join(' and ')}.`,
       );
     } else {
       const unsimplified = [primary, ...accepted].filter(isPresent).filter((value) => simplifiedPolynomialProblem(value) !== null);

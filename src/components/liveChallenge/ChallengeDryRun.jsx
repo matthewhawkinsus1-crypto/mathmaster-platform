@@ -7,6 +7,7 @@ import {
   gradeChallengeDryRunResponse,
   swapChallengeDryRunRound,
 } from '../../platform/liveChallenge/liveChallengeService.js';
+import { solverRaceFamilyLabel } from '../../../functions/shared/solverRaceCourse.mjs';
 import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 /*
@@ -183,7 +184,7 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle 
           <strong style={{ display: 'block', fontSize: 'calc(17 * var(--mm-px))' }}>Dry run — no students are in this</strong>
           {dryRun.challengeMode === 'solverRace' && (
             <span style={{ display: 'block', color: 'var(--mm-primary-text)', fontWeight: 800 }}>
-              Round {roundIndex + 1} of {dryRun.rounds.length} · {round?.question?.tool?.challengeFamily || 'Solver Race'} · {round?.question?.tool?.difficultyBand || ''}
+              Round {roundIndex + 1} of {dryRun.rounds.length} · {solverRaceFamilyLabel(round?.question?.tool?.challengeFamily) || round?.question?.tool?.challengeFamily || 'Solver Race'} · {round?.question?.tool?.difficultyBand || ''}
             </span>
           )}
           <span style={{ color: 'var(--mm-warning-text)' }}>

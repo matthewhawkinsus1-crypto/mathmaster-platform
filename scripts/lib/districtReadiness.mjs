@@ -133,6 +133,7 @@ import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
@@ -272,7 +273,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const staffRecords = await countStaffRecords({ auth: accountsWithRole(auth, 'teacher'), db, district });
   // Line 23's read: the root administrator's own staff record, its district only (the address is never printed).
   const rootAdministratorRecord = rootAdministratorRecordFacts(await db.collection('teacherDirectory').doc(ROOT_ADMIN_EMAIL).get());
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+  // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
+  // and is no student, so it is left out (functions/shared/connectionProbe.js).
+  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {

@@ -1,6 +1,0 @@
-[
-{"key":"06cb33bff6061ace","at":"+120,2","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
-{"key":"1c0c4ba764877ebc","at":"+365","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
-{"key":"22cf2ab0d4c5217a","at":"+294,4","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"},
-{"key":"f58f733702d03bc8","at":"+31","box":"c","what":"a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"}
-]

@@ -1,3 +1,0 @@
-[
-{"key":"5803f69d3fbce6c8","at":"+1,93 (added)","box":"b","what":"the counting behind listClassTechniqueStages, loaded only by that function after its CALCULATOR_TECHNIQUES check (off as shipped, so never loaded): counts per stage from server-graded records, no student id, name or answer; calculatorTechniqueClassStages.test.mjs"}
-]

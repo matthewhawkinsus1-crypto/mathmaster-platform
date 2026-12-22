@@ -2,6 +2,7 @@ import { parseExternalAiJson } from '../contract/externalAiJson.js';
 import { preservePlatformOwnedFields } from '../contract/platformOwnedFields.js';
 import { applyQuestionBatchRepairReplacements } from '../contract/questionBatchRepairPacket.js';
 import { buildAssignmentV5PreflightModel } from './assignmentV5PreflightModel.js';
+import { ensurePreflightAnswerForms } from '../grading/gradingContract.js';
 import { teacherFlagNeedsReview } from './assignmentAuthoringState.js';
 import {
   markTeacherFlagPotentiallyAddressed,
@@ -258,6 +259,15 @@ export const stageSingleQuestionRepairImport = (options = {}) => stageSingle(opt
  * replacement. Commit handles that as review metadata and does not advance the
  * canonical assignment revision.
  */
+/**
+ * Pre-Flight reads a key against its box's form only once the form rule is in
+ * (gradingContract.js). The repair screen (TeacherQuestionReviewPanel.jsx)
+ * calls this before it stages a repair: where a box asks for a form the rule
+ * is loaded, and a rule that will not load refuses the repair. A plain
+ * function here, not a re-export, so the screen's chunk gains no new import.
+ */
+export const loadRepairAnswerForms = (value) => ensurePreflightAnswerForms(value);
+
 export const stageBatchQuestionRepairImport = ({
   assignmentV5,
   parsedResponse,

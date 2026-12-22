@@ -34,6 +34,7 @@ import {
   rushRaceRanked,
   stackedResultsPlan,
 } from '../../platform/liveChallenge/liveChallengeProjectorModel.js';
+import { solverRaceRoundCourseSuffix } from '../../../functions/shared/solverRaceCourse.mjs';
 import { SOLUTION_STATE, answerSummaryLabel, projectorSteps, solutionStateMessage, solutionTitle } from '../../platform/liveChallenge/challengeSolutionModel.js';
 
 /*
@@ -563,7 +564,7 @@ function CountdownView({ room, clock }) {
 
 /** A classic round: the shared question (from GO), the clock, who has locked in, the live board. */
 function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, joinedCount, answeredCount, rows }) {
-  const family = projectorFamilyLabel(room);
+  const family = `${projectorFamilyLabel(room)}${solverRaceRoundCourseSuffix(room)}`;
   const difficulty = projectorDifficultyLabel(room);
   const accent = familyAccent(room);
   const locked = clock.stage === CHALLENGE_STAGE.ROUND_LOCKED;
