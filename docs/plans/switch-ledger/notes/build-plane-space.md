@@ -36,3 +36,10 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - All of it is reached only through the switched loader or the switched registration. Checked again by the two-build comparison (the count of files is in the lane's page).
 - In a browser with the switch on: `tests/browser/planeSpaceTurn.mjs` (1366 by 768, keyboard alone and mouse alone).
 - Recorded against PLANE-SPACE-2-BUILD's last commit.
+
+## PLANE-SPACE-4-FIT: the fit at 1366 by 768, themes, motion and sound
+
+- `planeSpace.css`: the picture is sized to the window once the app's bars are counted, and the three plane buttons share one row. `PlaneSpace.jsx`: a Sound button, off to begin with. New file `planeSpaceSound.js`, imported only by the component. `planeSpacePersistence.js` names the new `useState`.
+- All of it is reached only through the switched loader. Checked again by the two-build comparison.
+- In a browser with the switch on: `tests/browser/planeSpaceFit.mjs`.
+- Recorded against PLANE-SPACE-3-TURN's last commit.
