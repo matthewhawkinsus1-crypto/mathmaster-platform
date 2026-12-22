@@ -61,7 +61,7 @@ I put on the lane's whole stack; every tree it names on the way, and the final o
 
 **Raise only:**
 - N says no report changes. One small thing does: an assignment opened before and after the release reads "provided (2)" in the report's list of assignments.
-- The words are missing from four places that still say "provided": the report's spreadsheet file, its list of assignments, the case review's "Support evidence that exists", and the support line on an assignment. The printed case review has them, under its limitations, not beside the count.
+- The words are missing from three places that still say "provided": the report's list of assignments, the case review's "Support evidence that exists", and the support line on an assignment. The printed case review has them, under its limitations, not beside the count.
 - "Larger text. In 1 assignment: Larger text: partly provided." names the support twice.
 
 ## Content patches (`claude/lane-content-fixes`): TAKE all three, 1, 2 and 1B together, once my full suite passes (running)
