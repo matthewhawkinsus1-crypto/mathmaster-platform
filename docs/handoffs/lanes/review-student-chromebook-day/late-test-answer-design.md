@@ -13,12 +13,14 @@ Reading the code closely changed four things in this design. Where they differ, 
 
 1. **The switch goes in `districtServerFeatures.mjs`, not `districtFeatures.mjs`.** The second loads with every first load; the
    first is for switches only the server reads, which is what this is. The new callable must also be listed under it in
-   `districtFeatureGate.mjs` (a test holds that). **Neither file is in the go-ahead.**
+   `districtFeatureGate.mjs` (a test holds that). **Neither file is in the go-ahead;** the
+   lead has asked the integrator for both by name, and until the answer nothing is written in them, scratch included.
 2. **`functions/lib/secureExamItems.js` is not touched at all.** The rules for a late answer get a file of their own,
    `functions/lib/secureLateAnswer.js`, so nothing that grades is edited.
 3. **One yes/no goes on the session**, `hasLateAnswer: true`; the answer itself stays on the question's record. Without it the
    teacher's list would have to open every student's Test to find the few. Two equal-to filters need no new index. The flag
-   reaches that student's own browser, where it is what lets "Your last answer arrived late" survive a refresh.
+   reaches that student's own browser, where it is what lets "Your last answer arrived late" survive a refresh. It is only true or absent:
+   it carries no answer, nothing about right or wrong, and nothing about another student.
 4. **Two more refusals:** an answer more than 7 days after the end, and a sitting the teacher has since replaced.
 
 ### Slice 1, server: the switch, the callable, its refusals
