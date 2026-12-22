@@ -3,12 +3,24 @@
  * lesson no file was ever made for is not called "Not exported" as if its
  * grades were nowhere. From each class's own sync state: `columnMap` names the
  * lesson sections ("<lesson key>@<TEAMS section>") the sync writes to.
+ *
+ * A class may be linked to two TEAMS sections. Its lesson counts only when every
+ * one of them has it: which student sits in which section is not in the answer,
+ * so a lesson in one of two is still offered as a file.
  */
 const NONE = Object.freeze(new Set());
 
 export const lessonsSynced = (states = []) => {
-  const keys = states.flatMap((state) => Object.keys(state?.columnMap || {}));
-  return keys.length ? new Set(keys.map((key) => key.slice(0, key.lastIndexOf('@')))) : NONE;
+  const lessons = new Set();
+  states.forEach((state) => {
+    const columns = state?.columnMap || {};
+    const linked = (state?.sections || []).map((section) => section.sectionRef);
+    Object.keys(columns).forEach((key) => {
+      const lesson = key.slice(0, key.lastIndexOf('@'));
+      if (linked.length && linked.every((ref) => columns[`${lesson}@${ref}`])) lessons.add(lesson);
+    });
+  });
+  return lessons.size ? lessons : NONE;
 };
 
 /** Every part of the lesson that has a grade to send is in TEAMS (one part missing: the file is still wanted). */

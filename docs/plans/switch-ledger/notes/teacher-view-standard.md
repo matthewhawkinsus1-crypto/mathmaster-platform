@@ -125,3 +125,12 @@ today's district every word is the same. `&district=plain` is the harness with
 every district feature off, and `plainDistrictWalk.mjs` opens every tab of the
 new view and every classic screen in it. Five sentences shared with the classic
 view still name TEAMS or Google Classroom; the walk lists them.
+
+## Patch 13: a lesson in one of two TEAMS sections
+
+Files (CSV) called a lesson "In TEAMS" when only one of a class's two linked
+TEAMS sections had it, so its file left "To export" while half the class had no
+grade in TEAMS. Every linked section must now have it. Which student sits in
+which section is not in the sync's answer, so a lesson one section can never
+need (no student of it has a grade) stays offered as a file. Also the two tests
+patch 2 owed: a past day's correction, and "Shorten it".
