@@ -8,13 +8,14 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 
 | Patch | State |
 | --- | --- |
-| HONORS-BUILDER-OFF | **TAKE** once the full run is clean; two small tests suggested |
-| GRADER-FUNCTION-NAME-FORMS | **TAKE** once the full run is clean |
+| HONORS-BUILDER-OFF | **TAKE**; full run clean |
+| GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
+| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE WITH CHANGES**: five small tests. Marks go from right to wrong, so the owner's yes |
 | GRADES-6-8-1-first-batch | **TAKE** once the full run is clean |
 | GRADES-6-8-2-data-displays, server half | **TAKE** once a full run is clean |
 | GRADES-6-8-3-place-a-point, server half | **TAKE** at the recut `93b2cbad996e…`, once a full run is clean |
-| PROVIDER-MOVE | **TAKE WITH CHANGES**: tests only |
-| LESSON-LINKS | **TAKE WITH CHANGES**: one gap in the code, and tests |
+| PROVIDER-MOVE, recut `6cc0052b5b65…` | **TAKE** once the combined full run is clean |
+| LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** once the combined full run is clean |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** once the full run is clean |
 | TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
 | BLANK-SUBMIT-SPENDS-NO-TRY, TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE | Read at `b369e071d`, no patch cut yet. One fault found in the first |
@@ -26,7 +27,6 @@ Raised only; none of these holds a patch unless its row says so.
 
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
-| The web-link list in Pre-Flight, switch on (after LESSON-LINKS) | An e-mail address in a lesson, `name@school.edu`, is listed as the web link `school.edu`. Remove leaves `name@` in the text | It is not a web link, and what is left is broken | A teacher whose lesson names an e-mail address |
 | A Live Challenge page left open over the release (after BLANK-SUBMIT) | After an empty answer: "Nothing was entered", with the answer still locked until the next retry, then "That round has closed" | Two messages that do not agree | A student on the older page; read from the code, not tried |
 | A tool question without its numbers, switch off (after TOOL-SAMPLE-NEVER-GRADED) | "Opening Work View…" until one setting is read, up to 4 seconds on a bad connection, then the tool's example as today | A wait that changes nothing for the student while the switch is off | A student on such a question |
 
@@ -38,10 +38,11 @@ Raised only; none of these holds a patch unless its row says so.
 - Emulator suites on that tree: `lesson-import` 6 of 6, `callable-boundaries` 101 of 101. `callable-isolation` 5 of 5.
 - **Four of these were read before their lane had finished its gates:** PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS and TEST-NETWORK-GUARD. The lane asked for them to wait, and I read that after auditing them. Their verdicts hold only for the sha256 given here; a new cut is read again.
 - The lanes report their own full runs clean on `d542afea7b2f` for HONORS-BUILDER-OFF (22,085 passed, 2 skipped) and GRADER-FUNCTION-NAME-FORMS (22,086 passed, 2 skipped).
-- **My own full platform suite has not finished.** It is running on `53cb8403cfd7` with HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS: 8,502 tests passed and none failed at the last look. The other five patches have had their own test files run, not the full suite.
+- **Full platform suite, HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS on `53cb8403cfd7`:** 22,094 tests, 22,092 passed, 0 failed, 2 skipped; exit 0.
+- **A second full run is going** on `4d3a1e29f` with all ten current patches: these seven with the two recuts, GRADER-READER-KNOWS-FUNCTIONS, and grades 6 to 8 patches 2 and 3. Tree `7c4a4dac8f06`; no conflict, ledger 0, lint 0. The emulator suites above ran before the two recuts.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
-## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE once the full run is clean
+## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
 
 - **Off is the change,** so it needs the owner's own yes to merge and another to release. The button becomes a sentence, and the server refuses with "Building Honors depth with MathMaster AI is turned off. Nothing was sent." A page left open over the release gets that same sentence.
 - The server checks, in order: the district's AI setting, "pause all AI", this switch, the budget, the daily limit. Only an exact `true` turns the builder on, and a setting that cannot be read is off. Every request is settled, whether it works or fails.
@@ -49,13 +50,31 @@ Raised only; none of these holds a patch unless its row says so.
 - **Planted faults:** 13. 9 red. 2 change nothing that can be seen. 2 green, and worth a small test each: the amount held for a request can be halved, and a district with no budget can be refused instead of only counted.
 - Raised: a request that times out is settled to nothing, though the provider may still bill it.
 
-## GRADER-FUNCTION-NAME-FORMS (sha256 `42347b479f0d…`): TAKE once the full run is clean
+## GRADER-FUNCTION-NAME-FORMS (sha256 `42347b479f0d…`): TAKE
 
 - **No wrong answer became right.** 110 cases by hand; then 240,000 random pairs, of which about 77,980 became right and none of those differ as numbers; then 120,000 pairs with functions the grader knows nothing about, 39,378 newly right and none that differ. No right answer was lost.
 - Oversized, deeply nested and broken input is refused at once. There is no switch, as the integrator asked.
 - **Planted faults:** 12. 8 red. 4 green: two are harmless or change nothing, one lets a power be written twice (`\sin^2(x)^3`), and one lets the stand-in letter clash with a letter already in the answer. The patch is right on both; no test holds it.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
+
+## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE WITH CHANGES, tests only
+
+It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e20ff4f`. No switch. **Marks go from right to wrong, so it needs the owner's own yes.** No stored work is regraded.
+
+- **What it fixes is real:** today `2sin(x)` is marked right for `sin(2x)`.
+- **No wrong answer became right.** 33,177 random pairs, each through the assignment grader (expression and equation) and through the two readers a question can ask for.
+- **Right answers lost: 62 of those verdicts, all odd ones.** They hold something left unworked, such as `sin(x-x)` or `abs(2)`, or rest on |xy| = |x||y|. Nothing a student would write as a final answer was lost.
+- **A few right answers are gained,** about 1 pair in 100, such as `csc(e^t arctan t)` with its factors in the other order. All are truly equal. The note says a power's two spellings are the only new match; that is not so, but no harm comes of it.
+- **Committed keys:** I read 24,453 texts in 490 committed JSON files both ways. 193 read differently. All are the `ln` keys the note names, number recipes, roots, absolute values, or words that are not answers.
+- **Words:** `cost`, `lnw` and `cota` as three or four separate letters no longer match in another order. The note says so.
+- **Oversized answers:** the reader is slow on very long text (5 seconds for 18,000 letters, against 0.2 before), but no student can reach that. A typed answer is refused past 240 characters in an assignment and in My Math Path, and I tried both.
+- **Owed, tests only.** 21 planted faults: 16 red, 5 green in its own test file and the ten others that name these readers. The patch is right on all five, but each fault would change marks, so each needs a test:
+  1. `x(x+1)` marked right for `x^2(x+1)` in a factored-form question, and `2x` for `2x^3`. The line that counts a letter's power was rewritten here. This is the one that matters most.
+  2. A function inside a function, next to another factor: right answers are lost.
+  3. `sin(2.01x)` marked right for `sin(2.02x)`.
+  4. `ln(0)` taken as 0.
+  5. `SIN(x)` in capitals no longer read as `sin(x)`.
 
 ## GRADES-6-8-1-first-batch (sha256 `593aac4082ef…`): TAKE once the full run is clean
 
@@ -86,7 +105,13 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
 - Raised: "as close as you can to √n" also accepts the second-nearest tenth when it is within 0.1 of the root. The tool tells the student so.
 - **Both patches:** ledger 0 against main, lint 0, their own 47 tests and 70 in six neighbouring files pass. Not run by me: the full suite, and the switched-off build, which audit eight is repeating.
 
-## PROVIDER-MOVE (sha256 `559b4b92ab50…`): TAKE WITH CHANGES, tests only
+## PROVIDER-MOVE (sha256 `6cc0052b5b65…`): TAKE once the combined full run is clean
+
+**Recut, everything owed is closed.** The seven faults that stayed green are red, and so are new ones for the headers, the tracing and the company written in the record. The 10 hostile replies were tried again with a moved address, an extra header and logging set in the environment: none had any effect. The first cut broke two older tests in `assignmentIntegratedAiWiring.test.mjs`; the lane found it too and changed the code, not the tests. Those pass, 78 of 78 in seven files.
+
+Raised: the new Honors test of the amount held compares it with the function that works it out, so halving that amount still passes.
+
+The rest of this section is the first cut, `559b4b92ab50…`.
 
 - **As shipped, nothing goes to Anthropic.** It takes two locks, a setting and a line of code, and no function names the new key until the second is turned.
 - **What a request can hold, traced field by field:** MathMaster's instructions, the lesson or question, and what the teacher typed. Nothing a student did reaches it. The teacher's own words are sent as typed, as today: a teacher who types a student's name sends it. (Lesson PDFs are cleaned of names first, also as today.)
@@ -102,7 +127,11 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
   7. The effort setting is dropped from the request.
 - **Raised:** the note in `anthropicModel.js` says every setting the library reads from the environment is given. `ANTHROPIC_CUSTOM_HEADERS` is still read (a header set there was sent), and so are the tracing settings, which can carry text if a tracer is ever added. Also, the amount held assumes two characters a token, which can be too little for text that is not in English.
 
-## LESSON-LINKS (sha256 `8164a218e821…`): TAKE WITH CHANGES
+## LESSON-LINKS (sha256 `ef30aef980a4…`): TAKE once the combined full run is clean
+
+**Recut, everything owed is closed.** A link in the added Honors question is asked about, and one press removes that question. The four walks that stayed green are red, and so are two new faults on the Honors question. An e-mail address is no longer listed. The slow text now takes 1 ms, and the missed endings I named are found. Still missed, raised only: a bare number address (`1.2.3.4/a`) and look-alike letters.
+
+The rest of this section is the first cut, `8164a218e821…`.
 
 - Its switch is off, and with it off no lesson is read for links.
 - **Owed:**
