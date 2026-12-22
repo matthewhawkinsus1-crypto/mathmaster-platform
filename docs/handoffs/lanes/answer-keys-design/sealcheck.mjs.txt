@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';import fs from 'node:fs';
+const {chromium}=createRequire(import.meta.url)('playwright');const b=await chromium.launch({args:['--no-sandbox']});
+const O='http://127.0.0.1:5213/tests/browser/everyQuestionRenders.html';
+const open=async()=>{const p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message.slice(0,140)));await p.goto(O,{timeout:120000});await p.waitForFunction(()=>window.__mmEveryQuestion,null,{timeout:120000});return p};
+const first=await open();const L=await first.evaluate(()=>window.__mmEveryQuestion.lessons());
+const items=L.flatMap(l=>l.questions.filter(q=>q.role==='dol').map(q=>({file:l.file,...q})));console.log(L.length,'lessons',items.length,'dol',items.filter(i=>i.family).length,'built per student');
+const read=(p)=>p.evaluate(()=>{const s=document.querySelector('main.mathmaster-question-stage');const t=s.innerText.replace(/\s+/g,' ').trim();return{t,n:s.querySelectorAll('input,select,button,textarea,math-field,canvas').length,svg:s.querySelectorAll('svg *').length,bad:/could not be|\{\{|\bundefined\b|\bNaN\b/.test(t)||Boolean(s.querySelector('[data-harness-boundary]'))}});
+const settle=async p=>{let a='',r;for(let i=0;i<14;i++){await p.waitForTimeout(180);r=await read(p);const k=r.t+r.n+r.svg;if(k===a&&!/Loading/.test(r.t))break;a=k}return r};
+const out=[];const q=[...items];const work=async(p)=>{for(let it;(it=q.shift());){const row={...it};for(const m of ['whole','whole2','sealed',...(it.family?['naive']:[])]){p.errs.length=0;try{await p.evaluate(([f,i,m])=>window.__mmEveryQuestion.show(f,i,{mode:m==='whole2'?'whole':m}),[it.file,it.index,m]);row[m]=await settle(p);if(p.errs.length)row[m].err=[...p.errs]}catch(e){row[m]={t:'THROW '+e.message.slice(0,100),bad:true,n:0,svg:0}}}out.push(row)}};
+await Promise.all([first,...await Promise.all([open(),open(),open(),open(),open()])].map(work));
+const same=(a,b)=>a.t===b.t&&a.n===b.n&&a.svg===b.svg;const tally={};
+for(const r of out){const k=r.family?'built per student':'fixed';const T=tally[k]??={n:0,noisy:0,sealedSame:0,sealedDiffers:0,sealedBroken:0,naiveBroken:0,wholeBad:0};T.n++;if(!same(r.whole,r.whole2))T.noisy++;if(r.whole.bad)T.wholeBad++;if(r.sealed.bad||r.sealed.err)T.sealedBroken++;else if(same(r.whole,r.sealed))T.sealedSame++;else T.sealedDiffers++;if(r.naive&&(r.naive.bad||r.naive.err))T.naiveBroken++}
+console.log(tally);const by={};out.filter(r=>r.sealed.bad||r.sealed.err||!same(r.whole,r.sealed)).forEach(r=>{(by[r.type]??=[]).push(r)});for(const t in by){const r=by[t][0];let i=0;while(r.whole.t[i]===r.sealed.t[i]&&i<r.whole.t.length)i++;console.log(t,by[t].length,'| controls',r.whole.n,'->',r.sealed.n,'svg',r.whole.svg,r.sealed.svg,'| whole:',r.whole.t.slice(Math.max(0,i-20),i+60),'| sealed:',r.sealed.t.slice(Math.max(0,i-20),i+60),r.sealed.err||'')}
+fs.writeFileSync('../seal.json',JSON.stringify(out));await b.close();

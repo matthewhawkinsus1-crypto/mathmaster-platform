@@ -1,0 +1,47 @@
+diff --git a/tests/browser/everyQuestionRendersMain.jsx b/tests/browser/everyQuestionRendersMain.jsx
+index 56670280b..14f8561c4 100644
+--- a/tests/browser/everyQuestionRendersMain.jsx
++++ b/tests/browser/everyQuestionRendersMain.jsx
+@@ -39,7 +39,11 @@ import {
+   prepareAssignmentForRuntime,
+ } from '../../src/platform/contract/storedAssignmentV5.js';
+ import { buildStudentFamilyContext } from '../../src/platform/generation/familyDelivery.js';
++import { splitQuestion } from '../../functions/shared/assignmentKeySplit.mjs';
++import { resolveFamilyQuestionInstance } from '../../functions/shared/questionFamilyInstance.mjs';
+ import '../../src/index.css';
++const varied=(q,m,l,i)=>{if(!m)return q;if(m==='naive')return splitQuestion(q).publicQuestion;let r=q;if(q.questionFamily){const x=resolveFamilyQuestionInstance({question:q,assignmentId:l.assignment.id,storageIndex:i,allocation:{seat:0,variant:0,stride:64,basis:'seated'}});if(x.error)throw new Error('resolve '+x.error);const {questionFamily,generator,familyDelivery,...rest}=x.question;r=rest;}return m==='sealed'?splitQuestion(r).publicQuestion:r;};
++const memo=new Map();const variedOnce=(...a)=>{const k=a[2].file+a[3]+a[1];if(!memo.has(k))memo.set(k,varied(...a));return memo.get(k)};
+ import '../../src/App.css';
+ 
+ MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
+@@ -90,13 +94,13 @@ window.__mmEveryQuestion = {
+       family: Boolean(question.questionFamily),
+     })),
+   })),
+-  show: (file, index, { everyPart = false } = {}) => new Promise((resolve, reject) => {
++  show: (file, index, { everyPart = false, mode = '' } = {}) => new Promise((resolve, reject) => {
+     const lesson = BY_FILE.get(file);
+     if (!lesson || !lesson.questions[index]) {
+       reject(new Error(`no question ${file}#${index}`));
+       return;
+     }
+-    const scene = { file, index, everyPart, nonce: `${file}#${index}#${everyPart ? 'all' : 'one'}#${Date.now()}` };
++    const scene = { mode, file, index, everyPart, nonce: `${mode}${file}#${index}#${everyPart ? 'all' : 'one'}#${Date.now()}` };
+     committed = (nonce) => { if (nonce === scene.nonce) resolve(scene.nonce); };
+     current = scene;
+     listeners.forEach((notify) => notify(scene));
+@@ -108,12 +112,12 @@ const sectionPolicy = (role) => getEffectiveActivityPolicy(role || 'classwork');
+ 
+ function QuestionScene({ scene }) {
+   const lesson = BY_FILE.get(scene.file);
+-  const question = lesson.questions[scene.index];
++  const question = variedOnce(lesson.questions[scene.index], scene.mode, lesson, scene.index);
+   const role = question.activityRole || 'classwork';
+   const policy = sectionPolicy(role);
+   const [record, setRecord] = useState(emptyQuestionRecord());
+   useEffect(() => { committed?.(scene.nonce); }, [scene.nonce]);
+-  const familyContext = buildStudentFamilyContext({
++  const familyContext = scene.mode && scene.mode !== 'naive' ? null : buildStudentFamilyContext({
+     assignment: lesson.assignment,
+     question,
+     storageIndex: scene.index,

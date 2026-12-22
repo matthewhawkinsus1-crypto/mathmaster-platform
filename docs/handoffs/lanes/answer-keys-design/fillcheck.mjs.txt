@@ -1,0 +1,17 @@
+import { createRequire } from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');const b=await chromium.launch({args:['--no-sandbox']});
+const O='http://127.0.0.1:5213/tests/browser/everyQuestionRenders.html';
+const open=async()=>{const p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message.slice(0,140)));await p.goto(O,{timeout:120000});await p.waitForFunction(()=>window.__mmEveryQuestion,null,{timeout:120000});return p};
+const first=await open();const L=await first.evaluate(()=>window.__mmEveryQuestion.lessons());
+const items=L.flatMap(l=>l.questions.filter(q=>q.role==='dol').map(q=>({file:l.file,...q})));
+const fill=(p)=>p.evaluate(async()=>{const s=document.querySelector('main.mathmaster-question-stage');const w=ms=>new Promise(r=>setTimeout(r,ms));
+ for(const m of s.querySelectorAll('math-field')){m.value='3';m.dispatchEvent(new InputEvent('input',{bubbles:true}))}
+ for(const i of s.querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([type=range])')){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'3');i.dispatchEvent(new Event('input',{bubbles:true}))}
+ for(const x of s.querySelectorAll('select')){if(x.options.length>1){x.selectedIndex=1;x.dispatchEvent(new Event('change',{bubbles:true}))}}
+ const seen=new Set();for(const r of s.querySelectorAll('input[type=radio],[role=radio]')){const g=r.name||r.closest('[role=radiogroup],fieldset')||r.parentElement;if(!seen.has(g)){seen.add(g);r.click()}}
+ await w(700);const sub=[...s.querySelectorAll('button')].filter(x=>/^Submit/.test(x.innerText.trim())).pop();return{t:s.innerText.replace(/\s+/g,' '),submit:sub?!(sub.disabled||sub.getAttribute('aria-disabled')==='true'):null}});
+const q=[...items],out=[];const work=async p=>{for(let it;(it=q.shift());){const r={...it};for(const m of ['whole','sealed']){p.errs.length=0;await p.evaluate(([f,i,m])=>window.__mmEveryQuestion.show(f,i,{mode:m,everyPart:true}),[it.file,it.index,m]);await p.waitForTimeout(700);r[m]=await fill(p);r[m].err=[...p.errs]}out.push(r)}};
+await Promise.all([first,...await Promise.all([1,2,3,4,5].map(open))].map(work));
+const t={};for(const r of out){const k=r.type;const c=t[k]??={n:0,submitOpenWhole:0,submitOpenSealed:0,submitDiffers:0,textDiffers:0,errors:0};c.n++;c.submitOpenWhole+=r.whole.submit===true;c.submitOpenSealed+=r.sealed.submit===true;c.submitDiffers+=r.whole.submit!==r.sealed.submit;c.textDiffers+=r.whole.t!==r.sealed.t;c.errors+=r.sealed.err.length>0}
+console.table(t);const d=out.filter(r=>r.type==='multiAnswer'&&r.whole.t!==r.sealed.t).slice(0,3);for(const r of d){let i=0;while(r.whole.t[i]===r.sealed.t[i])i++;console.log('|',r.whole.t.slice(i-40,i+50),'|',r.sealed.t.slice(i-40,i+50))}
+await b.close();

@@ -1,0 +1,11 @@
+import { device, tab, signIn, home, log, browser, text, at, ORIGIN, shot, truth } from './work.mjs';
+const c=await device();const p=await tab(c);
+await signIn(p,{id:'910001',first:false});await home(p);
+await p.goto(at('dol',3));await p.waitForTimeout(6000);log('DOL q3:',(await text(p,'.mathmaster-question-stage')).slice(0,600));
+const mem=await p.evaluate(()=>{const el=document.querySelector('.mathmaster-question-stage');const k=Object.keys(el).find(x=>x.startsWith('__reactFiber'));let f=el[k];const res=new Set();const scan=(o,path,d,seen)=>{if(!o||typeof o!=='object'||d>4||seen.has(o)||o instanceof Node)return;seen.add(o);if(o.questionId==='k3'&&Array.isArray(o.answerFields))res.add('depth path '+path+' -> '+o.answerFields.map(a=>/\{\{|\{[a-z]/i.test(String(a.answer))?'template':'computed value').join('/')+(o.solutionReview?' +worked solution':''));for(const key of Object.keys(o).slice(0,80))try{scan(o[key],path+'.'+key,d+1,seen)}catch{}};for(let i=0;f&&i<60;i++,f=f.return){scan(f.memoizedProps,'props',0,new Set());let h=f.memoizedState,j=0;while(h&&j<300){scan(h.memoizedState,'hook'+j,0,new Set());h=h.next;j++}}return[...res].slice(0,8)});
+mem.forEach(m=>log('  MEMORY',m));
+await p.goto(at('dol',1));await p.waitForTimeout(3000);const f=p.locator('.mathmaster-question-stage math-field').first();await f.click();await p.keyboard.type('7731',{delay:40});await p.waitForTimeout(800);
+const t=Date.now();await p.keyboard.press('Enter');await p.waitForTimeout(500);if(!/complete|submitted|Next|closed/i.test(await text(p,'.mathmaster-question-stage')))await p.keyboard.press('Enter');await p.waitForTimeout(4000);
+log('AFTER SUBMIT:',(await text(p)).slice(0,1500));const tr=await truth('910001');log('SERVER',JSON.stringify(tr.brief),tr.receipts.join());
+const vis=await p.evaluate(()=>Object.keys(localStorage).filter(k=>/7731|correct/.test(localStorage.getItem(k)||'')).map(k=>k.slice(0,50)));log('localStorage with answer or verdict',vis.join(' | '));
+await shot(p,'dol-after');await browser.close();process.exit(0);
