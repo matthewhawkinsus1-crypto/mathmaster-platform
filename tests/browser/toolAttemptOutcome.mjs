@@ -38,6 +38,8 @@
 //             Chromebook's DOL keeps it); an answer made with the key is spelled
 //             as the answer key is, and grades correct on both.
 // Exits non-zero on any failure.
+import { enterOneRegressionRow } from './support/regressionOneRow.mjs';
+
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 
@@ -72,7 +74,15 @@ const open = async (device, role, tool, prior = 0) => {
 // A wrong attempt, the way a student makes one.
 const attemptWrong = async (page, tool) => {
   if (tool === 'board') {
-    // Submit the board with its parts still empty; it asks first.
+    // Submit the board with one box filled and its other parts still empty; it
+    // asks first. (With nothing at all entered Submit is closed.)
+    // A phone draws one part at a time, so it is whichever box is on screen.
+    await page.locator('.mathmaster-tool-shell math-field:visible, .mathmaster-tool-shell input[type=text]:visible').first().evaluate((element) => {
+      if (element.tagName === 'MATH-FIELD') element.setValue('99');
+      else Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(element, '99');
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(150);
     // The board's Submit says its cost (student pass 3, D9): "Submit — uses 1 of 3 tries".
     const submitBoard = page.getByRole('button', { name: /^Submit — / }).first();
     await submitBoard.scrollIntoViewIfNeeded();
@@ -107,6 +117,8 @@ const attemptWrong = async (page, tool) => {
       });
     });
     await page.waitForTimeout(150);
+  } else {
+    await enterOneRegressionRow(page);
   }
   const button = page.locator('.mathmaster-tool-shell button[data-mm-enter-action="submit"], .mathmaster-tool-shell button[data-primary-answer-action="true"]').first();
   await button.scrollIntoViewIfNeeded();
