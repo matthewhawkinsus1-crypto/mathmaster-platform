@@ -1,0 +1,14 @@
+[
+{
+"key": "0da5c120c30aae2d",
+"at": "+31",
+"box": "b",
+"what": "Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"
+},
+{
+"key": "13e8700b0a9526ea",
+"at": "+396,10",
+"box": "b",
+"what": "Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"
+}
+]

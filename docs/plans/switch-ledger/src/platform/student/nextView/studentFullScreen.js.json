@@ -1,0 +1,8 @@
+[
+{
+"key": "3cb1645dfacc3b1d",
+"at": "+1,145 (added)",
+"box": "b",
+"what": "Slice 1c, a new later file: full screen on a press, remembered on the device per student. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"
+}
+]
