@@ -21,7 +21,7 @@ Raised by audit six, optional, not done: no test notices if a graph step shows i
 
 ## In the new student view
 
-Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `2608f7085af5deec9e98ef9e120afcc1796b405cafc4b6d5a2992e00e01655de`) is that check and its made-up lesson. It holds test files only and goes on top of the five; its full gate is running. The first cut, `d7e88b05`, turned `workViewOpenerCover` red (found by the preview lane): it changed a line of `fixture.js` that test reads. The new lesson now has a line of its own.
+Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `2608f7085af5deec9e98ef9e120afcc1796b405cafc4b6d5a2992e00e01655de`) is that check and its made-up lesson. It holds test files only and goes on top of the five; its full gate passed (22113 pass, 0 fail, 2 skipped). The first cut, `d7e88b05`, turned `workViewOpenerCover` red (found by the preview lane): it changed a line of `fixture.js` that test reads. The new lesson now has a line of its own.
 
 | Part | Where it sits | Result |
 | --- | --- | --- |
