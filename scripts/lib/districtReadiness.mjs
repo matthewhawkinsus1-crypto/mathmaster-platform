@@ -122,6 +122,13 @@
  *                                  once claimRequired will be on, else NOTED. The tool cannot see an address let in
  *                                  with no record and no label (INITIAL_TEACHER_EMAILS on the deployed functions,
  *                                  the root administrator before a first sign-in): the line says so. Counts only.
+ *  25. the scoped walks' indexes  the seven district-first indexes the scoped walks ask by
+ *                                  (scripts/lib/scopedWalkIndexes.mjs). The tool reads no index: NOTED, "not
+ *                                  read", unless the project's own list is handed in (--indexes <file>, the
+ *                                  JSON of Google's index list). Handed in: READY when all seven are there
+ *                                  and built; otherwise NOT READY once scopeJobWalks will be on, else NOTED,
+ *                                  naming each collection whose index is missing or still building. A list
+ *                                  that cannot be read as one is NOT READY.
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -156,6 +163,7 @@ import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblem
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
 import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
+import { SCOPED_WALK_INDEXES, judgeScopedWalkIndexes } from './scopedWalkIndexes.mjs';
 
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
@@ -246,7 +254,7 @@ export const readGoalWordsTtl = async ({ project, readField = null } = {}) => {
   }
 };
 
-export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null }) => {
+export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null, indexes = undefined }) => {
   const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
@@ -330,6 +338,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     rootAdministratorRecord,
     staffRecords,
     goalsOn: record.goalsOn === true,
+    // Line 25: the project's index list as handed in (undefined when none was), judged; nothing is read here.
+    walkIndexes: indexes === undefined ? null : judgeScopedWalkIndexes(indexes),
   };
 };
 
@@ -880,6 +890,26 @@ export const readinessLines = (facts) => {
         + `Before claimRequired goes on, each must have a staff record carrying this district (the backfill stamps a record: scripts/backfill-district.mjs). ${UNSEEN}`));
     }
   }
+
+  // 25. The seven indexes the scoped walks ask by (audit four's finding on R6, the lead's ruling of 2026-12-22).
+  // A scoped walk whose index is missing or still building fails, and only the function's log says so. The tool
+  // reads no index; it judges the project's own list when the operator hands it in.
+  const indexTopic = 'the scoped walks\' indexes are built';
+  const walkIndexes = facts.walkIndexes ?? null;
+  const once = willBe('scopeJobWalks') ? READINESS.NOT_READY : READINESS.NOTED;
+  if (!walkIndexes) {
+    lines.push(line(25, indexTopic, READINESS.NOTED, `not read: the tool reads no index. Hand in the project's own list (--indexes <file>) to have the ${SCOPED_WALK_INDEXES.length} judged`));
+  } else if (!walkIndexes.readable) {
+    lines.push(line(25, indexTopic, READINESS.NOT_READY, 'the file handed in (--indexes) is not the project\'s index list'));
+  } else if (!walkIndexes.missing.length && !walkIndexes.building.length) {
+    lines.push(line(25, indexTopic, READINESS.READY, `all ${SCOPED_WALK_INDEXES.length} are in the project's list and built`));
+  } else {
+    const said = [
+      walkIndexes.missing.length ? `missing: ${walkIndexes.missing.join(', ')}` : null,
+      walkIndexes.building.length ? `not built yet: ${walkIndexes.building.map(({ collectionGroup, state }) => `${collectionGroup} (${state})`).join(', ')}` : null,
+    ].filter(Boolean).join('; ');
+    lines.push(line(25, indexTopic, once, `${said}. With scopeJobWalks on, each of those collections' scheduled job fails at its first run until its index is built (firestore.indexes.json)`));
+  }
   return lines;
 };
 
@@ -906,6 +936,10 @@ export const readinessReport = (facts) => {
     project: facts.project,
     checkedAt: facts.checkedAt,
     ready: !lines.some((entry) => entry.status === READINESS.NOT_READY),
+    // What claimRequired was judged as (lines 21, 23 and 24): its --expect value when one was given, else this
+    // checkout's. The release that turns it on reads this (scripts/lib/releaseReadinessGate.mjs), so a report
+    // whose lines only noted what they found cannot pass for one that judged it.
+    judgedWith: { claimRequired: typeof facts.expect?.claimRequired === 'boolean' ? facts.expect.claimRequired : facts.switches?.tenancy?.claimRequired === true },
     record: {
       found: record.found === true,
       valid: record.found === true && !(record.problems?.length),
