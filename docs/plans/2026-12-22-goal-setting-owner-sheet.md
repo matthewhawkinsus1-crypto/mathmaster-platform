@@ -30,7 +30,7 @@ sees any of it today. The names in the pictures are made up.
 
 For the first two it says "Too few students to show numbers without names.", the words you approved. A copy with initials or names is not changed. It is built, off, and accepted by the audit.
 
-**The two wordings, also decided on 22 December (Q206).** Built, off, and with the audit.
+**The two wordings, also decided on 22 December (Q206).** Built, off, and accepted by the audit.
 
 1. In the last case, in a class of 10 or more, it says "Numbers are left out because they would describe every student."
 2. The teacher sees the same sentence on the screen, beside "Include students" while "No" is chosen, before they print.

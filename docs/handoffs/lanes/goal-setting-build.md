@@ -11,6 +11,13 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 20:01 UTC: E3-SMALL-NUMBERS-WORDS accepted; the T-TESS line is Q216
+
+- **E3-SMALL-NUMBERS-WORDS (`511a2aef…`): TAKE,** no change. FROZEN. With it, every evidence patch of this lane is accepted.
+- **The clash on main `32a5b9bb41f4`:** the audit confirms the one row of the plans page is all of it, for E2 and E3.
+- **The T-TESS line is with the owner as Q216.** The integrator recommends: "I may use this page as my own evidence for my appraisal. It is not a rating." If he says yes, it goes in at the January restack, with the tests that pin the line. Nothing is cut.
+- S2 is not started. Nothing is running in this lane.
+
 ## 2026-12-22 19:34 UTC: the January restack, all in one place (nothing cut now)
 
 What the restack of E1, E2 and E3 must settle:
