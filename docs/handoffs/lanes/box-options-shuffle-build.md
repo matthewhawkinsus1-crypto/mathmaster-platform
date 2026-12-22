@@ -121,8 +121,10 @@ The test that failed before for want of git history passes now that the history 
 
 ## Polish notes
 
-| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-| --- | --- | --- | --- |
-| Student Experience, a teacher's simulated My Math Path, a question whose boxes have their own options | Once this lands, the right option is still usually first there, though students see it moved | The preview does not match what a student gets | Teachers and instructional coordinators |
-| Honors polynomials and radicals Test, the synthetic division item that ends "Is x + 3 a factor of P(x)?" | Yes and No; either one is marked wrong | A right answer loses a third of the item | Honors Algebra II students, and a teacher checking the item in the Test preview |
-| District DOL 2 retest, question 12 (and 1, 7 and 11) | The numbers change from one version to the next, but the boxes' answers never do | A repeat of the item can be answered from memory | Algebra I students who take a retest |
+Newest first. This lane found these by running the server's code on the question banks. I did not open the screens.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student Experience, a teacher's simulated My Math Path, a question whose boxes have their own options (after this lane's cut lands) | The right option is still usually first, though students see it move. The preview does not match what a student gets | no | teacher, administrator | `src/platform/simulation/teacherPathRuntime.js:139` | none; the question banks only |
+| District DOL 2 retest, questions 1, 7, 11 and 12 | The numbers change from one version to the next, but the answers to the choice boxes never do. Question 12 is always Function, Not a function, Function | yes, if two versions are shown side by side | student, teacher | `functions/seeds/secureAssessments/algebra1_district_dol2.json` | none; the question banks only |
+| Algebra II Honors polynomials and radicals Test, or a teacher's preview of it, the synthetic division item that ends "Is x + 3 a factor of P(x)?" | Yes and No are both marked wrong, so a fully right answer scores 0.667. The answer-checker lane is repairing it | yes | student, teacher | `scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs:122` | none; the question banks only |
