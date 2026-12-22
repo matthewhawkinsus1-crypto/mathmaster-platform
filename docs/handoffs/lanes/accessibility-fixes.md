@@ -1,7 +1,8 @@
 # Lane: accessibility fixes
 
-**Where it stands:** eleven patches and one of tests are cut and gated (`accessibility-fixes/delivery.md`, with pictures). Each needs the owner's own yes.
-Nothing is applied to main. They are held for audit eight. The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
+**Where it stands:** fifteen patches and one of tests are cut on `main` `53cb8403cfd7`, and the last gates are running. **Do not use the patches on this branch yet:** they are the
+cut before, and its B, D and E had faults that the full suite and the browser journeys found. The new cut replaces them when its gates end. Nothing is applied to main.
+Each patch needs the owner's own yes. The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
 Branch `claude/lane-accessibility-fixes`, base `main` `d542afea7b2f`. The accessibility review
 (`claude/lane-review-accessibility`, `docs/handoffs/lanes/review-accessibility.md`) finds; this lane fixes.
@@ -61,9 +62,40 @@ Raised by the question-frame lane as true in **both** student views, and not in 
 ## Added after the check: the review's seventh part (22 December 2026, 16:13 UTC)
 
 - **F38** (My Math Path, high contrast): nobody holds it. Fixed here, patch K. The letters A to D turned out to be lost for **every** student in the light theme.
-- **F37** ("Larger text" enlarges the buttons but not the question, and the support report still says it was provided): nobody holds it. **Not fixed.**
-  It changes the size of nearly every student screen for every student marked inclusion, and the secure test and the report with it. It is a piece of work of
-  its own, and it touches files the question-frame lane is moving. The lead's call: who, and when.
+- **F37** ("Larger text" enlarges the buttons but not the question, and the support report still says it was provided): given to this lane by the integrator.
+  Patch M makes the page's root 20% larger for that student, once. Patch N lets a new record say so. The words for old records are the owner's (Q184), and nothing here changes the report.
+
+### What the three presentation supports record, against what a student gets (F37's question, asked of the others)
+
+All three are written "provided" when an assignment is opened, from the student's plan. Measured in the browser on a lesson question and on Home, on `53cb8403`.
+
+| Support | What the student got |
+| --- | --- |
+| Larger text | Some buttons. Not the question, the math, the answer box or Submit. Patch M |
+| High contrast | Light theme: edges of buttons and boxes 1.3:1 to 20:1, the question's words 10.5:1 to 16.1:1; small grey and coloured words unchanged (lowest 4.4:1). **Dark theme: fainter edges than without it**, 1.26:1 against 1.46:1, because they are fixed black: patch O makes them 14.9:1 or more. Home: no change in either |
+| Declutter | Nothing when an assignment opens. The "tries left" strip is hidden, once a try is used or the question closes. My Math Path records it and no code there changes anything for it |
+
+### Q191: what "Decluttered interface" could hide
+
+- **A question:** the lesson's header (dates, grade so far), points, section tabs, the number buttons beside the question list, Language tools, Work View, all toolbar buttons but Calculator and Hint.
+- **Home:** points, the grade so far, Finished, the class line.
+- **My Math Path:** the reason lines, "Grade so far" and its rule, topics below the sessions, the tabs but Path.
+
+**Recommended:** on a question, the lesson's header, points and number buttons, with the toolbar folded to Calculator, Hint and More; on Home, points and Finished; on My Math Path, the reason
+lines and the topics. Always kept: the task, Submit, tries left, save status, due times, any other support.
+
+### Q184: draft words for records already made
+
+- **High contrast:** "Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier."
+- **Decluttered interface:** "Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed."
+
+A record does not say which theme the student used, so the first cannot be made shorter for one student.
+
+## Order (the owner's priority of 22 December 2026: what a district's evaluator meets first)
+
+Teacher first (E, D, F), then sign-in (A), then shared student code (M and N larger text, I, L, B, H, K, C), Live Challenge (G), and J last. D and E are tested in the new teacher view as
+well as the classic one. Sent on, as routed by the integrator: F9 to polish-fixes; F26 to teacher-view-standard; G1 (fixed in shared code), G2, F5 and the rest of F6 to
+the question-frame lane.
 
 ## What became of each finding
 
@@ -77,17 +109,21 @@ Raised by the question-frame lane as true in **both** student views, and not in 
 | F | F8, F15 (Pre-Flight), F18 |
 | G | F10, F11, F12, F24 |
 | H | F13, F25, G1 |
-| I | F1, F2, F29 |
+| I | F1, F29 |
 | J | F6, the cut word only |
 | K | F38 |
-| Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 and G2 (no criterion failed; below); F37 (above) |
+| L | F2, on its own because the owner will see it on nearly every screen |
+| M, N | F37: the size, and what a new record says |
+| O | High contrast in the dark theme: edges of buttons and boxes |
+| Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 and G2 (no criterion failed; below) |
 
 ## Polish notes (raised only)
 
 - F31, STAAR on a sideways phone: layers in the wrong order. G2, "Graph a line" and step by step: the keyboard starts on Hint, not on the work.
-- From Home, a card that opens a teacher's screen still shows the full-page wait the first time. Patch E covers the navigation, not those.
+- In the classic view, a card on Home that opens a teacher's screen still shows the full-page wait the first time. Patch E covers the navigation, not those.
 - Text boxes in a dialog drawn outside the page's root are not reached by the rule for box edges (patch I). They were not measured.
-- High contrast in an assignment sets the edges of boxes to black in both themes (`App.css`), which would be lost on a dark page. Read in the code, not measured.
+- With larger text on a phone (390 wide), the section tabs stand in four rows above the question.
+- The words "Press Enter to go" under "Choose a question" are drawn over the page, so they can cover the line below.
 - The ring that the math box's wrapper cut off (F1) was found by looking at a picture: the first measurement had passed it. Other controls inside a box that cuts
   off what leaves it were not swept for the same fault.
 - In the last seconds of a Live Challenge round the clock pulses for up to 10 seconds. Reduced motion stops it.

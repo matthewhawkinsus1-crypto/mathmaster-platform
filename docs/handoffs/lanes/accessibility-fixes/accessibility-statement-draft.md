@@ -30,7 +30,10 @@ window the size of a school laptop at 200% zoom; and extra text spacing.
 | Some errors do not say which box they are about, and a failed sign-in can be off the screen at 200% zoom | The same |
 | Pale edges on text boxes, and red text that is a little too light | The same |
 | STAAR practice view: some of its color choices are hard to read | Fixed separately; waiting for the owner's yes |
-| **"Larger text" enlarges the buttons but not the question**, and the support report still says it was provided | **Not fixed** |
+| **"Larger text" enlarged some buttons but not the question**, and the support report said it was provided | The size is fixed and tested, waiting for the owner's yes. **Older reports still say it.** Labels inside graphs do not grow |
+| **"High contrast" makes the edges of buttons fainter in the dark theme** | Fixed and tested; waiting for the owner's yes |
+| "High contrast" leaves small grey words as they were, and does not change Home | Not fixed |
+| **"Decluttered interface" changes almost nothing**, and is recorded as provided | Waiting for a decision: what it should hide |
 | At 200% zoom on a small laptop, the bars leave little room for the question | Partly fixed: a cut word is whole. The room is not |
 | Some graph colors on a dark page | Waiting for a decision |
 
