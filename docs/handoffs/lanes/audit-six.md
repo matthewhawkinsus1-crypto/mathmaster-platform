@@ -21,7 +21,7 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
-## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once my browser drivers and a full suite pass
+## LIVE-CHALLENGE-SOUND, second cut (`claude/lane-live-challenge-sound` at `3697bf825`): nothing owed; TAKE with the owner's own yes, once a full suite passes
 
 sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. It replaces the row for the old cut below. No switch: teachers and students hear the change as soon as it is out.
 - **It does what the lane says the owner asked.** The teacher's computer plays the music, "new leader" at most once at the end of a round, and "challenge complete". Every effect is off there. A student's device plays 3, 2, 1, GO and that student's own right or wrong answer, with a Sound on/off button. The dry run and the practice screens make none.
@@ -31,9 +31,9 @@ sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. I
 - **Planted faults:** eight red (effects on the teacher's computer, one more announcer line, an open Pace Race counted as ended, "new leader" repeating, both tabs playing, a sound on a board change, sound off ignored, part credit sounding wrong).
   One green, optional: a Sound button that does nothing when pressed.
 - **For the owner:** sound starts on, and a wrong answer can be heard by neighbours. In the Rush games and Graph the Line the button is covered during a round. "New leader" speaks only when first place changes, so not after every round.
-- **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. **Running:** liveChallengeShellQa, liveChallengeTeachingQa, liveChallengeProjectorPrivacyQa. **Not run by me:** the full platform suite (the lane reports 22,085 pass), and real speakers.
+- **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. Browser drivers, all pass: liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks). **Queued:** the full platform suite (the lane reports 22,085 pass). **Not run:** real speakers.
 
-## Teacher-boundary fixes 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `b5d281dfbb21`): 1b and 1c TAKE WITH CHANGES, 1a and 2 wait for the full suite
+## Teacher-boundary fixes 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `b5d281dfbb21`): 1b, 1c and 2 TAKE WITH CHANGES, 1a waits for the full suite
 
 1a, 1b and 2 are unchanged since `772e6b78e`. All four of their sha256 match (`69c08ace332d`, `-880` `cc4a5d0a3979`, `8c69a8a43061`, `4670c2de7fea`), and so do the trees on `dc3ce3280282` and `7f193d5c404e`.
 Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f469947abaf`). The ledger is clean on each.
@@ -51,7 +51,9 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 - **Owed, wording:** the refusal says to ask the administrator which classes the Test is assigned to. That mends neither case. The administrator can open the Test, and the message should say that.
 - **Suggested:** without 1a, a teacher who empties the class list can still archive the Test, because the no-class path skips the new check.
 
-**2, GRADE-MONITOR-OWN-CLASSES (functions): nothing found.** A disabled student of one's own stays listed. Cost: one read per student taught each time the monitor opens.
+**2, GRADE-MONITOR-OWN-CLASSES (functions): TAKE WITH CHANGES.** What it does is right, but it turns the platform suite red, alone on main as well: `tests/platform/singleClassGuard.test.mjs` allows one query of student records by class in `classroomFunctions.js`, and this adds a second.
+- **Owed:** ask without a new class query; the test's own rule is not to raise its count. Reading the roster rows of the students on the caller's own rows, and asking `classIdsOfStudent`, would do it.
+- A disabled student of one's own stays listed. Cost: one read per student taught each time the monitor opens.
 
 **1c, TEACHER-SEES-OWN-CLASSES (browser; owner's yes): TAKE WITH CHANGES.** sha256 `685018cf4944`; tree `4f5797f8eb24` on `dc3ce3280282` (matches) and `cbe106c9f653` on main `c874fbe1d87f`. Ledger and lint are clean.
 - **Owed: keep the order of a lesson's classes.** In the setup editor, any tick puts the other teacher's classes first: on a lesson of [mine, theirs], "Select all" gives [theirs, mine, my second]. With 1a in, that hands the class list to the colleague. A test must hold the order.
@@ -66,7 +68,7 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 **Planted faults in 1a:** eleven, all red (any teacher let in, the administrator left out, the class list open to any class's teacher, a change riding on a folder, folders closed, the limit moved or removed, the Library closed, the second or sixth class forgotten, an unverified address).
 **Planted faults in 1b and 2:** seven, all red (the check never asked, the newest record deciding, a deleted class refusing, the student's own class not looked up; rows or the waiting count unfiltered, the root administrator filtered).
 **All four rules patches together on main** (1a, both rules-reads patches and FIRST-REVIEW-READ's option): 481 of 481.
-**Still running:** the full platform suite with `tests/tools` on one tree that carries everything (`c0b61f5ca97b`, ledger clean).
+**The full platform suite** on one tree that carries everything (`c0b61f5ca97b`, ledger clean): two of its four parts are done, 10,825 tests, and patch 2's is the only failure. The other two parts and `tests/tools` are running.
 
 ## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
 
