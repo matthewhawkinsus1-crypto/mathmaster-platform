@@ -5,24 +5,32 @@ Every number below is this lane's own unless it says otherwise. Product code and
 
 **22 December.** The student lanes cut their patches again during this audit. The verdicts are for the hashes in this table, on main `53cb8403c`. A later cut needs its difference read.
 
-**Every student view TAKE below is on hold** (the integrator, 22 December) until SV-0 and TV-1 are in.
+**Every student view TAKE below SV-0 and TV-1 is on hold** (the integrator, 22 December) until those two are in.
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
 | SV-0 a secure Test takes the frame away | `52fde61b8780` | **TAKE** |
 | TV-1 no navigation over a practice test | `6a615e9457ff` | **TAKE**, right after SV-0, with the owner's yes |
-| SV-3-1, SV-3-2, SV-3-3 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725` | **TAKE WITH CHANGES** |
-| SV-4-1, SV-4-2 Home | `615ba8089487`, `d0ad905ecb47` | **TAKE**, after SV-3 and with 1c |
-| 05-A question frame | `72d3f394c639` | **TAKE WITH CHANGES** |
-| 05-C the Up place | `45c92eba8a83` | TAKE, with 05-A |
-| 05-D one full screen | `f81613a6466f` | Does what it says; must land with 1c. Not gated by its lane |
-| 05-E short window | `075a8518cda6` | **DO NOT TAKE this cut:** it does not apply |
-| SV-1c frame, SV-2a, SV-2c, SV-2d | `e5616351c6e3`, `10fc7e224b00`, `874df9658d3c`, `c794b803616b` | Nothing blocking found; no verdict until the lane sends them as gated |
-| SV-2b Grades | `6b6a68deb7bd` | No verdict yet; two tests will be owed |
-| SV-2b-join "Hide grade" | `20f3a7acab87` | Works; must land with 2b. No verdict until gated |
-| SV-4-3 Home on demand | `3049886fa1c1` | Not audited |
+| T-1 secure navigation check | `8ae4454d87a8` | Read: nothing loosened. Runs under way |
+| SV-3-1, 3-2, 3-3, 3-4 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725`, `3780581b15c4` | **TAKE**, the four together, with 1c |
+| SV-4-1, 4-2, 4-2b Home | `615ba8089487`, `d0ad905ecb47`, `13806370ef96` | **TAKE**, after SV-3, with 1c |
+| 05-A question frame | `6148989e9753`; for the landing order `83cf6c717284` | **TAKE**, with 05-C, 1c and 05-D |
+| 05-C the Up place | `45c92eba8a83` | **TAKE**, with 05-A |
+| 05-D one full screen | being cut again | The earlier cut did what it says; must land with 1c |
+| 05-E, 05-F, 05-G | | With audit eleven |
+| SV-1c, 2a to 2d, the Hide join | being cut again | Read on the earlier cuts; nothing blocking found |
+| SV-4-3, and the places lane's slice 6 | | With audit eleven |
 
-**One full platform suite is still owed, on the final stack.** Mine ran on the earlier cuts. The stack is not final: it holds an older 05-A.
+**One full platform suite is still owed, on the final stack** with 1c to 2d and 05-D, which are being cut again.
+
+## Slices 3, 4 and 5 in landing order
+
+SV-3-1 to 3-4, SV-4-1, 4-2, 4-2b, 05-A, 05-C on main `53cb8403c`, last tree `004cd7c1f6f6`, all as stated.
+
+- Full platform suite: 22,146 tests, 22,144 pass, 0 fail, 2 skipped.
+- Switch off, the build is main's, file for file. Ledger and lint exit 0.
+- Browser, switch on: the question frame 193 of 193, Assignments and Home 70 of 70.
+- Leaving a secure Test, with SV-0 and TV-1 added: 150 checks pass. One run could not start: a practice test on a phone, because without 1c a phone has no way to Tests.
 
 ## Leaving a secure Test (SV-0 and TV-1, on main `4d3a1e29f206`)
 
@@ -48,13 +56,13 @@ Each time a student left, nothing was asked, no integrity event was recorded and
 
 **SV-3 and SV-4 must land with 1c.** Without it, a phone's Home and Assignments have no way to Tests or Rewards: the older navigation is gone and "More" is not there yet.
 
-## All of them together
+## All of them together, on the earlier cuts
 
 Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen patches apply, and every tree matches the one stated (last: `51049540110f`).
 
 **My first joined tree did clash, and the lanes have fixed it.** On the earlier cuts the full suite gave 22,209 tests, 22,189 pass, 18 fail, 2 skipped. None of the 18 came from the teacher patches. Ten were two lanes' different ways to put a new screen in today's place. The new stack has one way.
 
-**On the new stack:**
+**On that thirteen-patch stack** (the frame lane's `776ada462`):
 - **Switch off:** every built file is main's own except My Rewards, which is 2a's stated move. First load is the same to the byte as written, and compressed with file names held still.
 - Ledger, lint and exact build exit 0.
 - 467 student-area test files: 4,698 tests, 4,696 pass, 2 fail (`staarShell`, `workViewOpenerCover`). Both come from the older 05-A in the stack and pass on the newest one.
@@ -62,32 +70,24 @@ Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen p
 
 ## SV-3, Assignments and the assignment page
 
-**Owed**
-1. **One sentence is untrue** (`StudentNextAssignment.jsx`, line 222): "Counts what you have answered. Unfinished sections count when the assignment closes." The grade already divides by every required question. On the same screen a student with 100% on the only section they answered sees 17%. The words come from mock-up 03, so tell the owner they were wrong there.
-2. **Tests for two held grades.** Showing Classroom's grade, or the Test Cycle breakdown, while the teacher holds feedback left every test green. The code is right today.
-
-**Suggested tests** (each fault stayed green): paused work can be continued; "Try again" on a row opens the graded work; the last student's Late Pass uses are kept on a shared Chromebook.
+**Nothing owed.** SV-3-4 answers both findings. The untrue sentence now reads "Questions you have not answered yet count as 0 for now", which is how the grade is figured, and shows only while some are unanswered. Ten faults of mine, all red; five were green before.
 
 **Reads, counted:** Assignments asks for two things today's view does not, the student's own Late Pass uses and the class's Late Pass policy. The lane says so.
 
 ## SV-4, Home
 
+**Nothing owed.** SV-4-2b puts the word "estimate" beside the projected TEAMS grade on every size.
+
 - **Reads, counted:** one more than today, the student's own Late Pass uses, after Home has painted.
-- **For the owner:** on a phone, Home shows the projected TEAMS number without the sentence that says it is an estimate. The laptop and Grades keep it. The lane lists this.
-- **Suggested tests** (green faults): a hidden projected grade shown; the Class Points celebration missing on a phone; the Live Challenge invite never drawn.
+- **Suggested tests** (green faults; the lane plans them for its next Home patch): a hidden projected grade shown; the Class Points celebration missing on a phone; the Live Challenge invite never drawn.
 
 ## 05-A, the question frame
 
-Tree `533d7b6f65f0` matches. Switch off, the build is main's, file for file. Its whole browser check passes: 193 checks.
+**Nothing owed on 05-A itself.** Its tests now catch Classroom's grade shown while held, or while Classroom hides it.
 
-**Owed**
-1. **A test for Google Classroom's grade**, held by the teacher or hidden by Classroom. I removed each rule in this cut and its platform tests stayed green. The code is right today.
-2. **05-D must land with 1c.** Without it, leaving a question forgets a student's full-screen choice, and two ways out show whenever the top bar's file arrives after the question's. I made both happen, and 05-D fixes both. The lane lists both.
-3. The full platform suite, which the lane says has still to run.
-
-**Suggested tests** (green faults): the frame's Next goes back (the browser check catches it); what the frame holds is cleared when a question closes.
-
-**05-E:** `git apply` refuses it on the newest A and C (the ledger record of `StudentQuestionFrame.jsx`). It was cut on the A before. Cut it again.
+- **05-D must land with 1c.** Without it, leaving a question forgets a student's full-screen choice, and two ways out show whenever the top bar's file arrives after the question's. I made both happen, and the earlier 05-D fixed both. The lane lists both.
+- **The new source for a frame that arrives late:** two faults of mine. The browser check catches both, the platform tests neither.
+- **Suggested test:** the lesson handing the frame the wrong Next is caught only in the browser.
 
 ## 1c to 2d, the frame, Grades and Late Passes
 
