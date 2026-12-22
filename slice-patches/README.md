@@ -1,6 +1,6 @@
 # Built-in AI: the patches
 
-From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `4d3a1e29f`, and give the tree `afa4dd45cde9`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
+From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `4d3a1e29f`, and give the tree `b24e889eb72f`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges and is released? |
 | --- | --- | --- | --- |
@@ -33,12 +33,12 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 
 | | HONORS-BUILDER-OFF | PROVIDER-MOVE | LESSON-LINKS | INSTRUCTION-ALARMS |
 | --- | --- | --- | --- | --- |
-| Tree after applying | `e2ea58bd20e1` | `9f787ff40a03` | `21ba309ce8f3`; after PROVIDER-MOVE `10315440dd09` | `ebfc310082c6`; after all three `a2e055effd22` |
+| Tree after applying | `e2ea58bd20e1` | `fe9d07eaaf61` | `21ba309ce8f3`; after PROVIDER-MOVE `38bc8becb851` | `ebfc310082c6`; after all three `adf07eb56079` |
 | Switch ledger | 0 | 0 | 0 | 0 |
 | Lint | 0 | 0 | 0 | 0 |
 | Build | 0 | 0 | 0 | no product file changed |
 | First load | within the baseline, no bytes added | the same | the same | the same |
-| Its own faults, planted one at a time | 8 of 8 fail a test | 27 of 27 | 18 of 18 | 11 of 11 |
+| Its own faults, planted one at a time | 8 of 8 fail a test | 33 of 33 | 18 of 18 | 11 of 11 |
 | `npm run test:platform` | 22,085 pass, 0 fail, 2 skipped | not finished | not finished | not finished |
 
 **TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `4d3a1e29f`: not finished.
@@ -51,7 +51,7 @@ sha256:
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
 3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
 ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.patch
-6cc0052b5b6584feff6491d37e51969acd79ee9aedef87d3fad62936d4dc4336  PROVIDER-MOVE.patch
+b856c2273b044d3ee0aaa0525ccf0961f2f6b2f424c4570bca0ef2e4debe1509  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 ```
 
@@ -66,7 +66,7 @@ ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.p
 ## After audit ten's first reading (22 December)
 
 - **LESSON-LINKS:** a link in the Honors question an AI adds is now asked about. That question is kept beside the lesson, so the check had missed it. "Remove the added Honors question" takes the whole question out. An e-mail address is no longer listed as a web link. Eleven more endings are known (33 now). A very long text is read in about a millisecond. Four places the check reads now have tests.
-- **PROVIDER-MOVE:** a test for each of the seven faults it found. Extra headers and tracing can no longer come from the server's environment. The two suggested Honors tests are in this patch, so HONORS-BUILDER-OFF is unchanged.
+- **PROVIDER-MOVE:** a test for each of the seven faults it found, and one that the record names the company that was asked, with Anthropic on or off. Extra headers and tracing can no longer come from the server's environment. The two suggested Honors tests are in this patch, so HONORS-BUILDER-OFF is unchanged.
 - **PROVIDER-MOVE failed three older tests, which this lane found by running more of the suite.** Two read the source for the Google key and the word "gemini". One asks every script to load the repository's safety guard first, and the key-test script did not. The code was changed. The tests were not.
 - **Left as it is:** the amount held for a request counts two characters to a token, which can be too little for text that is not in English. The real cost is still what is charged.
 

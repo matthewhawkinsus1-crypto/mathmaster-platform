@@ -1215,10 +1215,10 @@ index 000000000..b8dceafad
 +process.exitCode = await main();
 diff --git a/tests/platform/anthropicProvider.test.mjs b/tests/platform/anthropicProvider.test.mjs
 new file mode 100644
-index 000000000..ffcac6a80
+index 000000000..019f6b4e3
 --- /dev/null
 +++ b/tests/platform/anthropicProvider.test.mjs
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,256 @@
 +// EVERY TEACHER AI REQUEST CAN GO TO ANTHROPIC, AND NONE DOES UNTIL TWO LOCKS ARE TURNED
 +// (the owner's AI-13 of 2026-12-22; docs/plans/switch-ledger/notes/provider-move.md).
 +//
@@ -1265,12 +1265,13 @@ index 000000000..ffcac6a80
 +  return network.answer();
 +};
 +
-+const today = { sent: 0 };
++const today = { sent: 0, down: false };
++const downIfAsked = ({ AssignmentAiError }) => { if (today.down) throw new AssignmentAiError('unavailable', 'down', {}); };
 +const load = (bound) => ({ standIns: {
 +  './config': (real) => ({ ...real, ANTHROPIC_KEY_BOUND: bound, readAnthropicApiKey: () => KEY }),
 +  './lib/config': (real) => ({ ...real, readOpenAiApiKey: () => 'today', readGeminiApiKey: () => 'today' }),
-+  './lib/assignmentAi': (real) => ({ ...real, callOpenAiAssignmentAuthor: async () => { today.sent += 1; return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
-+  './lib/geminiAssignmentAi': (real) => ({ ...real, callGeminiAssignmentAuthor: async () => { today.sent += 1; return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
++  './lib/assignmentAi': (real) => ({ ...real, callOpenAiAssignmentAuthor: async () => { today.sent += 1; downIfAsked(real); return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
++  './lib/geminiAssignmentAi': (real) => ({ ...real, callGeminiAssignmentAuthor: async () => { today.sent += 1; downIfAsked(functionsRequire('./lib/assignmentAi.js')); return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
 +} });
 +const FILES = Object.fromEntries([true, false].map((bound) => [bound, {
 +  authoring: { file: 'authoringFunctions.js', nowMs: NOW, fresh: true, load: load(bound) },
@@ -1378,6 +1379,26 @@ index 000000000..ffcac6a80
 +    assert.deepEqual([run.lines[0].costMicros, run.lines[0].tokensIn, run.lines[0].tokensOut, run.lines[0].outcome], [COST, 31000, 9000, 'ok']);
 +    assert.deepEqual([run.audits[0].provider, run.audits[0].model], ['anthropic', ANTHROPIC_MODEL.id]);
 +    assert.ok(!JSON.stringify(run.after).includes(KEY));
++  }
++});
++
++test('the record names the company that was asked, and only it, whether it answered or failed, and with Anthropic on or off', async () => {
++  const TODAY = { authorAssignmentWithAI: 'openai', repairAssignmentQuestionWithAI: 'openai', authorHonorsAssignmentWithGemini: 'gemini' };
++  const OFF = { 'platformSettings/honorsAiBuilder': { allowed: true } };
++  for (const name of Object.keys(CALLS)) {
++    for (const [seed, company, asked] of [[OFF, TODAY[name], [1, 0]], [ON, 'anthropic', [0, 1]]]) {
++      for (const down of [false, true]) {
++        today.down = down;
++        try {
++          const run = await call(name, seed, down ? { answer: refused(529, 'overloaded_error') } : {});
++          const what = `${name}, ${company}, ${down ? 'down' : 'answered'}`;
++          assert.equal(Boolean(run.failed), down, `${what}: ${run.failed?.message}`);
++          assert.deepEqual([today.sent, network.sent.length], asked, what);
++          assert.deepEqual(run.audits.map(({ provider, outcome }) => [provider, outcome]), [[company, down ? 'failure' : 'success']], what);
++          assert.equal(run.audits[0].model === ANTHROPIC_MODEL.id, company === 'anthropic', what);
++        } finally { today.down = false; }
++      }
++    }
 +  }
 +});
 +
