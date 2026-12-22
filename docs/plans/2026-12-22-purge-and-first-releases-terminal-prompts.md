@@ -136,6 +136,12 @@ THE RULES
    STOP if: the plan is REFUSED; a "Left out:" line appears; the district's record is
    anything but "none yet"; any number differs from the rehearsal's; or the accounts
    number is more than <ACCOUNTS_COUNT> (an account not in the backup would be deleted).
+   Do NOT stop on a lower number, but REPORT it as a finding of its own: a number LOWER
+   than <ACCOUNTS_COUNT> means sign-in accounts the purge will LEAVE (an account no roster
+   row leads to: never linked, unlinked, or the retired half of a combined account), and
+   --verify will still say PASS. Say how many, and I decide before the purge what is done
+   with them. After the purge, list what remains in Authentication by count only (teachers
+   and administrators expected); anything else is left over and is reported, not deleted.
 
 6. MY YES (this is Q3)
    STOP here. Tell me: students, classes, accounts, the numbers by collection, every

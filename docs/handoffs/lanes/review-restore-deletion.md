@@ -1,0 +1,387 @@
+# Review: restore and deletion
+
+**Lane:** `claude/lane-review-restore-deletion`, from `main` at `d9b7ad8b5`. 22 December 2026.
+**Question:** can the company (a) get a district's data back after a disaster, and (b) delete what it promises to delete, sign-in accounts included?
+
+**How it was checked.** The repository, and the Firestore, Auth and Storage emulators with made-up districts. Nothing was read from or written to a real project. "SHOWN" means a run here did it; "READ" means it comes from code or documents.
+
+**Short answer.** Deleting a rostered student's records works well and the purge tool's own suites are green (purge 29 of 29, deletion 47 of 47). Three things are not ready for a paying district: an ended district's Google accounts cannot be deleted by any tool, there is no restore procedure or backup older than 7 days, and several kinds of account or name survive a deletion that reports success.
+
+## The table
+
+| # | Severity | Finding | How sure |
+|---|---|---|---|
+| 1 | **BLOCKER** | No tool can delete the Google sign-in accounts of an ended district's students; the certificate says complete | SHOWN |
+| 2 | **BLOCKER** | No backup older than 7 days, no written disaster restore, no restore ever rehearsed | READ |
+| 3 | SERIOUS | After any restore, nobody can tell which students had been deleted, so they come back | READ |
+| 4 | SERIOUS | The student purge leaves accounts the roster does not lead to; `--verify` says PASS | SHOWN |
+| 5 | SERIOUS | A finished Live Challenge room keeps a deleted student's name; `--verify` does not see it | SHOWN |
+| 6 | SERIOUS | A combined (retired) second account survives a one-student deletion and a class purge | SHOWN |
+| 7 | SERIOUS | Sign-in accounts have no routine backup; teacher accounts have none at all | READ |
+| 8 | MINOR | A stale address on one roster row deletes another, out-of-scope student's Google account | SHOWN (reach unproven) |
+| 9 | MINOR | After a partial failure the receipt calls a short account count exact | SHOWN |
+| 10 | MINOR | A district purge can orphan uploaded lesson PDFs in Storage | READ |
+| 11 | MINOR | The data map and the deletion's coverage test disagree with the code in places | SHOWN / READ |
+
+**For the live fresh-start purge** (being rehearsed now): findings 4 and 6 apply. See "Before the live purge" at the end.
+
+---
+
+## 1. BLOCKER: an ended district's Google accounts cannot be deleted
+
+**Evidence.** `scripts/lib/districtAccountPurge.mjs` `accountVerdict` (about line 165) proves a student account only when its uid is `student:<ID>`. A Google student's uid is random, so the verdict is `unproven`. The export holds the proof (`studentDirectory/{email}` with `uid` and `studentId`, written by `linkGoogleAccount`), but the tool never reads that collection.
+
+**Run.** Emulators, a made-up ended district with two students, one of whom also signs in with Google and is linked as the app links them. `export-district-data.mjs`, then `purge-district-accounts.mjs` (list, then `--plan`), then `purge-district-data.mjs`:
+
+```
+Deleted 2 student and 1 teacher sign-in accounts and 0 stored files of district "south-test".
+1 looked like the district's and were NOT deleted, because they could not be proven: see the certificate.
+accounts left: [ 'g-kid2 <kid2@south-test.example.org>' ]
+```
+
+The certificate opens with "Every sign-in account and stored file that the district's export proves is the district's has been deleted" and records `complete: true`. The account is named further down.
+
+The student purge cannot be used instead: `districtCheck` (`scripts/lib/studentPurge.mjs`) refuses a district whose status is not `active`. After the record purge, the `studentDirectory` rows are gone from the database, so only the export can still prove whose the account is.
+
+**Who is affected.** Every Google-signing student of a district whose contract ends: name and school address stay in the sign-in service. In a district that uses Google Classroom that is likely most students.
+
+**Why the tests miss it.** `tests/integration/districtExportPurge/accountsPurge.test.mjs` seeds only ID-and-PIN students.
+
+**Smallest fix.** In `accountVerdict`, also prove an account that an exported `studentDirectory` record names: same uid, same address, claims naming that record's student, and that student in the export. Accounts that signed in and never linked stay unprovable (finding 4).
+
+**Patch (cut, not applied): `slice-patches/district-google-accounts.patch`.**
+- sha256 `c4cf56d4529beb0efb639f6aa75dc12ee4a934c2ab53e44855345f4e1ca69019`. Applies to `main` at `dc3ce3280`; tree with it applied `682ee2b72fc5fa2d712ffba01ec1cb64974b11d3`.
+- It proves a Google account only when one exported `studentDirectory` record names it and the address, claims and exported student all agree. Student and teacher counts now follow what was proven, not the uid's spelling. The certificate's "what this cannot prove" gains a line for accounts with no directory record, which are still left.
+- Run on that tree: account purge unit and operator guard tests 27 of 27, district export/purge emulator suite 6 of 6, switch ledger clean, lint of the three files clean.
+- Planted faults, run on `d9b7ad8b5` (the three files are unchanged since): dropping the claims check, the address check or the directory read each turned a unit test red; a planted fault also turned the emulator suite red.
+- Full `npm run test:platform` on `d9b7ad8b5` with the patch: 22027 pass, 1 fail. The failure was this container's shallow clone being too short for `testsAffected.test.mjs`; with full history that file passes 5 of 5. The full suite was not run again on `dc3ce3280`.
+
+## 2. BLOCKER: there is no disaster restore
+
+**Evidence.**
+- `docs/commercial/owner-decisions.md` (the branch `claude/district-platform-phase2`, "Backups"): point-in-time recovery is on with 7-day retention, **scheduled backups are off**. The owner accepted "daily backups kept 14 days" on 2026-12-10; it had not been switched on at that note. Not checked against the console by this lane.
+- No page says how to restore after an accident. The only restore commands in the repository are the purge's "way back" (runbook 1b), for undoing one purge from one export taken for it.
+- `docs/commercial/security-questionnaire-answers-draft.md` HLDR-01 answers "A disaster recovery plan?" with "No".
+- Neither `firestore import` nor `auth:import` has been run for real (`docs/handoffs/district-platform-lead.md` line 397).
+
+**Who is affected.** Every district. Damage noticed more than 7 days later (a bad script, a bad release that corrupts grades over two weeks) has no copy to go back to, except a manual export if one happens to exist. Point-in-time recovery belongs to the database: whether it survives deleting the database must be checked, and delete protection is not recorded anywhere.
+
+**Smallest fix.** The owner switches on daily backups and delete protection (commands in the rehearsal script below), and one restore is rehearsed. The proposed page section below is a starting procedure.
+
+## 3. SERIOUS: a restore brings deleted students back, and nothing says who they were
+
+**Evidence.** `docs/plans/2026-12-13-deletion-and-purge-state.md` line 60: "the deletion must be run again after any restore". But a deletion deliberately keeps no id: the audit entry is `deleted-student:<random receipt>` with counts (`functions/accountsFunctions.js`, `finishPermanentDeletion`). The receipt cannot be matched to a restored roster row, which was saved before the receipt existed. A purge run leaves a plan file naming students on the operator's machine; a deletion from the admin screen leaves nothing.
+
+**Who is affected.** A family told their child's records were deleted.
+
+**Smallest fix.** A private deletion ledger outside the database (for example one object per deletion in a locked bucket: student id, date, scope), written by both routes, kept as long as the longest backup. A restore procedure ends by replaying it. This is a design choice for the owner: it keeps the ids of deleted students for the backup lifetime, and the privacy wording must say so.
+
+## 4. SERIOUS: accounts the roster does not lead to survive, and nothing counts them
+
+**Evidence.** The deletion finds accounts from `student:<KEY>`, the student's `studentDirectory` rows and `linkedEmail` (`functions/accountsFunctions.js` about line 2932). Three kinds have none of these:
+- signed in with Google and never finished linking (`resolveSignedInRole` returns `needsLink`);
+- unlinked by a teacher (`unlinkStudentAccount` removes the directory row, the address and the claims, not the account);
+- an ID-and-PIN account whose roster row was already removed.
+
+**Run.** 30 made-up students plus one of each, district purge executed:
+
+```
+DONE: 30 of 30 student(s) finished; 0 failed.
+Sign-in accounts deleted: 30; the plan's dry run said 30 would be.
+accounts after: 'g-never-linked <...>', 'g-unlinked <...>', 'student:GONE01', 'uid-teacher'
+VERIFY: PASS 1 / 2 / 3 / 4, "the plan's purge is complete."
+```
+
+`--verify` never lists or asks for a sign-in account; its line about accounts repeats the receipt.
+
+Nothing else counts them either. The pre-purge account file keeps only `student:` uids and accounts claiming role student (runbook 1b), so the never-linked and unlinked accounts are in neither number.
+
+**What did work** (same world, shown): every rostered account went, including disabled ones and students with both kinds. A delete made to fail mid-batch gave NOT COMPLETE with the student's records intact, `--verify` failed three lines, and `--resume` removed everything. A process killed mid-batch resumed to completion and said "at least 20" rather than claiming 30.
+
+**Smallest fix.** A read-only report that lists sign-in accounts by what they are tied to (teacher directory, administrator, rostered student, nothing) and names the "nothing" ones in a private file, run before and after a purge and at contract end.
+
+## 5. SERIOUS: a deleted student's name stays on a finished Live Challenge room
+
+**Evidence.** A finished room document stores `recognitions` with `aliases` and `playerKeys` (`functions/liveChallengeFunctions.js` about line 2206). The alias is the student's real name when the teacher chose a name setting (the data map says so for `liveChallengeRooms`). The scrub list covers `rounds`, `hostRounds` and `standings` but not the room document (`functions/lib/studentSharedRecordScrub.js` header); no deletion file mentions `recognition`.
+
+**Run.** The deletion suite's seed, plus the room document a finished match leaves; student purge with `--delete-kept-records`, DONE, every "actual equals planned" line PASS:
+
+```
+room document afterwards: [{"id":"steadiest",...,"aliases":["Quillon Vantress"],"playerKeys":["pk-zzprobe7731"]}]
+```
+
+`--verify` searches for planned student **ids** only, so it cannot see a name. (It failed that run only on `outsideIds`, the known gap.)
+
+`tests/platform/studentDeletionCoverage.test.mjs` excuses `liveChallengeRooms` as "room-level public state" holding nothing about one student, so the suite never seeds it.
+
+**Smallest fix.** In the room scrub, replace the student's alias and player key inside `recognitions` as `rounds` already does; seed the room document in the deletion suite and drop the excuse. Server code, so not patched here.
+
+## 6. SERIOUS: a combined account's retired half survives
+
+**Evidence.** Combining leaves the retired account "Kept, never deleted", out of its class (`functions/accountsFunctions.js`, `combineStudentAccounts`). The deletion never looks for `mergedInto`.
+
+**Run.** A kept student and a retired second account with the same name, its own work and PIN account:
+- class purge of the kept student's class: DONE; retired row, its records and account still there; `--verify` FAIL 3;
+- deletion of the kept student only: DONE; retired row and account still there; `--verify` FAIL 3.
+
+The admin screen's one-student deletion runs the same rule and has no `--verify`.
+
+**Who is affected.** A child whose two accounts were combined and whose family asks for deletion. A whole-district purge does include the retired row.
+
+**Smallest fix.** The deletion takes every `grades` row with `mergedInto` equal to the student along with them (or refuses and names it). Until then: after deleting a combined student, delete the retired ID too.
+
+## 7. SERIOUS: sign-in accounts have no backup
+
+**Evidence.** A database export holds no accounts (runbook 1b). The only account copy described is taken once, before the purge, then filtered to students; the full file is deleted. So a disaster that loses accounts has nothing for teachers, and only that day's students.
+
+**What that means.** ID-and-PIN students are recreated at next sign-in (rehearsed by an earlier lane). Google students and teachers get new uids, while `teacherDirectory`, `teacherIntegrations`, `teacherPreferences`, Classroom mappings and stored files are keyed by or name the old uid.
+
+**Smallest fix.** Export accounts on the same schedule as the database backups, to a locked bucket with the same lifetime. (The file holds names, addresses and teachers' password hashes: it is a deletion-promise item too, and must expire.)
+
+## 8. MINOR: a stale address deletes someone else's account
+
+`linkedEmail` on a row is taken as that student's (`accountsFunctions.js` about line 2937) even when the directory says the address is another student's.
+
+**Run.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's row and directory entry intact and **their Google account deleted**. Today's linking code writes both together and unlinking removes both, so this needs older or hand-edited data; this lane could not show that any exists. **Fix:** skip an address whose directory row names another student.
+
+## 9. MINOR: "exact" count that is short
+
+Delete of a student's second account made to fail after their first succeeded: the receipt of that run says 28 accounts deleted with `signInAccountsExact: true`; 29 were gone. After `--resume` it correctly says "at least". **Fix:** a failed student makes the count inexact.
+
+## 10. MINOR: lesson PDFs can be orphaned
+
+`lessonImports/{district}/{id}/lesson.pdf` is removed by `purgeExpiredLessonImports`, which finds it through its `aiLessonImports` record. A district purge deletes the record; the account-and-file tool only matches `classroomResources/`. The feature is off in every district as shipped. Teachers are told not to upload student information.
+
+## 11. MINOR: the map and the tests
+
+- `testCycleAnswerReleases` and `disciplineSettings` are rewritten by a deletion (run); the data map marks neither as holding student data.
+- Three `studentGoal*` collections are excused as not yet written; that excuse must go with the slice that writes them.
+- `outsideIds` is not deleted (known, written down; nothing writes it yet).
+
+---
+
+## What deletion removes, by collection
+
+From the data map (109 collections marked as holding student data) against a real run of the purge on the deletion suite's seed, `--delete-kept-records` on. The full table is in the appendix.
+
+| One-student and class purge | Collections |
+|---|---|
+| Deleted | 74, plus 5 kept by default |
+| Rewritten (the student taken out) | 21, plus the audit log's mention (kept by default) |
+| Seeded and left | `outsideIds` |
+| Not in the seed, so not exercised (READ) | `classPointIdempotencyKeys` (code deletes it through the student's transactions), `classroomReconcileRuns` (hashed keys and counts), `liveChallengePrivate` room document (no names), `liveChallengeRooms` room document (**finding 5**), three `studentGoal*` (nothing writes them) |
+
+**District record purge:** all 109 are district-scoped, so an export-then-purge takes them; it was not run over all 109 here.
+
+**Storage:** no student deletion touches Storage. The only student-facing content there is what a teacher put in a published PDF or an uploaded lesson.
+
+---
+
+## Certificates and receipts: do they say only what was verified?
+
+| Document | Verdict |
+|---|---|
+| Record purge certificate | Yes. It re-reads the database, lists what it kept and what it does not cover (accounts, files, backups, logs). |
+| Account and file certificate | Literally true to its own proof rule, but the headline sentence and `complete: true` sit above live student accounts (finding 1). |
+| Student purge receipt | Counts are honest and say "at least" after a cut-off; the managed export is recorded "as typed, cannot check". One exception: finding 9. |
+| `--verify` PASS | "The plan's purge is complete" is wider than what it checks: database records naming planned ids. Not accounts (4), not names (5). |
+
+---
+
+## Proposed page section: restoring after a disaster (NOT REHEARSED)
+
+For an operator at 2 AM. What is missing today is marked **?**.
+
+**0. Stop the writing first.**
+- Say who decides (the owner) and write down the UTC time the damage began.
+- Pause the Cloud Scheduler jobs. Restored queues and notices can otherwise be sent again: grade pushes (`queueClassroomGradeCheckpoints`, `publishWeeklyPathGrades`, the TEAMS publisher), discipline form submissions. The 14 `onSchedule` functions are in `functions/`.
+- **?** There is no maintenance mode: students and teachers can keep writing during a restore, and an import overwrites their newer work.
+
+**1. Pick the source.**
+
+| Damage is | Source |
+|---|---|
+| Under 7 days old | Point-in-time: export at the minute before (`gcloud firestore export <bucket> --snapshot-time=…`), or `databases clone` to look first |
+| Older | A scheduled backup (**off today**) or a manual export |
+
+**2. Restore into a side database first, never straight over live.** `databases clone` and `databases restore` write to a **new** database id; the app reads only `(default)`. So: restore beside, count and compare, then `gcloud firestore import` into `(default)`.
+- An import overwrites documents with the same id and **removes nothing**. Documents the damage created stay. For a bad script that added or renamed records, removing them is a separate, unwritten step **?**.
+- Import only the damaged collections where possible (`--collection-ids`, which needs an export made with the same list).
+
+**3. Order.** Indexes (`firestore.indexes.json`; an export carries documents only), then data, then accounts, then functions, then rules, then Hosting.
+- For the same project with the database intact, indexes, rules, functions and Hosting are still there: restore data only.
+- For a new or emptied database, rules and indexes must be deployed. `release-firebase.mjs` deploys the difference from the live build, so it has nothing to compare with on a new project **?**. `storage.rules` is deployed by no tool.
+
+**4. Sign-in accounts** are not in any database export. `firebase auth:import` from the account file; without one see finding 7. Accounts that still exist are not overwritten.
+
+**5. Storage objects** are not in any database export. No copy is taken today **?** (teacher PDFs only).
+
+**6. Outside the database and the export:** function secrets (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINK_ENCRYPTION_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`; losing `LINK_ENCRYPTION_KEY` makes stored teacher links unreadable), Google sign-in provider settings and authorized domains, IAM invoker bindings (`scripts/verify-callable-access.mjs --fix`), scheduler jobs, the custom domain.
+
+**7. Delete again** everyone deleted since the source was taken (finding 3: today only a kept purge plan can name them).
+
+**8. Check, then resume.** Count both sides (`scripts/backfill-district.mjs --count-all`), sign in as a teacher and as one test student, then resume the scheduler jobs. Grades already sent to Google Classroom or TEAMS after the restore point are not rolled back: compare before the next push.
+
+**Time.** Unknown. Nothing has measured an export, an import or an index build for this database. The rehearsal must write the minutes down.
+
+### Rehearsal script for the owner's terminal. **NOT RUN.**
+
+Only a real project can prove these. Flag names were checked against `gcloud --help` (SDK 570) here; no command reached a project. Use a scratch project `<S>` for everything after step 3.
+
+```
+# NOT RUN. Read only, on the live project <L>:
+gcloud firestore databases describe --database="(default)" --project <L>   # PITR? delete protection? location?
+gcloud firestore backups schedules list --database="(default)" --project <L>
+gcloud scheduler jobs list --project <L> --location <region>
+
+# NOT RUN. Changes live settings; its own yes:
+gcloud firestore databases update --database="(default)" --delete-protection --project <L>
+gcloud firestore backups schedules create --database="(default)" --recurrence=daily --retention=14d --project <L>
+
+# NOT RUN. Point-in-time, the path never tried. Writes one export to a bucket:
+gcloud firestore export gs://<bucket>/pitr-drill --snapshot-time=<yesterday, whole minute, UTC> --project <L>
+
+# NOT RUN. In the scratch project, timed (runbook 2a creates it):
+time gcloud firestore import gs://<scratch-bucket>/pitr-drill --project <S>
+time npx firebase deploy --only firestore:indexes --project <S>     # scratch only
+node scripts/backfill-district.mjs --count-all --project <S> --district <id> --out <new-file>
+npx firebase auth:import <student-accounts file> --project <S>      # the import never run for real
+# then: one day later, restore a scheduled backup into a new database id and time it:
+gcloud firestore backups list --project <L>
+gcloud firestore databases restore --source-backup=<full name> --destination-database=drill --project <L>
+```
+
+The last command creates a second database **in the live project** (the backup cannot be restored elsewhere by this command); delete it afterwards, and treat it as holding every student record. Delete the scratch project when done, and delete the pitr-drill export.
+
+**What only the rehearsal proves:** that the export at a past minute works; how long import and indexes take; that `auth:import` accepts the file; that functions' triggers do not fire on import (believed, not checked here); what Google does with an account that already exists.
+
+---
+
+## Before the live purge
+
+1. When the plan prints its account count, a number **lower** than the account file's count means accounts the purge will leave. The terminal prompt (P1 step 5) stops only on "more than".
+2. After the purge, open Authentication in the console: what remains should be teachers and the administrator. Anything else is finding 4.
+3. If any accounts were ever combined, list the retired IDs; a district-scope plan includes them, a class plan does not.
+
+## What this lane did not check
+
+- Anything in a real project: whether backups, delete protection or point-in-time recovery are on today; real `auth:import`, `firestore import`, timings.
+- Google Classroom, TEAMS, SchoolStatus copies, server logs, devices' local storage.
+- The admin screen's deletion in a browser (the shared rule was exercised through the tool).
+- A district purge over all 109 collections, and the export's completeness against a real database.
+- Name-only mentions in free text (a teacher's note naming a classmate). Only the room document was traced.
+- Two districts sharing one student ID.
+
+## Appendix: collection by collection
+
+| Collection (data map: holds student data) | Kinds | One-student / class purge (emulator run) | District purge scope |
+|---|---|---|---|
+| activePathLocks | ids | deleted | district |
+| adminAuditLog | name ids | rewritten (kept unless --delete-kept-records) | district |
+| askTeacherQuestions | ids messages | deleted | district |
+| assignmentOverrideArchives | ids messages | rewritten | district |
+| assignments | ids messages | rewritten | district |
+| authThrottle | ids | deleted | district |
+| classPointAccounts | ids grades | deleted | district |
+| classPointIdempotencyKeys | ids grades messages | NOT EXERCISED | district |
+| classPointRewardRedemptions | ids grades | deleted | district |
+| classPointTransactions | ids grades | deleted | district |
+| classRewardRequests | name ids grades | deleted | district |
+| classes/classPointAnnouncements | name grades | deleted | district |
+| classroomGradeCheckpointState | ids | rewritten | district |
+| classroomGradeSyncs | ids grades | deleted | district |
+| classroomPushQueue | ids | deleted | district |
+| classroomReconcileRuns | ids | NOT EXERCISED | district |
+| classroomRosterLinks | name ids | deleted | district |
+| classroomSectionGradeCheckpointState | ids | rewritten | district |
+| disciplineIncidents | ids messages | deleted (kept unless --delete-kept-records) | district |
+| districts/status | ids | rewritten | districtRecord |
+| examIntegrityEvents | ids work | deleted | district |
+| examSessions | ids work grades | deleted | district |
+| examSessions/items | work | deleted | district |
+| examSubmissions | ids work grades | deleted | district |
+| familyMessages | name ids messages | deleted (kept unless --delete-kept-records) | district |
+| gradeTransferSnapshots | name ids grades | rewritten | district |
+| grades | name ids work grades | deleted | district |
+| grades/accommodationAdjustments | ids grades messages | deleted | district |
+| grades/assignmentOverrideEvents | ids | deleted | district |
+| grades/attemptSignals | ids work | deleted | district |
+| grades/attendanceExtensionGrants | ids | deleted | district |
+| grades/ccmrProgress | ids grades | deleted | district |
+| grades/engagementMinutes | ids work | deleted | district |
+| grades/evidenceEvents | ids work grades | deleted | district |
+| grades/gradeOverrideAudits | ids grades messages | deleted | district |
+| grades/latePassSolutionUnlocks | ids work | deleted | district |
+| grades/misconceptionEvidence | ids work | deleted | district |
+| grades/responseDetail | ids work grades | deleted | district |
+| grades/responseInspectionEvidence | ids work grades | deleted | district |
+| grades/reviewMyWorkOpens | ids work | deleted | district |
+| grades/scratchpads | ids work | deleted | district |
+| grades/sisGradebookSnapshots | ids grades | deleted | district |
+| grades/supportEvidence | ids work messages | deleted | district |
+| grades/supportProfileRevisions | ids messages | deleted | district |
+| grades/supportServiceLog | ids messages | deleted | district |
+| growthRewardState | ids grades | deleted | district |
+| helpAcknowledgements | ids | deleted | district |
+| latePassUses | ids | deleted | district |
+| liveChallengeAchievementJobs | ids grades | deleted | district |
+| liveChallengeInvites | ids | deleted | district |
+| liveChallengeMatchResults | name ids grades | rewritten | district |
+| liveChallengePrivate | name ids work grades | NOT EXERCISED | district |
+| liveChallengePrivate/players | name ids grades | deleted | district |
+| liveChallengePrivate/rounds | name ids work grades | rewritten | district |
+| liveChallengeReports | name ids grades | rewritten | district |
+| liveChallengeRooms | name ids grades | NOT EXERCISED | district |
+| liveChallengeRooms/diagnostics | ids | deleted | district |
+| liveChallengeRooms/hostRounds | name ids grades | rewritten | district |
+| liveChallengeRooms/playerSummaries | ids grades | deleted | district |
+| liveChallengeRooms/players | grades | deleted | district |
+| liveChallengeRooms/rounds | name ids grades | rewritten | district |
+| liveChallengeRooms/standings | name ids grades | rewritten | district |
+| liveSpotlightFrames | name ids work | deleted | district |
+| liveSpotlightRequests | name ids | deleted | district |
+| masteryEvidenceApplications | ids | deleted | district |
+| modelingLabSubmissions | ids work grades | deleted | district |
+| outsideIds | ids | seeded, not written | district |
+| parentContactLogs | name ids messages | deleted (kept unless --delete-kept-records) | district |
+| pathHistory | ids work | deleted | district |
+| pathSessions | ids work grades | deleted | district |
+| pathSubmissions | ids work grades | deleted | district |
+| presence | name ids work grades | deleted | district |
+| rewardGrants | ids | deleted | district |
+| studentAccountMerges | name ids work grades | deleted (kept unless --delete-kept-records) | district |
+| studentAccountMerges/parts | name ids work grades messages | deleted (kept unless --delete-kept-records) | district |
+| studentAliases | ids | deleted | district |
+| studentAnswerHistory | ids work grades | deleted | district |
+| studentAssignmentOverrides | ids | deleted | district |
+| studentCcmrPlans | ids | deleted | district |
+| studentCredentials | ids | deleted | district |
+| studentDevicePersistenceReports | ids | deleted | district |
+| studentDirectory | name ids | deleted | district |
+| studentGoalCheckIns | ids work messages | NOT EXERCISED | district |
+| studentGoalWords | ids messages | NOT EXERCISED | district |
+| studentGoals | ids work | NOT EXERCISED | district |
+| studentMasteryHistory | ids grades | deleted | district |
+| studentMasteryProfiles | ids grades | deleted | district |
+| studentPathInterventionAudit | ids | deleted | district |
+| studentPathInterventions | ids | deleted | district |
+| studentPersistenceResolutions | ids messages | deleted | district |
+| studentResponseCheckpoints | ids work | deleted | district |
+| studentRetentionSchedules | ids grades | deleted | district |
+| studentSessionSummaries | name ids work grades | deleted | district |
+| studentSubmissionReceipts | ids work | deleted | district |
+| studentSupportEvents | name ids work messages | deleted | district |
+| studentWorkspaceDrafts | ids work | deleted | district |
+| teamsNoticeJobs | name ids grades messages | rewritten | district |
+| teamsSyncClasses | ids grades | rewritten | district |
+| teamsSyncClasses/gradebook | ids grades | rewritten | district |
+| teamsSyncClasses/mirror | ids grades | rewritten | district |
+| teamsSyncClasses/reportCard | ids grades | rewritten | district |
+| teamsSyncLedger | ids grades | rewritten | district |
+| teamsSyncTargets | ids grades | rewritten | district |
+| testCycleCorrectionPlans | ids work grades messages | deleted | district |
+| testCycleOperations | ids | rewritten | district |
+| testCycleRecords | ids grades | deleted | district |
+| testCycleRetestPlans | ids | deleted | district |
+| weeklyPathClassroomSyncs | ids grades | rewritten | district |
+| weeklyPathGoalSnapshots | ids | deleted | district |
