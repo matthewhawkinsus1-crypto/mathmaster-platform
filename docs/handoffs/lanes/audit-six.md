@@ -42,7 +42,19 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
-## PUBLIC-PAGES (`claude/lane-public-pages` at `39c5e8666`): TAKE WITH CHANGES
+## PUBLIC-PAGES, third cut (`claude/lane-public-pages` at `67c0aa96c`): TAKE, switched off; my full suite on it is running
+
+sha256 `92b40f892f9e`; tree `08320133d799` on main `32a5b9bb41f4`, matches. It applies on current main `870b3d781`, where I ran everything below. Switch `PUBLIC_PAGES`, off.
+
+- **All five things I asked for are done.** The only product code changed since the first cut is the words, a comment, and the draft notice, which now shows on any page that is not "approved".
+- **The switch can no longer go on over a blank.** I went in the same way as before: the new test fails on 3 drafts and 15 blanks, and a second fails until `firebase.json` sends no-cache for the three addresses. Writing something else over the blanks and marking the pages approved fails too, because the owner's table must match and say "owner approved".
+- **The corrected sentences agree with the code:** T-03 (email and password too), P-22 with the new P-49 (Student Spotlight, only if the student chooses Present Now), P-31 without the claim about teachers being told, and P-20 without "only". The stronger P-20 waits for 1c, 1a and TEACHER-READS-OWN-STUDENT.
+- **Off is still main, byte for byte:** 783 files, my two builds.
+- **Ran:** 314 tests in the files it reaches, the browser run 148 of 148, ledger, lint, writing check.
+
+**Before the switch goes on, for the owner:** read all 75 sentences, fill the 15 blanks, and approve each page. "What MathMaster keeps about a student" still reads as a full list and is not one.
+
+## PUBLIC-PAGES, first cut (`39c5e8666`), replaced: was TAKE WITH CHANGES
 
 sha256 `57ea0ffa137b`; tree `811b10b0632d` on main `32a5b9bb41f4`, matches. It also applies on current main `3c11bfcef`, where I ran everything below. Switch `PUBLIC_PAGES`, off.
 
