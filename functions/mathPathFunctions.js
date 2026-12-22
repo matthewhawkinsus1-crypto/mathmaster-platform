@@ -20,6 +20,7 @@ const answerFormKeyGate = require("./lib/answerFormKeyGate");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
+const { blankResponseMessage } = require("./lib/blankResponse");
 const { compilePathRecordForStorage } = require("./lib/pathFirestoreShape");
 const labEvaluation = require("./lib/labEvaluation");
 // Rich Tool items on every secure surface: the mode-aware public payload and
@@ -3135,7 +3136,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
     // tool id the browser supplies, and nothing the browser claims about
     // correctness is read.
     const gradingResult = await mathPath.gradePathToolResponse(currentQuestion.privateGrading, request.data?.responsePayload || {});
-    const blankMessage = await mathPath.blankResponseMessage(currentQuestion.privateGrading, request.data?.responsePayload, gradingResult);
+    const blankMessage = await blankResponseMessage(currentQuestion.privateGrading, request.data?.responsePayload, gradingResult);
     if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
     if (gradingResult.rejected) {
       // Not "wrong" — unusable. It does not consume an attempt and it does not

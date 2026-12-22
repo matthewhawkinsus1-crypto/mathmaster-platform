@@ -44,6 +44,7 @@
  */
 
 const mathPath = require("./mathPath");
+const { blankResponseMessage } = require("./blankResponse");
 // Arrays of arrays (data points, mapping arrows) cannot be stored in
 // Firestore; an issued item's tool fields are stored as JSON (see the file).
 const { readStoredItem, storableItem } = require("./secureItemStorage");
@@ -348,7 +349,7 @@ async function gradeIssuedItem(storedItem, responsePayload = {}) {
 async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded = null) {
   const privateGrading = readStoredItem(storedItem)?.privateGrading || null;
   const raw = privateGrading?.pathToolId ? await rawWorkOf(responsePayload).catch(() => ({ unreadable: true })) : undefined;
-  return mathPath.blankResponseMessage(privateGrading, responsePayload, graded, raw);
+  return blankResponseMessage(privateGrading, responsePayload, graded, raw);
 }
 
 module.exports = {

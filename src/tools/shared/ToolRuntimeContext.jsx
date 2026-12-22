@@ -172,12 +172,13 @@ export const useSubmitActionName = (ownName) => {
 // keyboard still reaches it and hears why, and the press goes nowhere — not
 // even to a tool's own "Submit anyway?" question.
 const stopPress = (event) => { event.preventDefault(); event.stopPropagation(); };
-export const SubmitText = ({ children }) => {
-  const label = useSubmitLabel(children);
+// `useBlankSubmitRef` is the closing alone, for a button that writes its own
+// `useSubmitLabel` text: put it on the button.
+export const useBlankSubmitRef = () => {
   const { blankSubmit } = useContext(ToolRuntimeContext);
-  const textRef = useRef(null);
+  const ref = useRef(null);
   useEffect(() => {
-    const button = blankSubmit ? textRef.current?.closest('button') : null;
+    const button = blankSubmit ? ref.current?.closest('button') : null;
     if (!button) return undefined;
     button.setAttribute('aria-disabled', 'true');
     button.setAttribute('data-mm-blank-submit', '');
@@ -188,6 +189,12 @@ export const SubmitText = ({ children }) => {
       button.removeEventListener('click', stopPress);
     };
   }, [blankSubmit]);
+  return ref;
+};
+export const SubmitText = ({ children }) => {
+  const label = useSubmitLabel(children);
+  const { blankSubmit } = useContext(ToolRuntimeContext);
+  const textRef = useBlankSubmitRef();
   return blankSubmit ? <span ref={textRef}>{label}</span> : label;
 };
 

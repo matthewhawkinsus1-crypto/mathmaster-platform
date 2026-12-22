@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
 const challengeSampling = require("./lib/challengeSampling");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
+const { blankResponseMessage } = require("./lib/blankResponse");
 const {
   LIVE_CHALLENGE_INVITES,
   LIVE_CHALLENGE_MATCH_RESULTS,
@@ -1445,7 +1446,7 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
-  const blankMessage = await mathPath.blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
   if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
@@ -4097,7 +4098,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
-  const blankMessage = await mathPath.blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
   if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 

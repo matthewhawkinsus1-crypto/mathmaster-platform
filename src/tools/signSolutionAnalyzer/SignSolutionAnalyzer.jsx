@@ -44,7 +44,7 @@ const actionStyle = { marginTop:16, padding:'11px 18px', border:0, borderRadius:
 const nothingQualifiesWork = ({ selected, noneSelected }) => (noneSelected && !selected.length ? { selected, noneSelected: true } : { selected });
 const NoneChoice = ({ chosen, onToggle, children }) => (
   <button type="button" aria-pressed={chosen} onClick={onToggle} style={{ display:'block', width:'100%', marginTop:8, padding:13, minHeight:44, borderRadius:10, border:chosen ? '2px solid #1a73e8' : '1px solid var(--mm-tint-border)', background:chosen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color:'var(--mm-text)', fontWeight:800, textAlign:'left', cursor:'pointer' }}>
-    {children}{chosen ? <span style={{ float:'right', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>selected</span> : null}
+    {children} <span style={{ float:'right', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>{chosen ? 'selected' : 'tap or press Enter to select'}</span>
   </button>
 );
 

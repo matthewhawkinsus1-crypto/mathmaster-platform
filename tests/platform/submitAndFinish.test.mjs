@@ -122,11 +122,18 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
   assert.equal(decode(render({})), '<span>Check construction|Check my sort</span>', 'a composed stage or the tools lab: a free check');
   assert.equal(decode(render({ submitLabel: 'Record answer', submitCost: 'your only try' })), '<span>Record answer|Record answer</span>', 'the host wins');
 
+  // Nothing entered: both say so, and the host's own action still wins.
+  const blankWords = 'Submit — enter an answer first';
+  assert.equal(decode(render({ submitCost: 'last try', blankSubmit: true })).replace(/<\/?span>/g, ''), `${blankWords}|${blankWords}`);
+  assert.doesNotMatch(decode(render({ submitLabel: 'Record answer', blankSubmit: true })), /enter an answer/);
+
   // The Work View rail says what the button says.
   const actions = { primaryActions: [{ id: 'a', label: 'Check graph', onAction() {} }, { id: 'b', label: 'Check x-intercept', onAction() {}, spendsTry: false }] };
   assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'uses 1 of 3 tries' }).primaryActions.map((action) => action.label), ['Submit — uses 1 of 3 tries', 'Check x-intercept']);
   assert.equal(relabelToolPrimaryActions(actions, {}), actions, 'nothing to say: untouched');
-  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost \}\)/);
+  assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions.map((action) => [action.label, action.disabled === true]),
+    [[blankWords, true], ['Check x-intercept', false]], 'nothing entered: the rail closes the action that spends a try, and only it');
+  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost, blankSubmit \}\)/);
   // The relabelled actions are what reach the rail (outside a closed question's
   // review, TOOL-13 R2, they pass through unchanged).
   assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const railToolCapabilities = useMemo\(\(\) => \(reviewingClosed \? withoutRailActions\(toolCapabilities\) : toolCapabilities\)/);
