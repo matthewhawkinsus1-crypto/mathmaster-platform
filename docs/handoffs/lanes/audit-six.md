@@ -45,7 +45,7 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
 
 `test:district-jobs:emulator`, with the whole wave on main: 10 pass, 5 fail. The lane's page does not list this suite.
 Four failures are the weekly job now ending as failed, because the suite's Classroom stub returns no coursework id. One pins the log field `message`, now `error`.
-The product behaviour looks right; the suite has to be updated with the patches. Plain main passes it, 15 of 15, so the wave causes them. Which patch owns which failure is still being run.
+The product behaviour looks right; the suite has to be updated with the patches. Plain main passes it, 15 of 15, so the wave causes them. With LOGGER-MESSAGE-KEY alone (on the lane's base) 14 pass and 1 fails: test 8, the log field. The other four (tests 1, 2, 7 and 9) are the weekly job's, so patch 3 owes them.
 
 ### The Live Challenge finish suite goes red (patch 4)
 
