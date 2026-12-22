@@ -12,7 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| AI-13 | Integrator (built-in AI design) | Is "the mathmasterlearning one" a company account with Anthropic, and is it open? (Tell us only that it exists; never a key.) | Confirm. | Moving every AI function to one company. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
