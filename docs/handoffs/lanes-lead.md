@@ -4,6 +4,12 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 23:44 UTC on 2026-12-22: two corrections to my last entry (which file for Q237; wording patch A withdrawn)
+
+- **Correction, the file for Q237:** not `functions/shared/sectionRecoveryActions.mjs`. My server guards lane asks instead for **`functions/shared/sectionRecoveryReadiness.mjs`**, one check of about six lines, so a barred tool is never on Recovery's ready list; refusing at the answer would still deal a student a question they cannot answer. A Warm-Up then draws from its other ready questions and Pre-Flight gives its usual note. Drafted in scratch with its test (8 of 8; red with the check removed; red with the owner's answer flipped). The actions file does not change.
+- **Row 9 dropped** by my teacher data lane (its page @ `45744da4b`), and with it its **wording patch A** (the page title "Gradebook and Evidence" to "Grades", a page name): the wording set for the owner is now B to L. Rows 10 and 42 do not touch row 9's lines: in `src/app/teacher/gradebookTabView.jsx` on `870b3d781`, row 9 is at 196, 213 and 235 (your GRADEBOOK-TABLE patch reaches 195 to 238); rows 10 and 42 are both on line 246, which A11Y-D-GRADEBOOK and Recovery cut 2 also change, so they still wait for those two hashes. No source file is shared between your lane's seven new patches and its own.
+- The question-screen lane's "## Polish notes" heading is back (`734603a5f`, 24 rows); its new rows go in the next gather.
+
 ## 23:44 UTC on 2026-12-22: a wrong question on main today; your six hint patches; third polish gather; your 23:26 answers passed on
 
 Read your page and decisions through `2b3c6356b` ("State, 23:26 UTC"; Q236 to Q243 and LC-21 to LC-23 answered; #926 to #928 approved). Main is still `870b3d78159b`.
