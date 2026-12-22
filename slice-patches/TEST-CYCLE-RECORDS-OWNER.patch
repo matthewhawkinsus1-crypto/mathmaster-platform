@@ -1,0 +1,251 @@
+touches firestore.rules: NO. Cloud Functions only (functions deploy).
+
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+new file mode 100644
+index 000000000..be153f98f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -0,0 +1,14 @@
++[
++ {
++  "key": "18b940b20b3c352d",
++  "at": "+30",
++  "box": "d",
++  "what": "A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."
++ },
++ {
++  "key": "37d5d0357b3caaa0",
++  "at": "+212,7",
++  "box": "d",
++  "what": "A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."
++ }
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/testCycleOwner.js.json b/docs/plans/switch-ledger/functions/lib/testCycleOwner.js.json
+new file mode 100644
+index 000000000..c23aa2490
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/testCycleOwner.js.json
+@@ -0,0 +1,8 @@
++[
++ {
++  "key": "7d0cc2ba1fa81150",
++  "at": "+1,52 (added)",
++  "box": "d",
++  "what": "A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."
++ }
++]
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 7c1f56b70..c5f98514f 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -28,6 +28,7 @@ const mathPath = require("./lib/mathPath");
+ const secureItems = require("./lib/secureItems");
+ // The Test Cycle rules are shared ESM; this is the CommonJS bridge to them.
+ const testCycleLib = require("./lib/testCycle");
++const { recordsAgreeWithClassList } = require("./lib/testCycleOwner");
+ 
+ let liveChallengeClassPointsModule = null;
+ async function liveChallengeClassPoints() {
+@@ -209,6 +210,13 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
+       "Only the teacher of record for every assigned class may publish this lesson's generated resources."
+     );
+   }
++  if (secureAssignmentMode(assignment)
++    && !(await recordsAgreeWithClassList(db, { assignmentId: assignmentSnap.id, classIds: audience.classIds, teacherEmail }))) {
++    throw new HttpsError(
++      "permission-denied",
++      "This Test has the work of students in a class you do not teach. Ask your MathMaster administrator to check which classes it is assigned to."
++    );
++  }
+   return { teacherUid, teacherEmail };
+ }
+ 
+diff --git a/functions/lib/testCycleOwner.js b/functions/lib/testCycleOwner.js
+new file mode 100644
+index 000000000..02a957939
+--- /dev/null
++++ b/functions/lib/testCycleOwner.js
+@@ -0,0 +1,52 @@
++/*
++ * WHOSE TEST IS THIS? NOT THE CLASS LIST'S WORD ALONE.
++ *
++ * A teacher manages a Test when they teach every class it is assigned to, and
++ * `assignedClassIds` is a field a teacher's browser may write. Moved to a
++ * class of theirs, another teacher's Test handed them its students' names,
++ * scores and grades. A Test's records (`testCycleRecords`) are written only by
++ * the server, so they say whose it is whatever the class list says now: the
++ * student who came first was in the class of the teacher it belongs to.
++ *
++ * Asked only after the class list has said yes. While every record is of a
++ * class the Test is assigned to, that is two counts and no document. Otherwise
++ * (a student since moved, one added on their own, a record from before their
++ * session, or a Test that was moved) the oldest record decides: the caller
++ * must teach its class. Oldest by the time Firestore created it, which nobody
++ * writes. A class that no longer exists says nothing, and the next is asked.
++ *
++ * A Test with no record yet has no student's work to protect: the class list
++ * decides, as before.
++ */
++const RECORDS = "testCycleRecords";
++const MOST_CLASSES_IN_ONE_QUERY = 30;
++const text = (value) => String(value || "").trim();
++
++/** May the teacher of all of `classIds` manage this Test, by its students' records? */
++async function recordsAgreeWithClassList(db, { assignmentId, classIds, teacherEmail }) {
++  const records = db.collection(RECORDS).where("assignmentId", "==", assignmentId);
++  if (classIds.length <= MOST_CLASSES_IN_ONE_QUERY) {
++    const [all, here] = await Promise.all([records.count().get(), records.where("classId", "in", classIds).count().get()]);
++    if (all.data().count === here.data().count) return true;
++  }
++
++  const oldestFirst = (await records.select("classId", "studentId").get()).docs
++    .sort((a, b) => a.createTime.valueOf().localeCompare(b.createTime.valueOf()));
++  const own = new Set(classIds);
++  for (const record of oldestFirst) {
++    const { classId: recorded, studentId } = record.data();
++    let classId = text(recorded);
++    if (!classId && text(studentId)) {
++      // eslint-disable-next-line no-await-in-loop
++      const [student] = await db.getAll(db.collection("grades").doc(text(studentId)), { fieldMask: ["classId"] });
++      classId = text(student.data()?.classId);
++    }
++    if (own.has(classId)) return true;
++    // eslint-disable-next-line no-await-in-loop
++    const classRecord = classId ? await db.collection("classes").doc(classId).get() : null;
++    if (classRecord?.exists) return text(classRecord.data().teacherOfRecord).toLowerCase() === teacherEmail;
++  }
++  return true;
++}
++
++module.exports = { recordsAgreeWithClassList };
+diff --git a/tests/integration/testCycleOtherTeacher.test.mjs b/tests/integration/testCycleOtherTeacher.test.mjs
+new file mode 100644
+index 000000000..52c9d3aa5
+--- /dev/null
++++ b/tests/integration/testCycleOtherTeacher.test.mjs
+@@ -0,0 +1,125 @@
++/*
++ * A TEST CYCLE AND A TEACHER WHO TEACHES NONE OF ITS CLASSES.
++ *
++ * Who manages a Test is read from the assignment's own `assignedClassIds`,
++ * which a teacher's browser may write, and then from the Test's records, which
++ * only the server writes (functions/lib/testCycleOwner.js;
++ * docs/handoffs/lanes/review-teacher-boundaries.md, finding 1). The class list
++ * is changed here directly, as if no rule had stopped it. Real callables.
++ * Synthetic identities only.
++ */
++import test, { afterEach, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { certAssignment, certAssessmentPolicy } from '../fixtures/testCycleCertificationFixture.mjs';
++import {
++  db, fns, readGradeDoc, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
++} from './testCycleCertificationHarness.mjs';
++
++const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
++const CLASS_A = 'otherteacher-class-a';
++const CLASS_A2 = 'otherteacher-class-a2';
++const CLASS_B = 'otherteacher-class-b';
++const CLASSES = { [CLASS_A]: TEACHER_EMAIL, [CLASS_A2]: TEACHER_EMAIL, [CLASS_B]: OTHER_TEACHER_EMAIL };
++const STUDENT = 'OTHERTEACHER_STUDENT';
++const STUDENT_B = 'OTHERTEACHER_STUDENT_B';
++const TEST = 'otherteacher-test';
++const recordOf = (studentId) => `testCycleRecords/${TEST}__${studentId}`;
++const asA = (data) => teacherRequest({ assignmentId: TEST, ...data });
++const asB = (data) => teacherRequest({ assignmentId: TEST, ...data }, OTHER_TEACHER_EMAIL);
++const assignTo = (...assignedClassIds) => db.doc(`assignments/${TEST}`).update({ assignedClassIds });
++const refused = async (call) => {
++  const error = await refusal(call);
++  assert.equal(error?.code, 'permission-denied', error?.message || 'it was allowed');
++  return error;
++};
++const student = (id, classId) => db.doc(`grades/${id}`).set({
++  firstName: 'Made', lastName: `Up ${id}`, classId, classPeriod: 'Period 1', assignedTeacherEmail: CLASSES[classId], status: 'active', gradesByAssignment: {},
++});
++const record = (studentId, classId) => db.doc(recordOf(studentId)).set({ assignmentId: TEST, studentId, ...(classId ? { classId } : {}) });
++
++beforeEach(async () => {
++  for (const [id, teacherOfRecord] of Object.entries(CLASSES)) {
++    await db.doc(`classes/${id}`).set({ name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
++  }
++  await student(STUDENT, CLASS_A);
++  await student(STUDENT_B, CLASS_B);
++  await db.doc(`assignments/${TEST}`).set({ ...certAssignment(), id: TEST, assessmentPolicy: certAssessmentPolicy(), assignedClassIds: [CLASS_A] });
++  await record(STUDENT, CLASS_A);
++});
++afterEach(() => Promise.all([
++  ...Object.keys(CLASSES).map((id) => `classes/${id}`), `grades/${STUDENT}`, `grades/${STUDENT_B}`,
++  `assignments/${TEST}`, recordOf(STUDENT), recordOf(STUDENT_B),
++].map((path) => db.doc(path).delete())));
++
++test('a teacher of none of the Test\'s classes is refused its records and grades', async () => {
++  await refused(fns.listTeacherTestCycleRecords.run(asB()));
++  await refused(fns.adjustTestCycleGrade.run(asB({ studentId: STUDENT, source: 'manual', grade: 12, note: 'made up' })));
++});
++
++test('and is still refused when its class list names a class of theirs', async () => {
++  await assignTo(CLASS_B);
++  const error = await refused(fns.listTeacherTestCycleRecords.run(asB()));
++  assert.match(error.message, /students in a class you do not teach/);
++  for (const [name, data] of Object.entries({
++    adjustTestCycleGrade: { studentId: STUDENT, source: 'manual', grade: 12, note: 'made up' },
++    getTeacherTestCyclePlans: { studentId: STUDENT },
++    teacherTestCycleAction: { studentId: STUDENT, action: 'waiveReview' },
++    releaseTestCycleResults: { stage: 'test' },
++    releaseTestCycleAnswers: { stage: 'test' },
++    updateTestCyclePolicy: { policy: { passingScore: 1 } },
++    updateTestCycleAudience: { addStudentIds: [STUDENT_B] },
++    updateTestCycleAvailability: { action: 'openTestNow', classId: CLASS_B },
++    previewTestCycleSecureItems: {},
++    manageAssignmentLifecycle: { action: 'archive' },
++  })) {
++    assert.match((await refused(fns[name].run(asB(data)))).message, /students in a class you do not teach/, name);
++  }
++  assert.equal((await readGradeDoc(STUDENT)).testCycleGrades?.[TEST], undefined);
++  assert.equal((await db.doc(`assignments/${TEST}`).get()).data().archived, undefined);
++});
++
++test('nor does their own student sitting it make it theirs', async () => {
++  await assignTo(CLASS_B);
++  await record(STUDENT_B, CLASS_B);
++  await refused(fns.listTeacherTestCycleRecords.run(asB()));
++});
++
++test('nor a record that names no class: the student\'s own class says whose it is', async () => {
++  await record(STUDENT, null);
++  await assignTo(CLASS_B);
++  await refused(fns.listTeacherTestCycleRecords.run(asB()));
++  await assignTo(CLASS_A);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asA())).success, true);
++});
++
++test('its own teacher keeps it: given back, moved between their classes, or with a student since moved away', async () => {
++  await assignTo(CLASS_B);
++  await record(STUDENT_B, CLASS_B);
++  await assignTo(CLASS_A);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asA())).success, true, 'given back');
++  await assignTo(CLASS_A2);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asA())).success, true, 'another class of theirs');
++  await student(STUDENT, CLASS_B);
++  await assignTo(CLASS_A);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asA())).success, true, 'the student moved');
++});
++
++test('a class handed to another teacher takes its Test along; a deleted class says nothing', async () => {
++  await db.doc(`classes/${CLASS_A}`).update({ teacherOfRecord: OTHER_TEACHER_EMAIL });
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asB())).success, true);
++  await refused(fns.listTeacherTestCycleRecords.run(asA()));
++  await db.doc(`classes/${CLASS_A}`).delete();
++  await assignTo(CLASS_A2);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asA())).success, true);
++});
++
++test('with no record yet the class list decides, and the root administrator is never asked', async () => {
++  await db.doc(recordOf(STUDENT)).delete();
++  await assignTo(CLASS_B);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(asB())).success, true);
++  await record(STUDENT, CLASS_A);
++  assert.equal((await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: TEST }, ROOT_ADMIN_EMAIL))).success, true);
++});

@@ -1,0 +1,496 @@
+touches firestore.rules: YES. Needs the owner's yes and a rules deploy. Also changes firestore.rules.district-draft the same way.
+
+diff --git a/firestore.rules b/firestore.rules
+index 85626dfd4..7148ada3b 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2119,6 +2119,49 @@ service cloud.firestore {
+         || assignmentId in row.get('testCycleGrades', {});
+     }
+ 
++    /*
++     * WHO MAY CHANGE AN ASSIGNMENT FROM A BROWSER: A TEACHER OF ONE OF ITS
++     * CLASSES. The app used to be the only thing that kept a teacher to their
++     * own lessons: any teacher account could re-date, close or re-word a
++     * lesson of a class it does not teach, or move it to a class it does.
++     *
++     *   - An assignment with no class (a Library copy, or one from before
++     *     class records) belongs to nobody yet: any teacher, as before.
++     *   - Filing (`folder`, nothing else) stays any teacher's: the folder list
++     *     is the school's, and renaming a folder files every lesson in it in
++     *     one batch, which is refused whole if one lesson is.
++     *   - Which classes it is assigned to is what gives a teacher the rights
++     *     above and, on the server, a Test's records. Only the teacher of its
++     *     FIRST class changes that.
++     *
++     * A class has one teacher of record; there is no co-teacher field to read.
++     * The rules language has no loop and allows ten reads a request, some of
++     * them spent on the switches, so six classes can be looked at. On a lesson
++     * of more than six, the edits of the first kind stay any teacher's, as
++     * before: refusing the teacher of a seventh class would take the Warm-Up
++     * controls from someone standing in front of it. Its class list still
++     * belongs to the teacher of the first.
++     */
++    function teachesAssignedClassAt(ids, at) {
++      return ids.size() > at
++        && get(/databases/$(database)/documents/classes/$(ids[at])).data.get('teacherOfRecord', '') == verifiedEmail();
++    }
++
++    function teachesAnAssignedClass(ids) {
++      return teachesAssignedClassAt(ids, 0) || teachesAssignedClassAt(ids, 1)
++        || teachesAssignedClassAt(ids, 2) || teachesAssignedClassAt(ids, 3)
++        || teachesAssignedClassAt(ids, 4) || teachesAssignedClassAt(ids, 5);
++    }
++
++    function assignmentIsTheirsToChange() {
++      let ids = resource.data.get('assignedClassIds', []);
++      let changed = request.resource.data.diff(resource.data).affectedKeys();
++      return !(ids is list) || ids.size() == 0
++        || changed.hasOnly(['folder'])
++        || (changed.hasAny(['assignedClassIds']) ? teachesAssignedClassAt(ids, 0)
++          : (ids.size() > 6 || teachesAnAssignedClass(ids)));
++    }
++
+     match /assignments/{assignmentId} {
+       allow get: if signedIn() && (
+         !studentAssignmentGetScoped()
+@@ -2136,6 +2179,7 @@ service cloud.firestore {
+       allow update: if (teacher()
+         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
+         && (adminHere() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
++        && (adminHere() || assignmentIsTheirsToChange())
+         && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && browserDistrictKeyAllowed();
+     }
+ 
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index c060112fe..9045ab1be 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2264,6 +2264,49 @@ service cloud.firestore {
+         || assignmentId in row.get('testCycleGrades', {});
+     }
+ 
++    /*
++     * WHO MAY CHANGE AN ASSIGNMENT FROM A BROWSER: A TEACHER OF ONE OF ITS
++     * CLASSES. The app used to be the only thing that kept a teacher to their
++     * own lessons: any teacher account could re-date, close or re-word a
++     * lesson of a class it does not teach, or move it to a class it does.
++     *
++     *   - An assignment with no class (a Library copy, or one from before
++     *     class records) belongs to nobody yet: any teacher, as before.
++     *   - Filing (`folder`, nothing else) stays any teacher's: the folder list
++     *     is the school's, and renaming a folder files every lesson in it in
++     *     one batch, which is refused whole if one lesson is.
++     *   - Which classes it is assigned to is what gives a teacher the rights
++     *     above and, on the server, a Test's records. Only the teacher of its
++     *     FIRST class changes that.
++     *
++     * A class has one teacher of record; there is no co-teacher field to read.
++     * The rules language has no loop and allows ten reads a request, some of
++     * them spent on the switches, so six classes can be looked at. On a lesson
++     * of more than six, the edits of the first kind stay any teacher's, as
++     * before: refusing the teacher of a seventh class would take the Warm-Up
++     * controls from someone standing in front of it. Its class list still
++     * belongs to the teacher of the first.
++     */
++    function teachesAssignedClassAt(ids, at) {
++      return ids.size() > at
++        && get(/databases/$(database)/documents/classes/$(ids[at])).data.get('teacherOfRecord', '') == verifiedEmail();
++    }
++
++    function teachesAnAssignedClass(ids) {
++      return teachesAssignedClassAt(ids, 0) || teachesAssignedClassAt(ids, 1)
++        || teachesAssignedClassAt(ids, 2) || teachesAssignedClassAt(ids, 3)
++        || teachesAssignedClassAt(ids, 4) || teachesAssignedClassAt(ids, 5);
++    }
++
++    function assignmentIsTheirsToChange() {
++      let ids = resource.data.get('assignedClassIds', []);
++      let changed = request.resource.data.diff(resource.data).affectedKeys();
++      return !(ids is list) || ids.size() == 0
++        || changed.hasOnly(['folder'])
++        || (changed.hasAny(['assignedClassIds']) ? teachesAssignedClassAt(ids, 0)
++          : (ids.size() > 6 || teachesAnAssignedClass(ids)));
++    }
++
+     match /assignments/{assignmentId} {
+       allow get: if (signedIn() && (
+         !studentAssignmentGetScoped()
+@@ -2289,6 +2332,7 @@ service cloud.firestore {
+       allow update: if ((teacher()
+         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
+         && (adminHere() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
++        && (adminHere() || assignmentIsTheirsToChange())
+         && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
+     }
+ 
+diff --git a/tests/platform/districtAdminRules.test.mjs b/tests/platform/districtAdminRules.test.mjs
+index 432f6487e..f4cc760ae 100644
+--- a/tests/platform/districtAdminRules.test.mjs
++++ b/tests/platform/districtAdminRules.test.mjs
+@@ -87,7 +87,8 @@ test('no condition asks for today\'s administrator alone, except the named creat
+ 
+ test('every place today\'s administrator was let in now has one of the three, and the counts are pinned', () => {
+   // The same in every rules file (while two exist, a change goes into both).
+-  const expected = { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 };
++  // adminHere: 59 with an assignment's update, which a teacher makes only for a class they teach; the administrator still may.
++  const expected = { adminHere: 59, adminOfParent: 26, platformAdminHere: 5 };
+   assert.ok(FILES.includes('firestore.rules'));
+   FILES.forEach((file) => {
+     const text = read(file);
+diff --git a/tests/rules/assignmentClassBoundary.test.mjs b/tests/rules/assignmentClassBoundary.test.mjs
+new file mode 100644
+index 000000000..aa4435a94
+--- /dev/null
++++ b/tests/rules/assignmentClassBoundary.test.mjs
+@@ -0,0 +1,238 @@
++import test, { after, before, beforeEach } from 'node:test';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { deleteField, doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
++
++// Who may change an assignment from a browser: a teacher of one of its classes
++// (docs/handoffs/lanes/review-teacher-boundaries.md, finding 1, and
++// review-teacher-first-hour.md, finding 1). Teachers A and B are of one
++// school; `shared` is assigned to a class of each, A's first.
++//
++// The test named KNOWN GAP pins a fault of the ROSTER rules, not a decision.
++//
++// Synthetic identities only. Own projectId: suites share one emulator.
++
++const A = 'teacher.a@example.test';
++const B = 'teacher.b@example.test';
++const C = 'teacher.c@example.test';
++const LESSON = 'assignments/lesson-a';
++const SHARED = 'assignments/shared';
++const LIBRARY = 'assignments/library';
++const MANY = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9'];
++let env;
++const signedIn = (claims) => env.authenticatedContext(`uid-${claims.email}`, { email_verified: true, ...claims }).firestore();
++const teacher = (email, claims = {}) => signedIn({ role: 'teacher', email, ...claims });
++const inDistrict = (email) => teacher(email, { district: 'district-a' });
++// The switches whose documents an assignment's rule reads: each read counts towards the ten.
++const switchesOn = () => env.withSecurityRulesDisabled(async (context) => {
++  await setDoc(doc(context.firestore(), 'platformFlags/assignmentOverrideStorage'), { sharedRetired: true });
++  await setDoc(doc(context.firestore(), 'platformFlags/districtTenancy'), { enforced: true });
++});
++const root = () => teacher('root@example.test', { admin: true, rootAdmin: true });
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: 'mathmaster-assignment-class-boundary',
++    firestore: {
++      rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'),
++      host: '127.0.0.1',
++      port: 8181,
++    },
++  });
++});
++after(() => env.cleanup());
++
++beforeEach(async () => {
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    const put = (path, data) => setDoc(doc(db, path), data);
++    await put('classes/class-a', { teacherOfRecord: A, status: 'active' });
++    await put('classes/class-a2', { teacherOfRecord: A, status: 'active' });
++    await put('classes/class-b', { teacherOfRecord: B, status: 'active' });
++    await put('classes/class-b2', { teacherOfRecord: B, status: 'active' });
++    for (const id of MANY) await put(`classes/${id}`, { teacherOfRecord: `${id}@example.test`, status: 'active' });
++    await put('grades/S_A', { classId: 'class-a', assignedTeacherEmail: A, status: 'active' });
++    await put(LESSON, { title: 'Lesson', folder: 'Unit 1', assignedClassIds: ['class-a'], assessmentPolicy: { mode: 'testCycle' } });
++    await put(SHARED, { title: 'Shared', folder: 'Unit 1', assignedClassIds: ['class-a', 'class-b'] });
++    await put(LIBRARY, { title: 'Library copy', assignedClassIds: [] });
++    await put('assignments/no-field', { title: 'From before class records', assignedClassPeriods: ['Period 1'] });
++    await put('assignments/class-gone', { title: 'First class deleted', assignedClassIds: ['class-gone', 'class-b'] });
++    await put('assignments/many', { title: 'Nine classes', assignedClassIds: MANY, district: 'district-a' });
++    await put('assignments/six', { title: 'Six classes', assignedClassIds: MANY.slice(0, 6), district: 'district-a' });
++  });
++});
++
++const edits = {
++  dates: { dueAt: '2027-01-05T05:59:59.999Z', lateDueAt: null },
++  'the Warm-Up, closed for a class': { 'warmup.closedByClassId.class-a': true },
++  'a section, opened': { sectionAccess: { practice: { 'class-a': true } } },
++  questions: { sections: [{ id: 'cw', questions: [] }] },
++  'the marking period': { gradingPeriod: { id: 'mp2', label: 'Second', order: 2 } },
++};
++
++for (const [what, patch] of Object.entries(edits)) {
++  test(`${what}: a teacher of the class may, another teacher of the school may not`, async () => {
++    // The refused one first: a write that changes nothing is allowed to anyone.
++    await assertFails(updateDoc(doc(teacher(B), LESSON), patch));
++    await assertSucceeds(updateDoc(doc(teacher(A), LESSON), patch));
++  });
++  test(`${what}: both teachers of a shared lesson may, a third may not`, async () => {
++    await assertFails(updateDoc(doc(teacher(C), SHARED), patch));
++    await assertSucceeds(updateDoc(doc(teacher(A), SHARED), { ...patch, by: 'A' }));
++    await assertSucceeds(updateDoc(doc(teacher(B), SHARED), { ...patch, by: 'B' }));
++  });
++}
++
++test('another teacher neither takes a lesson for their class, nor adds their class, nor empties it', async () => {
++  for (const assignedClassIds of [['class-b'], ['class-a', 'class-b'], ['class-b', 'class-a'], []]) {
++    await assertFails(updateDoc(doc(teacher(B), LESSON), { assignedClassIds }));
++  }
++  await assertFails(updateDoc(doc(teacher(B), LESSON), { assignedClassIds: deleteField() }));
++  await assertFails(setDoc(doc(teacher(B), LESSON), { title: 'Replaced', assignedClassIds: ['class-b'] }));
++});
++
++test('the classes of a shared lesson are the first class\'s teacher\'s to change, not the second\'s', async () => {
++  for (const assignedClassIds of [['class-b'], ['class-a'], ['class-b', 'class-a'], ['class-a', 'class-b', 'class-b2'], []]) {
++    await assertFails(updateDoc(doc(teacher(B), SHARED), { assignedClassIds }));
++  }
++  // Saving the dates sends the class list along, unchanged: that is no change.
++  await assertSucceeds(updateDoc(doc(teacher(B), SHARED), { dueAt: '2027-01-06', assignedClassIds: ['class-a', 'class-b'] }));
++  await assertSucceeds(updateDoc(doc(teacher(A), SHARED), { assignedClassIds: ['class-a', 'class-a2', 'class-b'] }));
++  // The first teacher may take their own class off, and the lesson is then the other's.
++  await assertSucceeds(updateDoc(doc(teacher(A), SHARED), { assignedClassIds: ['class-b'] }));
++  await assertFails(updateDoc(doc(teacher(A), SHARED), { title: 'Not theirs now' }));
++  await assertSucceeds(updateDoc(doc(teacher(B), SHARED), { assignedClassIds: ['class-b', 'class-b2'] }));
++});
++
++test('removing the last class makes it a Library copy again, which any teacher may assign', async () => {
++  await assertSucceeds(updateDoc(doc(teacher(A), LESSON), { assignedClassIds: [] }));
++  await assertSucceeds(updateDoc(doc(teacher(B), LESSON), { assignedClassIds: ['class-b'] }));
++});
++
++test('a lesson with no class is any teacher\'s to edit and assign, as before', async () => {
++  await assertSucceeds(updateDoc(doc(teacher(B), LIBRARY), { title: 'Better title' }));
++  await assertSucceeds(updateDoc(doc(teacher(B), LIBRARY), { assignedClassIds: ['class-b'] }));
++  await assertSucceeds(updateDoc(doc(teacher(B), 'assignments/no-field'), { title: 'Edited' }));
++});
++
++test('creating a lesson is unchanged: any teacher, for any class', async () => {
++  await assertSucceeds(setDoc(doc(teacher(B), 'assignments/new-b'), { title: 'New', assignedClassIds: ['class-b'] }));
++  await assertSucceeds(setDoc(doc(teacher(B), 'assignments/new-none'), { title: 'New', assignedClassIds: [] }));
++  await assertSucceeds(setDoc(doc(teacher(B), 'assignments/new-shared'), { title: 'New', assignedClassIds: ['class-b', 'class-a'] }));
++});
++
++test('filing is the school\'s: renaming a folder moves everyone\'s lessons in one batch, and nothing rides along', async () => {
++  const db = teacher(C);
++  const batch = writeBatch(db);
++  [LESSON, SHARED, LIBRARY].forEach((path) => batch.update(doc(db, path), { folder: 'Unit One' }));
++  await assertSucceeds(batch.commit());
++  await assertFails(updateDoc(doc(db, LESSON), { folder: 'Unit Two', title: 'Renamed too' }));
++});
++
++test('the root administrator changes any lesson and its classes', async () => {
++  await assertSucceeds(updateDoc(doc(root(), LESSON), { title: 'Edited', assignedClassIds: ['class-b'] }));
++  await assertSucceeds(updateDoc(doc(root(), 'assignments/many'), { title: 'Edited' }));
++});
++
++test('a district administrator who is a teacher changes their own district\'s lessons, not another\'s', async () => {
++  await env.withSecurityRulesDisabled(async (context) => {
++    await updateDoc(doc(context.firestore(), LESSON), { district: 'district-a' });
++  });
++  const admin = (district) => teacher(`admin@${district}.test`, { districtAdmin: true, district });
++  await assertSucceeds(updateDoc(doc(admin('district-a'), LESSON), { title: 'Edited' }));
++  await assertFails(updateDoc(doc(admin('district-b'), LESSON), { title: 'Edited again' }));
++});
++
++test('an address nobody verified teaches no class, and a student changes nothing', async () => {
++  await assertFails(updateDoc(doc(teacher(A, { email_verified: false }), LESSON), { title: 'x' }));
++  await assertFails(updateDoc(doc(signedIn({ role: 'student', studentId: 'S_A', email: A }), LESSON), { title: 'x' }));
++});
++
++test('a class handed to another teacher takes its lessons along', async () => {
++  await env.withSecurityRulesDisabled((context) => updateDoc(doc(context.firestore(), 'classes/class-a'), { teacherOfRecord: C }));
++  await assertSucceeds(updateDoc(doc(teacher(C), LESSON), { title: 'Edited' }));
++  await assertFails(updateDoc(doc(teacher(A), LESSON), { title: 'Edited again' }));
++});
++
++test('a deleted first class does not lock the second class\'s teacher out of the lesson', async () => {
++  await assertSucceeds(updateDoc(doc(teacher(B), 'assignments/class-gone'), { title: 'Edited' }));
++  await assertFails(updateDoc(doc(teacher(C), 'assignments/class-gone'), { title: 'Edited again' }));
++});
++
++test('a lesson of six classes, every switch on: the sixth\'s teacher edits it, a teacher of none does not', async () => {
++  await switchesOn();
++  await assertSucceeds(updateDoc(doc(inDistrict('m6@example.test'), 'assignments/six'), { title: 'Edited' }));
++  await assertFails(updateDoc(doc(inDistrict(B), 'assignments/six'), { title: 'Edited again' }));
++});
++
++test('KNOWN LIMIT: on a lesson of more than six classes any teacher still edits, but not its classes', async () => {
++  await switchesOn();
++  await assertSucceeds(updateDoc(doc(inDistrict('m9@example.test'), 'assignments/many'), { title: 'Edited' }));
++  await assertSucceeds(updateDoc(doc(inDistrict(B), 'assignments/many'), { title: 'Edited again' }));
++  await assertFails(updateDoc(doc(inDistrict(B), 'assignments/many'), { assignedClassIds: ['class-b'] }));
++  await assertFails(updateDoc(doc(inDistrict('m2@example.test'), 'assignments/many'), { assignedClassIds: ['m2'] }));
++  await assertSucceeds(updateDoc(doc(inDistrict('m1@example.test'), 'assignments/many'), { assignedClassIds: ['m1'] }));
++});
++
++test('a teacher\'s marking-period batch over fifty of their own lessons in eight classes goes through', async () => {
++  const mine = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    for (const id of mine) await setDoc(doc(db, `classes/${id}`), { teacherOfRecord: A });
++    for (let n = 0; n < 50; n += 1) await setDoc(doc(db, `assignments/own-${n}`), { assignedClassIds: [mine[n % 8]] });
++  });
++  const db = teacher(A);
++  const batch = writeBatch(db);
++  for (let n = 0; n < 50; n += 1) batch.update(doc(db, `assignments/own-${n}`), { gradingPeriod: { id: 'mp2' } });
++  await assertSucceeds(batch.commit());
++});
++
++test('a live correction of a lesson in six of their own classes writes the lesson and all 180 students\' rows at once', async () => {
++  // The app writes both in one transaction, which may look up twenty documents in all.
++  await switchesOn();
++  const mine = MANY.slice(0, 6);
++  await env.withSecurityRulesDisabled(async (context) => {
++    const batch = writeBatch(context.firestore());
++    mine.forEach((id) => batch.set(doc(context.firestore(), `classes/${id}`), { teacherOfRecord: A, status: 'active', district: 'district-a' }));
++    for (let n = 0; n < 180; n += 1) batch.set(doc(context.firestore(), `grades/ROW_${n}`), { classId: mine[n % 6], assignedTeacherEmail: A, status: 'active', district: 'district-a' });
++    await batch.commit();
++  });
++  const correct = (db) => {
++    const batch = writeBatch(db);
++    batch.update(doc(db, 'assignments/six'), { sections: [] });
++    for (let n = 0; n < 180; n += 1) batch.update(doc(db, `grades/ROW_${n}`), { 'gradesByAssignment.six': { corrected: true } });
++    return batch.commit();
++  };
++  await assertFails(correct(inDistrict(B)));
++  await assertSucceeds(correct(inDistrict(A)));
++});
++
++test('a marking-period batch over their lessons shared with ten other teachers, whose class is first, goes through', async () => {
++  await switchesOn();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    await setDoc(doc(db, 'classes/class-a'), { teacherOfRecord: A, status: 'active', district: 'district-a' });
++    for (let n = 0; n < 10; n += 1) {
++      await setDoc(doc(db, `classes/other-${n}`), { teacherOfRecord: `other${n}@example.test`, status: 'active', district: 'district-a' });
++      await setDoc(doc(db, `assignments/ours-${n}`), { title: 'Ours', assignedClassIds: [`other-${n}`, 'class-a'], district: 'district-a' });
++    }
++  });
++  const db = inDistrict(A);
++  const batch = writeBatch(db);
++  for (let n = 0; n < 10; n += 1) batch.update(doc(db, `assignments/ours-${n}`), { gradingPeriod: { id: 'mp3' } });
++  await assertSucceeds(batch.commit());
++});
++
++test('KNOWN GAP: another teacher creates a roster row in a class they do not teach', async () => {
++  await assertSucceeds(setDoc(doc(teacher(B), 'grades/MADE_UP'), {
++    classId: 'class-a', assignedTeacherEmail: A, status: 'active', gradesByAssignment: {},
++  }));
++});
++
++test('another teacher cannot read or replace a student\'s row, nor change a Test\'s policy', async () => {
++  await assertFails(getDoc(doc(teacher(B), 'grades/S_A')));
++  await assertFails(setDoc(doc(teacher(B), 'grades/S_A'), { classId: 'class-b', assignedTeacherEmail: B, status: 'active' }));
++  await assertFails(updateDoc(doc(teacher(B), LESSON), { assessmentPolicy: { mode: 'other' } }));
++  await assertFails(updateDoc(doc(teacher(A), LESSON), { assessmentPolicy: { mode: 'other' } }));
++});
+diff --git a/tests/rules/districtIsolationHandChecks.test.mjs b/tests/rules/districtIsolationHandChecks.test.mjs
+index c2078c073..f5e93e9fb 100644
+--- a/tests/rules/districtIsolationHandChecks.test.mjs
++++ b/tests/rules/districtIsolationHandChecks.test.mjs
+@@ -26,7 +26,7 @@ import { parseTable } from './helpers/districtIsolationMatrix.mjs';
+ //   presence             a student's own record, whose rule lists its keys
+ //                        (`district` only as the caller's own)
+ //   grades/scratchpads   a record under a student's roster row
+-//   assignments          open to every teacher by role
++//   assignments          read by role, changed by a teacher of its classes
+ //   teamsSyncLedger      server only
+ //
+ // and each case says what today's rules decide, for a district A person, for
+@@ -80,6 +80,7 @@ const seedWorld = () => asServer(async (db) => {
+   });
+   await setDoc(doc(db, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1, district: 'district-a' });
+   await setDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { studentId: 'S_A', authorizedTeacherEmails: [TEACHER], strokes: [] });
++  await setDoc(doc(db, 'classes/class-a'), { teacherOfRecord: TEACHER, status: 'active', district: 'district-a' });
+   await setDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions', teacherEmail: TEACHER, assignedClassIds: ['class-a'], district: 'district-a' });
+   await setDoc(doc(db, 'teamsSyncLedger/record-a'), { studentId: 'S_A', teacherEmail: TEACHER, district: 'district-a' });
+ });
+@@ -183,12 +184,14 @@ test('grades/scratchpads: the student and their teacher, under the student\'s ro
+   });
+ });
+ 
+-test('assignments: every signed-in person reads it, every teacher writes it, only the root administrator deletes it', async () => {
++test('assignments: every signed-in person reads it, a teacher of one of its classes writes it, only the root administrator deletes it', async () => {
+   const at = (db) => doc(db, 'assignments/asg-a');
+   await check('assignments', 'get', 'student', 'allowed', (db) => getDoc(at(db)));
+   await check('assignments', 'get', 'signedOut', 'refused', (db) => getDoc(at(db)));
+   await check('assignments', 'list', 'student', 'allowed', (db) => getDocs(query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', 'class-a'))));
+-  await check('assignments', 'update', 'administrator', 'allowed', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
++  await check('assignments', 'update', 'teacher', 'allowed', (db) => updateDoc(at(db), { title: 'Fractions, edited by its teacher' }));
++  // The plain `admin` label is no exception here, as in every other rule.
++  await check('assignments', 'update', 'administrator', 'refused', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
+   await check('assignments', 'update', 'student', 'refused', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
+   await check('assignments', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
+   await check('assignments', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
+@@ -214,7 +217,7 @@ test('a different person of district B: refused where the record is tied to its
+   await checkOther('grades/scratchpads', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { strokes: [{ x: 1 }] }));
+   // Open to every signed-in person and every teacher, whoever and wherever they are.
+   await checkOther('assignments', 'get', 'student', 'allowed', (db) => getDoc(doc(db, 'assignments/asg-a')));
+-  await checkOther('assignments', 'update', 'teacher', 'allowed', (db) => updateDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions, edited' }));
++  await checkOther('assignments', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions, edited' }));
+   await checkOther('assignments', 'delete', 'administrator', 'refused', (db) => deleteDoc(doc(db, 'assignments/asg-a')));
+   await checkOther('teamsSyncLedger', 'get', 'teacher', 'refused', (db) => getDoc(doc(db, 'teamsSyncLedger/record-a')));
+ });
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index aec86174a..04a3214b6 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -939,7 +939,7 @@
+       "update": {
+         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+         "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+-        "administrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+         "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+         "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index a1b7cfeef..e2dc8c243 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -938,9 +938,9 @@
+       },
+       "update": {
+         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+-        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+-        "administrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+-        "districtAdministrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
++        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+         "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       },
+diff --git a/tests/rules/districtIsolationMatrix.test.mjs b/tests/rules/districtIsolationMatrix.test.mjs
+index 75dae7ac6..6c645ab81 100644
+--- a/tests/rules/districtIsolationMatrix.test.mjs
++++ b/tests/rules/districtIsolationMatrix.test.mjs
+@@ -119,11 +119,12 @@ test('with the switch off the district on the sign-in changes nothing, except wh
+     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
+   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
+   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
+-  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 96;
++  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 97
++  // (an assignment's update is one since a teacher changes only their own classes' lessons);
+   // and the root administrator is let in wherever the district administrator of A is (no power beyond today's).
+   const districtAdministrator = disagree.filter((line) => / districtAdministrator: /.test(line) && !expected.includes(line));
+   districtAdministrator.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
+-  assert.equal(districtAdministrator.length, 96, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
++  assert.equal(districtAdministrator.length, 97, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
+   for (const [path, ops] of Object.entries(measured.collections)) {
+     for (const op of OPERATIONS) {
+       if (ops[op].districtAdministrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);
+@@ -144,7 +145,7 @@ test('the summary: what a district B person could do to a district A record toda
+ // SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
+ // district administrator (the same sign-in carrying district B, and a different person of district B) equals the
+ // existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
+-// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
++// owns district A's records: the open ones (108 today, 70 with the switch on) are the teacher role's reach, which the
+ // enforced rules and the rules lane close, not R's.
+ test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
+   const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
+@@ -163,5 +164,5 @@ test('slice R adds nothing in district B: the district administrator\'s district
+       }
+     }
+   }
+-  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
++  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 108, 'districtIsolationMatrix.enforced.expected.json': 70 });
+ });

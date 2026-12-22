@@ -1,0 +1,845 @@
+touches firestore.rules: NO. Browser only (Hosting). A visible change for teachers who are not the root administrator: needs the owner's yes.
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..e1ae94b85 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1166,6 +1166,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
++      - name: A colleague's class is not on a teacher's screens
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+       - name: A draft-save notice survives a reload
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 000000000..f87026612
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+new file mode 100644
+index 000000000..45419ea84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..97d98008f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,14 @@
++[
++{"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4aad3b0cba5b3213","at":"+1089","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"c6180544a0ac48b3","at":"+1145","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+new file mode 100644
+index 000000000..ab26c2249
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+new file mode 100644
+index 000000000..8f98691fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+new file mode 100644
+index 000000000..69b3fad8e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+new file mode 100644
+index 000000000..95b370e76
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+new file mode 100644
+index 000000000..4389d5a93
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ccd4a129f073a03c","at":"+129,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+new file mode 100644
+index 000000000..033887808
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0476fc6fadcddb2c","at":"+4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"38ceb7768c74ad69","at":"+58,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"cf7aec0a3bbb8620","at":"+111","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 000000000..8c910c29a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"31981cb9926c39f9","at":"+1143,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"930ebbbf74e462f6","at":"+261,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"bbaadaa417b33e3e","at":"+100","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
+new file mode 100644
+index 000000000..9e422e4bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e5d24b63de3ed01f","at":"+1,40 (added)","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 990036f00..c8839760a 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -293,6 +293,7 @@ import { forgetSessionPathCoverage } from './platform/path/pathCoverageService.j
+ // loads for a teacher, never with a student's Home (app/teacher/teacherKit.js).
+ import { loadTeacherKit, loadedTeacherKit, prefetchTeacherWorkspace } from './app/teacher/teacherKitLoader.js';
+ import { classIdsForTeacher } from '../functions/shared/classModel.mjs';
++import { classesOnTeacherScreens } from './platform/teacher/teacherScreenClasses.js';
+ // Only the event kinds and the live rapid-correct summary: the rest of
+ // teacher/studentSupportSignals.js is the teacher's (first-load budget).
+ import { summarizeRapidCorrectness } from './platform/teacher/rapidCorrectness.js';
+@@ -506,7 +507,12 @@ function App() {
+   const [teacherTab, setTeacherTab] = useState('home');
+   const [teacherWorkspaceMode, setTeacherWorkspaceMode] = useState('teacher');
+   const [adminTab, setAdminTab] = useState('classes');
+-  const [classes, setClasses] = useState([]);
++  const [allClasses, setClasses] = useState([]);
++  // What a teacher's screens offer: the classes they teach (platform/teacher/teacherScreenClasses.js).
++  // `allClasses` is for naming a class by its id and for saving an assignment other teachers share.
++  const classes = useMemo(() => (user?.role === 'teacher'
++    ? classesOnTeacherScreens({ classes: allClasses, teacherEmail: user.email, isRootAdmin: user.isRootAdmin === true })
++    : allClasses), [allClasses, user?.role, user?.email, user?.isRootAdmin]);
+   // Who is looking, and at which classes. Read by fetchStudents, which runs
+   // during sign-in before `user` state exists.
+   const viewerRef = useRef({ email: null, isRootAdmin: false });
+@@ -1336,8 +1342,8 @@ function App() {
+   // two tabs. Derived synchronously from the grades documents already in
+   // memory, so no screen pays a Firestore read to show a badge.
+   const classesById = useMemo(
+-    () => Object.fromEntries((Array.isArray(classes) ? classes : []).map((entry) => [entry.classId, entry])),
+-    [classes],
++    () => Object.fromEntries((Array.isArray(allClasses) ? allClasses : []).map((entry) => [entry.classId, entry])),
++    [allClasses],
+   );
+ 
+   const [
+@@ -3377,7 +3383,7 @@ function App() {
+   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
+ 
+   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
+-    toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule,
++    toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
+     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
+   ) : NO_TEACHER_CONTROLS;
+ 
+@@ -3779,7 +3785,7 @@ function App() {
+     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
+     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
+   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
+-    confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
++    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
+     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
+   ) : NO_TEACHER_CONTROLS;
+@@ -4045,6 +4051,7 @@ function App() {
+         classEvidenceByStudentId={classEvidenceByStudentId}
+         classEvidenceLoading={classEvidenceLoading}
+         classSchedule={classSchedule}
++        allClasses={allClasses}
+         classes={classes}
+         classesById={classesById}
+         classroomManagerAssignmentId={classroomManagerAssignmentId}
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 73c6a439d..40198e81e 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -19,6 +19,7 @@ import { classIdsForTeacher, studentsInClass } from '../functions/shared/classMo
+ import { buildStudentIdentityIndex } from './platform/studentName.js';
+ import './components/teacher/teacherWorkspace.css';
+ import { scrollMotion } from './motionPreference.js';
++import { NO_CLASS_OF_YOUR_OWN } from './platform/teacher/teacherScreenClasses.js';
+ 
+ const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+ 
+@@ -32,7 +33,7 @@ const greetingFor = (date) => {
+ // Landing tab for teachers: today's classes at a glance, so a period's
+ // status and roster are one click away instead of hunting through the
+ // class-period dropdown on Grades or scrolling the full Classes grid.
+-export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
++export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
+   const [recoveryClassId, setRecoveryClassId] = useState('');
+   // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
+@@ -47,7 +48,8 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   useEffect(() => () => shareRoomProjected(false), []);
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+ 
+-  const classOptions = classes.length
++  // Period labels stand in for classes only in a school that has none.
++  const classOptions = classes.length || noClassOfTheirs
+     ? classes.filter((entry) => entry?.status !== 'archived')
+     : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
+ 
+@@ -307,7 +309,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       ) : (
+         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
+           <strong>No class is in session right now.</strong>
+-          <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>
++          {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+         </div>
+       )}
+ 
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..f9e315353 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -26,6 +26,7 @@ import '../../components/teacher/supportEvidence.css';
+ import '../../components/teacher/teacherWorkspace.css';
+ import { db } from '../../firebase';
+ import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
++import { teachesNoClass } from '../../platform/teacher/teacherScreenClasses.js';
+ import { matchesSmartView } from '../../assignmentSmartViews';
+ import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
+ import { isLibraryAssignment } from '../../assignmentDestinations';
+@@ -95,6 +96,7 @@ export default function TeacherWorkspace({
+   classEvidenceByStudentId,
+   classEvidenceLoading,
+   classSchedule,
++  allClasses,
+   classes,
+   classesById,
+   classroomManagerAssignmentId,
+@@ -370,7 +372,8 @@ export default function TeacherWorkspace({
+     assignments,
+     authoringKit,
+     autoPublishAssignmentPackageToClassroom,
+-    classes,
++    // Every class: a lesson two teachers share is saved with both.
++    classes: allClasses,
+     confirmAction,
+     editingAssignmentDates,
+     fetchAssignments,
+@@ -524,6 +527,8 @@ export default function TeacherWorkspace({
+     evidenceByStudentId: classEvidenceByStudentId,
+     assignmentId: selectedAssignment?.id || null,
+   });
++  // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
++  const noClassOfTheirs = teachesNoClass({ classes, allClasses });
+   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
+   const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
+   const selectedClassStudents = allStudents.filter((student) => (
+@@ -697,6 +702,7 @@ export default function TeacherWorkspace({
+       learningProfilesByStudentId={teacherLearningProfiles}
+       activeClassId={activeClass.classId}
+       classes={classes}
++      noClassOfTheirs={noClassOfTheirs}
+       teacherUid={auth.session?.uid || user.uid || ''}
+       teacherEmail={user.email || ''}
+       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
+@@ -1080,6 +1086,7 @@ export default function TeacherWorkspace({
+             initialDraft={assignmentPreflight.initialDraft}
+             classPeriods={CLASS_PERIODS}
+             classes={classes}
++            allClasses={allClasses}
+             courseProfiles={courseProfiles}
+             sourceLabel={assignmentPreflight.sourceLabel}
+             sourceQuestions={assignmentPreflight.questions}
+@@ -1135,6 +1142,7 @@ export default function TeacherWorkspace({
+             <div style={{ marginBottom: 20 }}>
+               <ClassContextBar
+                 classes={classes}
++                noClassOfTheirs={noClassOfTheirs}
+                 students={allStudents}
+                 activeClassId={activeClass.classId}
+                 onSelectClass={setActiveClass}
+@@ -1159,7 +1167,7 @@ export default function TeacherWorkspace({
+             </Suspense>
+           )}
+ 
+-          {teacherTab === 'weeklyPath' && (
++          {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
+             <WeeklyPathControls
+               classes={classes}
+               selectedClassId={activeClass.classId || classes[0]?.classId || null}
+@@ -1181,7 +1189,7 @@ export default function TeacherWorkspace({
+             />
+           )}
+ 
+-          {teacherTab === 'pacing' && (
++          {teacherTab === 'pacing' && !noClassOfTheirs && (
+             <PacingControls
+               classes={classes}
+               assignments={assignments}
+@@ -1241,6 +1249,7 @@ export default function TeacherWorkspace({
+             beginEditAssignmentSetup,
+             beginTeacherWorksheetExport,
+             bulkBusy,
++            allClasses,
+             classes,
+             classesById,
+             clearAssignmentSelection,
+@@ -1411,7 +1420,7 @@ export default function TeacherWorkspace({
+             />
+           )}
+ 
+-          {teacherTab === 'classesWorkspace' && (
++          {teacherTab === 'classesWorkspace' && !noClassOfTheirs && (
+             <ClassesWorkspace
+               classes={classes}
+               allStudents={allStudents}
+@@ -1518,6 +1527,7 @@ export default function TeacherWorkspace({
+                 classes,
+                 classesById,
+                 classEvidenceByStudentId,
++                noClassOfTheirs,
+                 classEvidenceLoading,
+                 classSchedule,
+                 dolAttemptGrantBusyKey,
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index f2d2260d6..ae9c149b9 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -16,6 +16,7 @@
+  * `scope` too: ../lazyScreens.js imported here as well would leave App's chunk
+  * for a chunk of its own on every student's first load.
+  */
++import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+ import { getAssignmentLifecycle, getCurrentContentQuestionIndices } from '../../assignmentLifecycle';
+ import { resolveQuestionActivityRole } from '../../platform/policies/activityPolicies';
+ import { SMART_VIEWS } from '../../assignmentSmartViews';
+@@ -48,6 +49,7 @@ export function renderAssignmentsTab(scope) {
+     beginEditAssignmentSetup,
+     beginTeacherWorksheetExport,
+     bulkBusy,
++    allClasses,
+     classes,
+     classesById,
+     clearAssignmentSelection,
+@@ -200,6 +202,8 @@ export function renderAssignmentsTab(scope) {
+                 const isSelected = selectedAssignmentIds.has(assignment.id);
+                 const canonicalQuestions = getStoredAssignmentQuestions(assignment);
+                 const includedQuestionIndices = getCurrentContentQuestionIndices(assignment);
++                const otherTeachersHere = editingAssignmentId === assignment.id
++                  ? otherTeachersClasses({ assignedClassIds: editingAssignmentDates.assignedClassIds, classes, allClasses }) : [];
+                 const hasDOL = Boolean(assignment?.dol?.enabled || canonicalQuestions.some((question) => resolveQuestionActivityRole({ question, assignment }) === 'dol'));
+                 const assignmentType = getStoredAssignmentTypeProjection(assignment);
+                 const assignmentVariantMode = getStoredAssignmentVariantMode(assignment);
+@@ -332,12 +336,13 @@ export function renderAssignmentsTab(scope) {
+                                   const ids = current.assignedClassIds?.includes(classRecord.classId)
+                                     ? current.assignedClassIds.filter((item) => item !== classRecord.classId)
+                                     : [...(current.assignedClassIds || []), classRecord.classId];
+-                                  const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
++                                  const periods = [...new Set(allClasses.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
+                                 })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
+                               </label>
+                             );
+                           })}
++                          {otherTeachersHere.length > 0 && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
+                         </div>
+                         <button onClick={() => handleSaveAssignmentDates(assignment.id)} style={{ padding: '10px 15px', background: '#188038', color: '#fff', border: 0, borderRadius: '7px', fontWeight: 'bold' }}>Save Dates</button>
+                         <button onClick={() => setEditingAssignmentId(null)} style={{ padding: '10px 15px', background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: '7px', fontWeight: 'bold' }}>Cancel</button>
+diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
+index 6dd080616..69d5bde35 100644
+--- a/src/app/teacher/controls/assignmentLibraryControls.js
++++ b/src/app/teacher/controls/assignmentLibraryControls.js
+@@ -13,7 +13,7 @@ import { defaultAssignmentDateInputs } from '../../../platform/assignments/assig
+ import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
+ 
+ export function createAssignmentLibraryControls(
+-  confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
++  confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+   assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
+   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
+ ) {
+@@ -283,7 +283,7 @@ export function createAssignmentLibraryControls(
+     const existingIds = Array.isArray(assignment.assignedClassIds)
+       ? assignment.assignedClassIds.filter(Boolean)
+       : [];
+-    const existingPeriods = [...new Set(classes
++    const existingPeriods = [...new Set(allClasses
+       .filter((entry) => existingIds.includes(entry.classId) && entry?.status !== 'archived')
+       .map((entry) => entry.period)
+       .filter(Boolean))];
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index 9e681530f..a966b5864 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -15,7 +15,7 @@ import { ATTENDANCE_HISTORY_EVENT_KIND } from '../../../../functions/shared/atte
+ import { applyStudentAttendanceExtension } from '../../../platform/attendance/extensionClient.js';
+ 
+ export function createAttendanceExtensionControls(
+-  toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
++  toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
+   setAttendanceReviewBusyKey,
+ ) {
+   /*
+@@ -57,7 +57,7 @@ export function createAttendanceExtensionControls(
+    */
+   const reconcileAttendanceExtensions = async (event, record) => {
+     const { fetchAttendanceForClassDateRange } = requireTeacherKit();
+-    const classPeriod = classes.find((entry) => entry.classId === event.classId)?.period || null;
++    const classPeriod = allClasses.find((entry) => entry.classId === event.classId)?.period || null;
+     const affectedAssignments = assignments
+       .filter((assignment) => assignmentIsForStudent(assignment, { classId: event.classId }))
+       .filter((assignment) => {
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index bf0fda6a9..9507085ab 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -63,6 +63,7 @@ export function renderGradebookTab(scope) {
+     bulkBusy,
+     calculateGrade,
+     classes,
++    noClassOfTheirs,
+     classesById,
+     classEvidenceByStudentId,
+     classEvidenceLoading,
+@@ -151,7 +152,7 @@ export function renderGradebookTab(scope) {
+                   picker survives only for a school with no class records at
+                   all, which has no classes for the bar to offer.
+                 */}
+-                {!classes.length && (
++                {!classes.length && !noClassOfTheirs && (
+                   <select
+                     value={gradebookFilter.classPeriod}
+                     onChange={(event) => setGradebookFilter({
+diff --git a/src/app/teacher/useTeacherAnalytics.js b/src/app/teacher/useTeacherAnalytics.js
+index 67c83719c..c220a8d4f 100644
+--- a/src/app/teacher/useTeacherAnalytics.js
++++ b/src/app/teacher/useTeacherAnalytics.js
+@@ -126,7 +126,8 @@ export function useTeacherAnalytics(
+       unplaceable: unplaceableStudents({ students: allStudents, classes })
+         .map((student) => ({ ...student, displayName: formatStudentName(student) })),
+       weeklyProgressTruncated: weeklyPathTruncated,
+-      classCount: classes.filter((entry) => entry?.status !== 'archived').length,
++      // The school's: "no classes have been created" is not "you teach none".
++      classCount: Object.values(classesById).filter((entry) => entry?.status !== 'archived').length,
+       weekFraction,
+       supportEvents: studentSupportEvents,
+       now: queueDayStart,
+diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
+index bd6a4b332..d1e399f21 100644
+--- a/src/components/teacher/ClassContextBar.jsx
++++ b/src/components/teacher/ClassContextBar.jsx
+@@ -1,6 +1,7 @@
+ import { useMemo, useState } from 'react';
+ import { courseLabel, courseLevelLabel, studentsInClass, unplaceableStudents } from '../../../functions/shared/classModel.mjs';
+ import { usePopupMenu } from '../../platform/interaction/popupMenu.js';
++import { NO_CLASS_OF_YOUR_OWN } from '../../platform/teacher/teacherScreenClasses.js';
+ 
+ /*
+  * THE CLASS THE TEACHER IS WORKING IN, STATED ONCE.
+@@ -54,6 +55,8 @@ const chip = (background, color) => ({
+ 
+ export default function ClassContextBar({
+   classes = [],
++  // The school has classes, and this teacher teaches none of them.
++  noClassOfTheirs = false,
+   students = [],
+   activeClassId = null,
+   onSelectClass = null,
+@@ -105,7 +108,7 @@ export default function ClassContextBar({
+     return (
+       <div style={{ ...surface, color: 'var(--mm-text-muted)' }}>
+         <span style={{ fontWeight: 800 }}>No classes yet.</span>
+-        <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>Create a class in Administration so rosters, pacing and grades have somewhere to live.</span>
++        {noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>Create a class in Administration so rosters, pacing and grades have somewhere to live.</span>}
+       </div>
+     );
+   }
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index a25113911..266d9d54e 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -97,6 +97,7 @@ import {
+   replaceQuestionAtFlatIndex,
+ } from '../../platform/preflight/preflightQuestionRepair.js';
+ import { scrollMotion } from '../../motionPreference.js';
++import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+ 
+ // The full student preview of a Test Cycle mounts the secure question player
+ // and every Rich Tool, so it loads only when a teacher opens it.
+@@ -257,6 +258,8 @@ export const LessonPreflightModal = ({
+   initialDraft = {},
+   classPeriods = [],
+   classes = [],
++  // Every class of the school: only to name, and keep, the ones other teachers teach.
++  allClasses = classes,
+   courseProfiles = {},
+   sourceLabel = '',
+   sourceQuestions = [],
+@@ -528,8 +531,9 @@ export const LessonPreflightModal = ({
+ 
+   const activeClassChoices = useMemo(() => (Array.isArray(classes) ? classes : []).filter((entry) => entry?.status !== 'archived' && entry?.classId), [classes]);
+   const selectedClassChoices = useMemo(
+-    () => activeClassChoices.filter((entry) => (draft.assignedClassIds || []).includes(entry.classId)),
+-    [activeClassChoices, draft.assignedClassIds],
++    // From every class: another teacher's Honors class on this lesson is still Honors here.
++    () => (Array.isArray(allClasses) ? allClasses : []).filter((entry) => entry?.status !== 'archived' && entry?.classId && (draft.assignedClassIds || []).includes(entry.classId)),
++    [allClasses, draft.assignedClassIds],
+   );
+   const rigorDestinations = useMemo(() => ({
+     standard: selectedClassChoices.filter((entry) => entry.courseLevel !== 'honors').map((entry) => entry.name || entry.period),
+@@ -1136,8 +1140,12 @@ export const LessonPreflightModal = ({
+     else delete next[period];
+     return { ...current, dolInstructionDatesByClassPeriod: next };
+   });
+-  const setSelectedClassIds = (ids) => setDraft((current) => {
+-    const selected = activeClassChoices.filter((entry) => ids.includes(entry.classId));
++  // Classes other teachers teach stay on the assignment whatever is ticked here ("Clear" included).
++  const otherTeachersHere = otherTeachersClasses({ assignedClassIds: draft.assignedClassIds, classes, allClasses });
++  const setSelectedClassIds = (chosen) => setDraft((current) => {
++    const kept = otherTeachersClasses({ assignedClassIds: current.assignedClassIds, classes, allClasses }).map((entry) => entry.classId);
++    const ids = [...new Set([...kept, ...chosen])];
++    const selected = allClasses.filter((entry) => entry?.status !== 'archived' && ids.includes(entry?.classId));
+     return {
+       ...current,
+       assignedClassIds: ids,
+@@ -1579,6 +1587,7 @@ export const LessonPreflightModal = ({
+             );
+           })}
+         </div>
++        {otherTeachersHere.length > 0 && <p style={{ margin: '9px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
+         <div style={{ marginTop: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing.</div>
+       </fieldset>
+ 
+diff --git a/src/platform/teacher/teacherScreenClasses.js b/src/platform/teacher/teacherScreenClasses.js
+new file mode 100644
+index 000000000..0b9c6f644
+--- /dev/null
++++ b/src/platform/teacher/teacherScreenClasses.js
+@@ -0,0 +1,40 @@
++/*
++ * THE CLASSES A TEACHER'S SCREENS OFFER: THE ONES THEY TEACH.
++ *
++ * App reads every class of the school. Handed whole to the teacher's screens,
++ * it put a colleague's class on a teacher's Home as if it were theirs, with
++ * working controls: a class closed, reopened or re-dated by someone who does
++ * not teach it. The screens now get the classes whose teacher of record is the
++ * signed-in teacher; a root administrator still gets them all.
++ *
++ * This hides, it does not forbid: what a teacher may write is the rules' and
++ * the server's to decide. What SAVES an assignment still reads every class
++ * (`allClasses`), so saving a lesson two teachers share never drops the other
++ * teacher's class.
++ */
++import { classIdsForTeacher } from '../../../functions/shared/classModel.mjs';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const active = (classes) => list(classes).filter((entry) => entry?.classId && entry.status !== 'archived');
++
++export const classesOnTeacherScreens = ({ classes = [], teacherEmail = '', isRootAdmin = false } = {}) => {
++  if (isRootAdmin) return classes;
++  const own = new Set(classIdsForTeacher(list(classes).filter(Boolean), teacherEmail));
++  return list(classes).filter((entry) => own.has(entry?.classId));
++};
++
++/** The school has classes and this teacher teaches none: not the same as a school with no class records. */
++export const teachesNoClass = ({ classes = [], allClasses = [] } = {}) => active(allClasses).length > 0 && active(classes).length === 0;
++
++/** The active classes a lesson is assigned to that this teacher's screens do not offer. */
++export const otherTeachersClasses = ({ assignedClassIds = [], classes = [], allClasses = [] } = {}) => {
++  const offered = new Set(list(classes).map((entry) => entry?.classId));
++  return active(allClasses).filter((entry) => list(assignedClassIds).includes(entry.classId) && !offered.has(entry.classId));
++};
++
++/** What a class picker says about them; empty when there are none. */
++export const otherTeachersClassesSentence = (records) => (list(records).length
++  ? `Also assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Saving here keeps ${list(records).length === 1 ? 'that class' : 'those classes'} on this assignment.`
++  : '');
++
++export const NO_CLASS_OF_YOUR_OWN = 'You are not the teacher of any class yet. Ask your MathMaster administrator to give you your class.';
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+new file mode 100644
+index 000000000..0eb840ea3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -0,0 +1,118 @@
++// A COLLEAGUE'S CLASS IS NOT ON A TEACHER'S SCREENS, AGAINST THE REAL APP IN MEMORY.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++//
++// Same harness as journeys.mjs (real App.jsx, firebase/* faked, invented
++// school); same environment variables. From the review of a teacher's first
++// hour (docs/handoffs/lanes/review-teacher-first-hour.md, finding 1): Home
++// showed another teacher's class as this teacher's, with working controls.
++//
++//   C1  a teacher with classes: the colleague's class is on no class screen,
++//       and in no class picker
++//   C2  a lesson both teach: the picker names the colleague's class, and
++//       saving a new date keeps it, and its period, on the lesson
++//   C3  a teacher with no class: Home, Classes, Grades, Weekly Path and Pacing
++//       say so, with no control and no made-up period
++//   C4  the root administrator still sees every class
++//
++// Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { COLLEAGUE_CLASS } from './fixture.js';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/colleagueClass');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1`;
++mkdirSync(ARTIFACTS, { recursive: true });
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const NAME = COLLEAGUE_CLASS.name;
++const CONTROLS = /^(Close|Open|Reopen|Unlock)\b|\+1 attempt/;
++const findings = [];
++const expect = (journey, condition, detail) => { if (!condition) findings.push(`${journey}: ${detail}`); };
++const open = async (query) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1440, height: 900 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`page error: ${error.message}`));
++  await page.goto(`${PAGE}${query}`);
++  await page.getByRole('heading', { name: 'Instructor Dashboard' }).waitFor({ timeout: 90_000 });
++  await page.waitForTimeout(2500);
++  return { context, page };
++};
++const go = async (page, name) => {
++  await page.locator('nav, aside').getByRole('button', { name: new RegExp(`${name}(\\s*\\(\\d+\\))?$`) }).first().click();
++  await page.waitForTimeout(1500);
++};
++const main = (page) => page.locator('main').innerText();
++const stored = (page, key) => page.evaluate((id) => Object.fromEntries(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')))[id], key);
++const shot = (page, name) => page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`) });
++const controls = async (page) => (await page.locator('main').getByRole('button').allInnerTexts()).filter((label) => CONTROLS.test(label.trim()));
++
++{
++  const { context, page } = await open('&colleague=1');
++  for (const tab of ['Home', 'Classes', 'Grades', 'Weekly Path', 'Curriculum Pacing']) {
++    await go(page, tab);
++    const text = await main(page);
++    expect('C1', !text.includes(NAME), `${tab} shows the colleague's class`);
++    expect('C1', text.includes('Algebra II'), `${tab} does not show this teacher's own class`);
++  }
++  await go(page, 'Home');
++  expect('C1', (await controls(page)).length > 0, 'the premise: Home has class controls for this teacher\'s own class');
++  await shot(page, 'c1-home');
++  await context.close();
++}
++{
++  // A fresh page: the class screens above leave one class chosen, which filters the assignment list.
++  const { context, page } = await open('&colleague=1');
++  await go(page, 'Assignments');
++  const card = page.locator('article').filter({ hasText: 'Shared Lesson' }).first();
++  await card.getByRole('button', { name: 'More actions for Shared Lesson' }).click();
++  await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++  await page.waitForTimeout(500);
++  const labels = await card.locator('label').allInnerTexts();
++  expect('C1', !labels.some((label) => label.includes(NAME)), 'the class picker offers the colleague\'s class');
++  expect('C2', (await card.innerText()).includes(`Also assigned to ${NAME}, taught by another teacher.`), 'the picker does not name the class it leaves out');
++  await shot(page, 'c2-dates');
++  const before = await stored(page, 'assignments/a-shared');
++  const due = card.locator('input[type="datetime-local"]').first();
++  const value = await due.inputValue();
++  await due.fill(`${value.slice(0, 11)}${value.slice(11) === '20:15' ? '20:30' : '20:15'}`);
++  await card.getByRole('button', { name: 'Save Dates' }).click();
++  await page.waitForTimeout(1500);
++  const after = await stored(page, 'assignments/a-shared');
++  expect('C2', after.dueAt !== before.dueAt, 'the new date was not saved');
++  expect('C2', JSON.stringify(after.assignedClassIds) === JSON.stringify(['c-alg1-p1', COLLEAGUE_CLASS.classId]), `the lesson's classes became ${JSON.stringify(after.assignedClassIds)}`);
++  expect('C2', JSON.stringify([...after.assignedClassPeriods].sort()) === JSON.stringify(['Period 1', 'Period 3']), `the lesson's periods became ${JSON.stringify(after.assignedClassPeriods)}`);
++  await context.close();
++}
++{
++  const { context, page } = await open('&colleague=all');
++  for (const tab of ['Home', 'Classes', 'Grades', 'Weekly Path', 'Curriculum Pacing']) {
++    await go(page, tab);
++    const text = await main(page);
++    expect('C3', text.includes('You are not the teacher of any class yet.'), `${tab} does not say why it is empty`);
++    // Home's live room keeps its own "All periods" filter, for every teacher: it filters an empty room.
++    const shown = tab === 'Home' ? text.replace(/All periods(\s*Period \d)+/, '') : text;
++    expect('C3', !shown.includes(NAME) && !/Period \d/.test(shown), `${tab} shows a class or a period`);
++    expect('C3', (await controls(page)).length === 0, `${tab} has class controls: ${await controls(page)}`);
++    if (tab === 'Home') await shot(page, 'c3-home');
++  }
++  await context.close();
++}
++{
++  const { context, page } = await open('&colleague=1&rootAdmin=1');
++  await go(page, 'Classes');
++  expect('C4', (await main(page)).includes(NAME), 'the root administrator no longer sees every class');
++  await context.close();
++}
++await browser.close();
++findings.forEach((finding) => console.log(`FINDING ${finding}`));
++console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C4 passed');
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index d57b26c50..934e1423d 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -41,6 +41,8 @@ import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js
+ import { addTeamsGradesScenario } from './teamsGradesFixture.js';
+ 
+ export const TEACHER_EMAIL = 'teacher@harness.example';
++/** `?colleague=1` / `?colleague=all`: a class taught by someone else (colleagueClassJourneys.mjs). */
++export const COLLEAGUE_CLASS = { classId: 'c-colleague-p3', name: 'Colleague Algebra I', period: 'Period 3', course: 'algebra1', teacherOfRecord: 'second.teacher@harness.example' };
+ 
+ const DAY = 24 * 60 * 60 * 1000;
+ const pad = (value) => String(value).padStart(2, '0');
+@@ -332,6 +334,11 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+   // `?honors=alg2`: Algebra II Period 3 is Honors and the Algebra II Lab stays
+   // Standard, for an Algebra II review given to both (dol2ReviewHonorsJourneys.mjs).
+   if (params?.get?.('honors') === 'alg2') classes.find((entry) => entry.classId === 'c-alg2-p3').courseLevel = 'honors';
++  // `?colleague=1`: a second teacher's class, in session now, with a lesson of
++  // its own and one shared with this teacher. `?colleague=all`: that teacher
++  // teaches every class, and this one none (colleagueClassJourneys.mjs).
++  const colleague = params?.get?.('colleague') || '';
++  if (colleague) classes.push({ ...COLLEAGUE_CLASS, status: 'active', courseLevel: 'standard' });
+   classes.forEach(({ classId, ...data }) => { fixture[`classes/${classId}`] = data; });
+ 
+   // ---------------------------------------------------------------- assignments
+@@ -366,6 +373,12 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+     lesson({ id: 'a-p5', title: 'Linear Equations — Lesson 5', classIds: ['c-alg1-p5'], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' }),
+     { ...lesson({ id: 'a-library', title: 'Quadratics — Lesson 1', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra II' }), dueAt: null, lateDueAt: null },
+   ];
++  if (colleague) {
++    assignments.push(
++      lesson({ id: 'a-colleague', title: 'Colleague Lesson', classIds: [COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
++      lesson({ id: 'a-shared', title: 'Shared Lesson', classIds: ['c-alg1-p1', COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
++    );
++  }
+   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
+   const fullClass = params?.get?.('fullClass') === '1';
+   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
+@@ -589,6 +602,12 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+       };
+     });
+   }
++  if (colleague === 'all') {
++    Object.entries(fixture).forEach(([key, record]) => {
++      if (/^classes\/[^/]+$/.test(key)) fixture[key] = { ...record, teacherOfRecord: COLLEAGUE_CLASS.teacherOfRecord };
++      if (/^grades\/[^/]+$/.test(key)) fixture[key] = { ...record, assignedTeacherEmail: COLLEAGUE_CLASS.teacherOfRecord };
++    });
++  }
+   return fixture;
+ };
+ 
+diff --git a/tests/platform/teacherScreenClasses.test.mjs b/tests/platform/teacherScreenClasses.test.mjs
+new file mode 100644
+index 000000000..3617feb30
+--- /dev/null
++++ b/tests/platform/teacherScreenClasses.test.mjs
+@@ -0,0 +1,51 @@
++// A teacher's screens offer the classes they teach
++// (docs/handoffs/lanes/review-teacher-first-hour.md, finding 1). The screens
++// themselves are driven by tests/browser/teacherWorkflow/colleagueClassJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++
++import { classesOnTeacherScreens, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
++import { buildDestinationGroups } from '../../src/assignmentDestinations.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = async (file) => executableSource(await readFile(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++const mine = { classId: 'mine', name: 'Mine', period: 'Period 1', teacherOfRecord: 'Me@Example.test', status: 'active' };
++const theirs = { classId: 'theirs', name: 'Theirs', period: 'Period 1', teacherOfRecord: 'other@example.test', status: 'active' };
++const nobodys = { classId: 'nobodys', name: 'Nobody\'s', period: 'Period 2', teacherOfRecord: null, status: 'active' };
++const all = [mine, theirs, nobodys];
++const me = 'me@example.test';
++
++test('a teacher gets the classes they are teacher of record for; the root administrator gets them all, as the same list', () => {
++  assert.deepEqual(classesOnTeacherScreens({ classes: all, teacherEmail: me }), [mine]);
++  assert.equal(classesOnTeacherScreens({ classes: all, teacherEmail: me, isRootAdmin: true }), all);
++  assert.deepEqual(classesOnTeacherScreens({ classes: all, teacherEmail: '' }), [], 'an account with no address teaches nothing');
++  assert.deepEqual(classesOnTeacherScreens({ classes: null, teacherEmail: me }), []);
++});
++
++test('teaching no class is told apart from a school with no class records', () => {
++  assert.equal(teachesNoClass({ classes: [], allClasses: all }), true);
++  assert.equal(teachesNoClass({ classes: [mine], allClasses: all }), false);
++  assert.equal(teachesNoClass({ classes: [], allClasses: [] }), false, 'periods stand in for classes there');
++});
++
++test('a shared lesson names the class the picker leaves out, and saving resolves it from the whole school', () => {
++  const others = otherTeachersClasses({ assignedClassIds: ['mine', 'theirs'], classes: [mine], allClasses: all });
++  assert.deepEqual(others, [theirs]);
++  assert.match(otherTeachersClassesSentence(others), /^Also assigned to Theirs, taught by another teacher\./);
++  assert.equal(otherTeachersClassesSentence([]), '');
++  assert.deepEqual(buildDestinationGroups({ assignedClassIds: ['mine', 'theirs'], classes: all })[0].classIds, ['mine', 'theirs']);
++  assert.throws(() => buildDestinationGroups({ assignedClassIds: ['mine', 'theirs'], classes: [mine] }), 'the premise: the short list refuses the save');
++});
++
++test('App scopes the one list its screens read, and hands the saves the whole one', async () => {
++  const app = await read('App.jsx');
++  assert.match(app, /const classes = useMemo\(\(\) => \(user\?\.role === 'teacher'\s*\? classesOnTeacherScreens\(\{ classes: allClasses, teacherEmail: user\.email, isRootAdmin: user\.isRootAdmin === true \}\)\s*: allClasses\)/);
++  assert.match(app, /allClasses=\{allClasses\}\s*classes=\{classes\}/);
++  assert.match(await read('app/teacher/TeacherWorkspace.jsx'), /const assignmentActionScope = \{[^}]*?\bclasses: allClasses,/);
++});
++
++test('in Assignment Review, "Clear" and "Select all" keep the other teacher\'s class', async () => {
++  const review = await read('components/teacher/LessonPreflightModal.jsx');
++  assert.match(review, /const kept = otherTeachersClasses\(\{ assignedClassIds: current\.assignedClassIds, classes, allClasses \}\)\.map\(\(entry\) => entry\.classId\);\s*const ids = \[\.\.\.new Set\(\[\.\.\.kept, \.\.\.chosen\]\)\];/);
++});
