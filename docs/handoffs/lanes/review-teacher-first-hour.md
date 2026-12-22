@@ -283,6 +283,14 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - Three mutations turn journey M red: the button for everyone, for nobody, and the words dropped. The new words test is red under the last.
 - In the new teacher view these words are not shown at all (finding 37).
 
+### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane)
+
+- sha256 `5504019479feb87d023085a2e2cc50dce2c6aa57334e4fc7a1e91d1a0e2a8ce1`. **Needs the owner's yes.** One attribute, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due".
+- On main `53cb8403c`: tree `cce07730c4383f92b56ccd41e8498f41b3e467bd`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
+- Journey N covers both ways in, the Library and a lesson's "Dates & Classes". Red with no focus, and with focus in the wrong box.
+- For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `760b0850227730a33efecff1c40f2244910a00260eda4457b470e374850864ec`, tree `d0f69973dfed392f6e359cb05ceab70e57f856d3`.
+- Not checked: a real screen reader, or a real tablet, where a focused date box might open the date picker.
+
 ### On top of the teacher-boundary slice 1c (`e035f6088c4c`)
 
 Only two ledger records collide with 1c; the code does not. For that order use these two, in turn:

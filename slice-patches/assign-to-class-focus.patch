@@ -1,0 +1,79 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md
+new file mode 100644
+index 000000000..5c61f1baa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md
+@@ -0,0 +1,11 @@
++# Assign to class: the keyboard starts in the first box (found by the accessibility lane)
++
++**One hunk, box a. The owner has NOT said yes yet.** On top of the assign-to-class patch (finding 2 of the review of a new teacher's first hour).
++
++**What changes.** When the class and date boxes open, from the Library's "Assign to class" or a lesson's "Dates & Classes", the keyboard is in "Regular due", which shows its ring. Before, it was left on the page itself, so a teacher using the keyboard or a screen reader was not told where they were.
++
++**What does not change.** The boxes, what they save, and the notice "Choose the class and dates".
++
++**Test.** Journey N in `tests/browser/teacherWorkflow/journeys.mjs`, both ways in. Two mutations turn it red: no focus, and focus in "Final late due" instead.
++
++**Not checked.** A real screen reader, and a real tablet, where a focused date box could open the date picker.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 484948b45..71d7795c0 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+-{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
++{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"e7fbabe33070d32e","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. When the class and date boxes open (Library, Assign to class; a lesson's menu, Dates & Classes) the keyboard is in the Regular due box, with its ring; before, it was on the page itself. Test: tests/browser/teacherWorkflow/journeys.mjs, journey N"}
+ ]
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index 140c77aaf..32a2b89b5 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -326,7 +326,7 @@ export function renderAssignmentsTab(scope) {
+                     )}
+                     {editingAssignmentId === assignment.id && (
+                       <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+-                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
++                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" autoFocus value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}
+                         <div style={{ flex: '1 1 100%', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index d64d5131b..8607a3de5 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -391,6 +391,32 @@ const journeys = {
+     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+   },
+ 
++  // Opening the class and date boxes puts the keyboard in the first of them,
++  // from the Library and from a lesson's own menu: a teacher who does not use
++  // a mouse, or hears the screen, is where the work is.
++  async N(page) {
++    const inFirstBox = (id) => page.evaluate((cardId) => {
++      const card = document.querySelector(`[data-assignment-card="${cardId}"]`);
++      const first = card?.querySelector('input[type="datetime-local"]');
++      return Boolean(first) && document.activeElement === first;
++    }, id);
++    await sidebar(page, 'Library');
++    await page.getByPlaceholder('Search title or folder').fill('Quadratics — Lesson 1');
++    await page.getByRole('button', { name: 'Assign to class' }).first().click();
++    await page.locator('[data-assignment-card="a-library"]').getByRole('button', { name: 'Save Dates' }).waitFor();
++    expect('N', await inFirstBox('a-library'), 'Library, Assign to class: the keyboard is in the Regular due box');
++    expect('N', await page.getByText('Choose the class and dates').first().isVisible(), 'the notice is still shown');
++    await page.locator('[data-assignment-card="a-library"]').getByRole('button', { name: 'Cancel' }).click();
++
++    const card = page.locator('[data-assignment-card]').filter({ hasText: 'Systems of Equations — Lesson 3: Elimination' }).first();
++    const id = await card.getAttribute('data-assignment-card');
++    await card.getByRole('button', { name: /more|actions|menu|⋮/i }).first().click();
++    await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++    await card.getByRole('button', { name: 'Save Dates' }).waitFor();
++    await settle(() => inFirstBox(id));
++    expect('N', await inFirstBox(id), 'a lesson\u2019s menu, Dates & Classes: the keyboard is in the Regular due box');
++  },
++
+   async retry(page) {
+     await sidebar(page, 'Grade Export');
+     let downloads = 0;
