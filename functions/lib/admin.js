@@ -17,6 +17,10 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
   "studentSessionSummaries",
   // A student's private assignment controls (shared/studentAssignmentOverrides.mjs).
   "studentAssignmentOverrides",
+  // A student's goals, their weekly look-backs and their own words (the goal-setting build; each carries studentId).
+  "studentGoals",
+  "studentGoalCheckIns",
+  "studentGoalWords",
   "studentPathInterventionAudit",
   "liveSpotlightRequests",
   "liveSpotlightFrames",
