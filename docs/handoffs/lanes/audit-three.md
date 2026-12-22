@@ -2,6 +2,42 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## CONTENT-FIXES-2-COURSE: TAKE WITH CHANGES
+
+**Covers:** `claude/lane-content-fixes` at `c0db0c5ee`, sha256 `70b131577ec0`. Tree on the lane's base: `9a4e568d9b2a`, the lane's. On main `870b3d78159b`, over 1-LESSON-MARKING, 1-PATH-MARKING and 1B: `fc47fbc51c23`. 39 My Math Path questions and 12 lesson files.
+
+**It does not apply over CONTENT-FIXES-1-MARKING-COMBINED.** Only ledger records and the release manifest clash, not questions. The lane must cut a version for that order, or the three separate marking patches go in.
+
+### Owed: one label, in two lessons
+The fair question asks for "An expression for the money spent, in dollars **(it equals 20)**". The box takes `4x+4y`. **A student who writes `4x+4y=20` is marked wrong, by the browser and by the server.** Main marks it right. The same holds for `x+y=5` beside "(it equals 5)". The label invites the very answer it refuses, and the next box goes on to say "the money equation".
+
+The reason for the change is sound: on main, `x+y=5` also passed as the money equation. So keep the box and change the words. For example: "Money spent, in dollars, using x and y. Leave out "= 20"." And: "Number of tickets, using x and y. Leave out "= 5"."
+
+- `teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json:800` and `:807`
+- `T2_L2_Solving_Systems_by_Substitution_Honors.json:773` and `:780`
+
+I tried adding `4x+4y=20` as an accepted answer instead: it is still marked wrong, so that is not a cure. The new words are not tried.
+
+### Clean
+- **Questions:** all 39 read, and every changed lesson question. Every key is right and one option is right in each choice box, for every version. The numbers that made a student's "mistake" correct are now left out.
+- **The fair** now has whole people: 261 adults and 188 children pay $2,767.
+- **The server's marker:** 1,360 copies issued. Every key right, all 1,580 other options wrong.
+- **Drawn:** 8,640 copies, no blank unfilled, no two options alike.
+- **Builders:** the Algebra seeds match their source, the release manifest verifies, and both copies of all five banks are equal. `build-path-bank --check` lists four problems, the same four without this patch.
+- **Tests:** 578 of 578, writing standard included. Ledger passes.
+- **Tests changed:** the lane's edits to older tests move exact words, numbers or fingerprints with the question they hold. None is loosened.
+
+### Planted faults: seven, five caught
+Caught: a repeated option, a limit removed (two), a wrong table, the old $2,768 key. **Not caught:** two factors swapped in the printed `A2_7F` division, and the "wrong sign" in `A2_8B` printed right. Worth two lines each in `contentFixesOneAnswerPath.test.mjs`; not owed.
+
+### Raise only
+- `8_5B_interpret_the_constant`: the prompt now says the tank "already contains" the water, and the right option says "the amount already in the tank". The answer can be matched by its words.
+- `A2_5A_v2_log-attribute-error-repair`: when k is 0, in 1 version in 11, the student blames a vertical shift that is not there.
+
+**Not run by me:** the full platform suite (the lane's: 22,269 tests, no failure), a build, first load, a browser.
+
+**For the owner:** the words students read change. The Path questions change only when the owner publishes them. TAKE once the label is changed and the owner says yes.
+
 ## The two exam patches: TAKE WITH CHANGES, both, once the lane's full run is green
 
 **Covers:** `claude/lane-content-fixes` at `bcb2a5263`. These are the SAT, ACT, TSIA2 and ASVAB practice questions. The two secure course Tests are not touched.
