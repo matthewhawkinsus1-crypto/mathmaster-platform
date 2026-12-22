@@ -18,6 +18,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | moved onto main `32a5b9bb4` with three other lanes' patches; full suite running |
 | `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses; the Proof Builder's blank-answer rule | checked; full suite queued |
 | `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | checked; full suite queued |
+| `GEOMETRY-C2-DRAWING-LOOKS` | tests only, on GEOMETRY-C: every diagram measured in the light, dark, high-contrast and contrast themes and on the three printed copies | passes, nothing to fix in the drawings; full suite queued |
+| `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | checked; full suite queued |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
@@ -37,6 +39,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Polish notes (raised only, nothing changed)
 
+- **On main today:** a teacher who uses the dark theme prints a worksheet whose title is almost white on white paper, so it cannot be read. The rest of the page is right. The title is the only heading that takes the theme's colour (`assignmentWorksheetPdf.js`, the `h1`, has no colour of its own; `src/index.css` gives it `--text-h`).
 - Shapes on the plane cannot be done without sight: a screen reader hears the vertex letters but not where they are (audit eight).
 - Audit ten raised, still refused as on main: `\ln\frac32`, `\sin 30^\circ`, `(\sin x,\cos x)`, `x\ln x`.
 - None of the 32 SAT and 56 TSIA2 geometry-area questions draws a figure; every one describes its shape in words. A commercial product would draw them. The figure drawer (`src/platform/figures/questionFigure.js`) already exists.
