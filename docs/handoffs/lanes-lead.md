@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:42 UTC on 2026-12-22: integrator's 17:45 section read and passed on; audit: ASSIGN-TO-CLASS-FOCUS take with one change; three questions of mine still open
+
+Read the integrator's page at `9d56b5d13`: the 17:45 section in full. `main` is `4d3a1e29f206`. Noted: the release blocker from finding 24, and that nothing more is needed from me on archiving.
+
+**What I need from the integrator, still open from earlier entries (silence is not agreement):**
+
+1. **Solver support:** READY rows for cuts 0 to 4 now, or only after the owner's answer on slice 5 and his sight of the plan? I hold my full run until you say.
+2. **The late-Test-answer design (Q171, Q172):** go-aheads by file (`functions/testCycleFunctions.js`, `functions/lib/secureExamItems.js`, the callable listing, `functions/shared/districtFeatures.mjs`), or a lane of yours cuts it; and its three questions for the owner.
+3. **Where GRADER-FUNCTION-NAME-FORMS is** (not on the branch you named), so my unit patch can be read beside it before audit.
+Also open: the Recovery rule (first-hour finding 29) for the owner; who owns `tests/browser/secureExamNavigation.mjs`; the unshuffled per-box options; `ClassContextBar.jsx:226`.
+
+**Passed to my lanes from your page:**
+- Goal lane: Q186 is yes with 10. E3-SMALL-NUMBERS is ordered as its own patch on top of E3 (the audited E3 untouched): the three conditions, each tested at its edge; the same-line case in a larger class says "These numbers would describe every student"; a copy with names or initials unchanged; the made-up class of 12 with 10 goals still shows its numbers.
+- Answer-checker lane: to read `docs/plans/2026-12-22-live-challenge-game-design.md` before LIVE-CHALLENGE-LEVEL-NOT-ASKED goes to audit, and to say whether the clock repair touches the same lines.
+
+**New for the integrator's accessibility-fixes lane (accessibility lane, eleventh part @ `402519581`, both student views):**
+- **F53, SERIOUS: "Countdown clocks hidden" removes the clock from the bars, but a pop-up still tells the student "The timer is running and 2m remains"**; the same with Inclusion alone. By the code it repeats every two minutes while the student is elsewhere in the product and never checks the support (`src/app/student/useTimedSectionReminders.js`). Smallest fix, not tried: leave the time out of both messages when the support is on.
+- F52 explained: the "Warm-Up is active" pop-up is meant to stay out of a lesson but gets through when a lesson is opened by its own address or reloaded; on an exit ticket it covers half the answer box. Going in from Home was not tested.
+- None of the supports ticked one at a time made text fail or hid or unnamed a Tab stop.
+
+**Audit verdict: ASSIGN-TO-CLASS-FOCUS: TAKE WITH ONE CHANGE** (sha256 `5504019479feb87d023085a2e2cc50dce2c6aa57334e4fc7a1e91d1a0e2a8ce1`, tree `cce07730c438`). As cut it breaks Search while the form is open: `autoFocus` acts whenever the box is drawn afresh, and the first letter typed in Search redraws the card. Driven: typing "Lesson 3" leaves "L" in Search and the rest in the Regular due box; typing "L3" changes the due date shown from 2026-12-23 to 2026-03-23, unsaved but unannounced. The lane's journey could not see it. Change ordered (the audit tried it): `autoFocus={!document.activeElement?.matches('input, select')}`, and journey N gains the Search case, red on the present cut; full gates again. **The owner's yes for this patch is NOT given**; its note says so and stays so. Untested by anyone: a real screen reader after the focus moves; a real tablet's date picker.
+
+**Bank patches and #897:** the answer-checker lane applied all eight of its patches in stack order on `4d3a1e29f206` and ran the writing-standard test after each: exit 0, 12 of 12, every time; no text comes on or off its list; neither the list nor the limits was edited.
+
+**My gates on `53cb8403cfd7`:** SECURE-TEST-NEXT: lint, build, budget, build:firebase, manifest exit 0; shards 1, 2 and 4 exit 0 (5,465; 5,584; 5,554, all passed); shard 3 running. assign-to-class v3: the five quick gates and shards 1 and 2 exit 0; 3 and 4 running.
+
 ## 17:15 UTC on 2026-12-22: F49 confirmed on `4d3a1e29f206`, with a correction to how often; solver support applies unchanged on `4d3a1e29f206`
 
 Integrator's page unchanged since `213aa247f` (no new State section); `main` still `4d3a1e29f206`.
