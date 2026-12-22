@@ -7,19 +7,17 @@ Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5
 | WRITING-STANDARD | `main` | nothing | No. Tests and a list. |
 | MOVING-EQUATIONS | the patch above | `MOVING_EXPLANATIONS`, off | No. |
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
-| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. But it adds to the first load: accepted figure was about 50 bytes; this slice alone measures 53 / 61; **with the owner** (below). |
+| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
-| TIPS-RENAME | `main`, alone | **no switch** | **Yes. The owner's own yes is needed.** |
+| TIPS-RENAME | `main`, alone | **no switch** | **Yes.** The integrator reports the owner's yes. |
 
 Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
-## NOTES-CLOZE and the first load: with the owner
+## NOTES-CLOZE adds up to 61 bytes to the first load, and the owner accepted that
 
-**Accepted figure was about 50 bytes; this slice alone measures 53 / 61; with the owner.** Do not open it until the owner answers.
+With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load. On 22 December the owner accepted this exception, as the integrator passed it on: first about 50 bytes (Q156), then **61 bytes**, as downloaded, for this slice alone. That is a yes to the bytes, not to merging. If either Home measures more than 61 for the slice alone, it stops.
 
-With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load. On 22 December the owner accepted this exception, question Q156: **about 50 bytes, 0.05 KB, as downloaded**, as the integrator passed it on. That is a yes to the bytes, not to merging. 
-
-Against `main` it is within that. By itself it is not: MOVING-EQUATIONS and MOVING-GRAPHS happen to make the download 11 bytes smaller, which hid part of it.
+The first figure, 50, was against `main`. MOVING-EQUATIONS and MOVING-GRAPHS happen to make the download 11 bytes smaller, which hid part of it.
 
 | As downloaded | `main` | After MOVING-GRAPHS | After NOTES-CLOZE | Over `main` | This slice alone |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -105,7 +103,7 @@ For the lane that drafts the solver changes. This is what MOVING-EQUATIONS and M
 
 ## Worth knowing
 
-- **TIPS-RENAME, for the owner to read before saying yes:** the sign-in page will say "Algebra practice, tips, interactive graphing and daily …".
+- **TIPS-RENAME** is open as draft #894, and the integrator reports the owner's yes to merging it when green. The sign-in page will say "Algebra practice, tips, interactive graphing and daily …".
 - **TIPS-RENAME, found by audit six and not changed:** the server's reason for a wording-only repair still says "prompt or guided notes" (`functions/lib/teacherQuestionRepair.js:101`), and a teacher may see it. No test holds the button's new word, "Previous tip".
 - **A small gap in WRITING-STANDARD, found by audit six and left for the next re-cut:** an author's new long text passes if it takes the place of a listed platform text of the same question and kind that was at least as long. Matching on who wrote the text should close it.
 - **The words that fill the notes travel with the lesson**, so a student who reads the page's code can find them. They are ungraded.
