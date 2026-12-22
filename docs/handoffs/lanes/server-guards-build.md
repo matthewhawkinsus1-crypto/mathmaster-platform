@@ -137,6 +137,8 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
 ## Verdicts and rulings received
 
 - Lanes lead, 21:46 UTC on 2026-12-22, standing instruction: keep polish notes as one table, newest first, made-up data only; fix a row only in this lane's own files; describe the guards in pushed text by what the server refuses. No verdict on the plans yet.
+- Lanes lead, 21:48 UTC on 2026-12-22: both plans go on the lead's board for the integrator's go-ahead by file and the owner's four questions. The two related controls go to the integrator as a question; no change by this lane.
+- An account-linking check is missing; details with the lanes lead.
 
 ## Polish notes
 
