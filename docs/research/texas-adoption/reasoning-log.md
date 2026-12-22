@@ -1,0 +1,152 @@
+# Reasoning log: how each conclusion was reached
+
+> **Research to inform the owner. Not legal advice.** Written 22 December 2026 by an AI assistant that is not a lawyer. It goes with [README.md](README.md).
+
+**How to use it.** Each entry gives the conclusion, the sources, the steps, what I was unsure of, and how sure I am. "Confidence" is about the conclusion, not the source.
+
+**How I worked.**
+
+- I read only official sites: TEA, the Legislature's own copy of the statutes, eCFR, ADA.gov and TEA's T-TESS site. All on 22 December 2026.
+- `statutes.capitol.texas.gov` shows an empty page to a program. I read the same statutes on the Legislature's file server, `tcss.legis.texas.gov`, which the legal research lane also used.
+- For the state board's rules I read TEA's posted copies. They are marked "April 2026 Update" (review), "May 2025 Update" (local choice) and "March 2024 Update" (publisher duties). A later change would not show.
+- I used web search only to find pages. No search summary is used as a source.
+- After writing, I ran a check that looked for every quoted passage in the saved source. All matched. The 28 CFR 35.200 quote was checked by eye against the page.
+- I read our repository. I did not run the product or look at the live system.
+
+---
+
+## 1. State approval is not needed to buy
+
+- **Sources:** Education Code §31.0211(c)(1)(A), (E) and (f); §31.024; §31.106; TEA letter of 3 December 2026.
+- **Steps:** The allotment law names material "regardless of whether" it is on the approved list, and names supplemental material. The local funds law bars only rejected material. TEA's own letter then says the same of programs neither approved nor rejected.
+- **Unsure of:** That letter speaks of programs that were reviewed and got no decision. We were never reviewed. The statute covers us by its words, so I rest on the statute.
+- **Confidence:** high.
+
+## 2. The $40 fund is closed to us
+
+- **Sources:** §48.307(a)(1) to (4); TEA letter of 3 December 2026; TEA funding page.
+- **Steps:** All four conditions must be met. We meet none of the first three.
+- **Confidence:** high.
+
+## 3. Applying for state review is a choice, and not yet
+
+- **Sources:** Publisher Handbook, phases 3 and 4; 19 TAC §67.25; multi-year plan; TEA letter of 11 December 2025.
+- **Steps:** A supplement picks its own standards and must cover all of them. The score is the accepted parts divided by the parts claimed. Under 75% there is no ordinary appeal. A program can end on the rejected list, and then no district may use it. So a weak entry is worse than none.
+- **Unsure of:** The Cycle 2027 dates. Cycle 2026 opened on 23 September 2025 and its first form was due 31 October 2025. If 2027 followed that pattern, the window has closed. That is a guess from a pattern. The dates are on a blocked site.
+- **Also noticed:** The handbook's worked example says 33 of 44 is 82.50%. It is 75%. Do not rely on its arithmetic.
+- **Confidence:** high on the rules; low on the 2027 dates.
+
+## 4. TEKS evidence is a gap even though nobody requires breakouts of us
+
+- **Sources:** 19 TAC §67.23(d); Handbook 3.5; `docs/commercial/teks-staar-alignment-summary.md`.
+- **Steps:** The two-links-per-part rule applies to review only. But 652 programs are now on the approved list, and each went through it. My inference is that coordinators will expect a similar table. Our summary counts standards, not parts, and says no specialist has read it.
+- **Unsure of:** How many parts Algebra I has, because the breakout list is on a blocked site. How often coordinators really ask for this: I found no source.
+- **Confidence:** high that we lack it; medium that it slows a supplemental purchase.
+
+## 5. "Supplement, not a full course"
+
+- **Sources:** §31.002 (definitions); 19 TAC §67.25(1) and (3); the alignment summary; the grades 6 to 8 plan.
+- **Steps:** A full course must give mastery "without the need for supplementation" and cover all the standards, including the English language standards. We have no lessons for grades 6 to 8, 12 standards with nothing, and no English language standards mapping.
+- **Counter-argument:** Algebra I and II have practice for every content standard and some lesson sets. The lesson sets do not cover a whole year, so the word still fits.
+- **Confidence:** high.
+
+## 6. Parents need a login: gap 8
+
+- **Sources:** §26.006(e), (b) and (b-1); §31.154; 19 TAC §67.83.
+- **Steps:** Subsection (e) covers a district that "uses a learning management system or any online learning portal to assign, distribute, present, or make available instructional materials". Teachers assign lessons to students in MathMaster, and §31.002's definition of instructional material includes software and online services. So MathMaster looks like such a portal when a district uses it.
+- **Counter-argument:** If all work is assigned through Google Classroom, a district may say that is the portal. A district may also meet the law some other way.
+- **Unsure of:** How districts apply this to supplements today. I found no TEA guidance.
+- **Why it ranks eighth:** The duty is the district's, and districts live with it now for other products.
+- **Confidence:** medium-high.
+
+## 7. STAAR ends, and the pages must say so
+
+- **Sources:** TEA letter of 19 March 2026; HB 8 questions (August 2026); SST Algebra I document (revised August 2026); SST Algebra I and grades 6 to 8 blueprints; Education Code ch. 39.
+- **Steps:** TEA gives the last STAAR dates in plain words, and says the content does not change. The question types shrink to choice, multiselect, drop-down and two-part.
+- **Checked myself:** I compared all 49 Algebra I content standards in `functions/shared/texasStandards.mjs` with TEA's document by script: readiness or supporting, and strand. No difference. Counts by strand: 13, 11, 12, 8, 5.
+- **Unsure of:** The SST blueprints are marked as drafts. The Algebra I one shows 39 to 41 questions and 48 points. Both may change, so the README does not use them. I found no SST calculator policy.
+- **Confidence:** high.
+
+## 8. The practice-test limit
+
+- **Sources:** §39.0263; HB 8 questions, assessment question 3; TEA slides on beginning- and middle-of-year testing.
+- **Steps:** The ban needs all three: required by a district or campus, given to all or most students, and not tied to recent teaching. It names practice tests and vendor-made tests. The classroom teacher's own test is exempt.
+- **Applied to us:** A teacher's quiz, exit ticket or test in our Test Cycle fits the exemption. A STAAR-style practice test that a campus tells every teacher to give does not, in grades 3 to 8. In Algebra I it would count toward the limit of two.
+- **Unsure of:** Where the line falls when a math team agrees to share one unit test. TEA's slides allow "Unit Checks and Curriculum-Based Assessments" unless they fall in the not-allowed list. A district must judge that.
+- **Alternative list:** TEA published a provisional list of approved alternative tests on 5 November 2026. Applications had closed on 5 June 2026. We did not apply. I did not open the list itself.
+- **Confidence:** high on the text; medium at the edges.
+
+## 9. Calculators
+
+- **Sources:** STAAR calculator policy; `functions/shared/courseCalculatorRule.mjs` and `src/platform/policies/courseCalculatorSwitch.js` on `main`.
+- **Steps:** The older plan says grades 6 and 7 get a calculator today. That was true when it was written. The rule was built the next day and is on `main`, switched on. It is not in the commit of the first release (`33782fbd1`), so I say "built, not yet released".
+- **Unsure of:** Whether a later release has carried it. I did not look at the live system. I did not test our graphing calculator against the state's list of functions to turn off.
+- **Confidence:** high on the policy; medium on what is live.
+
+## 10. T-TESS 2
+
+- **Sources:** TEA letter of 12 November 2026; the pilot rubric; §21.352; `docs/commercial/legal-research/06-t-tess-wording.md`.
+- **Steps:** I looked in the new rubric for the words that student goals and mastery data could support, and quoted only those. The current rubric's words come from the legal research lane, which read it the same day.
+- **Dimension numbers** are the pilot's own (D2.C, D3.B), and TEA says the rubric is still changing. Check it again each summer.
+- **A trap:** the lesson design part applies only to teachers *not* using state-approved materials. We are not approved, so do not suggest that using us removes that part.
+- **Confidence:** high on the quotes; medium that an appraiser would accept any one page as evidence. That is the district's call.
+
+## 11. Accessibility
+
+- **Sources:** 28 CFR 35.200 and 35.201 (eCFR, text in force on 18 December 2026); ADA.gov; `docs/commercial/legal-research/14-accessibility-promises.md`; the draft report.
+- **Steps:** The rule reaches content a public body provides "through contractual, licensing, or other arrangements". A district that licenses us would be such a body. The size test is the population of the area, not the number of students; the legal research covers how it is counted.
+- **Unsure of:** The dates have moved once already (April 2026). They could move again.
+- **Confidence:** high.
+
+## 12. TX-RAMP
+
+- **Sources:** Government Code §2063.408; `docs/commercial/legal-research/11-children-consent-and-other-laws.md`.
+- **Steps:** The statute says "state agency". The legal research reasons that a school district is not one. I agree with its reading.
+- **Unsure of:** The state's own page would not open for me either.
+- **Confidence:** medium-high.
+
+## 13. Price, pilots and gifts
+
+- **Sources:** §31.151(a)(1), (2), (3) and (b); §31.152; §31.002 (publisher).
+- **Steps:** "Publisher" includes "an on-line service". "Instructional material" includes software and online services. So we look like a publisher whether or not we are state-reviewed. The duty covers material a publisher "offers in this state". The penalty is for a publisher who "knowingly violates".
+- **Counter-arguments:** The chapter is mostly about state-contracted material, and the penalty is set by the state board, which has no contract with us. A short trial may not be "providing" the material. I found no ruling either way.
+- **Why I still raise it:** One public offer on equal terms costs little and removes the question.
+- **Confidence:** medium. This is the one row where an attorney's hour is worth paying for.
+
+## 14. The order of the ten gaps
+
+- **Steps:** I asked of each gap: does it make a purchase impossible, does it make an office say "not yet", or does it only weaken the pitch? Gaps 1 and 2 are the first kind. Gap 3 becomes the first kind on 26 April 2027. Gaps 4 to 7 are what a coordinator sees first. Gaps 8 to 10 slow the paperwork.
+- **What would change the order:** For a coordinator's first look alone, gaps 4, 5 and 6 come first. A large district may put gap 9 near the top.
+- **Unsure of:** The order is my judgment. No source ranks these.
+- **Confidence:** medium-high on the top three; medium on the rest.
+
+## 15. The calendar
+
+- **Sources:** TEA certification page (closing and reopening of the ordering system, 1 April); funding page; allotment letter; 19 TAC §67.63.
+- **Steps:** The state dates are quoted. The advice to meet in January or February is mine: it works back from the 1 April certification, the board vote and the April reopening.
+- **Not checked:** the 2027–28 school-year test dates in detail, and any one district's own calendar.
+- **Confidence:** high on the state's dates; medium on the advice.
+
+---
+
+## What was not found or not opened
+
+| Question | What would settle it |
+|---|---|
+| The math quality rubric and suitability rubric, item by item | `sboe.texas.gov`. An older copy on `tea.texas.gov` returned "not found". |
+| Cycle 2027 application dates | `sboe.texas.gov`, "Future IMRA Cycles" |
+| Algebra I and grades 6 to 8 breakouts | `im.tea.texas.gov`, "Rubrics and Breakout Documents" |
+| Which products are approved for the same courses | the approved list on `sboe.texas.gov` |
+| SST calculator policy | TEA, when published |
+| Whether the state says TX-RAMP covers districts | `dir.texas.gov`, or a written answer from that agency |
+| The Texas privacy agreement in use in 2027 | the district's own copy |
+| How Texas districts treat supplements under §26.006(e) | TEA guidance, or asking two districts |
+
+## Corrections to other pages in this repository
+
+I changed none of them. They are for the integrator.
+
+1. `docs/commercial/2026-12-11-site-claims-ledger.md`, row S6: agreement with TEA's list **can** now be shown for Algebra I (entry 7).
+2. `docs/commercial/teks-staar-alignment-summary.md` speaks only of STAAR.
+3. `docs/commercial/legal-research/06-t-tess-wording.md` does not mention T-TESS 2.
+4. `docs/plans/2026-12-17-grades-6-8-teks-tools-and-fluency.md` says grades 6 and 7 get a calculator today. The rule has since been built (entry 9).
