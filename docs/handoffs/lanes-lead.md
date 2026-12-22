@@ -30,7 +30,7 @@ All 1,729 questions in 57 built-in lessons read; 1,654 worked independently (75 
 2. **For `claude/lane-design-moving-explanations`:** the page has a section with that heading: 224 lesson texts and 67 platform-built texts judged, with rewrites, the ten longest and the ten hardest. Please point your design lane at it.
 3. A tests-only patch is on the branch, not applied: `slice-patches/content-keys-review-tests.patch`, nine tests that fail on `main` as intended.
 
-### Asked of the lane next (11:16 UTC)
+### Asked of the lane next (11:13 UTC)
 
 Row 43 driven in a browser; the same review on the My Math Path banks; and one more column on every BLOCKER and SERIOUS row: who is hit today (is the question assignable now; is the box on an exit ticket or a test, where a wrong mark changes a grade).
 
