@@ -21,7 +21,7 @@
 
 **Today.** The demo school's content lives in two places:
 - `fixture.js` makes the teacher, the classes and the students. The names come from its `FIRST` and `LAST` lists, the ids are 910000 upwards, and the classes are `c-alg1-p1`, `c-alg2-p3` and so on.
-- `demoSchool.js`, `demoSchoolLessons.js` and `demoSchoolSeed.js` add the four assignments and the Algebra I class's work.
+- `demoSchool.js`, `demoSchoolLessons.js` and `demoSchoolSeed.js` add the six assignments and the class work (`demoSchoolAlgebraTwo.js`: the Algebra II class's; the seeder replays only the Algebra I class's).
 
 The class's work is already a list of moves on the balance board (`CLASS_WORK`). Each move is played through the board's own functions (`playOnBoard`) and credited by the server's own verifier and grader.
 

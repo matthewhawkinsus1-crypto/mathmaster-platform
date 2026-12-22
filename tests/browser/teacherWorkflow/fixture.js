@@ -39,7 +39,7 @@ import {
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
-import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames } from './demoSchool.js';
+import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames, keepOnlyTheDemoLessons } from './demoSchool.js';
 
 // `&demo=1` (demoSchool.js): the demo school's invented teacher; every other page the harness's.
 export const TEACHER_EMAIL = DEMO_SCHOOL ? DEMO_TEACHER.email : 'teacher@harness.example';
@@ -606,6 +606,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       };
     });
   }
+  // The demo school (demoSchool.js): only lessons with questions of their own.
+  if (DEMO_SCHOOL) keepOnlyTheDemoLessons(fixture, assignments.map(({ id }) => id));
   return fixture;
 };
 

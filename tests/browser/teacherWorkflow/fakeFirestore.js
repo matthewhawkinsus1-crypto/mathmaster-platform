@@ -276,7 +276,7 @@ const loadOrSeed = () => {
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
-  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
+  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now(), Timestamp });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };

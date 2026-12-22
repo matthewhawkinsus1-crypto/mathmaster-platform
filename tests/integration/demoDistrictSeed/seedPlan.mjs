@@ -4,7 +4,7 @@
 // The demo school (tests/browser/teacherWorkflow/demoSchool.js, `&demo=1`) is built here as its page builds
 // it, and as tests/platform/demoSchoolFixture.test.mjs builds it in node: the browser's address is stood in
 // for while the fixture loads. From it the plan takes the roster only: the invented teacher, the classes and
-// the students, and the demo school's own four assignments. Pure: it opens nothing and writes nothing.
+// the students, and the demo school's own six assignments. Pure: it opens nothing and writes nothing.
 //
 // No PIN, passcode or credential is in the plan (owner decision 71). A student chooses their own PIN at
 // first sign-in.
@@ -37,10 +37,12 @@ class Timestamp {
 export const DEMO_SCHOOL_QUERY = '?reset=1&fullClass=1&demo=1&questions=systems';
 
 const THREE_BY_3_LESSON = path.join(REPOSITORY, 'docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
+const SOLVING_LESSON = path.join(REPOSITORY, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json');
+const REMAINDER_LESSON = path.join(REPOSITORY, 'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json');
 
 /**
  * The demo school's fixture, built in node as its page builds it (fakeFirestore.js with demoSchoolPage.js, and
- * tests/platform/demoSchoolSeed.test.mjs): fixture.js's school, then demoSchoolSeed.js with the four lessons
+ * tests/platform/demoSchoolSeed.test.mjs): fixture.js's school, then demoSchoolSeed.js with the six lessons
  * compiled by the chain a teacher's publish runs.
  */
 export const demoSchoolFixture = async ({ now = PLAN_MOMENT } = {}) => {
@@ -60,6 +62,8 @@ export const demoSchoolFixture = async ({ now = PLAN_MOMENT } = {}) => {
       staar: staarLessonSections(),
       practice: compileLesson(TWO_STEP_PRACTICE),
       threeBy3: compileLesson(fs.readFileSync(THREE_BY_3_LESSON, 'utf8')),
+      solving: compileLesson(fs.readFileSync(SOLVING_LESSON, 'utf8')),
+      remainder: compileLesson(fs.readFileSync(REMAINDER_LESSON, 'utf8')),
     };
     addDemoSchoolScenario({ fixture, now, sections });
     return { teacher: DEMO_TEACHER, assignmentIds: Object.values(DEMO_ASSIGNMENTS), fixture };
@@ -91,7 +95,7 @@ export const buildDemoDistrictSeedPlan = async ({ district = DEMO_DISTRICT_ID } 
   for (const entry of classes) {
     if (fixture[`classes/${entry.id}`].teacherOfRecord !== teacher.email) throw new Error(`A demo class is not the demo teacher's (${entry.id}); nothing was planned.`);
   }
-  // The demo school's own four assignments (demoSchool.js DEMO_ASSIGNMENTS), not the harness's others. Their
+  // The demo school's own six assignments (demoSchool.js DEMO_ASSIGNMENTS), not the harness's others. Their
   // dates are set from the moment the seed runs; the plan holds what does not move.
   const assignments = assignmentIds.map((id) => {
     const record = fixture[`assignments/${id}`];

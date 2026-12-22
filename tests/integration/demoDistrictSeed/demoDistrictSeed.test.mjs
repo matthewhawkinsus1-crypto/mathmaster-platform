@@ -84,7 +84,7 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
   const dry = await seedDemoDistrict();
   assert.equal(dry.executed, false);
   assert.equal(dry.district, DEMO_DISTRICT_ID);
-  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 51, assignments: 4 });
+  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 51, assignments: 6 });
   assert.match(dry.fingerprint, /^[0-9a-f]{64}$/);
   assert.equal((await seedDemoDistrict()).fingerprint, dry.fingerprint, 'the same plan, the same fingerprint');
   await assert.rejects(seedDemoDistrict({ execute: true }), /not this plan's fingerprint/);
@@ -93,7 +93,7 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
-test('the roster, the assignments and the class work: the demo school\'s teacher, classes, students, four assignments and the Algebra I class\'s work as the server recorded it, all in the demo district, and no credential', async () => {
+test('the roster, the assignments and the class work: the demo school\'s teacher, classes, students, six assignments and the Algebra I class\'s work as the server recorded it, all in the demo district, and no credential', async () => {
   const plan = await buildDemoDistrictSeedPlan();
   const { fingerprint } = await seedDemoDistrict();
   // The legacy step path retired, as production retires it (settings/serverGrading requireStepWork): a step is
@@ -131,7 +131,7 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
   assert.equal(written.filter((key) => key.startsWith('classes/')).length, 4);
   assert.equal(written.filter((key) => key.startsWith('grades/')).length, 51);
 
-  // Phase 2: the demo school's four assignments, as the teacher wrote them, on the seeded classes.
+  // Phase 2: the demo school's six assignments, as the teacher wrote them, on the seeded classes.
   for (const entry of plan.assignments) {
     const saved = after[`assignments/${entry.id}`];
     assert.ok(saved, `assignment ${entry.id} was written`);
@@ -140,7 +140,7 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
     assert.equal(JSON.stringify(saved.sections), entry.sections, 'the compiled lesson, unchanged');
     assert.equal(saved[DISTRICT_FIELD], DEMO_DISTRICT_ID);
   }
-  assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 4);
+  assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 6);
 
   // Phase 3: the Algebra I class's work, sent as the students and recorded by the server, is the demo school's:
   // the same outcome, attempts and step grades (slips kept as rejected steps) the board's own play records.
@@ -191,7 +191,9 @@ test('the roster, the assignments and the class work: the demo school\'s teacher
     await deleteApp(app).catch(() => {});
   }
   assert.equal(JSON.stringify(after).includes(`"${DISTRICT_FIELD}":"${CURRENT_DISTRICT_ID}"`), false, 'nothing carries the current district');
-  assert.doesNotMatch(JSON.stringify(Object.fromEntries(written.map((key) => [key, after[key]]))), /pin|passcode|hash|salt/i, 'no PIN, passcode or hash anywhere');
+  // Four words the lessons say have "pin" in them (grouping, dropping, skipping, stopping): only those are set aside.
+  const searched = JSON.stringify(Object.fromEntries(written.map((key) => [key, after[key]]))).replace(/\b(grouping|dropping|skipping|stopping)\b/gi, '');
+  assert.doesNotMatch(searched, /pin|passcode|hash|salt/i, 'no PIN, passcode or hash anywhere');
 
   // A second run is refused and changes nothing.
   await assert.rejects(seedDemoDistrict({ execute: true, plan: fingerprint }), /Already seeded/);

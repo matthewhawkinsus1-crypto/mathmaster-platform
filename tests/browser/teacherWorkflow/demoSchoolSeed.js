@@ -12,6 +12,11 @@
  *              no class: the teacher assigns it on camera (shot 3).
  *   threeBy3   The real Algebra II Day 1 lesson, 3×3 Systems: Planes &
  *              Elimination, Algebra II Period 3, today (shot 4).
+ *   solving    The real Algebra I lesson Solving Linear Equations, Algebra I
+ *              Period 5, today.
+ *   remainder  The real Algebra II lesson Remainder & Factor Theorems,
+ *              Algebra II Period 3, last week. That class's work on it, and
+ *              on today's, is demoSchoolAlgebraTwo.js's.
  *
  * (Their ids are demoSchool.js's DEMO_ASSIGNMENTS.)
  *
@@ -49,6 +54,7 @@ import { recordQuestionAttempt, recordQuestionStep } from '../../../functions/sh
 import { WORKSPACE_DRAFT_SCHEMA_VERSION, workspaceDraftDocumentId } from '../../../functions/shared/workspaceDraftSchema.mjs';
 import { captureAutomaticGradingEvidence, responseInspectionEvidenceDocumentId } from '../../../functions/shared/responseInspector.mjs';
 import { DEMO_ALGEBRA1_CLASS, DEMO_ASSIGNMENTS } from './demoSchool.js';
+import { addAlgebraTwoWork } from './demoSchoolAlgebraTwo.js';
 
 const MAXIMUM_ATTEMPTS = 3;
 
@@ -224,10 +230,11 @@ export const demoShotStudents = (fixture) => {
 
 /**
  * Fill in a built demo fixture: each demo assignment's compiled sections
- * (`sections`: { balance, staar, practice, threeBy3 }) and the Algebra I
- * class's work on the balance lesson.
+ * (`sections`, by DEMO_ASSIGNMENTS name), the Algebra I class's work on the
+ * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
+ * stored timestamps; node's callers need none.
  */
-export const addDemoSchoolScenario = ({ fixture, now, sections }) => {
+export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
   Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
     const path = `assignments/${id}`;
     if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
@@ -286,5 +293,5 @@ export const addDemoSchoolScenario = ({ fixture, now, sections }) => {
       updatedAt: new Date(Math.max(...entries.map((entry) => entry.savedAt))).toISOString(),
     };
   });
-  return fixture;
+  return addAlgebraTwoWork({ fixture, now, Timestamp });
 };

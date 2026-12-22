@@ -17,7 +17,7 @@
 //   - the demo teacher's access (setTeacherAccess);
 //   - the demo school's classes, with that teacher (saveClass);
 //   - the demo school's students, each in their class (createStudentAccount).
-//   PHASE 2, THE ASSIGNMENTS, as the teacher: the demo school's four assignments, compiled by the chain a
+//   PHASE 2, THE ASSIGNMENTS, as the teacher: the demo school's six assignments, compiled by the chain a
 //   teacher's publish runs (seedPlan.mjs), written by the teacher signed in for the demo district through the
 //   browser's own Firestore client, so the live rules (firestore.rules, which the seeder loads into the emulator first) decide each write.
 //   Each carries the demo district, as a browser that carries the district writes it, and the server's ids of
@@ -252,7 +252,8 @@ export const seedDemoDistrict = async ({ district = DEMO_DISTRICT_ID, execute = 
     const teacher = await signInAsTeacher({ email: plan.teacher.email, district, environment });
     try {
       for (const entry of plan.assignments) {
-        const record = plainForFirestore(fixture[`assignments/${entry.id}`]);
+        // Without the demo school's seats, which name its own class ids: the app seats the seeded classes itself.
+        const { generationSeats: _seats, ...record } = plainForFirestore(fixture[`assignments/${entry.id}`]);
         // eslint-disable-next-line no-await-in-loop -- one assignment at a time, in the plan's order
         await teacher.setDoc(teacher.doc(teacher.db, 'assignments', entry.id), {
           ...record,
