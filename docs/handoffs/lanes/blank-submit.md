@@ -4,7 +4,7 @@ Branch `claude/lane-blank-submit`, base `53cb8403cfd7`.
 
 ## Part (a): what happens today when Submit is pressed with nothing entered
 
-How it was checked: 126 question scenes in the real question frame at 1366 x 768 as an exit
+How it was checked: 151 question scenes in the real question frame at 1366 x 768 as an exit
 ticket (Submit read, pressed, and Enter pressed in the first empty box); the captured work of
 every scene that sent something was then run through the server's own ingestion and Path grading
 code; and one tool (inverse and composition) was driven through the whole app with the harness's
@@ -71,8 +71,8 @@ complete and can be sent blank. It was seen in a test scene, not in a lesson.
 | --- | --- | --- |
 | Assignment, Practice, Warm-Up, exit ticket | accepted, marked wrong, try counted, grade written | not sent by today's app; from another client the device's own record is accepted, so a try can be counted |
 | Deadline | never turned in: only complete work is | same |
-| My Math Path | counted and wrong for number line, mapping, regression, data modeling, function graph, several-part; refused with no try for algebra, systems, graphing | counted and wrong |
-| Corrections | same grader as the Path, so the same tools spend one of the three tries | refused or counted by the same rule |
+| My Math Path | counted and wrong for number line, mapping, regression, data modeling, function graph, several-part and the ordered-pair system; refused with no try for algebra, step algebra, systems workspace, graphing | counted and wrong |
+| Corrections | same grader as the Path, so the same tools spend one of the three tries | counted and wrong |
 | Live Challenge | same grader as the Path: the round is locked as answered wrong. The end-of-round send skips empty work | the lock button is grey until answered |
 | Recovery Practice | recorded incorrect and the item is used up | refused, not recorded |
 
@@ -85,8 +85,11 @@ not yet through their callables.
 - At the end, or when time runs out, each item is graded once from its draft. No work is recorded
   as `unanswered`, score 0, and is not mastery evidence.
 - "No work" is a general reading, not a per-tool one. A number or yes/no setting that a tool opens
-  with counts as work, so an untouched systems inequality builder is recorded as **answered and wrong**
+  with counts as work, so an untouched data modeling lab is recorded as **answered and wrong**
   instead of unanswered. The score is 0 either way; the answered count and the mastery evidence differ.
+
+The ordered-pair system grader also reads two blank boxes as (0, 0), so a blank sent to it would be
+**correct** on a question whose answer is the origin. Today's screen keeps Submit grey there.
 
 **Question for the lead:** should a Test use the same per-tool rule for "unanswered"? This lane
 leaves it alone until answered.
