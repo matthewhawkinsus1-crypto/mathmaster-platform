@@ -4,6 +4,17 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:15 UTC on 2026-12-22: the evidence page design: audit says sound in shape, four changes to the text first; do not show the owner `a08c6a62`
+
+**Audit verdict, relayed (01:14 UTC; reading only, against S1+S1b+S1c on `d65260fb4`): SOUND IN SHAPE; change four things in the text, then show the owner.** The access model, the storage claims and the switch hold. Ruled to the lane at 01:15 UTC: make all of them; I post the new head, and the audit reads the revision.
+
+- **A, the serious one.** "What I did on it" claims the teacher's authorship with no record of it: an assignment names its classes, not which teacher gave it, so after a class changes hands the new teacher's evidence would show the previous teacher's assignments as their own. To be headed "Class work on this skill". My Path recommendations can say "I" (each carries the teacher's email, `functions/mathPathFunctions.js:2129`).
+- **B.** The counts read wrong: "reached" is at or past the target and most targets are one level up; "moved up" is only the goal aimed at Mastered that rose without getting there. To say "moved up, but not all the way to their goal"; the fifth status `switched` gets a stated place.
+- **C.** "No administrator can open it" is too strong: "as an administrator". The limits to list: root can make themself teacher of record (`saveClass`, root only, `functions/accountsFunctions.js:1147`, written to the admin audit log); root or the student's own teacher can reset a student's PIN (`:626`) and then be signed in as the student (true of all student work today); **the underlying levels, not the goals, are already readable by root and by a district administrator once that label is issued, off as shipped (`firestore.rules:2659-2668`)**.
+- **D.** A copy without names can still point to one child when a skill row has one or two students: a floor is offered; the browser's own Print must obey the teacher's choice about names.
+
+Also for the build, from the audit's six points: the stricter teacher-of-record check exists twice already (`parentNoticeFunctions.js:63-64`; `firestore.rules:1374`); refuse a class with no teacher of record and require the class's district; "at most 500 goals" unordered is an arbitrary 500, so either **one new index (classId, startsAt), which would be yours**, or no totals past the limit; one teacher of record per class, so a co-teacher is refused; a new teacher gains goals set before they arrived; a student who moves class or is moved on at year end takes their goal off the page; after a combine the retired account's goals leave the evidence for good. Deletion, purge, merge and reset need nothing new, as nothing new is stored.
+
 ## 01:13 UTC on 2026-12-22: the teacher's evidence page is designed (with the audit for a read); the filing's 02:00 fallback is built
 
 ### Goal setting: the teacher's evidence page, design only
