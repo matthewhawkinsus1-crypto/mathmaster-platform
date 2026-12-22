@@ -69,3 +69,7 @@ First load, by content, as written and as downloaded, `P25-no-vendor-names`:
 | Sign-in | 423,015 / 131,888 | 423,015 / 131,888 | 0 / 0 |
 | Student Home | 2,070,696 / 670,278 | 2,070,696 / 670,278 | 0 / 0 |
 | Teacher Home | 2,417,058 / 780,252 | 2,417,050 / 780,250 | -8 / -2 |
+
+Full platform suite on `P25-no-vendor-names` without the flip: 22,117 tests,
+22,115 pass, 0 fail, 2 skipped. On main `3c11bfcef` a second ledger file needs
+the records of both sides kept, `LiveClassMonitor.jsx.json`; the code merges.
