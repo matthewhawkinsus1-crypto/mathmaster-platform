@@ -509,3 +509,59 @@ test('12. line 24, every staff account\'s own staff record (audit four\'s R5 ver
   }
   assert.deepEqual(await staffOf(), baseline, 'as it was');
 });
+
+test('15. line 25, the scoped walks\' indexes, through the tool itself (audit four on the release guard): --indexes <file> is handed on and judged; without it the line is only noted', async () => {
+  const { SCOPED_WALK_INDEXES } = await import('../../../scripts/lib/scopedWalkIndexes.mjs');
+  const LINE_25 = 'the scoped walks\' indexes are built';
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'readiness-indexes-'));
+  const listed = (state = () => 'READY') => SCOPED_WALK_INDEXES.map(({ collectionGroup, fields }, at) => ({
+    name: `projects/${PROJECT}/databases/(default)/collectionGroups/${collectionGroup}/indexes/CICAgOjXh4E${at}`,
+    queryScope: 'COLLECTION',
+    fields: [...fields.map((fieldPath) => ({ fieldPath, order: 'ASCENDING' })), { fieldPath: '__name__', order: 'ASCENDING' }],
+    state: state(collectionGroup),
+  }));
+  const withList = (name, content) => {
+    const file = path.join(folder, name);
+    fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+    return ['--district', CURRENT, '--project', PROJECT, '--indexes', file];
+  };
+  try {
+    const before = await everything();
+    assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'this checkout scopes the walks, so a missing index is NOT READY');
+
+    // Not handed in: noted, and it says how to have it judged.
+    const none = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_25];
+    assert.equal(none.number, 25);
+    assert.equal(none.status, 'noted');
+    assert.match(none.why, /^not read: the tool reads no index\. Hand in the project's own list \(--indexes <file>\) to have the 7 judged$/);
+
+    // All seven, built.
+    const all = byTopic(json(withList('all.json', listed())).report)[LINE_25];
+    assert.equal(all.status, 'ready');
+    assert.equal(all.why, 'all 7 are in the project\'s list and built');
+    assert.match(run(withList('all.json', listed())).stdout, /^READY\s+25\. the scoped walks' indexes are built: all 7 are in the project's list and built$/m);
+
+    // One missing, one still building: NOT READY, each named; and the tool's exit says so.
+    const partial = listed((collectionGroup) => (collectionGroup === 'examSessions' ? 'CREATING' : 'READY')).filter(({ name }) => !name.includes('/collectionGroups/presence/'));
+    const short = json(withList('partial.json', partial));
+    const entry = byTopic(short.report)[LINE_25];
+    assert.equal(entry.status, 'not ready');
+    assert.match(entry.why, /^missing: presence; not built yet: examSessions \(CREATING\)\. /);
+    assert.equal(short.report.ready, false);
+    assert.equal(short.status, 1);
+
+    // A file that is JSON and not an index list: NOT READY. A file that is not JSON, or is not there: refused before anything is read.
+    assert.equal(byTopic(json(withList('other.json', { indexes: [] })).report)[LINE_25].status, 'not ready');
+    const unreadable = run(withList('broken.json', '{ not json'));
+    assert.equal(unreadable.status, 2);
+    assert.match(unreadable.stderr, /^--indexes .*broken\.json cannot be read as JSON\.$/m);
+    assert.equal(unreadable.stdout, '');
+    const absent = run(['--district', CURRENT, '--project', PROJECT, '--indexes', path.join(folder, 'no-such-file.json')]);
+    assert.equal(absent.status, 2);
+    assert.equal(absent.stdout, '');
+
+    assert.deepEqual(await everything(), before, 'nothing was written');
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
