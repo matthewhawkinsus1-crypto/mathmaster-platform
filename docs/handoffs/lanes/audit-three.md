@@ -20,7 +20,7 @@ On main they stand on 1-LESSON-MARKING, 1-PATH-MARKING, 1B, 2-COURSE, 3, 4 and 5
 | Question | Fault | How often | Change (`scripts/author-asvab-mk.mjs`, then rebuild) |
 |---|---|---|---|
 | `8_6B_thirding_the_radius` | "The height should be divided by three instead" is marked wrong. It gives the right volume. | every version | line 9232: "The height should be divided by nine instead of the radius." |
-| `7_3A_balance_after_weekly_falls` | "Where is it now, in cm from the mark?" The key is −28.7, and 28.7 is offered too. Nothing says below is negative. | 46% | line 3911: say so, for example "Where is it now, in cm, counting below the mark as negative?" |
+| `7_3A_balance_after_weekly_falls` | "Where is it now, in cm from the mark?" The key is −28.7, and 28.7 is offered too. Nothing says below is negative. | 46% | line 3911: "Where is it now, in cm above the mark? A negative number means below." |
 | `7_9D_what_the_net_of_a_box_holds` | A 9 by 9 by 9 box: "six rectangles all the same size" is right too. | 1.1% | the question at line 5633: add the limit `abs(l-w)+abs(w-h)>0` |
 | `8_6A_circumference_used_as_the_base` | Radius 2 reads "4π, not the 4π around the outside". | 9% | the question at line 9072: smallest radius 3 |
 
@@ -40,10 +40,10 @@ The second patch cures none of these.
 The lane should also search all its patches for "distance around". I found one bad one in the exam banks.
 
 ### What I ran
-- **Read:** all 671 changed questions. I worked the mathematics from the number rules, so for every version. For 88 of the 585, a script showed that only spelling or a sign's form had changed; those I did not read one by one.
-- **Drawn:** 40,260 copies. No blank left unfilled, no two options with the same words in those draws, and every key is an option's id. I found the 90° cases by drawing those two questions 3,000 times.
+- **Read:** 583 of the 671 changed questions, one by one, working the mathematics from the number rules, so for every version. For the other 88, all ASVAB, a script showed that only spelling or a sign's form had changed; those I did not read one by one.
+- **Drawn:** 40,260 copies. No blank left unfilled, no two options with the same words in those draws, and every key is an option's id. The rare cases above were too rare to show there; I found them by reading, then counted them in up to 4,000 copies of each question.
 - **The server's own marker:** 3,613 copies issued and answered. The key is right every time. All 10,122 other options are marked wrong.
-- **The probability question** that now allows a decimal to four places takes one, 300 of 300.
+- **The probability question** whose prompt now allows a rounded decimal takes one, 300 of 300.
 - **The author scripts give back the committed banks exactly,** ASVAB on both patches; the SAT, ACT and TSIA2 release check passes on both.
 - **A question already issued keeps its key.** The server marks from the key saved with the question when it was given, not from the bank (`functions/testCycleFunctions.js:664`, `functions/mathPathFunctions.js:3025`). Read in the code, not run.
 - **Tests:** the 145 test files on exams, banks and writing: 1,199 tests, all pass, on each patch. Ledger, lint, writing check and family-version check pass on both.
@@ -58,6 +58,14 @@ The lane should also search all its patches for "distance around". I found one b
 - `A_2I_system_with_a_refund`: in 76% of versions no whole number of sandwiches fits. `A_2C_standard_form_with_a_discount`: 36%.
 - `7_8C_what_the_string_supports`: for a 4 cm can, 13 ÷ 4 is 3.25, and the solution calls it "about 3.14".
 - `ar_6_4G_decimal_price_to_total` offers $0 in 6% of versions.
+
+## The two answer-key design pages, corrected: CONFIRMED
+
+**Covers:** `a1928ce5638a`, read against `e3ec2d2f4`, which I had marked NOT YET. All five facts are now right on the pages: 126 the same, 7 different, 3 broken until repaired; the answer-box cases; the cost as about $1,000 to $4,000 a month, probably more; the sentence for another district; and the two dates. What nobody has checked is marked "not verified". They can go to the owner.
+
+**One number still to change:** `2026-12-22-answer-keys-off-the-browser-design.md:35` says "about 18". I count **17**: 16 questions with notes on common mistakes and 1 with a set tolerance.
+
+I read this change; I ran nothing new for it.
 
 ## Two design pages about answer keys: facts checked, NOT YET for the owner until four are corrected
 
