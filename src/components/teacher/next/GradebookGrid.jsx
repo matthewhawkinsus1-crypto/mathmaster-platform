@@ -15,6 +15,7 @@ import { canonicalPresentedAssignmentGrade } from '../../../platform/grading/can
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
 import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
+import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -76,7 +77,7 @@ export default function GradebookGrid({
               </select>
             </label>
           )}
-          {onOpenTeams && <button type="button" className="tw-link tw-small" onClick={onOpenTeams}>TEAMS for this class</button>}
+          {onOpenTeams && <button type="button" className="tw-link tw-small" onClick={onOpenTeams}>{districtSwitchOn('gradebookSync') ? 'TEAMS for this class' : placeForTab('gradeTransfer').label}</button>}
         </div>
       </div>
       <details className="tn-help">

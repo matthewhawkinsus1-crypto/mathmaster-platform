@@ -115,3 +115,13 @@ classic view draws the same. Journey: `tidy`.
 
 Test data only. `&gradeExport=scale&load=full` is 8 classes, 170 students and
 110 lessons, and `teacherViewMeasure.mjs --full-load` measures both views on it.
+
+## Patch 12: a district without TEAMS
+
+Grade export opened on "Sync", which such a district does not have, so no grade
+file could be downloaded. It now opens on Files (CSV), whichever view is asked
+for. Its sentence, To review and the Class grid no longer name TEAMS there. For
+today's district every word is the same. `&district=plain` is the harness with
+every district feature off, and `plainDistrictWalk.mjs` opens every tab of the
+new view and every classic screen in it. Five sentences shared with the classic
+view still name TEAMS or Google Classroom; the walk lists them.
