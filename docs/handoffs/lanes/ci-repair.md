@@ -219,6 +219,27 @@ so one stray reload fails the job. A reload the app itself asked for cannot be r
 this log. One sighting; not counted in the table above. If it recurs, the trace of that question
 is the thing to keep.
 
+### Another one-off: a bare 400 in "graph feature rush" (22 December, 20:53 UTC)
+
+Pull request #901, run 51127911841, job 157905378731, "Student Pass 3 Emulator Journeys /
+pass3-graph-feature-rush", scenario `correct-count-devices`: "console errors on ipad: Failed to
+load resource: the server responded with a status of 400 (Bad Request)". The six other scenarios
+passed, and this one raised nothing else.
+
+- **Not a refused server call.** The driver's bridge prints "! <call> refused for <student>" for
+  every call it answers with 400, and adds "the server refused: …" to the finding. Neither is in
+  the log. So the 400 came from one of the other two local servers the page reaches: the
+  Firestore emulator or the Vite dev server. Which one is not in the log, and the artifact could
+  not be opened from this session. The emulator's listen channel resuming a dropped connection is
+  the likeliest, by inference only.
+- **#901 does not reach it.** The test's student page imports only the Live Challenge student
+  screen; #901 changes teacher screens, no rules file, and one Functions helper that acts only
+  on a class record with `sharesPeriod` true.
+- **History.** 52 runs of this job on 22 December: 51 passed. In the 33 failed CI runs of 8 to 22
+  December it failed once more (main, 18 December, a different fault). Cancelled runs not searched.
+- **What would settle it.** The driver keeps the console text and not the request's URL. Keeping
+  the URL of any response with status 400 or more would name the server.
+
 ## 5. Counting final-standings repairs in real classes (Q229): design, before the patch
 
 Owner's yes relayed by the integrator, 22 December 2026 ("Accept 925 and 227-230"). The patch
