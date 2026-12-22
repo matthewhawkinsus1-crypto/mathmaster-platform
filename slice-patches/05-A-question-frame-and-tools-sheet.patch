@@ -3008,10 +3008,10 @@ index 000000000..cf602bbc6
 +It starts and stops its own server on port 5290, so stop yours first.
 diff --git a/docs/plans/switch-ledger/notes/student-view-question-frame.md b/docs/plans/switch-ledger/notes/student-view-question-frame.md
 new file mode 100644
-index 000000000..0268736b6
+index 000000000..0a8c626e5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-question-frame.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +# The student view's question frame: why each hunk has its box
 +
 +Lane `claude/lane-student-view-question-frame`, slice 5 of the student view
@@ -3021,8 +3021,9 @@ index 000000000..0268736b6
 +- **What proves off changes nothing:** two exact builds, `main` at
 +  `c874fbe1d` and this slice, from two worktrees set up alike, then
 +  `diff -r`: no difference in any of the 783 files, the manifest included.
-+- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
-+  `placeQuestionStage`. Off, it is `stage`, as before.
++- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch in the
++  ordinary question's stage, before the teacher's answers. Off, it is the
++  answers alone, as before. `placeQuestionStage` is `main`'s.
 +- **`MobileViewportContainer.jsx`**: one folded statement before the
 +  return, for an upright phone. Off, the build drops it. It imports nothing for it. When it imported the slot,
 +  the build put that (empty) module in a file it shares with App and named the
@@ -3042,13 +3043,13 @@ index 000000000..0268736b6
 +  so the calculator rules decide as they do today.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
-index 000000000..797c26074
+index 000000000..0853068fb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"0a2b33f0c8139c25","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
@@ -3097,12 +3098,12 @@ index 000000000..8c7c989d5
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 new file mode 100644
-index 000000000..6a72d46ae
+index 000000000..9a3d45a59
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fadc298e58ad9cdd","at":"+1,56 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"ff91e9d628ee6ad4","at":"+1,57 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
 new file mode 100644
@@ -3158,7 +3159,7 @@ index 345e6a6b9..a72fe3e5f 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1b..a3a80a1cc 100644
+index a8365ef1b..d72c96cab 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -52,6 +52,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -3170,31 +3171,31 @@ index a8365ef1b..a3a80a1cc 100644
  
  // No Recovery is open on this assignment: no closed section's tab leads anywhere.
  const NO_SECTION_DOORS = Object.freeze([]);
-@@ -812,7 +814,23 @@ export function createAssignmentWorkspaceView(
-       sectionId: projectedEntries.find((entry) => entry.storageIndex === currentQuestionIndex)?.logicalSectionId,
-       role: currentNavigationSection?.role,
-     });
--    const placeQuestionStage = (stage) => (!staarSectionShown ? stage : (
-+    // THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js): off,
-+    // the build folds this to `stage`, as before. It is drawn beside the stage.
-+    const placeQuestionStage = (stage) => (!staarSectionShown ? (globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
-+      <StudentQuestionSlot host={{
-+        title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
-+        backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
-+        previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
-+        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
-+        // What only the lesson's header says, which this layout does not draw.
-+        statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
-+        classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
-+        dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
-+      }}
-+      >
-+        {stage}
-+      </StudentQuestionSlot>
-+    ) : stage) : (
-       <Suspense fallback={<p role="status">Opening the test screen…</p>}>
-         <StaarSection host={{
-           assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
+@@ -1429,7 +1431,23 @@ export function createAssignmentWorkspaceView(
+               && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
+             {/* "Ask my teacher" answers, on any question of this assignment —
+                 one closed since it was asked keeps its answer here. */}
+-            {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
++            {/* THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js) is drawn before them, and before the question,
++                which it never holds. Off, the build folds this to the answers alone. */}
++            {globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id) ? (
++              <StudentQuestionSlot host={{
++                title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
++                backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
++                previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
++                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
++                // What only the lesson's header says, which this layout does not draw.
++                statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
++                classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
++                dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
++              }}
++              >
++                {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
++              </StudentQuestionSlot>
++            ) : !preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
+             {familyEngineLoading || familyPinPending ? <p role="status" style={{ padding: 24, margin: 0 }}>Loading this question…</p> : <QuestionEngine
+               key={`${activeAssignmentId}-${currentQuestionIndex}-${currentRecord.variantIndex}-${preview ? `preview-${previewSessionId}` : lifecycle.status}-draft${workspaceDraftGeneration}`}
+               // Each one function for App's life, calling this render's
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 new file mode 100644
 index 000000000..a707b79c4
@@ -3637,10 +3638,10 @@ index ab64c41cf..79803aca9 100644
      this.state = { failed: false };
 diff --git a/src/app/student/next/studentQuestionSlot.js b/src/app/student/next/studentQuestionSlot.js
 new file mode 100644
-index 000000000..36de18b94
+index 000000000..cc5cbfcfd
 --- /dev/null
 +++ b/src/app/student/next/studentQuestionSlot.js
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,57 @@
 +/*
 + * WHERE THE NEW STUDENT VIEW MEETS TODAY'S QUESTION (the build's slice 5;
 + * docs/plans/2026-12-19-student-view-build-design-check.md, section 8): the
@@ -3648,9 +3649,9 @@ index 000000000..36de18b94
 + *
 + * Two folded places call it, and with the switch off the build drops this
 + * file and everything it alone imports:
-+ * - placeQuestionStage (assignmentWorkspaceView.jsx) puts StudentQuestionSlot
-+ *   around an ordinary question's stage, on a device opted in. A STAAR section
-+ *   keeps the STAAR test screen and never comes here;
++ * - assignmentWorkspaceView.jsx draws StudentQuestionSlot in an ordinary
++ *   question's stage, just before the question, on a device opted in. A STAAR
++ *   section keeps the STAAR test screen and never comes here;
 + * - the upright phone's action bar (MobileViewportContainer.jsx) hands its
 + *   tools to the component StudentQuestionSlot leaves it on globalThis. It
 + *   does not import this file, nor this file it: the bar is in the question's
@@ -3661,10 +3662,11 @@ index 000000000..36de18b94
 + *   globalThis the same way, where to open.
 + *
 + * What it guarantees:
-+ * - The question itself is not touched. The stage is handed over as it is
-+ *   and drawn in one place, outside the boundary and the Suspense: when the
-+ *   frame's file arrives or fails, nothing of the question remounts. No
-+ *   answer, check, hint or grade passes through this file or the frame.
++ * - The question itself is not touched and is not handed over: it is drawn
++ *   after this, not in it. What is handed over (the teacher's answers, there)
++ *   is drawn outside the boundary and the Suspense, so when the frame's file
++ *   arrives or fails nothing remounts. No answer, check, hint or grade passes
++ *   through this file or the frame.
 + * - The tools are the question's own buttons. The frame adds none and names
 + *   none, so what the calculator rules leave out here is what they leave out
 + *   today.
@@ -3679,9 +3681,9 @@ index 000000000..36de18b94
 +
 +const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
 +
-+/** Today's question stage, with the question frame beside it. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
++/** The question frame, and after it what it is given, as it is. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
 +export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
-+  // Before the stage below draws its bar; the same component every time.
++  // Before the question after this draws its bar; the same component every time.
 +  globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
 +  globalThis.mathmasterCalculatorPlace = calculatorPlace;
 +  return createElement(
@@ -4872,10 +4874,10 @@ index 4ac9bbb61..ea2426edd 100644
  test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
 diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
 new file mode 100644
-index 000000000..340ceba40
+index 000000000..877003da7
 --- /dev/null
 +++ b/tests/platform/studentQuestionFrame.test.mjs
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,278 @@
 +// THE NEW STUDENT VIEW'S QUESTION FRAME (the student view build, slice 5;
 +// src/app/student/next/studentQuestionSlot.js says what it guarantees). By
 +// keyboard in a browser: tests/browser/newStudentViewQuestion.mjs. Here:
@@ -4926,11 +4928,18 @@ index 000000000..340ceba40
 +  assert.equal(drawn.length, 1);
 +  assert.ok(folded(drawn[0].parents, drawn[0].node), 'the slot is in the consequent of a globalThis.__NEW_STUDENT_VIEW__ test');
 +  const fold = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
-+  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)',
-+    'the switch first, never in a teacher\'s preview, and only on a device opted in');
-+  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), 'stage', 'off, it is the stage as before');
-+  const outer = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-2);
-+  assert.equal(raw(WORKSPACE).slice(outer.test.start, outer.test.end), '!staarSectionShown', 'a STAAR section keeps the STAAR screen');
++  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)',
++    'the switch first, never in a teacher\'s preview, never on the STAAR screen, and only on a device opted in');
++  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), '!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />',
++    'off, it is the teacher\'s answers as before');
++  // The question comes after the slot and is not in it: nothing of the frame can remount it.
++  const slot = drawn[0].parents.at(-1);
++  const held = [];
++  let question = null;
++  walk(slot, (node) => { if (node.type === 'JSXOpeningElement') held.push(node.name?.name); });
++  walk(astOf(WORKSPACE), (node) => { if (node.type === 'JSXOpeningElement' && node.name?.name === 'QuestionEngine') question = node; });
++  assert.deepEqual(held, ['StudentQuestionSlot', 'TeacherAnswersList']);
++  assert.ok(slot.end < question.start, 'the slot is drawn first, so the phone\'s bar finds its dock');
 +
 +  const bar = [];
 +  walk(astOf(BAR), (node, parents) => {
