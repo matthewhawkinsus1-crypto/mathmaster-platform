@@ -349,3 +349,60 @@ On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into on
 - `+548`: the ramp call in `planSolverRace`.
 
 No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
+
+## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
+
+The owner's answer: the absolute-value focuses stay available and are labelled Algebra II, and no new absolute-value equations go into Algebra I levels. The lanes lead gave the go with rulings at 20:01 UTC on 2026-12-20. Every hunk is box d: display text only, with no switch, no server function change and no stored field.
+
+**Where the course comes from.** `functions/shared/solverRaceCourse.mjs` (new) names each family's TEKS expectation:
+
+| Family | TEKS |
+| --- | --- |
+| linearEquation | A.5A |
+| literalEquation | A.12E |
+| linearInequality | A.5B |
+| absoluteValueEquation | A2.6E |
+| absoluteValueInequality | A2.6F |
+
+The course and its name come only from `texasStandards.mjs` (`getTexasStandard`, `getTexasCourse`); there is no second list of courses.
+- **Who imports it:** only the teacher-side files, all in the lazy teacher screen: the launch screen, the projector, the dry run and the class memory card. It is never imported into `solverRace.mjs`, which the student shell reaches.
+- **What it imports:** nothing of the first load that the teacher chunk did not already share.
+
+**Why the class memory label table is untouched (the first cut changed it).** `liveChallengeClassMemory.mjs` is on the first load, through `liveChallengeService.js`.
+- The first cut added the suffix to its `SOLVER_RACE_FOCUS_LABEL`. The housekeeping lane's exact compare showed +55 bytes raw on `studentHome` and `teacherHome` (`liveChallengeService` +41, `studentScreenPrefetch` +42).
+- Importing that module from the new one split it into its own chunk and changed the first-load preload lists.
+
+So the card adds the course itself, through `solverRaceMemoryDetail(memory, classMemoryDetail(memory))`. The family names it uses are tested equal to the card table's.
+
+**What a teacher sees.**
+- **The launch screen's focus picker.** The two absolute-value options sit under an `<optgroup label="Algebra II">`. Their own text is unchanged, so the existing test in `liveChallengeClassMemory.test.mjs`, which holds the picker to the card's names, passes unchanged. No option is hidden or disabled.
+- **The line under the picker.** The heading is out of sight once the list closes, so:
+  - a chosen absolute-value focus gets "Absolute Value Equations: Algebra II (TEKS A2.6E)." (or Inequalities, A2.6F);
+  - Mixed gets the Algebra II rounds from `solverRaceFamilyPlan` for the chosen count: at 10 rounds, "Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds."; at 20 rounds, the last 8;
+  - a 3-round mixed race, which deals no absolute-value round, gets no line, and neither do the Algebra I focuses.
+- **The projector.** An absolute-value round's family label gets " · Algebra II". The round's own family comes first, so a mixed race labels only its absolute-value rounds.
+- **The class memory card.** "Absolute Value Equations · Algebra II · 7 rounds solved per student".
+- **The dry run.** The family's label (with its course) replaces the raw id it printed.
+
+**Server neutral.**
+- `node scripts/functions-manifest.mjs --compare 4e20a6f3` reports 272 functions on each side, every definition identical.
+- No `functions/` file is changed except the new module, which no server file imports.
+- For 1,440 rooms (6 focuses × 5 difficulties × 6 round counts × 8 seeds), the room's mode config, its planned questions, their public payloads and the class memory written after it hash to the same value on both trees (`d96d1a37…`).
+
+**Mixed, today.** `solverRaceFamilyPlan` gives each family an equal, contiguous share, so an Algebra I class choosing "Mixed Solver Race" gets 2 rounds in 5 from Algebra II, at the end. The line under the picker now says so. Nothing beyond the label is built; the owner's two options are in the lane's status file.
+
+**Tests (`solverRaceCourse.test.mjs`, 5).** Fourteen mutations, each red:
+- a TEKS code changed (`A2.6E` → `A.6E`);
+- the suffix never given;
+- one absolute-value option outside the group;
+- the group's heading not the mapping's ("Algebra 2");
+- an option `disabled`;
+- no line for a chosen absolute-value focus;
+- the line never shown;
+- the projector without the focus fallback;
+- the projector reading the room's focus before the round's family;
+- the hint from a plan one round short;
+- the card without the label;
+- the card label on another game's card;
+- the card not using the helper;
+- the dry run printing the raw id.
