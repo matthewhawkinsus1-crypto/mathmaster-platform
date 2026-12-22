@@ -41,7 +41,9 @@ test('the teacher experience exposes scoring, identity, audio and question-libra
   assert.match(teacher, /Scoring\s*(?:&|&amp;)\s*Competition/i);
   assert.match(teacher, /Music/);
   assert.match(teacher, /Announcer/);
-  assert.match(teacher, /Effects/);
+  // No Effects slider since 22 December 2026 (owner, Q157): the teacher's screen
+  // plays music and the announcer only, and says where effects play.
+  assert.match(teacher, /Sound effects play on students/);
   assert.match(teacher, /Mute All/i);
 });
 

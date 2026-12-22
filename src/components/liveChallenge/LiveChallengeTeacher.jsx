@@ -22,7 +22,7 @@ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
 import { solverRaceFocusCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
 import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
-import { LIVE_CHALLENGE_HOST_SOUND, LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
+import { LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
 import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import {
   EXTENDED_TIME_HOST_HINT,
@@ -327,11 +327,11 @@ function AudioMixer({ mix, onMixChange, onEnable, audioReady }) {
     <section style={{ ...panel, padding: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <strong>Game Audio</strong>
-        {slider('music', 'Music')}{slider('announcer', 'Announcer')}{slider('effects', 'Effects')}
+        {slider('music', 'Music')}{slider('announcer', 'Announcer')}
         <button type="button" onClick={() => onMixChange({ muted: !mix?.muted })} style={secondary}>{mix?.muted ? 'Unmute All' : 'Mute All'}</button>
         <button type="button" onClick={onEnable} style={{ ...secondary, color: 'var(--mm-primary-text)' }}>{audioReady ? 'Audio Ready' : 'Enable Audio'}</button>
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Sound plays only from this screen, never from students&apos; devices, and nothing depends on it.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Music and the announcer play from this screen. Sound effects play on students&apos; own devices.</p>
     </section>
   );
 }
@@ -1428,7 +1428,7 @@ export default function LiveChallengeTeacher({
             </>
           )}
         </section>
-        {LIVE_CHALLENGE_HOST_SOUND && <AudioMixer director={audioDirectorRef.current} mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />}
+        <AudioMixer director={audioDirectorRef.current} mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
         {message && <div role="alert" style={{ padding: 12, borderRadius: 9, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>{message}</div>}
         {consoleAnnouncer}
       </div>
@@ -1454,8 +1454,8 @@ export default function LiveChallengeTeacher({
       error={message}
       audioReady={audioReady}
       audioMuted={audioMix.muted}
-      onToggleMute={LIVE_CHALLENGE_HOST_SOUND ? () => updateAudioMix({ muted: !audioMix.muted }) : undefined}
-      onEnableAudio={LIVE_CHALLENGE_HOST_SOUND ? enableAudio : undefined}
+      onToggleMute={() => updateAudioMix({ muted: !audioMix.muted })}
+      onEnableAudio={enableAudio}
       onStart={startFromProjector}
       onAdvance={() => control('advance', advanceLiveChallenge)}
       onPlayAgain={playAgain}
@@ -1621,14 +1621,12 @@ export default function LiveChallengeTeacher({
         </section>
       )}
 
-      {LIVE_CHALLENGE_HOST_SOUND && (
-        <details style={{ ...panel, padding: 12 }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 900 }}>Game audio{audioMix.muted ? ' · muted' : audioReady ? ' · on' : ' · off'}</summary>
-          <div style={{ marginTop: 10 }}>
-            <AudioMixer mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
-          </div>
-        </details>
-      )}
+      <details style={{ ...panel, padding: 12 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 900 }}>Game audio{audioMix.muted ? ' · muted' : audioReady ? ' · on' : ' · off'}</summary>
+        <div style={{ marginTop: 10 }}>
+          <AudioMixer mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
+        </div>
+      </details>
       {confirmDialog}
     </div>
   );
