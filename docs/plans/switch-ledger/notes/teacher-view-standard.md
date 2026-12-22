@@ -221,3 +221,11 @@ Attendance, Points & passes and the TEAMS tabs no longer say that no class
 exists: they say to reload, then to ask the administrator, as Home does. Checks
 that audit nine asked for: no daily jobs with no class, what Home knows of held
 Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
+
+## Patch 25: five sentences without a vendor's name
+
+The owner's yes. Five sentences that every district reads named TEAMS (three)
+or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
+Tools Lab and the path simulator. They now say the same with no name, in both
+views, so no district check is needed. The walk of a district with every
+feature off keeps no list of exceptions any more.

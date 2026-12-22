@@ -1657,7 +1657,7 @@ export default function TeacherWorkspace({
               <h2 style={{ marginTop: 0 }}>Math Tools Lab</h2>
               <p style={{ color: 'var(--mm-ink-muted)', marginTop: '-4px' }}>
                 A preview bench for the interactive tools. These run standalone — nothing here is graded,
-                saved to a student record, or published to Google Classroom, so it is safe to experiment.
+                saved to a student record, or published to students, so it is safe to experiment.
               </p>
               <MathToolsLab />
             </div>
