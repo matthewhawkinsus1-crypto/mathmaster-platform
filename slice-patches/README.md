@@ -6,9 +6,10 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE, code CONFIRMED on `1485c3d1…`; only the note and one test line changed since. Full suite running on that code.** First load 32 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `1485c3d1…` | main `53cb8403c` | `44e3932fa` | `846f9ffbb`; `2790a7351` on `32a5b9bb4` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` |
+| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE, code CONFIRMED on `1485c3d1…`; only the note and one test line changed since; that cut is confirmed too. Full suite running on that code.** First load 32 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `1485c3d1…` | main `53cb8403c` | `44e3932fa` | `846f9ffbb`; `2790a7351` on `32a5b9bb4` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **AUDIT: TAKE. READY: every gate finished, 22,087 tests, 0 fail, 2 skipped.** Keys, sentence and this one are offered as one stack | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
-| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE, CONFIRMED, this file included. READY: every gate finished, 22,095 tests, 0 fail, 2 skipped.** Needs the owner's yes. Lands after the integrator's teacher-boundary slice 1b, which changes the same file, `functions/testCycleFunctions.js`; nothing in it depends on 1b. It adds four ledger record files; a patch that adds the same one keeps both lists | the labels patch (tree `a46f5fd35`) | `5fd9a8349` | `af6093677`; `038947b67` with the sentence patch | `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d` |
+| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE, CONFIRMED, this file included. READY: every gate finished, 22,095 tests, 0 fail, 2 skipped.** Needs the owner's yes. **On main `3c11bfcef` and later use the row below:** slice 1b has merged there, and both add the same ledger record file | the labels patch (tree `a46f5fd35`) | `5fd9a8349` | `af6093677`; `038947b67` with the sentence patch | `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d` |
+| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-3c11bfcef.patch`: the same patch for the new main. Only the record file differs: it keeps slice 1b's three rows beside this patch's one. Needs the owner's yes | main `3c11bfcef` + keys + sentence + labels (tree `71d4c2ef7`) | cut from the head above | `2e674dd68` | `3a23bf34a37a6aa40b312f8c46ee70d2a933f0a04536137420cecb07ffd4d9f6` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | `SECURE-TEST-FACTOR-BOX-KEY.patch` (owner's yes, Q204): "Is x + 3 a factor?" is keyed by the option's id, so the right option is marked right. **AUDIT: TAKE, no change. READY: every gate finished, 22,089 tests, 0 fail, 2 skipped** | main `53cb8403c` + the factored-form patch (tree `bc1148b64`) | `52ee2217b` | `6fbeca22d` | `8a5b8b377173b5b727aa6983562c456045463990de4ae08ada1da96ac984db06` |
@@ -145,6 +146,18 @@ Grading code, with the integrator's written go-ahead. The rule is in `functions/
 - **Beside the two function-name patches:** they apply together with no conflict and their tests pass, 49 of 49.
 - **Emulator, on the final head `44e3932fa`:** My Math Path journey 12 of 12, secure exam navigation 26 of 26, test-cycle certification 41 of 41, and four more My Math Path files 13 of 13. **The full platform suite is running.**
 - 0 tool questions touched.
+
+## On main `3c11bfcef` (22 December, 21:15 UTC): apply only
+
+| Patches, in order | Tree | Ledger |
+| --- | --- | --- |
+| Keys, sentence, labels | `71d4c2ef7` | exit 0 |
+| … and Live Challenge (the `on-3c11bfcef` file) | `2e674dd68` | exit 0 |
+| Keys, sentence, labels, SIMILAR-PROBLEM | `f056a5dac` | exit 0 |
+| … and regression | `c2580ec9b` | exit 0 |
+| SIMILAR-PROBLEM alone | `fe041c94c` | exit 0 |
+| Unit patch alone | `a6e5d81a6` | exit 0 |
+| All nine: keys, sentence, labels, Live Challenge, SIMILAR-PROBLEM, regression, factored form, factor box, unit | `00624cad3` | exit 0 |
 
 ## The stack after the keys patch, in order
 

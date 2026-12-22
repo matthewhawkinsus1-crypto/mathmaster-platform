@@ -87,6 +87,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 21:24 UTC: the unit patch is final, and main is now `3c11bfcef`** (#903, #904, #907, #909 and #917 merged).
+  - **NUMBER-BOX-ACCEPTS-OWN-UNIT (`e0b90910…`): the audit confirms it, take.** Its full suite has passed 1 of 4 shards.
+  - All my patches apply on the new main with ledger exit 0, except Live Challenge. #903 is teacher-boundary slice 1b, and it adds the same ledger record file. I cut Live Challenge for the new main (`3a23bf34…`): the code is the same, and the record file keeps both lists.
+  - On that cut: the version draw and Second Chance tests, secure exam navigation and test-cycle certification all pass on the emulator. No full suite was started for it.
+  - SIMILAR-PROBLEM has passed 3 of 4 shards.
+
 - **2026-12-22 21:10 UTC: the unit patch's code is confirmed by the audit.** It read `1485c3d1…`: take it as it is.
   - The note was wrong to say nothing else takes less than on main. Its table now has every kind the audit named: a length squared or cubed, all the square lengths, and "person hours". One test line now holds the condition that no test held.
   - New file `e0b90910…`: the note and that test line only, no product code. This is the last cut unless a suite goes red.
