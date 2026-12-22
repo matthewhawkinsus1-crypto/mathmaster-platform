@@ -13,6 +13,9 @@ sha256 `b60e56d56832`; tree `82471e2e2907` on `73f7c5aeb75b` (as its page says) 
 - **How it works now:** the list has one line for each place a long text is shown, with its length. A corrected text is let be only in the same question and kind, and only up to its listed length. The list cannot grow, and a shortened text is held to its new length.
 - **Planted faults, all red:** growth allowed; a shortened text not recorded; a line added to the list.
 - Still only documents, scripts, the list, its test and one `package.json` script. Nothing under `src/` or `functions/`, so no teacher or student sees a change and the first load is the same.
+- **Can anything still grow?** In one question with listed texts of 31 and 26 words, the short one cannot grow to 31 while the long one stays, and both cannot become 31. Three ways remain, none a reason to hold it:
+  a new long text by the lesson's author passes in the place of a listed *platform* text of the same question and kind (I put a new 64-word hint where a 64-word platform hint was); adding who wrote it to `placeOf` would close this.
+  The short one may grow to 31 if the long one is deleted. A listed text copied word for word to a new question passes, which lesson copies need.
 - **Known limits, stated on its page:** renaming a lesson file or question after a correction brings the limit back for that text; a new number in a question can ask for the list to be brought up to date (one command).
 - **What I ran:** its 12 tests on main, ledger and lint, all pass. **Still running:** the full platform suite and `tests/tools` with it on main `dd63511ff`. The lane's own gate had not finished when it wrote.
 
