@@ -68,7 +68,7 @@ counts. The number of students is not known here, because finding it means readi
 
 ## Checks
 
-- **Changed after audit six's review:** `TEACHER-READS-OWN-STUDENT` (both versions) asks the record's own teacher list before the roster row, as `studentCcmrPlans` does, and its tests hold the TEKS dashboard's own list query; `CLASS-GRADES-ONE-MOVED` has a test of what the loader hands the hub (6 of 6, red with the old loader). The whole rules suite on each of the two rules patches as now cut: STILL RUNNING, so these two are not gated yet.
+- **Changed after audit six's review:** `TEACHER-READS-OWN-STUDENT` (both versions) asks the record's own teacher list before the roster row, as `studentCcmrPlans` does, and its tests hold the TEKS dashboard's own list query; `CLASS-GRADES-ONE-MOVED` has a test of what the loader hands the hub (6 of 6, red with the old loader). The whole rules suite on each of the two rules patches as now cut: 427 (main) and 434 (PR #880), no failures. Later, audit six's own run of every main patch together on `53cb8403cfd7`: platform 22,102 tests, tools 2,029, functions 703, rules 481 (468 on PR #880), no failures.
 - **Rules suite, full, before that change:** each rules patch alone: 426, 425 (main), 433, 432 (PR #880), no failures. All ten main patches together: 433, no failures.
 - **Callable suite, full, all ten together:** 675, no failures. Two of its test files were changed afterwards and pass on their own (5 of 5 each).
 - **Lint and switch ledger:** clean on every patch alone.
@@ -97,7 +97,7 @@ code writes it, and no code saves a whole roster row; every browser write to a r
 equal; only tests read that list, so no functions deploy is needed. `firestore.rules.district-draft` on main has it too.
 
 Tests: the student, the teacher of record and the root administrator are each refused changing, adding or removing it, and creating a row that has it; ordinary saves on a row that has it still
-pass. Undone in the rules alone, two of the four tests fail, on both versions. Whole rules suites: STILL RUNNING, so it is not gated yet.
+pass. Undone in the rules alone, two of the four tests fail, on both versions. Whole rules suites: 439 (main) and 426 (PR #880); with this lane's three other main rules patches as well, 479. No failures.
 
 ## Checksums and trees
 

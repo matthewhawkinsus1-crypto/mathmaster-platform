@@ -127,14 +127,16 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 ## Checks
 
-**All four together, as now cut, on main `53cb8403cfd7`:** STILL RUNNING. Until the results are recorded here, these patches are not gated.
+**All four together, as now cut, on main `53cb8403cfd7`:** functions suite 693 (`test:challenge-finish`'s files), callable boundaries 101, isolation 5, whole rules suite 467, no failures. This lane's own `test:platform` on exactly these four has not finished; on the cut before, which differed only in the order of one function's parameters, it gave 22,086 passes, 2 skipped and one failure, which that order fixed.
+
+Audit six's own run of every main patch together on `53cb8403cfd7`: platform 22,102 tests, tools 2,029, functions 703, rules 481 (468 on PR #880), no failures. Its 22 teacher journeys passed on these four.
 
 - **1c:** the existing teacher journeys pass at both widths, and first load is within its baseline. Browser journeys C1 to C12 pass, as two teachers and the administrator (in-memory teacher screens; the first-hour lane's real-emulator rig was not rerun). Each new part was undone on purpose and caught, the new view's list and the shared period included. Not opened in a browser: the refusal message of "Review / Edit Setup". Giving the Library's controls the short list was **not** caught: the save works the classes out again from the full list, so nothing goes wrong.
 - **1a, whole rules suite:** 446 on main's rules, 454 on the draft rules, no failures. Two tests added afterwards (a live correction of 180 students at once; the ten shared lessons) pass on both: that file is 28 of 28.
 - **1a, tests:** another teacher of the school, the second class's teacher, the older `admin` label, a district administrator at home and elsewhere, root, an unverified address, create versus update, removing the last class, six and more classes. Fourteen mutations of the condition were each caught, before the last two tests were added.
 - **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
 - **1b:** its own fourteen tests pass; the mutations of the changed parts were each caught.
-- **2:** the first version asked for students by class and turned the platform suite's one-class guard red (`singleClassGuard.test.mjs`; audit six found it). It now reads, by id, the students on the teacher's own rows, and the guard passes unraised. Its own five tests pass, five mutations were each caught, and callable boundaries are 80, no failures. Two older test files gave their students no class; they now do.
+- **2:** the first version asked for students by class and turned the platform suite's one-class guard red (`singleClassGuard.test.mjs`; audit six found it). It now reads, by id, the students on the teacher's own rows, and the guard passes unraised. Its own five tests pass and five mutations were each caught. Two older test files gave their students no class; they now do.
 - **Ledger** clean on each and on all four together. **Lint** clean on 1b, 2 and 1c.
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
