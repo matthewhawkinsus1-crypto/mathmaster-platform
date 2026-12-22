@@ -51,10 +51,16 @@ size filter in the frame's browser check. Browser checks on 1c: frame 100 of 100
 it (only Grades has changed since): frame 100, secure test 193, bar text, screens, and the question check's answers 26, tools 61,
 elements 40 and a11y 6, none failed. Done on every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
 
-**`SV-2e-larger-text-once.patch`: written, lands after 2d AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
-sha256 `af70c5c8e05d4cd0edcc27fbddca3a9131bb3ba2a7c569b534a0c44d97df21b1`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
+**`SV-2f-under-a-live-round.patch`: WORKING, on 2d.** sha256 `cada5dadb33ed2ca8083886d1c5f89dd9a9acd9f932effdef395d538cd33fa1c`, tree
+`86821415e95b5bc27b00593b4a7083851fa416c0`. While a Live Challenge round covers the screen, Tab reached the places behind it, and the
+account menu opened behind it, out of reach. The covered places are now hidden and the round sits under the top bar. Frame check 110 of 110 (10 new; the menu's fail
+without the layer rule, Tab's failed before the fix); lint 0; ledger 0; switch-off build identical (783 files). The check puts a plain box with the game's own position rule on the
+page, not a running game. Not run: the full suite on it.
+
+**`SV-2e-larger-text-once.patch`: written, lands after 2f AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
+sha256 `9e2d52afccb65f6935b2c98d185f52fd4c96ad808c69a2f6adeaa6a0990d1f66`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
 the words would grow twice. This takes those rules out. Must be in before NEW_STUDENT_VIEW goes on, if M is. Checked on 2d with the
-accessibility lane's 0, A to L, S and M (scratch tree `b1d1ea68c0c8` to `345b2a073137`): every one of 279 pieces of text in the frame and
+accessibility lane's 0, A to L, S and M (scratch tree `173fad87a3e7` to `fafa8851ac3f`; the browser checks ran on its cut before 2f): every one of 279 pieces of text in the frame and
 Grades is 1.2 times its size, on a laptop and a phone; bottom bar passes at every size; frame 100 of 100; Grades' text and Late Pass parts 38 of 38; lint 0; ledger 0;
 switch-off build identical (784 files); three planted faults caught. Not run: the full suite on it. On that stack M clashes with 1c in one
 line of `newStudentViewBarText.mjs`: keep M's root size and 1c's `!== 5` count.

@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index e6811c40d0aa3d0f5a9e2f1f5990c938d692c64d..ae7a9ba1b796d13e6574bf42a235392d30976b45 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -9,7 +9,7 @@
+ {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"63fdfcc70ae8bffa","at":"+3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"8a8716fe57bd3a3e","at":"+44,38","box":"b","what":"Slice 2f: while a Live Challenge round is up, the places it covers are hidden and it sits under the top bar's layer. The sheet is imported by later files only; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs --only=round"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 167ee280d214d2b5a85f830f700df328dbcca1c2..38713eeae76ed15d26b71c2b5fa7330c97276bc1 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -56,6 +56,15 @@ html[data-student-view='new'][data-student-frame='drawn'] {
+   --mm-student-identity-stack-offset: var(--sv-stack-height) !important;
+ }
+ 
++/* ------------------------------------------------------------ Under a Live Challenge round */
++/*
++ * A game's round is a full-screen surface below the top bar. The places it covers are hidden, which takes them out of
++ * Tab's reach too, as the game does with its own page (grandPrixTheme.js). The round sits just under the top bar's
++ * layer, not at its own 9000, so the account menu opens over it, and so does a pass timer (1000).
++ */
++html[data-student-view='new']:has(.mm-rush-shell, .mm-line-shell) :is(.sv-rail, .sv-bar) { visibility: hidden; }
++html[data-student-view='new'][data-student-frame='drawn'] :is(.mm-rush-shell, .mm-line-shell) { z-index: 700; }
++
+ /* ------------------------------------------------------------ The notice row under the top bar (slice 1c) */
+ /*
+  * Today's own notices, drawn once and where they are, laid out as full-width rows: the pack-up line (which stays pinned
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 9b3eb1ef0d94aabea73e1b928528ac109c2b34b5..2a892c47a3b5d677ec8d5de51fd5035cc5550b01 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -9,6 +9,7 @@
+  *   exit      the same chip for an open exit ticket; the time is left out for a student with no countdowns
+  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
+  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
++ *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
+  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
+  *             student who declutters sees one
+  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
+@@ -21,7 +22,7 @@
+  *
+  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+  */
+-import { mkdirSync } from 'node:fs';
++import { mkdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+ 
+@@ -345,6 +346,38 @@ const row = page.locator('[data-next-row]').first();
+     check(edges.count > 7 && edges.other.length === 0 && edges.want !== 'rgb(0, 0, 0)', 'dark: with high contrast every edge in the frame is the strong text colour', edges);
+     await context.close();
+   },
++  // A Live Challenge round, the full-screen surface of a game (.mm-rush-shell, .mm-line-shell), under the top bar. Its own
++  // rule for where it sits is read from the game's file; the rest of the round is not needed here.
++  round: async () => {
++    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) for (const [shell, file] of [['mm-rush-shell', 'GraphFeatureRushRound'], ['mm-line-shell', 'LineGraphRound']]) {
++      const place = readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8').match(/position: fixed; top: var\(--mm-student-identity-stack-offset[^\n]*/)[0];
++      const { context, page } = await openStudent({ studentId: PLAIN, ...size });
++      await page.evaluate(([cls, rule]) => {
++        const style = document.createElement('style'); style.textContent = `.${cls} { ${rule} background: #101034; }`;
++        const round = document.createElement('div'); round.className = cls; round.innerHTML = style.outerHTML + '<button>Exit the round</button>';
++        document.querySelector('[data-authenticated-student-shell]').append(round);
++      }, [shell, place]);
++      const words = `round ${name} ${shell}`;
++      const hidden = [];
++      let reached = false;
++      for (let press = 0; press < 40; press += 1) {
++        await page.keyboard.press('Tab');
++        const at = await page.evaluate(() => { const node = document.activeElement; return { words: node.getAttribute('aria-label') || node.textContent, frame: Boolean(node.closest('.sv-rail, .sv-bar')) }; });
++        if (at.frame) hidden.push(at.words);
++        reached ||= at.words === 'Exit the round';
++      }
++      check(reached && hidden.length === 0, `${words}: Tab reaches the round and no place behind it`, hidden);
++      if (name === 'laptop') {
++        await page.locator('.sv-account__me').click();
++        const out = page.locator('.sv-account__panel button').filter({ hasText: 'Log Out' });
++        check(await out.evaluate((node) => { const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `${words}: the account menu opens over the round`);
++        await shot(page, `laptop-${shell}`);
++      }
++      await page.evaluate((cls) => document.querySelector(`.${cls}`).remove(), shell);
++      check(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-rail, .sv-bar')).visibility) === 'visible', `${words}: the places are back when it ends`);
++      await context.close();
++    }
++  },
+   exam: async () => {
+     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...LAPTOP });
+     await page.evaluate(async () => { (await import('/src/platform/assessment/secureExamPresence.js')).setSecureExamActive('exam-1'); });
+diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
+index 32b4398f8f054464f69db0bcb8ba48b254ba18a3..0c2804afd4bf3f2bd8bd4a189563420d097e5ae2 100644
+--- a/tests/platform/newStudentViewFrameStyles.test.mjs
++++ b/tests/platform/newStudentViewFrameStyles.test.mjs
+@@ -123,3 +123,16 @@ test('the phone\'s bottom bar follows its content, and the page\'s bottom paddin
+   assert.match(chrome, /new ResizeObserver\(write\)/);
+   assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+ });
++
++test('a Live Challenge round hides the places it covers, and sits under the top bar and the account menu', () => {
++  const under = rules.filter((rule) => rule.selectors.some((selector) => /mm-rush-shell/.test(selector) && /mm-line-shell/.test(selector)));
++  const covered = under.find((rule) => rule.declarations.visibility?.value === 'hidden');
++  assert.ok(covered && ['.sv-rail', '.sv-bar'].every((part) => covered.selectors.join().includes(part)));
++  const layer = Number(under.find((rule) => rule.declarations['z-index'])?.declarations['z-index'].value);
++  const layerOf = (part) => Number(rules.find((rule) => rule.selectors.includes(part)).declarations['z-index'].value);
++  assert.ok(layer > layerOf('.sv-bar') && layer > layerOf('.sv-rail') && layer < layerOf('.sv-top'), String(layer));
++  // The game's own layer, which the frame's bar is under without that rule.
++  for (const file of ['GraphFeatureRushRound', 'LineGraphRound']) {
++    assert.match(readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8'), /\.mm-(rush|line)-shell \{/);
++  }
++});

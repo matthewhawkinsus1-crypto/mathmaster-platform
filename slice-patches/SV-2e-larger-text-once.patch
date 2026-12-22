@@ -8,7 +8,7 @@ index d5d5616c3ecf6811dce7aac744d9f0f2ba8fc4d8..68e45a33a0f28986a05f65a21b019e22
 +{"key":"e9d3f73d3031fd9c","at":"+1,184 (added)","box":"b","what":"Slice 2b: Grades' stylesheet, imported by its later file only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewGrades.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-index e6811c40d0aa3d0f5a9e2f1f5990c938d692c64d..b1a0abd6f20bad9e6dba406751cd538561d14cd7 100644
+index ae7a9ba1b796d13e6574bf42a235392d30976b45..ae0f640a76277107f88977be7c94d9fade8021a3 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 @@ -4,6 +4,7 @@
@@ -21,7 +21,7 @@ index e6811c40d0aa3d0f5a9e2f1f5990c938d692c64d..b1a0abd6f20bad9e6dba406751cd5385
  {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 @@ -11,6 +12,6 @@
  {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"8a8716fe57bd3a3e","at":"+44,38","box":"b","what":"Slice 2f: while a Live Challenge round is up, the places it covers are hidden and it sits under the top bar's layer. The sheet is imported by later files only; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs --only=round"},
  {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"d47bcac32d2a5ba0","at":"+235,3","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
@@ -41,10 +41,10 @@ index 423a911fa1237afcb228859acc5945aec45491be..8967c67f8f1cc69f3639bad861d5d706
  .sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
  /* ------------------------------------------------------------ Late Passes (09, p08) */
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
-index 167ee280d214d2b5a85f830f700df328dbcca1c2..1a6134f9c3ba037dd024c3f863419c9a9a7e2d72 100644
+index 38713eeae76ed15d26b71c2b5fa7330c97276bc1..0d79dd3cc90af747ea0ce7d2734aae85774c7f85 100644
 --- a/src/components/student/next/studentNext.css
 +++ b/src/components/student/next/studentNext.css
-@@ -232,20 +232,10 @@ html[data-student-layout='phone'] .sv-account__confirm {
+@@ -241,20 +241,10 @@ html[data-student-layout='phone'] .sv-account__confirm {
  /* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
  /*
   * The chrome puts today's support classes on each part of the frame (the rail, the top bar, the bottom bar), so
@@ -105,7 +105,7 @@ index 536af2fcbff5e1f1d94c2cd71bdfca588345a5f9..8dd5c366cfc5e40000fd9141d471697e
   *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
   *
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
-index 32b4398f8f054464f69db0bcb8ba48b254ba18a3..bce1ba164c785ee2728fa5cb8274253b6854a5ab 100644
+index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..43f4b65f7440084b5a1ac63827edbb3cc51239e0 100644
 --- a/tests/platform/newStudentViewFrameStyles.test.mjs
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
 @@ -7,7 +7,7 @@
