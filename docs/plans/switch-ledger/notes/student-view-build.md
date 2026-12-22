@@ -110,3 +110,11 @@ imports).
   `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
   driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
   and an open Test for the harness's Test Cycle card.
+- **No navigation over a practice test in progress (today's view, Q189).**
+  Box (a), the owner's yes on 22 December: one condition around
+  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
+  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
+  Rewards, My Math Path and Tests & Exams above it, until it is turned in.
+  It stays hidden while a teacher has paused the test, which is still in
+  progress then, and returns when the test is turned in. The navigation
+  had been there since `5b3c74387` (7 October). No stored work is touched.

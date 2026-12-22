@@ -11,9 +11,13 @@
  *   - the browser's Back and Forward, a typed address (the browser asks, and No stays), the new view's own link written
  *     into the address, and the keys that might open something all leave the student in the Test;
  *   - there are as many integrity events as in today's view.
- * When it is turned in the frame is back.
+ * No place is there in either view: today's navigation is not drawn over a test (App.jsx, Tests & Exams). When it is
+ * turned in the frame is back.
  *
- *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course]
+ * And each practice test there is (SAT, ACT, TSIA2, ASVAB) in today's view: its places are gone from the start to the
+ * student's own Submit, and back after it and on the list.
+ *
+ *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course,own]
  *
  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
  */
@@ -204,7 +208,7 @@ const compare = async (width, kind) => {
     }
     for (const state of ['in progress', 'paused by the teacher', 'paused by integrity events']) {
       check(next[state].frame.length === 0 && next[state].under === 0, `${at}, ${state}: no part of the frame, on the page or under the pointer`, [next[state].frame, next[state].under]);
-      same(`${at}, ${state}: as many of today's places as today`, now[state].nav, next[state].nav);
+      for (const [view, seen] of [['today', now], ['new', next]]) check(seen[state].nav === 0 && !seen[state].tab.includes('a place'), `${at}, ${view}, ${state}: no place, by pointer or by Tab`, [seen[state].nav, seen[state].tab]);
       check(next[state].bar === 1, `${at}, ${state}: today's identity bar`);
       check(now[state].pressable.length > 0 && now[state].tab.length > 0, `${at}, ${state}: there is something to press`);
       same(`${at}, ${state}: what can be pressed is today's`, now[state].pressable, next[state].pressable);
@@ -218,6 +222,45 @@ const compare = async (width, kind) => {
   } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
 };
 for (const width of Object.keys(SIZES)) await Promise.all(['course', 'practice'].map((kind) => compare(width, kind)));
+
+/** Today's view, a practice test from the student's Start to the student's Submit. */
+const takeOne = async (examType) => {
+  const { context, page, errors } = await openStudent({ studentId: '910001', today: true, ...SIZES[1366] });
+  await exam(page, 'createSecureExamSession', { examSessionId: `own-${examType}`, examType, title: 'A practice test', requiredQuestions: 2 });
+  const places = () => page.locator('.mm-student-nav a:visible').count();
+  const at = `${examType}, today`;
+  await page.locator('.mm-student-nav').getByRole('link', { name: /^Tests/ }).first().click();
+  await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
+  await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
+  check(await places() === 6, `${at}: before it starts the places are there, so a student may still go back`);
+  await page.getByRole('button', { name: /^Start/ }).last().click();
+  check(await waitFor(page, () => inTest(page)) && await places() === 0, `${at}: once it starts, none`);
+  check(!(await byTab(page)).includes('a place'), `${at}: Tab reaches none`);
+  await page.evaluate(() => window.history.back());
+  for (const key of ['Escape', '/', '?', 'Control+k', 'Alt+1']) await page.keyboard.press(key);
+  await page.waitForTimeout(700);
+  check(await inTest(page) && await places() === 0, `${at}: Back and the keys leave the student in it`);
+  // The student's own way out: every module's review, then Submit.
+  const submit = page.getByRole('button', { name: 'Submit practice test' });
+  for (let step = 0; step < 90 && !await submit.count(); step += 1) {
+    const on = page.getByRole('button', { name: /^(Review and submit|Start module 2|Next)/ });
+    await on.first().click({ timeout: 10000 });
+    await page.waitForTimeout(150);
+  }
+  await submit.click();
+  await page.locator('[data-secure-finished]').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(400);
+  check(await places() === 6, `${at}: turned in, the places are back`);
+  await page.getByRole('button', { name: 'Back to Tests & Exams' }).click();
+  await page.locator('[data-secure-session-status="submitted"]').waitFor({ timeout: 30000 });
+  check(await places() === 6 && errors.length === 0, `${at}: the exam's own way back still goes to the list`, errors);
+  await context.close();
+};
+if (!ONLY || ONLY.includes('own')) {
+  await Promise.all(['digitalSAT', 'act', 'tsia2', 'asvab'].map(async (examType) => {
+    try { await takeOne(examType); } catch (error) { check(false, `${examType}, today: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
+  }));
+}
 await browser.close();
 if (failures.length) { console.error(`\n${failures.length} of ${checks} failed.`); process.exit(1); }
 console.log(`\n${checks} checks passed.`);

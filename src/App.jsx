@@ -4560,10 +4560,13 @@ function App() {
         <>
           {renderStudentWarmupBanner()}
           {/* Tests & Exams teaches the same navigation as every other
-              student destination (it had none of its own). */}
-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
-          </div>
+              student destination (it had none of its own), but not over a
+              practice test in progress or paused: a press left it, unasked. */}
+          {!secureExamActive && (
+            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+            </div>
+          )}
           <StudentSecureExamDashboard
           studentProfile={user.profile}
           // The test this list's entry says was open goes first, focused (NV14).
