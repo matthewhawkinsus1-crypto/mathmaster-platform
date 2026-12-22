@@ -25,9 +25,9 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools (after P18) | Two titles, "Math Tools Lab" and "Math Tools Preview Bench", a tall blue banner, then the list | The tools start halfway down the page | A visitor who asks to see the tools |
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
 
-## P12 to P24 and the new default flip (`97cb90f60`): the whole stack can go in, once a full suite passes; the flip stays held
+## P12 to P24 and the new default flip (`97cb90f60`): the whole stack can go in; the flip stays held
 
-**My full platform suite on P24 has not finished.** "TAKE" means nothing is owed and nothing I ran found a fault in the patch; merge only after a full suite passes on P24.
+**The full platform suite passed on P24:** 22,131 tests, 22,129 pass, 0 fail, 2 skipped, exit 0. "TAKE" means nothing is owed and nothing I ran found a fault in the patch as it stands at P24.
 Take P1 to P24 together, in order, then X1. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21, and **P16 to P22 fail a platform test without P23**.
 
 | Patch | sha256 | Tree on main `4d3a1e29f` | Verdict |
@@ -56,6 +56,7 @@ P16 to P20 change what a teacher in the new view sees; the lane marks those for 
 - **Correction: I first wrote "take P1 to P21".** That stack fails one platform test: "Opening…" (P16) is an animation with no rule for people who ask for less motion. The lane's full suite found it; I had missed it when reading P16. P21 fails the test, main passes it, and P23 passes it.
 - **P22 and main touch the same ledger file**, `LessonPreflightModal.jsx.json`. The code applies by itself. I kept both sides' records, four and four, and the ledger check passes; the P23 tree above is with that.
 - **P22** lists the TEKS stored on each question in the lesson review, in the new view only. The journey passed at 1366, 834 and 390, light and dark, and checks that Classic shows neither. At 768 the journey itself fails: the review goes to one step at a time at 820 px, the journey expects 600. With that number changed it passes. Not owed: CI does not run that size.
+- **Main has moved to `32a5b9bb4`.** It touches none of the same files. P1 to P24 merge cleanly with the ledger file combined as below; ledger, lint, build, first load and 468 related tests pass there, and T1 and X1 apply. A full suite on main with all of them together is running.
 - **P24** stops the one-class and TEAMS screens saying that no class exists when the list could not be read. New view only. It also adds four of the tests suggested here; I planted those four faults and each is red.
 - **Found and fixed in P21.** After switching views with a screen open, Classic kept the new titles, and its Math Tools opened no tool. On P21 I switched on the same screens again: Conduct and Tests are right both ways, and Classic's Math Tools opens a tool.
 - **A teacher who has not opted in.** P21 against main at 834 light, P20 at 1366 light and 390 dark, 24 classic screens each. Same words and layout on all. Grade Export and Mastery differ by a few faint pixels at the edge of letters (111 and 11 at 1366). Two invisible labels from P10 differ in the page's code. Read counts differed once on one screen; main against itself does that too.
@@ -79,7 +80,7 @@ P16 to P20 change what a teacher in the new view sees; the lane marks those for 
 - The 29 existing teacher journey files, at P11: all exit 0. Not repeated on P21.
 - Planted faults: the five attendance ones that passed before are red. P21: four view-switch faults red in its journey, the exported-lesson one red in its unit test.
 - P23: the new view, review and reduced-motion tests, 442 of 442; the journeys for P16, P21 and P22 again at four sizes, 22 passed and the two 768 ones above. Five faults planted in P22 and P23, all red.
-- **Full platform suite:** running on P24, 3,979 passes and no failure at 19:16 UTC. The P21 and P23 runs were stopped by me, for the next patch, after 7,551 and 2,891 passes; the P21 one had not reached the failing test. The lane reports its own complete run on P20: 22,113 tests, 2 skipped, and one failure, the one P23 fixes. My P7 run was stopped by a time limit after 21,907 passes and no failure, and my P20 run was stopped by me, for P21, after 3,965. Audit seven reports a complete run of P1 to P7 with X1 and the student patches: 18 failures, none from the teacher patches.
+- **Full platform suite:** passed on P24, counts above. The two skipped are server tests that skip themselves here. The lane reports the same on the flip, which contains P24: 22,118 tests, 0 fail, 2 skipped. My P21 and P23 runs were stopped by me, for the next patch, after 7,551 and 2,891 passes; the P21 one had not reached the failing test. The lane reports its own complete run on P20: 22,113 tests, 2 skipped, and one failure, the one P23 fixes. My P7 run was stopped by a time limit after 21,907 passes and no failure, and my P20 run was stopped by me, for P21, after 3,965. Audit seven reports a complete run of P1 to P7 with X1 and the student patches: 18 failures, none from the teacher patches.
 - **Not run:** a comparison of writes for the return check-in, Keep, Shorten, routes and Library (read only: the same functions as Classic); the accessibility sweep, which the lane reports clean on P23 and not run on P24.
 
 ## The new teacher view (`claude/lane-teacher-view-standard` at `f0c07e00f`): first round, kept as the record
