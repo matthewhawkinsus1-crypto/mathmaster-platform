@@ -245,7 +245,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
 // `compiledSections`: the lesson compiled by lessonFixtures.js, which the page
 // loads (fakeFirestore.js) only for `?questions=matrices`, `=dividing` or
 // `=radicals` (and by studentRuntimeLesson.js for `=runtime`, textRoomLesson.js
-// for `=room`); a Vite `?raw` import cannot be reached from node.
+// for `=room`, questionFormatsLesson.js for `=formats`); a Vite `?raw` import cannot be reached from node.
 export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, params = null, compiledSections = null } = {}) => {
   const questionSet = params?.get?.('questions');
   const sectionsFor = questionSet === 'real' ? realLessonSections
@@ -253,7 +253,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     : questionSet === 'familyChoice' ? familyChoiceLessonSections
     : questionSet === 'lmr' ? lmrLessonSections
       : questionSet === 'systems' ? systemsLessonSections
-        : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
+        : ['matrices', 'dividing', 'radicals', 'runtime', 'room', 'formats'].includes(questionSet) && compiledSections ? compiledSections
           // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
           : questionSet === 'staar' && compiledSections ? compiledSections
           : lessonSections;

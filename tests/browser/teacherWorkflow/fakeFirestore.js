@@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
   : requestedLesson === 'runtime' ? await import('./studentRuntimeLesson.js')
     : requestedLesson === 'room' ? await import('./textRoomLesson.js')
       // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
-      : requestedLesson === 'staar' ? await import('./staarLesson.js') : null;
+      : requestedLesson === 'staar' ? await import('./staarLesson.js')
+        // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
+        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
@@ -262,6 +264,10 @@ const inspectorScenario = new URLSearchParams(window.location.search).get('inspe
 // compiler and the graders.
 const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') === '1'
   ? await import('./demoSchoolPage.js')
+  : null;
+// `&demo=1&states=1`: the new student view preview's work in every state (demoSchoolStates.js).
+const demoSchoolStates = demoSchoolPage && new URLSearchParams(window.location.search).get('states') === '1'
+  ? await import('./demoSchoolStates.js')
   : null;
 
 const loadOrSeed = () => {
@@ -277,6 +283,7 @@ const loadOrSeed = () => {
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
   if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
+  if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now() });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };

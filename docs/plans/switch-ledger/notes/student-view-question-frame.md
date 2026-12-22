@@ -1,0 +1,25 @@
+# The student view's question frame: why each hunk has its box
+
+Lane `claude/lane-student-view-question-frame`, slice 5 of the student view
+build (`student-view-build.md` has the switch and the rule for "off").
+Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
+
+- **What proves off changes nothing:** two exact builds, `main` at
+  `c874fbe1d` and this slice, from two worktrees set up alike, then
+  `diff -r`: no difference in any of the 783 files, the manifest included.
+- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
+  `placeQuestionStage`. Off, it is `stage`, as before.
+- **`MobileViewportContainer.jsx`**: one folded expression. Off, it is
+  `workBar`, as before. It imports nothing for it. When it imported the slot,
+  the build put that (empty) module in a file it shares with App and named the
+  file after it, so the off build was not `main`'s; the slot leaves the
+  component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
+  that only the workspace imports the frame.
+- **`StudentFrameChrome.js`, `studentFrameSlot.js`** (the frame lane's): the
+  Up place reads the open question's way out; the boundary is exported.
+- **The new files** (`studentQuestionSlot.js`, `questionFrameStore.js`,
+  `questionFrameModel.js`, `StudentQuestionFrame.jsx`, `studentQuestion.css`)
+  are not in the off build.
+- No server function, no Firestore read or write, and no answer, check, hint
+  or grade passes through the frame. The tools are the question's own buttons,
+  so the calculator rules decide as they do today.

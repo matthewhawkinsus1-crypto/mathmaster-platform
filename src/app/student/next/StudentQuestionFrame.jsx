@@ -1,0 +1,210 @@
+/*
+ * THE NEW STUDENT VIEW'S QUESTION FRAME (the build's slice 5; mock-ups 04 and
+ * 05, and p04, p04b and p05 for a phone).
+ *
+ * It is drawn beside today's question, never around it (studentQuestionSlot.js),
+ * and it decides layout only: which columns the page is laid out in, where the
+ * way out is, the phone's dock and Tools sheet, and full screen. It never sees
+ * an answer. Today's parts stay the parts:
+ * - the strip is today's assignment navigator, opened where there is room;
+ * - the task, the work and the tools are today's, placed by studentQuestion.css;
+ * - every button in the tools column and in the Tools sheet is one the question
+ *   drew for itself, so a calculator the rules leave out is not here either.
+ *
+ * `host` is what the workspace knows (assignmentWorkspaceView.jsx): the words
+ * and the handler of its own Back, Previous and Next, where the student is, and
+ * the navigator's fold.
+ */
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
+import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
+import '../../../components/student/next/studentQuestion.css';
+
+const useMedia = (query) => {
+  const subscribe = useCallback((listener) => {
+    const media = window.matchMedia(query);
+    media.addEventListener('change', listener);
+    return () => media.removeEventListener('change', listener);
+  }, [query]);
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+};
+
+const ICONS = {
+  tools: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>,
+  back: <path d="M15 5l-7 7 7 7" />,
+  next: <path d="M9 5l7 7-7 7" />,
+  full: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+};
+const Icon = ({ name }) => (
+  <svg className="sv-q-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" focusable="false">{ICONS[name]}</svg>
+);
+
+/*
+ * FULL SCREEN (mock-ups 05 and p05). Asked for on the whole page, never on a
+ * part of it: the scratchpad, the calculator and every dialog are drawn
+ * outside the question, and a part shown full screen would hide them. A
+ * browser that has no full screen for a page (an iPhone), or that refuses it,
+ * still gives the question the whole window, and the same button leaves it: a
+ * button that went away when pressed would drop the student's focus. Escape
+ * leaves the browser's own, as the browser says on screen.
+ */
+function useFullScreen() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const follow = () => setOn(Boolean(document.fullscreenElement));
+    follow();
+    document.addEventListener('fullscreenchange', follow);
+    return () => {
+      document.removeEventListener('fullscreenchange', follow);
+      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
+    };
+  }, []);
+  const toggle = useCallback(() => {
+    const root = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
+    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
+    root.requestFullscreen().catch(() => setOn(true));
+  }, [on]);
+  return { on, toggle };
+}
+
+function FullScreenButton({ full, className = '', onPressed = null }) {
+  if (!full) return null;
+  return (
+    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
+    </button>
+  );
+}
+
+/*
+ * THE PHONE'S DOCK (p04) AND ITS TOOLS SHEET (p04b). The question's own bar
+ * still holds Submit; its tools move into the sheet behind "Tools", as the
+ * same buttons with the same handlers. The sheet stays mounted while closed
+ * (hidden), so nothing about a tool restarts when it opens.
+ */
+export function QuestionDock({ children }) {
+  const frame = useQuestionFrame();
+  const [open, setOpen] = useState(false);
+  const sheetRef = useRef(null);
+  const titleId = useId();
+  const close = useCallback(() => setOpen(false), []);
+  // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
+  // closes this first, in the same draw, so that dialog hands focus back to Tools too.
+  useModalDialog(sheetRef, { onClose: close, active: open });
+  useEffect(() => {
+    if (!open) return undefined;
+    document.documentElement.dataset.questionTools = 'open';
+    return () => { delete document.documentElement.dataset.questionTools; };
+  }, [open]);
+  const hasTools = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
+  return (
+    <>
+      {hasTools && (
+        <button type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+          <Icon name="tools" /> Tools
+          <span className="sv-q-note" data-note="hand">, your hand is raised</span>
+          <span className="sv-q-note" data-note="notes">, your notes can help</span>
+        </button>
+      )}
+      <button type="button" className="sv-q-dock" aria-label="Previous question" disabled={!frame?.previous} onClick={() => frame?.previous?.()}><Icon name="back" /></button>
+      <button type="button" className="sv-q-dock" aria-label="Next question" disabled={!frame?.next} onClick={() => frame?.next?.()}><Icon name="next" /></button>
+      <div className="sv-q-scrim" hidden={!open} onClick={close} aria-hidden="true" />
+      <div ref={sheetRef} className="sv-q-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} data-question-tools-sheet="" hidden={!open}>
+        <h2 id={titleId} className="sv-q-sheet__title">Tools</h2>
+        {/* The handler only watches for a tool's own press; every control in here is a button of its own. */}
+        <div className="sv-q-sheet__tools" onClick={(event) => { if (toolPressClosesSheet(event.target)) close(); }}>
+          {children}
+        </div>
+        <div className="sv-q-sheet__foot">
+          <FullScreenButton full={frame?.full} onPressed={close} />
+          <button type="button" className="sv-q-full" data-question-tools-close="" onClick={close}>Close</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function StudentQuestionFrame({ host }) {
+  const columns = useMedia(COLUMNS_QUERY);
+  const phone = useMedia(PHONE_QUERY);
+  const layout = questionLayout({ columns, phone });
+  const full = useFullScreen();
+  const latest = useRef(host);
+  useLayoutEffect(() => { latest.current = host; });
+
+  // The page is laid out as a question while this is mounted (studentQuestion.css), and is today's again after.
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.questionLayout = layout;
+    return () => { delete dataset.questionLayout; };
+  }, [layout]);
+  useLayoutEffect(() => {
+    if (!full.on) return undefined;
+    const { dataset } = document.documentElement;
+    dataset.questionFull = '';
+    return () => { delete dataset.questionFull; };
+  }, [full.on]);
+
+  // The handlers stay the same functions while the question is open, so telling the parts elsewhere is one draw of
+  // theirs per change of what they show, not one per draw of the workspace.
+  const { backLabel, hasPrevious, hasNext, collapsed } = host;
+  const { on, toggle } = full;
+  useLayoutEffect(() => {
+    setQuestionFrame({
+      Dock: layout === QUESTION_LAYOUT.PHONE ? QuestionDock : null,
+      up: questionUp(backLabel),
+      leave: () => latest.current.leave(),
+      previous: hasPrevious ? () => latest.current.previous() : null,
+      next: hasNext ? () => latest.current.next() : null,
+      full: { on, toggle },
+    });
+  }, [layout, backLabel, hasPrevious, hasNext, on, toggle]);
+  useLayoutEffect(() => () => setQuestionFrame(null), []);
+
+  // THE STRIP. In columns the navigator is open, with every section and question number in it, and in full screen it is
+  // its one row. Asked once per change of layout: after that the student's own choice stands.
+  const wantsCollapsed = full.on ? true : layout === QUESTION_LAYOUT.COLUMNS ? false : null;
+  const asked = useRef(null);
+  useEffect(() => {
+    if (asked.current === wantsCollapsed) return;
+    asked.current = wantsCollapsed;
+    if (wantsCollapsed !== null && wantsCollapsed !== collapsed) latest.current.toggleNavigator();
+  }, [wantsCollapsed, collapsed]);
+
+  // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
+  const [strip, setStrip] = useState(null);
+  useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+
+  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
+  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
+  useEffect(() => {
+    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
+    if (!top || typeof IntersectionObserver !== 'function') return undefined;
+    const { dataset } = document.documentElement;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
+      else delete dataset.questionWayOut;
+    }, { threshold: [0, 0.95, 1] });
+    observer.observe(top);
+    return () => { observer.disconnect(); delete dataset.questionWayOut; };
+  }, [layout]);
+
+  return (
+    <>
+      {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
+      {layout !== QUESTION_LAYOUT.STACK && (
+        <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
+      )}
+      {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
+        <>
+          {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
+          <FullScreenButton full={full} className="sv-q-full--strip" />
+        </>,
+        strip,
+      )}
+    </>
+  );
+}
