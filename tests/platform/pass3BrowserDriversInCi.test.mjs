@@ -86,6 +86,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+  // The calculator's number keys, read where they are on the screen, in every mode.
+  ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],

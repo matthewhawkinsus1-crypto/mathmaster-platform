@@ -1223,3 +1223,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           SHOTS: tests/browser/artifacts/staarMode
         run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
+      # The calculator's number keys where they are on the screen: 7 8 9 over
+      # 4 5 6 over 1 2 3 over 0, the signs in one column at their right, in all
+      # four modes, on a laptop and two phones, in My Math Path, an assignment
+      # and the STAAR screen.
+      - name: The calculator's number keys sit as a keypad, in every mode and on every screen
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
