@@ -200,3 +200,54 @@ so the product does depend on that one delivery arriving.
 **For the two pull requests.** Their failures say nothing about their changes. The step fails
 about one run in twenty at the moment, so a re-run usually passes; that is a judgement on the
 test, not a reason to weaken it.
+
+## 5. Counting final-standings repairs in real classes (Q229): design, before the patch
+
+Owner's yes relayed by the integrator, 22 December 2026 ("Accept 925 and 227-230"). The patch
+goes to audit; nothing here is on main or deployed.
+
+**The question it answers.** Section 4 could not say whether a real class ever loses the final
+standings delivery. The screen's repair has two steps; counting them from real classes says so.
+
+**What is counted, and where each count comes from.**
+
+| Count | Meaning | Where it is seen |
+| --- | --- | --- |
+| asked | A screen heard "finished", had no final after 2.5 s, and called `ensureLiveChallengeFinalStandings`. | The server, in that call. No change to the screen. |
+| read | The screen still had no final 5 s after the answer and read it from the server. | Only the screen knows: it tells the server once. |
+| applied | That read returned a final and the screen showed it. | The same one report (`applied: true` or `false`). |
+| lostFinals | In the test, the finals the harness withheld on purpose. | **Not countable in a real class**: a delivery that is lost is, by definition, not seen. Its real-class equivalent is "asked, and the server already held the final" (`outcome: existing` below). |
+
+**How.** One structured log line per event, in the Functions log, where the operations lines
+already are (`liveChallenge.serverFinish`, `liveChallenge.serverClose`):
+
+```
+liveChallenge.finalRepair { roomId, step: "asked", role: "student" | "teacher", outcome: "existing" | "repaired" | "not-finished" | "no-result" | "unbuildable" }
+liveChallenge.finalRepair { roomId, step: "read", role: "student", applied: true | false }
+```
+
+- `outcome: "existing"` from a student is the lost delivery: the server held the final and the
+  screen did not. `repaired` is the other case (the final was missing or old and was rebuilt).
+- The "read" report is one more call to the same callable, `ensureLiveChallengeFinalStandings`,
+  with `repairStep: "read"`. It passes the same sign-in and "was this challenge assigned to you"
+  checks, writes nothing, and returns. No new function, no new rule, nothing stored in Firestore.
+- Counting is a log query (`jsonPayload.message="liveChallenge.finalRepair"`), by step and
+  outcome, per day or per room.
+
+**What is in a line, and what is not.** The room id, which the operations lines already log; the
+step; the caller's role; the outcome. No student id, no class id, no name, no score, no place.
+Nothing is written to the player's record: the existing launch milestones are folded into each
+player's own document, which is per-student, so they were not used.
+
+**First-load bytes.** The screen's change is in `challengeFinalRepair.js` and the two lines that
+wire it in `LiveChallengeStudent.jsx`. The figure is measured in the patch's page, by building
+with and without it (`npm run budget:exact`).
+
+**What changes for a student.** Nothing visible. A screen that needed the read makes one more
+small call afterwards; if that call fails it is dropped, and the screen is unaffected.
+
+**Tests.** The repair's steps with the clock held (the report is sent once, after the read,
+with what the read found, and never on a normal finish or after the screen is left); the log
+line's fields from a pure function, with a check that no other field can appear; the callable's
+wiring read from its source; the simulated student sends the same report, so the launch
+certifications exercise it against the emulator in CI.
