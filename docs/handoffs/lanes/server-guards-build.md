@@ -4,7 +4,7 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 
 ## 2026-12-22: step 1 done, two plans; no product code is written
 
-**State.** Both plans wait for the integrator's written go-ahead by file. Nothing is cut.
+**State.** The integrator gave its written go-ahead for both, below. Guard 1 is cut on main `870b3d781` in scratch and waits for its full run. Guard 2 waits for the integrator's re-cut of the blank-submit patch. A third piece of work, also cleared, goes ahead of both.
 
 **What ran, all on unchanged main:** `npm run release:path:verify` (the manifest matches the content), `npm run test:path-release` (114 of 114), `pathReleaseV2AdminWiring` (11 of 11), and the lesson sweep below. **Not run:** emulators, browsers, the full suite, first-load measurement. The findings about code are from reading it, except where a run is named.
 
@@ -43,9 +43,16 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 
 `functions/shared/rolePolicy.mjs` does not change. The callable isolation list describes this function as "Refreshes the platform's course banks"; those words change in `callableIsolationCases.mjs` line 404 and its expected file. Server function whose behaviour changes: `refreshBuiltInCoursePathBank`. Which functions redeploy will be read from the release plan at the cut. No patch I scanned touches those lines; the blank-submit patch changes one line of `districtWrappedMathPath.test.mjs`.
 
-### Related controls
+### Related controls: what each can install without a release (for the owner)
 
-Two neighbouring administrator controls are outside this order. Details went to the lanes lead by message.
+Both are the root administrator's only, and both check every question with the production issuer before writing. This patch changes neither.
+
+| Control on the same page | What it can install |
+|---|---|
+| "Import a different seed package" (`seedPathQuestionBank`) | Course or custom questions from JSON files the administrator picks. A question whose id is already in the bank is replaced. It deletes nothing, and it refuses Digital SAT, ACT, TSIA2 and ASVAB questions. |
+| "Initialize complete built-in bank" (`initializeStarterPathQuestionBank`) | The whole built-in bank packed with the server. Refused unless the bank is empty, or a first installation failed part way. |
+
+**Question for the owner, not yet numbered:** should the import control also refuse a question that belongs to the built-in course content, so that content only ever changes by a release? *I recommend yes, as its own small patch.* The other can stay: it is how a new installation starts.
 
 ---
 
@@ -139,6 +146,12 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
 - Lanes lead, 21:46 UTC on 2026-12-22, standing instruction: keep polish notes as one table, newest first, made-up data only; fix a row only in this lane's own files; describe the guards in pushed text by what the server refuses. No verdict on the plans yet.
 - Lanes lead, 21:48 UTC on 2026-12-22: both plans go on the lead's board for the integrator's go-ahead by file and the owner's four questions. The two related controls go to the integrator as a question; no change by this lane.
 - An account-linking check is missing; details with the lanes lead.
+- **The integrator's written go-ahead, by file** (its page, "State, 22:05 UTC" on 2026-12-22, relayed by the lanes lead at 22:16 UTC). main is now `870b3d78159b` (tree `64b45191617c`): cut on it.
+  - *Account linking:* go ahead in `functions/classroomFunctions.js`, with emulator tests, ahead of everything else. Forward only; nothing stored is looked at or repaired. The lanes lead's audit reads it, then the integrator's audit four, from the patch alone.
+  - *Guard 1 (D3):* go ahead with every file listed. The server function keeps its name and refuses with the sentence; the button goes; the two operator documents stop telling anyone to press it. The two related controls are left alone and described here for the owner. The patch is marked "words wait for Q233".
+  - *Guard 2 (D4):* go ahead, both tools named. 2A after the blank-submit re-cut (its sha comes from the lanes lead), 2B after PLANE-SPACE-5.
+  - *Order:* account linking, then guard 1, then guard 2. One heavy run at a time.
+- The four owner questions below are **Q233**.
 
 ## Polish notes
 
