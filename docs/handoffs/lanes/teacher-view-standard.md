@@ -156,6 +156,19 @@ None of these is something Classic has and the new view lacks.
 
 **Asked for and not done here:** the "goals" results in Find, Back skipping Mastery and Mastery not answering while Goals is open. The Goals page is not on main, so these belong on top of the patch that adds it. Help, contact, privacy and terms: their place is the account menu, above Log out, once the pages exist.
 
+## Polish walk rows this lane holds
+
+Numbers are the "No." column of `polish-walk.md` on `claude/lane-polish-walk`. Reproduced on main `3c11bfcef` in the made-up school. Each is one small patch, **visible to every teacher in the usual view**, so each needs the owner's yes by number.
+
+| Row | What | State | New view today | Plan |
+|---|---|---|---|---|
+| 7 | Every page headed "Instructor Dashboard…" | **Held here** | Already right | The heading names the page |
+| 20 | Side menu: emoji, centred group names, a cut name | **Held here** | Already right | Names on the left, whole, no emoji beside them |
+| 22 | "Final Podium" over an almost empty screen | **Held here**, the look only | Same screen in both | The rule that nobody is shown as last stays |
+| 33 | Blank strips down both sides | **Held here** for the usual teacher view and sign-in. **Not held** for student pages | Already right | The page fills the window |
+| 46 | Home during class about eight screens long | **Held here** | Already short | A second lesson folds to one line |
+| 48 | Attention: a wall of red "Not started" | **Held here** | Home waits five minutes; its Live room has the same red wall | Calm for five minutes; "Not started" said once |
+
 ## For the owner: failure notices through TEAMS
 
 **What they are.** On Families → Failure notices (Parent Contacts in Classic) a teacher picks failing students and queues an email to their families. A browser extension then sends each one through TEAMS's own Email Parents screen, with the student's TEAMS progress report attached. MathMaster records a parent contact for each student sent to.
