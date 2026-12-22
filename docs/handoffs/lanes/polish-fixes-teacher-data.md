@@ -4,9 +4,9 @@ Newest first.
 
 ## 2026-12-22, later: row 4 cut, not delivered yet
 
-- **Cut:** row 4's looks and behaviour, as `TEKS-OPENS-ON-CLASS-COURSE` and `TEKS-SCREEN-BUTTONS` (`slice-patches/README.md`). Their own tests pass and fail without the change. The full suite is still running.
-- **Batch two, saved but not ready:** rows 38a, 155a with 47a, 169a, 150 and teacher first hour P4. Tests and ledger records are done; pictures, bytes and the full suite are owed.
-- **On hold:** rows 9, 10 and 42 (`gradebookTabView.jsx`), until the lead has the integrator's order. Row 9c, row 154b's prop and row 147's words, until the integrator's go-ahead.
+- **Cut:** seven patches and one that joins row 4's two, base main `870b3d781` (`slice-patches/README.md`). Their own tests, pictures, ledger records and first-load bytes (0 each) are done.
+- **Running:** the accessibility scenes of the four screens, then one full suite on all of them together. The first suite run, on the old main and row 4 only, was stopped part-way, with no failure in the 10,625 tests it had passed; it is not counted.
+- **On hold:** rows 9, 10 and 42 (`gradebookTabView.jsx`), until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both. Row 9c, row 154b's prop and row 147's words now have the integrator's go-ahead.
 - **Owed to the lead:** the table for rows 49, 152, 157, 158 and 160, and the list of made-up data the demo school needs.
 
 ## 2026-12-22: the claim (step 1). Nothing is cut yet
@@ -102,6 +102,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 22:16 UTC, the lanes lead, bringing the integrator's written answers** (read by this lane in the integrator's page, `docs/handoffs/district-platform-lead.md`, "State, 22:05 UTC", item 5): "Polish claim: agreed. (a) Yes to `TeacherWorkspace.jsx:1501` with one prop, and to the words in `functions/shared/testCyclePreflight.mjs`. (b) Order in `src/app/teacher/gradebookTabView.jsx`: my A11Y-D-GRADEBOOK first, then your Recovery cuts 2 to 4, then polish rows 9, 10 and 42 cut on top of both." Words are still each their own patch waiting for the owner. Row 37 is with the owner as Q234. Cut on main `870b3d78159b` and state the base. The teacher view lane holds rows 7, 20, 22, 46, 48 and the teacher and sign-in half of 33.
 
 - **2026-12-22, 22:02 UTC, the lanes lead:** the first-hour lane's form F changes `StudentsRoster.jsx` line 279. Leave that line and its neighbours alone in rows 47 and 155; cut on top of it, or on main clear of it, and say which. (Cut on main, clear of it.)
 - **2026-12-22, 21:50 UTC, the lanes lead:** row 156 belongs to the assignments and Library lane. Rows 49, 152, 157, 158 and 160 stay open to this lane if they fit.

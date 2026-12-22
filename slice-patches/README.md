@@ -1,22 +1,32 @@
 # Polish fixes, teacher data screens
 
-**Not ready for audit yet (2026-12-22):** the full platform suite is still running on the two patches together. Its counts go here when it ends.
+**Not ready for audit yet (2026-12-22, 22:30 UTC):** one full platform suite is running on all of these together, and the accessibility scenes of the four screens before it. Their results go here when they end.
 
-**Each patch changes what teachers see today, so each needs the owner's own yes, by number, before it merges** (box (a) in the switch ledger). None has a switch. Cut on main `3c11bfcefb1f3108f362378d71496c258b475c64`; each applies there alone with `git am`.
+**Base: main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85`** (tree `64b45191617c`). The patches were first cut on `3c11bfcef`; that main changed none of their files, so each patch file is unchanged and applies there with `git am`. The trees below are on `870b3d781`.
+
+**Each patch changes what teachers see today, so each needs the owner's own yes, by number, before it merges** (box (a) in the switch ledger). None has a switch, and none changes a word.
 
 | Patch | What a teacher sees change | Walk row |
 | --- | --- | --- |
 | `TEKS-OPENS-ON-CLASS-COURSE` | TEKS & Mastery opens on the course of the class chosen; before, always on Algebra I. | 4 (behaviour) |
 | `TEKS-SCREEN-BUTTONS` | Its exports and views look like the rest of the product, and "All classes" no longer stands under a class already chosen. | 4 (looks, and the list) |
 | `TEKS-ROW-4-BOTH` | The two together. | 4 |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | Item Analysis shows a dash, not 0%, where nobody has answered. | 38 (behaviour) |
+| `STUDENTS-LIST-READS-CLEAR` | Headings on Students no longer touch, and "Establishing baseline" is said once a row. | 155 (looks) and 47 (behaviour) |
+| `ACTION-CENTER-TABLE` | The Action Center's headings stand over their columns, and its lists are styled. | 169 (looks) |
+| `SECURE-EXAMS-BUTTONS` | Boxes and buttons are styled, and Submit stands apart in red. | 150 (looks) |
+| `RESPONSE-HISTORY-TIMES` | A response's history shows a date and time a person can read. | teacher first hour P4 |
 
-No word changes in either. The wording half of row 4 will be its own patch.
-
-| Patch | sha256 | Tree on `3c11bfcef` |
+| Patch | sha256 | Tree on `870b3d781` |
 | --- | --- | --- |
-| `TEKS-OPENS-ON-CLASS-COURSE` | `c925ea7b4a2e48a50712e8755b204bcac04fbab338da2a12f114ef992d7ef1a1` | `f2f2896e343bc3707f30f3efd6001654ec6ecba7` |
-| `TEKS-SCREEN-BUTTONS` | `7488b32776680dc585b07d28527d9e5db49feccc90e8c908019f8f91d61378d6` | `7d35d54f8074f5498d554d6cf2df650f9a894b93` |
-| `TEKS-ROW-4-BOTH` | `3b735268903219a7eccab4e3e7048a9a0753b76934bc088951cc2aabf67b93fb` | `db28f56f7772505f1bdc7571135c1ed18c95ee0f` |
+| `TEKS-OPENS-ON-CLASS-COURSE` | `c925ea7b4a2e48a50712e8755b204bcac04fbab338da2a12f114ef992d7ef1a1` | `ecddf11086dbab8602a6f7901d62a38de7776f07` |
+| `TEKS-SCREEN-BUTTONS` | `7488b32776680dc585b07d28527d9e5db49feccc90e8c908019f8f91d61378d6` | `6bc6a5900893195203aea485c932517064579919` |
+| `TEKS-ROW-4-BOTH` | `3b735268903219a7eccab4e3e7048a9a0753b76934bc088951cc2aabf67b93fb` | `5b388b4afe17e1b6983fe36faaaa51e55a4d8118` |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `23ad5900a312f4d95e222445d892d921eb1c9cdb` |
+| `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c95a27bf4908394f9cfecd5c22c4e00b24113f2f0a05e94136da3` | `f73ea33e68e5cd3603af686567713d5456e6b9ea` |
+| `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `6619fbca6d2f76174cd2939d2eb974ebc43588a1` |
+| `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e9261e69f2c65a2d7369273fc8bcb42e07e44c893db2c31042235` | `0682767acb51cbc0b17ed786d9abd12a8c577a5f` |
+| `RESPONSE-HISTORY-TIMES` | `8f422df265fd62ba4ac7dad4d8fc09a796b71e604548e93091b2ef5fa9dc19a4` | `0de627328ea07dac654b03e0e46849fb335cd68a` |
 
 **If both are wanted, use `TEKS-ROW-4-BOTH`.** The product files of the two merge without a conflict. Both add the same ledger file, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, and there the second one conflicts.
 
@@ -35,13 +45,13 @@ No word changes in either. The wording half of row 4 will be its own patch.
 
 ## What ran
 
-The full platform suite: still running, no result yet.
+The full platform suite and the accessibility scenes: running, no result yet.
 
 | Check | Result |
 | --- | --- |
-| The new tests, on each patch | `teksScreenOpensOnCourse` 6 of 6; `teksScreenControls` 3 of 3 |
-| The same tests with the change taken out | Red: 3 of 6, and 3 of 3. The other 3 of the 6 test the new rule file itself and are red under the mutants below |
-| Planted faults | 8 for the course and 5 for the buttons, plus the shared button class made 20px tall: every one red |
+| The new tests, on each patch | All pass: `teksScreenOpensOnCourse` 6, `teksScreenControls` 3, `teksItemAnalysisNoFalseZero` 1, `studentsListReadsClear` 2, `actionCenterTable` 1, `secureExamsButtons` 2, `responseHistoryTimes` 3 |
+| The same tests with the change taken out | Red. In `teksScreenOpensOnCourse`, 3 of 6: the other 3 test the new rule file itself and are red under the planted faults. `responseHistoryTimes` was checked with planted faults only |
+| Planted faults | 8, 6, 4, 4, 4, 5 and 4, in the order of the first table without the combined patch: every one red |
 | Switch ledger | Exit 0 for each patch and for both together |
 | Build and first-load check | Exit 0 for each patch |
 
@@ -53,6 +63,11 @@ The full platform suite: still running, no result yet.
 No first-load file's content changed.
 
 **One expectation moved**, in `tests/platform/accessibilityNamedControls.test.mjs`. It pinned the views and the class list to an inline height of 24px. They wear shared classes now, so the test reads the height from the stylesheet and still asks for 24px or more. The reason is beside it.
+
+## Where they meet other lanes
+
+- **`STUDENTS-LIST-READS-CLEAR`** changes lines 233-236 and 352 of `StudentsRoster.jsx`, clear of form F's line 279. It applies on top of form F's change to that file.
+- **Pull request #925** (the fourteen polish fixes): merged by git against each patch. Five merge cleanly. `STUDENTS-LIST-READS-CLEAR` meets it only in the ledger file `docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json`; the product file merges. If #925 lands first, I re-cut that one record.
 
 ## Pictures
 
@@ -66,6 +81,26 @@ The made-up school of `tests/browser/teacherWorkflow`, signed in as its teacher,
 
 ![Before, grey browser buttons and an All classes list; after, the product's own buttons and no list](pictures/teks-screen-buttons.jpg)
 
+**TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO** (TEKS & Mastery, Item Analysis, all classes, the table scrolled right)
+
+![Before, 0% where nobody answered; after, a dash](pictures/teks-item-analysis-no-false-zero.jpg)
+
+**STUDENTS-LIST-READS-CLEAR** (Students, all classes)
+
+![Before, Supports and Math Path touch and the label is there twice; after, neither](pictures/students-list-reads-clear.jpg)
+
+**ACTION-CENTER-TABLE** (Action Center)
+
+![Before, a centred table; after, headings over their columns](pictures/action-center-table.jpg)
+
+**SECURE-EXAMS-BUTTONS** (Secure Exams, after creating a practice session for a made-up student)
+
+![Before, bare boxes and grey buttons; after, styled, with Submit apart](pictures/secure-exams-buttons.jpg)
+
+`RESPONSE-HISTORY-TIMES` has no picture yet: I have not opened a response with a history on screen.
+
+Students, Action Center and Secure Exams were also opened on a phone at 390 by 844: the page does not scroll sideways; the tables scroll in their own box.
+
 Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a phone at 390 by 844. Nothing scrolls sideways. The six views stay on one line at 1366; my first cut dropped the last one to a second line, and that was corrected. Dark and phone were opened before that correction, which only made the buttons smaller.
 
 ## For the owner and the audit
@@ -77,26 +112,3 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 ## Not run
 
 - The new teacher view was not opened with these patches. It uses the same screen.
-- The browser accessibility scenes of this screen (`teacher-teks`).
-
-## Batch two: cut, pictures and bytes still owed
-
-Each stands alone on `3c11bfcef`, changes no word, has its own ledger record (exit 0), and passes its own tests, which fail without the change. **Not ready for audit:** no pictures, no first-load measure and no full suite yet.
-
-| Patch | What a teacher sees change | Row |
-| --- | --- | --- |
-| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | Item Analysis shows a dash, not 0%, where nobody has answered. | 38 |
-| `STUDENTS-LIST-READS-CLEAR` | Headings on Students no longer touch, and "Establishing baseline" is said once a row. | 155 and 47 |
-| `ACTION-CENTER-TABLE` | The Action Center's headings stand over their columns. | 169 |
-| `SECURE-EXAMS-BUTTONS` | Boxes and buttons are styled, and Submit stands apart. | 150 |
-| `RESPONSE-HISTORY-TIMES` | A response's history shows a date and time a person can read. | teacher first hour P4 |
-
-| Patch | sha256 | Tree on `3c11bfcef` |
-| --- | --- | --- |
-| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `686107ef163d93c1a454f077ef797b5a79f02875` |
-| `STUDENTS-LIST-READS-CLEAR` | `cf62b610ffe414ef93992b8d3834386f14ade4d4fd2b0aa10b2c7df8afa623c8` | `fbf3bc346e2ffeeb87b97e5470d8ffd9fa88b629` |
-| `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `864f08f66a134190a96e61d7601c6c2fc8fbebe5` |
-| `SECURE-EXAMS-BUTTONS` | `97761cb776cec239b2558736b2f21562b2922ac84150b3938c5b18e05bf8915b` | `01324ba4eef9668ab4a0f655cb8afb8d785fb6a2` |
-| `RESPONSE-HISTORY-TIMES` | `8f422df265fd62ba4ac7dad4d8fc09a796b71e604548e93091b2ef5fa9dc19a4` | `cb573e7319996057a3104cc728ffed929643e0be` |
-
-`STUDENTS-LIST-READS-CLEAR` is cut on main, on lines 233-236 and 352, clear of form F's line 279. It applies on top of form F's change to that file.
