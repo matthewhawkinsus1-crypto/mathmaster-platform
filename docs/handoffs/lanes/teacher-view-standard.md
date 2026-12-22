@@ -118,3 +118,24 @@ Not changed, because nothing may change in Classic without the owner's yes.
 
 - The Library's Repair Center hands Assignments the lesson and the action to open, and nothing in Classic reads either, so the teacher has to find the lesson again. Patch 4 reads them in the new view.
 - The Library's chosen filter and folder are blue on pale blue, under the contrast minimum in the light theme. Patch 4 corrects it in the new view.
+
+## At the plan's full load
+
+8 classes, 170 students, 110 lessons (`teacherViewMeasure.mjs --full-load`, patch 11). Screens tall, Classic then the new view:
+
+| Screen | 1366 wide | 390 wide |
+|---|---|---|
+| Home, no class in session | 30.8 → 1 | 70.8 → 1 |
+| Home, in class | 8 → 2 | 16.4 → 3.4 |
+| TEAMS | 37.2 → 2.5 | 66.3 → 3.3 |
+| Families | 1.4 → 1.4 | 1.7 → 1.8 |
+| Students | 17.8 → 17.4 | 16.4 → 17 |
+
+Invented students in a browser on one machine, so read the shape, not the milliseconds.
+
+## Plan section 12: what is still not built
+
+None of these is something Classic has and the new view lacks.
+
+- **Recording a contact** starts from a student on the student page and on a to-do row. Families → Contact itself still offers the student dropdown.
+- **The student page** lists attendance marks in the student's history, not as a section of their own. Supports, Path and Account are on the full student record, one button away. The page has no address.
