@@ -33,6 +33,16 @@ const TONES = {
   warning: { background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
 };
 const notice = (tone) => ({ margin: '12px 0 0', padding: '10px 12px', borderRadius: 8, lineHeight: 1.5, ...TONES[tone] });
+
+/**
+ * The owner's condition on Q76: before anyone confirms, the screen says that the retired account's goal words are
+ * deleted and do not come back. Shown only when the dry run counts some (retiredAccount.stays.goalWords, above 0).
+ */
+export const GoalWordsNotice = ({ retireLabel, count }) => (count > 0 ? (
+  <p style={notice('warning')}>
+    {retireLabel} has words the student typed on {count} goal{count === 1 ? '' : 's'}. Combining deletes those words, and they do not come back, even if the combine is undone later.
+  </p>
+) : null);
 const cell = { padding: '7px 8px', textAlign: 'left', verticalAlign: 'top', borderBottom: '1px solid var(--mm-border-soft)' };
 
 const gradeText = (grade) => (typeof grade === 'number' && Number.isFinite(grade) ? String(Math.round(grade)) : 'No grade');
@@ -204,6 +214,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
             {stays.unfinishedAnswers > 0 && (
               <p style={notice('warning')}>The retired account has {stays.unfinishedAnswers} unfinished answer{stays.unfinishedAnswers === 1 ? '' : 's'} still waiting to be submitted. They will be recorded on the retired account, not copied.</p>
             )}
+            <GoalWordsNotice retireLabel={retireLabel} count={stays.goalWords} />
             {(plan.warnings || []).map((warning) => <p key={warning} style={notice('warning')}>{warning}</p>)}
             <details style={{ marginTop: 10 }}>
               <summary style={{ cursor: 'pointer', fontWeight: 800 }}>Records that stay with the retired account</summary>

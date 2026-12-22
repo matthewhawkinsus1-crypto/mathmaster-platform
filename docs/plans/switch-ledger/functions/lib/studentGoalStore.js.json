@@ -1,3 +1,4 @@
 [
-{"key":"c6447dfab9bac3a6","at":"+1,194 (added)","box":"b","what":"the goals' store: loaded only by the three goal callables, past the studentGoals switch and the known-district check"}
+{"key":"9777fb389f73d3b8","at":"+8,2","box":"c","what":"a comment: the store is also called by combineStudentAccounts, inside its transaction (goalsAtMerge)"},
+{"key":"cffe52003cd5db51","at":"+195,44","box":"c","what":"goalsAtMerge (S1b) and goalWordsAtMerge (the owner's condition on Q76): run in every real merge and every dry run, switch or not; with no goal records (as today: nothing writes them while studentGoals is off) two empty queries in the merge and one in the dry run, no write, and the merge's record and answer unchanged (studentGoalsMerge.test.mjs)"}
 ]
