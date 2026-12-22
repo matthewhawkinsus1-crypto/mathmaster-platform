@@ -236,7 +236,8 @@ const asMath = (latex) => ['$', latex, '$'].join('');
 // run, each line solid or dashed, and what is shaded. Drawn from the replay's
 // own numbers; the lines under it say the same move in words. Its strokes are
 // the text colour, so it keeps its shape in the dark theme and forced colours.
-function PlaneFigure({ plane }) {
+// `arrive` (a step that moves, MovingBoard.jsx) says how each part comes in: (what, index, where it grows from) => style.
+function PlaneFigure({ plane, arrive }) {
   const { xMin, xMax, yMin, yMax } = plane.bounds;
   const SIZE = 240;
   const px = (x) => ((x - xMin) / (xMax - xMin)) * SIZE;
@@ -256,7 +257,7 @@ function PlaneFigure({ plane }) {
       {ticks(yMin, yMax).map((y) => <line key={`y${y}`} x1={0} y1={py(y)} x2={SIZE} y2={py(y)} stroke="currentColor" strokeOpacity={y === 0 ? 0.9 : 0.14} strokeWidth={y === 0 ? 1.5 : 1} />)}
       {/* A shaded region is fill only: an edge of its own would lie along the boundary and close the gaps of a dashed line. */}
       {plane.regions.map((region, index) => (
-        <polygon key={`r${index}`} data-example-plane-region="" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="currentColor" fillOpacity={0.16} stroke="none" />
+        <polygon key={`r${index}`} data-example-plane-region="" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="currentColor" fillOpacity={0.16} stroke="none" style={arrive?.('regions', index, [SIZE / 2, SIZE / 2])} />
       ))}
       {/* y = mx + b across the plane, or a vertical line x = a (WE-E2). */}
       {plane.lines.map((drawn, index) => (
@@ -270,13 +271,14 @@ function PlaneFigure({ plane }) {
           stroke="currentColor"
           strokeWidth={2.5}
           strokeDasharray={drawn.style === 'dashed' ? '7 5' : undefined}
+          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}
         />
       ))}
       {plane.arrows.map((arrow, index) => (
-        <line key={`a${index}`} data-example-plane-move="" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow.to[1])} stroke="currentColor" strokeWidth={2} strokeDasharray="2 3" />
+        <line key={`a${index}`} data-example-plane-move="" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow.to[1])} stroke="currentColor" strokeWidth={2} strokeDasharray="2 3" style={arrive?.(`arrow${index}`, index, [px(arrow.from[0]), py(arrow.from[1])])} />
       ))}
       {plane.points.map((point, index) => (
-        <g key={`p${index}`} data-example-plane-point="">
+        <g key={`p${index}`} data-example-plane-point="" style={arrive?.('points', index, [px(point.x), py(point.y)])}>
           <circle cx={px(point.x)} cy={py(point.y)} r={4.5} fill="currentColor" />
           <text x={px(point.x) + (point.x > xMax - 4 ? -8 : 8)} y={py(point.y) + (point.y > yMax - 2 ? 14 : -7)} textAnchor={point.x > xMax - 4 ? 'end' : 'start'} fontSize={11} fontWeight={700} fill="currentColor" stroke="var(--mm-surface)" strokeWidth={3} paintOrder="stroke">{point.label}</text>
         </g>
@@ -543,12 +545,12 @@ export default function WorkedExamplePlayer({
         {/* Redrawn with each step, so it slides in; the live region around it stays. */}
         <div key={at} className="mm-example-step" data-step-direction={direction}>
         <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
-        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
+        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} Figure={PlaneFigure} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
           <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
             {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
           </p>
         )}
-        {slide.why ? (
+        {slide.why && !(globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage?.kind === 'plane') ? (
           <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p>
         ) : null}
         {slide.showHow ? (

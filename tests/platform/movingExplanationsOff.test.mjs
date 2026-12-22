@@ -14,6 +14,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { MOVING_EXPLANATIONS } from '../../functions/shared/learningDesignSwitches.mjs';
+import { replayPlaneExample } from '../../src/platform/supports/workedExample/planeReplay.js';
 import { replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
@@ -32,6 +33,9 @@ test('the switch is off as shipped, and the build is given the same constant', a
 test('off, a replay carries nothing to move', () => {
   assert.equal(replay.ok, true);
   assert.deepEqual(replay.steps.filter((step) => 'stage' in step.board), []);
+  const plane = replayPlaneExample({ type: 'graphing2', mode: 'slopeIntercept', line: { m: 2, b: -3 }, graphBounds: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 } });
+  assert.equal(plane.ok, true, plane.error);
+  assert.deepEqual(plane.steps.filter((step) => 'stage' in step.board), []);
 });
 
 test('off, the player draws the still lines and none of the moving picture, even if handed the parts', async () => {

@@ -136,6 +136,24 @@ test('drawn: the picture is decoration, and the step\'s sentence is in the page 
   }
 });
 
+test('on the plane, each step moves what it adds and nothing else, and its parts are the replay\'s own', async () => {
+  const { replayPlaneExample } = await import('../../src/platform/supports/workedExample/planeReplay.js');
+  const replay = replayPlaneExample({ type: 'graphing2', mode: 'slopeIntercept', line: { m: 2, b: -3 }, graphBounds: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 } });
+  assert.equal(replay.ok, true, replay.error);
+  const stages = replay.steps.map((step) => step.board.stage);
+  assert.deepEqual(stages.map((stage) => stage.parts), [['points'], ['arrow0', 'arrow1', 'points'], ['lines'], []]);
+  // The second step's new point is the second point; the first was there already.
+  assert.deepEqual(stages[1].points, [1]);
+  assert.equal(replay.steps[1].board.plane.points.length, 2);
+  assert.deepEqual(beatsOf(stages[1]), ['start', 'arrow0', 'arrow1', 'points'], 'the rise, the run, then the point');
+  assert.equal(lastBeatOf(stages[3]), 0, 'the check adds nothing, so it does not move');
+  for (const stage of stages) {
+    assert.ok(stepDuration(stage) <= 4000, `${stepDuration(stage)} ms`);
+    assert.deepEqual(pictureAt(stage, lastBeatOf(stage)).shown, beatsOf(stage));
+    assert.deepEqual(pictureAt(stage, 0).shown, ['start']);
+  }
+});
+
 test('nothing repeats, one timer at a time, and the player asks the build before it draws any of it', () => {
   const board = executableSource(read('src/platform/supports/workedExample/MovingBoard.jsx'));
   assert.doesNotMatch(board, /setInterval|requestAnimationFrame|infinite/);

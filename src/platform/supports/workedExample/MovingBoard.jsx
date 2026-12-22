@@ -98,7 +98,42 @@ function Struck({ on, still, slow }) {
   );
 }
 
-export function MovingBoard({ MathText, slide, moving }) {
+/*
+ * A STEP ON THE PLANE. The player's own figure (PlaneFigure), with what the
+ * step adds coming in one part at a time: the rise, the run, the point, the
+ * line from that point, the shading. The figure keeps its name in words, the
+ * finished picture's; the step's sentence is above it.
+ */
+function MovingPlane({ MathText, slide, moving, Figure }) {
+  const { board } = slide;
+  const { stage } = board;
+  const { shown } = pictureAt(stage, moving.beat);
+  const still = moving.noMotion || moving.beat === 0;
+  const arrive = (what, index, [x, y]) => {
+    const isNew = what.startsWith('arrow') || stage[what].includes(index);
+    if (!isNew) return undefined;
+    const there = shown.includes(what);
+    return {
+      opacity: there ? 1 : 0,
+      // Shading fades in; the rest grows from where it starts.
+      ...(what === 'regions' ? {} : { transform: `scale(${there ? 1 : 0})`, transformOrigin: `${x}px ${y}px` }),
+      transition: eased(still, moving.slow, ['opacity', 'transform']),
+    };
+  };
+  return (
+    <div data-moving-board={board.kind} data-moving-beat={moving.beat} data-moving-last={moving.last} data-moving-parts={stage.parts.join(' ')} style={{ display: 'grid', gap: 10, minWidth: 0 }}>
+      {/* The step's words come first: under the picture, a phone would hide them. */}
+      <p data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{slide.show}</MathText></p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
+        <div style={{ flex: '0 1 18rem', minWidth: 0 }}><Figure plane={board.plane} arrive={arrive} /></div>
+        {slide.why ? <p data-example-why="" className="mm-example-why" style={{ flex: '1 1 12rem', minWidth: 0 }}><strong>Why: </strong><MathText>{slide.why}</MathText></p> : null}
+      </div>
+    </div>
+  );
+}
+
+export function MovingBoard({ MathText, slide, moving, Figure }) {
+  if (slide.board.stage.kind === 'plane') return <MovingPlane MathText={MathText} slide={slide} moving={moving} Figure={Figure} />;
   const { board } = slide;
   const { stage } = board;
   const picture = pictureAt(stage, moving.beat);
@@ -196,7 +231,7 @@ export function MovingPlay({ moving, slides, onNext, onRestart, buttonStyle }) {
     moving.setPlaying(true);
   };
   return noMotion || asking ? null : (
-    <button type="button" data-moving-play={running ? 'pause' : 'play'} onClick={press} style={buttonStyle}>{running ? PAUSE_LABEL : PLAY_LABEL}</button>
+    <button type="button" data-moving-play={running ? 'pause' : 'play'} onClick={press} style={{ ...buttonStyle, minWidth: 64, padding: '8px 12px' }}>{running ? PAUSE_LABEL : PLAY_LABEL}</button>
   );
 }
 
@@ -205,7 +240,7 @@ export function MovingControls({ MathText, moving, slides, hideWhys, buttonStyle
   const { last, asking, slow, noMotion } = moving;
   return (
     <div data-moving-controls="" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
-      {noMotion || asking || !moving.stage ? null : (
+      {noMotion || asking || !last ? null : (
         <button type="button" data-moving-again="" onClick={() => { moving.setPlaying(false); moving.setBeat(0); }} style={buttonStyle}>{REPLAY_LABEL}</button>
       )}
       <details data-moving-words-list="" style={{ minWidth: 0, flex: '1 1 12rem' }}>

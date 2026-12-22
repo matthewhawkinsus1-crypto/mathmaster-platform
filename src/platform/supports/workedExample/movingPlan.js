@@ -19,6 +19,8 @@ export const HOLD_MS = 2200;
 /** The beats of a step's stage, in order; none for a step with nothing to move. */
 export const beatsOf = (stage) => {
   if (!stage) return [];
+  // A plane adds what its step adds, one part at a time (rise, run, point, line, shading).
+  if (stage.kind === 'plane') return [BEAT.START, ...stage.parts];
   if (stage.kind === 'lines') return [BEAT.START, BEAT.LAND, BEAT.RESULT];
   const cancels = (stage.sides || []).some((side) => side.tileGone);
   return [BEAT.START, BEAT.LAND, ...(cancels ? [BEAT.CANCEL] : []), BEAT.RESULT];
@@ -39,5 +41,6 @@ export const stepDuration = (stage, slow = false) => {
 /** What is on the picture at a beat: has the tile landed, are the cancelled terms struck, is the new line there. */
 export const pictureAt = (stage, beat) => {
   const reached = beatsOf(stage).slice(0, Math.max(0, beat) + 1);
+  if (stage?.kind === 'plane') return { shown: reached };
   return { landed: reached.includes(BEAT.LAND), struck: reached.includes(BEAT.CANCEL), result: reached.includes(BEAT.RESULT) };
 };

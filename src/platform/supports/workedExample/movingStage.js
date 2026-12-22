@@ -44,3 +44,39 @@ export const algebraMoveStage = ({ equation, operation, operand, cancels = [], a
       : `${sign < 0 ? '-' : '+'} \\left(${written}\\right)`;
   return { stage: { kind: 'move', operation, tile, sides: [partsOf(left, 'left'), partsOf(right, 'right')], after: afterSides } };
 };
+
+/* ------------------------------------------------------------- the plane */
+
+const place = (value) => JSON.stringify(value);
+const pointPlace = (point) => place([point.x, point.y]);
+const linePlace = (line) => place([line.m, line.b, line.x, line.style]);
+const regionPlace = (region) => place(region.points);
+const newOnes = (now = [], before = [], placeOf) => {
+  const there = new Set(before.map(placeOf));
+  return now.map((entry, index) => (there.has(placeOf(entry)) ? -1 : index)).filter((index) => index >= 0);
+};
+
+/**
+ * A plane replay whose steps each say what their move adds to the picture: the
+ * rise and run, then the points, the lines and the shading that were not in
+ * the step before. The pictures are the replay's own (planeReplay.js): this
+ * only says what is new in each, so a step that adds nothing (the check) does
+ * not move.
+ */
+export const withPlaneStages = (replay) => (replay.ok ? { ...replay, steps: replay.steps.map(planeStage) } : replay);
+
+function planeStage(step, index, steps) {
+  const now = step.board?.plane;
+  if (!now) return step;
+  const before = steps[index - 1]?.board?.plane || {};
+  const points = newOnes(now.points, before.points, pointPlace);
+  const lines = newOnes(now.lines, before.lines, linePlace);
+  const regions = newOnes(now.regions, before.regions, regionPlace);
+  const parts = [
+    ...(now.arrows || []).map((_, arrow) => `arrow${arrow}`),
+    points.length ? 'points' : '',
+    lines.length ? 'lines' : '',
+    regions.length ? 'regions' : '',
+  ].filter(Boolean);
+  return { ...step, board: { ...step.board, stage: { kind: 'plane', parts, points, lines, regions } } };
+}
