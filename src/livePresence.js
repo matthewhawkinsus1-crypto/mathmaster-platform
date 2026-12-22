@@ -236,12 +236,12 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
     severity: LIVE_SEVERITY.OK,
   };
 
-  if (!live?.assignmentId) {
+  if (!live || !live.assignmentId) {
     return {
       ...base,
       isOnline: false,
       activityState: LIVE_ACTIVITY.NOT_STARTED,
-      counts: countQuestionStates(''),
+      counts: countQuestionStates(),
       idleMs: null,
       flags: [LIVE_FLAGS.NOT_STARTED],
       severity: LIVE_SEVERITY.ALERT,

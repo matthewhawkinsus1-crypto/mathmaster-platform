@@ -76,7 +76,7 @@ const SEVERITY_STYLE = {
 
 const FLAG_LABEL = {
   [LIVE_FLAGS.OFFLINE]: 'Offline',
-  [LIVE_FLAGS.NOT_STARTED]: 'Not in a lesson now',
+  [LIVE_FLAGS.NOT_STARTED]: 'Not in a lesson',
   [LIVE_FLAGS.IDLE]: 'Idle',
   [LIVE_FLAGS.BEHIND_PACE]: 'Behind pace',
   [LIVE_FLAGS.STRUGGLING]: 'Low accuracy',

@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Base: `origin/main` `4d3a1e29f`.
 
+## 2026-12-22, 19:55 UTC: first full suite found three failures; two were mine and are fixed; final runs going
+
+**First full platform run, cuts 2 to 4, by shard** (this is the re-run; the first try hit my time limit):
+
+| Shard | Exit | Passed | Failed |
+|---|---|---|---|
+| 1 | 1 | 5,462 (2 skipped) | 1 |
+| 2 | 0 | 5,531 | 0 |
+| 3 | 0 | 5,494 | 0 |
+| 4 | 1 | 5,615 | 1 |
+
+- **Shard 4, mine:** `teacherIdentityArchitecture` finds the end of a function by the text of a condition that cut 3 had shortened to save bytes. The line is restored; the test is untouched.
+- **Shard 1, not the code:** `testsAffected` samples old pull requests, and this clone had no history. It failed the same way on untouched main. With the history fetched it passes, 5 of 5.
+- **Cut 1, mine:** in its own run, `districtStampStoredUnmerged` went red. The turn-in row was stamped without the stored row being read in the same transaction. It now is. I did not add it to that test's list of exceptions.
+
+**Cut 3's tile label is now "Not in a lesson"** (the headline stays "Not in a lesson now"). That keeps the first load from growing: raw / gzip, names held still, signIn 0 / 0, studentHome 0 / -5, teacherHome -64 / -2.
+
+**Passed on cut 1 before that last fix, so being run again:** grading emulator suites 137 of 137, rules suite exit 0 with a new test that the real rules refuse a student every change to the turn-in row.
+
+**Running now:** the full platform suite on all four cuts together (they share no source file except cut 4 on cut 2), and cut 1's emulator, rules and callable suites. **Then:** the owner's pictures, and delivery.
+
 ## 2026-12-22, 19:23 UTC: files cleared; all four cuts built, checks still running; nothing delivered
 
 **The integrator's written go-ahead, by file** (relayed by the lanes lead, 19:06 UTC). Cut 1: `functions/gradingFunctions.js`, `functions/shared/sectionRecoveryActions.mjs`, `functions/shared/sectionRecoveryRecord.mjs`, new `sectionRecoveryTurnIn.mjs`, new `recoveryAnswerDraft.mjs`, and the design's screen files. Cuts 2 to 4: `gradebookTabView.jsx`, new `gradebookQuestionRows.js`, `livePresence.js`, `liveCoaching.js`, `LiveClassMonitor.jsx`, `GradebookAssignmentBar.jsx`, new `gradebookClosedWords.js`, `TeacherHome.jsx` and new `lastSessionNote.js` (the last two are not needed and not touched). The new teacher view belongs to the integrator's lane.
@@ -62,7 +83,8 @@ In 29, my first check said a closing time was shown. It had matched the words "u
 | 2, a right question | "90% credit" | "Correct ✓" |
 | 2, after full credit | "Teacher assigned · 90%" | "Teacher assigned · Correct ✓" |
 | 2, new line above the questions | none | "Exit ticket: Recovery 67% replaced the original (0%). The questions below show the original answers." The middle sentence is the Recovery record's own, so it changes with the case. |
-| 3, tile headline and label | "Not started" | "Not in a lesson now" |
+| 3, tile headline | "Not started" | "Not in a lesson now" |
+| 3, tile label | "Not started" | "Not in a lesson" |
 | 3, advice box | "Has not started" / "No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics." | "They may have finished" / "Check Grades, then the device and the sign-in." |
 | 4, under a grade | "1 of 6 answered, 100% correct on those. The 5 unanswered questions are missing evidence, not wrong evidence." | "Closed. 1 of 6 answered, 100% correct on those. The 5 unanswered questions count as 0." |
 | 4, box | "In progress" | "Not finished" |
