@@ -112,12 +112,12 @@ index 000000000..d792d178d
 +  so the calculator rules decide as they do today.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
-index 000000000..a2175c6cc
+index 000000000..797c26074
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"0af3d8f9098d688f","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"0a2b33f0c8139c25","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
 +{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
@@ -198,7 +198,7 @@ index 345e6a6b9..a72fe3e5f 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1b..a10ed5363 100644
+index a8365ef1b..a3a80a1cc 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -52,6 +52,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -224,7 +224,7 @@ index a8365ef1b..a10ed5363 100644
 +        previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
 +        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
 +        // What only the lesson's header says, which this layout does not draw.
-+        statusOpen: assignmentStatusOpen, dates: studentDueDateLines(assignment, lifecycle),
++        statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
 +        classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
 +        dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
 +      }}
@@ -820,10 +820,10 @@ index 000000000..2fe3aaf19
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..b7c67ccb4
+index 000000000..26b293b36
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -0,0 +1,534 @@
+@@ -0,0 +1,542 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
 + * src/app/student/next/StudentQuestionFrame.jsx).
@@ -844,7 +844,7 @@ index 000000000..b7c67ccb4
 + *             scrolls sideways; what has focus is never under the strip;
 + *   elements  what else a lesson carries is in the frame, on a laptop and a
 + *             phone: the Warm-Up's and exit ticket's time and their close, the
-+ *             doors to a second try, the worked example, Notes, read aloud and
++ *             doors to a second try, the worked example, Tips in Notes, read aloud and
 + *             translation, tries and feedback, the dates and grades of the
 + *             lesson's header, and work that is not saved;
 + *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
@@ -1306,6 +1306,14 @@ index 000000000..b7c67ccb4
 +      await page.keyboard.press('Escape'); await page.waitForTimeout(500);
 +      check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('math-field')), `${label}, closes by keyboard and the cursor is in the answer box`, await active(page));
 +    }),
++    row('Tips, in Notes', { where: 'classwork/3' }, async (page, label) => {
++      if (device === 'phone') await press(page, '[data-question-tools]');
++      await press(page, /^Notes/);
++      const tips = () => shown(page, '[data-notes-sheet]');
++      const first = await tips();
++      await press(page, /Next note/);
++      check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
++    }),
 +    row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
 +      await tabTo(page, '.math-tool-workspace [role="radio"]');
 +      for (let step = 0; step < 3 && !/equally steep/.test(await active(page)); step += 1) await page.keyboard.press('ArrowDown');
@@ -1397,10 +1405,10 @@ index d57b26c50..e884220b9 100644
            : lessonSections;
 diff --git a/tests/browser/teacherWorkflow/questionFormatsLesson.js b/tests/browser/teacherWorkflow/questionFormatsLesson.js
 new file mode 100644
-index 000000000..c538b4cbc
+index 000000000..7d284c996
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/questionFormatsLesson.js
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,197 @@
 +// ONE QUESTION OF EVERY ANSWER FORMAT, AS ONE LESSON: `?questions=formats`.
 +//
 +// Today's lesson (a-today) becomes a Classwork with one question of each way a
@@ -1481,6 +1489,13 @@ index 000000000..c538b4cbc
 +          correctChoices: ['a', 'c'],
 +          selectCount: 2,
 +          hints: ['Put each equation in the form y = mx + b.'],
++          // Tips, in the Notes pop-up. The other questions have none.
++          guidedNotes: {
++            steps: [
++              { title: 'Know the form', instruction: 'In y = mx + b, m is the slope and b is where the line crosses the y-axis.' },
++              { title: 'Rewrite the others', instruction: 'Solve 3x − y = 4 and 3x + y = 4 for y, then compare each slope with 3.' },
++            ],
++          },
 +        },
 +        {
 +          questionId: 'formats-dropdown',
