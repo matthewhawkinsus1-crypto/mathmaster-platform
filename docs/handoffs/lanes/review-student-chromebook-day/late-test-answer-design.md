@@ -3,6 +3,59 @@
 For the owner's yes to Q171 and Q172, as the lead passed them on: the teacher may see such an answer, marked late and
 ungraded, and may give credit for it by hand, never automatically. **Nothing is cut.** Read on `main` `53cb8403`.
 
+## Settled since, and the cut plan (22 December, evening)
+
+**The owner said yes to all three questions (Q197):** credit on the Test's own page with today's form; 7 days for an unsent
+copy; the teacher's row says "arrived", never "typed". The integrator gave a go-ahead by file, sent on by the lead. **Nothing
+is cut yet:** it waits for the main that has the teacher-boundary pull requests, and for an answer on the two files below.
+
+Reading the code closely changed four things in this design. Where they differ, this section is the one that holds.
+
+1. **The switch goes in `districtServerFeatures.mjs`, not `districtFeatures.mjs`.** The second loads with every first load; the
+   first is for switches only the server reads, which is what this is. The new callable must also be listed under it in
+   `districtFeatureGate.mjs` (a test holds that). **Neither file is in the go-ahead.**
+2. **`functions/lib/secureExamItems.js` is not touched at all.** The rules for a late answer get a file of their own,
+   `functions/lib/secureLateAnswer.js`, so nothing that grades is edited.
+3. **One yes/no goes on the session**, `hasLateAnswer: true`; the answer itself stays on the question's record. Without it the
+   teacher's list would have to open every student's Test to find the few. Two equal-to filters need no new index. The flag
+   reaches that student's own browser, where it is what lets "Your last answer arrived late" survive a refresh.
+4. **Two more refusals:** an answer more than 7 days after the end, and a sitting the teacher has since replaced.
+
+### Slice 1, server: the switch, the callable, its refusals
+
+| Where (`main` `4d3a1e29`) | What |
+| --- | --- |
+| `functions/testCycleFunctions.js`, a new block after `finalizeSecureExam` ends (line 1133) | `sendLateSecureExamAnswer`. It uses `sanitizeSecureExamDraft` (798), `assertStudentExamSession` and `courseTestSessionIsCurrent` (2053) as they are |
+| the same file, the `require` lines at the top | One line |
+| `functions/lib/secureLateAnswer.js` | New |
+| `functions/shared/districtServerFeatures.mjs`, `functions/shared/districtFeatureGate.mjs` | One entry each |
+| Tests that list every switch or every callable | The new name added, nothing loosened: `districtServerFeatures`, `districtFeatureGate`, `districtRequestCoverage`, `districtWrappedTestCycle`, `tenancy/tenancyInventory`, `switchLedger` if it asks, and the two callable-isolation records |
+
+**What it writes:** `lateAnswer` on `examSessions/{session}/items/{question}`, and `hasLateAnswer` on the session.
+**What it leaves alone:** the session's `status`, `responses`, `navigation`, `summary`, `submittedAt`, `feedbackReleased` and clock fields; the
+question's `item` and `draftResponse`; `testCycleRecords`, correction and retest plans, `examSubmissions`, `grades`, and anything
+for Classroom.
+
+### Slice 2, the teacher's row
+
+`listTeacherTestCycleRecords`: one query after the rows are built and one field on the rows that have one, only with the switch
+on (rows at 3784, reply about 3888). `TestCycleControls.jsx`: the block in the student's Actions, above today's grade form.
+
+### Slices 3 and 4, the student's page (`SecureExamContainer.jsx`, lines with pull request 916 in)
+
+| Function | Lines | What |
+| --- | --- | --- |
+| draft copies on the device: `LOCAL_DRAFT_TTL_MS`, `readLocalDraft`, `clearLocalDrafts` | 122, 147-155, 171-180 | Leave the one unsent answer; delete any older than 7 days |
+| the effect that sees a finished Test | 1020 | The same |
+| `finish()` | 1023-1070; the save at 1032, the clearing at 1038-1040, `TIME_UP_OFFLINE` at 1056 | Keep the answer when that last save was refused; send it after the finish; the words |
+| `move()` | 704 | Only when its save is refused because time ran out: keep the copy |
+| "back online" | 853 | Send again |
+| the finished screen | 1116 | Hand `finishedSummary` one fact |
+
+Also `src/services/secureExamService.js` (one call and its sandbox), `secureExamNavigationModel.js` (`finishedSummary`), and in
+`functions/testCycleFunctions.js` the last line of `finalizeSecureExam` (1132, after the transaction), which tells the page the
+switch is on. **The Test's grader, the finalize transaction and `move()`'s wait are not touched.**
+
 ## In one paragraph
 
 The Test finishes exactly as it does today, on the answers saved in time. If the last answer did not make it, the Chromebook
