@@ -1,18 +1,13 @@
 [
-{"key":"026ccf1479ee0a45","at":"+55,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
-{"key":"41759785cc549c23","at":"+225","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
-{"key":"4a9859cfa7acf0d4","at":"+158,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
-{"key":"53e32e1bce8e5f6b","at":"+336,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
-{"key":"6199a2aed9b3547a","at":"+17,5","box":"c","what":"imports only, from a module the file already imported"},
+{"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
+{"key":"0e8daf4991ab48b9","at":"+75,56","box":"d","what":"which headings are known: English only, a state ID and a bare number column are not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
+{"key":"41759785cc549c23","at":"+206","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
+{"key":"4a9859cfa7acf0d4","at":"+154,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
+{"key":"53e32e1bce8e5f6b","at":"+313,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
 {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
-{"key":"775ba82c51c0e0dc","at":"+155,8","box":"d","what":"the roster's names, combined records left out, for the namesake warning (advised by audit four); pastedRosterValidation.test.mjs"},
-{"key":"78320c0f5cf27c5f","at":"+155,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
+{"key":"78320c0f5cf27c5f","at":"+151,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
 {"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
-{"key":"9029662a2eb6a09e","at":"+351,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
-{"key":"c0542921fa681f6d","at":"+346,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
-{"key":"dbc8da69347ed52c","at":"+191,5","box":"d","what":"a ready row with a namesake carries a warning and is still sent: it guards against a second account for one child (advised by audit four; not an owner decision); pastedRosterValidation.test.mjs"},
-{"key":"eba3bd23241fd7e0","at":"+141,3","box":"c","what":"comment only"},
-{"key":"ebe2f53b33de0a95","at":"+79,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
-{"key":"f66c68bfd97f623e","at":"+129,5","box":"d","what":"how two names are compared for the warning; pastedRosterValidation.test.mjs"},
-{"key":"fe9a88494f0c069f","at":"+227","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
+{"key":"9029662a2eb6a09e","at":"+328,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
+{"key":"c0542921fa681f6d","at":"+323,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
+{"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
 ]

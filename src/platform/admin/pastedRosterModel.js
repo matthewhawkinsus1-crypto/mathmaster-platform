@@ -82,7 +82,7 @@ export const splitPastedLine = (line) => (String(line).includes('\t') ? String(l
 // "number" is a bare "#", "No.", "Num" or "Number": it heads a numbered class
 // list as often as an ID column, so it is not the ID.
 const HEADINGS = [
-  ['id', /^(district|sis|local|perm|state)*(id|id#|idnumber|number|no|num|#)$/],
+  ['id', /^(district|sis|local|perm)*(id|id#|idnumber|number|no|num|#)$/],
   ['first', /^(first|firstname|fname|given|givenname|forename)$/],
   ['last', /^(last|lastname|lname|surname|family|familyname)$/],
   ['name', /^name$/],
@@ -120,6 +120,8 @@ const headingRefusal = (header, lines) => {
       if (cells.map(headingOf).join() === COLUMN_ORDER) continue;
       const number = cells.find((cell) => headingOf(cell) === 'number');
       if (number !== undefined) return `The header row${where} reads ${read}. The column headed "${number}" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.`;
+      // Never "delete the header" here: the numbers under it may be another agency's.
+      if (cells[0] && cells.map(headingOf).join() === ',first,last') return `The header row${where} reads ${read}. The screen does not know "${cells[0]}" as a heading for the District/SIS student ID. If that column holds another number, such as a state ID, replace it with the District/SIS IDs, head it "Student ID", and paste again.`;
       return `The header row${where} reads ${read}. The columns must be ${want}. Put the columns in that order and paste again, or delete the header row if the rows are already in it.`;
     }
     if (beforeFirstId && mayBeUnknownHeadings(line)) {
