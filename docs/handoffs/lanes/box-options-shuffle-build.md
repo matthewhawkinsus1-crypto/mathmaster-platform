@@ -5,6 +5,18 @@
 
 ## Latest, newest first
 
+### 2026-12-22: built and tested in scratch; NO code is pushed. Waiting for the integrator's go-ahead for `functions/lib/mathPath.js`
+
+- **276 boxes shuffle and 708 stay.** The draft said 279 and 705: it missed three lists written 0 / 1 / 2, which the "counts" ruling covers.
+- **Every order of every shuffled box:** the right option is accepted and each other one refused, through the server's own issue and grade functions.
+- **Exempt boxes:** none moved in 40 draws each.
+- **Beside main's own `mathPath.js`, all 7,314 versions:** identical private grading; 143 public copies differ, only in the order of options; an item stored by main is shown the same.
+- **Emulator, `pathBoxOptionOrder.test.mjs`, exit 0, 3 of 3:** a My Math Path item stored before the change, one issued after it, and a Live Challenge round opened before it. All are graded right.
+- **Mutations:** 19 of 19 caught. The first run hung on a loop in my test that had no limit; it has one now.
+- **Lint exit 0. Switch ledger `--base 4d3a1e29f` exit 0.** Scratch tree `97a7756e5`.
+- **Running, no result yet:** build, first load, the Path release checks, the full platform suite in four shards. **Then:** the emulator suites.
+- **The two counts of "first":** 551 here and 577 on the answer-checker lane agree. 577 also counts 25 Honors boxes keyed by the label "Yes", which the grader refuses, and one box that is never shown.
+
 ### 2026-12-22: the design is written; WAITING for the lanes lead's word. Nothing is cut
 
 - **Reproduced:** 984 boxes, the right option in the same place in all 984, first in 551 by what the grader accepts (552 by the stored key; the extra one is never shown).
@@ -19,5 +31,6 @@
 
 | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
+| Student Experience, a teacher's simulated My Math Path, a question whose boxes have their own options | Once this lands, the right option is still usually first there, though students see it moved | The preview does not match what a student gets | Teachers and instructional coordinators |
 | Honors polynomials and radicals Test, the synthetic division item that ends "Is x + 3 a factor of P(x)?" | Yes and No; either one is marked wrong | A right answer loses a third of the item | Honors Algebra II students, and a teacher checking the item in the Test preview |
 | District DOL 2 retest, question 12 (and 1, 7 and 11) | The numbers change from one version to the next, but the boxes' answers never do | A repeat of the item can be answered from memory | Algebra I students who take a retest |

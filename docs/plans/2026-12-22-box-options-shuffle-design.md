@@ -1,6 +1,6 @@
 # A box's own options change places: the design (PATH-BOX-OPTIONS-SHUFFLED)
 
-Base: main `4d3a1e29f`. Nothing is cut. It waits for the lanes lead's word on the files and on the three questions at the end.
+Base: main `4d3a1e29f`. It is built and tested in scratch only. It waits for the integrator's go-ahead for `functions/lib/mathPath.js`. The lanes lead has answered the three questions at the end.
 
 ## What was measured
 
@@ -10,9 +10,9 @@ Every version of every question in the nine My Math Path banks and the two secur
 | --- | --- | --- |
 | Boxes with their own options | 984 | 984 |
 | The right option is in the same place in every draw | 984 | 984 |
-| That place is the first | 551 | 552 by the stored key, 551 by what the grader accepts |
+| That place is the first | 577 (its first figure was 551) | 552 by the stored key, 551 by what the grader accepts |
 
-The one extra is `mm_A_3C_v2_multi-feature-intercepts`, second version. That question is drawn as a tool, so its boxes are never shown.
+The one extra is `mm_A_3C_v2_multi-feature-intercepts`, second version. That question is drawn as a tool, so its boxes are never shown. The other lane's 577 is this lane's 552 and 25 Honors unit test boxes keyed by the label "Yes". It matches a key by label; this lane does not, because the grader refuses those boxes.
 
 312 of the boxes are in the Path banks (algebra1 103, algebra2 209) and 672 in the secure tests (District DOL 2 576, Honors polynomials and radicals 96). 740 have two options.
 
@@ -57,11 +57,11 @@ It reads only the box's option labels, with capitals and end punctuation ignored
 | Two options, the second being "not" and the first | 197 | 2 | Function / Not a function |
 | Every option is a relation symbol | 128 | 1 | < ≤ > ≥ |
 | Every option is a single letter, in alphabetical order | 128 | 2 | x / y |
-| Three or more options that count upward | 1 | 1 | No, exactly one, exactly two solutions |
+| Three or more options that count upward | 4 | 4 | 0 / 1 / 2 (three); no, exactly one, exactly two solutions |
 | An option closes the list (all, none, any, both or neither "of the above/these", or a bare "both" or "neither") | 1 | 1 | Both candidates |
 | Never, sometimes, always, in that order | 0 | 0 | none today; held for later content |
 
-**705 boxes are left alone and 279 shuffle.** All 279 are in the Path banks, and 270 of them have the right option first today. Every exempt box is listed in `docs/handoffs/lanes/box-options-shuffle-build/exempt-boxes.tsv`.
+**708 boxes are left alone and 276 shuffle.** (The first draft said 705 and 279: it missed three lists written 0 / 1 / 2.) All 276 are in the Path banks, and 267 of them have the right option first today. Every exempt box is listed in `docs/handoffs/lanes/box-options-shuffle-build/exempt-boxes.tsv`.
 
 These shuffle on purpose:
 - "Yes, because…" and "No, because…" sentences: the reason is what is read.
@@ -83,11 +83,11 @@ These shuffle on purpose:
 
 **LIVE-CHALLENGE-LEVEL-NOT-ASKED:** no line and no file in common. Its four draws call `mathPath.instantiateQuestion`, so they get the order without an edit. The answer-checker lane's CHECKER-FIXES, FORM-RULES and shape-guard patches do touch `mathPath.js`; I have not compared lines.
 
-## Questions for the lanes lead
+## The lanes lead's answers
 
-1. **Function / Not a function (197), < ≤ > ≥ (128) and x / y (128): leave them alone?** The ruling names none of these. I recommend yes. If any should shuffle, it is one line of the rule, and the secure tests would then change.
-2. **The teacher's simulated Path: leave it out, or add its one file under `src/`?** I recommend leaving it out of this cut.
-3. **The fault below: who repairs it?**
+1. Function / Not a function, < ≤ > ≥ and x / y stay as they are, with Yes / No and the counts.
+2. The teacher's simulated Path stays out of this cut. Finding: it will keep showing the author's order.
+3. The Honors box below goes to the answer-checker lane.
 
 ## A separate fault found on the way: one secure Test box can never be marked right
 
