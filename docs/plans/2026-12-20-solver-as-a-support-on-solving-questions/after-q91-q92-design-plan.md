@@ -49,6 +49,10 @@ Read from the built-in lessons on main `d65260fb`, each instanced by the platfor
 | DOL5 Review Honors | `dol5-honors-review-practice` / q33 | Company A: $14 + $11 an hour; B: $26 + $5 an hour. When are they equal? | 14 + 11h = 26 + 5h | nothing | — |
 | T1 L3 Honors (inequalities) | `practice` / pr-16 | A driver earns $15 a shift + $0.20 a mile, t. **The inequality 0.2t + 15 ≤ 30** describes shifts paying at most $30. Greatest number of miles? | **Nothing new: the prompt gives the relation.** Typed as 0.2t + 15 = 30, the solver gives t = 75, the answer | nothing | **Yes, in effect:** see the flag below |
 
+**The lanes lead's rulings on the two findings (22 Dec, 04:49 UTC):**
+- **Finding 1, a rule kept:** pr-16 stays refused. The one narrow rule of the old item gate is kept, in the resolver: a question whose prompt holds an inequality is refused (`promptHoldsInequality`). The reason: the prompt holds the relation itself, so typed with "=" the solver returns the answer. **The count is 18, not 19.**
+- **Finding 2, OPEN:** q13 (both copies) goes to the integrator for the owner, as a question with the two options below. Until it is answered, the plan carries q13 as OPEN, and nothing of slice 5 is built (it is parked anyway).
+
 **Two findings for the audit and the owner before this is built:**
 1. **pr-16 should stay refused.** Slice 5's item gate refused it for a reason the plan did not name: the set-up check refuses an inequality ("The solver here takes an equation with one = sign. It does not take an inequality yet."), and the item gate also refused any prompt whose only relation is an inequality (`solverSupportPanel.test.mjs` line 127, "Solve 3x + 5 < 20."). Removing the gate admits pr-16, whose prompt holds the relation itself; typing it with "=" hands over the answer.
    - **Proposed:** keep one narrow rule from the old gate. A question whose prompt holds an inequality (the same sign test as the drawn-text rule, restricted to < > ≤ ≥ and their look-alikes) is refused, with the reason `promptHoldsInequality`.

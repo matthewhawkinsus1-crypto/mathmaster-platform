@@ -1,7 +1,7 @@
-From 3b48d85039f8bd04b8d7283c627c35922dee4538 Mon Sep 17 00:00:00 2001
+From 32e93aa7fd0a7dbed5c5b3255bbc24488a67ab32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:04:52 +0000
-Subject: [PATCH 01/19] Solver as a support, slice 1b: the resolver also reads
+Subject: [PATCH 01/21] Solver as a support, slice 1b: the resolver also reads
  an assignment's own question shape (V5), failing closed
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -232,10 +232,10 @@ index 00000000..53abecfc
 2.43.0
 
 
-From 2efe3ff588323809b404b5a13b242548e0dcaf1f Mon Sep 17 00:00:00 2001
+From b1775cbe73172f3219708d9d43f1df0fe985f634 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:05:14 +0000
-Subject: [PATCH 02/19] Solver as a support, slice 1b: ledger records, and the
+Subject: [PATCH 02/21] Solver as a support, slice 1b: ledger records, and the
  notes with the recount
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -320,10 +320,10 @@ index 1e4b97e5..5efe8fbc 100644
 2.43.0
 
 
-From a454ee8a7a30e8260ea46455fcaf20706acfc0fe Mon Sep 17 00:00:00 2001
+From 578777c37e2428239f4b73ff4533ca6f1255cc11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:11 +0000
-Subject: [PATCH 03/19] Solver as a support, slice 1b: the error-analysis item
+Subject: [PATCH 03/21] Solver as a support, slice 1b: the error-analysis item
  refused by name in both copies, and a tripwire over every built-in lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -455,10 +455,10 @@ index 53abecfc..f88098c3 100644
 2.43.0
 
 
-From 8a72516a9517a78f3a3fc5492fbf22c855f2f399 Mon Sep 17 00:00:00 2001
+From 6c677bacd192d34a612f496ecfafdaa1ee6292c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:11 +0000
-Subject: [PATCH 04/19] Solver as a support, slice 1b: the notes for the owner
+Subject: [PATCH 04/21] Solver as a support, slice 1b: the notes for the owner
  (story items, the error-analysis marker, teacher-built assignments, the
  systems items)
 
@@ -505,10 +505,10 @@ index a86abaef..2c63dac6 100644
 2.43.0
 
 
-From ca7232bc6ac0af7385a213f192f3249751c9c014 Mon Sep 17 00:00:00 2001
+From e40896d3831409ad0d40de1c5eb8dc641692e60b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:17 +0000
-Subject: [PATCH 05/19] Solver as a support, slice 1b: re-box
+Subject: [PATCH 05/21] Solver as a support, slice 1b: re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -530,10 +530,10 @@ index 5efe8fbc..e1135f36 100644
 2.43.0
 
 
-From 232eec56ede8906836d1dc19fb429c63a438d4d3 Mon Sep 17 00:00:00 2001
+From 9d98ec6f73c9a60c4db67ab23a5f71767f179bda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 06:47:16 +0000
-Subject: [PATCH 06/19] Solver as a support, slice 1b (audit delta): the two
+Subject: [PATCH 06/21] Solver as a support, slice 1b (audit delta): the two
  label-equation items refused by name; structural refusals (an equation in an
  answer label, a table); the type exactly as named and any truthy secure
  refused; the tripwire reads labels too
@@ -715,10 +715,10 @@ index f88098c3..e7589358 100644
 2.43.0
 
 
-From 3723f32c92349d6df3a01025d6178eae3abdee8e Mon Sep 17 00:00:00 2001
+From 3debddd7037ae2d36b242bace9a85886428ddb50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 06:47:24 +0000
-Subject: [PATCH 07/19] Solver as a support, slice 1b (audit delta): notes (the
+Subject: [PATCH 07/21] Solver as a support, slice 1b (audit delta): notes (the
  counts corrected, the delta, the owner's points) and re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -788,10 +788,10 @@ index e1135f36..2c1e4006 100644
 2.43.0
 
 
-From 1314d1da7e35a09d03910e8eefc492035075c345 Mon Sep 17 00:00:00 2001
+From 641ba4a112816b9c4eafae4dc4c404f9cd4a4ee1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 09:04:41 +0000
-Subject: [PATCH 08/19] Solver as a support, slice 1b (second audit delta):
+Subject: [PATCH 08/21] Solver as a support, slice 1b (second audit delta):
  stimulus, look-alike signs and entities, whole TeX commands, every field
  text, other drawn carriers
 
@@ -1070,10 +1070,10 @@ index e7589358..db9ba4f6 100644
 2.43.0
 
 
-From 692439d56951868263585b94d5c174567d72af80 Mon Sep 17 00:00:00 2001
+From 443b7701ccc937e7d7cbf39951ea06cfcb17479d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 09:04:41 +0000
-Subject: [PATCH 09/19] Solver as a support, slice 1b (second audit delta):
+Subject: [PATCH 09/21] Solver as a support, slice 1b (second audit delta):
  notes (the carriers against the render path, the over-refusals, the recount)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -1136,10 +1136,10 @@ index 072d7658..1d9fa2ea 100644
 2.43.0
 
 
-From e9e8e40ded45ffdc5b5950f35497c6c7193fcc1a Mon Sep 17 00:00:00 2001
+From 2fe6b5a76154b9a16a84bbfb952c3f316c7f97c5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 09:04:52 +0000
-Subject: [PATCH 10/19] Solver as a support, slice 1b (second audit delta):
+Subject: [PATCH 10/21] Solver as a support, slice 1b (second audit delta):
  re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -1166,10 +1166,10 @@ index 2c1e4006..ada9ce8c 100644
 2.43.0
 
 
-From a4a2e3e834eea391b9acbf02552c030fd4241772 Mon Sep 17 00:00:00 2001
+From 2808a1436e30b675e0fd7a7f2c4ba0c80939c02a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 09:05:01 +0000
-Subject: [PATCH 11/19] Solver as a support, slice 1b (second audit delta): the
+Subject: [PATCH 11/21] Solver as a support, slice 1b (second audit delta): the
  stale hunk pruned
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -1195,10 +1195,10 @@ index ada9ce8c..48baeb4c 100644
 2.43.0
 
 
-From ad85801f838282d3c1cc16dbc960f4221f00f593 Mon Sep 17 00:00:00 2001
+From 6e99fe6020863929f368289a0c8b52e183dc7515 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 10:01:37 +0000
-Subject: [PATCH 12/19] Solver as a support, slice 1b (third audit delta):
+Subject: [PATCH 12/21] Solver as a support, slice 1b (third audit delta):
  heading, placeholder, graphs and figures read whole, the remaining signs, and
  the class closed by a source-pinned test
 
@@ -1663,10 +1663,10 @@ index db9ba4f6..086f5850 100644
 2.43.0
 
 
-From 2a55a6f29093e3eb37a62a63337bd627710d9c64 Mon Sep 17 00:00:00 2001
+From 13c904d6641940fb487616ce9c375e44792b5edf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 10:01:37 +0000
-Subject: [PATCH 13/19] Solver as a support, slice 1b (third audit delta):
+Subject: [PATCH 13/21] Solver as a support, slice 1b (third audit delta):
  notes (the class, the list, the allow-list view, the recount)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -1742,10 +1742,10 @@ index 1d9fa2ea..79d2ca2d 100644
 2.43.0
 
 
-From e820fba7d9fdb47a828c58eb65e7874778c456ca Mon Sep 17 00:00:00 2001
+From 628969b4531b1e14fe67d68ceb666a14628998b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 10:01:46 +0000
-Subject: [PATCH 14/19] Solver as a support, slice 1b (third audit delta):
+Subject: [PATCH 14/21] Solver as a support, slice 1b (third audit delta):
  re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -1770,10 +1770,10 @@ index 48baeb4c..42bd63b1 100644
 2.43.0
 
 
-From 4ed9db6e692044f8a69e479396bffa7264eddb92 Mon Sep 17 00:00:00 2001
+From 2b8b1526eac615cce296612b58f6a0d8b3a93ec2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 16:16:10 +0000
-Subject: [PATCH 15/19] Solver as a support, slice 1b (recut): anything that
+Subject: [PATCH 15/21] Solver as a support, slice 1b (recut): anything that
  throws while reading refuses (unreadable)
 
 solverSupportOffer and v5QuestionRefusal now catch what a throwing getter
@@ -1891,10 +1891,10 @@ index 086f5850..98e733fd 100644
 2.43.0
 
 
-From d6606612cf47e3ad896c496967a51544e1f90085 Mon Sep 17 00:00:00 2001
+From 132e2f1ae474ef5be28cea0887a1f240391c9943 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 16:16:17 +0000
-Subject: [PATCH 16/19] =?UTF-8?q?Solver=20as=20a=20support,=20slice=201b?=
+Subject: [PATCH 16/21] =?UTF-8?q?Solver=20as=20a=20support,=20slice=201b?=
  =?UTF-8?q?=20(recut):=20a=20zero-width=20character=20does=20not=20split?=
  =?UTF-8?q?=20a=20run=20of=20signs;=20=E2=88=9D=20is=20a=20sign?=
 MIME-Version: 1.0
@@ -1963,10 +1963,10 @@ index 98e733fd..4acc079c 100644
 2.43.0
 
 
-From 9c8c4248b4635b624dcc195fdaaecd7f57389edd Mon Sep 17 00:00:00 2001
+From b1401ef9333d79e3d6cc0c3ff8b38afcae0eb215 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 16:17:29 +0000
-Subject: [PATCH 17/19] Solver as a support, slice 1b (recut): the closing test
+Subject: [PATCH 17/21] Solver as a support, slice 1b (recut): the closing test
  scans every module the screen imports, and destructuring with let, var, || {}
  and in a parameter list
 
@@ -2112,10 +2112,10 @@ index 4acc079c..7e8b4ac7 100644
 2.43.0
 
 
-From 236e896c4fa895718a8c90e9474bdbf3e6e51c59 Mon Sep 17 00:00:00 2001
+From 05dbe0293720b525275bfd7b87259153b483208a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 16:17:29 +0000
-Subject: [PATCH 18/19] Solver as a support, slice 1b (recut): notes for the
+Subject: [PATCH 18/21] Solver as a support, slice 1b (recut): notes for the
  audit's three small things
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -2157,10 +2157,10 @@ index 79d2ca2d..b4083b3a 100644
 2.43.0
 
 
-From 204575e64aad041b67de0743e2d4ab16ebf8c5c9 Mon Sep 17 00:00:00 2001
+From 95fdebdba82ae353d7137ad21b3f8b87df2f63a8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 16:17:37 +0000
-Subject: [PATCH 19/19] Solver as a support, slice 1b (recut): re-box
+Subject: [PATCH 19/21] Solver as a support, slice 1b (recut): re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -2182,6 +2182,108 @@ index 42bd63b1..3560f8aa 100644
 +{"key":"c4fd96c2add1ce63","at":"+100,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"e3b29fd3e91dab06","at":"+468,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
  ]
+-- 
+2.43.0
+
+
+From 66d0693cc07fa6a280fa55bd2c03243b1952dc20 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 05:04:53 +0000
+Subject: [PATCH 20/21] Solver as a support, slice 1b (audit change): an
+ invisible character is read as a space, never removed
+
+The change (c) removed invisible format characters before the signs were
+read, so a TeX sign followed by one was glued to the next letter and
+stopped being a sign: 6 \le<ZW>x + 2, 6x \ne<ZW>y + 1 and
+6 \le&#8203;x + 2 were admitted. They are read as a space: the three
+are refused again, "=<ZW>=" is still one run.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/policies/solverSupportPolicy.js  |  5 +++--
+ tests/platform/solverSupportPolicyV5.test.mjs | 12 ++++++++++++
+ 2 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index db759e62..2b19ee35 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -285,8 +285,9 @@ const decodeEntities = (text) => {
+ export const labelHoldsEquation = (label) => {
+   if (label === null || label === undefined) return false;
+   if (typeof label !== 'string') return true;
+-  // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are dropped first, so "=\u200B=" is one run.
+-  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, '').split(RELATION_SIGN);
++  // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are read as a SPACE, never
++  // removed: "=\u200B=" stays one run, and a TeX sign followed by one ("\\le\u200Bx") is not glued to the next letter.
++  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, ' ').split(RELATION_SIGN);
+   if (parts.length < 2) return false;
+   for (let index = 0; index < parts.length - 1; index += 1) {
+     if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+index 7e8b4ac7..156cc4b3 100644
+--- a/tests/platform/solverSupportPolicyV5.test.mjs
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -627,3 +627,15 @@ test('(c) a zero-width character inside a run of signs does not split it; ∝ is
+   }
+   for (const label of ['w\u200B =', '\u200B=\u200B', '∝ k']) assert.equal(labelHoldsEquation(label), false, JSON.stringify(label));
+ });
++
++test('1b audit change: an invisible character after a TeX sign is read as a space, so the sign is not glued to the next letter', () => {
++  // Refused before (c), admitted by (c) (which deleted the character), refused again now.
++  for (const label of ['6 \\le\u200Bx + 2', '6x \\ne\u200By + 1', '6 \\le&#8203;x + 2', '6 \\le\u2060x + 2', '6 \\geq\u200Cx']) {
++    assert.equal(labelHoldsEquation(label), true, JSON.stringify(label));
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, JSON.stringify(label));
++  }
++  // Still one run, still no sign where there is none.
++  assert.equal(labelHoldsEquation('x =\u200B= 3'), true);
++  assert.equal(labelHoldsEquation('3\\left\u200B(x+1\\right)'), false);
++  assert.equal(labelHoldsEquation('w\u200B ='), false);
++});
+-- 
+2.43.0
+
+
+From 9bb03d4adc44bb4dce295d31af280d91fc2487f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 05:05:05 +0000
+Subject: [PATCH 21/21] Solver as a support, slice 1b (audit change): re-box
+ and notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support-slice1b.md  | 8 ++++++++
+ .../src/platform/policies/solverSupportPolicy.js.json     | 2 +-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+index b4083b3a..fc6a145a 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice1b.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -213,3 +213,11 @@ Three small things, each a separate commit at the end of 1b:
+ Exotic look-alikes deliberately left (not read as signs): the relations outside the blocks read, including ⪇ ⪈ ⪯ ⪰ ⩦ ⩷ ⩹ ⩺ ⫺ ⊜ ⧤ ⦁; mathematical-alphanumeric or tag-character spellings; and a sign drawn as an image or with CSS. None occurs in the built-in lessons.
+ 
+ Mutations, 9 of 9 red: each guard removed (2); format characters kept; ∝ dropped; `let`, `var … || {}` and parameter-list destructuring each added to the screen; a read added to answerEntryUx.js; a read added to MathText.jsx.
++
++## The audit's change to 1b (lanes lead, 2026-12-22 04:54 UTC)
++
++- **The hole:** the audit read the last five commits ((a), (b), (c)) for the first time. (a) and (b) are right. (c) is right for ∝ and wrong here: it **deleted** invisible characters before reading signs, so a TeX sign followed by one was glued to the next letter and stopped being a sign. `6 \le<ZW>x + 2`, `6x \ne<ZW>y + 1` and `6 \le&#8203;x + 2` were refused before (c) and admitted after it.
++- **The fix** (`solverSupportPolicy.js`): an invisible character is read as a **space**, never removed. "=" + U+200B + "=" is still one run.
++- **The pin:** the three labels, plus the word-joiner and non-joiner cases, are refused. The test is red without the fix: with the old line it fails 1 of 29.
++- **Checks:** 50 of 50 tests pass with slice 1's; the built-in count does not move (19 admitted, 11 shown).
++- **Ledger:** the resolver's row is re-keyed (`101b7a7f…` → `3194d840…`), with its text adding the rule.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 3560f8aa..630e9fe3 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"0b0b697058f245b7","at":"+421","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+-{"key":"101b7a7f4931790d","at":"+167,244","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"3194d84002ea1972","at":"+167,245","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read; an invisible character read as a space, never removed, so a TeX sign stays a sign). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"c4fd96c2add1ce63","at":"+100,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"e3b29fd3e91dab06","at":"+468,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
 -- 
 2.43.0
 

@@ -5,3 +5,9 @@
 3B-CALLER | commits 6 | base ada70f8a3bb743f8756ddd725ac303d8fab6a1af | head 8e5a99f93cc3420ca6fda5928ae89c6119c8bcbe | tree e15d1c9c4242054624534947e3e99f27bd0202f9 | reproduced yes | sha256 6b6e3cbc763ee278626c3a779dfd6c0c7c4602eadaabb6acef568f8b5c5ab59c
 4-PREFLIGHT-SETTING | commits 3 | base 8e5a99f93cc3420ca6fda5928ae89c6119c8bcbe | head f2ea4ee3609cd1b4ad8d443bd2afc4461add549c | tree d0787938bbb089e7e749c0f17d9844f3d08f2406 | reproduced yes | sha256 5db5474252d0546ce2229962b74cbe1d0d92fb0bc2f3ab6ff15bc1bec25e673b
 1B-V5-QUESTIONS | commits 19 | base f2ea4ee3609cd1b4ad8d443bd2afc4461add549c | head 204575e64aad041b67de0743e2d4ab16ebf8c5c9 | tree 6e6925883ab5c0db23372a1138cad6cd7eb96898 | reproduced yes | sha256 86fce7283667de44ed1834d08d0d30788380637b6bfb7bb02400f5b19f0cc502
+
+CORRECTED CHAIN (22 Dec, the audit's 3B-DELTA and its change to 1b): 0, 1, 2, 3a, 3b as above; then
+3B-DELTA | commits 2 | base 8e5a99f93cc3420ca6fda5928ae89c6119c8bcbe | head 8fc3771feef341613ef0378ff570d652358d05eb | tree 1bfa81eb22689757c782b59dfcc2d68e5f7a465f | reproduced yes | sha256 55fd7c38e4f0c90eaaef44ea81a64deaf5370aa2c65666e3fbd21d3cb663dc35
+4-PREFLIGHT-SETTING | commits 3 | base 8fc3771feef341613ef0378ff570d652358d05eb | head 949cf9030a218c411a40019238cbe0bd7a495edf | tree afaa5f3cfedd3727ac83945cbb087a8a4d1d5650 | reproduced yes | sha256 d4ff85cd5d65d03580161110ab868db92ee72ec671022b665389c01914d46a53
+1B-V5-QUESTIONS | commits 21 | base 949cf9030a218c411a40019238cbe0bd7a495edf | head 9bb03d4adc44bb4dce295d31af280d91fc2487f7 | tree 07f4b1580d9be4786b4b6b3ea5f53894a4a3cdb3 | reproduced yes | sha256 3a7f9f4b8866b8939ee33dc1cc70a2cba7a5b52f8bfcb697730977a69f90c624
+The 4 and 1b rows above this line are superseded by these.

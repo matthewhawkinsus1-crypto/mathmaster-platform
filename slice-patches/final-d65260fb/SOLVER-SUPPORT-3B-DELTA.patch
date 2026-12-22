@@ -1,0 +1,260 @@
+From 9ede74a86645dba851b26aab5b77c1bd9537e121 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 05:02:22 +0000
+Subject: [PATCH 1/2] Solver as a support, slice 3b (audit delta): the role is
+ the stored question's in the admission; the builder and the real function
+ pinned
+
+- submissionIngestion.mjs, the admission call only: the role is
+  trimmed(question?.activityRole) || envelope.activityRole, so the
+  builder by itself refuses a DOL question sent as Classwork (ignored
+  "role"), not only the caller's role check.
+- Pins: the builder (a DOL question sent as Classwork stores no flag and
+  gives "role"; a finished question sent with the flag returns its
+  record unstamped) and the real function, the switch on (a flagged
+  calculator technique item is held, changes no document and logs
+  nothing, for an admitted and a malformed flag; a flagged DOL claimed
+  as Classwork gives activity-role-mismatch and changes no document).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ functions/shared/submissionIngestion.mjs      |  3 +-
+ .../integration/solverSupportRecord.test.mjs  | 88 +++++++++++++++++++
+ tests/platform/solverSupportCaller.test.mjs   | 39 ++++++++
+ 3 files changed, 129 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 729e944c..ced5ed1d 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -573,7 +573,8 @@ export const buildIngestedAttempt = ({
+   solverSupportDistrictOn = false,
+ } = {}) => {
+   const envelope = withAuthoritativeActivityRole({ envelope: claimedEnvelope, question });
+-  const solverSupport = admitSolverSupportFlag({ supportUsage: envelope.supportUsage, assignment, activityRole: envelope.activityRole, districtFeatureOn: solverSupportDistrictOn });
++  // The role is the server's own: the stored question's first, the envelope's only when the question names none.
++  const solverSupport = admitSolverSupportFlag({ supportUsage: envelope.supportUsage, assignment, activityRole: trimmed(question?.activityRole) || envelope.activityRole, districtFeatureOn: solverSupportDistrictOn });
+   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
+   const academicAt = occurredAt === null || occurredAt === undefined
+     ? resolveAcademicOccurrenceAt({ envelope, assignment, ingestedAt })
+diff --git a/tests/integration/solverSupportRecord.test.mjs b/tests/integration/solverSupportRecord.test.mjs
+index 712134de..4d2f4c0e 100644
+--- a/tests/integration/solverSupportRecord.test.mjs
++++ b/tests/integration/solverSupportRecord.test.mjs
+@@ -364,3 +364,91 @@ test('the cost of the switch: districtFeatureEnabled reads nothing from Firestor
+     patched.reverse().forEach((restore) => restore());
+   }
+ });
++
++// ---- The audit's delta on 3b (lanes lead, 2026-12-22 03:17 UTC): the real function, the switch on ----
++// An assignment of its own, so nothing above is touched: a calculator technique item (held while its switch is
++// off, as shipped) and a DOL question. Every document of the student is read before and after.
++const HOLD_ID = `${PREFIX}-assignment-hold`;
++const holdAssignmentDoc = () => ({
++  title: 'Solver support holds', assignedClassIds: [CLASS_ID], schemaVersion: 5,
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++  toolPolicy: { calculator: 'inherit', solverSupport: true },
++  sections: [
++    { id: `${PREFIX}-hold-classwork`, role: 'classwork', title: 'Classwork', questions: [{
++      questionId: `${PREFIX}-tech`, id: `${PREFIX}-tech`, type: 'literal', activityRole: 'classwork', prompt: 'A calculator technique item',
++      solveFor: 'y', acceptedAnswers: ['2x+1'], calculatorTechnique: { technique: 'G9' },
++    }] },
++    { id: `${PREFIX}-hold-dol`, role: 'dol', title: 'DOL', questions: [{
++      questionId: `${PREFIX}-dol`, id: `${PREFIX}-dol`, type: 'literal', activityRole: 'dol', prompt: 'A DOL question',
++      solveFor: 'y', acceptedAnswers: ['2x+1'],
++    }] },
++  ],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} }, dol: { defaultState: 'open', overridesByClassId: {} } },
++});
++// Everything the student owns, in every collection the functions write to, with its subcollections.
++const everythingOf = async (studentId) => {
++  const out = {};
++  const gradeRef = db.collection('grades').doc(studentId);
++  out.grade = (await gradeRef.get()).data() || null;
++  for (const sub of await gradeRef.listCollections()) {
++    // eslint-disable-next-line no-await-in-loop
++    out[`grades/${sub.id}`] = (await sub.get()).docs.map((doc) => [doc.id, doc.data()]).sort();
++  }
++  for (const collection of ['studentSubmissionReceipts', 'studentResponseCheckpoints', 'studentDevicePersistenceReports', 'studentSessionSummaries']) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(collection).where('studentId', '==', studentId).get();
++    out[collection] = snapshot.docs.map((doc) => [doc.id, doc.data()]).sort();
++  }
++  return JSON.parse(JSON.stringify(out));
++};
++const holdEnvelope = ({ actionId, questionIndex, questionId, activityRole, usage }) => ({
++  schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: HOLD_ID, questionIndex, questionId, variantIndex: 0,
++  activityRole, capturedAt: CAPTURED, previousTotalAttempts: 0, record: { totalAttempts: 1, attemptCount: 1, status: 'attempted' },
++  response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, hasClassworkGrade: true, hasDolGrade: false,
++  supportUsage: usage,
++});
++const ingestHold = async (studentId, envelope) => (await fns.ingestStudentSubmissions.run({ ...studentRequest(studentId, { submissions: [envelope] }) })).receipts;
++
++test('3b delta, the switch on: a flagged calculator technique item is held for the teacher, changes no document and logs nothing (an admitted flag and a malformed one)', async () => {
++  await db.collection('assignments').doc(HOLD_ID).set(holdAssignmentDoc());
++  const restoreSwitch = SWITCH_ON();
++  const log = captureLog();
++  try {
++    for (const [name, usage] of [['plain', { solverSupportUsed: true }], ['string', { solverSupportUsed: 'true' }]]) {
++      const id = student(name, 'tech');
++      // eslint-disable-next-line no-await-in-loop
++      await seedStudent(id);
++      // eslint-disable-next-line no-await-in-loop
++      const before = await everythingOf(id);
++      // eslint-disable-next-line no-await-in-loop
++      const receipts = await ingestHold(id, holdEnvelope({ actionId: `${id}-t1`, questionIndex: 0, questionId: `${PREFIX}-tech`, activityRole: 'classwork', usage }));
++      assert.deepEqual(receipts.map(({ disposition, reason }) => ({ disposition, reason })), [{ disposition: 'needs-review', reason: 'calculator-techniques-off' }], `${name}: ${JSON.stringify(receipts)}`);
++      // eslint-disable-next-line no-await-in-loop
++      assert.deepEqual(await everythingOf(id), before, `${name}: no document changes`);
++    }
++    assert.deepEqual(log.lines, [], 'nothing is logged for a held item, whatever the flag');
++  } finally {
++    log.restore();
++    restoreSwitch();
++  }
++});
++
++test('3b delta, the switch on: a flagged DOL question claimed as Classwork is refused (activity-role-mismatch) and changes no document', async () => {
++  await db.collection('assignments').doc(HOLD_ID).set(holdAssignmentDoc());
++  const restoreSwitch = SWITCH_ON();
++  const log = captureLog();
++  try {
++    const id = student('plain', 'dolclaim');
++    await seedStudent(id);
++    const before = await everythingOf(id);
++    const receipts = await ingestHold(id, holdEnvelope({ actionId: `${id}-d1`, questionIndex: 1, questionId: `${PREFIX}-dol`, activityRole: 'classwork', usage: { solverSupportUsed: true } }));
++    assert.deepEqual(receipts.map(({ disposition, reason }) => ({ disposition, reason })), [{ disposition: 'needs-review', reason: 'activity-role-mismatch' }], JSON.stringify(receipts));
++    assert.deepEqual(await everythingOf(id), before, 'no document changes');
++    assert.deepEqual(log.lines, []);
++  } finally {
++    log.restore();
++    restoreSwitch();
++  }
++});
+diff --git a/tests/platform/solverSupportCaller.test.mjs b/tests/platform/solverSupportCaller.test.mjs
+index b3467b1e..cce3aa46 100644
+--- a/tests/platform/solverSupportCaller.test.mjs
++++ b/tests/platform/solverSupportCaller.test.mjs
+@@ -14,6 +14,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { executableSource } from './helpers/sourceContract.mjs';
++import { buildIngestedAttempt, buildSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
+ 
+ const SOURCE = executableSource(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'));
+ const region = (start, end) => {
+@@ -73,3 +74,41 @@ test('(b) 3b adds no query: no line that names the solver support reads or filte
+     assert.doesNotMatch(line, /\.where\(|\.collection\(|\.doc\(|\.get\(|\.getAll\(/, line);
+   }
+ });
++
++// ---- The audit's delta on 3b (lanes lead, 2026-12-22 03:17 UTC): the builder by itself ----
++const QUESTION = (activityRole) => ({ type: 'literal', acceptedAnswers: ['2x+1'], solveFor: 'y', activityRole, questionId: 'q-solve', id: 'q-solve', prompt: 'Solve for y' });
++const SETTING_ON = Object.freeze({ id: 'A1', releaseAt: '2026-09-10', toolPolicy: { solverSupport: true } });
++const flagged = (activityRole, { flag = true, previousTotalAttempts = 0 } = {}) => buildSubmissionEnvelope({
++  actionId: 'a1', kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: 'q-solve',
++  activityRole, capturedAt: Date.parse('2026-09-14T15:10:00Z'), previousTotalAttempts,
++  record: { totalAttempts: previousTotalAttempts + 1, attemptCount: previousTotalAttempts + 1, status: 'attempted' },
++  response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] },
++  ...(flag ? { supportUsage: { solverSupportUsed: true } } : {}),
++});
++const build = (envelope, question, canonicalRecord = null) => buildIngestedAttempt({
++  envelope, assignment: SETTING_ON, question, canonicalRecord, classworkIndices: [0], dolIndices: [0],
++  ingestedAt: Date.parse('2026-09-14T15:12:00Z'), solverSupportDistrictOn: true,
++});
++
++test('the builder by itself: the role is the stored question\'s, so a DOL question sent as "classwork" stores no flag and gives ignored "role" (switch and setting on)', () => {
++  const built = build(flagged('classwork'), QUESTION('dol'));
++  assert.equal(built.record.supportUsage.solverSupportUsed, undefined, 'no flag stored');
++  assert.equal(JSON.stringify(built).includes('solverSupportUsed'), false, 'no flag anywhere in what is built');
++  assert.equal(built.solverSupportIgnored?.reason, 'role');
++  // The envelope's role is read only when the question names none.
++  const roleless = { ...QUESTION('dol') }; delete roleless.activityRole;
++  assert.equal(build(flagged('classwork'), roleless).record.supportUsage.solverSupportUsed, true, 'no role on the question: the envelope\'s');
++  // And a Classwork question admits as before.
++  assert.equal(build(flagged('classwork'), QUESTION('classwork')).record.supportUsage.solverSupportUsed, true);
++});
++
++test('the builder by itself: a finished question sent with the flag returns its record as it stood, unstamped', () => {
++  const finished = { totalAttempts: 3, attemptCount: 3, status: 'correct', variantIndex: 0, isCorrect: true };
++  const withFlag = build(flagged('classwork', { previousTotalAttempts: 3 }), QUESTION('classwork'), finished);
++  const without = build(flagged('classwork', { flag: false, previousTotalAttempts: 3 }), QUESTION('classwork'), finished);
++  assert.equal(withFlag.final, true);
++  assert.deepEqual(withFlag.record, without.record, 'the same record as the same question sent with no flag');
++  assert.equal(JSON.stringify(withFlag.record).includes('solverSupportUsed'), false, 'not stamped');
++  assert.equal(withFlag.record.status, 'correct');
++  assert.equal(withFlag.record.totalAttempts, 3);
++});
+-- 
+2.43.0
+
+
+From 8fc3771feef341613ef0378ff570d652358d05eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 05:03:54 +0000
+Subject: [PATCH 2/2] Solver as a support, slice 3b (audit delta): the re-keyed
+ ledger row and the notes, with the mutation table
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../shared/submissionIngestion.mjs.json       |  4 +--
+ .../notes/solver-support-slice3.md            | 27 +++++++++++++++++++
+ 2 files changed, 28 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index a2d954fe..a32c58b7 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,11 +1,9 @@
+ [
+ {"key":"03c1e67b951031cb","at":"+90","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+-{"key":"1499a43df11b03e8","at":"+575","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+-{"key":"48600e910bb6741b","at":"+661,11","box":"b","what":"the switch's OFF state on the server, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): a submission of a calculator technique item is held for the teacher ('calculator-techniques-off') instead of taking the browser's claim. It acts only on an item naming the technique (toolId/type calculatorTechnique, or a calculatorTechnique block): none exists on main and the tool schema refuses one while off; every other question is ingested as before. A build folds the line away. calculatorTechniqueSwitch.test.mjs ('held for the teacher', 'ingested exactly as before')"},
+-{"key":"5b108acc3f6e1c57","at":"+90","box":"b","what":"imports for the off-state refusal below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueSwitch.test.mjs"},
+ {"key":"811831dae3e542e8","at":"+962,11","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+ {"key":"912139e5979b386b","at":"+570,3","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+ {"key":"9708a6c2660ae209","at":"+840","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+ {"key":"ad86d9c752e66ecc","at":"+929","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"cef74509e42ac7ec","at":"+576,2","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag. Re-keyed by slice 3b's audit delta (was 1499a43df11b03e8): the admission call now reads the role from the stored question first, the envelope's only when the question names none, so the builder by itself refuses a DOL question sent as Classwork"},
+ {"key":"e588393bef297390","at":"+942","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice3.md b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+index c1b6620f..aa6227d7 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice3.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+@@ -13,3 +13,30 @@ The audit's warning, carried into every slice: a Test Cycle has no input of its
+ ## Slice 3b: the caller (`functions/gradingFunctions.js`, the integrator's go-ahead of 2026-12-20)
+ 
+ Every hunk is **(b)**. `ingestStudentSubmissions` and `sweepStudentResponseCheckpoints` read `districtFeatureEnabled("solverSupport", request.auth)` once per request; the scheduled `finalizeStudentResponseCheckpoints` reads it once per run with no caller, inside `withEachDistrict`, so as the stamp reads it. A read the district rules refuse (a sign-in naming an unknown district) is off, never a refusal of the call: `districtWrappedGrading` pins every caller answering as before. The read is the district profile in memory, with no Firestore read (the emulator suite counts the reads). The two helpers take `solverSupportDistrictOn = false` and hand it only to their builder. `applyWorkspaceDraftRecovery` passes nothing, so a recovered draft never admits a flag. The switch is off for every district, so the builders store `main`'s documents (`tests/platform/solverSupportRecord.test.mjs`, `tests/integration/solverSupportRecord.test.mjs`). An ignored flag is logged once, after the transaction commits, with the descriptor (assignment, student, question, attempt index, reason) and never the response. No query is added (`tests/platform/solverSupportCaller.test.mjs`).
++
++## Slice 3b, the audit's delta (lanes lead, 2026-12-22 03:17 UTC): SOLVER-SUPPORT-3B-DELTA
++
++The audit took 3b with this delta. The cut was sound as it stood: nothing wrong is stored on any path the audit drove through the real function. The delta makes the builder hold the role rule by itself, and pins four behaviours that only source-text tests caught before.
++
++1. **Code** (`functions/shared/submissionIngestion.mjs`, the admission call only): the role is `trimmed(question?.activityRole) || envelope.activityRole`. That is the stored question's role first; the envelope's only when the question names none. The checkpoint builder needs no change.
++2. **Builder pin:** a DOL question, an envelope claiming "classwork", the switch and the setting on: no flag stored, and `solverSupportIgnored.reason === 'role'`. A question with no role still takes the envelope's, and a Classwork question admits as before (`tests/platform/solverSupportCaller.test.mjs`).
++3. **Emulator pin, switch on:** a flagged calculator technique item, with an admitted flag and with a malformed one, gives `needs-review` / `calculator-techniques-off`. No document of the student changes, and **nothing is logged** (`tests/integration/solverSupportRecord.test.mjs`).
++4. **Builder pin:** a finished question sent with the flag returns `record` equal to the same question's with no flag, unstamped (`final: true`).
++5. **Emulator pin, switch on:** a flagged DOL question claimed as Classwork gives `needs-review` / `activity-role-mismatch`, with no document changes.
++6. **Ledger:** item 1 changes a line slice 3a boxed. In `submissionIngestion.mjs.json`, 3a's row `1499a43df11b03e8` (+575) is re-keyed as `cef74509e42ac7ec` (+576,2), with 3a's text and a note.
++   - `--check --base` main (`d65260fb`) and `--base` 3a's parent (`90ca2f51`) both exit 0, with every hunk boxed and none gone.
++   - `--base` the delta's own parent (3b's head) also exits 0, but reports one unboxed and one gone row in this file. That is expected: the file's rows belong to 3a, and against 3b's head only the changed line is a hunk.
++
++**The golden is byte-identical** (`solverSupportRecord.test.mjs`, 639 scenarios): with the switch off, every flag is removed before the role is read.
++
++**Mutations, each red by its own behavioural pin:**
++
++| Mutant | Caught by |
++| --- | --- |
++| The role read from the envelope as sent (item 1 reverted) | the builder role pin (item 2) |
++| A finished record stamped (`withSolverSupportRecord(canonical, …)`) | the builder finished-record pin (item 4), and the source pin of the grading-adjacent files |
++| The hold carrying the ignored-flag note | the emulator technique pin (item 3): something is logged |
++| The hold skipped when the flag is present | the emulator technique pin (item 3): the item is ingested |
++| The role check removed (a DOL claimed as Classwork is ingested) | the emulator DOL pin (item 5) |
++
++The emulator pins compare every document of the student before and after. They ran with this suite alone on its own emulator, never beside another suite.
+-- 
+2.43.0
+
