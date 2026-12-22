@@ -34,7 +34,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 
 | Patch | sha256 of the patch | Tree after applying | Result |
 | --- | --- | --- | --- |
-| WRITING-STANDARD | `b60e56d568326563922e630186f76324b0ee9037095ae6887b5ead7459f95b58` | `82471e2e290755640bcd52bb1ebeb7b731485935` | **running, not finished** |
+| WRITING-STANDARD | `b60e56d568326563922e630186f76324b0ee9037095ae6887b5ead7459f95b58` | `82471e2e290755640bcd52bb1ebeb7b731485935` | ledger 0, lint 0, build 0, first load 0, suite 0: 22039 pass, 0 fail, 2 skipped |
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | **running, not finished** |
 | MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `eec82e1a90473559c8b6399db7a61fd37417892c` | **running, not finished** |
 | NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `7fcdc88dd5476203cf043b4aabe3a3544a8439c4` | **running, not finished** |
