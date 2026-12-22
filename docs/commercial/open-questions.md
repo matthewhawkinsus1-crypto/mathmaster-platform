@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q189 | Integrator | May today's student view stop drawing the student navigation while a secure exam (a practice test or a course Test) is running? Today a student can press Grades mid-test and leave with nothing asked and no integrity event. | Yes. | A small patch by the frame lane; its merge is asked by number when audited. |
+| Q190 | Integrator | The five rules for reading trig, log and sum answers in the new courses (radians or degrees said by the question; both sides accepted where one is undefined; unreduced exact values accepted by default; bare arguments read only when there is one meaning; an unread answer uses no try and on a Test is held for the teacher): accept? | Yes to all five. | The new courses' grading of trig, log and sum answers. |
 | Q183 | Integrator | After a worked example closes on Graph a line and Step by step, should the keyboard land on the heading of the work instead of on Hint (both student views)? | Yes. | A small patch by the accessibility fixes lane. |
 | Q184 | Integrator | For support records made before the "Larger text" fix, may the Support Evidence Report say "Larger text: partly provided. Buttons were larger; the question was not." instead of "provided"? No stored record is changed. | Yes. | The report's wording; nothing ships with it before the answer. |
 | Q185 | Integrator | Merge #900 (a reopened graphing calculator draws its lines again; one line; no switch) when its checks are green? | Yes. | The STAAR colour set, which lands after it. |
