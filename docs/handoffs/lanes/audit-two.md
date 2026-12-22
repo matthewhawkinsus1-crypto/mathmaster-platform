@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
+| SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
+| SOLVER-SUPPORT 5B, the panel | **TAKE WITH CHANGES** (two) |
 | GRAB-THE-GRAPH 01 `b5f1e00a8a3e…` | **TAKE WITH CHANGES**, switch off: cut the file again with the lane's own two later commits |
 | GRAB-THE-GRAPH 02 `35f2d278e973…` (CI runs the browser check) | **TAKE**, on top of 01 |
 | Grab the Graph, teacher side | No patch exists and none is needed: no teacher file is changed |
@@ -17,10 +20,87 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
+| The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch) | the same |
 | Transformations Lab in the student app, Grab the Graph on: Continue on the assignment, before scrolling | The question opens part-way down: the equation, the boxes and the top of the grid are under the bars and the pinned task until the student scrolls | yes | student | not known | the in-memory school, one made-up absolute value match |
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SOLVER-SUPPORT CHAIN, cuts 0 to 5B
+
+### What this covers
+
+Branch `claude/lane-solver-anywhere-design` at `3d65e91af`, folder `slice-patches/restack-3c11bfce/`. Base: main `3c11bfcefb1f` (tree `ea6e56bc51e6`). I applied the nine patches in order to a fresh checkout. **Every tree is the lane's, and all nine apply in order on main now, `870b3d781`.**
+
+| Cut | sha256 | Tree on `3c11bfcefb1f` | Tree on `870b3d781` | Verdict |
+| --- | --- | --- | --- | --- |
+| 0-DISTRICT-SWITCH | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` | `eca070dac659` | `994d86f5cfef` | **CONFIRMED** |
+| 1-RESOLVER | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` | `4fe55197bddd` | `75fbacba4700` | **TAKE** |
+| 2-SETUP-CHECK | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` | `4b31bf592847` | `4ae7b61ccd1c` | **TAKE** |
+| 3A-RECORD | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` | `d3b791171866` | `335b31c154ac` | **CONFIRMED** |
+| 3B-CALLER | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` | `747dc165f836` | `e3bf3d51fb8f` | **CONFIRMED** |
+| 4-PREFLIGHT-SETTING | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` | `fe6913a5a1df` | `fad1ba586818` | **CONFIRMED** |
+| 1B-V5-QUESTIONS | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` | `e6b434bf2f7c` | `6af59816a52b` | **TAKE** |
+| 5A-THE-16-QUESTIONS | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` | `9952a7ef8939` | `8e958fda6bb4` | **TAKE** |
+| 5B-PANEL | `e35999ab950be6fd80e42c4c659646ec0315efbb271844315d7de7d330491391` | `1d8166220a89` | `287c2470dd55` | **TAKE WITH CHANGES** (two, below) |
+
+5C, 5D and 5E are held and have no verdict here. I applied them only in scratch, to see 5B on a screen.
+
+**Land them cut by cut.** Each cut's switch ledger exits 0 against its own parent. The nine taken together against main exit 1: 3 hunks with no box and 18 records gone, because 1B, 5A and 5B rewrite lines that cuts 1, 2 and 4 recorded. One pull request squashed from all nine needs those records written again.
+
+### The two changes owed in 5B
+
+1. **The panel tells a student something untrue.** Type `w = -25`, press Start, make no move. The panel says "Your result: w = -25. … This question counts as done with help." No move was made, so nothing is marked and the attempt counts as the student's own. In `src/platform/algebra/solverSupport/SolverSupportPanel.jsx`:
+   - after the `result` state: `const [moved, setMoved] = useState(false);`
+   - in place of `onMoveRef.current = onMove;`: `onMoveRef.current = () => { setMoved(true); onMove?.(); };`
+   - `{result && <SolverSupportResult` becomes `{result && moved && <SolverSupportResult`.
+
+   Tried in a browser: with no move the line is gone; after a real move it shows.
+2. **No test holds the rule that keeps the record honest.** An equation such as `A = p*r^2`, solved for p, goes to a board that does not tell the panel when a move is made. The panel refuses it before Start, which works in the browser. Take that refusal out (`|| relation` in Start's `disabled`) and every solver test stays green. In `tests/platform/solverSupportButton.test.mjs`, after the `onSlip` line, add:
+   - `assert.match(source, /disabled=\{check\.status !== SETUP_STATUS\.READY \|\| relation\}/);`
+   - `assert.match(source, /\{result && moved && <SolverSupportResult/);`
+
+   Tried: 10 of 10 pass with change 1 in; each goes red when its rule is removed.
+
+### Owed before the button is shown to anyone, not before 5B lands
+
+- **The result line prints the program's own text.** After subtracting 9 from both sides of `w + 9 = -16` it says "Your result: w = -(9)-(16)", while the board shows −9 − 16 properly. I did not try a mend.
+
+### For the owner, before the district switch is ever on
+
+- **Second tries.** A student solves the question with the solver, types the answer wrongly, and submits: that try counts as done with help. The finished board stays open. They copy the answer correctly and submit again: that try counts as their own work. This follows the rule already agreed, "a new attempt starts clear", but the board used to close after a wrong answer and now stays. **Question: should the second try also count as done with help while the finished board is still open?** I suggest yes.
+
+### The five things you asked me to read hardest
+
+1. **First load, by content, names held still, every switch off: 0 / 0 / 0, no file changed, after each of the nine cuts.** Also for the whole chain on `870b3d781`. Cuts 1, 2, 3A, 3B, 1B, 5A and 5B each build the same site as the cut before. Only two cuts change any content, all of it in files loaded later: cut 0 (`assignmentAiService` +97 characters, `districtProfile` +103) and cut 4 (the Pre-Flight window, 168,581 to 171,425 characters). So the site is not byte for byte main's after cut 0; that was already so in the chain your first audit confirmed.
+2. **The server drops the mark with the district switch off.** 639 scenarios through the real builders, main against the chain: 0 differ with the switch off, 0 with it not passed, 16 with it on, all Classwork or Practice. The switch comes from the server's reading of the district, never from the request.
+3. **The rework changes no behaviour.**
+   - The rules, old chain (as cut for `d542afea`, on `53cb8403`) against new at cut 1B: 23,763 questions (1,849 from 70 compiled lesson files, the rest every question-shaped entry in the repository's lesson and bank files) in 112 settings each, 2,661,456 answers, **0 differ**.
+   - The label reader on 106,097 texts: 0 differ.
+   - The set-up check on 45,827 equations with four letter choices: 0 of 183,308 differ.
+   - Before its modules are handed in, the rules answer no.
+   - 5B then changes the set-up check once, on purpose: `2f(x)` is now read as function notation and refused with advice. 2,032 of the 183,308 change, every one with a digit before f, g or h.
+4. **The 16 are exactly the 16.** 19 were admitted before 5A and 16 after. The three that leave are the delivery driver (its prompt prints the inequality) and the locker plans in both DOL 5 reviews (they use a graph they carry). Of the 16, 11 print the equation or system and 5 are stories. I also made the versions students receive, 4,924 of them: none gets a different answer from its stored question.
+5. **Cut 0 stands on main without E1.** It applies to plain main, its tests pass there, and every district is off.
+
+### The unchanged cuts
+
+Patch-ids of code and tests, records left out, against the confirmed chain: 0 `82d5aa97d05d`, 3A `0d794a82c72a`, 3B `c028365f58f3`, 4 `2f8c3892eea5`. All four are the same in both chains. I read no further into them than point 2 needed.
+
+### Tests and planted faults
+
+- Solver, district and gate tests after each cut: all pass. On the whole chain, 734 of 734.
+- Lint 0 on `870b3d781`.
+- **Full platform suite on the whole chain over `870b3d781`: still running as I write.** Its result goes here when it ends.
+- 20 faults planted in 1, 2, 1B, 5A and 5B: 18 caught. Missed: the refusal in change 2, and the line that remembers a move when a student leaves and comes back. The second has a scene in the held 5E browser check; I did not run that check against the fault.
+- The panel on its own page at 1366x768, no touch: the caret goes to the equation box; Start works by keyboard; inequalities, squares, half-typed sides and function notation are each refused in plain words; no page error.
+- With 5C to 5E on in scratch, the lane's browser check: 11 of 11 cases, phone and laptop.
+
+### Still the lane's
+
+- Its long gates: rules, callable boundaries, isolation, challenge-finish. I ran no emulator suite, no `build:firebase` and no `tests/tools`.
+- The two changes above, then 5B's file cut again.
 
 ## The three import faults: none is there to read (22 December 2026, about 22:25 UTC)
 
