@@ -9,6 +9,7 @@ Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twel
 ## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): IN PROGRESS, nothing against it so far
 
 sha256 `2c4d0b4245a7`, tree `861d0fa00c97` on main `dd63511ff`: both match.
+My runs so far: 1,426 tests in the 141 related files pass, and the ledger and lint pass.
 **No verdict yet:** the browser drivers, the build and the first-load check are queued. What reading and the small tests show:
 
 - **The teacher's screens are silent.** The one place that makes a host sound returns nothing with `LIVE_CHALLENGE_HOST_SOUND` off, the audio controls are gone from the console and the projector, and the practice and dry-run screens pass no sound.
@@ -42,7 +43,7 @@ It is a check on lesson files in the repository, and it stops only a developer's
 
 ## Operations fix wave (`claude/lane-review-operations` at `4d3bab2ed`)
 
-**IN PROGRESS: the verdicts below are provisional.** The platform suite and most emulator suites are still running.
+**IN PROGRESS: the verdicts below are provisional.** The platform suite and three browser drivers are still running.
 
 All six sha256 values match the lane's README, and all six trees match when applied in order on `dc3ce3280282`.
 **On main `30508f5c2ae3` the wave does not apply with `git am`:** patch 2 stops at its second commit, because main now has its own switch-ledger
@@ -54,7 +55,7 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
 | 1 | SIGN-IN-GUIDE | `0d4b61818f6e` | `17aa1e21ae93` | **TAKE** | Nothing. Applies on main as it is (tree `397d8e5c5b0c`) |
 | 2 | LOGGER-MESSAGE-KEY | `b3a2fc33ef4c` | `e62c26ef9d96` | **TAKE WITH CHANGES** | Re-cut on current main, both sides' ledger entries kept; update the district jobs suite (below) |
 | 3 | WEEKLY-PATH-FAILS-LOUD | `e98b04f40dac` | `6dd97ad61e5c` | **TAKE WITH CHANGES** | Re-cut; update the district jobs suite; two test gaps (below) |
-| 4 | CLASSROOM-TOKEN-REVOKED | `de8610e9a28e` | `6aa9087df254` | **TAKE WITH CHANGES** | Re-cut; the two Classroom stubs (below) |
+| 4 | CLASSROOM-TOKEN-REVOKED | `de8610e9a28e` | `6aa9087df254` | **TAKE WITH CHANGES** | Re-cut; the Classroom stubs of two suites (below) |
 | 5 | RUNBOOKS | `457e0cb22b3d` | `60219e76dd4f` | **TAKE WITH CHANGES** | Four changes to `restore-one-student.md` (below) |
 | 6 | DESIGNS | `9d8b134ef916` | `3ef5887497c3` | **TAKE** | Nothing. Options only; its three questions are the owner's |
 
@@ -88,6 +89,11 @@ The product behaviour looks right; the suite has to be updated with the patches.
 The suite's Classroom stubs have no `noteRevokedAuthorization`, so both grade triggers throw. The deployed module has it, so this is a test gap, not a product fault.
 With that function added to the stubs in `canonicalPersistenceHarness.mjs` and `testCycleCertificationHarness.mjs`, in a scratch copy, the file passes 7 of 7. **Owed with patch 4.**
 
+### The callable boundaries suite goes red for the same reason (patch 4)
+
+`test:callable-boundaries:emulator`, with the wave on main: 98 pass, 3 fail (tests 58, 60 and 62, `classroomReconcileRuns.test.mjs`). Plain main: 101 of 101.
+Its stub refuses any call no test expects, `noteRevokedAuthorization` included. With that call answered, in a scratch copy: 101 of 101. **Owed with patch 4.**
+
 ### Planted faults
 
 Red, as they should be: the job no longer fails; the mark removed from the whole-lesson trigger, the section trigger and the weekly sync (one each); any refusal marks the connection; one logger field put back; an address put back in the guide.
@@ -97,7 +103,8 @@ Green, so not held: the two named under 3.
 
 - Done: the switch ledger for each patch against its parent, with the worktree at the patch's head, and for the stack on main: all pass. Lint on main: no errors seen in the output I kept, warnings only.
   `tests/tools` on main: 2,029 pass, 0 fail. The four test files the patches add or change, on the lane's base: 20 pass, 0 fail.
-  Emulator suites on main: teacher tokens 4 pass; lesson import 6 pass; district jobs as above.
-- Running: `npm run test:platform` on main, and about 20 other emulator suites.
-  Classroom push drain and callable boundaries exited 2 when two emulators started together; they are being run again alone and count as not run until then.
-- Not run: the browser drivers these patches can reach (the workflows `live-challenge-option-b` and `student-pass3-emulator-journeys`); any Google or production call.
+  Emulator suites, with the whole wave on main, all passing: teacher tokens 4, lesson import 6, callable isolation 5, Classroom push drain 6, grade authority 14, Test Cycle certification 41, canonical persistence 35, Warm-Up reopen 1,
+  secure exam auto-finalize 11, secure exam navigation 26, Classroom re-grade report 7, district guard 11, account merge 7, student deletion 47, roster link 20, record district 13, Live Challenge launch 11, Graph the Line launch 4, demo people writer 21, two-district rehearsal 28, My Math Path journey 12.
+  Red: district jobs, Live Challenge finish, callable boundaries, each explained above.
+- Running or queued: `npm run test:platform` on main (no failure in the first 14,000 tests); three browser drivers (`testCycleLifecycleQa`, `testCycleRichToolQa`, `liveChallengeShellQa`).
+- Not run: the other browser drivers of `live-challenge-option-b` and `student-pass3-emulator-journeys`, which on the server side meet only the log-field renames; the rules suite (no rules change); the emulator suites not named here; any Google or production call.
