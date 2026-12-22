@@ -8,7 +8,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 4 | Home | Audit seven: **take**, after slice 3. `SV-4-2b-estimate.patch` adds "estimate" to the projected TEAMS grade (the integrator's ruling). Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | Taken by the integrator, to land with 2b. Cut again on the new `05-A`; full suite not run yet on this cut, then the audit. Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
 | 4, Home on demand | Switch on: only the Home that is drawn is loaded; first load 697,452, under by 12,175 | Patch cut, last in the stack. Full suite: 4 failures, none from it (2 from the old `05-A`, 2 from slice 6). Final cut and rerun wait for the new `05-A`. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
-| After 3 and 4 land | Late Pass code, points celebration and build stamp fetched after Home has drawn; the TEAMS grade stays | Agreed by the integrator, not started. Needs a browser check: first paint unchanged, Late Pass appears without a press |
+| 4, first draw | Home and its frame in the first draw: the first assignment about 0.5 to 0.75 s sooner, still up to 0.2 s later than today's | Working, not gated: `SV-4-2c-first-draw.patch`. Replaces the later-loading patch agreed before. Recommended to land last, with Home on demand; cut again there. Notes: `slice-patches/SV-4-2c-first-draw-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
@@ -50,4 +50,4 @@ With slice 1c, the pop-up no longer slides under a name bar and there is one hea
 ## Owed before the switch goes on
 
 - **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens. Tried on 22 December in a scratch copy with `A11Y-M` at `c57558e38` and the rules out: laptop, phone and laptop at 200% pass. On a 360-wide phone at 200% with larger text and an open Warm-Up, App's sticky Warm-Up banner and the notice cover the page; reported to that lane.
-- **Time to the first assignment.** The new Home shows it about 0.6 s later than today's (places lane's timing). Target: no later than today, laptop and phone. Next patch, on top of slices 3 and 4.
+- **Time to the first assignment.** Target: no later than today's. After `SV-4-2c` it is 184 ms later on the slow Chromebook setting and 177 on the phone's (before: 952 and 670). To be timed again on the finished stack, then the integrator or the owner decides.
