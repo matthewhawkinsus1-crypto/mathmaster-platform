@@ -22,12 +22,7 @@
 | **My Math Path banks** | 3,337 question designs that make new numbers each time | Sometimes. See below |
 | Older drafts, sample lessons and the scripts that build the banks | 444 files in all, counting the rows above | They repeat the same content |
 
-**The two secure Tests:**
-
-| Test | Designs | Versions | Where its students' questions come from |
-| --- | ---: | ---: | --- |
-| Algebra I, District DOL 2 retest | 13 | 832 | Only the published bank |
-| Algebra II Honors, Polynomials and Radicals: Test, Corrections and Retest | 32 | 2,909 | Only the published bank: all 32 designs its plan names |
+**The two published secure Tests** are not named here, because this page is public too. The owner gets their names by message. All 45 designs their plans use are published.
 
 **When My Math Path counts:** when the weekly grade is sent to Google Classroom, when a Live Challenge stands in for the Warm-Up, and when a teacher builds a secure Test from Path questions. Practice tests (SAT, ACT, TSIA2, ASVAB: 2,176 of the designs) use these banks too, but are not graded. The numbers in Path questions change each time, so they are less exposed.
 

@@ -5,7 +5,7 @@
 
 ## The short answer
 
-1. **Yes, the answers are on the student's Chromebook today.** They arrive at sign-in, before the Exit Ticket opens. In my test, so did the answers to a quiz scheduled three days ahead.
+1. **Yes, the answers are on the student's Chromebook today.** In our lesson files, 119 of 136 Exit Ticket questions carry a stored answer. Quizzes work the same way.
 2. **The server can keep them.** It would build each student's question, remove the answer, send the rest, and do the marking. It already does the marking.
 3. **One thing changes for students.** Today an Exit Ticket says "Correct!" or "Incorrect" at once, even offline. After the change, that word comes from the server, so it needs a connection. The Quiz looks the same as today.
 4. **It is eight small slices, about 9 working days for a lane** (my range is 8 to 12), then two school weeks of watching before it is on for everyone.
@@ -13,11 +13,11 @@
 
 **To say yes to everything recommended here: "Yes to questions 1 to 5" (at the end).**
 
-**DOL and Exit Ticket are one thing.** You asked about three activities. The code has two: the role `dol`, which it names "Exit Ticket / DOL", and the role `quiz`. The District DOL 2 *retest* is a secure Test, and no key reaches the browser there.
+**DOL and Exit Ticket are one thing.** You asked about three activities. The code has two: the role `dol`, which it names "Exit Ticket / DOL", and the role `quiz`. A District DOL *retest* is a secure Test, and no key reaches the browser there.
 
 ## 1. What reaches the browser today
 
-I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Answers reached the device at sign-in, for work not yet open, and Log Out did not clear them. On a shared Chromebook that matters.
+I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Answers of every kind in the table below reached the device, for both activities.
 
 **This repository is public, so this page gives kinds and counts only.** The field-by-field detail and the measuring scripts are not here; the lanes lead can have them by message.
 
@@ -147,7 +147,7 @@ Every slice ships behind a switch that is off. **With the switch off, the built 
 
 **4. The student screen.**
 - Files: `src/app/student/gradingControls.js`, `assignmentWorkspaceView.jsx`, `src/QuestionEngine.jsx`, `src/MultiAnswerGrader.jsx`, `src/platform/interaction/answerShapeGuard.js`, `src/platform/interaction/answerFormatHints.js`, the systems workspace and function characteristics screens, a new service and a new device store, both loaded only with a lesson.
-- Tests: open, drop the connection, answer, return. After log out, no answer is left on the device.
+- Tests: open, drop the connection, answer, return. No answer is on the device at any point.
 - Risk: medium. **First-load size is measured by content.** Nothing may be added to it.
 
 **5. Teacher screens.**
@@ -169,7 +169,7 @@ Every slice ships behind a switch that is off. **With the switch off, the built 
 
 ### Turning it on
 
-Demo school first. Then the Quiz, because nothing changes on screen. Then Exit Tickets for one teacher for a school week, comparing marks. Then everyone. Browsers that already hold a lesson lose the answers when they next sync it.
+Demo school first. Then the Quiz, because nothing changes on screen. Then Exit Tickets for one teacher for a school week, comparing marks. Then everyone.
 
 ## 5. What people would notice
 
