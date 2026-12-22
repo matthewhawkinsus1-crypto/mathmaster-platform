@@ -1,0 +1,31 @@
+// AUDIT SCRIPT (docs/handoffs/lanes/built-in-ai-audit.md). Reads the product, changes nothing, calls no AI.
+const R=new URL('../../',import.meta.url).href;
+const {compileAuthoringIntentV5}=await import(R+'src/platform/contract/authoringIntentV5.js');
+const {buildAssignmentV5PreflightModel}=await import(R+'src/platform/preflight/assignmentV5PreflightModel.js');
+const {gradeToolWork}=await import(R+'functions/shared/serverGrading/serverResponseGrading.mjs');
+const std={algebra2:'A2.7E'};
+const run=(label,q)=>{let r;try{r=compileAuthoringIntentV5({schemaVersion:5,assignment:{title:'t',courseId:'algebra2',instructionalPurpose:'lesson',gradingPurpose:'classwork'},sections:[{role:'classwork',title:'C',questions:[{standard:'A2.7E',dok:2,difficultyBand:2,...q}]}]})}catch(e){console.log(label,'| REFUSED',e.message.replace(/\s+/g,' ').slice(0,200));return}
+ const c=r.package.sections[0].questions[0];const m=buildAssignmentV5PreflightModel(r.package,{isNewAssignment:true});
+ const {prompt,standard,dok,difficultyBand,studentActions,questionWeight,questionWeightBasis,...own}=c;
+ console.log(label,'|',m.errors.length?'BLOCKED '+m.errors[0].slice(0,160):'PASSES warnings='+JSON.stringify(m.warnings).slice(0,150),'|',JSON.stringify(own).slice(0,260));return c;};
+const f=run('factor expression',{prompt:'Factor x^2 + 7x + 12.',studentActions:['factorPolynomial'],expression:'x^2 + 7x + 12',answer:'(x+3)(x+4)'});
+run('factor polynomial string',{prompt:'Factor x^2 + 7x + 12.',studentActions:['factorPolynomial'],polynomial:'x^2 + 7x + 12',answer:'(x+3)(x+4)'});
+run('factor polynomial obj',{prompt:'Factor x^2 + 7x + 12.',studentActions:['factorPolynomial'],polynomial:{coefficients:[1,7,12]}});
+run('factor coefficients',{prompt:'Factor x^2 + 7x + 12.',studentActions:['factorPolynomial'],coefficients:[1,7,12]});
+run('factor cubic GCF',{prompt:'Factor 3x^3 - 12x completely.',studentActions:['factorPolynomial'],polynomial:{expression:'3x^3-12x'},answer:'3x(x-2)(x+2)'});
+run('sequence terms',{prompt:'Find the 10th term of 5, 8, 11, 14.',studentActions:['findSequenceTerm'],sequence:{terms:[5,8,11,14]},answer:'32'});
+run('sequence type first diff',{prompt:'Find the 10th term of 5, 8, 11, 14.',studentActions:['findSequenceTerm'],sequence:{type:'arithmetic',first:5,difference:3},targetN:10,answer:'32'});
+run('sequence list',{prompt:'Write an explicit rule for 5, 8, 11, 14.',studentActions:['writeExplicit'],terms:[5,8,11,14],answer:'a_n=5+3(n-1)'});
+run('inverse string',{prompt:'Find the inverse of f(x) = 3x - 7.',studentActions:['findInverse'],function:'f(x) = 3x - 7',answer:'(x+7)/3'});
+run('inverse fn obj',{prompt:'Find the inverse of f(x) = 3x - 7.',studentActions:['findInverse'],function:{family:'linear',m:3,b:-7},answer:'(x+7)/3'});
+run('compose',{prompt:'Find f(g(x)) for f(x)=2x+1 and g(x)=x-4.',studentActions:['composeFunctions'],functions:{f:'2x+1',g:'x-4'},answer:'2x-7'});
+run('parabola equation',{prompt:'Find the focus of y = (1/8)(x-2)^2 + 3.',studentActions:['analyzeParabolaGeometry'],equation:'y = (1/8)(x-2)^2 + 3',answer:'(2,5)'});
+run('complex string',{prompt:'Find the modulus of 3 + 4i.',studentActions:['analyzeComplex'],expression:'3+4i',answer:'5'});
+run('log bridge',{prompt:'Rewrite 2^5 = 32 as a logarithm.',studentActions:['exponentialLogBridge'],equation:'2^5=32',answer:'log_2(32)=5'});
+run('ineq system',{prompt:'Graph y > x + 1 and y <= -2x + 4.',studentActions:['solveInequalitySystem'],inequalities:['y > x + 1','y <= -2x + 4']});
+run('ineq system constraints',{prompt:'Graph y > x + 1 and y <= -2x + 4.',studentActions:['solveInequalitySystem'],system:['y > x + 1','y <= -2x + 4']});
+run('row reduce',{prompt:'Row reduce the augmented matrix.',studentActions:['rowReduce'],matrices:{A:{rows:[[1,2,5],[3,-1,1]]}}});
+run('orderedPair',{prompt:'What point is the vertex of y=(x-2)^2+3?',studentActions:['stateOrderedPair']});
+run('solve only in prompt',{prompt:'Solve 2x + 3 = 11.',studentActions:['solveStepByStep']});
+run('solve only in prompt w answer',{prompt:'Solve 2x + 3 = 11.',studentActions:['solveEquation'],answer:'4'});
+run('fraction',{prompt:'What is 1/2 + 1/3?',studentActions:['fractionAnswer']});
