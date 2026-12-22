@@ -852,13 +852,20 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
 
 // B's end, with the real tools, shared by 5a2 to 5a4.
 const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
-const markEnded = () => {
-  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+const markEnded = async () => {
+  // A real district is marked with today's UTC date only (Q138): the earlier day is refused.
+  const earlier = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+  assert.equal(earlier.status, 1, earlier.stdout);
+  assert.match(earlier.stderr, /is earlier than today/);
+  const today = new Date().toISOString().slice(0, 10);
+  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today]);
   assert.equal(dryMark.status, 0, dryMark.stderr);
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
-  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today,
     '--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
   assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+  // THE FIXTURE: 60 days pass (a rehearsal cannot wait them), written straight to the record, not through a tool.
+  await db.doc(`districts/${B}`).update({ endedAt });
 };
 const exportB = () => {
   const dir = newOut('export-b');
@@ -883,7 +890,7 @@ test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8)
   assert.equal(complete.status, 0, `${JSON.stringify(backfilled)}\n${complete.stdout}`);
   assert.equal(complete.report.withoutDistrict, 0);
   assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
-  markEnded();
+  await markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
   saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
 });

@@ -13,10 +13,10 @@ import {
 } from '../../scripts/lib/demoPeopleWriter.mjs';
 import { DEMO_FIRST_NAMES, DEMO_LAST_NAMES } from '../../scripts/lib/demoPeopleNames.mjs';
 import { readDistrictProfileFile } from '../../scripts/lib/districtProfileFile.mjs';
-import { districtRecordWrites } from '../../scripts/lib/districtRecordWriter.mjs';
+import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
 import { ACCOUNTS_CODES, READINESS_REPORT_KIND, RECORD_CODES } from '../../scripts/lib/districtReadiness.mjs';
 import { JOB_WALKED_COLLECTIONS } from '../../functions/shared/districtTenancy.mjs';
-import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
 
 // The three callables' own literals on main, copied from functions/accountsFunctions.js (setTeacherAccess, saveClass,
@@ -61,11 +61,14 @@ const planOf = (overrides = {}, project = PROJECT) => {
 const demoRecord = ({ demo = true, domains = [DOMAIN], status = 'active' } = {}) => {
   const read = readDistrictProfileFile(JSON.stringify({
     id: DEMO_DISTRICT_ID, name: 'MathMaster Demo District', shortName: 'Demo District', state: 'Texas',
-    identity: { allowedEmailDomains: domains }, ...(demo ? { demo: true } : {}),
+    identity: { allowedEmailDomains: domains }, demo: true,
   }));
   assert.deepEqual(read.problems, []);
   const [record, settings] = districtRecordWrites(read.profile, { demo: read.demo, status });
-  return { id: DEMO_DISTRICT_ID, record: record.data, settings: settings.data };
+  // The writer refuses to make this id without demo: true, so a record without the mark (one edited by hand) is
+  // made by taking it off.
+  const { demo: _mark, ...unmarked } = record.data;
+  return { id: DEMO_DISTRICT_ID, record: demo ? record.data : unmarked, settings: settings.data };
 };
 
 const READY_SWITCHES = Object.freeze({
@@ -235,6 +238,26 @@ test('the receipt names nobody: no email, no id, no name (guard 14)', () => {
   for (const name of [...DEMO_FIRST_NAMES, ...DEMO_LAST_NAMES]) assert.equal(receipt.includes(`"${name}`), false, name);
 });
 
+test('an id that only looks like the demo district\'s is not it: refused when marked, and it waits 30 days', () => {
+  for (const id of ['mathmaster-demo2', 'mathmaster-demo-isd', 'my-mathmaster-demo', 'mathmasterdemo']) {
+    const { profile } = readDistrictProfileFile(JSON.stringify({ id, name: 'Z', shortName: 'Z', state: 'Texas' }));
+    assert.throws(() => districtRecordWrites(profile, { demo: true }), refused(/may be marked demo: true/), id);
+    assert.equal(districtRecordWrites(profile)[0].data.retention.purgeAfterEndDays, 30, id);
+  }
+});
+
+test('with no list passed, as every real caller does, the program\'s own list is consulted, and it does not hold the demo', () => {
+  // The default cannot be seen from outside while the shipped list holds no demo, so it is pinned where it is written.
+  assert.match(districtRecordWrites.toString(), /programIds = programDistrictIds\(\)/);
+  assert.equal(programDistrictIds().includes('mathmaster-demo'), false);
+});
+
+test('the receipt\'s note names the way back that works on the demo district', () => {
+  const { note } = receiptOf({ plan: planOf(), journal: { committed: [0, 1], startedAt: 's', finishedAt: 'f' }, outcome: 'written', operator: 'O', tool: {} });
+  assert.match(note, /end mark, export and purge-district-data for the students, classes and staff records, then purge-district-accounts/);
+  assert.doesNotMatch(note, /purge-students/);
+});
+
 test('a profile file marks a demo district only with demo: true, and every other record is unchanged by the mark', () => {
   const file = { id: 'district-z', name: 'Z', shortName: 'Z', state: 'Texas' };
   assert.match(readDistrictProfileFile(JSON.stringify({ ...file, demo: false })).problems.join(' '), /demo, when given, must be true/);
@@ -242,8 +265,51 @@ test('a profile file marks a demo district only with demo: true, and every other
   assert.equal(plain.demo, false);
   const [record] = districtRecordWrites(plain.profile, {});
   assert.equal(Object.hasOwn(record.data, 'demo'), false, 'a record that is not a demo has no demo field at all');
+  // The mark is the demo district's alone (Q121): any other id that says demo: true is refused, not written without it.
   const marked = readDistrictProfileFile(JSON.stringify({ ...file, demo: true }));
-  assert.equal(districtRecordWrites(marked.profile, { demo: marked.demo })[0].data.demo, true);
+  assert.throws(() => districtRecordWrites(marked.profile, { demo: marked.demo }), /Only the demo district "mathmaster-demo" may be marked demo: true, and "district-z" is not it\. Nothing was written\./);
+  const own = readDistrictProfileFile(JSON.stringify({ ...file, id: DEMO_DISTRICT_ID, demo: true }));
+  assert.equal(districtRecordWrites(own.profile, { demo: own.demo })[0].data.demo, true);
+});
+
+/* ---- the demo district's 0-day wait (Q121) ---- */
+
+const profileNamed = (id, extra = {}) => readDistrictProfileFile(JSON.stringify({ id, name: 'Made Up', shortName: 'Made Up', state: 'Texas', ...extra }));
+const refused = (message) => (error) => error.name === 'DistrictRecordRefused' && message.test(error.message) && error.message.endsWith('Nothing was written.');
+
+test('the demo district, marked demo: true, is written with a 0-day wait; every other record keeps 30', () => {
+  const demo = profileNamed(DEMO_DISTRICT_ID, { demo: true });
+  assert.equal(districtRecordWrites(demo.profile, { demo: demo.demo })[0].data.retention.purgeAfterEndDays, 0);
+  assert.equal(districtRecordWrites(profileNamed('example-isd').profile)[0].data.retention.purgeAfterEndDays, 30);
+  assert.equal(districtRecordWrites(resolveDistrictProfile())[0].data.retention.purgeAfterEndDays, 30);
+});
+
+test('another district that says demo: true is refused', () => {
+  const file = profileNamed('example-isd', { demo: true });
+  assert.throws(() => districtRecordWrites(file.profile, { demo: file.demo }), refused(/Only the demo district "mathmaster-demo" may be marked demo: true, and "example-isd" is not it/));
+});
+
+test('the demo id without demo: true is refused', () => {
+  assert.throws(() => districtRecordWrites(profileNamed(DEMO_DISTRICT_ID).profile), refused(/"mathmaster-demo" is the demo district: its profile must say demo: true/));
+});
+
+test('the demo id in the program\'s own list of real districts is refused, marked or not', () => {
+  const programIds = [FIRST_DISTRICT, DEMO_DISTRICT_ID];
+  const demo = profileNamed(DEMO_DISTRICT_ID, { demo: true });
+  for (const options of [{ demo: true }, {}]) {
+    assert.throws(() => districtRecordWrites(demo.profile, options, { programIds }), refused(/is in the program's own list of districts: a real district, never the demo/));
+  }
+});
+
+test('0 days asked for any district but the demo is refused', () => {
+  assert.throws(() => districtRecordWrites(profileNamed('example-isd').profile, { purgeAfterEndDays: 0 }), refused(/may wait 0 days before its records are deleted, and "example-isd" is not it/));
+  assert.throws(() => districtRecordWrites(resolveDistrictProfile(), { purgeAfterEndDays: 0 }), refused(/may wait 0 days/));
+});
+
+test('the writer refuses before it reads or writes anything', async () => {
+  const file = profileNamed('example-isd', { demo: true });
+  const db = new Proxy({}, { get: () => { throw new Error('the database was touched'); } });
+  await assert.rejects(writeDistrictRecord({ db, profile: file.profile, options: { demo: true }, execute: true }), refused(/may be marked demo: true/));
 });
 
 test('at --execute against a live project, the checkout must be exactly what the deployed functions run (guard 16)', async () => {

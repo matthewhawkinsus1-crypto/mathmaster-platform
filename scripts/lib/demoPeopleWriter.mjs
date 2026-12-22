@@ -17,8 +17,9 @@
 // Nothing is overwritten and nobody is moved: every write is a create, every path is read again at
 // --execute (W8). It deletes nothing, mints no sign-in and writes no credential, class code or work.
 //
-// Its way back is the existing tools' (the design, section 3): purge-students --district <demo> for the
-// students, and the end mark, export and purge-district-data for the classes and staff records.
+// Its way back is the existing tools': the end mark, export, purge-district-data (students, classes and staff
+// records alike) and purge-district-accounts. Not purge-students: it refuses a district that is not in the
+// program's own list. The demo record waits 0 days (districtRecordWriter.mjs), so this can be done the same day.
 //
 // Pure where it can be: the plan, the shapes and the guards below read nothing. The reads and the writes
 // are in `gatherFacts` and `writePlan`, which take the Admin SDK's Firestore as `db`.
@@ -37,11 +38,11 @@ import { DISTRICT_FIELD, JOB_WALKED_COLLECTIONS, jobWalksReadiness } from '../..
 import { DEMO_FIRST_NAMES, DEMO_LAST_NAMES } from './demoPeopleNames.mjs';
 import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH } from './districtReadiness.mjs';
 import { reportFactsReasons } from './districtRulesFlag.mjs';
-import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 import { deploymentVouches } from './deploymentVouches.mjs';
 
 /** The one district this tool writes to (W1). Made up; not in the program's own list. */
-export const DEMO_DISTRICT_ID = 'mathmaster-demo';
+export { DEMO_DISTRICT_ID };
 
 /** The made-up student ids: nine digits, in this block only (W7; the design, section 5, decision 2). */
 export const DEMO_STUDENT_ID_RANGE = Object.freeze({ first: 900000000, last: 900009999 });
@@ -476,7 +477,7 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
   operatorName: operator,
   note: 'The rules deployed cannot be seen by this tool: it read the rules\' flag only. '
     + 'The audit entries it wrote name the demo teachers\' addresses and the made-up students, and the first district\'s administrator\'s audit screen (listAdminAuditLog) has no district filter yet: that administrator sees them until it gains one. '
-    + 'Its way back: purge-students --district for the students; the end mark, export and purge-district-data for classes and staff records.',
+    + 'Its way back: the end mark, export and purge-district-data for the students, classes and staff records, then purge-district-accounts for the sign-in accounts.',
 });
 
 /**
