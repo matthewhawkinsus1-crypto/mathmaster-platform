@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q201 | Integrator | Merge #918 (the Honors builder button is turned off in Pre-Flight, with words that say so; no stored lesson changes) and #919 (the answer reader accepts function names in their written forms), each when green? | Yes to both. | The built-in AI patches build on #918. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
