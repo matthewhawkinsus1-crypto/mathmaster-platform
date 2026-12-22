@@ -11,6 +11,28 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 14:21 UTC: the audit's verdicts, and a correction to my note on the mastery rule
+
+**Verdicts** (from the lanes lead, 14:24 UTC; its audit read each on `main` `c874fbe1d87f`, in order). These three files are not changed again:
+
+| Slice | Verdict | sha256 | Tree |
+| --- | --- | --- | --- |
+| S1-GOAL-NEEDS-EVIDENCE | TAKE | `0c185f66…c2652e` | `e78c529ecc00` |
+| E1 | CONFIRMED, base only | `da745444…6670cc` | `a9ec144552d0` |
+| E2 | TAKE | `c5c827cf…1e2cba` | `a3814ff31d93` |
+
+The lanes lead runs the full gates on the fix's tree. E1 and E2 are taken, and are not for `main` before Friday 8 January 2027.
+
+**Correction.** I wrote that three right Test answers and one wrong DOK-3 answer in a Live Challenge give Mastered. **That does not happen:** a Live
+Challenge answer is stored with no DOK (`functions/shared/liveChallengeEvidence.mjs`, `dok: null`), so it is never the DOK-3 question the rule
+asks for. I had put a DOK on it in my search without checking how it is stored. As it is really stored, my example stays at Secure.
+**The finding itself stands,** confirmed by the audit through the real trigger. What does happen, run again here through the real scorer:
+- six right answers at DOK 2, then **one wrong at DOK 3**: 86, Mastered;
+- three right at DOK 3 on a Test, then **a wrong Live Challenge answer** as the fourth question: 86, Mastered.
+
+The wrong example is also in the notes inside `S1-GOAL-NEEDS-EVIDENCE.patch` (`docs/plans/switch-ledger/notes/goal-setting-build.md`), which is audited and not
+touched; this section is its correction. The rule is the owner's question, through the integrator. No patch from this lane, and no goal code works round it.
+
 ## 2026-12-22 13:55 UTC: E1 and E2 re-cut on S1-GOAL-NEEDS-EVIDENCE (`slice-patches/evidence/`)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.
@@ -68,8 +90,8 @@ two of them on the emulator as well. The whole platform suite has not been run o
 - Every start, aim and end is listed with its verdict. From every level a goal can start at, reached and moved up now mean a higher level.
 - Every sequence of up to five answers was put through the real scorer. A wrong answer never raises Needs Attention or Developing.
 - **It can raise Secure to Mastered, and that is the platform's mastery rule, not the goals'.** The rule wants a fourth question and a DOK-3
-  question on record, right or wrong. Three right Test answers and one wrong DOK-3 answer in a Live Challenge give an estimate of 86 and
-  Mastered. The estimate must still be 85 or more. **Reported, not changed:** that rule is on every mastery screen.
+  question on record, right or wrong. ~~Three right Test answers and one wrong DOK-3 answer in a Live Challenge give an estimate of 86 and
+  Mastered.~~ **That example was wrong; see the correction in the section above it, "The audit's verdicts".** The estimate must still be 85 or more. **Reported, not changed:** that rule is on every mastery screen.
 
 **What it changes above it:** E1's code does not change (it uses the same verdict). E2's card words its aim by the same rule, in its re-cut.
 
