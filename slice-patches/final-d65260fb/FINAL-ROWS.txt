@@ -11,3 +11,9 @@ CORRECTED CHAIN (22 Dec, the audit's 3B-DELTA and its change to 1b): 0, 1, 2, 3a
 4-PREFLIGHT-SETTING | commits 3 | base 8fc3771feef341613ef0378ff570d652358d05eb | head 949cf9030a218c411a40019238cbe0bd7a495edf | tree afaa5f3cfedd3727ac83945cbb087a8a4d1d5650 | reproduced yes | sha256 d4ff85cd5d65d03580161110ab868db92ee72ec671022b665389c01914d46a53
 1B-V5-QUESTIONS | commits 21 | base 949cf9030a218c411a40019238cbe0bd7a495edf | head 9bb03d4adc44bb4dce295d31af280d91fc2487f7 | tree 07f4b1580d9be4786b4b6b3ea5f53894a4a3cdb3 | reproduced yes | sha256 3a7f9f4b8866b8939ee33dc1cc70a2cba7a5b52f8bfcb697730977a69f90c624
 The 4 and 1b rows above this line are superseded by these.
+
+RULING (lanes lead, 22 Dec 05:15 UTC): 3B-DELTA IS NOT A CUT. It is kept here as the source of code only. In the re-stack it is folded: its code line and its row (keyed against 3a's parent) go into 3a, replacing 1499a43d, and its four pins go into 3b. The 4 and 1b rows stacked on it above are superseded by the re-stack.
+3B-DELTA, CORRECTED (NOT A CUT) | commits 3 | base 8e5a99f93cc3420ca6fda5928ae89c6119c8bcbe | head 1ea12728e098bccd757c462ece126b0d797c696e | tree 13142faaf5fc88e0f2186c303348607dde3b9060 | reproduced yes | sha256 113d11c089e54e01f96dcf8d831de2ae38f45a2454750b3b832c8b873f990109
+- Third commit: main's rows 48600e910bb6741b and 5b108acc3f6e1c57 (#866) are restored, byte for byte as 3b holds them, and the note is corrected. The code is unchanged.
+- Ledger --check --base: main d65260fb exit 0; 3a's parent 90ca2f51 exit 0; 3a's head ada70f8a EXIT 1; the delta's parent 8e5a99f9 EXIT 1 (1 hunk with no box, 1 recorded hunk gone).
+- Replaces the 2-commit patch (head 8fc3771f, sha256 55fd7c38…3dc35), which dropped #866's two rows and whose note wrongly said the check against the parent exits 0.

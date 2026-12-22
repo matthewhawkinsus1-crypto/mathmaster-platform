@@ -51,9 +51,39 @@ Read from the built-in lessons on main `d65260fb`, each instanced by the platfor
 
 **The lanes lead's rulings on the two findings (22 Dec, 04:49 UTC):**
 - **Finding 1, a rule kept:** pr-16 stays refused. The one narrow rule of the old item gate is kept, in the resolver: a question whose prompt holds an inequality is refused (`promptHoldsInequality`). The reason: the prompt holds the relation itself, so typed with "=" the solver returns the answer. **The count is 18, not 19.**
-- **Finding 2, OPEN:** q13 (both copies) goes to the integrator for the owner, as a question with the two options below. Until it is answered, the plan carries q13 as OPEN, and nothing of slice 5 is built (it is parked anyway).
+- **Finding 2, RULED BY THE OWNER (Q143, answer (b); relayed by the lanes lead at 05:34 UTC, 22 Dec):** refuse solver support on any question whose prompt asks the student to use a graph it carries. This is the second kept rule, beside the inequality rule; it is written out in "The second kept rule: a graph the prompt asks the student to use" below. **The count is 16.** Plan text only: slice 5 stays parked and nothing is built.
 
-**Two findings for the audit and the owner before this is built:**
+### The second kept rule: a graph the prompt asks the student to use
+
+**The rule (`promptUsesCarriedGraph`), in the resolver beside `promptHoldsInequality`:** a question is refused when BOTH hold.
+1. **It carries a graph that draws something.** The stored question has a `graph` with at least one function, point, line or segment.
+   - A graph object that is only a window (`xMin`, `xMax`, `yMin`, `yMax`, steps, axis labels) sets up the student's own drawing. It carries nothing to read, so it does not count.
+   - On the built-in lessons, 197 questions have a `graph`; 57 of them draw something.
+2. **Its prompt directs the student to a graph.** The prompt contains the word "graph" in any form: graph, graphs, graphed or graphing. It is matched as a whole word, case-insensitive, on the prompt text after entities are decoded.
+
+Both are needed:
+- **The carried graph alone is too wide.** A drawn figure the prompt never mentions is decoration, and the drawn-text rule already covers what it shows.
+- **The wording alone is too wide.** T2 L1 Honors `m3t2l1h-pr-16` ("The graphs of y = 3x − 7 and y = −2x + 8 intersect at the point (a, b). What is the value of a + b?") names graphs but carries none. Its equations are in the prompt, and it stays admitted, as today.
+
+**What it refuses, across all built-in lessons** (1,729 questions in 57 lesson files on the 1b head, instanced by the platform's own generator):
+- **44 questions in 22 lessons** meet both conditions.
+- **42 of them are already refused** by the existing rules: 26 for `notASolvingStandard`, 16 for `notATypedResponse`.
+- **It newly refuses exactly 2:** DOL5 Review `dol5-review-q13` (locker plans, A.3G "use the graph to estimate") and the same question in DOL5 Review Honors. Among today's admitted questions, the carried-graph condition alone would catch the same two; the wording alone would also catch `m3t2l1h-pr-16`.
+
+**The admitted count: 16, all Algebra I.**
+- **The 11 of today**, unchanged: the inequality rule and the graph rule refuse none of them.
+- **5 story questions:** DOL5 Review q07 and q09; the Honors copy's q07 and q09; Honors q33.
+- **Refused by the kept rules:** T1 L3 Honors pr-16 (the inequality rule) and both q13s (the graph rule).
+- 19 − 1 − 2 = **16**.
+- Today's resolver on the 1b head admits 19, because neither kept rule is built yet. Both land with slice 5's narrowing of `solverSupportItem.js` into the resolver, while slice 5 stays parked.
+
+**Its pins, for when it is built:**
+- Both q13s are refused with `promptUsesCarriedGraph`.
+- `m3t2l1h-pr-16` stays admitted: it has the word, no graph.
+- A question that draws a graph but whose prompt never says "graph" is admitted.
+- A question whose graph is only a window, and whose prompt says "graph the line", is not refused by this rule. It is already refused as not a typed response.
+
+**Two findings for the audit and the owner before this is built** (both now ruled; see above):
 1. **pr-16 should stay refused.** Slice 5's item gate refused it for a reason the plan did not name: the set-up check refuses an inequality ("The solver here takes an equation with one = sign. It does not take an inequality yet."), and the item gate also refused any prompt whose only relation is an inequality (`solverSupportPanel.test.mjs` line 127, "Solve 3x + 5 < 20."). Removing the gate admits pr-16, whose prompt holds the relation itself; typing it with "=" hands over the answer.
    - **Proposed:** keep one narrow rule from the old gate. A question whose prompt holds an inequality (the same sign test as the drawn-text rule, restricted to < > ≤ ≥ and their look-alikes) is refused, with the reason `promptHoldsInequality`.
    - That makes the count **18**, not 19.

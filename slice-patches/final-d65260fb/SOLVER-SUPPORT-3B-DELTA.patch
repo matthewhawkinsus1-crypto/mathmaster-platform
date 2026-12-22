@@ -1,7 +1,7 @@
 From 9ede74a86645dba851b26aab5b77c1bd9537e121 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 05:02:22 +0000
-Subject: [PATCH 1/2] Solver as a support, slice 3b (audit delta): the role is
+Subject: [PATCH 1/3] Solver as a support, slice 3b (audit delta): the role is
  the stored question's in the admission; the builder and the real function
  pinned
 
@@ -194,7 +194,7 @@ index b3467b1e..cce3aa46 100644
 From 8fc3771feef341613ef0378ff570d652358d05eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 05:03:54 +0000
-Subject: [PATCH 2/2] Solver as a support, slice 3b (audit delta): the re-keyed
+Subject: [PATCH 2/3] Solver as a support, slice 3b (audit delta): the re-keyed
  ledger row and the notes, with the mutation table
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -255,6 +255,56 @@ index c1b6620f..aa6227d7 100644
 +| The role check removed (a DOL claimed as Classwork is ingested) | the emulator DOL pin (item 5) |
 +
 +The emulator pins compare every document of the student before and after. They ran with this suite alone on its own emulator, never beside another suite.
+-- 
+2.43.0
+
+
+From 1ea12728e098bccd757c462ece126b0d797c696e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:28:25 +0000
+Subject: [PATCH 3/3] Solver as a support, slice 3b (audit delta): main's two
+ ledger rows restored, and the note says the check against the parent fails
+
+The delta's record had dropped #866's rows 48600e910bb6741b and
+5b108acc3f6e1c57: a wholesale json.dump rewrite made them unrecognisable
+as the merge base's, and a prune removed them. They are restored byte for
+byte. The note said the check against the delta's own parent exits 0; it
+exits 1. Code unchanged.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../functions/shared/submissionIngestion.mjs.json            | 2 ++
+ docs/plans/switch-ledger/notes/solver-support-slice3.md      | 5 ++++-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index a32c58b7..05b82c5f 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"03c1e67b951031cb","at":"+90","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"48600e910bb6741b","at":"+661,11","box":"b","what":"the switch's OFF state on the server, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): a submission of a calculator technique item is held for the teacher ('calculator-techniques-off') instead of taking the browser's claim. It acts only on an item naming the technique (toolId/type calculatorTechnique, or a calculatorTechnique block): none exists on main and the tool schema refuses one while off; every other question is ingested as before. A build folds the line away. calculatorTechniqueSwitch.test.mjs ('held for the teacher', 'ingested exactly as before')"},
++{"key":"5b108acc3f6e1c57","at":"+90","box":"b","what":"imports for the off-state refusal below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueSwitch.test.mjs"},
+ {"key":"811831dae3e542e8","at":"+962,11","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+ {"key":"912139e5979b386b","at":"+570,3","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+ {"key":"9708a6c2660ae209","at":"+840","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice3.md b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+index aa6227d7..98ad5267 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice3.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+@@ -25,7 +25,10 @@ The audit took 3b with this delta. The cut was sound as it stood: nothing wrong
+ 5. **Emulator pin, switch on:** a flagged DOL question claimed as Classwork gives `needs-review` / `activity-role-mismatch`, with no document changes.
+ 6. **Ledger:** item 1 changes a line slice 3a boxed. In `submissionIngestion.mjs.json`, 3a's row `1499a43df11b03e8` (+575) is re-keyed as `cef74509e42ac7ec` (+576,2), with 3a's text and a note.
+    - `--check --base` main (`d65260fb`) and `--base` 3a's parent (`90ca2f51`) both exit 0, with every hunk boxed and none gone.
+-   - `--base` the delta's own parent (3b's head) also exits 0, but reports one unboxed and one gone row in this file. That is expected: the file's rows belong to 3a, and against 3b's head only the changed line is a hunk.
++   - **CORRECTED (22 Dec):** `--check --base` the delta's own parent (3b's head, `8e5a99f9`) **FAILS: exit 1.** It prints "1 hunks have no box" and "1 of this branch's recorded hunks are gone". So does `--base` 3a's head (`ada70f8a`). An earlier version of this note said it "also exits 0": that was wrong. My report loop expanded `$?` after a `$(git rev-parse …)` in the same `echo`, so it printed git's exit code, not the check's. The delta as a cut of its own fails its ledger, and the lanes lead ruled it is not a cut: in the re-stack its code line and row fold into 3a and its pins into 3b.
++   - **CORRECTED (22 Dec): main's two rows restored.** The delta as first cut deleted `48600e910bb6741b` and `5b108acc3f6e1c57` (#866's calculator technique hold and its import, live on main). They are put back, byte for byte as 3b holds them.
++     - How they went: I rewrote the whole record with Python's `json.dump`, which reformats every line. The tool tells the merge base's rows from a branch's own by their exact line text (`splitAtBase`, `scripts/lib/switchLedgerRecords.mjs`). The reformatted lines no longer matched main's, so the next `--write-pending --prune` took #866's two rows as this branch's, found their hunks gone, and dropped them.
++     - Rule for the re-stack: never rewrite a record wholesale. Change only the branch's own rows by editing lines in place, and compare the record's keys with main's after every `--prune`; main's rows must all still be there.
+ 
+ **The golden is byte-identical** (`solverSupportRecord.test.mjs`, 639 scenarios): with the switch off, every flag is removed before the role is read.
+ 
 -- 
 2.43.0
 
