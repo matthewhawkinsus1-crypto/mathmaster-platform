@@ -1,3 +1,5 @@
+STATE (2026-12-22, 01:40 UTC). **R5-PRE4: audit four TAKE, nothing owed (row `4674e8525`), on tree `7b095c9f…` (`fadc4f06`) and `a5f9f74e…` (`68a1347a`).** It is with the lead for the owner. R5, R6, R7 wait for the lead's final claims tip.
+
 STATE (2026-12-22, 01:35 UTC). **R5-PRE4, re-cut with the one test audit four asked for (its row `2a8c64466`, TAKE WITH CHANGES), is GATED GREEN on `main` `fadc4f06` and sent back to audit four and the lead**: sha256 `7f6e4a59…03fa`, tree `7b095c9f…`; platform and tools 23,999 with 0 failing, lint as `main`, builds byte-identical, manifest identical, ledger exit 0, 38 emulator suites 1,528 of 1,528, eleven mutations red. On `main` `68a1347a` (moved during the gate): applies unchanged, tree `a5f9f74e…`, ledger exit 0. R5, R6, R7 wait for the lead's final claims tip.
 
 STATE (2026-12-22, 00:25 UTC). **R5-PRE3 is ON `main`** (#876; `main` is `fadc4f06`). R5-PRE4 applies unchanged there, tree `33acaf3b…`: ledger exit 0, messaging 17/17, deletion 47/47, purge 29/29, bonus 3/3 (the two patches together; full gate not repeated). It waits for audit four's verdict. R5, R6, R7 wait for the lead's final claims tip.

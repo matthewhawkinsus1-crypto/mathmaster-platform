@@ -36,7 +36,7 @@ b9e6cedac913f19e9d7b89c7d3037cb00e1de19165f6b6589bf92abb41a6625f  ./r5-pre3/ledg
 899bb8ed038c490bd27a8fc4a609da9dd26c967691f7e5b4f07cb84b1c73fe28  ./r5-pre3/probe-main.txt
 01b1f56cd19a18d6cf076fa21eb2dba0de6b372ab09510fbbe609d586d005174  ./r5-pre3/red-on-main.txt
 7f6e4a5958e618602be53a8ecea7a59642ba775f562e339464a7934c65cb03fa  ./r5-pre4/R5-PRE4.patch
-ef41271c1c87fcffc9511acbbd146fe7e53cbda6e77371c8c74ebb3b74a4cc2f  ./r5-pre4/README.md
+3a3311b05897bd7addd3fda28c56b6acb00c0a58dba9e83f5df3822aa7e100b5  ./r5-pre4/README.md
 f6b33a95a4bedec916a9dd7881f95a6ff5165e5e24dce92d2ded3b4dc00f8a11  ./r5-pre4/emulators.txt
 8122539c8030af2d5a6a4764ae88760bdbfd75ee010a64d20153f713280a40e3  ./r5-pre4/first-cut-gate-failures.txt
 9e788d5b6c655c2cb835dcf82fd123feb1e556ebc8552cf5a884debb8805f6ca  ./r5-pre4/ledger-against-main-fadc4f06.txt
