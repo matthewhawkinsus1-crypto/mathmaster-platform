@@ -6,6 +6,16 @@ Product code and tests are never changed here; what is owed is listed for the la
 Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
 
+## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): nothing owed so far, IN PROGRESS
+
+sha256 `974b428abba2`; tree `b9229e35d791` on `73f7c5aeb75b` and `46b430cb083f` on main `c874fbe1d87f`: all match.
+- **No switch: teachers and students see it.** Only words change, in three files: the tips card, its buttons and its read-aloud name; Pre-Flight's section; one word in the sign-in page's sentence. Settings, lesson files and code names stay.
+- The owner accepted the design's question 9 ("may we rename") with all 19 on 22 December. That is a yes to the design; the merge still needs the owner's own yes, as the patch says.
+- **For the owner to read once:** the sign-in page will say "Algebra practice, tips, interactive graphing and daily …". "Tips" says less there than "guided notes" did.
+- **Two places keep the old name,** neither a reason to hold it: the server's reason for a wording-only repair ("prompt or guided notes"), which the repair screens can show a teacher, and the authoring instructions given to a teacher's AI (`authoringContract.js`), where it names the lesson-file field.
+- No browser driver looks for the old words. Ledger and lint pass on main.
+- **Still to come:** the platform tests that name these files, build and first load.
+
 ## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): IN PROGRESS
 
 All twelve sha256 match, and so do the trees on `73f7c5aeb75b` and `dc3ce3280282`, and both `-880` trees on `7f193d5c404e`, still the head of PR #880.
