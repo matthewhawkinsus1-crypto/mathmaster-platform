@@ -50,6 +50,10 @@ Audit ten's own full run then found four standing tests broken; my run had found
 - **Contrast themes (patch 2).** The data displays did not name themselves, so a contrast theme left them in the app's own colors. Now they do.
 - **Draft sweep (patch 3).** No scene opened the place-a-point tool, so the test that damages every saved draft never reached it. Now it does, and another test shows the points come back after a reload.
 
+Audit ten's combined run, with patches 1 to 3 and the other current patches on main `32a5b9bb4`, is clean: 22,265 pass, 0 fail, 2 skipped. Both audits' answer on all three patches is TAKE.
+
+If TOOL-SAMPLE-NEVER-GRADED lands before patch 1, its field table needs one more row for `graphing2`: `storyHints`.
+
 ## Left out, and why
 
 - **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
