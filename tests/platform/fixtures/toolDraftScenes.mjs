@@ -88,6 +88,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
   { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
   // Plane Space (PLANE_SPACE): Build it keeps its three planes.
   { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]] },
+  // Plane Space, Turn the planes: its list of moves.
+  { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: [[2, 3, -1, 9], [3, -2, 2, -3], [1, 4, 3, 6]] },
 ].map((question) => Object.freeze(question)));
 
 /*
