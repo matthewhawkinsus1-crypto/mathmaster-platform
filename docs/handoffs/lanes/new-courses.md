@@ -5,6 +5,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 ## Where it stands
 
 - 2026-12-22, Part 1 done: TEA's own files for Chapter 111 Subchapters C and D stored under `docs/reference/teks/`; 49 Geometry and 57 Precalculus expectations copied out by script and compared with Cornell's copy (space by space).
+- 2026-12-22, Parts 2 and 3 done: a verdict for all 42 Geometry and 50 Precalculus content expectations, and eight pieces ranked A, B, C, E, F, G, D, H. Verdicts are about the screens; no question carries a Geometry or Precalculus code.
+- **Waiting on the owner:** whether piece A (shapes on the plane) goes first. It is being prepared, not released.
 - **Waiting on the owner:** which calculus (AP Calculus AB, AP Calculus BC, or a college-credit course). No calculus standard is written until then.
 
 ## Facts that differ from the brief
@@ -18,3 +20,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 ## Polish notes (raised only, nothing changed)
 
 - None of the 32 SAT and 56 TSIA2 geometry-area questions draws a figure; every one describes its shape in words. A commercial product would draw them. The figure drawer (`src/platform/figures/questionFigure.js`) already exists.
+- The math answer box writes `\sin x`; a key typed as `sin(x)` refuses it, so a right answer is marked wrong. The opt-in `equivalentExpression` mode does not help: it refuses `\sin(x)` even against itself (it reads polynomials and simple quotients only).
+- In an ordinary answer box, `(5,∞)∪(-∞,3)` is refused for `(-∞,3)∪(5,∞)`. Number Line and Intervals accepts both.
+- A key of `60°` refuses `60` and `60 degrees`.
+- `numericTolerance` does not apply when the key is written with π: 50.27 is refused for 16π at a tolerance of 0.05.

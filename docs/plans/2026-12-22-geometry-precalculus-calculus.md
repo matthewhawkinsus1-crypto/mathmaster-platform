@@ -1,6 +1,6 @@
 # Geometry, Precalculus and Calculus: what Texas asks, what we have, and what to build
 
-Status: 2026-12-22, Part 1 (research). Parts 2 and 3 follow on this page. Nothing is built, and no teacher or student sees anything new.
+Status: 2026-12-22, Parts 1 to 3 (research and proposal). Nothing is built, and no teacher or student sees anything new.
 
 ## Part 1. What Texas asks for
 
@@ -47,3 +47,244 @@ What does measure the course:
 | 950, 530 and 22 | [TEA, 2026 Accountability Manual, Appendix H](https://tea.texas.gov/school-and-district-leaders/accountability/academic-accountability/performance-reporting/2026-appendix-h-data-sources.pdf), Table 6.3 |
 | The platform's question counts | `seed/pathQuestionBank/` (SAT, ACT and TSIA2 files), counted by area on 2026-12-22 |
 | SAT and TSIA2 area names | `src/platform/assessment/examDomainRegistry.js`; not rechecked against the publishers, whose sites are not open to this environment |
+
+## Part 2. What the platform has, against what each standard asks
+
+**How this was judged.** The rule is the one from the grades 6 to 8 review. "Do" verbs (determine, solve, identify, write an equation) suit a typed or chosen answer. "Make or show" verbs (prove, construct, graph, model, represent, verify) suit only if the student really makes the thing. If the standard depends on a picture we cannot draw, it is in part.
+
+**There are no Geometry or Precalculus questions yet.** "Suits" means the screen is ready and only questions are needed. It does not mean the standard is covered.
+
+| | Suits | In part | Not at all | Total |
+|---|---|---|---|---|
+| Geometry | 23 | 16 | 3 | 42 |
+| Precalculus | 26 | 22 | 2 | 50 |
+
+The seven process standards in each course (G.1A to G.1G, P.1A to P.1G) are left out: they describe how students work in every lesson, not one kind of question.
+
+The letters in the last column are the pieces in Part 3. A row with two letters needs both.
+
+### Geometry
+
+| Standard | The verb | Today | What serves it, and what is missing | Finished by |
+|---|---|---|---|---|
+| G.2A | determine | Suits | Typed point, read as an ordered pair (1/2 and 0.5 both read) |  |
+| G.2B | derive, use, verify | **In part** | Typed distance, slope and midpoint. Nothing asks the student to derive a formula or set out the check | B |
+| G.2C | determine an equation | Suits | Typed equation, or Graphing (draw the line) |  |
+| G.3A | describe, perform | **In part** | Typed coordinates. Transformations Lab moves graphs of functions, not figures | A |
+| G.3B | determine the image or pre-image | **In part** | Typed coordinates, but no screen draws the given figure on a grid | A |
+| G.3C | identify the sequence | **In part** | A choice list. Only one listed sequence can be right, and the two figures cannot be drawn together | A |
+| G.3D | identify, distinguish | Suits | Drawn polygon with a choice, or matching |  |
+| G.4A | distinguish | Suits | Open Sort Board, matching |  |
+| G.4B | identify, determine, recognize | Suits | Choices, matching |  |
+| G.4C | verify with a counterexample | **In part** | Choosing a counterexample from a list. The student does not make one | A |
+| G.4D | compare | Suits | Choices, matching |  |
+| G.5A | investigate, make conjectures | **Not at all** | No figure moves or can be measured | D |
+| G.5B | construct | **Not at all** | No compass or straightedge | D |
+| G.5C | use the constructions, make conjectures | **Not at all** | The same | D |
+| G.5D | verify by construction, apply | **In part** | "Can these be the sides?" as typed or chosen answers. No construction | D |
+| G.6A | verify, prove, apply | **In part** | Angle answers with drawn angles. No drawing of parallel lines and a transversal, and no proof | B, C |
+| G.6B | prove | **In part** | Choosing SSS, SAS and so on. That names a reason and is not a proof | B, C |
+| G.6C | apply, identify | **In part** | Typed or chosen matching parts. Two figures cannot be drawn in one question | A |
+| G.6D | verify, prove, apply | **In part** | Typed answers for the "apply" half. No proof | B, C |
+| G.6E | prove, apply | **In part** | Typed answers with a drawn quadrilateral. No proof | B |
+| G.7A | apply, identify | **In part** | Typed scale factor. Two figures cannot be drawn in one question | A |
+| G.7B | verify, apply | **In part** | Typed side lengths. The check that two angles match is not set out | B, C |
+| G.8A | prove, apply | **In part** | Typed side lengths. No proof | B, C |
+| G.8B | identify, apply | Suits | Typed lengths. The altitude itself cannot be drawn yet (piece C) |  |
+| G.9A | determine | Suits | Typed lengths and angles, with a tolerance; drawn right triangle; calculator in degrees |  |
+| G.9B | apply, solve | Suits | Typed roots such as 5√3; drawn right triangle |  |
+| G.10A | identify | **In part** | Choices in words. No solid or slice can be drawn | C |
+| G.10B | determine, describe | Suits | Typed factors, choices |  |
+| G.11A | apply | Suits | Typed number; drawn regular polygon |  |
+| G.11B | determine | Suits | Typed number; polygons drawn from coordinates. A sector cannot be drawn yet (piece C) |  |
+| G.11C | apply | Suits | Typed number. No solid can be drawn yet (piece C) |  |
+| G.11D | apply | Suits | The same as 11C |  |
+| G.12A | apply | Suits | Typed number. The circle drawing shows a radius or diameter only, no chord, tangent or secant yet (piece C) |  |
+| G.12B | apply | Suits | Typed exact answers with π |  |
+| G.12C | apply | Suits | Typed exact answers with π |  |
+| G.12D | describe | Suits | Choices, typed ratio |  |
+| G.12E | show, determine an equation | **In part** | Typed circle equation, in standard or expanded form, is read well. Nothing asks the student to show why | B |
+| G.13A | develop strategies, solve | Suits | Typed counts, choices of method |  |
+| G.13B | determine | Suits | Typed probability |  |
+| G.13C | identify, compute | Suits | Choices, typed probability |  |
+| G.13D | apply | Suits | Typed probability from a table |  |
+| G.13E | apply | Suits | The same as 13D |  |
+
+### Precalculus
+
+| Standard | The verb | Today | What serves it, and what is missing | Finished by |
+|---|---|---|---|---|
+| P.2A | model, solve | Suits | Function Operations (composition), typed answers |  |
+| P.2B | demonstrate | Suits | Function Operations: work out both orders and compare |  |
+| P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
+| P.2D | describe | Suits | Choices |  |
+| P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise | F |
+| P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine | F |
+| P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions | F |
+| P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
+| P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
+| P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
+| P.2M | describe | Suits | Typed ∞, choices |  |
+| P.2N | analyze, solve | Suits | Typed answers, choices |  |
+| P.2O | develop, use | **In part** | Typed numbers. A sine model typed in a different right form is marked wrong | E, F |
+| P.2P | determine, relate | Suits | Typed exact values |  |
+| P.3A | graph | **Not at all** | Nothing draws a curve from x(t) and y(t) | G |
+| P.3B | convert | **In part** | Typed rectangular equation. Going the other way has many right answers | E |
+| P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
+| P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). No polar grid | G |
+| P.3E | graph | **Not at all** | No polar grid | G |
+| P.3F | determine | **In part** | Choices in words. No cone can be drawn | H |
+| P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only | H |
+| P.3H | write an equation | Suits | Typed equation. Every equal form is read if the question asks for it |  |
+| P.3I | write an equation | Suits | The same as 3H |  |
+| P.4A | determine, evaluate | **In part** | Typed values. No unit circle | F |
+| P.4B | describe | **In part** | Typed conversions, choices. No unit circle | F |
+| P.4C | represent, find | **In part** | Typed reference angles. No angle can be drawn by turning | F |
+| P.4D | represent | **In part** | Typed speeds. No angle can be drawn by turning | F |
+| P.4E | determine, solve | Suits | Typed ratios and lengths |  |
+| P.4F | use | Suits | Typed answers. No bearing drawing |  |
+| P.4G | use | Suits | Typed answers with a tolerance; drawn triangle |  |
+| P.4H | use | Suits | The same as 4G |  |
+| P.4I | use vectors to model | **In part** | Typed parts. The arrow is not drawn | G |
+| P.4J | represent, two ways | **In part** | Typed parts cover "symbolically". Nothing covers "geometrically" | G |
+| P.4K | apply | Suits | Typed parts, size and direction |  |
+| P.5A | evaluate | Suits | Typed number |  |
+| P.5B | represent | Suits | Sequence Explorer (recursive rules) |  |
+| P.5C | calculate | Suits | Sequence Explorer, typed number |  |
+| P.5D | represent | **In part** | A typed sum in sigma notation is right only if spelled as the key is | E |
+| P.5E | calculate | Suits | Typed number |  |
+| P.5F | apply | Suits | Typed expansion, in any order |  |
+| P.5G | evaluate, transform | **In part** | Typed values. A right answer in a different form can be refused (ln 5 / ln 2 against log base 2 of 5) | E |
+| P.5H | generate, solve | Suits | Exponential-Log Bridge, typed equation |  |
+| P.5I | generate, solve | Suits | Exponential-Log Bridge, typed equation |  |
+| P.5J | solve | Suits | Polynomial Workshop, typed roots |  |
+| P.5K | solve, write | Suits | Sign and Solution Analyzer |  |
+| P.5L | solve, write | Suits | Sign and Solution Analyzer |  |
+| P.5M | use identities to simplify | **In part** | Choices. A typed identity is refused unless spelled as the key is | E |
+| P.5N | generate, solve | **In part** | Typed answers for one turn. "All solutions" (π/6 + 2πn) is refused in any other right form | E |
+
+### Four things the tables rest on
+
+- **The question figure** draws triangles, quadrilaterals, polygons of up to 8 sides, angles on a line, vertical and complementary angles, and a plain circle. It draws one shape, with no grid, and nothing on it can be moved.
+- **Transformations Lab** moves graphs of functions from nine families. It has no shapes and no sine or cosine.
+- **Parabola Geometry Lab** covers parabolas only.
+- **The graphing calculator** has sine, cosine, tangent and their inverses, in degrees or radians. It has no polar or parametric graphs.
+
+## Part 3. What to build, ranked
+
+Eight pieces would finish every standard above except two, and those two need only questions (P.2E and P.2L). **I recommend piece A first.**
+
+| Rank | Piece | Standards it finishes alone | Helps with another piece | Kind of cost |
+|---|---|---|---|---|
+| 1 | **A. Shapes on the plane** | 6: G.3A, G.3B, G.3C, G.4C, G.6C, G.7A | none | New tool, medium: the grid with keyboard plotting already exists |
+| 2 | **B. Proof builder** | 3: G.2B, G.6E, G.12E | 5 with C: G.6A, G.6B, G.6D, G.7B, G.8A | New tool, large: each proof has to be written and checked by a person |
+| 3 | **C. More drawings** | 1: G.10A | The same 5 with B. Also gives a picture to 5 that already suit | New given material, medium |
+| 4 | **E. Reading trig, logs and sums** | 6: P.2C, P.3B, P.5D, P.5G, P.5M, P.5N | P.2O with F | Answer checking, medium: the integrator's code, and none of the four usual kinds |
+| 5 | **F. Unit circle and waves** | 8: P.2F, P.2G, P.2H, P.2I, P.4A, P.4B, P.4C, P.4D | P.2O with E | New tool, large |
+| 6 | **G. Arrows, polar and moving points** | 5: P.3A, P.3D, P.3E, P.4I, P.4J | none | New tool, medium once A exists |
+| 7 | **D. Compass and straightedge** | 4: G.5A, G.5B, G.5C, G.5D | none | New tool, the largest |
+| 8 | **H. Conics** | 2: P.3F, P.3G | none | New mode of Parabola Geometry Lab, with drawings of the sliced cone |
+
+**Why this order.** A comes first because it finishes six standards by itself, its marking is certain, and G reuses its grid. B and C together finish nine more, but B needs a bank of proofs that a teacher has checked. E comes before F because it needs no new screen, and F's typed answers depend on it. D covers four standards that nothing else touches, but it is the most work and the hardest to use without a touch screen.
+
+**Before any of these reach a class,** the platform must recognise the new codes. Today it knows Geometry and Precalculus as planned courses with no standards in them. That is a small piece, behind the same switch, and it can go with A.
+
+### A. Shapes on the plane
+
+> *Triangle ABC is drawn on a grid. "Reflect triangle ABC over the y-axis, then move it down 3. Place A″, B″ and C″."*
+> *The student picks A″, moves to a point and presses Enter. Each point joins to the last, so the new triangle appears.*
+
+It can also show two triangles and ask "which moves take the first onto the second?" The student builds a list from menus: slide, reflect, turn, resize. Or it asks for the rule: (x, y) → ( ___ , ___ ).
+
+- **How it is marked.** *Placing points:* the server works out each point from the question and marks each one. The points must match exactly; the grid snaps, so there is no near miss. *Naming the moves:* the server carries out the student's own list and compares the result, point by point. Any correct list is right, not only the one the author had in mind. *Writing the rule:* the server reads both boxes and tries them on three points, so x + 3 and 3 + x both count.
+- **Off the grid** (the second half of G.3C): the grid is hidden, the possible mirror lines, centers and arrows are drawn and named, and the student picks from those. Marked the same way.
+- **Matching parts and scale factor** (G.6C, G.7A): typed or chosen, and checked against the drawn points.
+- **Counterexamples** (G.4C): the student places a shape. The server checks that it fits the "if" and breaks the "then", by measuring sides and slopes.
+- **Keyboard.** Tab to the grid, arrow keys to move, Enter to place, and Undo. The menus are ordinary menus. The grid and the controls sit side by side at 1366 x 768.
+- **Limits.** Turns are 90°, 180° or 270°, so points stay on the grid. Mirror lines are the axes, y = x, y = −x, and any vertical or horizontal line.
+
+### B. Proof builder
+
+> *"Given: AB = CB, and BD bisects angle ABC. Prove: triangle ABD is congruent to triangle CBD."*
+> *Each line has a statement menu and a reason menu, plus boxes for the earlier lines it uses. "Add a line" adds the next.*
+
+- **How it is marked.** The author stores which statements follow from which, and by what reason. A line counts if the reason is one of those stored for it and the lines it uses are already proved. The proof is complete when the last statement is reached. Order does not matter where the mathematics does not care, and two different valid proofs can both be stored.
+- **What it cannot do.** It will not accept a correct step that nobody stored. It would have to say "not one of the steps in this question", never "wrong". It does not read free writing.
+- **Keyboard.** Menus and buttons only.
+- **Needs from you.** The list of reasons your course uses, in your words, and a check of each proof.
+
+### C. More drawings
+
+> *Two triangles side by side with matching marks. Two parallel lines and a transversal with angles 1 to 8. A triangle with its altitude. A circle with a chord and a tangent. A cone, cut by a plane.*
+
+- **How it is marked.** Nothing new: the answer is still typed or chosen.
+- **Keyboard.** Nothing to operate. Each drawing needs a written description for a screen reader.
+- **It also improves** G.8B, G.11B, G.11C, G.11D and G.12A, which suit today but describe their shape in words.
+
+### E. Reading trig, logs and sums
+
+> *"Simplify tan(x) · cos(x)." The student types sin x, sin(x) or 1 · sin(x). All three mean the same.*
+
+- **How it is marked.** The server works out both answers at a fixed set of values of x, skipping any where either is undefined, and they must agree to nine digits every time. For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
+- **"All solutions"** (P.5N): the server lists the solutions from both answers across several turns and compares the two lists, so any letter and any starting solution count.
+- **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.
+- **Risk.** This touches the answer checker every course uses. It would be a new way of checking that a question asks for by name, so no existing question changes.
+
+### F. Unit circle and waves
+
+> *A circle with a point on it. "Turn to 5π/6." The student presses the arrow key and the point moves 15° at a time. Beside it, the height of the point draws a sine wave.*
+
+- **How it is marked.** *Angles:* the exact angle, with whole turns counted where the question asks. *Waves:* the student places a midline point and the next peak or trough. The server works out the wave from those two and compares it with the key at every quarter of a cycle, so a wave started one cycle along is also right.
+- **Piecewise and step graphs** use the same screen, with open and closed ends.
+- **Keyboard.** Arrow keys for the angle, and for placing points on an axis marked in π.
+
+### G. Arrows, polar and moving points
+
+> *"Draw u + v." The student places the tip of each arrow, end to end. Or: a round grid, "Plot (2, π/3)". Or: a table of t, x and y, "Plot the path and show its direction."*
+
+- **How it is marked.** *Arrows:* length and direction from tail to tip must match; the arrow may start anywhere unless the question says where. *Polar:* compared by place, so (2, π/3) and (−2, 4π/3) are the same point. *Paths:* each point for its value of t, then the direction.
+- **Keyboard.** As in A. On the round grid, left and right turn, and up and down move in and out.
+
+### D. Compass and straightedge
+
+> *"Bisect angle ABC." The student picks Compass, a center, and a point to set the width. Arcs appear, and crossings become points that can be chosen.*
+
+- **How it is marked.** By the finished figure and the moves used: the last line must pass through the true bisector, and each point on it must come from an arc or a crossing. A line placed by eye does not count.
+- **Keyboard.** Tab moves between the named points and Enter picks one, so nothing has to be dragged.
+- **Why it is late.** Handling every crossing of circles and lines is the largest job here.
+
+### H. Conics
+
+> *"P is a point where the distances to the two foci add to 10. Place two more points like it. What is the equation?"*
+
+- **How it is marked.** Distances to the foci must add (ellipse) or differ (hyperbola) by the stated amount, within 0.02. The equation is read in any equal form; the checker does this today.
+- **Keyboard.** As in A.
+
+### What the answer checker cannot do today
+
+I ran these through the server's own marking code (`gradeQuestionResponse` and `gradeToolWork` in `functions/shared/serverGrading/`) on 2026-12-22.
+
+| Mathematics | Works today | Does not work today |
+|---|---|---|
+| **π and radians** | π/6 in several spellings, 5π/3, 16π | An unreduced 10π/6. A decimal for an exact answer: 50.27 for 16π, even with a tolerance set |
+| **Exact trig values** | √3/2 in several spellings | 1/√2 for √2/2, and ½√3 for √3/2 |
+| **Trig expressions** | sin(x) against the same spelling | The answer box's own "sin x" is refused when the key is typed as sin(x). No identity is recognised |
+| **Vectors** | 3i − 4j, or two separate boxes | ⟨3, −4⟩ unless typed with exactly the key's characters |
+| **Intervals with infinity** | (−∞, 3) ∪ (5, ∞) in Number Line and Intervals, either part first | In an ordinary answer box, the two parts in the other order are refused |
+| **Limits** | ∞, −∞ and DNE | The words "infinity" and "does not exist" |
+| **Circles, ellipses, hyperbolas** | Every equal form, if the question asks for that kind of checking | By default an ellipse must be in the key's own order |
+| **Rules such as (x, y) → (x + 3, y − 2)** | The key's own order | (3 + x, y − 2) |
+
+Some of the refusals in the exact values rows may be what you want, since you may ask for simplest form. The "sin x" one is not: it is a right answer marked wrong.
+
+### Calculus
+
+Nothing is ranked for Calculus until you choose the framework. The likely piece is one screen for limits, tangent slopes and area under a curve, built on F and on E.
+
+### What I need from you
+
+1. **Is A the right first piece?**
+2. **Which calculus:** AP Calculus AB, AP Calculus BC, or college credit?
+3. **For B, later:** would you check a list of proof reasons?
