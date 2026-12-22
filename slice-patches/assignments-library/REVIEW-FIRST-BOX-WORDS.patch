@@ -1,0 +1,109 @@
+From bc04d6c8b16043eda9bbeb0f9a4094c0e7153d77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:04 +0000
+Subject: [PATCH 1/2] The review describes a lesson without pictures in a
+ teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/representation-audit-words.md | 11 +++++++++++
+ src/components/teacher/RepresentationAudit.jsx        |  5 ++---
+ tests/platform/districtDOL2Import.test.mjs            |  9 ++++++++-
+ tests/platform/threePlaneWorkspacePreflight.test.mjs  |  2 +-
+ 4 files changed, 22 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/representation-audit-words.md
+
+diff --git a/docs/plans/switch-ledger/notes/representation-audit-words.md b/docs/plans/switch-ledger/notes/representation-audit-words.md
+new file mode 100644
+index 000000000..9e28e310d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/representation-audit-words.md
+@@ -0,0 +1,11 @@
++# The review says what a lesson without pictures is, in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**Before:** "No visual questions. Every question in this assignment is text or symbols. If the source material teaches with graphs, tables or number lines, this assignment has flattened them into prose — ask the AI to rebuild those questions with real graphs."
++
++**After:** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here."
++
++**What does not change:** when the line is shown, and its colour (a patch of its own).
++
++Held by `tests/platform/districtDOL2Import.test.mjs`.
+diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
+index 05894b77f..c7bbf10cd 100644
+--- a/src/components/teacher/RepresentationAudit.jsx
++++ b/src/components/teacher/RepresentationAudit.jsx
+@@ -73,9 +73,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+ 
+       {noVisuals && (
+         <p style={{ margin: '0 0 6px', fontSize: 'calc(13 * var(--mm-px))', color: palette.text, lineHeight: 1.55 }}>
+-          <strong>No visual questions.</strong> Every question in this assignment is text or symbols.
+-          If the source material teaches with graphs, tables or number lines, this assignment has
+-          flattened them into prose — ask the AI to rebuild those questions with real graphs.
++          Every question here is words or symbols. That suits practice with equations. If your
++          lesson teaches with graphs, tables or number lines, check that they are here.
+         </p>
+       )}
+ 
+diff --git a/tests/platform/districtDOL2Import.test.mjs b/tests/platform/districtDOL2Import.test.mjs
+index 8aa993715..400501257 100644
+--- a/tests/platform/districtDOL2Import.test.mjs
++++ b/tests/platform/districtDOL2Import.test.mjs
+@@ -75,7 +75,14 @@ test('the teacher representation audit renders the real nested graphs and tables
+     const summary = summarizeRepresentations(questions);
+     assert.equal(summary.visualCount, 5);
+     const html = renderToStaticMarkup(React.createElement(Audit, { questions }));
+-    assert.doesNotMatch(html, /No visual questions|Mostly text/);
++    // "Every question here is words or symbols" is what the panel says of a lesson with nothing to look at
++    // (it said "No visual questions" until the review was put in a teacher's words).
++    assert.doesNotMatch(html, /Every question here is words or symbols|Mostly text/);
++    // The same panel does say it of equations alone, so the line above can fail.
++    const equation = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
++    const plain = renderToStaticMarkup(React.createElement(Audit, { questions: [equation, equation, equation, equation] })).replace(/\s+/g, ' ');
++    assert.match(plain, /Every question here is words or symbols\. That suits practice with equations\./);
++    assert.doesNotMatch(plain, /ask the AI|flattened|source material/, 'nothing tells a teacher to have a good practice rebuilt');
+     assert.match(html, /Graphs/);
+     assert.match(html, /Tables/);
+   } finally { await server.close(); }
+diff --git a/tests/platform/threePlaneWorkspacePreflight.test.mjs b/tests/platform/threePlaneWorkspacePreflight.test.mjs
+index ebd34e165..3968b96c6 100644
+--- a/tests/platform/threePlaneWorkspacePreflight.test.mjs
++++ b/tests/platform/threePlaneWorkspacePreflight.test.mjs
+@@ -103,7 +103,7 @@ test('the teacher Preflight "What students will actually do" panel counts a comp
+   const filler = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
+   const summary = summarizeRepresentations([question, filler, filler, filler]);
+   assert.equal(summary.visualCount, 1);
+-  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never show "No visual questions"');
++  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never be called words or symbols only');
+ });
+ 
+ test('the teacher Preflight panel also counts a compiled 3×3 algebraic systemsWorkspace question (substitution or elimination) as visual', () => {
+-- 
+2.43.0
+
+
+From 6090efc23746432bafd5ef8a198c6a6337987bd4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:05 +0000
+Subject: [PATCH 2/2] Switch ledger: The review describes a lesson without
+ pictures in a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/RepresentationAudit.jsx.json        | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+new file mode 100644
+index 000000000..9848afccc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"}
++]
+-- 
+2.43.0
+

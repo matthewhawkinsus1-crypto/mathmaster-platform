@@ -1,0 +1,117 @@
+From c2a245484a37602ab629c5849522cd2fc66bcc7f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:07 +0000
+Subject: [PATCH 1/2] The review says a Library lesson's title once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/review-title-once.md  | 11 +++++++++
+ src/app/teacher/workspaceAssignmentActions.js |  2 +-
+ tests/platform/helpers/preflightOpenPaths.mjs |  2 +-
+ .../platform/reviewHeadingTitleOnce.test.mjs  | 23 +++++++++++++++++++
+ 4 files changed, 36 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-title-once.md
+ create mode 100644 tests/platform/reviewHeadingTitleOnce.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/review-title-once.md b/docs/plans/switch-ledger/notes/review-title-once.md
+new file mode 100644
+index 000000000..0c2f2a036
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-title-once.md
+@@ -0,0 +1,11 @@
++# The review says a Library lesson's title once (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the review's heading read "Two-Step Equations · Library · Two-Step Equations".
++
++**What changes:** it reads "Two-Step Equations · Library".
++
++**What does not:** the heading of an uploaded or pasted lesson, and what is reviewed or created.
++
++Held by `tests/platform/reviewHeadingTitleOnce.test.mjs`.
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 3d3861e68..e444671b5 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -1299,7 +1299,7 @@ export function createAssignmentActions(scope) {
+         questions: prepared.questions,
+         authoringWarnings: prepared.warnings,
+       },
+-      `Library · ${assignment.title}`,
++      'Library',
+       draftOverrides,
+       { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
+     );
+diff --git a/tests/platform/helpers/preflightOpenPaths.mjs b/tests/platform/helpers/preflightOpenPaths.mjs
+index e6fafcd88..cbab9487d 100644
+--- a/tests/platform/helpers/preflightOpenPaths.mjs
++++ b/tests/platform/helpers/preflightOpenPaths.mjs
+@@ -61,7 +61,7 @@ export const openedByLibraryReuse = (open, assignment, draftOverrides = { assign
+   const prepared = prepareStoredAssignmentForReuse(assignment, { resetAssignmentKey: true });
+   return open(
+     { assignmentV5: prepared.assignmentV5, questions: prepared.questions, authoringWarnings: prepared.warnings },
+-    `Library · ${assignment.title}`,
++    'Library',
+     draftOverrides,
+     { sourceContentLineage: assignment.contentLineage || null },
+   );
+diff --git a/tests/platform/reviewHeadingTitleOnce.test.mjs b/tests/platform/reviewHeadingTitleOnce.test.mjs
+new file mode 100644
+index 000000000..cb920dffd
+--- /dev/null
++++ b/tests/platform/reviewHeadingTitleOnce.test.mjs
+@@ -0,0 +1,23 @@
++/*
++ * THE REVIEW SAYS A LIBRARY LESSON'S TITLE ONCE.
++ *
++ * Its heading is the lesson's title, then where the lesson came from. For a
++ * Library lesson "where" held the title again: "Two-Step Equations · Library ·
++ * Two-Step Equations". It is "Two-Step Equations · Library" now.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (path) => executableSource(readFileSync(path, 'utf8'));
++
++test('a lesson opened from the Library is named by its title, then "Library", and nothing more', () => {
++  const opener = region(read('src/app/teacher/workspaceAssignmentActions.js'), 'const openStoredAssignmentForPreflight = async', '\n  };', 'the Library lesson\'s way into the review');
++  assert.match(opener, /openAssignmentPreflight\(\s*\{[^}]*\},\s*'Library',\s*draftOverrides,/, 'the source is "Library", without the title');
++
++  const controls = read('src/app/teacher/controls/assignmentPreflightControls.js');
++  assert.match(controls, /sourceLabel: `\$\{sourceName \|\| 'Imported assignment'\}`/, 'the source reaches the review as it is given');
++  const review = read('src/components/teacher/LessonPreflightModal.jsx');
++  assert.match(review, /\{draft\.title \|\| 'Untitled assignment'\}\{sourceLabel \? ` · \$\{sourceLabel\}` : ''\}/, 'the heading puts the title first, so the source must not repeat it');
++});
+-- 
+2.43.0
+
+
+From e8ce29c43ab5ce247f24b9271092c7d28a1a27a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:07 +0000
+Subject: [PATCH 2/2] Switch ledger: The review says a Library lesson's title
+ once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/app/teacher/workspaceAssignmentActions.js.json           | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 18aa01936..226557360 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"71ed99f696e207c2","at":"+1302","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+-- 
+2.43.0
+

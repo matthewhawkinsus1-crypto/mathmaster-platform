@@ -1,0 +1,215 @@
+From 399381d47b4a0fdd5b5190653851f5f529199dca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:05 +0000
+Subject: [PATCH 1/2] Curriculum Pacing speaks to a teacher
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/pacing-plain-words.md |  9 +++
+ src/components/teacher/PacingControls.jsx     | 26 ++++----
+ tests/platform/pacingPlainWords.test.mjs      | 62 +++++++++++++++++++
+ 3 files changed, 84 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pacing-plain-words.md
+ create mode 100644 tests/platform/pacingPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/pacing-plain-words.md b/docs/plans/switch-ledger/notes/pacing-plain-words.md
+new file mode 100644
+index 000000000..3e8d9c312
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-plain-words.md
+@@ -0,0 +1,9 @@
++# Curriculum Pacing speaks to a teacher (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**What changes:** "Windows in the course" is "Parts in the course", "Acceleration radius" is "How many parts ahead students may work", and the rest of the page uses "part" too. With a calendar in use, the page now says that its two numbers do not count, which was already so.
++
++**What does not:** any setting, what it does, or what a student is offered.
++
++Held by `tests/platform/pacingPlainWords.test.mjs`.
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index d7543b5e4..b42005649 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -200,8 +200,8 @@ export default function PacingControls({
+         <div style={{ padding: '10px 12px', borderRadius: 8, background: storedPacing ? 'var(--mm-primary-subtle)' : 'var(--mm-success-bg)', color: storedPacing ? 'var(--mm-primary-text)' : 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+           <strong>{storedPacing ? 'Manual pacing override is active.' : 'Automatic pacing is active.'}</strong>{' '}
+           {storedPacing
+-            ? 'Students still route autonomously from mastery and prerequisites; this class position only changes the timing window.'
+-            : 'No setup is required. MathMaster uses the district calendar when available and otherwise anchors provisional pacing to open assignment TEKS.'}
++            ? 'Students still get work that fits what they know. The part you choose changes only the timing.'
++            : 'No setup is required. MathMaster follows the district calendar when there is one, and otherwise the lessons you have open.'}
+           {storedPacing && normalizePacingByClass(pacingByClass)[classId] && (
+             <button type="button" disabled={busy} onClick={() => {
+               const next = { ...pacingByClass };
+@@ -214,16 +214,16 @@ export default function PacingControls({
+         </div>
+         {isProvisional ? (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+-            <strong>Provisional pacing.</strong> No district scope-and-sequence is loaded for this
+-            course, so windows are spread evenly as a placeholder. Positions you set here are real;
+-            the skill-to-window map underneath is not.
++            <strong>No district calendar is in use for this course right now.</strong> MathMaster has
++            split its skills evenly into parts. The part you choose here counts; which skills fall in
++            it is an estimate until a calendar is in use.
+           </div>
+         ) : (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+             <strong>2026-27 district calendar is active.</strong>
+             {calendarToday?.current?.length
+               ? ` Today your classes are on ${calendarToday.current.filter((w) => w.curriculumType === 'module' || w.curriculumType === 'review').map((w) => w.title).join(', ') || 'scheduled work'}.`
+-              : ' No instructional window is scheduled for today.'}
++              : ' No teaching is scheduled for today.'}
+             {calendarToday?.upcoming?.length
+               ? ` Opening early: ${calendarToday.upcoming.map((w) => w.title).join(', ')}.`
+               : ''}
+@@ -250,14 +250,14 @@ export default function PacingControls({
+                 : 'No course set for this class, so Algebra I is assumed.'}
+             </span>
+           </label>
+-          <label style={{ fontWeight: 800 }}>Windows in the course
++          <label style={{ fontWeight: 800 }}>Parts in the course
+             <input
+               type="number" min="1" max="40" value={pacing.windowCount} disabled={busy}
+               onChange={(event) => setPacingField('windowCount', Number(event.target.value))}
+               style={{ ...control, width: '100%', marginTop: 6 }}
+             />
+           </label>
+-          <label style={{ fontWeight: 800 }}>Acceleration radius
++          <label style={{ fontWeight: 800 }}>How many parts ahead students may work
+             <input
+               type="number" min="0" max="6" value={pacing.accelerationRadius} disabled={busy}
+               onChange={(event) => setPacingField('accelerationRadius', Number(event.target.value))}
+@@ -268,7 +268,7 @@ export default function PacingControls({
+ 
+         {isProvisional && <div style={{ marginTop: 16 }}>
+           <div style={{ fontWeight: 800, marginBottom: 8 }}>
+-            Current position — window {pacing.currentWindow} of {pacing.windowCount}
++            Current position — part {pacing.currentWindow} of {pacing.windowCount}
+           </div>
+           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+             {Array.from({ length: pacing.windowCount }, (_, index) => index + 1).map((window) => (
+@@ -289,9 +289,9 @@ export default function PacingControls({
+         </div>}
+         {!isProvisional && (
+           <p style={{ ...note, margin: '14px 0 0' }}>
+-            Position comes from the district calendar and today&apos;s date, so there is no window to
+-            set by hand. Use the overrides below to open, delay or prioritise individual skills for
+-            this class.
++            The district calendar and today&apos;s date say where this class is, so there is nothing to
++            set by hand. The two numbers above count only when no calendar is in use. Use the overrides
++            below to open, delay or prioritise individual skills for this class.
+           </p>
+         )}
+       </div>
+@@ -382,7 +382,7 @@ export default function PacingControls({
+                     {rows.slice(0, 6).map((row) => (
+                       <li key={row.skillId}>
+                         <strong>{describeSkill(row.skillId).shortLabel}</strong> — {explainForStudent(row)}
+-                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', provisional pacing' : ''})</span>
++                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', no calendar in use' : ''})</span>
+                       </li>
+                     ))}
+                     {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}
+diff --git a/tests/platform/pacingPlainWords.test.mjs b/tests/platform/pacingPlainWords.test.mjs
+new file mode 100644
+index 000000000..9b968d767
+--- /dev/null
++++ b/tests/platform/pacingPlainWords.test.mjs
+@@ -0,0 +1,62 @@
++/*
++ * CURRICULUM PACING SPEAKS TO A TEACHER.
++ *
++ * "Acceleration radius", "Windows in the course" and "anchors provisional
++ * pacing to open assignment TEKS" were words only their author knew. The page
++ * calls a stretch of the course a part, everywhere, with a calendar in use and
++ * without one, and says when its two numbers do nothing.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { classifySkillTiming } from '../../src/platform/path/curriculumPacing.js';
++import { resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
++import { getSkillGraph } from '../../src/platform/path/skillGraph.js';
++
++let server;
++let Pacing;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: Pacing } = await server.ssrLoadModule('/src/components/teacher/PacingControls.jsx'));
++});
++after(() => server?.close());
++
++const IN_THE_YEAR = Date.parse('2026-10-20T15:00:00Z');
++const BEFORE_IT_STARTS = Date.parse('2026-06-20T15:00:00Z');
++const classRecord = { classId: 'c1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' };
++const page = (nowValue, pacingByClass = {}) => renderToStaticMarkup(React.createElement(Pacing, {
++  classes: [classRecord], classId: 'c1', activeClassId: 'c1', assignments: [], overrides: [], pacingByClass, nowValue,
++})).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++
++const AUTHORS_WORDS = /acceleration radius|\bwindows?\b|provisional|anchors|scope-and-sequence|route autonomously/i;
++
++test('with the calendar in use, before it starts, and with a teacher\'s own choice, no word only its author knows', () => {
++  for (const [name, html] of [
++    ['calendar', page(IN_THE_YEAR)],
++    ['no calendar yet', page(BEFORE_IT_STARTS)],
++    ['chosen by the teacher', page(BEFORE_IT_STARTS, { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } })],
++  ]) {
++    assert.match(html, /Parts in the course/, name);
++    assert.match(html, /How many parts ahead students may work/, name);
++    assert.equal(html.match(AUTHORS_WORDS)?.[0], undefined, name);
++  }
++});
++
++test('the position is said in the same word as the numbers', () => {
++  assert.match(page(BEFORE_IT_STARTS, { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } }), /Current position — part 3 of 8/);
++});
++
++test('with a calendar in use the page says the two numbers do not count, and they do not', () => {
++  assert.match(page(IN_THE_YEAR), /The two numbers above count only when no calendar is in use\./);
++  assert.doesNotMatch(page(BEFORE_IT_STARTS), /The two numbers above count only/);
++  const skills = getSkillGraph('algebra1');
++  const timings = (nowValue, windowCount, accelerationRadius) => {
++    const pacing = { windowCount, accelerationRadius, currentWindow: 1 };
++    const provider = resolvePacingProvider({ courseId: 'algebra1', skills, pacing, nowValue });
++    return skills.map(({ skillId }) => classifySkillTiming({ skillId, provider, pacing }).timing).join();
++  };
++  assert.equal(timings(IN_THE_YEAR, 8, 1), timings(IN_THE_YEAR, 3, 6));
++  assert.notEqual(timings(BEFORE_IT_STARTS, 8, 1), timings(BEFORE_IT_STARTS, 3, 6));
++});
+-- 
+2.43.0
+
+
+From e3bdb4ad49bda44e82ab2dae5f7fc82bdeb31c27 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:06 +0000
+Subject: [PATCH 2/2] Switch ledger: Curriculum Pacing speaks to a teacher
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/PacingControls.jsx.json     | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+new file mode 100644
+index 000000000..164d1d54d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"254d2232932670b7","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"72c2a32337160927","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"b73716cf87752b46","at":"+292,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"e5dc07ad604209c7","at":"+385","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"}
++]
+-- 
+2.43.0
+

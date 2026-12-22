@@ -1,0 +1,115 @@
+From c80bca9b98b7e359d0d728f095b5436a4583cee1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:01 +0000
+Subject: [PATCH 1/2] The assignment menu says Edit Questions
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/assignment-menu-edit-questions.md           | 11 +++++++++++
+ src/AssignmentCardMenu.jsx                            |  3 +--
+ tests/platform/assignmentCardMenu.test.mjs            |  8 ++++++++
+ tests/platform/repairCenterLegacyAssignment.test.mjs  |  4 ++--
+ 4 files changed, 22 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+
+diff --git a/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+new file mode 100644
+index 000000000..9cae98936
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+@@ -0,0 +1,11 @@
++# The ⋮ menu says "Edit Questions" (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**What was wrong:** the menu renamed one action. The list calls it "Edit Questions"; the menu wrote "Repair Center / Edit Questions", so a teacher had to choose a repair to edit a question.
++
++**What changes:** the menu uses the list's own name.
++
++**What does not:** what the action opens. The Library's Repair Center panel still has the old name in two messages, which its own fix (walk row 43, held) should change.
++
++Held by `tests/platform/assignmentCardMenu.test.mjs`.
+diff --git a/src/AssignmentCardMenu.jsx b/src/AssignmentCardMenu.jsx
+index a1b651ea1..d84645516 100644
+--- a/src/AssignmentCardMenu.jsx
++++ b/src/AssignmentCardMenu.jsx
+@@ -93,7 +93,6 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+       )}
+       <div role="menu" aria-label={ariaLabel}>
+         {items.map((item) => {
+-          const label = item.key === 'edit-questions' ? 'Repair Center / Edit Questions' : item.label;
+           return (
+             <button
+               key={item.key}
+@@ -118,7 +117,7 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+               onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.background = 'var(--mm-surface-hover)'; }}
+               onMouseLeave={(event) => { event.currentTarget.style.background = 'transparent'; }}
+             >
+-              {label}
++              {item.label}
+             </button>
+           );
+         })}
+diff --git a/tests/platform/assignmentCardMenu.test.mjs b/tests/platform/assignmentCardMenu.test.mjs
+index 8cce4fe43..056cb13cd 100644
+--- a/tests/platform/assignmentCardMenu.test.mjs
++++ b/tests/platform/assignmentCardMenu.test.mjs
+@@ -10,3 +10,11 @@ test('desktop assignment menu stays in the three-dot button coordinate system',
+   assert.match(source, /open && layout\?\.mode === 'popover' \? menuItems : null/);
+   assert.match(source, /open && layout\?\.mode === 'sheet'[\s\S]*createPortal\([\s\S]*document\.body/s);
+ });
++
++test('an assignment menu says each action by the name its list gives it: "Edit Questions" is not called a repair', () => {
++  const menu = readFileSync('src/AssignmentCardMenu.jsx', 'utf8');
++  assert.match(menu.slice(menu.indexOf('{items.map(')), />\s*\{item\.label\}\s*<\/button>/, 'the button is named by its item, and by nothing else');
++  assert.doesNotMatch(menu, /item\.key ===/, 'no action is renamed here');
++  const list = readFileSync('src/app/teacher/assignmentsTabView.jsx', 'utf8');
++  assert.match(list, /\{ key: 'edit-questions', label: 'Edit Questions', onClick: \(\) => openQuestionEditor\(assignment\) \}/);
++});
+diff --git a/tests/platform/repairCenterLegacyAssignment.test.mjs b/tests/platform/repairCenterLegacyAssignment.test.mjs
+index 010fe9af7..c3148e2fd 100644
+--- a/tests/platform/repairCenterLegacyAssignment.test.mjs
++++ b/tests/platform/repairCenterLegacyAssignment.test.mjs
+@@ -1,12 +1,12 @@
+ /*
+- * TT24 — "Repair Center / Edit Questions" on a legacy assignment.
++ * TT24 — "Edit Questions" on a legacy assignment.
+  *
+  * The question editor rebuilds the stored assignment as Assignment V5 while it
+  * renders (AssignmentQuestionEditor.jsx). An assignment saved before course and
+  * TEKS were recorded on it cannot be rebuilt, and that throw landed in the
+  * app's error screen ("Something went wrong on this screen") and took the whole
+  * teacher workspace with it. Reproduced in the teacher harness first: the
+- * Assignments list, "More actions", "Repair Center / Edit Questions".
++ * Assignments list, "More actions", "Edit Questions".
+  *
+  * What this holds: the editor is only opened for an assignment that can be
+  * rebuilt; for one that cannot, the teacher gets a toast that says why and
+-- 
+2.43.0
+
+
+From dcf20c55afacae8844089625c63875ca08493f3f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:02 +0000
+Subject: [PATCH 2/2] Switch ledger: The assignment menu says Edit Questions
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+new file mode 100644
+index 000000000..75b7231a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2944b368a2b83a91","at":"+120","box":"a","what":"The ⋮ menu says Edit Questions, words for the owner's yes (notes/assignment-menu-edit-questions.md)"},
++{"key":"488a44e751272000","at":"+95,0","box":"a","what":"The ⋮ menu says Edit Questions, words for the owner's yes (notes/assignment-menu-edit-questions.md)"}
++]
+-- 
+2.43.0
+

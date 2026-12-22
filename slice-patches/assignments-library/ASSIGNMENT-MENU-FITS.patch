@@ -1,0 +1,316 @@
+From 5751250c5020087aa5915c74812ce8235b5d5e02 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:00 +0000
+Subject: [PATCH 1/2] An assignment's menu opens where all of it can be seen
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/assignment-menu-fits.md             | 11 ++++
+ src/AssignmentCardMenu.jsx                    | 21 ++++--
+ src/platform/interaction/cardMenuPlacement.js | 36 ++++++++++
+ tests/browser/teacherWorkflow/journeys.mjs    | 34 ++++++++++
+ tests/platform/cardMenuPlacement.test.mjs     | 65 +++++++++++++++++++
+ 5 files changed, 161 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/assignment-menu-fits.md
+ create mode 100644 src/platform/interaction/cardMenuPlacement.js
+ create mode 100644 tests/platform/cardMenuPlacement.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/assignment-menu-fits.md b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
+new file mode 100644
+index 000000000..1829c9223
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
+@@ -0,0 +1,11 @@
++# An assignment's ⋮ menu opens where all of it can be seen (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the menu opened under or over its button wherever 260 px were free. At 1366 x 768 its sixteen actions ran past the bottom of the window, or the last of them, Delete included, were cut off inside it.
++
++**What changes:** it opens under the button if all of it fits there, else over it, else beside it. It scrolls only when the window is too small for all of it.
++
++**What does not:** the actions, their words and order, the keys, and the sheet on a phone.
++
++Held by `tests/platform/cardMenuPlacement.test.mjs` and journey L of `tests/browser/teacherWorkflow/journeys.mjs`.
+diff --git a/src/AssignmentCardMenu.jsx b/src/AssignmentCardMenu.jsx
+index a1b651ea1..2f5519777 100644
+--- a/src/AssignmentCardMenu.jsx
++++ b/src/AssignmentCardMenu.jsx
+@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import useMobileInteractionMode from './platform/mobile/useMobileInteractionMode.js';
+ import { getViewportSafePopoverLayout } from './platform/mobile/mobileInteractionFoundation.js';
++import { cardMenuPlacement } from './platform/interaction/cardMenuPlacement.js';
+ import { usePopupMenu } from './platform/interaction/popupMenu.js';
+ import './platform/mobile/MobileInteractionFoundation.css';
+ 
++// The popover's padding and border, top and bottom (and left and right) together.
++const POPOVER_EDGES = 14;
++
+ // A small "⋯" action menu. On desktop it remains a compact popover. On a
+ // phone it becomes a bottom action sheet so a card near the left/right edge can
+ // never render its menu outside the visual viewport.
+@@ -27,6 +31,9 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+       const anchorRect = containerRef.current?.getBoundingClientRect?.() || null;
+       const viewportHeight = Number(visual?.height || window.innerHeight || 1);
+       const preferredHeight = Math.min(420, 54 + items.length * 48);
++      // The menu as it is drawn, at this teacher's text size; before its first drawing, its items' least height.
++      const list = containerRef.current?.querySelector('[role="menu"]');
++      const menuHeight = (list ? list.offsetHeight : items.length * 40) + POPOVER_EDGES;
+       const next = getViewportSafePopoverLayout({
+         viewportWidth: Number(visual?.width || window.innerWidth || 1),
+         viewportHeight,
+@@ -34,24 +41,25 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+         preferredWidth: 220,
+         preferredHeight,
+       });
+-      const roomBelow = anchorRect ? viewportHeight - Number(anchorRect.bottom || 0) : viewportHeight;
+-      const roomAbove = anchorRect ? Number(anchorRect.top || 0) : 0;
+       setLayout({
+         ...next,
+         // Desktop popovers stay in the same local coordinate system as their
+         // three-dot button. Portaling a fixed-position popover to <body> can be
+         // displaced by browser zoom / visualViewport panning, which is exactly
+         // how a menu beside a card ended up hundreds of pixels away from it.
+-        openUp: next.mode === 'popover' && roomBelow < Math.min(preferredHeight, 260) && roomAbove > roomBelow,
++        ...(next.mode === 'popover' && anchorRect && cardMenuPlacement({ anchor: anchorRect, menuHeight, menuWidth: next.width + POPOVER_EDGES, viewportHeight })),
+       });
+     };
+ 
+     updateLayout();
++    // Once more when it is drawn: larger text makes its items taller than their least height.
++    const drawn = window.requestAnimationFrame(updateLayout);
+     window.addEventListener('resize', updateLayout);
+     window.addEventListener('orientationchange', updateLayout);
+     window.visualViewport?.addEventListener('resize', updateLayout);
+     window.visualViewport?.addEventListener('scroll', updateLayout);
+     return () => {
++      window.cancelAnimationFrame(drawn);
+       window.removeEventListener('resize', updateLayout);
+       window.removeEventListener('orientationchange', updateLayout);
+       window.visualViewport?.removeEventListener('resize', updateLayout);
+@@ -79,9 +87,10 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+         position: 'absolute',
+         width: `${layout.width}px`,
+         right: 0,
+-        top: layout.openUp ? 'auto' : 'calc(100% + 4px)',
+-        bottom: layout.openUp ? 'calc(100% + 4px)' : 'auto',
+-        maxHeight: `${layout.maxHeight}px`,
++        ...(layout.right !== undefined && { right: `${layout.right}px` }),
++        top: layout.side === 'above' ? 'auto' : `${layout.top}px`,
++        bottom: layout.side === 'above' ? `${layout.bottom}px` : 'auto',
++        maxHeight: `${layout.maxHeight - POPOVER_EDGES}px`,
+         padding: '6px',
+       } : undefined}
+     >
+diff --git a/src/platform/interaction/cardMenuPlacement.js b/src/platform/interaction/cardMenuPlacement.js
+new file mode 100644
+index 000000000..41bca5a84
+--- /dev/null
++++ b/src/platform/interaction/cardMenuPlacement.js
+@@ -0,0 +1,36 @@
++/*
++ * WHERE A CARD'S ⋮ MENU OPENS, so that all of it is on the screen.
++ *
++ * An assignment's menu has up to sixteen actions. On a school laptop
++ * (1366 x 768) it used to open under or over its button wherever 260 px were
++ * free: it ran past the bottom of the window, or its last actions, Delete
++ * among them, were cut off inside it. Now, in this order:
++ *
++ *   below    under the button, when all of it fits there;
++ *   above    over the button, when all of it fits there;
++ *   beside   to the left of the button, moved up as far as it must be to fit;
++ *   scroll   no place shows all of it: the roomiest one, and it scrolls.
++ *
++ * `top` and `bottom` are measured from the button's own box, which the menu
++ * is positioned in (AssignmentCardMenu.jsx).
++ */
++import { MOBILE_VIEWPORT_MARGIN_PX as MARGIN } from '../mobile/mobileInteractionFoundation.js';
++
++const GAP = 4;
++
++export const cardMenuPlacement = ({ anchor, menuHeight, menuWidth, viewportHeight }) => {
++  const below = viewportHeight - MARGIN - (anchor.bottom + GAP);
++  const above = anchor.top - GAP - MARGIN;
++  const whole = viewportHeight - MARGIN * 2;
++  const under = { side: 'below', top: anchor.height + GAP, maxHeight: below };
++  const over = { side: 'above', bottom: anchor.height + GAP, maxHeight: above };
++
++  if (menuHeight <= below) return under;
++  if (menuHeight <= above) return over;
++  if (anchor.left - GAP - menuWidth >= MARGIN) {
++    const height = Math.min(menuHeight, whole);
++    const top = Math.max(MARGIN, Math.min(anchor.top, viewportHeight - MARGIN - height));
++    return { side: 'beside', right: anchor.width + GAP, top: top - anchor.top, maxHeight: height };
++  }
++  return above > below ? over : under;
++};
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index c70aed9b5..683000943 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -25,6 +25,7 @@
+ //   I  the file is lost: download the exact file again
+ //   J  export selected classes, not every class
+ //   K  an assignment's "Export grades" arrives pre-scoped
++//   L  every action of an assignment's ⋮ menu is on the screen
+ //   +  a partial save failure stops the download and retries safely
+ //
+ // Exit code 1 on any finding. Screenshots in
+@@ -361,6 +362,39 @@ const journeys = {
+     expect('K', /Assignment: Linear Functions — Review/.test(await text(page.locator('[aria-label="Export scope"]'))), 'the scope names the assignment');
+   },
+ 
++  // The ⋮ menu opened wherever 260 px were free, so on a laptop it ran past the bottom of the window, or
++  // cut its own last actions off (Delete among them). Its place is worked out in cardMenuPlacement.js.
++  async L(page) {
++    const { width } = page.viewportSize();
++    await page.setViewportSize({ width, height: 768 });
++    await sidebar(page, 'Assignments');
++    const buttons = page.getByRole('button', { name: /^More actions for/ });
++    await buttons.first().waitFor();
++    const count = await buttons.count();
++    expect('L', count >= 3, `there are assignments to open the menu on (${count})`);
++    for (let index = 0; index < count; index += 1) {
++      for (const block of ['start', 'center', 'end']) {
++        await buttons.nth(index).evaluate((element, place) => element.scrollIntoView({ block: place }), block);
++        await buttons.nth(index).click();
++        const menu = page.locator('[data-assignment-menu]');
++        await menu.waitFor();
++        const cut = () => menu.evaluate((element) => {
++          const box = element.getBoundingClientRect();
++          return [...element.querySelectorAll('[role="menuitem"]')].filter((item) => {
++            const { top, bottom } = item.getBoundingClientRect();
++            return top < Math.max(0, box.top) || bottom > Math.min(window.innerHeight, box.bottom);
++          }).map((item) => item.innerText.trim());
++        });
++        await settle(async () => (await cut()).length === 0);
++        const missing = await cut();
++        // One is enough to fail on: each more would wait its ten seconds.
++        if (!expect('L', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
++        await page.keyboard.press('Escape');
++        await settle(async () => await menu.count() === 0);
++      }
++    }
++  },
++
+   async retry(page) {
+     await sidebar(page, 'Grade Export');
+     let downloads = 0;
+diff --git a/tests/platform/cardMenuPlacement.test.mjs b/tests/platform/cardMenuPlacement.test.mjs
+new file mode 100644
+index 000000000..0d9f5633a
+--- /dev/null
++++ b/tests/platform/cardMenuPlacement.test.mjs
+@@ -0,0 +1,65 @@
++/*
++ * AN ASSIGNMENT'S ⋮ MENU OPENS WHERE ALL OF IT CAN BE SEEN.
++ *
++ * On a 1366 x 768 laptop the menu used to open wherever 260 px were free: it
++ * ran past the bottom of the window, or cut its last actions off. The place is
++ * worked out by cardMenuPlacement; the real menu, on every lesson, is held by
++ * journey L of tests/browser/teacherWorkflow/journeys.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { cardMenuPlacement } from '../../src/platform/interaction/cardMenuPlacement.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const VIEW = 768;
++const button = (top) => ({ top, bottom: top + 44, left: 1132, width: 44, height: 44 });
++// Where the menu ends up in the window, from the offsets it is given.
++const onScreen = (anchor, place, menuHeight) => {
++  const height = Math.min(menuHeight, place.maxHeight);
++  const top = place.side === 'above' ? anchor.top + anchor.height - place.bottom - height : anchor.top + place.top;
++  return { top, bottom: top + height };
++};
++const placed = (top, menuHeight = 654, extra = {}) => {
++  const anchor = { ...button(top), ...extra };
++  const place = cardMenuPlacement({ anchor, menuHeight, menuWidth: 234, viewportHeight: VIEW });
++  return { place, box: onScreen(anchor, place, menuHeight) };
++};
++
++test('sixteen actions are all on the screen, wherever the button is', () => {
++  for (let top = 0; top <= VIEW - 44; top += 4) {
++    const { place, box } = placed(top);
++    assert.ok(place.maxHeight >= 654, `at ${top}: nothing is scrolled away (${place.side}, ${place.maxHeight})`);
++    assert.ok(box.top >= 8 && box.bottom <= VIEW - 8, `at ${top}: inside the window (${place.side}, ${box.top} to ${box.bottom})`);
++  }
++});
++
++test('a menu that fits under its button opens there, and over it only when it does not', () => {
++  assert.equal(placed(200, 300).place.side, 'below');
++  assert.equal(placed(600, 300).place.side, 'above');
++});
++
++test('beside the button it never covers the button', () => {
++  const { place } = placed(362);
++  assert.equal(place.side, 'beside');
++  assert.ok(place.right >= 44, 'its right edge is left of the button');
++});
++
++test('with no room beside it, the menu takes the roomier side and scrolls', () => {
++  assert.deepEqual([placed(500, 654, { left: 100 }).place.side, placed(200, 654, { left: 100 }).place.side], ['above', 'below']);
++  for (const top of [0, 200, 362, 500, 724]) {
++    const { box } = placed(top, 654, { left: 100 });
++    assert.ok(box.top >= 8 && box.bottom <= VIEW - 8, `at ${top}: ${box.top} to ${box.bottom}`);
++  }
++});
++
++test('a menu taller than the window keeps inside it', () => {
++  const { box } = placed(362, 900);
++  assert.deepEqual([box.top, box.bottom], [8, VIEW - 8]);
++});
++
++test('the card menu is drawn where the placement says', () => {
++  const source = executableSource(readFileSync('src/AssignmentCardMenu.jsx', 'utf8'));
++  assert.match(source, /\.\.\.\(next\.mode === 'popover' && anchorRect && cardMenuPlacement\(\{/);
++  assert.match(source, /top: layout\.side === 'above' \? 'auto' : `\$\{layout\.top\}px`/);
++});
+-- 
+2.43.0
+
+
+From d953f2e070a8fbad03bc0a953de2eb6a67472f77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:58:01 +0000
+Subject: [PATCH 2/2] Switch ledger: An assignment's menu opens where all of it
+ can be seen
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentCardMenu.jsx.json      | 10 ++++++++++
+ .../src/platform/interaction/cardMenuPlacement.js.json |  3 +++
+ 2 files changed, 13 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+new file mode 100644
+index 000000000..aa1731255
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"3138b214166c0b95","at":"+43,0","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"3d9d388402165ae9","at":"+55,2","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"50de5dcef42792fc","at":"+50","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"759ccd1654de428f","at":"+62","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"903bf5907d295b77","at":"+5","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"9b9452bf5d4f65c2","at":"+34,3","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"af705c4ddb3a648e","at":"+90,4","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"b762526c1023d30f","at":"+9,3","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+new file mode 100644
+index 000000000..29bbe26e0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5742409a97bebbe5","at":"+1,36 (added)","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"}
++]
+-- 
+2.43.0
+
