@@ -49,5 +49,5 @@ With slice 1c, the pop-up no longer slides under a name bar and there is one hea
 
 ## Owed before the switch goes on
 
-- **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens.
+- **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens. Tried on 22 December in a scratch copy with `A11Y-M` at `c57558e38` and the rules out: laptop, phone and laptop at 200% pass. On a 360-wide phone at 200% with larger text and an open Warm-Up, App's sticky Warm-Up banner and the notice cover the page; reported to that lane.
 - **Time to the first assignment.** The new Home shows it about 0.6 s later than today's (places lane's timing). Target: no later than today, laptop and phone. Next patch, on top of slices 3 and 4.
