@@ -87,7 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
 
 import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
-import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
+import { calculatorTechniquesOn, isCalculatorTechniqueItem, isPlaneSpaceItem, planeSpaceOn } from './learningDesignSwitches.mjs';
 
 export {
   FORBIDDEN_ENVELOPE_FIELDS,
@@ -668,6 +668,10 @@ export const buildIngestedAttempt = ({
    */
   if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
     return { blocked: true, reason: 'calculator-techniques-off' };
+  }
+  // A Plane Space item while its switch is off: held for the teacher the same way, for the same reason.
+  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) {
+    return { blocked: true, reason: 'plane-space-off' };
   }
   /*
    * A grader can learn only while grading that the student was shown a

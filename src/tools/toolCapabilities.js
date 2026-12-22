@@ -12,7 +12,7 @@
 // against the review builder's actual branches. Before adding a flag here,
 // ask what code will enforce it — and prefer deriving the answer, the way
 // `src/platform/supports/toolSupportMatrix.js` does, over asserting it.
-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
 
 export const TOOL_CAPABILITIES = {
   dataModelingLab: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: true, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
@@ -51,5 +51,8 @@ TOOL_CAPABILITIES.constraintFunctionBuilder = { supportsAttempts: true, supports
 // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
 // No solution review and no assessment mode: Learn and Show are practice and classwork only (decision D7).
 if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_CAPABILITIES.calculatorTechnique = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: true, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
+// Plane Space: only in a build with its switch on. No solution review (many builds are right, so there is no one worked
+// answer to show) and no assessment mode (it is not certified for a secure Test, and its meeting point is never drawn in one).
+if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
 
 export const getToolCapabilities = (toolId) => TOOL_CAPABILITIES[toolId] || {};

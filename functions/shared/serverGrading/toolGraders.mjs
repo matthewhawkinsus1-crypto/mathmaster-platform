@@ -46,7 +46,8 @@ import graphStory from './tools/graphStory.mjs';
 import graphWorkspace from './tools/graphWorkspace.mjs';
 import relationshipModel from './tools/relationshipModel.mjs';
 import { calculatorTechniqueGrader } from './tools/calculatorTechnique.mjs';
-import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
+import { planeSpaceGrader } from './tools/planeSpace.mjs';
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../learningDesignSwitches.mjs';
 
 /** Structured question types — keyed by the surface id they grade. */
 export const STRUCTURED_TYPE_GRADERS = Object.freeze({
@@ -92,6 +93,8 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
   transformationsLab,
   // Calculator technique items: only while the switch is on (see gradingManifest.mjs).
   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueGrader() } : null),
+  // Plane Space: only while its switch is on (see gradingManifest.mjs).
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null),
 });
 
 /** Every structured-response grader, keyed by grading surface id. */

@@ -6,7 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -56,6 +56,8 @@ export default defineConfig(() => {
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+      // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+      'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

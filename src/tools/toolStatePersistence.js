@@ -25,7 +25,8 @@
  * field, and the author either moves it to the draft-backed hook or writes down
  * why it is only presentation.
  */
-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+import { planeSpacePersistence } from './planeSpace/planeSpacePersistence.js';
 
 export const STUDENT_STATE_PERSISTENCE_MODES = Object.freeze(['draft-backed', 'read-only']);
 
@@ -202,6 +203,8 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
   // Calculator technique items (only in a build with the switch on): the answer and the technique
   // record are draft-backed; nothing is transient.
   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: entry(['calculatorTechnique/CalculatorTechnique.jsx']) } : null),
+  // Plane Space (only in a build with its switch on): its entry is kept beside the tool, in planeSpacePersistence.js.
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null),
   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
     confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
