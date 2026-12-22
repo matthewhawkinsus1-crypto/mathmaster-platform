@@ -32,6 +32,10 @@
 - + and − signs are printed on the counters, so color is never the only sign.
 - A screen reader hears the count: "15 of 100 squares shaded."
 
+## In a Live Challenge round
+
+The grid and the strip fit best: "Shade 35%" or "Show 3/5." The student acts on the model with the trackpad or the arrow keys. Many pictures are right, so copying a neighbor's screen does not help much.
+
 ## How it is marked
 
 The server marks what the model shows, not how it was made. Shading any 15 squares is right. For the strip, any cut that shows 40% is right: 2 of 5, or 4 of 10. For counters, both the model with no zero pairs left and the sum must be right.

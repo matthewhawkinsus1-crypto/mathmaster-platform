@@ -1,6 +1,8 @@
 # Shapes on the coordinate plane
 
-**Decision asked:** may we build a new tool for moving shapes, behind a switch?
+**Update, 22 December.** The new courses lane is already building this tool for Geometry ("Shapes on the Plane", behind its own switch, off). It covers slides, flips, turns and dilations, and it is made so grade 8 can use it. So this lane builds no second tool. I have not seen it run yet.
+
+**Decision asked:** when that tool has passed its audit, may we write grade 8 questions for 8.10C on it?
 
 **Why.** 8.10C is a readiness standard: explain the effect of translations, reflections over an axis, and turns of 90°, 180°, 270° and 360°, as a rule. Its questions today ask for one coordinate or for the name of the move. The student never draws the image. Transformations Lab moves graphs of functions, not shapes.
 
@@ -24,15 +26,19 @@
 
 The server works out where each corner belongs from the shape and the move. Every corner must be on its own square exactly, and the rule must be right. A triangle in the right place with its letters exchanged is wrong, because the letters show which move it was.
 
+## In a Live Challenge round
+
+A shape and a move appear, such as "reflect over the y-axis." The student places the image with the arrow keys or the trackpad. No answers are listed, and there is no typing.
+
 ## What it takes
 
-1. The plane with corners to place. The coordinate plane that draws lines and points is there today; a filled shape and named corners are new.
-2. A server grader and its My Math Path entry.
-3. Ten questions for 8.10C, then dilations for 8.3B and 8.3C, which reuse all of it.
+1. Check the Geometry tool against this page: arrow keys for every step, no answer spoken aloud, named corners, and turns about the origin.
+2. A My Math Path entry for it, if it has none.
+3. Ten questions for 8.10C, then dilations for 8.3B and 8.3C.
 
-**Size: large**, and most of it is reused by the later standards. A smaller first step: *read* a drawn move and pick its rule. That needs only a drawn shape as given material (medium) and no grader, but it does not let the student make the image.
+**Size: medium**, because the tool itself is being built elsewhere.
 
 ## Questions for the owner
 
-1. The full tool, or the reading step first? *I recommend the full tool: the standard is readiness and the reading step would be thrown away.*
-2. Should turns be about the origin only? *I recommend yes; that is what the standard says.*
+1. Write the 8.10C questions as soon as the tool passes its audit? *I recommend yes: 8.10C is readiness.*
+2. Should turns in grade 8 be about the origin only? *I recommend yes; that is what the standard says.*

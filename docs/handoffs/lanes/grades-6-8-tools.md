@@ -25,6 +25,12 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 6. Deploy Functions and Hosting together. The server must know the new kind of question before one is published.
 7. The root administrator publishes the course Path release. Until then, students keep the questions they have.
 
+## With other lanes
+
+- **Shapes on the plane (8.10C):** the new courses lane builds the tool. This lane builds no second one.
+- **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed.
+- **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
+
 ## Left out, and why
 
 - **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
@@ -44,3 +50,4 @@ Things I passed that fall short of a commercial product. I changed none of them.
 7. **Older wording is stiff.** Examples: "A signed-change model gives" (7.11A, negative constant) and "Use the algebra workspace to determine".
 8. **Titles are cut short.** The names of 6.2C, 6.6C and 6.13A end in "…" at the top of the question.
 9. **6.7A is titled "Order of operations"** even when the question is about prime factors.
+10. **An unfinished answer uses up a try.** In place a point, "Submit" with a point missing says "Place every point first" and still counts. Other tools do the same. The blank-submit lane is fixing this for every tool.

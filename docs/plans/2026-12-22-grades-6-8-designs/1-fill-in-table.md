@@ -23,6 +23,10 @@
 - A screen reader names each box by its row and column: "Gallons, y, when minutes is 2."
 - On a phone, the table stays two or three columns wide and never scrolls sideways.
 
+## In a Live Challenge round
+
+Everyone gets the same story and an empty table with three or four gaps. The first full, right table wins the round. Tab moves from box to box, and each answer is one or two digits, so there is little typing. No answers are listed.
+
 ## How it is marked
 
 The server holds the number for each empty cell. Every empty cell must be right. The same number rules as today's number box apply, so 0.5 and 1/2 both count.

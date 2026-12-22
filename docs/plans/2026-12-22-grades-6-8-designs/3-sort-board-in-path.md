@@ -22,6 +22,10 @@
 
 **The picture.** The standards name a Venn diagram. For the first version, three labeled columns; nested ovals would come later, as a second look for the same board.
 
+## In a Live Challenge round
+
+The same six cards for everyone. The number keys 1, 2 and 3 send the picked card to a group, so a round takes no typing and no dragging. The round ends when the board is right, not when it is full.
+
 ## How it is marked
 
 The server holds each card's group. Every card must be in its group. This is the "fixed groups" kind of the board. The "make your own groups" kind asks for a written reason, which a computer cannot mark fairly, so it stays out of My Math Path.
