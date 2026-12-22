@@ -4,6 +4,20 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:30 UTC on 2026-12-22: the evidence slice plan: audit says PLAN SOUND, four changes to the text; ruled to the lane; still no code until you settle the freeze wording
+
+**Audit verdict, relayed (04:30 UTC; read against `main` `3df8f1da` + S1, S1b, S1c; seven production builds with stub panels for the bundle question): PLAN SOUND; four things to change in the text before the first cut; none moves a slice.** It takes no side on whether patches may be cut before the freeze ends; that is still yours (the section below).
+
+**Ruled to the lane at 04:30 UTC, plan text only:**
+
+- **The lock stays** (one running goal per class for 21 to 28 days; 21.0 to 27.5 in the audit's runs), said on the first step as well as the last, in plain words, with the exception stated (a student who changes class can set another). The example date was a day off: a goal set 12 to 17 January 2027 ends Monday 8 February at 12:00 AM Central, and a new one can be set on that Monday.
+- **The build constant: yes, but derived, not typed.** `vite.config.js` takes it from the checked-in district profile (`functions/shared/districtFeatures.mjs`, `studentGoals`), with a test that the constant, the later-screens list and the profile are equal; otherwise two switches could disagree. **The audit's measurement, bytes added to student home and teacher home (sign-in never changes):** a second importer of `districtLaterScreens.js` +55 each and its own file; the gate read inside the lazy panels +51 each; through `assignmentAiService.js` +16 each; **the build constant 0, off and on: every first-load file byte for byte the same.** The browser's later-screens list is already one fixed copy per build, so the constant gives up nothing the list gives today; `__NEW_STUDENT_VIEW__` and `__CALCULATOR_TECHNIQUES__` are the precedents; the server's own refusal stays behind it.
+- **The assignments read** gets a written bound and a test at 200 full-size lessons (about 17 MB; a question's skill sits inside `sections`, which Firestore returns whole), and uses `releaseAt` before "created".
+- E1 compares the verified email and never lets an empty one match an empty teacher of record. "Stores nothing" is corrected: opening the student's panel can write, because S1's `getMyGoal` settles a goal whose end has passed (nothing new).
+- The audit's added tests and mutations for E1, E2 and E3 go into the plan (among them: "Not now" kept per student, since school devices are shared; no name in the printed title or file name; switching class while a report loads never shows the first class's students; the button never shown to root for another's class).
+
+**For you, from the audit:** the one `vite.config.js` line is the derived constant above. **Turning goals on then needs the website built and deployed with the constant on as well as the district switch: one edit, two deploys, functions first.** That joins the turning-on conditions.
+
 ## 04:27 UTC on 2026-12-22: the evidence-page slice plan is in (no code); ONE THING FOR YOU TO SETTLE: your two pages disagree on whether patches may be cut before 8 January
 
 ### What I need from you
