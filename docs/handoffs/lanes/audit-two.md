@@ -6,6 +6,12 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | --- | --- |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
 | SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
+| ASSIGNMENT-MENU-FITS `c6cbdd515e64…` | **TAKE**, once the owner says yes to the look |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
+| REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
+| REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
+| PACING-PLAIN-WORDS `cf13ae5fbdcd…` | **TAKE WITH CHANGES** (one), then words to the owner |
+| REVIEW-TITLE-ONCE `3876bcf5b039…` | **TAKE**, once the owner says yes to the look |
 | SOLVER-SUPPORT 5B, second re-cut `8a678eb6305f…` on `870b3d78` | **CONFIRMED**: the TAKE stands |
 | SOLVER-SUPPORT 5B, re-cut `4ee2621c98df…` on `870b3d78` | **TAKE**; the wording change beyond the order too |
 | SOLVER-SUPPORT 5B, first cut `e35999ab950b…` | TAKE WITH CHANGES (two); replaced by the re-cut |
@@ -28,6 +34,82 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SIX POLISH PATCHES: the assignment menu, the review and Curriculum Pacing
+
+### What this covers
+
+Branch `claude/lane-polish-fixes-assignments-library` at `e11b4dcb3`, `slice-patches/assignments-library/`. Five on main `870b3d781` (tree `64b45191617c`), one on #901's branch `b73bf72a2`. Every sha256 is the README's, and every tree I rebuilt from scratch is the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `c6cbdd515e64738cc06011fd3d29970eba4f0b7ed372f882bd80061babbed3de` | `6328e111c636` | **TAKE**, once the owner says yes |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `fe26a2397e74b08ae36c271bdcecbe950547468bbd5706c5df233367bbd17d4c` | `70a12a463f50` | **TAKE, words to the owner** |
+| REVIEW-FIRST-BOX-QUIET | `f613ec960deb34dd827f8d6a02f5a8352fd572accc562464c1264e219113186a` | `f107b91c7630` | **TAKE**, once the owner says yes |
+| REVIEW-FIRST-BOX-WORDS | `c8b54a4b7a7fa7eaada4d686baee4dde948cc67235cca1e14b70d2e5667e1acd` | `b1a7d1630992` | **TAKE, words to the owner** |
+| PACING-PLAIN-WORDS | `cf13ae5fbdcdc546581fa8138be649a4c44ec31346cdb53320da94b0780c7ca9` | `7d94d2eaac8d` | **TAKE WITH CHANGES** (one, below) |
+| REVIEW-TITLE-ONCE | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b` | **TAKE**, once the owner says yes |
+
+All six change what a teacher sees and none has a switch, so each needs his yes, the three with no new words included.
+
+### The change owed in PACING-PLAIN-WORDS
+
+**The page contradicts itself for a teacher who has set their own numbers.** In the school year, an Algebra I or II class follows the calendar. If that teacher once saved a number, the page says at the top "Manual pacing override is active. … The part you choose changes only the timing", and at the bottom "there is nothing to set by hand. The two numbers above count only when no calendar is in use." The bottom is true. The top is not: the part changes nothing then. Main says the same untrue thing in older words; the patch rewrites that sentence, so it should be right before the owner is asked.
+
+In `src/components/teacher/PacingControls.jsx`, the first box:
+
+- the bold words: `{!storedPacing ? 'Automatic pacing is active.' : isProvisional ? 'Manual pacing override is active.' : 'Your own numbers are saved, but not in use.'}`
+- the sentence for a saved pacing: `(isProvisional ? 'Students still get work that fits what they know. The part you choose changes only the timing.' : 'The district calendar sets the timing for this class.')`
+
+Tried: the page then reads "Your own numbers are saved, but not in use. The district calendar sets the timing for this class.", with "Return to automatic" still beside it. The lane's three tests and every test that names this screen pass (111). It needs a test of its own: a class with saved numbers and a calendar in use.
+
+### What you asked me to read closely
+
+**(a) Does the grey box lose a real warning? No.** The words stay: "Mostly text. Only 2 of 37 questions show the student anything to read or build. Check that this matches how the source teaches." Notes from the import still turn the box yellow, with pictures or without. The colour came from counting pictures, so it could not tell a good practice from a lesson that lost its graphs. Of the 57 built-in lessons with four questions or more, 19 were yellow, and all 19 by title are exponents, radicals, factoring, solving and the like. No built-in lesson is without any picture.
+
+**(b) Is the new pacing sentence true? Yes.** I ran the real path engine week by week from June 2026 to August 2027 with five very different pairs of numbers. Algebra I and II: a calendar is in use in 53 of the 63 weeks each, and in all of those the numbers changed no skill's timing and nothing in the path a student is given. In the other 10 weeks, and all year for grades 6 to 8, they do count. The other rewritten phrases say what the code does, except the one above.
+
+**(c) Every new test is red without its fix:** 1, 1, 3, 1, 3 and 1 failures, in the order of the table. Of ten faults of my own on top:
+
+- Six are caught by the platform tests: the menu not opening below when it fits; the menu beside its button not moved up; "Mostly text" yellow again; import notes turned grey; the new pacing sentence removed; "window" back in the position line.
+- A seventh is caught too: the engine reading the numbers while the calendar is in use.
+- The menu's own edges left out of its height: not caught by the platform tests. In my browser drive it hides an action in 6 of 9 openings, so a check like the lane's journey L should catch it; I did not run journey L.
+- The second measuring of the menu removed: caught by nothing, and it made no difference at 100% or 125% text.
+- "provisional pacing" back in the preview list: not caught, because the test never opens the preview. Raised, not owed.
+
+**(d) REVIEW-TITLE-ONCE is clear of #901 and #923.** Both change the same file elsewhere. The product line and its tests apply on #923's head as they are. Its ledger record does not, because #923 has its own copy of that file: keep every row. #901 and #923 meet each other in `LessonPreflightModal.jsx`; that is theirs, not this patch's.
+
+**(e) First load by content: 0 / 0 / 0, no file changed,** for all six together on main, and for REVIEW-TITLE-ONCE against #901's branch.
+
+**(f) Nothing about class lists is touched.** The product files are the card menu, its new placement rule, the review's first box, the pacing screen, and one argument in `workspaceAssignmentActions.js`: the review's source label.
+
+### The menu, in a browser
+
+The in-memory school, Assignments, the menu on three lessons, each with its button at the top, middle and bottom of the window. I asked what is on top at each action, so an action under something else counts as hidden.
+
+| Window | Main: openings with an action hidden | With the patch |
+| --- | --- | --- |
+| 1366x768 | 9 of 9 (6 to 9 actions) | **0 of 9** |
+| 1024x768 | 9 of 9 | **0 of 9** |
+| 1366x768, text at 150% | 9 of 9 | 3 of 9 (1 or 2 actions) |
+| 1366x600 | 9 of 9 (6 to 10 actions) | 9 of 9 (the last 2, Archive and Delete) |
+
+**The last row matters.** A 1366x768 Chromebook loses height to the browser's own bars, so a real window is shorter than 768. There all sixteen do not fit, and the menu scrolls to the last ones. It is still much better than main, but do not tell the owner that every action shows on a school laptop. By keyboard: Enter opens it, the arrows go from "Open assignment details" to "Delete", and Escape gives the focus back.
+
+### Must follow ASSIGNMENT-MENU-EDIT-QUESTIONS
+
+Two messages in `src/AssignmentLibrary.jsx` (lines 90 and 94) still tell a teacher to choose "Repair Center / Edit Questions". Once this lands, no such action exists. The lane names them and leaves them because row 43 holds that file. They should change in the same release.
+
+### Raised, not owed
+
+- **A question with a drawn figure counts as "symbolic".** A lesson of nothing but triangles would be told "Every question here is words or symbols." Main says the same in other words, and no built-in lesson meets it today. It will matter when Geometry lessons arrive.
+
+### What else I ran, and did not
+
+- Ledger 0 and lint 0 for each patch alone. All six together: 629 of 629 in the 51 test files that name the changed files.
+- The Pacing page opened in the browser: the new labels fit on one line.
+- **I could not open the review from the Library:** the in-memory school's lesson would not open it, on main either. For the first box and the heading I have the rendered tests and the lane's own picture, not a drive of my own.
+- Not run: the full suite on the six (the lane is running it), the lane's `journeys.mjs`, a phone, the new teacher view, dark mode.
 
 ## SOLVER-SUPPORT 5B, the second re-cut: CONFIRMED, the TAKE stands
 
@@ -57,9 +139,9 @@ Branch `claude/lane-solver-anywhere-design` at `54a128f3b432`, `slice-patches/re
 - **Nine faults planted, eight caught:** the refusal removed; the move not written to the device; the move not read back; the result before a move; the help line always on (two ways); the mark not handed to the panel; the raw text back.
 - **The ninth, raised and not owed:** if the line that works out `relation` were made always false, the tests stay green. They hold the button's condition, not that line. One more assertion on `check.workspace !== 'step'` would close it.
 
-### Not finished, and still the lane's
+### Not run, and still the lane's
 
-- My full platform suite is still running. It is on the chain with the FIRST 5B over `870b3d78`; I have not run the full suite with the re-cut. The files that differ are covered by the tests above.
+- My full platform suite has since ended: 22,232 of 22,235 pass, and the one failure is this container's (see the chain's section). It is on the chain with the FIRST 5B over `870b3d78`; I have not run the full suite with the re-cut. The files that differ are covered by the tests above.
 - The lane's long gates on the new base. I ran no emulator suite.
 
 ## SOLVER-SUPPORT CHAIN, cuts 0 to 5B
@@ -127,7 +209,7 @@ Patch-ids of code and tests, records left out, against the confirmed chain: 0 `8
 
 - Solver, district and gate tests after each cut: all pass. On the whole chain, 734 of 734.
 - Lint 0 on `870b3d781`.
-- **Full platform suite on the whole chain over `870b3d781`: still running as I write.** Its result goes here when it ends.
+- **Full platform suite on the whole chain (first cut of 5B) over `870b3d781`, ended after this was first written:** 22,235 tests, 22,232 pass, 1 fail, 2 skipped. The failure is `testsAffected.test.mjs`, which failed on plain main `3c11bfcefb1f` in this container too (shallow history). The skips need the emulator.
 - 20 faults planted in 1, 2, 1B, 5A and 5B: 18 caught. Missed: the refusal in change 2, and the line that remembers a move when a student leaves and comes back. The second has a scene in the held 5E browser check; I did not run that check against the fault.
 - The panel on its own page at 1366x768, no touch: the caret goes to the equation box; Start works by keyboard; inequalities, squares, half-typed sides and function notation are each refused in plain words; no page error.
 - With 5C to 5E on in scratch, the lane's browser check: 11 of 11 cases, phone and laptop.
