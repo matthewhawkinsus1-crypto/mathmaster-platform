@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 22 December 2026: the evidence design for Q234 is whole
+
+**Delivered:** [the design](../../plans/2026-12-22-evidence-read-from-sections-design.md) and four before-and-after pictures in [`evidence-read-from-sections/`](evidence-read-from-sections/).
+
+**Result:** fix the teachers' screens (choice B), behind a switch, off. Keep the SAT, ACT and TSIA2 cards blank. Leave My Math Path as it is: the server's record already counts lesson work, and changing the shared reader would take "Mastered" from 15 to 71 in the made-up class of 30.
+
+**What ran, all in scratch, nothing committed:** `main`'s own functions at `870b3d781` on the demo school's two classes, with and without the change; 236 test files on a scratch copy of the widest change (one real failure, the test that guards decision 69); five builds, measured with file names held still; the demo school with the prototype, in Chromium at 1366 by 768.
+
+**What did not run:** the full suite, the emulators, the rules tests, a switch-off build. No real record was read.
+
+**Read for this:** row 37 on `claude/lane-polish-fixes-teacher-data` (its likely cause is confirmed here) and the demo sample work lane's page. Its six waiting screens wait on decision 69 (B); choice B covers Students, Readiness, the Learning Profile and Demand & Complexity.
+
 ## 22 December 2026: four faults traced for the lanes lead
 
 Traced in the code and in the local demo school (demo branch at `d7f7f3d51`). The files that cause them are the same on `main` at `3c11bfcef`. Nothing was fixed. Holding for the owner's answer to CR1.
@@ -33,11 +45,17 @@ I ran the product's own functions on the made-up Algebra II class of 30, both wa
 
 None on the design yet.
 
-**Standing instruction from the owner for every lane, relayed by the lanes lead (22 December, 21:46 UTC):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." The lead adds: newest rows at the top, push the page whenever a row is added, keep the heading even when empty, fix a row only if it is in this lane's own files, and never put a security weakness here.
+**Q234, the owner, about 22:20 UTC on 22 December, in the integrator's chat:** "Accept 231-235", to the question "Accept my recommendations on Q231 to Q235?". As recorded in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`: "**Q234**: Analytics counts the same work as TEKS and Mastery, as its own reviewed piece, design first." And: "Every merge is still asked by number." Checked at the source, not taken from the message. It is a yes to a design, not to a build.
+
+**Standing instruction from the owner for every lane, relayed by the lanes lead (22 December, 21:46 UTC):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `- **The evidence design, choice B:** `src/app/teacher/TeacherWorkspace.jsx`. The full list is in part 3 of that design.
+
+## Polish notes`, one row each." The lead adds: newest rows at the top, push the page whenever a row is added, keep the heading even when empty, fix a row only if it is in this lane's own files, and never put a security weakness here.
 
 ## Questions for the owner
 
 CR1 to CR7, in part 5 of the design page, each with a recommendation. **Only CR1 is needed to start:** may slice 1 be built, switched off?
+
+EV1 to EV4, in part 5 of the evidence design, each with a recommendation. **EV1 is needed to start:** may the teachers' screens be built, switched off?
 
 ## Files that would need the integrator's go-ahead
 
@@ -50,6 +68,7 @@ Raised only, nothing fixed. Seen at 1366 by 768 in the local demo school (demo b
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Analytics, the strand table, with an Algebra II class chosen | It lists Algebra I strands only, so it is empty for an Algebra II class whatever work was done | yes | teacher, visitor | `src/platform/analytics/multiStakeholderAnalytics.js` | yes, the demo school |
 | Administration, Accounts & sign-in, "Create student account" | The grey example text in the first and last name boxes is a real person's name. **Product. #921 covers exactly these two boxes** (commit SAMPLE-NAME-IN-CREATE-ACCOUNT); it is an open draft on hold, so `main` still shows the name | yes | administrator, visitor | `src/SignInAccess.jsx:326` and `:327` | yes, the demo school |
 | TEKS & Mastery, Algebra II, class Period 3, Demand & Complexity | "Never asked of this class" for DOK 1, 2 and 3, while Item Analysis beside it shows about 30 students answering them. **Product, not demo data.** Cause below | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:491`; `src/app/teacher/useTeacherLearningPaths.js:48`; `src/masteryEngine.js`, `collectStudentEvidence` | yes, the demo school |
 | Curriculum Pacing, a class | "2026-27 district calendar is active": it is the first district's calendar. **Product, not demo data:** the calendar is chosen by course alone, so every district's Algebra I and II classes get it, and students' My Math Path timing reads the same one | yes | teacher, visitor; student through My Math Path | `src/components/teacher/PacingControls.jsx:223` (words); `src/platform/path/districtUnits.js`, `DISTRICT_CALENDAR_COURSES`; `src/platform/path/studentPathOptions.js:42` | yes, the demo school |
