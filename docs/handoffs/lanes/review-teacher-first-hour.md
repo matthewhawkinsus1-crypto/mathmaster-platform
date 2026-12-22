@@ -113,6 +113,7 @@ Added 2026-12-22 12:10 UTC. Same setup; teacher 1 now has two classes, Period 3 
 | 22 | SERIOUS | SHOWN. S17 | With Period 6 chosen in the class bar ("Showing what needs attention for this class", "1 student"), Home shows Period 3's lesson controls and "0 of 3 present students working", because Period 3 is in session. | Two classes on one screen. A teacher may close the wrong class's lesson. | When the class in session is not the chosen one, say "Period 3 is in session. You are looking at Period 6." |
 | 23 | MINOR | SHOWN | Finding 5 also happens with a bell schedule saved, for a period with no times: Period 6 shows "No Warm-Up or DOL is scheduled today" and gave no way to open them. | A teacher whose period was left out of the shared schedule meets it. | As finding 5. |
 | 24 | MINOR | SHOWN | "Reset PIN" acts on one press, with no question. A student who is signed in stays signed in, even after a reload; the screen does not say so. | A slip locks a student out until they have the class code. After a "someone used my account" reset, that person is still in. | Ask once, and say "This does not sign out a device already in use." |
+| 25 | MINOR | READ. Both screens are drawn for any teacher; I did not reach either message on screen | Two more places send an ordinary teacher to Administration, which they cannot open. Student drawer: "This student has no class record, so their course was inferred from their class period. Give them a class in Administration and this becomes authoritative." (`StudentProfileDrawer.jsx:190`). Path simulator: "The secure Path bank is empty. Initialize it in Administration → Path content coverage before expecting students to have Path practice." (`SimulatedStudentExperience.jsx:351`). The class bar's two sentences (`ClassContextBar.jsx:108`, `:227`) are the same fault. The first two were found by the lead's audit. | The same dead end as finding 3, in words only. | One wording change for all four: say to ask the administrator. |
 
 **What worked**
 
@@ -127,7 +128,7 @@ Once, after many quick page loads at phone width, "Loading your MathMaster works
 
 Cut on main `0bf98df`, each its own file, not applied. **Both change what today's teachers see and need the owner's yes.**
 
-- `slice-patches/assign-to-class-dead-end.patch` (finding 2). **Second version, 22 December, 13:55 UTC.** The first version (commit `629bbb7`) must not be used: it made `tests/platform/teacherAssignmentListGroups.test.mjs` fail, which the full suite showed and my earlier choice of related files had missed. The fix is the same; the list kept its name, and the test was not touched.
+- `slice-patches/assign-to-class-dead-end.patch` (finding 2). **Do not use the file as it stands.** The first version (`629bbb7`) and the second (`8c2a434`) each made platform tests fail. A third is being checked and will replace it.
 - `slice-patches/open-administration-for-a-teacher.patch` (finding 3).
 
 Each carries its ledger boxes and notes, and a new journey in `tests/browser/teacherWorkflow/journeys.mjs`.
