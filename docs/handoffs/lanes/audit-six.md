@@ -20,13 +20,15 @@ My runs so far: 1,426 tests in the 141 related files pass, and the ledger and li
   One stayed green: a sound on every leaderboard change in `LiveChallengeStudent.jsx`. The test looks for a few words on the same line as `playSound(`. Holding the exact list of `playSound` calls would close it. Small, and the code is right today.
 - **For the owner,** as the lane says: a wrong answer makes a sound neighbours can hear, and sound starts on unless the device asks for reduced motion.
 
-## WRITING-STANDARD, re-cut (`claude/lane-design-moving-explanations` at `77fa19eb6`): TAKE, once the full suite is green
+## WRITING-STANDARD, re-cut (`claude/lane-design-moving-explanations` at `77fa19eb6`): TAKE WITH CHANGES, one more re-cut owed
 
 sha256 `34c0f4bcf5ef`; tree `1f927b46065b` on `73f7c5aeb75b` and `feb7df04c6af` on main `dd63511ff`: all match. This replaces the row for `862f4c410b3e` below.
 - All four points owed are done. My "city bus" change to a prompt now passes, and money is no longer read as a formula. The list is 3,280 texts by the lane's count.
 - A quotation is left out only when the quoted words are in that question, so a hint cannot hide its own length in quotation marks.
 - Only documents, scripts, the list, its test and one `package.json` script change. No file under `src/` or `functions/`.
-- **For the integrator to confirm:** both designs now say the owner accepted their recommendations on 22 December. I cannot check that from the repository.
+- The owner's yes to both designs is confirmed by the integrator, and is recorded in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`. It is a yes to the designs, not to a merge.
+- **Owed, by the integrator's ruling of 22 December (after my verdict):** a listed text may be corrected without being brought to the limit, so long as it does not get longer than its listed count. This re-cut does not allow that:
+  I changed one word of a listed 21-word hint, still 21 words, and it fails. In the next one I will check that this passes and that one more word fails.
 - **What I ran:** its 10 tests on main, ledger and lint, all pass. The full platform suite with it on main `dd63511ff` is queued, in place of the older one. The lane's own full gate had not run when it wrote.
 
 ## WRITING-STANDARD (`claude/lane-design-moving-explanations` at `dadd94cb6`): TAKE WITH CHANGES
