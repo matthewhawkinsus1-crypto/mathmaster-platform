@@ -1,0 +1,157 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+index d5d5616c3ecf6811dce7aac744d9f0f2ba8fc4d8..68e45a33a0f28986a05f65a21b019e2238b457c0 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"67c57140616623be","at":"+1,186 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"e9d3f73d3031fd9c","at":"+1,184 (added)","box":"b","what":"Slice 2b: Grades' stylesheet, imported by its later file only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewGrades.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index e6811c40d0aa3d0f5a9e2f1f5990c938d692c64d..b1a0abd6f20bad9e6dba406751cd538561d14cd7 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -4,6 +4,7 @@
+ {"key":"1c1a77b0a6068b8c","at":"+133,30","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"286350449bcbfda5","at":"+89,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"32938299bb68da82","at":"+256,9","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"393a5db4bc9b20a0","at":"+238,0","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3bc3e8bf4633d5cd","at":"+163","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"4b44902a825e669a","at":"+108,3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -11,6 +12,6 @@
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"d47bcac32d2a5ba0","at":"+235,3","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+ ]
+diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
+index 423a911fa1237afcb228859acc5945aec45491be..8967c67f8f1cc69f3639bad861d5d706f0d08266 100644
+--- a/src/components/student/next/studentGradesNext.css
++++ b/src/components/student/next/studentGradesNext.css
+@@ -159,8 +159,6 @@
+ .sv-g-period { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 6px 0; }
+ 
+ /* ------------------------------------------------------------ Accommodations and forced colours */
+-.sv-g.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+-.sv-g.mathmaster-support-large-text :is(.sv-g-chip, .sv-g-quiet, .sv-g-over, .sv-g-way, thead th) { font-size: calc(15.5 * var(--mm-px)); }
+ .sv-g.mathmaster-support-high-contrast :is(.sv-g-card, .sv-g-chip, .sv-g-recovery) { border: 1px solid var(--mm-text-strong); }
+ .sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
+ /* ------------------------------------------------------------ Late Passes (09, p08) */
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 167ee280d214d2b5a85f830f700df328dbcca1c2..1a6134f9c3ba037dd024c3f863419c9a9a7e2d72 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -232,20 +232,10 @@ html[data-student-layout='phone'] .sv-account__confirm {
+ /* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
+ /*
+  * The chrome puts today's support classes on each part of the frame (the rail, the top bar, the bottom bar), so
+- * App.css's own rules for them reach the frame as they reach today's screens: 120% text, full-strength words, 2px
+- * edges on every control. The frame's sizes are its own, so larger text is written out for them here.
++ * App.css's own rules for them reach the frame as they reach today's screens: full-strength words, 2px edges on every
++ * control. Larger text needs no rule here: it is the page's root (platform/layout/largerText.js), which every size in
++ * this sheet follows.
+  */
+-.mathmaster-support-large-text .sv-place { font-size: calc(14 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-up { font-size: calc(19 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-up--place { font-size: calc(21.5 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-crumbs ol { font-size: calc(15.5 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-account__me { font-size: calc(17 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-saved,
+-.mathmaster-support-large-text .sv-points { font-size: calc(15.5 * var(--mm-px)); }
+-.mathmaster-support-large-text .sv-live,
+-.mathmaster-support-large-text .sv-tool { font-size: calc(17 * var(--mm-px)); }
+-.sv-sheet.mathmaster-support-large-text .sv-sheet__row { font-size: calc(19 * var(--mm-px)); }
+-.sv-sheet.mathmaster-support-large-text .sv-sheet__words > span { font-size: calc(17 * var(--mm-px)); }
+ .mathmaster-support-high-contrast .sv-place,
+ .mathmaster-support-high-contrast .sv-sheet__words > span,
+ .mathmaster-support-high-contrast .sv-build,
+diff --git a/tests/browser/newStudentGradesQaMain.jsx b/tests/browser/newStudentGradesQaMain.jsx
+index 110cb011107a52359189a59b1f4f508879d711c2..95742ec23701e0764c9636c2584d1c1fb41768f8 100644
+--- a/tests/browser/newStudentGradesQaMain.jsx
++++ b/tests/browser/newStudentGradesQaMain.jsx
+@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client';
+ import '../../src/index.css';
+ import { StudentFrameSlot } from '../../src/app/student/next/studentFrameSlot.js';
+ import StudentGradesNext from '../../src/components/student/next/StudentGradesNext.jsx';
++import { requestLargerText } from '../../src/platform/layout/largerText.js';
+ import { observeThenPublish } from '../../src/platform/layout/publishAfterResize.js';
+ import { buildNewStudentGrades, latePassSource } from '../platform/fixtures/newStudentGrades.mjs';
+ 
+@@ -21,6 +22,8 @@ document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+ window.__went = [];
+ const say = (name) => (...args) => window.__went.push([name, ...args.map((arg) => arg?.key || arg?.kind || arg)]);
+ const support = new URLSearchParams(window.location.search).get('support') ? { largeText: true, highContrast: true } : {};
++// As App does for the signed-in student.
++if (support.largeText) requestLargerText();
+ const passes = new URLSearchParams(window.location.search).get('passes');
+ const props = buildNewStudentGrades();
+ const latePass = {
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 536af2fcbff5e1f1d94c2cd71bdfca588345a5f9..8dd5c366cfc5e40000fd9141d471697ee357ac4f 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -12,8 +12,8 @@
+  *   - the page's bottom padding is at least the bar's real height, so nothing
+  *     of the page is hidden behind the bar;
+  *   - the page does not scroll sideways.
+- * Also for a student with the large-text accommodation (the frame's own 120%
+- * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
++ * Also for a student with the large-text accommodation (the page's root at 120%:
++ * largerText.js), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
+  *
+  *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
+  *
+diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
+index 32b4398f8f054464f69db0bcb8ba48b254ba18a3..bce1ba164c785ee2728fa5cb8274253b6854a5ab 100644
+--- a/tests/platform/newStudentViewFrameStyles.test.mjs
++++ b/tests/platform/newStudentViewFrameStyles.test.mjs
+@@ -7,7 +7,7 @@
+ //   - every layer stays below 1000, the restroom pass timer's, so a timer is
+ //     always drawn over the frame (the design check, section 4);
+ //   - the layouts it draws are the three studentFrameLayout.js chooses;
+-//   - today's two support classes reach the frame's own sizes.
++//   - high contrast reaches the frame's edges, and larger text its sizes, once.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -47,12 +47,32 @@ test('the sheet draws the layouts studentFrameLayout.js chooses, and no width of
+   }
+ });
+ 
+-test('large text and high contrast reach the frame\'s own sizes and edges', () => {
+-  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
+-  const large = under(STUDENT_FRAME_SUPPORT_CLASS.largeText);
+-  for (const part of ['.sv-place', '.sv-up', '.sv-crumbs ol']) {
+-    assert.ok(large.some((rule) => rule.selectors.some((selector) => selector.endsWith(part)) && rule.declarations['font-size']), part);
++test('larger text makes every word of the frame and of Grades a fifth larger, once', () => {
++  const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
++  // The setting is on the page's root, 1.2 times its size at either width, and --mm-px is in rem.
++  const index = read('index.css');
++  const rootSizes = (selector) => {
++    const start = index.indexOf(`${selector} {`);
++    assert.ok(start >= 0, selector);
++    return [...index.slice(start, index.indexOf('\n}', start)).matchAll(/font(?:-size)?: ([\d.]+)%/g)].map((match) => Number(match[1]));
++  };
++  const usual = rootSizes(':root');
++  assert.equal(usual.length, 2, 'a laptop and a narrow window');
++  assert.deepEqual(rootSizes(":root[data-mm-larger-text='true']").map((size, place) => size / usual[place]), [1.2, 1.2]);
++  for (const path of ['components/student/next/studentNext.css', 'components/student/next/studentGradesNext.css']) {
++    const sized = parseCss(read(path)).filter((rule) => rule.declarations['font-size']);
++    assert.ok(sized.length > 10, path);
++    for (const rule of sized) {
++      const size = rule.declarations['font-size'].value;
++      // A size that followed nothing would not grow; one written for the setting would grow twice.
++      assert.match(size, /var\(--mm-px\)|^[\d.]+r?em$|^inherit$/, `${path} ${rule.selectors}: ${size}`);
++      assert.doesNotMatch(rule.selectors.join(), /large-text|larger-text/, `${path}: a size of its own for larger text`);
++    }
+   }
++});
++
++test('high contrast reaches the frame\'s own edges', () => {
++  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
+   const contrast = under(STUDENT_FRAME_SUPPORT_CLASS.highContrast);
+   for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
+     assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);

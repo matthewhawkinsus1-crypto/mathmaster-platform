@@ -51,6 +51,14 @@ size filter in the frame's browser check. Browser checks on 1c: frame 100 of 100
 it (only Grades has changed since): frame 100, secure test 193, bar text, screens, and the question check's answers 26, tools 61,
 elements 40 and a11y 6, none failed. Done on every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
 
+**`SV-2e-larger-text-once.patch`: written, lands after 2d AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
+sha256 `af70c5c8e05d4cd0edcc27fbddca3a9131bb3ba2a7c569b534a0c44d97df21b1`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
+the words would grow twice. This takes those rules out. Must be in before NEW_STUDENT_VIEW goes on, if M is. Checked on 2d with the
+accessibility lane's 0, A to L, S and M (scratch tree `b1d1ea68c0c8` to `345b2a073137`): every one of 279 pieces of text in the frame and
+Grades is 1.2 times its size, on a laptop and a phone; bottom bar passes at every size; frame 100 of 100; Grades' text and Late Pass parts 38 of 38; lint 0; ledger 0;
+switch-off build identical (784 files); three planted faults caught. Not run: the full suite on it. On that stack M clashes with 1c in one
+line of `newStudentViewBarText.mjs`: keep M's root size and 1c's `!== 5` count.
+
 **The patches under 1c do not apply as their lanes cut them** (they meet in the ledger and the CI lists). Joined copies that apply
 plainly are in `slice-patches/base-under-1c/`, with the rule used.
 
