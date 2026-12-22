@@ -5,7 +5,22 @@
 - **Report:** `docs/plans/2026-12-19-answer-checker-survey.md`. Status: **second version, after the audit of 48ba1fe2 ("confirmed with corrections")**.
 
 
+## Polish notes
+
+Things seen in passing that fall short of a commercial product. Raised only; nothing here is fixed by this lane.
+
+| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- |
+| Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." | It is written for the teacher but shown to the student, who cannot replace a round | Students. Main's own draws never reach it from the bank; a safeguard is part of the Live Challenge patch |
+
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-22 15:24 UTC: new cuts on main `d542afea7`; their full suites are running.**
+  - `PATH-BANK-KEYS-WRONG-EVERY-VERSION`: the audit said TAKE to all four repairs in the first cut. Recut with `familyVersion` raised, as the integrator decided, and a release note.
+  - An assignment that already holds one of the two ASVAB questions (M90, M91) keeps the old key after the release. The release note has a read-only search for the owner and the repair.
+  - `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION`, then `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys` on top of it and the keys. The old regression cut is superseded.
+  - `SECURE-TEST-FACTORED-FORM-ACCEPTED` is the only secure-test cut and has passed every gate. The one with no denominator is withdrawn: the owner said no (Q161).
+  - Next: LIVE-CHALLENGE-LEVEL-NOT-ASKED (hold released), then the file list for NUMBER-BOX-ACCEPTS-OWN-UNIT (Q154).
 
 - **2026-12-22 15:19 UTC: where each December 22 patch stands.** All apply unchanged on main `c874fbe1d`.
   - Ready for audit: `PATH-BANK-KEYS-WRONG-EVERY-VERSION` (tree `d36ba417b`) and the default `SECURE-TEST-FACTORED-FORM-ACCEPTED` (tree `1fae16845`). The default's full suite: exit 0, 22,058 tests, 0 fail, 2 skipped.

@@ -1,41 +1,45 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 new file mode 100644
-index 000000000..43c38cf87
+index 000000000..32aabd3fd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +[
++{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
++{"key":"08ed97b9b445bfa4#2","at":"+149637","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
 +{"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
 +{"key":"b4e5673daf789f99","at":"+149693,2","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
 +{"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 new file mode 100644
-index 000000000..c2f50b8c7
+index 000000000..bf498da5d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
++{"key":"21979c41fd9f9c3b","at":"+9483","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
 +{"key":"68a6d6f0016985c2","at":"+9496","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 6 seed kept by hand with drafts/grade6.json. 6.7D identity-inverse asks for the additive inverse property, which is what its key and its solution show (it asked for the multiplicative one, which no option shows)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 new file mode 100644
-index 000000000..171fc6fb0
+index 000000000..09be27cc7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +[
 +{"key":"1e2c81b9b9df068c","at":"+9264","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
 +{"key":"321e6b9524e30910","at":"+9256","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"5e537cca93427d94","at":"+9239","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
 +{"key":"f592821b4fd2bcd2","at":"+9281","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
 +{"key":"f706ca463f2d34b4","at":"+9260","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
 new file mode 100644
-index 000000000..8841deccc
+index 000000000..7a0e340f5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,55 @@
 +# Path banks: the boxes of PATH-BANK-KEYS-WRONG-EVERY-VERSION
 +
 +Content only: no grader, generator or other product code changes. Every hunk under `functions/seeds/` is box **(d), a fix**. The one hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
@@ -48,20 +52,72 @@ index 000000000..8841deccc
 +- **M90, least of four negatives (ASVAB 6.2D).** The fraction must be the least of the four. The old one, -689/10, is -68.9, which is above -69. The new one, -691/10, is -69.1, which is **below -69**, as the solution already said.
 +- **M1, identity and inverse (Grade 6 6.7D).** The keyed option is 5 + (-5) = 0. A number and its opposite add to 0: that is the **additive** inverse property. The multiplicative one would be 5 · 1/5 = 1, and no option shows it. The question now asks for the additive property.
 +- **M12, decomposition choice (Grade 7 7.9C).** A 3 by 8 rectangle with a triangle of base 6 and height 5: 3 · 8 + (6 · 5)/2 = 24 + 15 = **39**. The options had lost their multiplication signs, so the key read 38 + (65)/2 = 70.5. The solution's answer line now prints the expression, not the option's internal name.
++
++## Release note
++
++**Family versions.** All four families move up by one, so an old copy can be told from a corrected one: M90 and M91 from 2 to 3, M1 and M12 from 1 to 2.
++
++**Copies that a release does not reach.** When a teacher prepares CCMR practice for an assignment, `hydrateAssignmentCcmr` copies an ASVAB question into it, key and all. A copy made before this release keeps the wrong key after the deploy and after **Refresh ASVAB release**, and preparing CCMR practice again leaves it alone. Only the two ASVAB questions can be there:
++
++| Question id | Old version | Old text |
++| --- | --- | --- |
++| `mm_asvab_mk_8_8C_solve_across_a_bracket` | 2 | `"answer":"u-w"` |
++| `mm_asvab_mk_6_2D_least_of_four_negatives` | 2 | `"frac":"a*d-1"` |
++
++**1. Find them.** For the owner to run. It only reads: it has no write in it, and it reads the title and the questions of each assignment, no student data. Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++const ids = ["mm_asvab_mk_8_8C_solve_across_a_bracket", "mm_asvab_mk_6_2D_least_of_four_negatives"];
++const old = ["\"answer\":\"u-w\"", "\"frac\":\"a*d-1\""];
++const walk = (node, found) => {
++  if (!node || typeof node !== "object") return found;
++  const id = ids.find((entry) => entry === node.questionId || entry === (node.ccmrSource || {}).documentId);
++  if (id) found.push({ id, version: node.familyVersion, oldText: old.some((text) => JSON.stringify(node).includes(text)) });
++  else Object.values(node).forEach((value) => walk(value, found));
++  return found;
++};
++(async () => {
++  const all = await admin.firestore().collection("assignments").select("title", "sections", "questions").get();
++  let copies = 0;
++  all.forEach((doc) => walk(doc.data(), []).forEach((hit) => {
++    if (!hit.oldText && Number(hit.version) >= 3) return;
++    copies += 1;
++    console.log(doc.id, "|", doc.get("title"), "|", hit.id, "| version", hit.version, "| old key:", hit.oldText);
++  }));
++  console.log(all.size + " assignments read, " + copies + " old copies found");
++})();
++' PROJECT_ID
++```
++
++**2. Refresh them.** Nothing does it by itself. For each assignment listed, the teacher repairs that one question: **Apply Corrected Question** in the question review, with the same question and only these changes. `familyVersion` becomes 3 in both. In the first, `generator.derived.answer` becomes `u`, `generator.derived.d_forgotFinalStep` becomes `gap*u`, and the constraint `abs(gap*w-(u-w))>4` becomes `abs(gap*w-u)>4`. In the second, `generator.derived.frac` becomes `a*d+1`.
++
++If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 new file mode 100644
-index 000000000..928fd73ed
+index 000000000..99bc29529
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"5d66cfd74578bbf0","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
-+{"key":"e6c5f58a6c1cbd96","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
++{"key":"73371982a2f00664","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
++{"key":"a89c09fa34cf6c19","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
 +]
 diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
-index 11a6d4462..4ec39e060 100644
+index 11a6d4462..ac0e0437e 100644
 --- a/drafts/asvab-mk-challenge.json
 +++ b/drafts/asvab-mk-challenge.json
+@@ -30159,7 +30159,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
 @@ -30215,8 +30215,8 @@
       "m2": "m1+gap",
       "c": "gap*w/(m1+gap)",
@@ -83,9 +139,18 @@ index 11a6d4462..4ec39e060 100644
       "answer!=d_forgotFinalStep",
       "answer!=d_usedGivenValue",
 diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
-index e41bfc3dd..f7ad5e73b 100644
+index e41bfc3dd..01e8ef1f3 100644
 --- a/drafts/asvab-mk.json
 +++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
 @@ -1970,7 +1970,7 @@
       }
      },
@@ -96,9 +161,18 @@ index e41bfc3dd..f7ad5e73b 100644
      "constraints": [
       "0-a!=0-b",
 diff --git a/drafts/asvab.json b/drafts/asvab.json
-index 4033a70c6..2091e11c9 100644
+index 4033a70c6..5d73552b9 100644
 --- a/drafts/asvab.json
 +++ b/drafts/asvab.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
 @@ -26825,7 +26825,7 @@
            }
          },
@@ -108,6 +182,15 @@ index 4033a70c6..2091e11c9 100644
          },
          "constraints": [
            "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -149690,8 +149690,8 @@
            "m2": "m1+gap",
            "c": "gap*w/(m1+gap)",
@@ -129,9 +212,18 @@ index 4033a70c6..2091e11c9 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
 diff --git a/drafts/grade6.json b/drafts/grade6.json
-index 85b1879dd..6a1f214bf 100644
+index 85b1879dd..f7f937a67 100644
 --- a/drafts/grade6.json
 +++ b/drafts/grade6.json
+@@ -9476,7 +9476,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-identity-inverse",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9489,7 +9489,7 @@
          "source": "MathMaster generative Path authoring",
          "kit": 2
@@ -142,9 +234,18 @@ index 85b1879dd..6a1f214bf 100644
          {
            "id": "inverse",
 diff --git a/drafts/grade7.json b/drafts/grade7.json
-index a9dac7c42..de9fe978b 100644
+index a9dac7c42..c839ad2a2 100644
 --- a/drafts/grade7.json
 +++ b/drafts/grade7.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9253,15 +9253,15 @@
        "choices": [
          {
@@ -174,7 +275,7 @@ index a9dac7c42..de9fe978b 100644
        "attemptFeedback": [
          "Recheck the relationship and your operation before trying again."
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index f1be0a477..64b69d644 100644
+index f1be0a477..ea4ec9835 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
@@ -183,8 +284,8 @@ index f1be0a477..64b69d644 100644
    "releaseLine": "course",
 -  "releaseId": "course-path-v2-ae29536d56d74986",
 -  "contentHash": "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
-+  "releaseId": "course-path-v2-799231b982ee1fe0",
-+  "contentHash": "799231b982ee1fe0c672c15988c45558260f9eff61f5b9c9f605b60a6c67feef",
++  "releaseId": "course-path-v2-f4cc0ea1501a3bb3",
++  "contentHash": "f4cc0ea1501a3bb3984687e5f14531ea268970b37e813b39d1d7d39ed2b90aef",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -194,7 +295,7 @@ index f1be0a477..64b69d644 100644
        "file": "grade6_pathQuestionBank_seed.json",
 -      "sha256": "4f2826389fd4f362e0c6633e03a1931dd261dea01fd067546b8634311c1a17ec",
 -      "bytes": 470653
-+      "sha256": "11664ac5287a3463532fddda4697f86e219df3b84553b635beabcda14806f7a3",
++      "sha256": "ebaf1a6083cbb9cba9ab87f58c263329bcb47ba77020617d931e28e3904d7c00",
 +      "bytes": 470647
      },
      {
@@ -202,7 +303,7 @@ index f1be0a477..64b69d644 100644
        "file": "grade7_pathQuestionBank_seed.json",
 -      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
 -      "bytes": 429682
-+      "sha256": "bd393c0f37e2a213e5a3543adcdef6bea56f68e9b955a276a24d0a4cf91f5d75",
++      "sha256": "b62a63904808fd104aea1111cd28256ea1cd61ac53ba1515d71ca0e90c0e923c",
 +      "bytes": 429752
      },
      {
@@ -212,7 +313,7 @@ index f1be0a477..64b69d644 100644
        "familyId": "mathmaster:6.7D:gen-identity-inverse",
        "courseId": "grade6",
 -      "contentHash": "59d732183e865392e746f29473d2f854dc1d4e68865f2e3f719fa5c6f550a2c5",
-+      "contentHash": "248deacbef0e46646f9e92ee94dd63980c0b3c2c3e6f570835c4222332869edc",
++      "contentHash": "602b205eee19cb64f6009c94fafbc7840672f2586da26626652c0b928673e30e",
        "samples": 12
      },
      {
@@ -221,7 +322,7 @@ index f1be0a477..64b69d644 100644
        "familyId": "mathmaster:7.9C:gen-decomposition-choice",
        "courseId": "grade7",
 -      "contentHash": "93309e6ad0c6326b8415d2aa7dc32149d5a602a9ad2f5f26490ec0adfaf12982",
-+      "contentHash": "5165a9710363c68dbd477a5e24c318af1f0cd2754f0a6e8938d6f2bb97d88fed",
++      "contentHash": "333011cfec6388bcc4cefc8cb28b2bbc4acf725bf1c28b044c925a2121d983a2",
        "samples": 12
      },
      {
@@ -230,19 +331,28 @@ index f1be0a477..64b69d644 100644
    ],
    "build": {
 -    "builtAt": "2026-12-21T10:22:26.669Z",
-+    "builtAt": "2026-12-22T11:47:07.176Z",
++    "builtAt": "2026-12-22T15:22:01.526Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
 -    "gitCommit": "f3156b0b3927023562dc2a7988ade0728235befc",
-+    "gitCommit": "89f122214128a06d3b49b8eff931e8a13355f97d",
++    "gitCommit": "d542afea7b2f53310f8ef1a89ff5cc770d803e9f",
      "nodeVersion": "v22.23.5",
 -    "certificationMs": 1598
-+    "certificationMs": 1491
++    "certificationMs": 1094
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 4033a70c6..2091e11c9 100644
+index 4033a70c6..5d73552b9 100644
 --- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
 @@ -26825,7 +26825,7 @@
            }
          },
@@ -252,6 +362,15 @@ index 4033a70c6..2091e11c9 100644
          },
          "constraints": [
            "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -149690,8 +149690,8 @@
            "m2": "m1+gap",
            "c": "gap*w/(m1+gap)",
@@ -273,9 +392,18 @@ index 4033a70c6..2091e11c9 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
 diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
-index 2b2cfff14..652db44e6 100644
+index 2b2cfff14..0d399840a 100644
 --- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9480,7 +9480,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-identity-inverse",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9493,7 +9493,7 @@
          "source": "MathMaster generative Path authoring",
          "kit": 2
@@ -286,9 +414,18 @@ index 2b2cfff14..652db44e6 100644
          {
            "id": "inverse",
 diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index a987e2d95..5a1f7cb52 100644
+index a987e2d95..20b8143e3 100644
 --- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9253,15 +9253,15 @@
        "choices": [
          {
@@ -318,10 +455,18 @@ index a987e2d95..5a1f7cb52 100644
        "attemptFeedback": [
          "Recheck the relationship and your operation before trying again."
 diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
-index e2326af52..63ce1a98c 100644
+index e2326af52..0b3bf0858 100644
 --- a/scripts/author-asvab-mk-challenge.mjs
 +++ b/scripts/author-asvab-mk-challenge.mjs
-@@ -6648,15 +6648,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
+@@ -6635,6 +6635,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3, // 3: keyed by u, the solution (2 was keyed by u-w)
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6648,15 +6649,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
        m2: 'm1+gap',
        c: 'gap*w/(m1+gap)',
        b1: 'gap*u-gap*w-m1*0',
@@ -344,10 +489,18 @@ index e2326af52..63ce1a98c 100644
    choices: [
      { label: plain('{{answer}}'), correct: true },
 diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
-index b02a860f1..4e2b270f8 100644
+index b02a860f1..9c1aee65c 100644
 --- a/scripts/author-asvab-mk.mjs
 +++ b/scripts/author-asvab-mk.mjs
-@@ -486,7 +486,7 @@ mk('6.2D', 'least-of-four-negatives', {
+@@ -476,6 +476,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3, // 3: the keyed fraction is below -a (2 had it just above)
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -486,7 +487,7 @@ mk('6.2D', 'least-of-four-negatives', {
        c: { type: 'int', min: 2, max: 18 },
        d: { type: 'choice', values: [4, 5, 10] },
      },
@@ -356,10 +509,41 @@ index b02a860f1..4e2b270f8 100644
      constraints: [],
    },
    choices: [
+diff --git a/scripts/lib/asvabAuthoring.mjs b/scripts/lib/asvabAuthoring.mjs
+index 81812f492..dc240d218 100644
+--- a/scripts/lib/asvabAuthoring.mjs
++++ b/scripts/lib/asvabAuthoring.mjs
+@@ -228,7 +228,7 @@ const distinctChoiceConstraints = (choices, generator) => {
+ export const asvabItem = ({
+   code, domain, slug, courseId, prompt, choices, reasoning, answerSummary,
+   hint, feedback, generator, stimulus = null, difficultyBand = 2, dok = 2,
+-  taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false,
++  taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false, familyVersion = 2,
+ }) => {
+   if (!code || !slug) throw new Error('An ASVAB item needs a TEKS code and a slug.');
+   if (domain !== AR && domain !== MK) throw new Error(`${code}/${slug}: domain must be an ASVAB subtest id.`);
+@@ -292,7 +292,7 @@ export const asvabItem = ({
+     // two different questions sharing one would make answering the Arithmetic
+     // Reasoning family count as having seen the Mathematics Knowledge one.
+     familyId: `mathmaster:asvab:${domain === ASVAB_DOMAINS.ARITHMETIC_REASONING ? 'ar' : 'mk'}:${code}:${slug}`,
+-    familyVersion: 2,
++    familyVersion,
+     questionType: 'multipleChoice',
+     activityRole: 'practice',
+     difficultyBand,
 diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 4033a70c6..2091e11c9 100644
+index 4033a70c6..5d73552b9 100644
 --- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
 @@ -26825,7 +26825,7 @@
            }
          },
@@ -369,6 +553,15 @@ index 4033a70c6..2091e11c9 100644
          },
          "constraints": [
            "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -149690,8 +149690,8 @@
            "m2": "m1+gap",
            "c": "gap*w/(m1+gap)",
@@ -390,9 +583,18 @@ index 4033a70c6..2091e11c9 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
 diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
-index 2b2cfff14..652db44e6 100644
+index 2b2cfff14..0d399840a 100644
 --- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9480,7 +9480,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-identity-inverse",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9493,7 +9493,7 @@
          "source": "MathMaster generative Path authoring",
          "kit": 2
@@ -403,9 +605,18 @@ index 2b2cfff14..652db44e6 100644
          {
            "id": "inverse",
 diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index a987e2d95..5a1f7cb52 100644
+index a987e2d95..20b8143e3 100644
 --- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
 @@ -9253,15 +9253,15 @@
        "choices": [
          {
@@ -435,7 +646,7 @@ index a987e2d95..5a1f7cb52 100644
        "attemptFeedback": [
          "Recheck the relationship and your operation before trying again."
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index f15aee269..5e5e9303b 100644
+index f15aee269..e783c5dcb 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
@@ -444,15 +655,15 @@ index f15aee269..5e5e9303b 100644
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
 -  releaseId: "course-path-v2-ae29536d56d74986",
 -  contentHash: "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
-+  releaseId: "course-path-v2-799231b982ee1fe0",
-+  contentHash: "799231b982ee1fe0c672c15988c45558260f9eff61f5b9c9f605b60a6c67feef",
++  releaseId: "course-path-v2-f4cc0ea1501a3bb3",
++  contentHash: "f4cc0ea1501a3bb3984687e5f14531ea268970b37e813b39d1d7d39ed2b90aef",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
 -  builtAt: "2026-12-21T10:22:26.669Z",
-+  builtAt: "2026-12-22T11:47:07.176Z",
++  builtAt: "2026-12-22T15:22:01.526Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
