@@ -11,6 +11,51 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 16:07 UTC: For the student-view-places lane; the teacher's page inside the new teacher view
+
+### For the student-view-places lane
+
+For `claude/lane-student-view-places` (the branch was not on the remote when this was written, so nothing here was tried on it). Goals stay off for every district; this turns them on only in a harness.
+
+**1. Patches, in this order,** from `claude/lane-goal-setting-build`, applied unchanged on main `53cb8403cfd7`:
+
+| Patch (in `slice-patches/`) | sha256 | Tree after it |
+| --- | --- | --- |
+| `S1-GOAL-NEEDS-EVIDENCE.patch` | `0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e` | `d862dca89b33a2cd4974bc7b8394424f6654c76c` |
+| `S1-GOAL-NOTE-CORRECTION.patch` | `f8644b0a90287fb20178011a6f67134ab52ddf6bc0259adfe98af997cc006225` | `72cceca1183d66e3a770748ef7abb6c1509a652c` |
+| `evidence/E1.patch` | `da745444f5660515ae22b4268e5b8427d3e863713b4f7a822f2c3992716670cc` | `a80fa70022393091a066368dfad1bc6f65492b9a` |
+| `evidence/E2.patch` | `c5c827cf46a64e6afd15bcb3c5c87e9e61985c1f79195fb01a10ac94d71e2cba` | `fc7ba0ecd3ae5a9279288120e54d225189855def` |
+| `evidence/E2-NEW-VIEW-CHECK.patch` | `cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa` | `c6a4ef9405d71e3819a3d916ba3f59aa09a4cb36` |
+
+**2. Switches.** The build constant `globalThis.__STUDENT_GOALS__` set to `'true'`, beside `__NEW_STUDENT_VIEW__`. `tests/browser/teacherWorkflow/studentGoals.vite.config.mjs` sets both for the dev server.
+In the real app the constant comes from the district profile's `studentGoals` (off). Do not change that. A real district also needs the other three things on the plan's "Before goals are turned on" list; a harness does not.
+
+**3. The fake.** The panel asks `suggestMyGoals`, `setMyGoal` and `getMyGoal`. `tests/browser/teacherWorkflow/goalFunctions.js` answers them; put it in place of `firebase/functions` (the config above does). It hands every other call to `fakeFunctions.js`.
+The skills and numbers are the same made-up ones for every student. `&goals=past` starts with one running goal and three past ones.
+
+**4. Where the panel mounts.** The first card of My Progress, a tab of My Path: `src/components/student/MyMathPathProgress.jsx`, inside a test of the constant, drawn by `GoalPanelSlot` (`src/components/student/goals/goalPanelSlot.js`).
+It is drawn only when `MyMathPathApp.jsx` hands that screen `myGoal`: the signed-in student's own Path, never a teacher's view or the simulator. **If the new view gets its own My Path or My Progress screen, that hand-over and the slot must be carried across, or the panel disappears without an error.**
+
+**5. To prove it:** `node tests/browser/studentGoalNewView.mjs`. On main `53cb8403cfd7` with these five: 76 of 76.
+
+### Finding: E3's teacher page inside the NEW teacher view
+
+**It is there and it works.** Tried on main `53cb8403cfd7` with all six patches (tree `f7719cce7118`), goals on, made-up report, at 1366 by 768 and 390 by 844. Nothing in `src/components/teacher/next` was changed.
+
+**What a visiting teacher does:** Grading, then the **Mastery** tab, then the **Goals** button, the last of seven in a row half way down that screen. Three presses; nothing earlier mentions goals. In today's view it is "TEKS & Mastery", then Goals.
+
+**What holds:** only the teacher's own classes; it opens on the class chosen in the top bar and follows it when that changes; its own Back button works; a print holds only the copy; no sideways scroll; no page error.
+
+**What falls short,** none of it a fault that stops the page:
+1. **Find does not know it.** "goals" finds nothing ("Nothing matches that"); "goal" offers only Weekly Path. The words are in `teacherPlaces.js`, which belongs to the new view.
+2. **The browser's Back button skips Mastery** and lands on the Gradebook, because the views inside Mastery have no address. The page's own Back button is right.
+3. **Pressing the Mastery tab while Goals is open does nothing.**
+4. **With "All classes" in the top bar,** the page opens on the first class (Algebra I, Period 1 here), so the bar and the page name different things.
+5. **The way in looks old:** the seven buttons are plain browser buttons, 24 pixels high, under a heading about the "Active Texas course registry". The Goals page itself matches the new view.
+
+**This lane's suggestion, not cut:** goals would be met sooner as a tab of its own under Grading, or a line on the Class page. That is the new view's own list of places, so it is for whoever holds it.
+The harness has no fake for `getGoalEvidenceReport`; one was used for this look and not kept. A visitor's demo that shows the teacher's page needs one: this lane can write it, tests only, if asked. Pictures: `slice-patches/evidence/E3-new-teacher-view-pictures/`.
+
 ## 2026-12-22 15:52 UTC: E3 and the new-view check accepted; everything applies on main 53cb8403
 
 - **E3: TAKE.** The audit CONFIRMED the delta (`26e404fc…ffedc0f`). FROZEN.
@@ -122,6 +167,10 @@ Standing instruction from the owner: raised only, nothing fixed. Seen on 22 Dece
 | My Path, My Progress, "Practice this skill", when a skill has no published practice (both views: a phone, and a Chromebook once scrolled) | Nothing seems to happen; the explanation is above the screen | A button that looks dead | A student whose goal or skill has no practice yet |
 | My Path's tabs, and the buttons on My Progress, including this lane's My goal panel | These words are in a different typeface from the rest of the page | The browser's own button font shows through (`font-family` is not inherited) | Every student; the panel's part is this lane's, in E2, which is frozen |
 | My Path's tabs on a phone | Five tabs wrap onto two uneven lines | No planned phone layout | Every student on a phone |
+| New teacher view, Grading, Mastery | Seven small grey browser buttons (Student Matrix to Goals), four more for exports, centred paragraphs, and two class choosers | It looks like a different, older product inside the new frame | Every teacher who opens Mastery |
+| The same screen | "Active Texas course registry", "0% TEKS + DOK metadata coverage" | Words for the people who built it, not for a teacher | Every teacher who opens Mastery |
+| New teacher view, Find, typing "goals" | "Nothing matches that" | The feature exists but cannot be found by its name | A teacher looking for goals, once they are on |
+| New teacher view, Goals page | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | Two names for one place | Teachers, once goals are on; this lane's own |
 | My goal, first card | "Set a goal" and "Not now" look the same | The main action does not stand out | Every student, once goals are on; this lane's own |
 | My Progress, heading | "How your skills have grown, and the weeks you've hit." | "Hit" is slang, and hard for a student learning English | Every student |
 
