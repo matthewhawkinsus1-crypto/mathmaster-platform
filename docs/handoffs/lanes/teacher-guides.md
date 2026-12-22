@@ -4,12 +4,12 @@ Branch `claude/lane-teacher-guides`, base `main` `d542afea7b2f`. Led by the inte
 
 Nothing here calls an AI, writes to the server or changes what anyone sees today. The switch, `TEACHER_GUIDES`, is off.
 
-## Where it stands (22 December 2026, 16:25 UTC)
+## Where it stands (22 December 2026, 16:45 UTC)
 
 | Slice | What it is | Patch | State |
 | --- | --- | --- | --- |
-| B1 | The guide format, names held to the code, the first 10 guides, their pictures, the walk | `slice-patches/TG-B1.patch` | Built; full platform tests still running |
-| B2 | The "?" and its panel, the search, teachers' words, guides in Find, the question test | `slice-patches/TG-B2-on-TG-B1.patch` | Built; full platform tests still running |
+| B1 | The guide format, names held to the code, the first 10 guides, their pictures, the walk | `slice-patches/TG-B1.patch` | Re-cut after the audit; back with audit eight |
+| B2 | The "?" and its panel, the search, teachers' words, guides in Find, the question test | `slice-patches/TG-B2-on-TG-B1.patch` | Re-cut after the audit; back with audit eight |
 
 The design's B2 holds the panel and the search together, so they are one patch.
 
@@ -18,13 +18,22 @@ The design's B2 holds the panel and the search together, so they are one patch.
 | | TG-B1 | TG-B2 |
 | --- | --- | --- |
 | Applies to | `main` `d542afea7b2f` | the tree of TG-B1 |
-| Tree after `git am` on a clean checkout | `6d107e64d9f68bb0331a77e304f301be7e5c59f8` | `dd5dd809832772619b42b78e6279881366a3b2cf` |
-| sha256 | `ff213afbceb020e857e98ae761e7fadff3311ae2b75c95ca1a27d9c3be5c3ae8` | `b37dbef7c806e73cc66fb23098f62d04c0999387f5da3d5d6d292acf971d1723` |
-| Branch head | `7eedf5b70` | `cbfa269e5` |
+| Tree after `git am` on a clean checkout | `586c307197cdbd4ab2a0464ed3fcc7a7a7c84dc5` | `e533668989286f3c673e556d38f7e5b86d3f7851` |
+| sha256 | `8a024a9b479537b6e459f6d2e28e8f2f452196e4a96b91795456ee6c26c2bc25` | `00ee5dbe5f63e645854134681fdde58604323c52f9cd6dbdd764e30ddd73429d` |
+| Same files on this branch | | `78493f6ec` |
 
 Audit: audit eight (the lead, 16:11 UTC). The switch is `TEACHER_GUIDES` in `src/platform/teacher/guides/teacherGuidesSwitch.js`. To see the guides, use the harness below, which sets it to `'preview'`.
 
 **For the owner:** `docs/handoffs/lanes/teacher-guides-to-check.html`, the 10 guides in reading order, each with a picture and a tick box.
+
+## The audit's findings, and what changed (re-cut, 16:40 UTC)
+
+Audit eight's heading was B1 "take with changes" and B2 "take". It checked lines the walk did not cover, and found three to correct in B1:
+- **`bell-times`, a short day:** the guide left out pressing "Create Today's Special Times", so a teacher would have found no boxes to type in. The harness hid this, because its school day already has special times.
+- **`reset-pin`, a student with no PIN:** the guide said the button is grey. It looks the same as a working one. The guide now says that nothing happens, and what to look for.
+- **The student's sign-in page** has a second box, "Type your PIN again". Both guides now say so.
+
+The walk now also drives the first two of these "If it does not work" lines, and fills in the third. Three smaller points were closed too: a test holds the "Draft" mark, a test turns red when a place or screen is renamed and the pictures still show the old name, and the two searches the audit found wrong now pass. All 52 pictures were taken again. The other "If it does not work" lines are checked by reading and by the audit, not by the walk.
 
 ## The number for AI-7
 
@@ -38,6 +47,7 @@ The search was tested on 100 questions it had never met, written by a separate h
 - Of the 15 misses, 11 said there was no guide and 4 gave the wrong guide first.
 - The 100 were two sets of 50, each scored once: 42, then 43. Between them the search was improved from the first set's misses, so the two halves met slightly different versions.
 - The misses of both sets were then learned from. All 150 questions (these and 50 practice ones) now pass, which guards against going backwards. It is **not** a score of 100%.
+- Audit eight asked 28 new questions of its own: 26 right.
 - The questions are made up. Real teachers will ask things nobody here thought of, so the live number may be lower. A new score needs new questions, used once.
 
 ### The 15 misses
@@ -78,7 +88,7 @@ Two guides say at the top what was not driven: Outlook's own page (`message-fami
 ## How a guide stays true
 
 - **Screen and place names** are read live from the teacher view's own list.
-- **Button, box and heading names** are 85 lines in `guideNames.js`. A test looks for each one in the code that draws it. Rename a button and the test names the button, the file and the guides that say it; one line corrects them all.
+- **Button, box and heading names** are 87 lines in `guideNames.js`. A test looks for each one in the code that draws it. Rename a button and the test names the button, the file and the guides that say it; one line corrects them all.
 - **The steps** are walked in a real browser by `tests/browser/teacherGuides/walk.mjs`, which presses only what the guide names. It is run by hand, not by CI: the design puts the walk at each release in a later slice. Until then a changed *flow* with unchanged names is not caught by CI.
 - **The owner's check** is a date per guide in `guideChecks.js`. With the switch at `true`, a guide with no date is not listed, found or offered, and the test refuses `true` until all 10 have one.
 
@@ -88,15 +98,15 @@ Two guides say at the top what was not driven: Outlook's own page (`message-fami
 | --- | --- |
 | Switch-off build against `main`, two exact builds, `diff -r` | B1: 0 of 783 files differ. B2: 0 of 783 differ |
 | First load, as written and as downloaded | Unchanged, since every file is the same |
-| `switch-ledger.mjs --base d542afea7b2f --head HEAD` | Exit 0 for both. 76 hunks, all (b) |
-| The lane's own tests | B1: 11 pass. B2: 19 pass |
-| Lint | Being run |
-| Full `test:platform` | Running; numbers to follow. No failure so far |
+| `switch-ledger.mjs --base d542afea7b2f --head HEAD` | Exit 0 for both. 77 hunks, all (b) |
+| The lane's own tests | B1: 12 pass. B2: 22 pass |
+| Lint | Exit 0 for both |
+| Full `test:platform` | B1 as first cut: 22,090 pass, 0 fail, 2 skipped. B2 as re-cut, which holds all of B1: running |
 | The walk, new view and classic view, 1366 x 768 | All 10 guides, 52 steps, 0 problems in each. No request left the machine |
 | The panel, 1366 x 768 and 390 wide, light and dark | 0 problems: keys alone, focus, axe, nothing covered, nothing typed sent or kept |
 | Planted faults | 13 of 14 went red. The one that stayed green removed a single phrase whose question other phrases also catch |
 
-**Bytes with the switch on** (raw / gzip). The teacher's page gains the button: about 6.2 KB / 2.4 KB. Opening help the first time adds about 44 KB / 16 KB. Pictures are 7 to 40 KB each and load as they come near the screen; all 52 are 1.17 MB.
+**Bytes with the switch on** (raw / gzip). The teacher's page gains the button: about 6.2 KB / 2.4 KB. Opening help the first time adds about 44 KB / 16 KB. Pictures are 10 to 43 KB each and load as they come near the screen; all 52 are 1.17 MB.
 
 **To run it**
 ```
@@ -119,6 +129,9 @@ Raised only; nothing here was changed. Seen while driving all 10 guides in both 
 - No screen excuses a student from an assignment, though `setStudentAssignmentControls` supports it.
 - Library, `Assign to class`: with a class already chosen at the top, a lesson of another course is a dead end with no way on.
 - `Reset PIN` acts at once, with no question asked. The student's old PIN stops working.
+
+- `Reset PIN` on a student with no PIN cannot be pressed, and looks exactly like one that can. Nothing says why.
+- A special bell day shows no time boxes until "Create Today's Special Times" is pressed.
 
 **Two names for one thing**
 - Student sign-in says "Student ID"; Accounts says "MathMaster ID", and one message says "canonical student ID".
