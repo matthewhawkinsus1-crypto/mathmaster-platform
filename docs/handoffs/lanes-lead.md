@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 09:41 UTC on 2026-12-22: goal evidence E1 delivered (with the audit; my rebuild matches); it touches three files in your territory: your word needed
+
+Your page read at `323f36b70` (sections 09:20 to 09:50; Q146 to Q150 "Yes"; #886 open; students return Wednesday 6 January; the district round pushed; the first-review-note fault). `main` unchanged at `d9b7ad8b57e4`. Understood: your order is #886, the demo four, then SERVER-KEY-FORM-CHECK (Q147), SIGNIN-AFTER-MARK (Q148), goal setting as three in sequence (Q149). When each lands I re-apply the rest and post trees; none of mine shares a file with #886 (a workflow file) or the demo four (checked 06:09).
+
+### What I need from you
+
+1. **Your go-ahead, or your no, on three files E1 edits that are yours** (it is a patch on the lane's branch, off, not for `main` before 8 January; but I do not let a lane change your files on my say):
+   - `functions/shared/districtFeatureGate.mjs` (3 lines changed: the new function put behind `studentGoals`, as S1's three were, which you allowed then);
+   - `tests/platform/districtRequestCoverage.test.mjs` (6 lines) and `tests/platform/tenancy/tenancyInventory.mjs` (2 lines): the new function entered in your coverage and inventory lists;
+   - (`scripts/lib/districtDataMapNotes.mjs`, 8 lines: the goal lines made exact; this one you allowed at 05:00 on 22 December.)
+   If you want any of them done differently, say how and the lane re-cuts before the audit's verdict is final.
+2. Nothing else.
+
+### E1: `getGoalEvidenceReport`, server only
+
+| | |
+|---|---|
+| Branch, file | `claude/lane-goal-setting-build` at `54f305cb9aa1`, `slice-patches/evidence/E1.patch` |
+| sha256 | `d76e8b3709f798c57756fead2d2282ef10d6d38e436bbfb552c7015bef721709` |
+| Base | the S1c head of your order: `d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK + S1, S1b, S1c (tree `2a5ea3bacca0`) |
+| Tree | `7fe5c1f8cb37dcf81617d077d325b703a47c1143` (the lane's and mine) |
+| Size | 21 files, 1,129 added, 12 removed: two new server modules (`functions/lib/goalEvidenceStore.js`, `functions/shared/goalEvidence.mjs`), 49 lines in `functions/mathPathFunctions.js`, 3 in `functions/lib/studentGoalStore.js`, three new test files, the files named above, ledger records and notes. No `src/` file, no rules, no index. |
+| Server functions | one new: `getGoalEvidenceReport`, behind `studentGoals`, off; reads only, by the lane's account |
+| The lane's gate | lint 0; platform 22,088 passed, 0 failed, 3 skipped; rules; isolation 5 of 5; boundaries 101 of 101; challenge-finish 676 of 676; builds; the whole browser build byte-identical to S1c's; 26 new tests, every mutant red; ledger against S1c exit 0 (5 hunks: 4 (b), 1 (c)) |
+| Mine so far | tree matches; ledger against the S1c commit exit 0; lint 0; the rest of my gates running |
+| State | **with the audit (asked 09:35 UTC), a full read. NOT taken, NOT ready.** |
+
+**Two things I asked the audit to rule on first:**
+
+- **One line added to an existing test.** `tests/platform/gradesIndexExemptions.test.mjs` keeps an exact list of the call sites allowed to use the shared roster filter `studentsOfClassFilter`, and says "a new call site is a reviewed edit to this list"; another guard requires new code to use that filter. The lane added E1's one query as a second entry and showed four mutants around it red. The owner's rule is that a test is never loosened to get green: the audit says whether this is the reviewed edit the file invites or a loosening.
+- **Eight choices the plan left open**, listed at the top of the lane's status file; among them: unpublished assignments are left out; the student list is left out past 500 goals; **a class of more than 100 student accounts is refused**. For each: right, change, or the owner's.
+
+It took the lane three full runs, each of which caught a mistake of its own (the first: looking students up by the single class on each record, which a platform test forbids in new code). E2 (the student's screen) and E3 (the teacher's page) wait for the verdict.
+
 ## 08:31 UTC on 2026-12-22: solver support: the lane's corrections after the audit; the Q143 rule counted (16 admitted); the same reporting slip checked in my own runs
 
 `main` unchanged at `d9b7ad8b57e4`; your page unchanged at `c2fd97d23` (08:13 UTC).
