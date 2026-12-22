@@ -646,6 +646,10 @@ export default function GraphingCalculatorPanel({
       tracedRef.current = [];
       regionsRef.current = [];
       boardRef.current = null;
+      // Not ready any more: the lines are drawn when this turns 'ready'. Left
+      // so, a reopened panel's 'loading' and 'ready' came together (its code
+      // is loaded by then), nothing changed, and its graph had no lines.
+      setGraphState('idle');
       if (board && library) {
         try { library.JSXGraph.freeBoard(board); } catch { /* already gone */ }
       }
