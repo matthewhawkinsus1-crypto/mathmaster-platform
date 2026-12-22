@@ -14,12 +14,31 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
+| CALC-KEYS-IN-ORDER (`2706968ae162`, no switch) | TAKE, with the owner's yes | Nothing. |
+| OPEN-FULL-STUDENT-RECORD (`44cb712cd22a`, no switch) | TAKE, with the owner's yes | Nothing. |
+| SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
 | Grades 6 to 8, patch 1 (25 questions) | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
 | Grades 6 to 8, patch 2 (data displays, off) | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
 | Grades 6 to 8, patch 3 (place a point, off) | TAKE | Nothing. Rebase needed: see "Together". |
 | Shapes on the plane (off) | TAKE WITH CHANGES | Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
+
+### Three polish fixes (no switch)
+
+All three: every hunk read; each user-visible hunk is in box (a). Any order gives the tree `15b2407337cd`; I tried first to last and last to first. They also apply with both guides patches on main `53cb8403c`. Of 783 built files, these differ from main in content; the rest differ only in the hashed names they point to:
+
+| Patch | Built files that differ | Why |
+| --- | --- | --- |
+| Calculator keys | `calculatorPolicy`, `editorPreflightWorker` | the key order, which both hold |
+| Full student record | `App`, `TeacherWorkspace`, `StudentsRoster` | the student to open is passed down to the list |
+| Sample names | `ClassroomManagerV2`, `SignInAccess`, `PastedRosterDialog`, `FamilyMessageCreator` | the example words |
+
+- **Calculator keys.** I compared the old and new lists in every mode: the same keys each time, and only the scientific, graphing and square root orders change. No grading file changes. The lane's browser test passes at 1366 and 390 in My Math Path, an assignment and STAAR practice. My 2 planted faults: both red.
+- **Full student record.** The lane's browser test passes at 1366 in both teacher views. It cannot run at 390, where its sidebar button does not exist, so I drove 390 myself, by keyboard: classic view, and new view in light and dark, plus 1366 dark. The record opens each time, the keyboard lands on the student's name, nothing scrolls sideways, no window is left open and there are no page errors. My 2 planted faults: both red. By the lane's figures it adds 86 bytes as written to the student's first load. One side effect, which its note states: the button no longer sets the Gradebook's student filter.
+- **Sample names.** On the five changed lines, only the example words change. None of the removed full names is in any built file. No removed word can be read in the patch, the lane's branch or its messages. My 3 planted faults: all red.
+
+Related platform tests on all three together: 377 of 377. My own full run is queued; the lane's was 22,083 pass, 0 fail, 2 skipped.
 
 ### Teacher guides (`TEACHER_GUIDES`, off)
 
