@@ -1,3 +1,3 @@
 [
-{"key":"5df0f896779c6b7d","at":"+1,333 (added)","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the list of the data each tool reads. Read by the authoring checks (a fix, always on) and, only with settings/serverGrading.refuseToolSamples on, by the student's screen and the server's grader. Pure. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
+{"key":"1d21620ddcefe67f","at":"+1,438 (added)","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the list of the data each tool reads. Read by the authoring checks (a fix, always on) and, only with settings/serverGrading.refuseToolSamples on, by the student's screen and the server's grader. Pure. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
 ]
