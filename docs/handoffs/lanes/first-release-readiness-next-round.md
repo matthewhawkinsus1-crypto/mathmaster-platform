@@ -148,3 +148,50 @@ R1's readiness emulator suite passes. On claims, the rules suite, `build`, `buil
 **R5's preconditions:** PRE3 and PRE4 are on `main`. Nothing in the stack duplicates or conflicts with them.
 
 **The demo pages' texts A and B** are not in this round: those pages are on none of the five branches and not on `main`, only on `claude/district-platform-phase2`. The patch for that branch is `slice-patches/demo-way-back-pages/`.
+
+## 7. The 22 browser writes with the switch on, on R3 `882f0d153ca1` (22 December)
+
+**All 22 carry the district with the switch as R3 ships it (on), and none carries one in the same build with it off.** One of them, write 22, has a fault of its own that has nothing to do with the switch: see below.
+
+**What was run:** `slice-patches/switch-on-checks/r3-22-writes/run.sh`, on R3's final head, against the Firestore and Auth emulators only, under R3's own `firestore.rules` (the same file as `main`'s). The real `src/firebase.js`; only its app setup points at the emulators. No Cloud Function runs. Teacher and student accounts both labelled `tx-desoto`. Each record was read back from the store after its write.
+- 17 writes were made by calling the app's own save function, five by pressing the real app's buttons.
+- As a control, a write labelled with another district is refused.
+
+| Write | Collection | Where | How | Switch on | Switch off |
+|---|---|---|---|---|---|
+| 1 | `assignments` | workspaceAssignmentActions.js, Create in Pre-Flight | save function | `tx-desoto` | none |
+| 2 | `modelingLabDefinitions` | workspaceAssignmentActions.js, the lesson's private lab | save function | `tx-desoto` | none |
+| 3 | `assignments` | workspaceAssignmentActions.js, Duplicate | save function | `tx-desoto` | none |
+| 4 | `walkthroughSessions` | App.jsx, the Walkthrough as it goes | buttons | `tx-desoto` | none |
+| 5 | `walkthroughSessions` | App.jsx, the end of a Walkthrough | buttons | `tx-desoto` | none |
+| 6 | `presence` | App.jsx, the student's presence | buttons | `tx-desoto` | none |
+| 7 | `walkthroughSessions` | teacherPreviewNavigation.js, retiring a stale Walkthrough | save function | `tx-desoto` | none |
+| 8 | `studentResponseCheckpoints` | studentOutbox.js, a response checkpoint | save function | `tx-desoto` | none |
+| 9 | `studentWorkspaceDrafts` | workspaceDraftStore.js, first save after opening | save function | `tx-desoto` | none |
+| 9 | `studentWorkspaceDrafts` | workspaceDraftStore.js, a later save | save function | `tx-desoto` | none |
+| 10 | `studentWorkspaceDrafts` | recoveryAnswerDraftStore.js, first save after opening | save function | `tx-desoto` | none |
+| 10 | `studentWorkspaceDrafts` | recoveryAnswerDraftStore.js, a later save | save function | `tx-desoto` | none |
+| 11 | `askTeacherQuestions` | askTeacherStore.js, a student's question | save function | `tx-desoto` | none |
+| 12 | `helpAcknowledgements` | askTeacherStore.js, "On my way" | save function | `tx-desoto` | none |
+| 13 | `liveSpotlightFrames` | useStudentSpotlight.js, the frame a student presents | buttons | `tx-desoto` | none |
+| 14 | `teacherPreferences` | teacherTopicStyle.js | save function | `tx-desoto` | none |
+| 15 | `liveSpotlightRequests` | LiveClassMonitor.jsx, "Ask to Present" | buttons | `tx-desoto` | none |
+| 16 | `parentContactLogs` | parentContactStore.js, a contact | save function | `tx-desoto` | none |
+| 17 | `parentContactLogs` | parentContactStore.js, follow-up completed | save function | `tx-desoto` | none |
+| 18 | `studentSupportEvents` | studentSupportStore.js | save function | `tx-desoto` | none |
+| 19 | `assignmentAuthoringDrafts` | incompleteAssignmentDraftStore.js | save function | `tx-desoto` | none |
+| 20 | `assignmentReviewScreenshots` | teacherReviewScreenshotStore.js | save function | `tx-desoto` | none |
+| 21 | `pathHistory` | pathStore.js, route history | save function | `tx-desoto` | none |
+| 22 | `assignmentQuestionReviews` | assignmentQuestionReviewStore.js, a teacher's later save | save function | `tx-desoto` | none |
+| 22 | `assignmentQuestionReviews` | assignmentQuestionReviewStore.js, the root administrator's first save | save function | `tx-desoto` | none |
+
+Writes 9, 10 and 22 have two rows because each has two ways in. Before a later save (9 and 10), and before the end of a Walkthrough (5), the label was taken off the record, so the save had to bring its own.
+
+**What it does not show:** the draft rules enforced (`tests/rules/browserCarriesDistrictRules.test.mjs` covers those), an account with no district claim, or anything the server writes.
+
+**A fault it found, on `main` today, not from this stack: a teacher's first review note on an assignment is refused.**
+- `saveAssignmentTeacherReviewContext` reads the review before it writes it, and `loadAssignmentTeacherReviewContext` reads it when the panel opens. When there is no review yet, the read rule (`match /assignmentQuestionReviews/{reviewId}`) asks who owns a record that is not there, so the read is refused (`permission-denied`).
+- Shown here for the save, with the switch on and off. From the code, the load fails in the same way, so the review panel would open with an error on every assignment the teacher has not reviewed.
+- The root administrator does not meet it, so it is easy to miss. A later save works for everyone.
+- The rules test creates a review without reading first, so it passes.
+- Likely fix, for the integrator to rule: let a teacher read a missing review whose id starts with their own uid. That is a rules change, so it is not made here.

@@ -12,6 +12,7 @@ const DISTRICT = 'tx-desoto';
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:18080' || process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:19099') throw new Error('not on the emulators');
 admin.initializeApp({ projectId: PROJECT });
 const db = admin.firestore();
+db.settings({ ignoreUndefinedProperties: true });
 const v5 = JSON.parse(fs.readFileSync(path.join(HERE, 'lesson.json'), 'utf8'));
 
 const serve = (dir, port) => new Promise((resolve) => {
@@ -24,6 +25,7 @@ const serve = (dir, port) => new Promise((resolve) => {
 });
 const TEACHER = 'teacher@harness.example';
 const TEACHER_UID = 'harness-teacher-uid';
+const ROOT = 'root@harness.example';
 const STUDENT = '910001';
 
 const until = async (what, probe, ms = 30000) => {
@@ -38,7 +40,8 @@ const until = async (what, probe, ms = 30000) => {
 
 (async () => {
   const { buildTeacherWorkflowFixture } = await import(path.join(WT, 'tests/browser/teacherWorkflow/fixture.js'));
-  const accounts = [[TEACHER_UID, TEACHER, { role: 'teacher' }], ['s-910001', 's910001@harness.example', { role: 'student', studentId: STUDENT }]];
+  const accounts = [[TEACHER_UID, TEACHER, { role: 'teacher' }], ['s-910001', 's910001@harness.example', { role: 'student', studentId: STUDENT }],
+    ['check-root-uid', ROOT, { role: 'teacher', admin: true, rootAdmin: true }]];
   for (const [uid, email, claims] of accounts) {
     await admin.auth().createUser({ uid, email, password: 'pw-123456', emailVerified: true });
     await admin.auth().setCustomUserClaims(uid, { ...claims, district: DISTRICT });
@@ -48,7 +51,7 @@ const until = async (what, probe, ms = 30000) => {
     const school = buildTeacherWorkflowFixture({ Timestamp: admin.firestore.Timestamp });
     school['presence/910003'] = { ...(school['presence/910003'] || {}), helpRequestedAt: Date.now() - 60000 };
     const writer = db.bulkWriter();
-    for (const [key, data] of Object.entries(school)) writer.set(db.doc(key), JSON.parse(JSON.stringify(data), (k, v) => v));
+    for (const [key, data] of Object.entries(school)) writer.set(db.doc(key), data);
     await writer.close();
   };
 
@@ -61,6 +64,9 @@ const until = async (what, probe, ms = 30000) => {
       if (['127.0.0.1', 'localhost'].includes(u.hostname)) return route.continue();
       offsite.push(u.host); return route.abort();
     });
+    const roster = (await db.collection('grades').where('assignedTeacherEmail', '==', TEACHER).get()).docs
+      .map((d) => { const { firstName, lastName, displayName, classId, classPeriod, assignedTeacherEmail } = d.data(); return { studentId: d.id, firstName, lastName, displayName, classId, classPeriod, assignedTeacherEmail, status: 'active' }; });
+    await context.addInitScript((rows) => { globalThis.__CHECK_ROSTER__ = rows; }, roster);
     const page = await context.newPage();
     return { context, page, port };
   };
@@ -128,7 +134,16 @@ const until = async (what, probe, ms = 30000) => {
     await watch(19, 'incompleteAssignmentDraftStore.js', 'assignmentAuthoringDrafts', direct, call(T, 'incomplete', { v5 }));
     await watch(20, 'teacherReviewScreenshotStore.js', 'assignmentReviewScreenshots', direct, call(T, 'screenshot'));
     await watch(21, 'pathStore.js, route history', 'pathHistory', direct, call(S, 'history'));
-    await watch(22, 'assignmentQuestionReviewStore.js', 'assignmentQuestionReviews', direct, call(T, 'review'));
+    // A teacher's FIRST review of an assignment is refused by the rules in force, switch or no switch: the save
+    // first reads a record that is not there, and the read rule asks who owns it. Shown apart; not a write of the 22.
+    const firstReview = await call(T, 'review')();
+    const reviewId = `assignmentQuestionReviews/${TEACHER_UID}__a-today`;
+    await db.doc(reviewId).set({ ownerUid: TEACHER_UID, ownerEmail: TEACHER, assignmentId: 'a-today', teacherReviewContext: { flags: [] }, createdAt: 'earlier', updatedAt: 'earlier' });
+    await watch(22, 'assignmentQuestionReviewStore.js, a teacher\'s later save', 'assignmentQuestionReviews', direct, call(T, 'review'));
+    const root = await open(port);
+    await stores(root, ROOT);
+    await watch(22, 'assignmentQuestionReviewStore.js, the root administrator\'s first save', 'assignmentQuestionReviews', direct, call(root.page, 'review'));
+    await root.context.close();
     const foreign = await call(T, 'foreign')();
 
     // ---- the whole app, on the same signed-in accounts
@@ -143,19 +158,19 @@ const until = async (what, probe, ms = 30000) => {
       await T.goto(`http://127.0.0.1:${port}/app.html`);
       await T.getByRole('heading', { name: 'Live Class', exact: true }).waitFor({ timeout: 60000 });
       await T.getByRole('group', { name: 'Classes in session' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true }).click();
-      await S.goto(`http://127.0.0.1:${port}/app.html?assignment=a-today`);
-      await S.locator('main, #root').first().waitFor();
-      await S.waitForTimeout(3000);
+      await S.goto(`http://127.0.0.1:${port}/app.html`);
+      const carryOn = S.getByRole('button', { name: 'Continue', exact: true });
+      await carryOn.waitFor({ timeout: 60000 });
       await shot(S, 'student'); await shot(T, 'teacher');
       await db.doc(`presence/${STUDENT}`).delete();
-      await watch(6, 'App.jsx, the student\'s presence', 'presence', screen, async () => {
-        if (!(await S.getByText('Question', { exact: false }).count())) throw new Error('no lesson open');
-      }, (d) => d.studentId === STUDENT);
+      await watch(6, 'App.jsx, the student\'s presence', 'presence', screen, () => carryOn.click(), (d) => d.studentId === STUDENT);
       const name = (await db.doc(`grades/${STUDENT}`).get()).data().displayName;
-      const askToPresent = T.getByRole('button', { name: 'Ask to Present' });
+      // The student's own tile: a box that names the student and has this one button only.
+      const ask = 'button[normalize-space()="Ask to Present"]';
+      const askToPresent = T.locator('#home-live-class').locator(`xpath=.//${ask}[ancestor::div[count(.//${ask})=1][contains(., "${name}")]]`);
       await askToPresent.first().waitFor({ timeout: 20000 });
-      const tile = T.locator('#home-live-class div').filter({ hasText: name }).filter({ has: askToPresent }).last();
-      await watch(15, 'LiveClassMonitor.jsx, "Ask to Present"', 'liveSpotlightRequests', screen, () => tile.getByRole('button', { name: 'Ask to Present' }).click(), (d) => d.studentId === STUDENT);
+      await shot(S, 'student-lesson');
+      await watch(15, 'LiveClassMonitor.jsx, "Ask to Present"', 'liveSpotlightRequests', screen, () => askToPresent.click(), (d) => d.studentId === STUDENT);
       await watch(13, 'useStudentSpotlight.js, the frame a student presents', 'liveSpotlightFrames', screen, () => S.getByRole('button', { name: 'Present Now' }).click({ timeout: 20000 }));
       await T.getByRole('tab', { name: /^Walkthrough/ }).click();
       await T.locator('select[aria-label="Lesson to teach"]').selectOption({ label: 'Systems of Equations — Lesson 3: Elimination' });
@@ -173,7 +188,7 @@ const until = async (what, probe, ms = 30000) => {
       await shot(T, 'stopped-teacher'); await shot(S, 'stopped-student');
     }
     await teacher.context.close(); await student.context.close();
-    return { label, switchOn, foreign, rows: rows.sort((a, b) => a.number - b.number), logs: [...new Set(logs)].slice(0, 25) };
+    return { label, switchOn, foreign, firstReview, rows: rows.sort((a, b) => a.number - b.number), logs: [...new Set(logs)].slice(0, 25) };
   };
 
   fs.mkdirSync(path.join(HERE, 'shots'), { recursive: true });
@@ -186,6 +201,7 @@ const until = async (what, probe, ms = 30000) => {
   for (const result of results) {
     const expected = result.label === 'on' ? DISTRICT : null;
     console.log(`\n=== switch ${result.label} (the build says ${result.switchOn}); another district's label: ${result.foreign.ok ? 'ACCEPTED' : `refused (${result.foreign.error})`}`);
+    console.log(`a teacher's first review of an assignment: ${result.firstReview.ok ? 'saved' : `refused (${result.firstReview.error})`}`);
     if (result.switchOn !== (result.label === 'on') || result.foreign.ok) bad += 1;
     for (const row of result.rows) {
       row.pass = !row.error && row.saved.length > 0 && row.district.every((d) => d === expected);

@@ -1,0 +1,738 @@
+[
+ {
+  "label": "on",
+  "switchOn": true,
+  "foreign": {
+   "ok": false,
+   "error": "permission-denied"
+  },
+  "firstReview": {
+   "ok": false,
+   "error": "permission-denied"
+  },
+  "rows": [
+   {
+    "number": 1,
+    "where": "workspaceAssignmentActions.js, Create in Pre-Flight",
+    "collection": "assignments",
+    "how": "the app's own save function",
+    "saved": [
+     "assignments/Ai0zsIVXV8K7h4YEdxJW"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 2,
+    "where": "workspaceAssignmentActions.js, the lesson's private lab",
+    "collection": "modelingLabDefinitions",
+    "how": "the app's own save function",
+    "saved": [
+     "modelingLabDefinitions/lab-switch-check-null-null-Ai0zsIVX"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 3,
+    "where": "workspaceAssignmentActions.js, Duplicate",
+    "collection": "assignments",
+    "how": "the app's own save function",
+    "saved": [
+     "assignments/rnX7roaog7dix353kUN5"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 4,
+    "where": "App.jsx, the Walkthrough as it goes",
+    "collection": "walkthroughSessions",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 5,
+    "where": "App.jsx, the end of a Walkthrough",
+    "collection": "walkthroughSessions",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 6,
+    "where": "App.jsx, the student's presence",
+    "collection": "presence",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "presence/910001"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 7,
+    "where": "teacherPreviewNavigation.js, retiring a stale Walkthrough",
+    "collection": "walkthroughSessions",
+    "how": "the app's own save function",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 8,
+    "where": "studentOutbox.js, a response checkpoint",
+    "collection": "studentResponseCheckpoints",
+    "how": "the app's own save function",
+    "saved": [
+     "studentResponseCheckpoints/910001__a-today__1__a-today-c1__0__"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 9,
+    "where": "workspaceDraftStore.js, first save after opening",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 9,
+    "where": "workspaceDraftStore.js, a later save",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 10,
+    "where": "recoveryAnswerDraftStore.js, first save after opening",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today-recovery"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 10,
+    "where": "recoveryAnswerDraftStore.js, a later save",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today-recovery"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 11,
+    "where": "askTeacherStore.js, a student's question",
+    "collection": "askTeacherQuestions",
+    "how": "the app's own save function",
+    "saved": [
+     "askTeacherQuestions/910001__a-today__1"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 12,
+    "where": "askTeacherStore.js, \"On my way\"",
+    "collection": "helpAcknowledgements",
+    "how": "the app's own save function",
+    "saved": [
+     "helpAcknowledgements/910003"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 13,
+    "where": "useStudentSpotlight.js, the frame a student presents",
+    "collection": "liveSpotlightFrames",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "liveSpotlightFrames/RMsn6ieLsVNJiGJHDUmB"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 14,
+    "where": "teacherTopicStyle.js",
+    "collection": "teacherPreferences",
+    "how": "the app's own save function",
+    "saved": [
+     "teacherPreferences/harness-teacher-uid"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 15,
+    "where": "LiveClassMonitor.jsx, \"Ask to Present\"",
+    "collection": "liveSpotlightRequests",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "liveSpotlightRequests/RMsn6ieLsVNJiGJHDUmB"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 16,
+    "where": "parentContactStore.js, a contact",
+    "collection": "parentContactLogs",
+    "how": "the app's own save function",
+    "saved": [
+     "parentContactLogs/skXtrWZdTYcGzTvCEfO8"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 17,
+    "where": "parentContactStore.js, follow-up completed",
+    "collection": "parentContactLogs",
+    "how": "the app's own save function",
+    "saved": [
+     "parentContactLogs/ligcBDVVTOUU8ZUgGwdH"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 18,
+    "where": "studentSupportStore.js",
+    "collection": "studentSupportEvents",
+    "how": "the app's own save function",
+    "saved": [
+     "studentSupportEvents/9wGNnChKytgEORqC5ESU"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 19,
+    "where": "incompleteAssignmentDraftStore.js",
+    "collection": "assignmentAuthoringDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentAuthoringDrafts/cFPPg5JaprfGgUt5cMBz"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 20,
+    "where": "teacherReviewScreenshotStore.js",
+    "collection": "assignmentReviewScreenshots",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentReviewScreenshots/shot_6k0c4f5hmxyi5vzj"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 21,
+    "where": "pathStore.js, route history",
+    "collection": "pathHistory",
+    "how": "the app's own save function",
+    "saved": [
+     "pathHistory/910001"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 22,
+    "where": "assignmentQuestionReviewStore.js, a teacher's later save",
+    "collection": "assignmentQuestionReviews",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentQuestionReviews/harness-teacher-uid__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 22,
+    "where": "assignmentQuestionReviewStore.js, the root administrator's first save",
+    "collection": "assignmentQuestionReviews",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentQuestionReviews/check-root-uid__a-today"
+    ],
+    "district": [
+     "tx-desoto"
+    ],
+    "error": null,
+    "pass": true
+   }
+  ],
+  "logs": [
+   "teacher: Could not load Weekly Path progress: Error: No Cloud Functions in this check: getTeacherWeeklyPathCompletions\n    at http://127.0.0.1:15301/assets/functionsStub-6rTMQh2j.js:1:212\n    at Object.I [as c",
+   "student: Could not confirm the student Weekly Path status: Error: No Cloud Functions in this check: getStudentWeeklyPathGoalSnapshot\n    at http://127.0.0.1:15301/assets/functionsStub-6rTMQh2j.js:1:212\n    at "
+  ]
+ },
+ {
+  "label": "off",
+  "switchOn": false,
+  "foreign": {
+   "ok": false,
+   "error": "permission-denied"
+  },
+  "firstReview": {
+   "ok": false,
+   "error": "permission-denied"
+  },
+  "rows": [
+   {
+    "number": 1,
+    "where": "workspaceAssignmentActions.js, Create in Pre-Flight",
+    "collection": "assignments",
+    "how": "the app's own save function",
+    "saved": [
+     "assignments/NYss4YMt3B4O3dvQD4cX"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 2,
+    "where": "workspaceAssignmentActions.js, the lesson's private lab",
+    "collection": "modelingLabDefinitions",
+    "how": "the app's own save function",
+    "saved": [
+     "modelingLabDefinitions/lab-switch-check-null-null-NYss4YMt"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 3,
+    "where": "workspaceAssignmentActions.js, Duplicate",
+    "collection": "assignments",
+    "how": "the app's own save function",
+    "saved": [
+     "assignments/I2XR9Td4zRRnTuUuWFyd"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 4,
+    "where": "App.jsx, the Walkthrough as it goes",
+    "collection": "walkthroughSessions",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 5,
+    "where": "App.jsx, the end of a Walkthrough",
+    "collection": "walkthroughSessions",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 6,
+    "where": "App.jsx, the student's presence",
+    "collection": "presence",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "presence/910001"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 7,
+    "where": "teacherPreviewNavigation.js, retiring a stale Walkthrough",
+    "collection": "walkthroughSessions",
+    "how": "the app's own save function",
+    "saved": [
+     "walkthroughSessions/harness-teacher-uid__c-alg2-p3__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 8,
+    "where": "studentOutbox.js, a response checkpoint",
+    "collection": "studentResponseCheckpoints",
+    "how": "the app's own save function",
+    "saved": [
+     "studentResponseCheckpoints/910001__a-today__1__a-today-c1__0__"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 9,
+    "where": "workspaceDraftStore.js, first save after opening",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 9,
+    "where": "workspaceDraftStore.js, a later save",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 10,
+    "where": "recoveryAnswerDraftStore.js, first save after opening",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today-recovery"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 10,
+    "where": "recoveryAnswerDraftStore.js, a later save",
+    "collection": "studentWorkspaceDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "studentWorkspaceDrafts/910001__a-today-recovery"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 11,
+    "where": "askTeacherStore.js, a student's question",
+    "collection": "askTeacherQuestions",
+    "how": "the app's own save function",
+    "saved": [
+     "askTeacherQuestions/910001__a-today__1"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 12,
+    "where": "askTeacherStore.js, \"On my way\"",
+    "collection": "helpAcknowledgements",
+    "how": "the app's own save function",
+    "saved": [
+     "helpAcknowledgements/910003"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 13,
+    "where": "useStudentSpotlight.js, the frame a student presents",
+    "collection": "liveSpotlightFrames",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "liveSpotlightFrames/6YrYwsyAXQj7NbEl6KLV"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 14,
+    "where": "teacherTopicStyle.js",
+    "collection": "teacherPreferences",
+    "how": "the app's own save function",
+    "saved": [
+     "teacherPreferences/harness-teacher-uid"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 15,
+    "where": "LiveClassMonitor.jsx, \"Ask to Present\"",
+    "collection": "liveSpotlightRequests",
+    "how": "the real app, by its buttons",
+    "saved": [
+     "liveSpotlightRequests/6YrYwsyAXQj7NbEl6KLV"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 16,
+    "where": "parentContactStore.js, a contact",
+    "collection": "parentContactLogs",
+    "how": "the app's own save function",
+    "saved": [
+     "parentContactLogs/VbY1N1DJpWvsP0qqkmm8"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 17,
+    "where": "parentContactStore.js, follow-up completed",
+    "collection": "parentContactLogs",
+    "how": "the app's own save function",
+    "saved": [
+     "parentContactLogs/fs6mKwitHTPdVtZA0cU2"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 18,
+    "where": "studentSupportStore.js",
+    "collection": "studentSupportEvents",
+    "how": "the app's own save function",
+    "saved": [
+     "studentSupportEvents/DJcjwnuXfFVJEBWo3fbo"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 19,
+    "where": "incompleteAssignmentDraftStore.js",
+    "collection": "assignmentAuthoringDrafts",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentAuthoringDrafts/vvxWCAymhqzJCRBh6h0y"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 20,
+    "where": "teacherReviewScreenshotStore.js",
+    "collection": "assignmentReviewScreenshots",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentReviewScreenshots/shot_zyn5sia8mxyi6781"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 21,
+    "where": "pathStore.js, route history",
+    "collection": "pathHistory",
+    "how": "the app's own save function",
+    "saved": [
+     "pathHistory/910001"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 22,
+    "where": "assignmentQuestionReviewStore.js, a teacher's later save",
+    "collection": "assignmentQuestionReviews",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentQuestionReviews/harness-teacher-uid__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   },
+   {
+    "number": 22,
+    "where": "assignmentQuestionReviewStore.js, the root administrator's first save",
+    "collection": "assignmentQuestionReviews",
+    "how": "the app's own save function",
+    "saved": [
+     "assignmentQuestionReviews/check-root-uid__a-today"
+    ],
+    "district": [
+     null
+    ],
+    "error": null,
+    "pass": true
+   }
+  ],
+  "logs": [
+   "teacher: Could not load Weekly Path progress: Error: No Cloud Functions in this check: getTeacherWeeklyPathCompletions\n    at http://127.0.0.1:15302/assets/functionsStub-6rTMQh2j.js:1:212\n    at Object.I [as c",
+   "student: Could not confirm the student Weekly Path status: Error: No Cloud Functions in this check: getStudentWeeklyPathGoalSnapshot\n    at http://127.0.0.1:15302/assets/functionsStub-6rTMQh2j.js:1:212\n    at "
+  ]
+ }
+]

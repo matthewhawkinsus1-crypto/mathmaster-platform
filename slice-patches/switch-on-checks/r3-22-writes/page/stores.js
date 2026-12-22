@@ -60,7 +60,7 @@ const SITES = {
     const user = { id: '910001', role: 'student', classId: 'c-alg2-p3', classPeriod: 'Period 3' };
     const queued = await enqueueResponseCheckpoint({
       identity: { studentId: '910001', assignmentId: 'a-today', questionIndex: 1, questionId: 'a-today-c1', variantIndex: 0 },
-      question: { questionId: 'a-today-c1', activityRole: 'classwork', type: 'freeResponse', prompt: 'What is x?', expected: '3' },
+      question: { questionId: 'a-today-c1', activityRole: 'classwork', type: 'literal', prompt: 'Solve 2y = 6 for y.', solveFor: 'y', acceptedAnswers: ['3'] },
       activityRole: 'classwork', answerState: { response: '3', value: '3', isComplete: true }, revision: Date.now(), finalizeAt: Date.now() + 3600_000,
     });
     if (!queued) throw new Error('the checkpoint was not queued');
