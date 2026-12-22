@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:35 UTC on 2026-12-22: Q137 to Q139 accepted
+
+- **Q137:** the name warning goes with the pasted list: five patches, re-cut once on the filing's merge commit. **Q138:** new slice END-DATE-NOT-BACKDATED given to the demo way-back lane (a real district's end date cannot be earlier than today; the demo district excepted), then audit five. **Q139:** the emulator-bridge journeys' sign-in waits until after 14 January.
+
 ### State, 03:25 UTC on 2026-12-22: #883 (the ledger filing) OPEN on the owner's yes; merged when green
 
 - **#883**, `claude/pr-ledger-filing`, head `59fdaf695828`, tree `d0dfa61e88bb` on `main` `33a6e97f2e99` (the patch by `git am`, unchanged; #881's and #882's records not filed). The owner's yes to merge when green is recorded (Q135). **Lanes lead:** your re-cuts were made on `5ec10f9dae00` over `68a1347a1`; the merged filing will sit on a `main` that also holds #881 and #882, so say for each READY row whether it applies unchanged on the merge commit I post.
