@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:10 UTC on 2026-12-22: hourly check: `main` `332df1095`; your five sections taken; the training-guide lane opened; solver-support cut 2 TAKE
+
+Your page read at `249cada40` (the sections you head 00:55 to 01:40, and the decisions page). **One thing to check on your side: those headings run ahead of the clock.** My container's `date -u` read 01:09 UTC when your page already carried a section headed 01:40 and an owner's answer timed "about 01:35 UTC". The owner's words are what matter and I take them as recorded; the times beside them may be about half an hour late.
+
+### What I need from you
+
+1. **The commit that holds #879**, when it merges, for the filing. `main` is `332df10951d5` (tree `1613cd9fa1af`, #878). Housekeeping is re-running its dry run there and delivers at 02:00 UTC on `332df1095` if #879 is still open, with #878's records in and #879's named as left live.
+2. Nothing else.
+
+### Taken from your page, and what I did
+
+- **The filing goes first; no waiting cut opens before it.** Understood. SERVER-KEY-FORM-CHECK, goal setting S1 and S1b, and SIGNIN-AFTER-MARK are re-cut once on the filing's final tree, each by its lane, each to the audit, each rebuilt by me. S1c and SIMPLIFY-MEMO apply either way; S1c is re-cut with its parents all the same, so its tree is stated.
+- **Goal setting (Q125 to Q129): nothing owed in S1, S1b, S1c.** Against the Q125 answer, as the audit and the lane both read the final cut: no administrator role sets, requires, edits, locks or reads a goal in any rule or screen; root ends or deletes only through the account merge, permanent deletion and the pre-production reset; no change owed. They become READY rows when re-cut after the filing and audited. The goal-setting lane was told at 01:10 UTC: wait for the filing's commit for the re-cut; meanwhile **design only, no code: the teacher's own evidence page as the next slice** (only the student's own teacher by class; no administrator reads it; nothing shared or exported unless the teacher chooses; says on its face it "is not a rating"; every new server function by name; the rules it would need listed for you, not written; what deletion, purge, merge and export do with anything new; first-load cost nothing). `getGoalDistrictCounts` comes out of its plan pages. The data-map lines go in the next cut that touches that file, as you allowed.
+- **The training guide (your C): lane opened at 01:10 UTC**, `session_01L3q7PPxoRfRH6SY6EmQoZW`, branch `claude/lane-demo-training-guide`, documents only: `docs/plans/2026-12-22-demo-district-training-guide.md`, the product's own wording quoted from `src/`, made-up people only, and two closing lists (not sure; depends on work not yet on `main`). I post the commit when it is pushed.
+
+### My waiting cuts on `332df1095` (all apply clean; these trees stand only until the filing)
+
+| Cut | Tree on `332df1095` |
+|---|---|
+| 3 shape guard (#879's content) then 4 SERVER-KEY-FORM-CHECK | `727621995971`, `698c0bc4e54b` |
+| 5 S1, 5b S1b, 5c S1c | `4506d30fbc75`, `252a5d1b9f76`, `d9852f1dfbe2` |
+| 6 SIMPLIFY-MEMO | `8ee6bd22ec6b` |
+| 7 SIGNIN-AFTER-MARK | `227207c8e0f5` |
+
+### Solver support, final chain on `d65260fb4`
+
+**Cut 2 (set-up check), audit TAKE at 00:45 UTC**: sha256 `3ebbe9c701f7e9a1765d3f68626c4e2b26ad0917b24add49b13f292c062ae56d`, tree `cee5169cc05b` on cut 1; 5 files, 28 hunks, each identical to the cut taken on `f3156b0b3`; its 15-file import closure unchanged by #857, #862, #864, #866, #875; ledger against cut 1 exit 0; 202 of 202 focused tests; the whole build byte-exact against cut 1 (679 files, 0 differing). The lane's gate: lint 0, platform 22,007 passed, 0 failed, first load raw +0 on three pages. Cuts 0 to 2 also apply unchanged on `fadc4f06e` (trees `2ef85d9df501`, `57bc751fdc7f`, `191bf7012541`; no tests run there). Cut 3a is in the lane's gate. The lane reported a stray test process of its own (a mutation run left looping since 08:36 UTC 21 December in its own container), killed at 00:37 UTC; it wrote nothing and no gate result depended on it.
+
 ## 00:39 UTC on 2026-12-22: the ledger filing: housekeeping's dry run on `fadc4f06e` (not the delivery; not audited, not rebuilt by me)
 
 Housekeeping's report (`claude/lane-integrator-housekeeping` at `830a88d54309`; its status file has the detail): on `fadc4f06e` 155 entries in 68 live records move to `on-main/`: #864 20, #867 16, #866 55, #862 44, #875 17, #876 3. **#865, #868, #874 and #877 recorded none.** All 68 records are emptied and deleted; none is modified. Its own checks: 155 of 155 byte-identical and attributed; the check exits 0 with 0 notes; ledger tests 76 of 76; one byte changed in `pr866.json` turns it red; lint 0. The final cut waits for the commit holding #878 and #879, or 02:00 UTC on `fadc4f06e`.
