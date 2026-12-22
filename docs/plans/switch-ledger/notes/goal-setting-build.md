@@ -529,3 +529,4 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
 | Said with initials or names too | while "No" is chosen, the screen says beside the choice that the copy  |
 | Said for every class | while "No" is chosen, the screen says beside the choice that the copy  |
 | The old sentence | nor when every student of a class of 10 or more is on the same line, w |
+

@@ -3,6 +3,7 @@
 {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
 {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
 {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+{"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
 {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
 {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},

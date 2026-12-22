@@ -525,6 +525,25 @@ const liveChallenge = async (view) => {
     const rush = await look('rush');
     await shoot('rush');
     const shell = await page.evaluate(() => { const box = document.querySelector('.mm-rush-shell').getBoundingClientRect(); const top = document.querySelector('.sv-top')?.getBoundingClientRect(); return { top: Math.round(box.top), under: top ? Math.round(top.bottom) : null }; });
+    // What a student sees over the round that is not the round's, at points all over it.
+    const over = await page.evaluate(() => {
+      const round = document.querySelector('.mm-rush-shell');
+      const box = round.getBoundingClientRect();
+      const found = new Set();
+      for (let x = box.left + 6; x < box.right; x += 24) for (let y = box.top + 6; y < box.bottom; y += 24) {
+        const at = document.elementFromPoint(x, y);
+        if (at && !round.contains(at)) found.add(`${at.tagName}.${String(at.className?.baseVal ?? at.className).split(' ')[0]} ${at.innerText?.slice(0, 30) || ''}`);
+      }
+      return [...found];
+    });
+    // Tab from the top bar, right round: nothing outside the round and the top bar takes the focus.
+    const strays = [];
+    await page.locator('.mm-rush-exit').focus();
+    for (let step = 0; step < 40; step += 1) {
+      await page.keyboard.press('Tab');
+      const stray = await page.evaluate(() => { const at = document.activeElement; return !at || at === document.body || at.closest('.mm-rush-shell, .sv-top') ? null : (at.getAttribute('aria-label') || at.innerText || at.tagName).slice(0, 40); });
+      if (stray && !strays.includes(stray)) strays.push(stray);
+    }
     await set('liveChallengeRooms/places-room', await started({ roundVersion: 2, status: 'cancelled', roundState: 'closed' }));
     await page.getByText('This challenge was cancelled.').waitFor({ timeout: 15000 });
     await page.waitForTimeout(800);
@@ -532,7 +551,7 @@ const liveChallenge = async (view) => {
     await shoot('cancelled');
     const leftAgain = await leave();
     await context.close();
-    return { lobby, round, rush, shell, cancelled, left, leftAgain, errors };
+    return { lobby, round, rush, shell, over, strays, cancelled, left, leftAgain, errors };
   };
   const before = await game(true);
   const now = await game(false);
@@ -543,6 +562,8 @@ const liveChallenge = async (view) => {
   check(`${name}: the game says what it says today, lobby and cancelled`, Boolean(before.lobby.says) && now.lobby.says === before.lobby.says && now.cancelled.says === before.cancelled.says, seen);
   check(`${name}: in a round the top bar still has it, and today's button is not drawn twice`, now.round.up === 'Up to Grades' && !now.round.back.length && before.round.back.length === 1, seen);
   check(`${name}: over a full-screen round too, which starts under the top bar and keeps its own Exit`, now.rush.up === 'Up to Grades' && now.rush.back.join() === before.rush.back.join() && now.shell.top === now.shell.under, seen);
+  check(`${name}: nothing of the page is drawn over a full-screen round, but what is today`, now.over.every((seenOver) => before.over.includes(seenOver)), JSON.stringify([now.over, before.over]));
+  check(`${name}: Tab reaches nothing behind a full-screen round, but what it does today`, now.strays.every((stray) => before.strays.includes(stray)), JSON.stringify([now.strays, before.strays]));
   check(`${name}: no sideways scroll, no error`, !now.lobby.wide && !now.round.wide && !now.cancelled.wide && !now.errors.length, seen);
 };
 

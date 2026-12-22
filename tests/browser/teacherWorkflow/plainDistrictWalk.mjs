@@ -17,17 +17,6 @@ const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/t
 const PRINT = process.argv.includes('--print');
 const SHOTS = process.env.SHOTS_DIR || null;
 const NOT_HERE = /\bTEAMS\b|Frontline|SchoolStatus|Google Classroom|Discipline Tracker/;
-// Sentences shared with the classic view that still name a system this district lacks. Asking the district in these
-// two files adds bytes to every student's first load, and the third is in the workspace's own: the owner's to weigh.
-// Listed so that nothing else joins them.
-const KNOWN = [
-  /^How many Practice Passes a student may use in one marking period\. This applies whether or not/,
-  /^Each student has a MathMaster ID/,
-  /no usable district ID on file\. Their grades cannot be exported to TEAMS/,
-  /^A preview bench for the interactive tools\./,
-  /^Nothing here reaches grades, analytics, Google Classroom, or any student/,
-];
-const known = new Set();
 const findings = [];
 const seen = [];
 
@@ -54,7 +43,7 @@ const check = async (page, at, root) => {
   const screen = await read(page, root);
   seen.push(`${at}: ${screen.words} words; ${screen.headings.slice(0, 2).join(' / ') || '(no heading)'}`);
   if (screen.words < 6) findings.push(`${at}: blank`);
-  screen.names.filter((line) => { const listed = KNOWN.some((entry) => entry.test(line)); if (listed) known.add(line); return !listed; }).forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
+  screen.names.forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `plain-${at.replace(/\W+/g, '-')}.png`) });
   // Folded again: a tool a fold holds can be drawn over the page.
   await page.evaluate((selector) => document.querySelectorAll(`${selector} details[open]`).forEach((item) => { item.open = false; }), root);
@@ -112,6 +101,5 @@ await Promise.all([walkNew(browser, null), walkNew(browser, 'c-alg1-p1'), walkCl
 await browser.close();
 if (PRINT) seen.forEach((line) => console.log(`     ${line}`));
 findings.forEach((line) => console.log(`FAIL ${line}`));
-known.forEach((line) => console.log(`known ${line}`));
 console.log(`${seen.length} screens walked, ${findings.length} findings.`);
 process.exit(findings.length ? 1 : 0);

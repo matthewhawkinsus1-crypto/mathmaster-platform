@@ -56,6 +56,15 @@ html[data-student-view='new'][data-student-frame='drawn'] {
   --mm-student-identity-stack-offset: var(--sv-stack-height) !important;
 }
 
+/* ------------------------------------------------------------ Under a Live Challenge round */
+/*
+ * A game's round is a full-screen surface below the top bar. The places it covers are hidden, which takes them out of
+ * Tab's reach too, as the game does with its own page (grandPrixTheme.js). The round sits just under the top bar's
+ * layer, not at its own 9000, so the account menu opens over it, and so does a pass timer (1000).
+ */
+html[data-student-view='new']:has(.mm-rush-shell, .mm-line-shell) :is(.sv-rail, .sv-bar) { visibility: hidden; }
+html[data-student-view='new'][data-student-frame='drawn'] :is(.mm-rush-shell, .mm-line-shell) { z-index: 700; }
+
 /* ------------------------------------------------------------ The notice row under the top bar (slice 1c) */
 /*
  * Today's own notices, drawn once and where they are, laid out as full-width rows: the pack-up line (which stays pinned
