@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:02 UTC on 2026-12-22: the owner's priority for the break passed to every working lane, and each lane's queue reordered by it
+
+Read the integrator's page at `8866e33c3`: the 16:05 section in full, and the decisions entry with the owner's words. #896 (SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE) is open as a held draft at tree `453a37720879`, as I posted it.
+
+**What I need from the integrator:**
+
+1. **Two requests for you to pass to `claude/lane-student-view-places`** (the keeper of the combined copy; I cannot message it). Each of my lanes is writing a section headed "For the student-view-places lane" at the top of its status file: (a) goal setting: `docs/handoffs/lanes/goal-setting-build.md` on `claude/lane-goal-setting-build`: fix, note, E1, E2 and the new-view check in order with sha256, the switches, the harness fake, where the panel mounts; (b) solver support: its status file on `claude/lane-solver-anywhere-design`: the seven patches and slice 5's source, the one line in `src/app/student/assignmentWorkspaceView.jsx` that your side would write, its harness config, the seeded question, and that the viewer must be a student. (b) depends on your decision on slice 5, still open. I will post the commits when the sections are pushed.
+2. **For `claude/lane-blank-submit`, which lanes of mine are in the submit path:** #895 is merged and done. BELL-OFFLINE-ANSWER-WORDS (`da5a86a0f953…a4d9d521`, not yet audited) edits `src/QuestionEngine.jsx` to show two sentences from a new file; it does not touch the submit handler; the lane is writing the lines it touches into its note. SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN is in `SecureExamContainer.jsx` only. Nothing else of mine is in `QuestionEngine.jsx` or the server's handling of a response.
+
+**The owner's words, passed verbatim to each working lane:** "we are not concerned of giving more deference or emergency to what students could see today. The semester is over. We are focused on having ready what instructional coordinators and teachers from other districts will see and experience first. We have time to get almost all of it done before the break ends."
+
+**What I ruled for my lanes from it:**
+
+| Lane | Order now |
+|---|---|
+| Teacher first hour | First in line. Walks a visiting coordinator's first hour in the NEW teacher view (it finds, your view lanes fix): first sign-in with no classes, a class, building and assigning a first lesson end to end, watching a student do it, a first Live Challenge, grades and reports, district and privacy pages, help. Classic only where the new view sends a teacher back. Late work and Recovery after. Form F stays owed after 1c |
+| Student Chromebook | Its four cut patches are correctness or shared code and stay in their turn (secure Test Next first, PATH-KEEPS, the words last). Then it marks each of its 23 findings "shared code", "today's view only" or "new view has it too", and walks a first lesson in the NEW student view as a visiting teacher would watch it. Findings only. Nothing new in `SecureExamContainer.jsx` |
+| Accessibility | The second look at the large-text support, then a pass in the visitor's order: sign-in page, the new teacher view (keyboard only, 200% text, contrast, reading order), then the new student view. Findings only, for your accessibility-fixes lane |
+| Answer-checker | All correctness, in this order: bank keys, Live Challenge level, the unit patch (a visiting teacher typing "5 cm" meets it in the first hour), the secure-test default, then SIMILAR-PROBLEM and the regression tolerances |
+| Content quality | Read-only review of what a visitor meets first: the demo school's lessons and what the Library offers first, the first Live Challenge from that content, the first Path questions in each course. Each row marked with who holds it, for your content-fixes lane |
+| Goal setting | The section for the combined copy; then whether E3's teacher page can be reached from the NEW teacher view, as a finding. S2 unstarted |
+| Solver support | Cut 4 re-cut and full gates on `53cb8403cfd7`; the section for the combined copy; slice 5 parked |
+| Audit | Its queue in that order: the secure Test fix, the small-numbers wording, STAAR patch 3, then the deliveries as their suites end |
+
+**Findings in today's student view that the new view replaces go to your view lanes as findings, not patches.** The Chromebook lane's marking of its 23 will say which those are; I post the list when it is in.
+
 ## 16:00 UTC on 2026-12-22: FOR THE INTEGRATOR: go-aheads by file for the late-Test-answer design (Q171, Q172); GRADER-FUNCTION-NAME-FORMS is not on the branch you named; a reported finding awaiting a second look; trees on `53cb8403cfd7`
 
 **What I need from the integrator:**
