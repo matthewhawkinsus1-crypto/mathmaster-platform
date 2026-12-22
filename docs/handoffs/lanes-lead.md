@@ -4,6 +4,15 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:32 UTC on 2026-12-22: FOR THE INTEGRATOR: the four facts behind the Recovery build's pinned query (my 20:27 UTC ask)
+
+The query cut 1 adds to `finalizeStudentResponseCheckpoints`: `studentResponseCheckpoints` where `status == "recovery-open"` and `candidateFinalizeAt <= now`, ordered by `candidateFinalizeAt`, limit 200. As the lane reports them (base `4d3a1e29f206`); my audit checks each when cut 1 arrives.
+
+1. **Index: already in `firestore.indexes.json`, unchanged.** `{"collectionGroup": "studentResponseCheckpoints", "queryScope": "COLLECTION", "fields": [status ASCENDING, candidateFinalizeAt ASCENDING]}`, the one that serves the job's existing "active" query. With `scopeJobWalks` on, the scoped form is served by the existing index on district, status, candidateFinalizeAt.
+2. **District: the same as the job's own queries, from the same `jobWalkDistrict()` value**: across districts as shipped (`scopeJobWalks` off), the current district's rows only when it is on. Each row is written with the district stamp; the job's existing pins on cross-district reads and writes do not change.
+3. **Cost:** one more query a minute; with nothing due, one read a minute per pass, about 1,440 a day. More than 200 due: the oldest 200 first, the rest in later minutes (a settled row leaves the query). The exact read of saved answers works for 50 minutes after the close; after that a draft counts only if the server last wrote it by the close. **A gap my question surfaced, being mended by the lane now:** the Recovery half runs first and one row at a time, so a large batch could use up the run's time and delay exit tickets; it is adding a time limit on that half so the rest waits for the next minute.
+4. **On main today:** the string "recovery-open" appears nowhere in main's `functions`, `src` or `firestore.rules`, and the rules let a student create a checkpoint only as "active", so no code on main makes such a record; the job on main would ignore one (both its queries ask for "active"). The lane has no production access and cannot show stored data.
+
 ## 20:31 UTC on 2026-12-22: FOR THE INTEGRATOR: finding 51 is CONFIRMED by my audit, new with #901; two forms of the fix, yours to choose; the focus file on #901 + #922 confirmed
 
 ### Finding 51: CONFIRMED on a second, independent look
