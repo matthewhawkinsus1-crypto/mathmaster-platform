@@ -23,7 +23,9 @@ What ran, in scratch only, nothing committed:
 
 ## Verdicts and rulings received
 
-None yet.
+**2026-12-22, from the lanes lead, a standing instruction from the owner for every lane:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." The table below uses the shape the lead gave.
+
+No verdict on the page yet.
 
 ## Questions for the owner
 
@@ -36,10 +38,14 @@ CC-1 to CC-6, at the end of the page, each with a recommendation.
 3. **The careful clock and guessing repair** are on `claude/lane-live-challenge-game-design` (LC-19 steps 1 and 2). This work would build after both.
 4. **Before any build,** the integrator's go-ahead by file is needed for the class list in `LiveChallengeTeacher.jsx`. The full list of files is in part 3 of the page.
 
-## Polish notes (raise only)
+## Polish notes
 
-1. **Adding a server call to `src/platform/liveChallenge/liveChallengeService.js` adds to every student's first page,** because `src/App.jsx:338` loads it through `useLiveChallengeInvite.js`. Its Rush and Graph the Line calls are probably there today. Read in the code, not measured. Moving them to a file of their own may give some bytes back.
-2. **Round ties are still broken by time** (`liveChallengeModes.mjs`, the `questionSet` ranking). LC-6 says time never breaks a tie. It is part of LC-19 step 3 on the design page's build list, not started.
+Raised only, nothing fixed. Newest at the top. Both rows were read in the code of main `3c11bfcef`; no screen was opened.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Live Challenge results after a Rush or Graph the Line round (teacher: Live Challenge, create the game, play a round) | Two students with the same work and the same share right get different places, because the earlier finish wins. The accepted rule (LC-6) says they tie. It is on the game design page's build list, step 3, not started | no | student, teacher, visitor | `functions/shared/liveChallengeModes.mjs`, the `questionSet.round` ranking, `lastCorrectCompletionElapsedMs` | none: read in code |
+| Student's first page after sign-in | Nothing to see. The page probably loads the server calls for the Rush and Graph the Line games before any game is opened. Not measured | no | student | `src/App.jsx:338`, `src/app/student/useLiveChallengeInvite.js:9`, `src/platform/liveChallenge/liveChallengeService.js` | none: read in code |
 
 ## To resume
 
