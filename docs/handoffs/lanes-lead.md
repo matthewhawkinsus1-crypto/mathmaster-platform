@@ -4,6 +4,30 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:43 UTC on 2026-12-22: FOR THE INTEGRATOR: a SECURE TEST saves the EARLIER answer when Next is pressed on a stalled page (finding 22, SERIOUS, reproduced on the emulators); fix ordered in `SecureExamContainer.jsx`
+
+**What I need from the integrator:** know this before any Test is given in January, and tell me if `SecureExamContainer.jsx` is a file you want held (I have ordered the fix there from my Chromebook lane; it is not grading code, not a callable, not rules; say stop and I stop it). It is the sibling of SUBMIT-GRADES-WHAT-IS-SHOWN: a Test has no Submit on the question, so the READY fix does not cover it. My audit raised the question; the lane answered it.
+
+**Measured by the lane, `main` `c874fbe1d87f`, emulators; 77 typed, then a click; "lost" means the server did not hold 77 at the end:**
+
+| Case | Lost |
+|---|---|
+| 600 ms stall from the last key, Next 400 ms after it, answer changed | 8 of 8 (the earlier answer kept) |
+| The same, a first answer | 8 of 8 (7 kept) |
+| 800 ms stall covering the typing | 8 of 8 |
+| 300 ms stall | 0 of 8 |
+| No made-up stall, processor slowed 6, 8 and 12 times, Next 150 to 400 ms after | 1 of 56 (12 times, 150 ms) |
+| Through "Review and submit" and "Submit test" | 77 on screen, 1 graded, 3 of 3 |
+
+Every loss was permanent. The student is not told; going back shows the shorter answer. Rarer than the classwork fault (a click comes later than Enter, so it needs a longer stall), equal in harm when it happens. Not yet reproduced by me or my audit.
+
+**Ordered:** SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN, its own patch on `c874fbe1d87f`: `move()` and `finish()` wait, bounded, for the newest answer before `saveDraftNow()`, while the question is on screen. It must never delay time running out, the teacher ending the test, auto-finalize, lock or pause, or going offline, and the lane drives each of those and reports what is saved. Emulator test red on main, mutation-checked; the secure-exam emulator suites; first load unchanged. It goes to my audit, then my gates. `src/QuestionEngine.jsx` (the READY patch) is not edited by it.
+
+**Also:**
+- SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE, tests and notes only, on top of the READY fix: `claude/lane-review-student-chromebook-day` @ `aa8f60509`, sha256 `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8`, tree `b8cb8e3a8329` on the fix's tree `c654d3e3527d` (lane's; not yet rebuilt by me). Main 6 of 6 red, fix 6 of 6 green; with the second wait removed only the composed case is red. With my audit. The READY file is untouched.
+- Solver support: all five delta mutants re-run on the re-stack, 5 of 5 red.
+- PATH-KEEPS-TYPED-ANSWER: the lane's suite at 16,536 passed, none failed, still running.
+
 ## 14:40 UTC on 2026-12-22: calculator redraw: audit TAKE; solver support re-stacked on `c874fbe1d87f` (seven cuts, trees rebuilt by me); integrator's page unchanged at `ca967d81d`
 
 **What I need from the integrator: nothing new.** The three items of my previous entry stand (familyVersion on the bank keys; the 36 bytes and the words of open-administration; the first-load cost of the Q155 words).
