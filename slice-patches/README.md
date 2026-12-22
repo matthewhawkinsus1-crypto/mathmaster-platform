@@ -9,15 +9,17 @@ Nothing here is merged or deployed. No pull request is open.
 | | |
 | --- | --- |
 | File | `slice-patches/PUBLIC-PAGES.patch` |
-| sha256 | `57ea0ffa137b67f8e8e3a1af0419d50671e59ac7ca254b66a5ef26d0b7504883` |
+| sha256 | `4208938d85761de5a77157a5a861b998a0a34d460c5b2a26bb1c5485834c0bc8` |
 | Base | `main` at `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` |
-| Tree after | `811b10b0632d2f26c2e7888e164f868dc4bac7cb` |
+| Tree after | `8265ddeac33f9b355274e7e1f93a185f0298429a` |
 | Apply | `git am slice-patches/PUBLIC-PAGES.patch` on the base. Done here in a clean worktree: it gave that tree. |
-| Same tree on this branch | commit `4b14dd0d1` |
+| Same tree on this branch | commit `5a80aee2c`, leaving out `slice-patches/` |
 
 **What a person sees change: nothing.** The switch `PUBLIC_PAGES` is off. Its box in the switch ledger is (b) for all 13 hunks in 9 files. Its row is in "The switches"; its notes are `docs/plans/switch-ledger/notes/public-pages.md`.
 
 **Why one patch and not three.** The pages, the links and the switch share one switch row and one fold. Split, the first patch would ship pages that nothing links to. It can be cut in two (pages, then links) if the audit prefers.
+
+**This is the second cut.** The first (sha256 `57ea0ffa…`, tree `811b10b06…`) was sent before the integrator's reply was read. The reply asked for every blank to be listed at the top of the lane page and for the changed lines of `src/LoginScreen.jsx` to be named. This cut adds those 28 lines to the lane page and changes nothing else. The platform suite was run again from the start on this tree. The builds, the first-load bytes and the browser check were run on the first cut: every file they read is the same in both.
 
 ## What the patch touches
 
@@ -27,7 +29,7 @@ Existing files, as sent to the integrator before editing:
 | --- | --- |
 | `vite.config.js` | imports the switch; one `define` line |
 | `src/main.jsx` | one conditional: at one of the three addresses, the page; otherwise `<AppShell />` |
-| `src/LoginScreen.jsx` | one conditional: the three links after the form |
+| `src/LoginScreen.jsx` | the import on line 6, and one conditional on lines 504 to 512: the three links after the form |
 | `src/components/student/BuildStamp.jsx` | one conditional: the three links above the stamp |
 | `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` | one row |
 | `docs/plans/switch-ledger/src/LoginScreen.jsx.json` | two entries added; the entry already there is untouched |
