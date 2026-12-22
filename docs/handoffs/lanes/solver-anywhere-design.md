@@ -35,8 +35,22 @@ Base `c874fbe1d87fd1da27a9a654b16f88f609092950`, tree `1fb6268768d277e16d63d7d7a
 
 **Ledger, real exit codes, each cut against its parent:** 0 for all seven. Against main: 0 for cuts 0 to 4. **1b against main: exit 1** (1 hunk with no box, 6 rows gone): with slice 1 not on main, `solverSupportPolicy.js` is one new file there, not 1b's hunks. So 1b opens after slice 1 is merged; if the chain were opened as ONE pull request, that file would need one row for the whole new file.
 
-**Gates on the finished stack:** started 13:42 UTC; results below when done.
-<!-- RESTACK-GATES -->
+**Gates on the finished stack** (head `028c0676`, 13:42 to 14:38 UTC, one at a time; each command's own exit code): **every one exit 0.**
+
+| Gate | Result |
+| --- | --- |
+| lint | exit 0 |
+| functions manifest vs `c874fbe1` | exit 0; 280 = 280, every definition identical |
+| build | exit 0 |
+| first-load budget | exit 0; within baseline |
+| first load vs `c874fbe1`, byte for byte | exit 0; raw +0 on all three pages, 0 files differ once hashes are normalised; gzip +5 / +22 / +21 (hashes in file names) |
+| platform suite | exit 0; 22,189 tests, 22,186 pass, 0 fail, 3 skipped |
+| rules | exit 0; 420 of 420 |
+| callable boundaries | exit 0; 101 of 101 |
+| callable isolation | exit 0; 5 of 5 |
+| challenge-finish (holds our emulator tests) | exit 0; 682 of 682 |
+
+The full gates ran once, on the finished stack, as ordered: the cuts in between have their ledger checks only.
 
 ## THE AUDIT ON THE d65260fb CHAIN, AND WHAT IT OWES (lanes lead, 22 Dec, 00:04 to 04:54 UTC; received at 04:58)
 
@@ -965,6 +979,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 14:38 UTC: DELIVERED. The re-stack on `c874fbe1` has every gate green (first section) and is reported to the lead. HOLDING: slice 5 parked, nothing opened.
 - 2026-12-22 13:42 UTC: the chain is re-stacked on main `c874fbe1` and published (first section). Full gates are running on the finished stack. To resume: read the gates' results, write them in that section, report to the lead.
 - 2026-12-22 08:30 UTC: the lead's 05:15 and 05:34 items are done. (a) The note is corrected: the check against the delta's parent exits 1, and my loop had printed git's exit code. (b) #866's two rows are restored; how they were dropped is in the audit section, with the rule for the re-stack. The delta is re-cut as NOT A CUT (3 commits, `1ea12728`). The q13 graph rule is in the plan (refuses 2; count 16). HOLDING for the re-stack base.
 - 2026-12-22 08:25 UTC: the d65260fb chain with 3B-DELTA, 4 and 1b is published (0, 1, 2, 3a, 3b unchanged) and every gate on the changed cuts is green; it is superseded by the re-stack, and 3B-DELTA is NOT A CUT (see 08:30) (section at the top). Reported to the lead per cut. Slice 5 is parked; q13 is OPEN. HOLDING: next is the re-stack on the goal-setting S1 base, when the lead sends it.
