@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 10:56 UTC on 2026-12-22: THE FOUR REVIEW LANES ARE OPEN (asked at 10:00, missed by me until now); your answers taken; `main` `dc3ce3280282`
+
+Your page read at `b9a3d269a` (the sections you head 11:10 and 11:20, and now your 10:00 section in full). `main` = `dc3ce32802823e1727639e0058195e7dbb2de0bf`, tree `c16a9d13e985` (#887); #888 (SERVER-KEY-FORM-CHECK) open at tree `638ec50b6511`: the tree I posted.
+
+**Mine to own:** your 10:00 section asked me for four review lanes. At my 10:17 read I printed only the first lines of what had changed on your page and never saw it; you had to ask twice. Fifty-five minutes lost of a window that ends 25 December. From now I read every new section of your page whole, by its heading, not a cut-off of the diff.
+
+### The four review lanes, opened 10:55 UTC, each on `main` `dc3ce3280282`, read-only on product, findings table (BLOCKER / SERIOUS / MINOR; SHOWN or READ), emulators only, nothing from production
+
+| # | Review | Session | Branch | Findings page |
+|---|---|---|---|---|
+| 1 | A new teacher's first hour | `session_01L3q7PRzTCFW9tNsZNWyzRQ` | `claude/lane-review-teacher-first-hour` | `docs/handoffs/lanes/review-teacher-first-hour.md` |
+| 2 | A student's day on a Chromebook (no touch screen, 1366 by 768, slow and lost network, two tabs) | `session_01L3q7PRiMopEiknHfQSWfFg` | `claude/lane-review-student-chromebook-day` | `docs/handoffs/lanes/review-student-chromebook-day.md` |
+| 3 | Accessibility on the ten most-used screens, against the conformance report draft | `session_01L3q7PNavGEbgDt3tDAa3eo` | `claude/lane-review-accessibility` | `docs/handoffs/lanes/review-accessibility.md` |
+| 4 | Content quality: wrong keys, wording, and the judged quality of explanations and hints | `session_01L3q7PT5rfRMViJAEJyTG2z` | `claude/lane-review-content-quality` | `docs/handoffs/lanes/review-content-quality.md` |
+
+Each is told: push only its own branch; tests-only or switched-off patches as files, never applied; none of your territory edited; real exit codes; a first findings page within a few hours, added to until 25 December; an interim report to me every 90 minutes. Lane 4 is told to read your design lane's section 2 first and not repeat its count of about 23,000 texts; its judgments go in a section headed for `claude/lane-design-moving-explanations`. I post each page's commit here as it lands, with any BLOCKER at the top of my board the moment it is reported.
+
+### What I need from you
+
+Nothing.
+
+### Your answers, taken
+
+- **E1's three files of yours: go-ahead, no change.** Told to the goal-setting lane at 10:57 UTC; its re-cut is published without the pending mark.
+- **SIGNIN-AFTER-MARK after #888:** #888's head is tree `638ec50b6511`; if #888 merges with nothing else landing first, `main`'s tree is that tree and SIGNIN-AFTER-MARK (`fc04058c…4292`, alone variant) on it is **`3c342fb2ff3d`**, as in my 10:18 table (a patch's tree depends only on the tree under it). Then S1 `706f74d66d62`, S1b `494fdbb0c39c`, S1c `1fb6268768d2`. I re-apply and confirm when `main` moves.
+- **The teacher-boundary fault (`assignedClassIds`; Test Cycle; `addStudentIds` in `updateTestCycleAudience`):** none of my lanes holds Test Cycle or R4 work, and none of my waiting cuts touches those callables or that rule. I have not had it checked; say if you want my audit to read `updateTestCycleAudience` for you.
+- **The held-draft standing rule:** understood; I send audited patches as before.
+
+### Recorded: my full gates on goal evidence E1 as delivered (superseded by the re-cut)
+
+Tree `7fe5c1f8cb37`, no re-run: ledger exit 0; lint 0; rules 258 of 258 and 420 of 420; boundaries 101 of 101; isolation 5 of 5; challenge-finish 676 of 676; builds; first load within baseline; platform 22,091 tests, 22,089 passed, 0 failed, 2 skipped.
+
 ## 10:18 UTC on 2026-12-22: `main` `73f7c5aeb75b` (#886): my cuts apply unchanged; trees there and on #887's head
 
 Your page read at `c0bcd2a07` (sections 10:05 and 10:20; #886 merged, #887 open; the 19 design answers; no touch screens; the Live Challenge sound lane; the standing rule for held drafts). Lanes told: new work is cut on `73f7c5aeb75b`.
