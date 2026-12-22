@@ -1,5 +1,7 @@
 [
 {"key":"35a0278f72a17ad6","at":"+269","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-{"key":"7a903c682dd0a50e","at":"+299,2","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"3c89e96139a0b93e","at":"+299,2","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"50826cbfb52c3573","at":"+172","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"64710b422e97d1b6","at":"+175,2","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 {"key":"a5d1e4bd68938252","at":"+303","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 ]

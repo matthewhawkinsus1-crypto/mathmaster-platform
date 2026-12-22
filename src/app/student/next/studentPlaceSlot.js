@@ -12,7 +12,8 @@
  *   inside that box, and StudentPlace.jsx, drawn beside it, which tells the
  *   frame the way out and lays out an open question.
  * - "Hide grade", pressed on Home or Grades, hides the grades on these places too (the owner's answer 181): the screen
- *   hands its number to `placeGrade`, and a sentence that says one to `placeGradeWords`.
+ *   hands its number to `placeGrade`, and a sentence that says one to `placeGradeWords`. A sentence that tells it
+ *   without a number ("that whole range is below …") goes to `placeGradeAway`.
  * - While no frame is drawn (today's view, a secure Test in progress, a frame
  *   that failed) today's screen has no box, no style and nothing beside it.
  * - The new parts that cannot load or draw leave today's screen, with its own
@@ -40,16 +41,21 @@ const watchFrame = (onChange) => {
   return () => observer.disconnect();
 };
 
-/** A grade, or its mask while this student hides grades. `words`: a sentence, whose percents alone are masked, but for the teacher's own rule ("passing is 70%"). */
-function PlaceGrade({ studentId, value, words }) {
+/**
+ * A grade, or its mask while this student hides grades. `words`: a sentence, whose percents alone are masked, but for the
+ * teacher's own rule ("passing is 70%"). `away`: a sentence that is not drawn at all.
+ */
+function PlaceGrade({ studentId, value, words, away }) {
   const [hidden] = useGradesHidden(studentId);
   if (!hidden) return value;
+  if (away) return null;
   if (!words) return createElement(HiddenGradeMask);
   return String(value).split(/((?<![\d.]|passing is )\d+(?:\.\d+)?%)/).map((part, index) => createElement(Fragment, { key: index }, index % 2 ? createElement(HiddenGradeMask) : part));
 }
 const placeGrades = (studentId) => ({
   placeGrade: (value) => createElement(PlaceGrade, { studentId, value }),
   placeGradeWords: (value) => createElement(PlaceGrade, { studentId, value, words: true }),
+  placeGradeAway: (value) => createElement(PlaceGrade, { studentId, value, away: true }),
 });
 
 /** `today`: today's screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). The rest: studentPlaceLoad.js. */

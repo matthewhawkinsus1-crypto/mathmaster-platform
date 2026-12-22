@@ -132,7 +132,7 @@ test('placeScreen draws today\'s screen: with no box while there is no frame, in
   const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
   await open(Place, async ({ seen, frame }) => {
     assert.deepEqual(seen(), ['today', null, null]);
-    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion', 'placeGrade', 'placeGradeWords'], 'the marks are there for the screen to use');
+    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion', 'placeGrade', 'placeGradeWords', 'placeGradeAway'], 'the marks are there for the screen to use');
     await frame(true);
     assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
     await frame(false);
@@ -190,7 +190,7 @@ const MARKED = {
   'src/components/student/PathSessionPlayer.jsx': ['placeExit', 'placeQuestion'],
   'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeGradeWords', 'placeGrade', 'placeExit'],
   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
-  'src/components/assessment/SecureExamReview.jsx': ['placeExit', 'placeGrade', 'placeGrade', 'placeExit'],
+  'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
   'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
 };
 const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
@@ -235,12 +235,12 @@ test('a hidden grade is hidden on a place, for that student only; a sentence kee
   const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
   const { setGradesHidden } = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
   globalThis.MutationObserver = class { observe() {} disconnect() {} };
-  const Today = () => [['a', 'placeGrade', 58.5], ['b', 'placeGradeWords', 'Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.']].map(([key, mark, value]) => React.createElement('p', { key }, globalThis.mathmasterPlace[mark](value)));
+  const Today = () => [['a', 'placeGrade', 58.5], ['b', 'placeGradeWords', 'Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.'], ['c', 'placeGradeAway', ' Below 480.']].map(([key, mark, value]) => React.createElement('p', { key }, globalThis.mathmasterPlace[mark](value)));
   const container = document.createElement('div');
   document.body.appendChild(container);
   const made = createRoot(container);
   await React.act(async () => { made.render(React.createElement(placeScreen(Today, 'testCycle', { StudentFrameBoundary, Beside: () => null }), { studentId: 's1' })); });
-  const shown = '58.5Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.';
+  const shown = '58.5Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done. Below 480.';
   assert.equal(container.textContent, shown);
   await React.act(async () => { setGradesHidden('s1', true); });
   assert.equal(container.textContent.replaceAll('••grade hidden', '#'), '#Retest # did not beat the Test (#, passing is 70%). 2 of 3 done.', 'hidden at once, with the screen open');

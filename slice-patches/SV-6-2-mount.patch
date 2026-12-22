@@ -47,22 +47,24 @@ index 000000000..942836490
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
 new file mode 100644
-index 000000000..5bf4def31
+index 000000000..8192d967a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"af91f60f9a17a81c","at":"+1,69 (added)","box":"b","what":"Slice 6, a new later file: the box round today's screen. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"4c16a0ec3657684d","at":"+1,75 (added)","box":"b","what":"Slice 6, a new later file: the box round today's screen. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 new file mode 100644
-index 000000000..53b70ffe0
+index 000000000..302790d4e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +[
 +{"key":"35a0278f72a17ad6","at":"+269","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-+{"key":"7a903c682dd0a50e","at":"+299,2","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"3c89e96139a0b93e","at":"+299,2","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"50826cbfb52c3573","at":"+172","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"64710b422e97d1b6","at":"+175,2","box":"b","what":"Slice 6: a student's own grade or estimate, masked or not drawn while they hide grades (the owner's answers 181 and 198). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"a5d1e4bd68938252","at":"+303","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
@@ -192,9 +194,24 @@ index 702d50906..cc78e23e3 100644
  // THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
  // whole statement is folded away, its import()s too, and each screen above is today's.
 diff --git a/src/components/assessment/SecureExamReview.jsx b/src/components/assessment/SecureExamReview.jsx
-index 855c81ddd..96dba883e 100644
+index 855c81ddd..83121f0df 100644
 --- a/src/components/assessment/SecureExamReview.jsx
 +++ b/src/components/assessment/SecureExamReview.jsx
+@@ -169,11 +169,11 @@ const PracticeEstimate = ({ report }) => (
+     <div style={eyebrow}>Practice estimate</div>
+     <h2 id="results-estimate" style={{ margin: '4px 0 2px', fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{report.title}</h2>
+     <p style={{ margin: 0, color: 'var(--mm-primary-text)', fontSize: 'calc(26 * var(--mm-px))', fontWeight: 950 }}>
+-      About {report.rangeText} <span style={{ display: 'inline-block', whiteSpace: 'nowrap', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700 }}>{report.scaleText}</span>
++      About {globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(report.rangeText) ?? report.rangeText : report.rangeText} <span style={{ display: 'inline-block', whiteSpace: 'nowrap', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700 }}>{report.scaleText}</span>
+     </p>
+     <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.basis}</p>
+-    <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.benchmark}</p>
+-    {report.alternative && <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{report.alternative}</p>}
++    <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(report.benchmark) ?? report.benchmark : report.benchmark}</p>
++    {report.alternative && <p style={{ margin: '6px 0 0', color: 'var(--mm-text)', lineHeight: 1.55 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(report.alternative) ?? report.alternative : report.alternative}</p>}
+     <p style={{ margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{report.disclaimer}</p>
+   </section>
+ );
 @@ -266,7 +266,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
        <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 16, boxSizing: 'border-box' }}>
          <section style={{ width: 'min(620px, 100%)', boxSizing: 'border-box', ...sectionCard }}>
@@ -211,7 +228,7 @@ index 855c81ddd..96dba883e 100644
 -              <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', fontWeight: 950, lineHeight: 1.15 }}>{score.percentLabel}</div>
 -              <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{score.detail}</p>
 +              <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', fontWeight: 950, lineHeight: 1.15 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(score.percentLabel) ?? score.percentLabel : score.percentLabel}</div>
-+              <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(score.detail) ?? score.detail : score.detail}</p>
++              <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeAway(score.detail) ?? score.detail : score.detail}</p>
              </div>
            </div>
 -          <button type="button" onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
