@@ -12,7 +12,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  1 file changed, 17 insertions(+)
 
 diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
-index 3d3432563df55cf51351b192ba3c390e9a17cc05..03b53a47fb89ba3dc550f763e93c3eeb64238600 100644
+index 544fc7dfa2466168232ff0946afb249e42bf7e21..13555c6b095673b139bebb0b7aedf77eab0fec04 100644
 --- a/tests/platform/classworkNotes.test.mjs
 +++ b/tests/platform/classworkNotes.test.mjs
 @@ -1,6 +1,9 @@
@@ -25,16 +25,16 @@ index 3d3432563df55cf51351b192ba3c390e9a17cc05..03b53a47fb89ba3dc550f763e93c3eeb
  import {
    blanksLeft, classworkNotesFor, classworkNotesSetting, filledWords, noteCard, noteCards, noteLines, noteLinesFromTips, notesRecord, noteWarnings, placeWord,
  } from '../../src/platform/notes/classworkNotes.js';
-@@ -97,6 +100,8 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
-   const engine = executableSource(read('src/QuestionEngine.jsx'));
-   assert.match(engine, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(record\.totalAttempts\) \|\| 0\) > 0\}>/);
+@@ -98,6 +101,8 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
    assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \/>/);
 +  // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
 +  assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
    // Notes that cannot load never stand between a student and the question.
-   assert.match(engine, /import\('\.\/platform\/notes\/ClassworkNotesOpening\.jsx'\)\s*\.catch\(\(\) => \(\{ default: \(\{ children \}\) => children \}\)\)/);
+   assert.match(gate, /import\('\.\/platform\/notes\/ClassworkNotesOpening\.jsx'\)\s*\.catch\(\(\) => \(\{ default: \(\{ children \}\) => children \}\)\)/);
  });
-@@ -104,6 +109,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+@@ -105,6 +110,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
  test('the record is kept with the student\'s drafts, belongs to no question, and is never read as an answer', () => {
    const key = `${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'a1', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
    assert.equal(parseQuestionDraftKey(key).questionIndex, NOTES_DRAFT_INDEX);
@@ -42,7 +42,7 @@ index 3d3432563df55cf51351b192ba3c390e9a17cc05..03b53a47fb89ba3dc550f763e93c3eeb
    const [card] = noteCards([LINE]);
    const saved = placeWord(notesRecord({ started: true }), card, 0, 'equation');
    assert.equal(sanitizeWorkspaceDraftValue(saved, { key }).ok, true, 'the student\'s own backup takes it');
-@@ -133,3 +139,14 @@ test('the switch is off as shipped, and every place that offers, saves or draws
+@@ -135,3 +141,14 @@ test('the switch is off as shipped, and every place that offers, saves or draws
    assert.equal(actions.match(/globalThis\.__CLASSWORK_NOTES__ && (?:teacherReview|draft)\.classworkNotes \? \{ classworkNotes: classworkNotesSetting\(/g).length, 2, 'a new assignment and an edited one');
    assert.equal(actions.split('classworkNotesSetting(').length, 3);
  });

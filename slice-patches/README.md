@@ -55,6 +55,8 @@ The first figure, 50, was against `main`. MOVING-EQUATIONS and MOVING-GRAPHS hap
 | A student's Home | 707,527 | 707,516 | 707,569 | +42 | +53 |
 | A teacher's Home | 821,226 | 821,215 | 821,276 | +50 | +61 |
 
+**Measured again on 22 December, on `main` at 53cb8403c, for the new cut:** this slice alone adds 17 bytes to a student's Home (707,538 to 707,555) and 7 to a teacher's (821,237 to 821,244). The same 20 bytes in `App`; how they compress moves with what is round them. The table above is the older `main` (73f7c5aeb).
+
 - **Why they are there.** The form that adds none hands the question a second group of props. I tried it, and it breaks `App hands QuestionEngine no function or object made in its render` (`tests/platform/questionEngineStableProps.test.mjs`), at `assert.equal(spreads.length, 1, 'one spread: the handlers')`: 2 where it wants 1. That test keeps the question from being drawn again on every render, so I left it as it is.
 - **The baseline does not move.** `scripts/first-load-baseline.json` is untouched, and the budget check passes without a change to it.
 - **The check itself stops at** 709,627 bytes for a student's Home and 828,676 for a teacher's.
@@ -73,9 +75,9 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | ledger 0, lint 0, build 0, first load 0, suite 0: 22049 pass, 0 fail, 2 skipped |
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | ledger 0, lint 0, build 0, first load 0, suite 0: 22050 pass, 0 fail, 2 skipped |
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | **running, not finished** |
-| NOTES-CLOZE | `73ce11fe029572c7da78a32ee97c862850f9413e61007c032c60ddec7addf107` | `2ee0c2ef683974472c23076ec2a1ab85a7d3fa66` | **running, not finished** |
-| NOTES-TESTS | `f02c6e685aba20c0c10641cc8b4ffb84b034c4b00ec390261209e3993fac65c1` | `8a52a674329148d5ea1c1140c662d04a27d3fa10` | **running, not finished** |
-| PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `c00981bc811a35f4b613ca9db6d8d801c88a93a3` | **running, not finished** |
+| NOTES-CLOZE | `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46` | `b09f677c55a728659ef7637f26007cbc7b2db481` | **running, not finished** |
+| NOTES-TESTS | `01fab9a47e0a7faeecdf06051ab0198edbf9156fad8ea17137d1edb9ab9d7e33` | `1c5a6b663614840c2cfb6e20e85f1c424353158b` | **running, not finished** |
+| PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `ecd05385f4b72d4b5d35bb6a2ba07c87d4686e5a` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
@@ -91,6 +93,18 @@ If your copy of the repository has a short git history, `testsAffected.test.mjs`
 
 An earlier gate of this work was red, and rightly: the new switch had no row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Both switches have one now.
 
+### What the first full run of NOTES-CLOZE found
+
+The cut `73ce11fe` failed 3 of 22,113 tests, all because of the patch. It is dead; the table has the new cut.
+
+| Test | What was wrong | What changed |
+| --- | --- | --- |
+| `moduleDraftDamagedRestore` | The opening read the student's saved notes without the check every other draft goes through | It uses the checked read |
+| `questionFamilyPinContainment` | The question sat one layer deeper inside its error boundary | The opening moved to `QuestionEngineGate.jsx`; the boundary is as `main` has it |
+| `referenceCards` | The test's pattern stopped at the notes' own `: null}` in the Notes pop-up | The cards are made above the pop-up; it draws them by name |
+
+One existing test is edited: `questionEngineStableProps` pins the gate's first line. It now also names this one exception word for word, once, and still wants the old line straight after it and no state in the gate.
+
 ## With the switches off
 
 Compared build against build, with the build's own stamps held still:
@@ -100,7 +114,7 @@ Compared build against build, with the build's own stamps held still:
 | `App` | 295,900 | 295,920 (+20) | **first load** |
 | `LessonPreflightModal` | 168,804 | 168,809 (+5) | when a teacher opens Pre-Flight |
 | `WorkedExamplePlayer` | 19,050 | 19,276 (+226) | when an example is opened |
-| `QuestionEngine` | 430,990 | 430,964 (−26) | with a question |
+| `QuestionEngine` | 432,409 | 432,384 (−25; `main` at 53cb8403c with MOVING-BACK) | with a question |
 
 - The rest are values that are empty with the switch off. The screens draw what they drew.
 - PLATFORM-WORDS makes the question files smaller and leaves the first load as it is.
