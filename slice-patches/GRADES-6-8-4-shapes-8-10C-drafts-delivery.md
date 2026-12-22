@@ -4,8 +4,8 @@ Ten grade 8 questions for 8.10C on Shapes on the Plane. **They are drafts, in ne
 
 - **Base:** main `d542afea7b2f`, then `GEOMETRY-A-SHAPES-ON-THE-PLANE.patch` (sha256 `744a37b42413`), then `GEOMETRY-A2-ISSUED-AND-STANDARDS.patch` (sha256 `ec2dcc41375c`), both from `claude/lane-new-courses-geometry-precalc-calculus`. Base tree `711c126702313ad684289279f73bd0b4c9c7423c`.
 - **Lands after:** those two patches. Its test needs their tool.
-- **Tree with this patch:** `35a3041179cfa3e2fb6da8e5a2d017e10c24f1d4`.
-- **sha256:** `f555d59b421eee201b60f881059b6d7ea88734114d69124498c59705fae44348`.
+- **Tree with this patch:** `79ebf83806500b8e4603d81a7236773633eb2253`.
+- **sha256:** `1dc6761a518fd4fdc0c408c135597e167d46dcab253f8921f6987078ca034fb5`.
 - **Files:** two new ones, `drafts/shapes-on-the-plane/grade8.json` and `tests/platform/shapesOnThePlaneGrade8.test.mjs`. No code, no bank and no release file changes, so no build changes.
 
 ## The questions
@@ -30,10 +30,15 @@ Turns are about the origin only. The numbers and the quadrant change on each dra
 - **40 draws of each question.** The test works out the answer from what the student is sent, never from the stored moves. My Math Path's grader and the classroom's both mark it, and they agree. For a question that places corners, corner A is tried on all 289 squares; one is right.
 - **Usual mistakes are wrong:** letters exchanged, a corner left out, the figure left where it was, the wrong axis, the wrong way around, x and y traded.
 - **The browser is never sent** the moves, the solution or the corners to place.
-- **Nine planted faults:** the test caught all nine.
+- **The words are held to the figures too:** every point, change, turn and axis named in the prompt, the hints and the explanation.
+- **Planted faults:** 17, all caught. Five are ones audit ten found that the first cut missed.
 - **Seen in a browser** at 1366x768: six of the ten, clear, with no page errors. Phone width and a screen reader were not checked.
 - **Lint:** exit 0. **Switch ledger:** exit 0.
-- **Full platform suite:** 22,137 pass, 0 fail, 2 skipped.
+- **Full platform suite:** 22,137 pass, 0 fail, 2 skipped. That was the first cut (sha256 `f555d59b421e`). Since then only the drafts file and its own test changed; that test passes (14 of 14). The full suite was not run again.
+
+## Audit
+
+Audit ten took the first cut and asked for three changes before the questions go in a bank. They are in this cut: the `place-reflection` hint always has an answer; a slide never moves x and y by the same number, so trading them is always wrong; and the test reads the words.
 
 ## Before students can get them
 

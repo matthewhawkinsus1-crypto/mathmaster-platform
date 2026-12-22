@@ -1,7 +1,7 @@
 From ddaa687b8ea937fe455c35b892ced8eba7a12289 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:31:46 +0000
-Subject: [PATCH] Ten grade 8 drafts for 8.10C on Shapes on the Plane
+Subject: [PATCH 1/2] Ten grade 8 drafts for 8.10C on Shapes on the Plane
 
 In neither bank. No student can get one while the tool's switch is off.
 
@@ -1634,3 +1634,115 @@ index 000000000..664d56e8e
 +  assert.equal(run.status, 0, run.stderr);
 +  assert.deepEqual(JSON.parse(run.stdout), Array(10).fill(false));
 +});
+
+From e390e9652f384d354daf2aa8f72d7b7bf7447ecd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:57:59 +0000
+Subject: [PATCH 2/2] 8.10C drafts: a hint with one answer, slides that catch a
+ trade, and the words held to the figures
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/shapes-on-the-plane/grade8.json        |  5 +-
+ .../platform/shapesOnThePlaneGrade8.test.mjs  | 51 +++++++++++++++++++
+ 2 files changed, 55 insertions(+), 1 deletion(-)
+
+diff --git a/drafts/shapes-on-the-plane/grade8.json b/drafts/shapes-on-the-plane/grade8.json
+index 774138faf..2d9d28a7e 100644
+--- a/drafts/shapes-on-the-plane/grade8.json
++++ b/drafts/shapes-on-the-plane/grade8.json
+@@ -144,6 +144,7 @@
+         },
+         "constraints": [
+           "w != h",
++          "dx != dy",
+           "abs(pxa) <= 8",
+           "abs(pya) <= 8",
+           "abs(pxb) <= 8",
+@@ -220,7 +221,7 @@
+         "Is each new vertex as far from the axis as the old one?"
+       ],
+       "supportHints": [
+-        "Find the ${{axis}}$-axis. Which vertex is closest to it?"
++        "Find the ${{axis}}$-axis. How far is each vertex from it?"
+       ],
+       "generator": {
+         "parameters": {
+@@ -570,6 +571,7 @@
+         },
+         "constraints": [
+           "w != h",
++          "dx != dy",
+           "abs(pxa) <= 8",
+           "abs(pya) <= 8",
+           "abs(pxb) <= 8",
+@@ -865,6 +867,7 @@
+         },
+         "constraints": [
+           "w != h",
++          "dx != dy",
+           "abs(pxa) <= 8",
+           "abs(pya) <= 8",
+           "abs(pxb) <= 8",
+diff --git a/tests/platform/shapesOnThePlaneGrade8.test.mjs b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+index 664d56e8e..60ea1eac3 100644
+--- a/tests/platform/shapesOnThePlaneGrade8.test.mjs
++++ b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+@@ -157,6 +157,57 @@ test(`name-the-move: any list that lands every corner is right, on ${DRAWS} draw
+   assert.deepEqual([...seen].sort(), [270, 90]);
+ });
+ 
++/*
++ * Every fact the student reads, held to the figures: where A and A' are, how
++ * far x and y change, which turn, which axis. The figures are worked out here.
++ */
++const pairs = (text, pattern) => [...text.matchAll(pattern)].map((match) => match.slice(1).map(Number));
++const POINT = String.raw`\((-?\d+),(-?\d+)\)`;
++test(`the words are true of the figures, and no hint gives the answer, on ${DRAWS} draws`, async () => {
++  for (const draft of DRAFTS) {
++    const name = short(draft);
++    const placing = Boolean(PLACED[name]);
++    const undoing = name.startsWith('undo-');
++    let facts = 0;
++    await each(draft, async ({ question, tool, corners }) => {
++      const other = placing ? corners.map((corner) => PLACED[name](question.prompt)(corner).map(zero)) : cornersOf(tool.imageShape);
++      const [before, after] = undoing ? [other, corners] : [corners, other];
++      const { headline, reasoning, answerSummary } = question.solutionReview;
++      const told = [question.prompt, ...question.supportHints, ...question.attemptFeedback, headline, ...reasoning, answerSummary].join(' ');
++      const hold = (seen, truth, what) => seen.forEach((entry) => { facts += 1; assert.deepEqual(entry, truth, `${name}, ${what}: ${told}`); });
++      hold(pairs(told, new RegExp(String.raw`\$A\$ is at \$${POINT}\$`, 'g')), before[0], 'A');
++      hold(pairs(told, new RegExp(String.raw`\$A'\$ is at \$${POINT}\$`, 'g')), after[0], "A'");
++      hold(pairs(told, new RegExp(String.raw`\$A\$ goes from \$${POINT}\$ to \$${POINT}\$`, 'g')), [...before[0], ...after[0]], 'A and its image');
++      hold(pairs(told, new RegExp(String.raw`\$A'\$ at \$${POINT}\$ came from \$A\$ at \$${POINT}\$`, 'g')), [...after[0], ...before[0]], "A' and where it came from");
++      const change = [after[0][0] - before[0][0], after[0][1] - before[0][1]];
++      if (name.endsWith('translation')) {
++        assert.notEqual(change[0], change[1], 'trading the two numbers must be wrong');
++        const changes = [...pairs(told, /\$x\$ changes by \$(-?\d+)\$ and (?:each )?\$y\$ changes by \$(-?\d+)\$/g), ...pairs(told, /changed \$x\$ by \$(-?\d+)\$ and \$y\$ by \$(-?\d+)\$/g)];
++        assert.equal(changes.length, 1, told);
++        hold(changes, change, 'the changes');
++      }
++      const about = [question.prompt, ...question.supportHints, ...question.attemptFeedback].join(' ');
++      const explained = [headline, ...reasoning, answerSummary].join(' ');
++      // The turn, its size and its direction. A quarter turn one way is three the other.
++      const turns = [...`${question.prompt} ${explained}`.matchAll(/\$(\d+)\^\\circ\$ ?(counterclockwise|clockwise)?/g)];
++      for (const [, size, way] of turns) {
++        facts += 1;
++        // The review of an undone turn says how to turn back.
++        const back = undoing && way === 'clockwise';
++        const [start, end] = back ? [after, before] : [before, after];
++        const quarters = way === 'clockwise' ? 360 - size : Number(size);
++        assert.deepEqual(start.map((corner) => TURN[quarters](corner).map(zero)), end, `${name}, the turn: ${told}`);
++        if (Number(size) % 180) assert.ok(way, `${name}: a turn of ${size} needs a direction`);
++      }
++      // The axis: named only where it is the question's own, and always the right one.
++      const axes = [...told.matchAll(/\$([xy])\$-axis/g)].map((match) => match[1]);
++      for (const axis of axes) { facts += 1; assert.deepEqual(before.map((corner) => FLIP[axis](corner).map(zero)), after, `${name}, the axis: ${told}`); }
++      if (!placing) assert.doesNotMatch(about, /-axis|\\to|clockwise/, `${name}: the words before the answer give it away`);
++    });
++    assert.ok(facts >= DRAWS, `${name}: ${facts} facts read`);
++  }
++});
++
+ const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
+ const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+ const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
