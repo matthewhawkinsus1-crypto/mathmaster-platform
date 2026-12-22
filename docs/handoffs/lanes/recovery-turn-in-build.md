@@ -2,6 +2,38 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-22, 23:20 UTC: audit of cut 1 said NOT YET; the fault is fixed and the re-cut is in its final runs
+
+**The lanes lead's audit** (22:18 UTC, of patch `f0a43d26...`, tree `3784a447d27f`): the grading is right; one fault, one question for the owner, missing tests. Do not use that patch.
+
+| Audit point | Now |
+|---|---|
+| **Fault: a second close was never turned in, though the page promised it.** With nothing saved at the first close, the job settled the row for good. A later extension opened the Recovery again, and nothing was turned in when it closed. The same for a student moved out of the class for a while, or an answer saved after the first close. | Fixed. A row is settled for good only when its Recovery no longer waits. Until then it is looked at again: at once when the lesson's dates change; otherwise hourly for two days, then daily, for 30 days. |
+| What looking again costs, and how it ends | 8 or 9 document reads a look, 77 looks at most: about 700 reads for one unfinished Recovery in all, at most about 215 a day in the first two days and about 9 a day after. It ends when the Recovery is finished, or 30 days after the first look that found its time over. |
+| Test owed: nothing saved, close, extend, save, close | Three: the class's date, one student's extension kept on the lesson, and one kept only in their own document |
+| Test owed: moved out and back | Added, with a lesson made secure and back |
+| Test owed: the late path taking an answer saved after the close | Added: one millisecond after the close is refused, at the close is taken |
+| Test owed: a replacement never answered completed with a 0 | Added: it stays held |
+| Tests owed: the date moving between the two reads, a settled row, no longer assigned, a secure lesson | Added, one each |
+| Two unused names, `gradingFunctions.js:712` | Gone |
+| The student's page could promise a result for good | After five minutes it now says: "Time is up. Your saved answers were not turned in, so your original score stands for now." |
+| The owner's question | In the note's Limits, and below |
+
+All of these are mutation-checked: 31 mutations, 31 red.
+
+**The full suite also found a fault in one of my tests**, on `3c11bfcef`: `integrationClockFakes` forbids an emulator test from replacing the clock, and my time-limit test did. The test now really spends the 20 seconds.
+
+### Question for the owner
+
+**If a teacher extends the date after the close, should a Recovery that was turned in for the student open again?**
+
+- **Why it comes up.** Today an unfinished Recovery opens again when the date moves later. With cut 1, a student with one saved answer of three is turned in, the Recovery is complete, and a later extension does not open it. A student who saved nothing does get it back. No score goes down either way.
+- **I recommend yes.** An extension is the teacher deliberately giving more time, and otherwise the student who saved some work is worse off than the one who saved none.
+- **Yes costs** a second grading cut after this one, with its own audit: open the turned-in Recovery again with its saved answers, keep the score already earned unless the new one is higher, and send Classroom the higher one. About half the size of cut 1.
+- **No costs** one sentence where the teacher gives extra time, saying that a Recovery already turned in stays closed.
+
+Cut 1 does not depend on the answer.
+
 ## 2026-12-22, 22:25 UTC: cut 1 is with the audit and applies on main `870b3d781`; cuts 2 to 4 wait
 
 - **Cut 1** applies unchanged on main `870b3d781` (tree `64b45191617c`). Tree after: `9ba865a6ba15f2f2e95d0303f58b41d36b2ad5fe`. Switch ledger, `--base 870b3d781`: exit 0. Its platform test there: 12 pass. Nothing else ran on that main.
