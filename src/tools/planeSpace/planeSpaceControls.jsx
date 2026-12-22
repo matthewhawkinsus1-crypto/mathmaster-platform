@@ -116,7 +116,7 @@ export const TurnControls = ({ rows, target, partner, dial, preview, disabled, o
 
 /** The moves so far, in order. */
 export const MoveLog = ({ moves }) => (
-  <p className="ps-log" data-plane-space-log="" tabIndex={moves.length > 6 ? 0 : undefined} aria-label={`Your moves: ${moves.length} of ${TURN_LIMITS.moves}`}>
+  <p className="ps-log" data-plane-space-log="" role="group" tabIndex={moves.length > 6 ? 0 : undefined} aria-label={`Your moves: ${moves.length} of ${TURN_LIMITS.moves}`}>
     <strong>Moves ({moves.length} of {TURN_LIMITS.moves}): </strong>
     {moves.length ? moves.map((move, index) => <span key={`${index}-${moveText(move)}`} data-plane-space-move={index + 1}>{index + 1}. {moveText(move)}{index < moves.length - 1 ? '; ' : ''}</span>) : 'none yet.'}
   </p>
