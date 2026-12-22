@@ -46,7 +46,7 @@ That server has the new view's switch forced on. The app's own switch stays off.
 - **Full screen**: the last button of the strip; on a phone, in Tools. Escape
   or the same button leaves it.
 
-Other things to try: `studentId=910005` has every accommodation, and dark mode
+Other things to try: `studentId=910005` has large text, high contrast and read-aloud, and dark mode
 follows your computer. Put `classic=1` in place of `studentView=new` for today's
 view of the same question.
 

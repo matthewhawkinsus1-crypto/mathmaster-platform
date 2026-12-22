@@ -10,13 +10,14 @@
  *             what the app recorded for the question is the same;
  *   tools     every tool the question draws opens and closes, and focus comes
  *             back to it (on a phone, to Tools); a question with no calculator
- *             opens none; the STAAR section keeps its own screen, with its
- *             notepad and line reader;
+ *             opens none, and a grade 6 class has none without a student's own
+ *             accommodation, as in today's view; the STAAR section keeps its
+ *             own screen, with its notepad and line reader;
  *   frame     one way out in view, before and after the page scrolls; full
  *             screen and back; the phone's dock and Tools sheet; nothing
  *             scrolls sideways; what has focus is never under the strip;
- *   a11y      axe-core (WCAG 2 A and AA) finds nothing in the frame's own parts,
- *             in light and dark, on a laptop and a phone.
+ *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
+ *             and dark, on a laptop and a phone.
  *
  *   node tests/browser/newStudentViewQuestion.mjs [--part=answers|tools|frame|a11y] [--only=<words>] [--shots=<dir>]
  *
@@ -71,7 +72,7 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004' } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
   const errors = [];
@@ -80,6 +81,18 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
   const query = `as=student&studentId=${student}&questions=formats&server=1&p3StartMin=20&${view}`;
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
   await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
+  if (grade6) {
+    // The app builds with this rule on (courseCalculatorSwitch.js); the harness leaves it undefined, so it is set here.
+    await page.addInitScript(() => { globalThis.__COURSE_CALCULATOR_RULE__ = true; });
+    await page.evaluate(() => {
+      const store = 'mm-teacher-workflow-harness-db-v1';
+      const records = JSON.parse(localStorage.getItem(store).replace(/"course":"algebra[12]"/g, '"course":"grade6"'));
+      // Made-up student 910005's own plan gives a calculator; 910004's does not.
+      const plan = records.find(([key]) => key === 'grades/910005')[1].profile;
+      plan.accommodations = [...(plan.accommodations || []), 'calculator-graphing'];
+      localStorage.setItem(store, JSON.stringify(records));
+    });
+  }
   await page.goto(`${ORIGIN}/assignments/a-today/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
   if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
@@ -289,6 +302,21 @@ const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, opt
       await close();
     }));
   }],
+  // Grades 6 and 7: no calculator unless the student's own accommodation gives one. The question here allows a graphing one.
+  ['tools: grade 6', async () => {
+    const offered = {};
+    await Promise.all(['910004', '910005'].flatMap((student) => [['new', 'studentView=new', LAPTOP], ['new phone', 'studentView=new', PHONE], ['today', 'classic=1', LAPTOP]].map(async ([name, view, device]) => {
+      const { page, close } = await openQuestion('classwork/1', { view, device, student, grade6: true });
+      // Every calculator button of the question's own tools, by what it says and whether it can be pressed.
+      offered[`${student} ${name}`] = await page.evaluate(() => [...document.querySelectorAll('.mathmaster-work-bar-tool, .mathmaster-desktop-action-bar-tools button, .sv-q-sheet__tools button')]
+        .map((button) => `${button.getAttribute('aria-label') || button.textContent.trim()}${button.disabled || button.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''}`).filter((text) => /calculator/i.test(text)).sort().join('; '));
+      await close();
+    })));
+    if (process.env.DUMP) console.log(offered);
+    const usable = (text) => text.split('; ').some((entry) => entry && !/unavailable|not (allowed|available)|no calculator|\(off\)/i.test(entry));
+    check(!usable(offered['910004 new']) && !usable(offered['910004 new phone']) && !usable(offered['910004 today']), 'tools: grade 6, no accommodation: no calculator, in either view', JSON.stringify(offered));
+    check(usable(offered['910005 today']) && usable(offered['910005 new']) && usable(offered['910005 new phone']), 'tools: grade 6, with a calculator accommodation: the calculator is there, as in today\'s view', JSON.stringify(offered));
+  }],
   ['tools: the STAAR section', async () => {
     const { page, errors, close } = await openQuestion('practice/1');
     check(await opened(page, '[data-staar-shell]') && !await page.locator('html[data-question-layout]').count(), 'tools: a STAAR section keeps the STAAR screen, with no question frame');
@@ -396,11 +424,11 @@ const frame = () => [
     check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
     await close();
   }],
-  ['frame: every accommodation', async () => {
+  ['frame: large text and high contrast', async () => {
     await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
       const { page, errors, close } = await openQuestion('classwork/1', { device: options, student: '910005' });
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `accommodations-${device}.png`) });
-      check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with every accommodation, on a ${device}: nothing sideways, no page error`, errors.join('; '));
+      check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with large text, high contrast and read-aloud, on a ${device}: nothing sideways, no page error`, errors.join('; '));
       await close();
     }));
   }],
