@@ -139,7 +139,8 @@ room document afterwards: [{"id":"steadiest",...,"aliases":["Quillon Vantress"],
 **Old names, and what a repair would be.** A whole-district purge does **not** remove finished rooms or match results: they are class-level documents, so the names of the purged pre-launch students stay in them, and the new line 3 will fail on them. A repair (not built) is a dry-run-first script that reads every `liveChallengeRooms` and `liveChallengeMatchResults` document and applies the same rewrite to each `recognitions` entry whose player key is no longer in that document's standings. Deleting those rooms and results instead is the owner's choice if the pre-launch matches are not worth keeping.
 
 Second in the sequence:
-Re-cut on `c874fbe1d` over the updated first patch; its full run is in progress. Numbers follow.
+- sha256 `7a7ebaff6e2c5e8f8e926dd4fec6cd3d1a857e60267f1c4e0afafdf23eb864c0`. Applies to `main` at `c874fbe1d` **after** `purge-leftover-accounts.patch`; tree with both `cbadda94fefc7f2e2dac4c8068edc1d55e8608f0`.
+- On that tree: full `npm run test:platform` 22084 pass, 0 fail; student-deletion emulator 48 of 48 and student-purge emulator 33 of 33, both run on the three patches together; ledger and lint clean. A planted fault (the two documents left unchanged) turned both emulator suites red on the earlier cut.
 
 ## 6. SERIOUS: a combined account's retired half survives
 

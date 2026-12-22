@@ -210,11 +210,11 @@ index 39dc3914e..a15f6cb49 100644
     "schemaVersion": 1,
     "standings": [
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 08868a348..288417324 100644
+index 5e199d45e..b3c870e21 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
-@@ -1003,6 +1003,22 @@ test('31. a class purge: the retired half of a combined account is counted and f
-   assert.ok((await auth.getUser(studentAccount('zz-retired-1111'))).uid, 'it is not deleted');
+@@ -1033,6 +1033,22 @@ test('33. the standalone count, beside a purge made without it: before the purge
+   assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
  });
  
 +test('32. --verify sees a deleted player\'s name left on a finished match, which holds no id to search for; the deletion\'s placeholder passes', async () => {
