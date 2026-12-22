@@ -6,9 +6,10 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91) | main `89f122214`; also applies cleanly on `0bf98dfbd` | `320df9406` | `e26555876` | `07df56ddaff1608ca9cbabc1d6008e3ccc9751b3e9b619cb117fc4eac8c5745c` |
-| `PATH-BANK-REGRESSION-TOLERANCE.patch`: four regression families refuse the line through two points (M47); alone on main | main `89f122214`; also applies cleanly on `0bf98dfbd` | `7343b660f` | `fd6ec95db` | `45ac1f8d403fbbead763ce99e3d294587cbace38ee2038c53dcb78389fa44746` |
-| `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`: the same, **to take if the keys patch lands first** | the keys patch's head `320df9406` (tree `e26555876`) | `b642885fd` | `e81f51db7` | `8380ed830c3e53ff6aacaf9649f15256d80bda266faa65a23af40a0839ade447` |
+| `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2; data only, two families | main `0bf98dfbd`; also applies cleanly on `30508f5c2` | `cc7169015` | `be7fb43f1` | `cc013af74f9a567391774528cbe5fea6a850274436254404a13fbc3a41574dcd` |
+| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91) | main `89f122214`; also cut-tested on `0bf98dfbd` | `320df9406` | `e26555876`; `2bd93d463` on `0bf98dfbd` | `07df56ddaff1608ca9cbabc1d6008e3ccc9751b3e9b619cb117fc4eac8c5745c` |
+| `PATH-BANK-REGRESSION-TOLERANCE.patch`: four regression families refuse the line through two points (M47); alone on main | main `89f122214`; also cut-tested on `0bf98dfbd` | `7343b660f` | `fd6ec95db`; `0898f86f4` on `0bf98dfbd` | `45ac1f8d403fbbead763ce99e3d294587cbace38ee2038c53dcb78389fa44746` |
+| `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`: the same, **to take if the keys patch lands first** | the keys patch's head `320df9406` (tree `e26555876`) | `b642885fd` | `e81f51db7`; `80e9121f5` on `0bf98dfbd` + keys | `8380ed830c3e53ff6aacaf9649f15256d80bda266faa65a23af40a0839ade447` |
 | `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848; open as pull request #852 (head `b7edad65c`, this tree) | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
@@ -21,6 +22,39 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `SERVER-KEY-FORM-CHECK.after-filing.patch`: the server-key check if the filing lands first (byte-identical to the stacked patch) | `11ddf520b` (tree `e2697d165`) | `f670472a1` | `1385da4e1` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
 | `SERVER-KEY-FORM-CHECK.stacked.patch`: **the server-key check, ledger records re-keyed for the stacked view; the row to take** (stacked ledger exit 0) | the shape guard's head `f87bf1c19` (tree `9242f6f9c`) | `b6e7dd877` | `0970d5e0b` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
 | `SERVER-KEY-FORM-CHECK.patch` (the integrator's ruling, 18:03 UTC): the four callables refuse a new or changed key outside its form; audit TAKE 20:09 UTC. **Recut 21 Dec: the same file applies unchanged on the recut pair `f87bf1c19` (on main), head `7be81acd8`, tree `e605796c3`** | the pair's head `5deed0ef9` (tree `f03d3b0f1`) | `a298cded7` | `954eb6075` | `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99` |
+
+## SECURE-TEST-FACTORED-FORM-ACCEPTED.patch (ordered 2026-12-22 11:57 UTC)
+
+Data only. `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs` writes the lists, `kit.mjs` lets a family state its version, and the builder rewrote the seed. The teacher import file does not change. The shared rule in `simplestRadicalFormEquivalence.mjs` is not touched.
+
+| Family | Versions | With a factored form (now right) | Of those, no denominator |
+| --- | --- | --- | --- |
+| `a2h_pr_rationalize_binomial` | 96 | 78 | 21 |
+| `a2h_pr_rationalize_ratio` | 84 | 14 | 6 |
+
+- **Accepted beside the key:** the whole common factor in front, or a lone minus. The bracket may be in either order, and the denominator under everything, under the number, or after the bracket.
+- **Beyond the order's wording:** the factor may have either sign, because 9/(1 + √3) leads straight to -9(1 - √3)/2.
+- **One point for the owner's word.** On 19 November the owner ruled that a whole number in front of a bracket "is a product still to multiply out" (the note at the top of `simplestRadicalFormEquivalence.mjs`). The 21 + 6 versions with no denominator are like that: 2(1 + √3), or -(3 + 2√2). The order says "each version", so they are included. If the ruling should hold here, those 27 lists come out; the other 65 have a denominator.
+- **Not listed:** a product sign typed before the bracket, 9/2 · (1 + √3). It is still marked wrong.
+
+**Test.** `tests/platform/secureTestFactoredQuotient.test.mjs` goes through `buildIssuePlan`, `storableItem` and `gradeIssuedItem`, and works each answer out from the numbers in the prompt.
+
+- 2,264 factored spellings, all right (1,984 + 280).
+- 1,888 wrong or unfinished answers, all still wrong. They cover the five kinds in the earlier 1,170, and add the wrong sign, a lost denominator, a fraction not reduced, and only part of the factor taken out. `multiply_radicals` and `square_radical_binomial` are included and still refuse the factored form.
+- On main's seed: 4 of 5 red. The fifth is the wrong-answer check, which must hold on both. Seven mutations of the lists, all caught.
+
+**Versions, pins and release**
+
+- Both families move to `familyVersion` 2. No test pins the seed's hash. The pinned count of 2,909 versions, in `algebra2HonorsPolynomialsRadicalsTest.test.mjs`, does not change.
+- **To issue the new versions:** deploy the functions. There is no Path release to publish and no assignment to import again. The server uses a copy in the live `pathQuestionBank` first if there is one, so check with `node scripts/report-live-path-bank-drift.mjs` that these two ids are not there. I have not read production.
+- **Items already issued keep their old grading.** The test shows it. Marks already given do not change. In a Test that is part way through, questions not yet issued use the new lists.
+- No student is sent the list; the test checks it.
+
+**Gates.** `node scripts/switch-ledger.mjs --base 0bf98dfbd`: **exit 0** (95 hunks, all box (d)). Lint, build, first-load budget and the family-version check: exit 0. Emulator suites, one at a time: test-cycle certification 41 of 41, secure exam navigation 26 of 26, auto-finalize 11 of 11, secure item storage 2 of 2. No built file changes except the build stamp. No function is added, removed or renamed. The full platform suite was still running when this was published; the status file will carry the result.
+
+## The three December 22 patches on main `30508f5c2`
+
+All apply unchanged there. Trees: keys `c990f9764`; regression alone `9b8be1f04`; keys then stacked regression `0d9831339`; secure test alone `d54f6e99f`; all three `6d251121a`. With all three on: ledger exit 0, `release:path:verify` exit 0, family-version check passes, and the three new test files pass (13 of 13).
 
 ## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
 
@@ -64,7 +98,8 @@ The working for the keys is also in the ledger note, `docs/plans/switch-ledger/n
 - Exit 0 on all three: lint, `release:path:verify`, the Algebra seed, authority, difficulty and quality checks, the ASVAB bank build check and audit, `check-family-version-bumps`, the answer-acceptance audit, `test:path-release` and the build.
 - `npm run test:platform`: **exit 0 on the keys patch, 22,057 tests, 22,055 pass, 0 fail, 2 skipped** (the patch skips nothing). That run was on `803c7fa50`; the only later change is the working added to the ledger note. The full suite on the two regression heads was still running when this was published; the status file will carry the result. The two new test files pass there.
 - **First load does not change.** The banks are server-side. Compared with main's build with the name hashes taken out, one file differs in its own text: the lazy administration page `PathCoverageAudit`, which carries the release id (same size). Four more hold only the build time and commit. `check-first-load-budget`: within baseline, exit 0.
-- Not run: the emulator suites and the browser jobs. CI runs them if the pull request opens.
+- On main `0bf98dfbd`, all three cuts: the ledger exits 0, `release:path:verify` exits 0, and both new tests pass. With both patches on: `test:path-release:emulator` 4 of 4 and `test:my-path-journey:emulator` 12 of 12.
+- Not run: the browser jobs.
 
 ## SERVER-KEY-FORM-CHECK.patch (the integrator's ruling on the four callables, 2026-12-20 18:03 UTC)
 

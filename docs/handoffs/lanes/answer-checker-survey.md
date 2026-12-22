@@ -7,6 +7,12 @@
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 13:01 UTC: `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` is ready for audit.** Data only, on main `0bf98dfbd`; details in `slice-patches/README.md`.
+  - The unit test now takes 9(1 + √3)/2 beside (9 + 9√3)/2: 92 versions in two families. 2,264 factored spellings right, 1,888 wrong answers still wrong. Ledger exit 0; four emulator suites pass; the full platform suite is still running.
+  - For the owner: 27 of the 92 versions have no denominator, such as 2(1 + √3). The ruling of 19 November calls that a product still to multiply out.
+  - **LIVE-CHALLENGE-LEVEL-NOT-ASKED is stopped, not built.** A round open during the deploy could be graded against another version, and two versions would reach students as unanswerable. Waiting for a ruling.
+  - Both Path bank patches also check out on `0bf98dfbd`: ledger exit 0, and their two emulator suites pass.
+
 - **2026-12-22 12:45 UTC: both Path bank patches are ready for audit.** In `slice-patches/`, not applied; details in its README.
   - `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch` corrects M1, M12, M90 and M91. `PATH-BANK-REGRESSION-TOLERANCE.patch` makes the four regression families refuse the line through two points (M47). Each stands alone on main. If the keys patch lands first, take `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`.
   - Both tests are red on main and green with the fix, and all 20 mutations were caught. Switch ledger: exit 0 on all three heads; bank content does need rows. First load does not change.
