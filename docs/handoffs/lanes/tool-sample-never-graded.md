@@ -54,7 +54,7 @@ It was recorded, not remembered. The real tools, graders and solution reviews ra
 | Another name for a field with its own row | 60 |
 | No default; its own import check, the grader or Pre-Flight stops it | 71 |
 | The tool's pick inside the author's numbers, or worked out from them | 21 |
-| Labels, windows, optional parts, ids and words | 170 |
+| Labels, windows, optional parts, ids and words | 169 |
 
 What it cannot see: a field asked for only after a student does something, unless a render scene starts there, and a default inside a list of bare numbers. An empty place in such a list is refused separately.
 
@@ -97,13 +97,13 @@ The owner has ruled against rescoring without his choice. For each question the 
 ## Found beside it (raise only)
 
 - **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected. It is the next patch, IMPORT-KEEPS-EVERY-NUMBER.
+- **`solveLiteral` loses its key and its formula at import.** An author's `answer` is stored where neither grader looks, so every answer is marked wrong. Its own patch, SOLVELITERAL-KEEPS-ITS-KEY, with a read-only count for the owner. No committed lesson uses the action.
 - **`chooseNumberLine` draws over its author's numbers** (see The count). Its own patch, NUMBER-LINE-USES-THE-AUTHORS-TARGET. No committed lesson uses the action.
 - **With no family written, import stores a line.** `findVertex` with `{ a: 2, h: 2, k: -8 }` becomes y = 2x − 8, without a word. The stored question then has a family, so neither the refusal nor the count can see it. Same cause and same patch as the linear `h`. Until that patch, "a family has no convention" holds for what is stored, and at import only for the tools that keep the function as written.
 
 ## Polish notes
 
 - A graph window given to the analysis actions (`findVertex` and the like) has no effect. The author is now told.
-- `solveLiteral` with `answer` rather than `acceptedAnswers` is never marked by the server (`no-answer-key`).
 
 ## Verify
 

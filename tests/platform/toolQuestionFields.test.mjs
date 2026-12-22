@@ -273,6 +273,13 @@ test('an end of an interval or a domain may be infinite, and a grid nothing read
   assert.deepEqual(grid([[2, 1, 7], [1, -1, 2]]), ['matrix']);
   assert.deepEqual(grid({ rows: [[2, 1, 7], [1, -1, 2]] }), ['matrix.rows']);
   assert.deepEqual(grid({ rows: [[1, 1, 1, 6], [0, 1, null, 5], [0, 0, 1, 3]] }), ['matrix.rows[][]']);
+  assert.deepEqual(grid({ rows: rows.slice(0, 2) }), ['matrix.rows'], 'two whole rows of four');
+});
+
+test('a teacher is told of one problem once', () => {
+  const told = (question) => toolDataGaps(question).map(({ field }) => field);
+  assert.deepEqual(told({ type: 'sequenceExplorer', mode: 'analyze', sequence: { kind: 'arithmetic', first: 5, difference: 3 }, targetN: 'abc', studentActions: ['findSequenceTerm'] }), ['targetN']);
+  assert.deepEqual(told({ type: 'functionInvestigation2', mode: 'features', function: { type: 'exponential', a: 'abc', base: 3, h: 0, k: 1 } }), ['function.a']);
 });
 
 test('a condition no built function could match is refused, and one in words is not', () => {
