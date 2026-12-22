@@ -46,20 +46,20 @@ Take P1 to P24 together, in order, then X1. P25 can follow or wait: nothing befo
 | P22 TEKS in the lesson review | `5ea6c3d5f575` | not alone, see below | **TAKE** |
 | P23 less motion | `96758682e8f0` | `106005001ccb` | **TAKE** |
 | P24 no-class words | `8cb4e06a3333` | `8f90336eda7a` | **TAKE** |
-| P25 no vendor names | `9b26066bc07f` | `cfd0ad52b4d9` | **TAKE, once the owner's yes to changing Classic is confirmed** and a full suite passes on it |
+| P25 no vendor names | `9b26066bc07f` | `cfd0ad52b4d9` | **TAKE, once a full suite passes on it.** The owner's yes is recorded |
 | T1 upright iPad | `a47601c9bcbe` | `689f47591a89`, alone | **TAKE.** After P1, leave out its `teacherNext.css.json` and cut that ledger file again |
 | X1 extension words | `4cc822a9ca43` | `cfd86ce8367c`, alone | **TAKE** |
-| Default flip | `e9d8ad4cb8ae` | `c732cc680b91`, after P25 | **HELD** for the owner's yes |
+| Default flip | `e9d8ad4cb8ae` | `c732cc680b91`, after P25 | **HELD.** The owner's answer is not yet (Q213) |
 
 Every sha256 matches the lane's list. On the lane's own base the trees from P21 on match its notes.
-P16 to P20 change what a teacher in the new view sees; the lane marks those for the owner's yes.
+P16 to P20 change what a teacher in the new view sees. Q213 says such patches may go in, that the new view is not the default yet, and that the merge is still asked by number.
 
 - **Correction: I first wrote "take P1 to P21".** That stack fails one platform test: "Opening…" (P16) is an animation with no rule for people who ask for less motion. The lane's full suite found it; I had missed it when reading P16. P21 fails the test, main passes it, and P23 passes it.
 - **P22 and main touch the same ledger file**, `LessonPreflightModal.jsx.json`. The code applies by itself. I kept both sides' records, four and four, and the ledger check passes; the P23 tree above is with that.
 - **P22** lists the TEKS stored on each question in the lesson review, in the new view only. The journey passed at 1366, 834 and 390, light and dark, and checks that Classic shows neither. At 768 the journey itself fails: the review goes to one step at a time at 820 px, the journey expects 600. With that number changed it passes. Not owed: CI does not run that size.
 - **Main has moved to `32a5b9bb4`.** It touches none of the same files. P1 to P24 merge cleanly with the ledger file combined as below; ledger, lint, build, first load and 468 related tests pass there, and T1 and X1 apply. A full suite on main with all of them together is running.
-- **P25 changes the usual view, on purpose.** Five sentences stop naming TEAMS or Google Classroom, for every teacher in both views: two in Student Access, one each in Math Tools, Path Simulator and the Practice Pass limit. The lane says the owner asked for this; I have that only from the lane.
-  Against P24, 21 of 24 classic screens at 1366 light are identical and the other three differ in those sentences only; the Practice Pass sentence was checked by reading. The walk through a district without TEAMS no longer has its list of allowed sentences, so it is stricter: 72 screens, 0 findings. District ID journeys pass; 1,321 related tests pass; ledger, lint, build and first load exit 0. Not run on P25: the parity journeys.
+- **P25 changes the usual view, on purpose.** Five sentences stop naming TEAMS or Google Classroom, for every teacher in both views: two in Student Access, one each in Math Tools, Path Simulator and the Practice Pass limit. The owner agreed: Q213 in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, 2026-12-22.
+  Against P24, 21 of 24 classic screens at 1366 light are identical and the other three differ in those sentences only; the Practice Pass sentence was checked by reading. The walk through a district without TEAMS no longer has its list of allowed sentences, so it is stricter: 72 screens, 0 findings. District ID journeys pass; 1,321 related tests pass; ledger, lint, build and first load exit 0. First load, P24 to P25, as written and as sent, file names normalised: sign-in 0 and +1 byte, student home 0 and +1, teacher home -8 and 0. One byte is the measure's own noise; the lane has 0, 0 and -2 as sent. Not run on P25: the parity journeys.
 - **P24** stops the one-class and TEAMS screens saying that no class exists when the list could not be read. New view only. It also adds four of the tests suggested here; I planted those four faults and each is red.
 - **Found and fixed in P21.** After switching views with a screen open, Classic kept the new titles, and its Math Tools opened no tool. On P21 I switched on the same screens again: Conduct and Tests are right both ways, and Classic's Math Tools opens a tool.
 - **A teacher who has not opted in.** P21 against main at 834 light, P20 at 1366 light and 390 dark, 24 classic screens each. Same words and layout on all. Grade Export and Mastery differ by a few faint pixels at the edge of letters (111 and 11 at 1366). Two invisible labels from P10 differ in the page's code. Read counts differed once on one screen; main against itself does that too.
