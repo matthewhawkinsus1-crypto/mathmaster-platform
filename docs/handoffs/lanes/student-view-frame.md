@@ -73,8 +73,16 @@ Checked 22 December: plain `git apply --index` takes all 23 in this order, on ma
    05-F (`13363c8f`). Their SV-1c is SV-1c `d1007a09` without the sorting of two ledger records, which their new 05-A and 05-C now do.
 4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`7dcd9c13`), SV-2c, SV-2d, SV-2f, T-2, and T-3 (cut after the 23 were checked, and it applies)
 
-On that end tree on main `3c11bfcef`: ledger exit 0; 206 node tests of the new view and the ledger, none failed; the question check's frame part 130 of 130, so 05-D closes
-the two-ways-out gap. Not run on it: the full suite, the other browser checks, the exact builds. 05-D, E and F are the question lane's to report on.
+On the whole set on main `3c11bfcef`, 22 December:
+
+- Full platform suite (without T-3, which has only tests): 22,231 tests, 22,229 passed, 0 failed, 2 skipped, exit 0. Ledger exit 0.
+- Browser checks, T-3 included (tree `e07ea9ba`): frame 110 of 110, secure test 193 of 193, Grades 89 of 89, question 263 of 263, bar text exit 0.
+  Screens exit 1, on the one check named above ("and Grades knows it is hidden").
+- Switch-off build: every shipped file is the same as main's with SV-0 and TV-1 (782 files, and Vite's own manifest but for the folder names in it). Against main
+  alone the difference is TV-1, the owner's yes to Q189.
+- First load, switch off, main then the set, as written / as downloaded: sign-in 431,517 / 136,884 then 431,517 / 136,888; student home 2,173,881 / 707,594 then
+  2,173,886 / 707,616; teacher home 2,520,494 / 821,323 then 2,520,499 / 821,341. The 5 bytes are TV-1's.
+
 08 and 09 in `base-under-1c/` are the older 05-A and 05-C that `d1007a09` was read on.
 
 **1c: audit TAKE, 22 December, landing with 05-D.** Its own full suite on 1c: 22,181 passed, 0 failed, 2 skipped.
