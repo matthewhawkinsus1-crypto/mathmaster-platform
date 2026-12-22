@@ -82,6 +82,7 @@ import {
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
+import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
 import { calculatorRuleLineFor } from './calculatorRuleLine.js';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
 import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
@@ -390,6 +391,9 @@ export const LessonPreflightModal = ({
   const hasAuthoredWarmup = activityRoles.includes('warmup');
   const hasAuthoredDOL = activityRoles.includes('dol');
   const previewQuestions = preflightModel.questions;
+  // The new teacher view only (<html data-teacher-view="new">): the TEKS of each question, read-only.
+  const showsTeks = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
+  const teks = useMemo(() => (showsTeks ? lessonTeks(previewQuestions) : null), [showsTeks, previewQuestions]);
   const testCyclePreview = useMemo(() => {
     if (!isTestCycleAssignment(effectiveAssignmentV5)) return null;
     const record = { review: { required: true }, test: { examSessionId: 'teacher-preview-secure-test', state: 'assigned' } };
@@ -2031,7 +2035,7 @@ export const LessonPreflightModal = ({
               <span style={{ fontSize: 'calc(11 * var(--mm-px))', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '3px 8px', borderRadius: 12, fontWeight: 800 }}>{currentActivity.role.toUpperCase()} MODE</span>
               <h3 style={{ margin: '4px 0 0', fontSize: 'calc(17 * var(--mm-px))' }}>{currentActivity.title}</h3>
             </div>
-            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}</div>
+            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}{showsTeks && questionTeksLine(currentQuestion)}</div>
           </div>
           {honorsOnlyLabel && (
             <div data-preview-honors-only="true" style={{ marginBottom: 12, padding: '7px 10px', borderRadius: 8, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45, overflowWrap: 'anywhere', ...HONORS_TONES.note }}>
@@ -2116,6 +2120,21 @@ export const LessonPreflightModal = ({
   const renderCheck = () => (
     <section aria-label="Check">
       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
+
+      {teks && (
+        <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
+          <summary style={{ cursor: 'pointer', minHeight: 24 }}><strong>TEKS, question by question</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{teks.line}</span></summary>
+          <ul style={{ margin: '9px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+            {teks.rows.map((row) => (
+              <li key={row.number} style={{ marginBottom: 6 }}>
+                <strong>Question {row.number}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{row.section}</span>
+                {row.teks.length === 0 && <div>{NO_TEKS}</div>}
+                {row.teks.map((entry) => <div key={entry.code}><strong>{entry.code}</strong>{entry.words && ` ${entry.words}`}</div>)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>

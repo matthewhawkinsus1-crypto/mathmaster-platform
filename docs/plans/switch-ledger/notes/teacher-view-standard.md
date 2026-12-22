@@ -200,3 +200,11 @@ the screens draw again. It was set only after they had, so a shared screen
 left open through a switch kept the other view's title, and Math Tools in the
 classic view showed no tool. Also a test that a lesson already exported is not
 relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
+
+## Patch 22: a lesson's TEKS, question by question
+
+The lesson review (Create, Review / Edit Setup, and before a Library lesson is
+assigned) has a closed list of each question's TEKS, first in its Check step,
+and names the TEKS beside the question previewed. Stored ones only; a question
+with none says so. New view only: with it off the review draws as before, and
+the built files of the two trees differ in the review alone.
