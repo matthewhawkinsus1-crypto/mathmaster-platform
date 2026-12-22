@@ -18,7 +18,7 @@ Every one is switch-ledger **box (a)**: none goes on without the owner's own yes
 | First load, as downloaded | all three: sign-in +395 bytes, a student's Home +1,384, a teacher's Home +1,656. **The owner accepted these** (Q227); they are the ceilings. Within the budget, whose baseline is not touched |
 | Full `npm run -s test:platform`, group 1 | **22,101 tests: 22,099 pass, 0 fail, 2 skipped, exit 0**, on the same code; only a sentence in one ledger note has changed since |
 | The same, group 2 | **22,099 pass, 0 fail, 2 skipped, exit 0** |
-| The same, group 3 | running, on the same code; only a comment in `src/index.css` (M) has changed since it began |
+| The same, group 3 | **22,103 pass, 0 fail, 2 skipped, exit 0**, and the same in audit eight's own run; only a comment in `src/index.css` (M) has changed since |
 | Existing browser drivers | 16 of 16 exit 0 on the three groups. The seventeenth, `studentShellLargeText`, passes but for one screen that timed out once on a loaded machine and then passed twice alone |
 | The support record under the database rules | 22 of 22 rules tests pass in the emulator, on the cut before this one; the rules and the record's fields have not changed since |
 | Mathematics to a screen reader | the same words before and after: `radio "3x plus 12"`; the math box "Slope", described "1 over 2" |
