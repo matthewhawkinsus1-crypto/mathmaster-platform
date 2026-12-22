@@ -215,6 +215,85 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   console.log(`assignment graphing calculator ${at}: ok`);
 }
 
+/*
+ * CLOSED AND OPENED AGAIN, THE GRAPH IS STILL DRAWN, AND IS WHAT IT SAYS IT IS.
+ *
+ * The rows are kept when the panel closes; the board is freed and made again.
+ * Reopened, it came back with its axes, its gray points and a description
+ * naming every line, and no line until a row was edited (chromebook-day
+ * review, finding 20). A line, a vertical line and a shaded inequality: each
+ * drawn again where it was, and the description names what is drawn, no more
+ * and no less. Twice, by the close button and by Escape.
+ */
+for (const [width, height] of [[1366, 768], [390, 844]]) {
+  const at = `${width}x${height}`;
+  const { page, errors } = await open({ width, height }, 'calc=graphing');
+  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
+  await opener.click();
+  await page.locator(PANEL).waitFor();
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+  await page.keyboard.type('y=2x+1');
+  for (const [number, text] of [[2, 'x=4'], [3, 'y<-x+3']]) {
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((n) => document.activeElement?.getAttribute('aria-label') === `Line ${n}`, number);
+    await page.keyboard.type(text);
+  }
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  // What is drawn (each line's colour and place, the shaded sides) and what the graph says is drawn.
+  const picture = () => page.evaluate(() => {
+    const board = document.querySelector('[data-graphing-board]');
+    const box = board.getBoundingClientRect();
+    const shown = (part) => [...board.querySelectorAll(`[data-mm-plane-part="${part}"]`)].filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return getComputedStyle(element).display !== 'none' && rect.width + rect.height > 0;
+    });
+    const place = (element) => {
+      const rect = element.getBoundingClientRect();
+      return [rect.left - box.left, rect.top - box.top, rect.width, rect.height].map(Math.round);
+    };
+    const said = board.getAttribute('aria-label');
+    return {
+      lines: shown('line').map((element) => ({ colour: getComputedStyle(element).stroke, place: place(element) })),
+      shaded: shown('shade').length,
+      named: [...said.matchAll(/line (\d+), .*?, in (\w+)/g)].map((match) => `${match[1]} ${match[2]}`),
+    };
+  });
+  // Drawn and still: the same twice, a moment apart.
+  const settled = async () => {
+    let last = await picture();
+    for (let tries = 0; tries < 20; tries += 1) {
+      await page.waitForTimeout(200);
+      const now = await picture();
+      if (JSON.stringify(now) === JSON.stringify(last)) return now;
+      last = now;
+    }
+    return last;
+  };
+  const agrees = (seen, when) => {
+    assert.deepEqual(seen.named.map((entry) => entry.split(' ')[0]), ['1', '2', '3'], `${at}, ${when}: the description names the three lines`);
+    assert.equal(seen.lines.length, seen.named.length, `${at}, ${when}: every line the description names is drawn, and no other`);
+    assert.equal(new Set(seen.lines.map((line) => line.colour)).size, new Set(seen.named.map((entry) => entry.split(' ')[1])).size, `${at}, ${when}: in as many colours as it says`);
+    assert.equal(seen.shaded, 1, `${at}, ${when}: the inequality's side is shaded`);
+  };
+  const before = await settled();
+  agrees(before, 'first opened');
+  for (const [when, close] of [
+    ['reopened after the close button', () => page.locator(PANEL).getByRole('button', { name: /^Close/ }).first().click()],
+    ['reopened after Escape', async () => { await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus(); await page.keyboard.press('Escape'); }],
+  ]) {
+    await close();
+    await page.locator(PANEL).waitFor({ state: 'detached' });
+    await opener.click();
+    await page.waitForSelector('[data-graphing-board="ready"]');
+    const again = await settled();
+    agrees(again, when);
+    assert.deepEqual(again.lines, before.lines, `${at}, ${when}: each line where it was`);
+  }
+  assert.deepEqual(errors, [], `${at}: no page error`);
+  await page.close();
+  console.log(`closed and opened again, ${at}: the graph is drawn, ok`);
+}
+
 // A slow connection: the calculator's code arrives after the student pressed
 // the control. It opens with focus in Line 1, and Escape still returns focus.
 {

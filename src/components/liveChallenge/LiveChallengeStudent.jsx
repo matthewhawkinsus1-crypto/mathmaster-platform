@@ -9,7 +9,8 @@ import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/sha
 import { summaryFinal, summaryRound, summaryUnansweredRounds } from '../../../functions/shared/liveChallengePlayerSummary.mjs';
 import { calculateStepPartialCredit, emptyQuestionRecord, recordQuestionStep } from '../../attemptPolicy.js';
 import { hasMeaningfulRawPathResponse, questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
-import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, QUESTION_SET_GAME, isRushGame, lockedAnswerLine, personalRoundClock, questionSetGameOf, roundBannerBackground, rushGameWords, studentGuidance } from '../../platform/liveChallenge/challengeShellModel.js';
+import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, QUESTION_SET_GAME, cueCountdownStep, isRushGame, lockedAnswerLine, personalRoundClock, questionSetGameOf, roundBannerBackground, rushGameWords, studentGuidance } from '../../platform/liveChallenge/challengeShellModel.js';
+import { countdownCue, createPlayerSound, cueForFeedback, cueForGrading } from '../../platform/liveChallenge/liveChallengePlayerSound.js';
 import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/language/speechText.js';
 import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
 import { readLastSeenRound, roundsClosedWhileAway, seenRoundOf, missedRoundsNotice, writeLastSeenRound } from '../../platform/liveChallenge/challengeMissedRounds.js';
@@ -75,6 +76,15 @@ const formatClock = (milliseconds) => {
   const seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 };
+
+// This device's Live Challenge sound, for the live student screen only: a
+// teacher's dry run and practice never make one.
+function usePlayerSound() {
+  const [player] = useState(() => createPlayerSound());
+  const [on, setOn] = useState(player.isOn);
+  useEffect(() => () => player.dispose(), [player]);
+  return { on, toggle: () => setOn(player.setOn(!player.isOn())), play: player.play };
+}
 
 // The server's answer to this device's locked response, kept for the round so
 // a refresh shows the result instead of reopening a question already answered.
@@ -1157,6 +1167,26 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   // each boundary (a countdown step, the start, the deadline) — not on a timer.
   const stageClock = useChallengeClock(room, clock.offsetMs);
   const stage = stageClock.stage;
+  // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
+  // student's own right or wrong (classic below; the rounds that grade on the
+  // device report theirs). Nothing a classmate does makes a sound.
+  const { on: soundOn, toggle: toggleSound, play: playSound } = usePlayerSound();
+  const countdownStepRef = useRef(null);
+  useEffect(() => {
+    if (!room || !soundOn) { countdownStepRef.current = null; return undefined; }
+    const listen = () => {
+      const { step, cue } = countdownCue(countdownStepRef.current, {
+        running: room.status === 'running',
+        step: cueCountdownStep(room, Date.now() + clockOffsetRef.current),
+      });
+      countdownStepRef.current = step;
+      playSound(cue);
+    };
+    listen();
+    if (room.status !== 'running') return undefined;
+    const timer = window.setInterval(listen, 250);
+    return () => window.clearInterval(timer);
+  }, [room, soundOn, playSound]);
   // LC20: a round left locked LOCKED_WAIT_NOTICE_MS past its deadline is
   // waiting on the server's sweep; the guidance then says it can take a
   // minute. One timer from the deadline, since the stage itself does not tick.
@@ -1459,6 +1489,15 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             )}
             <button
               type="button"
+              data-mm-player-sound={soundOn ? 'on' : 'off'}
+              aria-pressed={soundOn}
+              onClick={toggleSound}
+              style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}
+            >
+              {soundOn ? 'Sound on' : 'Sound off'}
+            </button>
+            <button
+              type="button"
               onClick={onExit}
               style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}
             >
@@ -1493,6 +1532,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
               alias={invite.alias}
               onExit={onExit}
               exitLabel="Exit"
+              onFeedback={(kind) => playSound(cueForFeedback(kind))}
             />
           </Suspense>
         )}
@@ -1506,6 +1546,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
               onExit={onExit}
               exitLabel="Exit"
               timeMultiplier={timeMultiplier}
+              onFeedback={(kind) => playSound(cueForFeedback(kind))}
             />
           </Suspense>
         )}
@@ -1520,6 +1561,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             persistResult
             liveShell
             onOwnAnswer={keepAnswerHere}
+            onResult={(grading) => playSound(cueForGrading(grading))}
             timeMultiplier={timeMultiplier}
             readAloud={readAloud}
             beforeQuestion={lateJoinNote}

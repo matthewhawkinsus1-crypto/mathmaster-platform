@@ -28,6 +28,7 @@ const mathPath = require("./lib/mathPath");
 const secureItems = require("./lib/secureItems");
 // The Test Cycle rules are shared ESM; this is the CommonJS bridge to them.
 const testCycleLib = require("./lib/testCycle");
+const { recordsAgreeWithClassList } = require("./lib/testCycleOwner");
 
 let liveChallengeClassPointsModule = null;
 async function liveChallengeClassPoints() {
@@ -182,6 +183,18 @@ const studentMatchesAssignmentAudience = ({ assignment = {}, classId = null, gra
   return studentIndividuallyAssigned(gradeData, assignmentId || assignment?.id);
 };
 
+/** A Test is not a teacher's by its class list alone: its students' records must agree (lib/testCycleOwner.js). */
+async function assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail) {
+  const assignment = assignmentSnap.data() || {};
+  if (!secureAssignmentMode(assignment)) return;
+  const { classIds } = assignmentAudience(assignment);
+  if (await recordsAgreeWithClassList(db, { assignmentId: assignmentSnap.id, classIds, teacherEmail })) return;
+  throw new HttpsError(
+    "permission-denied",
+    "This Test has the work of students in a class you do not teach. Your MathMaster administrator can open it, and can check which classes it is assigned to."
+  );
+}
+
 async function assertTeacherMayManageAssignment(request, assignmentSnap) {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
@@ -209,6 +222,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
       "Only the teacher of record for every assigned class may publish this lesson's generated resources."
     );
   }
+  await assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail);
   return { teacherUid, teacherEmail };
 }
 
@@ -1379,7 +1393,10 @@ async function assertTeacherMayManageAssignmentLifecycle(request, assignmentSnap
   // the evidence check below still applies.
   if (!assignmentAudience(assignment).classIds.length) {
     const teacherUid = await requireTeacher(request);
-    return { teacherUid, teacherEmail: callerEmail(request) };
+    const teacherEmail = callerEmail(request);
+    // A Test whose classes were all taken off still holds its students' work.
+    if (!authLib.isRootAdminEmail(teacherEmail)) await assertTestRecordsAreOfTheirs(getFirestore(), assignmentSnapshot, teacherEmail);
+    return { teacherUid, teacherEmail };
   }
   return assertTeacherMayManageAssignment(request, assignmentSnapshot);
 }
