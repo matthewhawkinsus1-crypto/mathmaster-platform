@@ -1,0 +1,268 @@
+From 5530f9ce038c1be03e6818ee804584f57dca8a5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:07:10 +0000
+Subject: [PATCH] New teacher view: an open screen follows the switch of view
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 +++++
+ .../src/app/teacher/useNewTeacherView.js.json |  6 ++++
+ .../teacher/GradeTransferCenter.jsx.json      |  4 +--
+ .../src/dev/MathToolsLab.jsx.json             |  4 +--
+ .../teacher/nextView/filesModel.js.json       |  2 +-
+ src/app/teacher/useNewTeacherView.js          | 24 ++++++++++----
+ .../teacher/GradeTransferCenter.jsx           |  4 +--
+ src/dev/MathToolsLab.jsx                      |  5 +--
+ src/platform/teacher/nextView/filesModel.js   |  5 +++
+ .../newTeacherViewParityJourneys.mjs          | 31 +++++++++++++++++++
+ tests/platform/newTeacherViewFiles.test.mjs   | 10 +++++-
+ 11 files changed, 87 insertions(+), 16 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index eef2b6ce5..ded04df9c 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -192,3 +192,11 @@ the classic names of the screens they share. Mastery says "Course" and a count
+ of TEKS, not the words of the program that holds them. The classic view keeps
+ every title. Schedule still reads "Class & Bell Schedule Settings": its title
+ is in TeacherWorkspace.jsx, which another lane is changing.
++
++## Patch 21: an open screen follows the switch of view
++
++The page's mark (html[data-teacher-view]) is set in the switch itself, before
++the screens draw again. It was set only after they had, so a shared screen
++left open through a switch kept the other view's title, and Math Tools in the
++classic view showed no tool. Also a test that a lesson already exported is not
++relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
+new file mode 100644
+index 000000000..117d2355f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"7b3f6040159e77dd","at":"+36,5","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
++{"key":"af8c59d1430630bf","at":"+43,2","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
++{"key":"c5467a42c1d60c12","at":"+22,10","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
++{"key":"d87f3d3c5657c7dd","at":"+50","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index 648d2e986..ddcc3cd77 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -1,13 +1,13 @@
+ [
+ {"key":"044224bc783d3a75","at":"+497,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+-{"key":"0bbba1eea69ed85d","at":"+470,17","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"1145d765bd9b4ec7","at":"+938","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"14764bcd63ca8dfd","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+-{"key":"3365d6d57bd4e6c5","at":"+54,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+index 94d5ea354..85c5daaf5 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+ {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+-{"key":"4277050f0712aace","at":"+112,3","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+-{"key":"9d7df6c67bb728e4","at":"+135","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"}
++{"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
++{"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+index 6632ce00f..0ee2b6f04 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f32ec536d5b3d69a","at":"+1,36 (added)","box":"a","what":"In the new view's Files (CSV) a lesson only one of a class's two TEAMS sections has goes back to To export; it said In TEAMS"}
++{"key":"e24f84d7146f6326","at":"+1,41 (added)","box":"a","what":"The new view only: which lessons are called In TEAMS by the sync; the same rule, moved here from the screen so it is tested"}
+ ]
+diff --git a/src/app/teacher/useNewTeacherView.js b/src/app/teacher/useNewTeacherView.js
+index d86701d60..f958c6fd2 100644
+--- a/src/app/teacher/useNewTeacherView.js
++++ b/src/app/teacher/useNewTeacherView.js
+@@ -19,23 +19,35 @@ import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } fro
+ // their own in every student's first load.
+ export const NEW_VIEW_ONLY_TEACHER_TABS = Object.freeze(['rewards']);
+ 
++// The page's own mark. Set in the switch itself, before the screens draw again, and not only in the effect
++// after they have: a shared screen reads it while drawing (its title, the tool it opens on), and one left
++// open through a switch kept the other view's words (audit nine).
++const markPage = (on) => {
++  const root = typeof document !== 'undefined' ? document.documentElement : null;
++  if (!root) return;
++  if (on) root.dataset.teacherView = 'new';
++  else delete root.dataset.teacherView;
++};
++
+ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeacherTab = null) {
+   const [on, setOnState] = useState(() => startingNewTeacherView(teacherUid));
+ 
+   // Another teacher signed in on this device: their own choice.
+-  useEffect(() => { setOnState(startingNewTeacherView(teacherUid)); }, [teacherUid]);
++  useEffect(() => {
++    const starting = startingNewTeacherView(teacherUid);
++    markPage(starting);
++    setOnState(starting);
++  }, [teacherUid]);
+ 
+   useEffect(() => {
+-    const root = typeof document !== 'undefined' ? document.documentElement : null;
+-    if (!root) return undefined;
+-    if (on) root.dataset.teacherView = 'new';
+-    else delete root.dataset.teacherView;
+-    return () => { delete root.dataset.teacherView; };
++    markPage(on);
++    return () => markPage(false);
+   }, [on]);
+ 
+   const setOn = useCallback((next) => {
+     const value = next === true;
+     saveNewTeacherView(teacherUid, value);
++    markPage(value);
+     setOnState(value);
+   }, [teacherUid]);
+ 
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 79b2404b9..94d21de61 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -51,7 +51,7 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import useGradeTransferUnits from './useGradeTransferUnits.js';
+-import { lessonsSynced, syncedWords, unitSynced } from '../../platform/teacher/nextView/filesModel.js';
++import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
+ import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
+ import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
+ import './teacherWorkspace.css';
+@@ -479,7 +479,7 @@ export default function GradeTransferCenter({
+   }, [readsSync, authorizedClassIds]);
+   const synced = useMemo(() => {
+     const lessons = lessonsSynced(readsSync ? syncStates : NO_CLASSES);
+-    return lessons.size ? new Set(listed.filter((unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons;
++    return lessonsToRelabel({ units: listed, toExport: (unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY, lessons });
+   }, [readsSync, syncStates, listed, summaries]);
+   const statusGroups = synced.size ? [...STATUS_GROUPS, SYNCED.group] : STATUS_GROUPS;
+   const groupOfUnit = (unit) => (synced.has(unit.key) ? SYNCED.group.id : groupOf(summaries.get(unit.key)?.status));
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index f79429cb9..5280c4cd3 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -111,7 +111,8 @@ export default function MathToolsLab() {
+   const [toolId, setToolId] = useState('transformationsLab');
+   // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
+   // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
+-  const [chosen, setChosen] = useState(() => typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new');
++  const [picked, setPicked] = useState(false);
++  const chosen = picked || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
+   const [eventLog, setEventLog] = useState([]);
+   const definition = getToolDefinition(toolId);
+   const Tool = definition.component;
+@@ -132,7 +133,7 @@ export default function MathToolsLab() {
+     <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
+       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
+         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
+-        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setChosen(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
++        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+       </aside>
+       {/* The tool and what the bench says about it: the accessibility certification audits each tool here
+           (tests/browser/accessibilityTeacherScreens.mjs, the Lab's other tools). */}
+diff --git a/src/platform/teacher/nextView/filesModel.js b/src/platform/teacher/nextView/filesModel.js
+index cbf69ecd5..27285b544 100644
+--- a/src/platform/teacher/nextView/filesModel.js
++++ b/src/platform/teacher/nextView/filesModel.js
+@@ -29,6 +29,11 @@ export const unitSynced = (unit, lessons) => {
+   return parts.length > 0 && parts.every((part) => lessons.has(part.key));
+ };
+ 
++/** The lessons to call "in the gradebook": those the sync has that are still to export. One already exported keeps its own words. */
++export const lessonsToRelabel = ({ units = [], toExport, lessons }) => (
++  lessons.size ? new Set(units.filter((unit) => toExport(unit) && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons
++);
++
+ /** The words for it, with the district's own name for its gradebook. */
+ export const syncedWords = (gradebook) => ({
+   group: { id: 'synced', label: `In ${gradebook} by the sync`, statuses: [] },
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 9d8204a14..5fae9f582 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -96,6 +96,37 @@ const JOURNEYS = [
+     if (/course registry|expectations loaded|without inventing/i.test(await page.locator('main').innerText())) throw new Error('Mastery keeps a builder\'s words');
+     await done('titles-mastery');
+   }],
++  ['switchOpen', 'A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways', async (page, done) => {
++    const heading = (name) => page.getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
++    const toClassic = async () => {
++      await page.locator('summary[aria-label="Account menu"]').click();
++      await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++      await page.locator('.tn-tabs').waitFor({ state: 'detached', timeout: WAIT });
++    };
++    // By the element: a classic tool open full screen lies over the button.
++    const toNew = async () => {
++      await page.getByRole('button', { name: /Try the new teacher view/ }).first().evaluate((button) => button.click());
++      await page.locator('.tn-tabs').waitFor({ timeout: WAIT });
++    };
++    for (const [id, name, words, classicWords] of [
++      ['class', 'Conduct', () => heading('Conduct'), () => heading('Discipline Tracker')],
++      ['grading', 'Tests', () => heading('Tests'), () => heading('College & Career Simulations')],
++      ['grading', 'Readiness', () => heading('Readiness'), () => heading('Class analytics & readiness')],
++      ['grading', 'Mastery', () => page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT }), () => page.getByText('Active Texas course registry').waitFor({ timeout: WAIT })],
++      ['setup', 'Accounts', () => heading('Accounts'), () => heading('Student Access')],
++      ['setup', 'Math Tools', () => page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), () => page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached', timeout: WAIT })],
++    ]) {
++      const step = (view, run) => run().catch(() => { throw new Error(`${name}, ${view}: the other view's words stay`); });
++      await place(page, id);
++      await tab(page, name);
++      await step('new', words);
++      await toClassic();
++      await step('switched to classic', classicWords);
++      await toNew();
++      await step('switched to new', words);
++    }
++    await done('switch-open');
++  }],
+   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
+     await place(page, 'setup');
+     await tab(page, 'Math Tools');
+diff --git a/tests/platform/newTeacherViewFiles.test.mjs b/tests/platform/newTeacherViewFiles.test.mjs
+index f9191ea5c..421642197 100644
+--- a/tests/platform/newTeacherViewFiles.test.mjs
++++ b/tests/platform/newTeacherViewFiles.test.mjs
+@@ -3,7 +3,7 @@
+ // sync has in TEAMS is not "Not exported"; one it does not have still is.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { lessonsSynced, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
++import { lessonsSynced, lessonsToRelabel, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
+ 
+ const answer = (columnMap, ...linked) => ({ classId: 'c1', columnMap, sections: linked.map((sectionRef) => ({ sectionRef })) });
+ const part = (key, rows = 1) => ({ key, rows: Array.from({ length: rows }, (_, index) => ({ studentId: `s${index}` })) });
+@@ -32,3 +32,11 @@ test('a class linked to two TEAMS sections: a lesson only one of them has is sti
+   assert.deepEqual([...lessonsSynced([answer(half, '15001/01')])], ['c1__a__classwork']);
+   assert.equal(lessonsSynced([answer(half)]).size, 0);
+ });
++
++test('a lesson already exported keeps its own words, though the sync has it too', () => {
++  const lessons = lessonsSynced([answer({ 'a@15001/01': 'A1', 'b@15001/01': 'A2' }, '15001/01')]);
++  const units = [part('a'), part('b'), part('c')];
++  const relabelled = (exported) => [...lessonsToRelabel({ units, toExport: (unit) => !exported.includes(unit.key), lessons })];
++  assert.deepEqual(relabelled([]), ['a', 'b'], 'c is not in TEAMS');
++  assert.deepEqual(relabelled(['a']), ['b']);
++});
+-- 
+2.43.0
+

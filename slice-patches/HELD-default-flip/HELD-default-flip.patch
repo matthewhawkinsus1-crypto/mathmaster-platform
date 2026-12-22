@@ -1,6 +1,6 @@
-From 3aad68cf24781dc8be5aa34fdc0781facc54fa88 Mon Sep 17 00:00:00 2001
+From 20e888ed0bb38895ab75ec7b6cff3059ca83e498 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:40:02 +0000
+Date: Tue, 22 Dec 2026 18:07:39 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -9,7 +9,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  .../notes/teacher-view-standard.md            | 16 +++++++
  .../src/app/teacher/NewViewBoundary.js.json   |  3 ++
  .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
- .../src/app/teacher/useNewTeacherView.js.json |  4 ++
+ .../src/app/teacher/useNewTeacherView.js.json |  2 +
  .../nextView/teacherViewPreference.js.json    | 14 ++++++
  src/app/teacher/NewViewBoundary.js            |  2 +-
  src/app/teacher/TeacherWorkspace.jsx          |  2 +-
@@ -18,19 +18,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  tests/browser/teacherWorkflow/index.html      |  9 ++++
  .../newTeacherViewParityJourneys.mjs          | 18 +++++++-
  tests/platform/newTeacherView.test.mjs        | 44 +++++++++++++++----
- 12 files changed, 121 insertions(+), 30 deletions(-)
+ 12 files changed, 119 insertions(+), 30 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/NewViewBoundary.js.json
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index eef2b6ce5..8cdcc4a95 100644
+index ded04df9c..070b6dafa 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -192,3 +192,19 @@ the classic names of the screens they share. Mastery says "Course" and a count
- of TEKS, not the words of the program that holds them. The classic view keeps
- every title. Schedule still reads "Class & Bell Schedule Settings": its title
- is in TeacherWorkspace.jsx, which another lane is changing.
+@@ -200,3 +200,19 @@ the screens draw again. It was set only after they had, so a shared screen
+ left open through a switch kept the other view's title, and Math Tools in the
+ classic view showed no tool. Also a test that a lesson already exported is not
+ relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
@@ -69,15 +68,18 @@ index 6c834f8ce..7f03666e1 100644
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
-new file mode 100644
-index 000000000..6fae488bc
---- /dev/null
+index 117d2355f..b0b988778 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
+ {"key":"7b3f6040159e77dd","at":"+36,5","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
 +{"key":"87613cbe390839d2","at":"+10","box":"c","what":"A comment"},
-+{"key":"cbbc18b33f739887","at":"+5,2","box":"c","what":"A comment"}
-+]
+ {"key":"af8c59d1430630bf","at":"+43,2","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
+ {"key":"c5467a42c1d60c12","at":"+22,10","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
++{"key":"cbbc18b33f739887","at":"+5,2","box":"c","what":"A comment"},
+ {"key":"d87f3d3c5657c7dd","at":"+50","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 new file mode 100644
 index 000000000..ad340cd2d
@@ -125,7 +127,7 @@ index 070ebefeb..0d30db5b3 100644
              <button onClick={handleLogout} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
            </div>
 diff --git a/src/app/teacher/useNewTeacherView.js b/src/app/teacher/useNewTeacherView.js
-index d86701d60..9d89762bf 100644
+index f958c6fd2..1ac69715e 100644
 --- a/src/app/teacher/useNewTeacherView.js
 +++ b/src/app/teacher/useNewTeacherView.js
 @@ -2,12 +2,12 @@
@@ -250,10 +252,10 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9d8204a14..7bc0e529a 100644
+index 5fae9f582..70b413c84 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -401,13 +401,29 @@ const JOURNEYS = [
+@@ -432,13 +432,29 @@ const JOURNEYS = [
      if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
      await done('files');
    }, AT_SCALE],
