@@ -11,6 +11,12 @@
 
 **Short answer.** Deleting a rostered student's records works well and the purge tool's own suites are green (purge 29 of 29, deletion 47 of 47). Three things are not ready for a paying district: an ended district's Google accounts cannot be deleted by any tool, there is no restore procedure or backup older than 7 days, and several kinds of account or name survive a deletion that reports success.
 
+## For the owner: names left after the fresh-start purge, as the tools stand today
+
+1. **What stays:** finished Live Challenge records, in `liveChallengeMatchResults` and `liveChallengeRooms`: the recognition lists still hold each recognised student's **name as shown in that match** (the real name where the teacher chose a name setting, otherwise the nickname) beside a random per-match player key. No student ID.
+2. **Would your scratch-copy rehearsal show it? No.** No `--verify` line on the commit you are rehearsing looks for it, and the purge plan's report does not list those records as kept. (With `live-challenge-name-after-deletion.patch`, line 3 would fail on them.)
+3. **The repair** is `scripts/repair-match-recognitions.mjs` (`slice-patches/repair-match-recognitions.patch`): it looks without writing, then rewrites those names to "A deleted student". Run it after the purge is verified.
+
 ## The table
 
 | # | Severity | Finding | How sure |
@@ -106,8 +112,9 @@ Nothing else counts them either. The pre-purge account file keeps only `student:
 **Smallest fix.** A read-only report that lists sign-in accounts by what they are tied to (teacher directory, administrator, rostered student, nothing) and names the "nothing" ones in a private file, run before and after a purge and at contract end.
 
 **Patch (cut, not applied): `slice-patches/purge-leftover-accounts.patch`** (findings 4 and 6). The plan counts, and `--verify` fails on, sign-in accounts the deletion does not reach, unless `--acknowledge-leftover-accounts <n>` names the exact count. It deletes nothing. 
-- sha256 `c608e51ec87d0e33b78fd4b2dfacf9653466bb2efb3715820d5962d0b6e767be`. Applies to `main` at `c874fbe1d`; tree with it applied `6006bc9c5d48114ab99d84f7f10a76e675f4684f`.
-- On that tree: full `npm run test:platform` 22084 pass, 0 fail (full history); student-purge emulator suite 32 of 32; switch ledger and lint clean.
+- sha256 `acb79cb1c1c71469b186d6075c90ca24691de5beb1d62ef6bddb21bf758f529d`. Applies to `main` at `c874fbe1d`; tree `4f524b51048dabf0368ce27b1b2f13905c82f02e`.
+- On that tree: full `npm run test:platform` 22091 pass, 0 fail; student-purge emulator 35 of 35; ledger and lint clean.
+- **Audit four's first cut was TAKE WITH CHANGES: the count read too low in four cases, now fixed, each with a test.** A planned student's own ID-and-PIN account present after their rows are gone; an account a directory record ties to a student with no roster row (now reported, marked `recordOfNoStudent`); an account matched only through a linked provider's address; and a teacher named only in `INITIAL_TEACHER_EMAILS` (protected when the shell has it set; the runbook line says to set it). The audit's seven untested guards have tests. Planted faults on each were red.
 - **Beside a purge run by the old tool:** the same patch adds `scripts/count-leftover-accounts.mjs`, a read-only count against the old plan and its sha256 (the new `--verify` would fail line 5 on an old plan, which is why this is separate). It works today only from a checkout with this patch. Run it **before** the purge and again after: once the roster rows are gone, an account that only its Google address tied to a student shows as "no owner on record". `--out` writes the ids to a private file. Emulator test 33; a planted fault (the planned ids not passed) turned it red.
 - Planted faults, each red: the staff guard, the teacher-address guard, the other-district label, the other-student guard, the retired-record district guard, the plan's record, and accepting any acknowledged number.
 - A whole-district plan already includes retired records, so there the rule deletes their accounts; the retired-half gap is in class and list purges.
@@ -293,6 +300,27 @@ The last command creates a second database **in the live project** (the backup c
 **What only the rehearsal proves:** that the export at a past minute works; how long import and indexes take; that `auth:import` accepts the file; that functions' triggers do not fire on import (believed, not checked here); what Google does with an account that already exists.
 
 ---
+
+## The repair for names already left
+
+**Patch (cut, not applied): `slice-patches/repair-match-recognitions.patch`**, fourth in the sequence (it uses the room-name patch's rewrite, so it cannot go in before it). The operator runs it from a checkout that has the patches; no deploy is needed to run it.
+
+- Without `--execute` it writes nothing and prints counts and a sha256. `--execute --plan <sha256> --operator --out` rewrites exactly that, in a transaction per document, and writes a receipt of counts. A second run finds nothing.
+- A name counts as left when its player key is in no standing of the match's result and is not already a placeholder. A result lists every player of the match, so only a deletion takes one out.
+- District-scoped: another district's records are never touched; records with no district stamp only with `--assume-current-district`, refused if another district has a record. A match whose result has no standings list is left and counted.
+- Not checked: whether any other record holds such a name. This lane's probes found these two. Deletions on the real project have not been looked at.
+
+## Polish notes
+
+Raise only; nothing changed for these.
+
+- `scripts/purge-district-accounts.mjs` output: "1 stored files", "1 looked like the district's and were NOT deleted" (plurals), seen in the finding 1 run.
+- Account deletion certificate (`account-deletion-certificate.md`): the first line says every provable account was deleted, and the ones left are listed far below; a district reader can take it as complete.
+- Same certificate: accounts left are named by internal uid (`account g-kid2: …`), which a district cannot read.
+- Operator tools (purge, count, repair): a 64-character hash must be copied back by hand between two runs, and the commands run to six or more flags; there is no printed, ready-to-paste next command for the student purge's verify.
+- The student purge's counts read "30 of 30 student(s)", "1 student(s)": the "(s)" style is on most operator output.
+- The runbook the owner is to follow for the live purge is still titled DRAFT.
+- `--verify` failing on the deletion's known `outsideIds` leftover gives no next step for the operator.
 
 ## Before the live purge
 

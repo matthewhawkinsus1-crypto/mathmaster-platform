@@ -12,7 +12,7 @@ index 74bbf6f8f..33310da2c 100644
  
  ### D. The purge, on production (one day, on the owner's explicit yes)
 diff --git a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
-index a62175902..22ce9d865 100644
+index a62175902..02f2dfe31 100644
 --- a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
 +++ b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
 @@ -103,14 +103,17 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
@@ -30,14 +30,14 @@ index a62175902..22ce9d865 100644
  
  A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
  
-+**Beside a purge run by a tool that has no line 5,** count the accounts it leaves with `node scripts/count-leftover-accounts.mjs --project <id> --confirm-project <id> --district <district> --plan-out <the purge's --out> --plan <sha> [--out <new-dir>]`, from a checkout that has it. It reads only. Run it before the purge (accounts can still be tied to students) and again after.
++**Beside a purge run by a tool that has no line 5,** count the accounts it leaves with `node scripts/count-leftover-accounts.mjs --project <id> --confirm-project <id> --district <district> --plan-out <the purge's --out> --plan <sha> [--out <new-dir>]`, from a checkout that has it. It reads only. Set `INITIAL_TEACHER_EMAILS` in the shell to what the deployed functions have, or a teacher named only there shows as "no owner on record" (the same for the purge tool's own count). Run it before the purge (accounts can still be tied to students) and again after.
 +
  **With several plans (one per class), check each plan right after its own run, before the next plan's run.** Line 4 compares collection sizes with the plan's own counts, so the other plans' deletions read as losses (KG23). If an earlier plan is checked later all the same, keep every plan's `--out` in one folder: `--verify` then counts the receipts beside it of the plans run since it was made (by their own planned deletions, and only if their dry-run files are the ones their runs recorded), names them under line 4, and still fails on a loss none of them explains. A receipt counts at its plan's deletions only if its run finished ("done"); any other counts only what it actually deleted; each plan counts once; and its plan file must be there, exactly as written.
  
  **Line 4 is an honest-operator check, not proof against someone who can write the output folder.** Its counts come from files in that folder; whoever can write them can make it pass. What it catches is an accident (a plan run out of order, a folder moved, another district's record deleted by mistake). The proof that no record names a student is line 3, which reads the database.
 diff --git a/scripts/count-leftover-accounts.mjs b/scripts/count-leftover-accounts.mjs
 new file mode 100644
-index 000000000..a88c0d1f4
+index 000000000..68d9f6aa4
 --- /dev/null
 +++ b/scripts/count-leftover-accounts.mjs
 @@ -0,0 +1,78 @@
@@ -106,7 +106,7 @@ index 000000000..a88c0d1f4
 +  console.log('COUNT (read only: no account or record was changed).');
 +  console.log(`${plannedIds.length} planned student(s); ${rows} still have a roster record.`);
 +  const kinds = (kind) => found.tied.filter((entry) => entry.kind === kind).length;
-+  console.log(`Accounts the deletion does not reach: ${found.tied.length} tied to a planned student (${kinds('combinedRecord')} of a combined record, ${kinds('label')} labelled with their id, ${kinds('rosterAddress')} with their Google address); ${found.unowned.length} with no owner on record.`);
++  console.log(`Accounts the deletion does not reach: ${found.tied.length} tied to a planned student (${kinds('combinedRecord')} of a combined record, ${kinds('label')} labelled with their id, ${kinds('rosterAddress')} with their Google address${kinds('ownSignIn') ? `, ${kinds('ownSignIn')} their own ID-and-PIN account` : ''}); ${found.unowned.length} with no owner on record.`);
 +  if (rows) console.log('Some rows are still there, so their own accounts, which the purge deletes, are not in these counts.');
 +  if (rows < plannedIds.length) console.log('Where a row is gone, an account only its Google address tied to the student counts as "no owner".');
 +  if (plan.scope.classId !== null || plan.scope.studentIdsFromFile) console.log('This plan is not the whole district: "no owner" includes accounts that are nothing to do with it.');
@@ -224,10 +224,10 @@ index a6bd1699d..e813b6fa9 100644
  };
 diff --git a/scripts/lib/studentPurgeLeftovers.mjs b/scripts/lib/studentPurgeLeftovers.mjs
 new file mode 100644
-index 000000000..cadb2bff8
+index 000000000..5e7b0812e
 --- /dev/null
 +++ b/scripts/lib/studentPurgeLeftovers.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,165 @@
 +// SIGN-IN ACCOUNTS A STUDENT PURGE DOES NOT REACH. READS ONLY: this file never
 +// deletes, disables or changes an account.
 +//
@@ -236,19 +236,24 @@ index 000000000..cadb2bff8
 +// (functions/accountsFunctions.js). An account none of those leads to stays
 +// after a purge. This counts them, in two kinds:
 +//
-+//   TIED to a planned student: the account of a retired record combined into a
++//   TIED to a planned student: their own ID-and-PIN account, once the rule
++//   would no longer find the student (no roster row, directory record or alias
++//   is left, so it answers "not found" and touches nothing); the account of a retired record combined into a
 +//   planned one (mergedInto); an account labelled with a planned student's id;
 +//   an account whose address is a planned row's Google address (googleEmail, or
 +//   linkedEmail) that the rule will not reach by it.
 +//
-+//   WITH NO OWNER ON RECORD: no teacher, no roster row and no directory record
-+//   leads to it. It may be a student who never finished linking or whom a
++//   WITH NO OWNER ON RECORD: no teacher and no student with a roster row leads
++//   to it. A directory record naming a student who has no roster row, or none,
++//   makes nobody its owner: such an account is marked recordOfNoStudent. It may be a student who never finished linking or whom a
 +//   teacher unlinked, or anybody else who once signed in. NOTHING HERE PROVES
 +//   WHOSE IT IS.
 +//
 +// Never counted, in either kind: an account a teacher record names (by address
-+// or uid), the root administrator's, one labelled a staff role, one labelled
-+// another district, and one another student's record leads to.
++// or uid), one INITIAL_TEACHER_EMAILS names (only when this shell has it set, as
++// the deployed functions do), the root administrator's, one labelled a staff
++// role, one labelled another district, and one another rostered student's
++// record leads to.
 +
 +import { createRequire } from 'node:module';
 +
@@ -277,9 +282,10 @@ index 000000000..cadb2bff8
 + */
 +export const findLeftoverAccounts = async ({ db, auth, district, plannedIds, recorded = [], accountRules = null }) => {
 +  const rules = accountRules ?? createRequire(import.meta.url)('../../functions/lib/auth.js');
-+  const [roster, directory, teachers, accounts] = await Promise.all([
++  const [roster, directory, aliases, teachers, accounts] = await Promise.all([
 +    db.collection('grades').get(),
 +    db.collection(rules.DIRECTORY_COLLECTION).get(),
++    db.collection(rules.ALIAS_COLLECTION).get(),
 +    db.collection(rules.TEACHER_COLLECTION).get(),
 +    everyAccount(auth),
 +  ]);
@@ -307,29 +313,40 @@ index 000000000..cadb2bff8
 +  // What leads to whose account: a uid or an address, to the student keys that name it.
 +  const byUid = new Map();
 +  const byEmail = new Map();
-+  const reachedByTheRule = new Set();
++  const namedByNoStudent = { uids: new Set(), emails: new Set() };
 +  const note = (map, at, key) => { if (at) map.set(at, (map.get(at) ?? new Set()).add(key)); };
 +  for (const [key, data] of rows) {
 +    note(byUid, `student:${key}`, key);
 +    note(byEmail, lower(data.linkedEmail), key);
 +    note(byEmail, lower(data.googleEmail), key);
-+    if (planned.has(key)) {
-+      reachedByTheRule.add(`uid:student:${key}`);
-+      if (lower(data.linkedEmail)) reachedByTheRule.add(`email:${lower(data.linkedEmail)}`);
-+    }
++  }
++  // Whom the rule would still find: a roster row, a directory record or an alias (findStudentForDeletion).
++  const found = new Set([...rows.keys(), ...[...directory.docs, ...aliases.docs].map((record) => keyOf(record.data()?.studentId)).filter(Boolean)]);
++  const reachedByTheRule = new Set();
++  // The rule skips a linkedEmail whose directory record names another student.
++  const directoryNames = new Map(directory.docs.map((record) => [lower(record.id), keyOf(record.data()?.studentId)]));
++  for (const key of planned.keys()) {
++    if (!found.has(key)) continue;
++    reachedByTheRule.add(`uid:student:${key}`);
++    const linked = lower(rows.get(key)?.linkedEmail);
++    if (linked && [undefined, '', key].includes(directoryNames.get(linked))) reachedByTheRule.add(`email:${linked}`);
 +  }
 +  for (const record of directory.docs) {
 +    const data = record.data() ?? {};
 +    const key = keyOf(data.studentId);
-+    note(byEmail, lower(record.id), key);
-+    if (data.uid) note(byUid, data.uid, key);
 +    if (planned.has(key)) {
 +      reachedByTheRule.add(`email:${lower(record.id)}`);
 +      if (data.uid) reachedByTheRule.add(`uid:${data.uid}`);
 +    }
++    // Only a student with a roster row (or a planned one) owns an account.
++    if (rows.has(key) || planned.has(key)) {
++      note(byEmail, lower(record.id), key);
++      if (data.uid) note(byUid, data.uid, key);
++    } else {
++      namedByNoStudent.emails.add(lower(record.id));
++      if (data.uid) namedByNoStudent.uids.add(data.uid);
++    }
 +  }
-+  // A planned student whose row is already gone is still reached by their own ID-and-PIN uid.
-+  for (const key of planned.keys()) reachedByTheRule.add(`uid:student:${key}`);
 +
 +  const teacherEmails = new Set(teachers.docs.map((doc) => lower(doc.id)));
 +  const teacherUids = new Set(teachers.docs.map((doc) => doc.data()?.uid).filter(Boolean));
@@ -337,7 +354,7 @@ index 000000000..cadb2bff8
 +    || STAFF_ROLES.has(user.customClaims?.role)
 +    || user.customClaims?.districtAdmin === true
 +    || user.customClaims?.platformAdmin !== undefined
-+    || emails.some((email) => teacherEmails.has(email) || rules.isRootAdminEmail(email));
++    || emails.some((email) => teacherEmails.has(email) || rules.isRootAdminEmail(email) || rules.bootstrapTeacherEmails().includes(email));
 +  const before = new Map(recorded.map((entry) => [entry.uid, entry]));
 +
 +  const tied = [];
@@ -351,14 +368,18 @@ index 000000000..cadb2bff8
 +    if ([...owners].some((key) => !planned.has(key) && !retired.has(key))) continue;
 +    const claimed = claims.studentId ? keyOf(claims.studentId) : null;
 +    if (claimed && rows.has(claimed) && !planned.has(claimed) && !retired.has(claimed)) continue;
-+    // The rule deletes it: not a leftover.
-+    if (reachedByTheRule.has(`uid:${user.uid}`) || emails.some((email) => reachedByTheRule.has(`email:${email}`))) continue;
++    // The rule deletes it: not a leftover. By address it looks an account up by the account's own address only,
++    // never a linked provider's.
++    if (reachedByTheRule.has(`uid:${user.uid}`) || reachedByTheRule.has(`email:${lower(user.email)}`)) continue;
++    const ownKey = user.uid.startsWith('student:') ? user.uid.slice('student:'.length) : null;
 +    const retiredKey = [...owners].find((key) => retired.has(key));
 +    const plannedKey = [...owners].find((key) => planned.has(key));
 +    if (retiredKey) tied.push({ uid: user.uid, kind: 'combinedRecord', studentId: retired.get(retiredKey) });
++    else if (ownKey !== null && planned.has(ownKey)) tied.push({ uid: user.uid, kind: 'ownSignIn', studentId: planned.get(ownKey) });
 +    else if (claimed && planned.has(claimed)) tied.push({ uid: user.uid, kind: 'label', studentId: planned.get(claimed) });
 +    else if (plannedKey) tied.push({ uid: user.uid, kind: 'rosterAddress', studentId: planned.get(plannedKey) });
 +    else if (before.has(user.uid)) tied.push(before.get(user.uid));
++    else if (namedByNoStudent.uids.has(user.uid) || emails.some((email) => namedByNoStudent.emails.has(email))) unowned.push({ uid: user.uid, kind: 'recordOfNoStudent' });
 +    else unowned.push({ uid: user.uid });
 +  }
 +  const byId = (a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
@@ -369,8 +390,8 @@ index 000000000..cadb2bff8
 +export const leftoverAccountsLine = ({ tied, unowned }) => {
 +  const count = (kind) => tied.filter((entry) => entry.kind === kind).length;
 +  return `Sign-in accounts this purge will NOT delete: ${tied.length} tied to a planned student `
-+    + `(${count('combinedRecord')} of a combined record, ${count('label')} labelled with their id, ${count('rosterAddress')} with their Google address); `
-+    + `${unowned.length} with no owner on record (no teacher, roster row or directory record names them, so whose they are is not proven).`;
++    + `(${count('combinedRecord')} of a combined record, ${count('label')} labelled with their id, ${count('rosterAddress')} with their Google address${count('ownSignIn') ? `, ${count('ownSignIn')} their own ID-and-PIN account` : ''}); `
++    + `${unowned.length} with no owner on record (no teacher or rostered student leads to them, so whose they are is not proven).`;
 +};
 diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
 index f0b1601f4..daf55788c 100644
@@ -440,7 +461,7 @@ index f0b1601f4..daf55788c 100644
      console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
      console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 3f9faa718..5e199d45e 100644
+index 3f9faa718..f0b2b2e68 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
 @@ -493,7 +493,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
@@ -479,7 +500,7 @@ index 3f9faa718..5e199d45e 100644
    assert.equal(lines[1].why, '1 of 2 planned student(s) still have a roster record and are not finished in the journal');
    assert.match(lines[2].why, /^the plan's scope now holds 1 student\(s\); the rule's dry run would delete \d+ in grades/);
    assert.match(lines[3].why, /^\d+ document\(s\) still name a planned student: /);
-@@ -945,6 +945,94 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
+@@ -945,6 +945,142 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
    assert.doesNotMatch(gone.stdout, /sha256 null/);
  });
  
@@ -571,6 +592,54 @@ index 3f9faa718..5e199d45e 100644
 +  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
 +});
 +
++test('34. --verify fails on a planned student\'s own account made again after the purge, and on a count acknowledged when nothing is left', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  const nothing = run([...VERIFY(sha), '--acknowledge-leftover-accounts', '1', '--out', out]);
++  assert.equal(verifyLines(nothing.stdout)[5].status, 'FAIL', nothing.stdout);
++  assert.match(verifyLines(nothing.stdout)[5].why, /names a count that is not there/);
++  await auth.createUser({ uid: studentAccount(FIRST) });
++  const again = run([...VERIFY(sha), '--out', out]);
++  assert.equal(again.status, 1, again.stdout + again.stderr);
++  assert.match(verifyLines(again.stdout)[5].why, /^1 tied to a planned student, 0 with no owner on record: 1 remain\./);
++});
++
++test('35. a class plan: an account the plan tied by the row\'s address still fails --verify after the row is gone', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'classroom.address@student.example.test' });
++  await auth.createUser({ uid: 'g-never-linked', email: 'classroom.address@student.example.test' });
++  const out = path.join(scratch(), 'plan');
++  const scope = ['--class', CLASS];
++  const { sha } = plan(out, scope);
++  assert.equal(run([...EXECUTE(sha), ...scope, '--out', out]).status, 0);
++  const line = verifyLines(run([...VERIFY(sha), ...scope, '--out', out]).stdout)[5];
++  assert.equal(line.status, 'FAIL', line.why);
++  assert.match(line.why, /^1 tied to a planned student/);
++});
++
++test('36. a --students-file plan is not the whole district; the standalone count refuses a missing second project id and a plan of another project or district', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  await auth.createUser({ uid: 'g-somebody', email: 'somebody@student.example.test' });
++  const list = path.join(scratch(), 'students.txt');
++  fs.writeFileSync(list, `${FIRST}\n`);
++  const out = path.join(scratch(), 'plan');
++  const scope = ['--students-file', list];
++  const { sha } = plan(out, scope);
++  assert.equal(run([...EXECUTE(sha), ...scope, '--out', out]).status, 0);
++  const line = verifyLines(run([...VERIFY(sha), ...scope, '--out', out]).stdout)[5];
++  assert.equal(line.status, 'PASS', line.why);
++  assert.match(line.why, /information: this plan is not the whole district/);
++  const count = (project, confirm, district) => spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', project, ...(confirm ? ['--confirm-project', confirm] : []), '--district', district, '--plan-out', out, '--plan', sha], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  assert.equal(count(PROJECT, null, CURRENT_DISTRICT_ID).status, 2);
++  for (const other of [count('demo-other-project', 'demo-other-project', CURRENT_DISTRICT_ID), count(PROJECT, PROJECT, 'north-test')]) {
++    assert.equal(other.status, 1, other.stdout + other.stderr);
++    assert.match(other.stderr, /the plan is for project/);
++    assert.doesNotMatch(other.stdout, /^COUNT/m);
++  }
++});
++
  test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
    await seedWorldWithoutTheKnownLeftover();
    // A clean plan first (no other district yet), to try the run and --verify against once one appears.
@@ -587,7 +656,7 @@ index 8c3cb08ff..201729e7e 100644
    // An offline dry run from the lesson file, which writes its report under
    // recovery-reports/ (git-ignored) in this repository: not run here, so the
 diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
-index 1a4754ceb..c8683e6ed 100644
+index 1a4754ceb..01a2f7fad 100644
 --- a/tests/platform/studentPurge.test.mjs
 +++ b/tests/platform/studentPurge.test.mjs
 @@ -125,7 +125,7 @@ const world = (rows = roster(), { record = null, otherRecords = [] } = {}) => {
@@ -694,7 +763,7 @@ index 1a4754ceb..c8683e6ed 100644
      }
      const expectCounted = order === 'each planned and run in turn'
        ? { 'alg1-p1': ['geo-p2', 'bio-p3'], 'geo-p2': ['bio-p3'], 'bio-p3': [] }
-@@ -1377,3 +1377,11 @@ test('DEACT item 3: a dry-run file written by an older tool (no sign-in accounts
+@@ -1377,3 +1377,24 @@ test('DEACT item 3: a dry-run file written by an older tool (no sign-in accounts
      world.noAccountCounts = undefined;
    }
  });
@@ -706,12 +775,25 @@ index 1a4754ceb..c8683e6ed 100644
 +  await assert.rejects(runStudentPurge(base(w, { outDir, auth: failing })), /did not answer/);
 +  assert.equal(fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0, false);
 +});
++
++test('accounts that cannot be read at --verify fail line 5, whatever is acknowledged', async () => {
++  const w = world();
++  const outDir = newDir();
++  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
++  await runStudentPurge(base(w, executeArgs(outDir, sha)));
++  const failing = { listUsers: async () => { throw new Error('the sign-in service did not answer'); } };
++  for (const acknowledgedLeftovers of [null, 1]) {
++    const checked = await verifyStudentPurge(verifyArgs(w, outDir, sha, { auth: failing, acknowledgedLeftovers }));
++    assert.equal(checked.lines[4].status, VERIFY.FAIL);
++    assert.equal(checked.pass, false);
++  }
++});
 diff --git a/tests/platform/studentPurgeLeftovers.test.mjs b/tests/platform/studentPurgeLeftovers.test.mjs
 new file mode 100644
-index 000000000..cc1e65494
+index 000000000..08cda2366
 --- /dev/null
 +++ b/tests/platform/studentPurgeLeftovers.test.mjs
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,160 @@
 +// WHICH SIGN-IN ACCOUNTS A STUDENT PURGE REPORTS AS LEFT (scripts/lib/studentPurgeLeftovers.mjs). It deletes
 +// nothing; what must not happen is a teacher's or another district's account being counted as a student's, since the
 +// count is what somebody may later delete by. Made-up world.
@@ -721,10 +803,10 @@ index 000000000..cc1e65494
 +import { findLeftoverAccounts, leftoverAccountsLine } from '../../scripts/lib/studentPurgeLeftovers.mjs';
 +
 +const DISTRICT = 'north-test';
-+const RULES = { DIRECTORY_COLLECTION: 'studentDirectory', TEACHER_COLLECTION: 'teacherDirectory', isRootAdminEmail: (email) => email === 'root@vendor.example.test' };
++const RULES = { DIRECTORY_COLLECTION: 'studentDirectory', ALIAS_COLLECTION: 'studentAliases', TEACHER_COLLECTION: 'teacherDirectory', bootstrapTeacherEmails: () => ['first.teacher@north.example.test'], isRootAdminEmail: (email) => email === 'root@vendor.example.test' };
 +const account = (uid, email = undefined, customClaims = undefined, providerData = []) => ({ uid, email, customClaims, providerData });
-+const run = async ({ grades = {}, directory = {}, teachers = {}, accounts = [], planned = ['stu-1'], recorded = [], pageSize = 2 }) => {
-+  const collections = { grades, studentDirectory: directory, teacherDirectory: teachers };
++const run = async ({ grades = {}, directory = {}, aliases = {}, teachers = {}, accounts = [], planned = ['stu-1'], recorded = [], pageSize = 2 }) => {
++  const collections = { grades, studentDirectory: directory, studentAliases: aliases, teacherDirectory: teachers };
 +  const db = { collection: (name) => ({ get: async () => ({ docs: Object.entries(collections[name] ?? {}).map(([id, data]) => ({ id, data: () => data })) }) }) };
 +  // Paged, as the sign-in service pages: every page must be read.
 +  const auth = {
@@ -822,8 +904,53 @@ index 000000000..cc1e65494
 +  assert.deepEqual(taken, { tied: [], unowned: [] });
 +});
 +
++test('a planned student\'s own ID-and-PIN account is reached only while the rule would still find the student', async () => {
++  const accounts = [account('student:STU-1')];
++  for (const world of [{ grades: { 'stu-1': ROW } }, { directory: { 'k@north.example.test': { studentId: 'stu-1' } } }, { aliases: { OLDKEY: { studentId: 'stu-1' } } }]) {
++    assert.deepEqual(await run({ ...world, accounts }), { tied: [], unowned: [] }, JSON.stringify(world));
++  }
++  assert.deepEqual(await run({ accounts }), { tied: [{ uid: 'student:STU-1', kind: 'ownSignIn', studentId: 'stu-1' }], unowned: [] });
++});
++
++test('a directory record naming a student with no roster row, or no student, owns nothing: the account is reported', async () => {
++  const found = await run({
++    grades: { 'stu-1': ROW },
++    directory: { 'gone@north.example.test': { studentId: 'gone-9', uid: 'g-gone' }, 'blank@north.example.test': { uid: 'g-blank' } },
++    accounts: [account('g-gone', 'gone@north.example.test'), account('g-blank', 'blank@north.example.test')],
++  });
++  assert.deepEqual(found, { tied: [], unowned: [{ uid: 'g-blank', kind: 'recordOfNoStudent' }, { uid: 'g-gone', kind: 'recordOfNoStudent' }] });
++});
++
++test('the rule finds an account by its own address only, and not by a linkedEmail another record claims: both are counted', async () => {
++  const provider = await run({
++    grades: { 'stu-1': { ...ROW, linkedEmail: 'kid@north.example.test' } },
++    accounts: [account('g-provider', 'other@north.example.test', {}, [{ email: 'kid@north.example.test' }])],
++  });
++  assert.deepEqual(uids(provider.tied), ['g-provider']);
++  const claimedElsewhere = await run({
++    grades: { 'stu-1': { ...ROW, linkedEmail: 'kid@north.example.test' } },
++    directory: { 'kid@north.example.test': { studentId: 'gone-9' } },
++    accounts: [account('g-kid', 'kid@north.example.test')],
++  });
++  assert.deepEqual(uids(claimedElsewhere.tied), ['g-kid']);
++});
++
++test('a teacher the environment names to start with is never counted', async () => {
++  const found = await run({ grades: { 'stu-1': ROW }, accounts: [account('g-first', 'first.teacher@north.example.test')] });
++  assert.deepEqual(found, { tied: [], unowned: [] });
++});
++
++test('an account labelled with another rostered student\'s id is that student\'s, not a leftover', async () => {
++  const found = await run({ grades: { 'stu-1': ROW, 'stu-2': { ...ROW, classId: 'c2' } }, accounts: [account('g-two', 'two@north.example.test', { role: 'student', studentId: 'stu-2' })] });
++  assert.deepEqual(found, { tied: [], unowned: [] });
++});
++
 +test('the screen line gives counts and names no account', () => {
 +  const line = leftoverAccountsLine({ tied: [{ uid: 'g-1', kind: 'label', studentId: 'stu-1' }], unowned: [{ uid: 'g-2' }] });
 +  assert.match(line, /1 tied to a planned student \(0 of a combined record, 1 labelled with their id, 0 with their Google address\); 1 with no owner on record/);
 +  assert.doesNotMatch(line, /g-1|g-2|stu-1/);
++});
++
++test('the screen line counts a planned student\'s own account only when there is one', () => {
++  assert.match(leftoverAccountsLine({ tied: [{ uid: 'student:STU-1', kind: 'ownSignIn', studentId: 'stu-1' }], unowned: [] }), /0 with their Google address, 1 their own ID-and-PIN account\);/);
 +});
