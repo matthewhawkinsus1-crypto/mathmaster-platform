@@ -286,6 +286,7 @@ A web page of its own, made for a phone first. Example, with made-up names:
 
 - Opening a lesson shows each question the way a printed worksheet does: the words, the picture or table, and any choices. There is no box to type in and no Submit.
 - **Everyone sees that same line** about different numbers or fewer questions. It says nothing about any one child.
+- **My Math Path lists every skill in the course,** not the ones this child is working on. That would show how the child is doing.
 - The child is named by their **class**, not by name. A parent with two children sees two classes.
 
 ### What it shows and hides
