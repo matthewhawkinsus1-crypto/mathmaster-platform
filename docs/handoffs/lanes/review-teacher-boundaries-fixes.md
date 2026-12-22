@@ -111,9 +111,9 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 **Still running: the full platform suite (1c alone; all four together) and the callable isolation suite. Until they are recorded here, these patches are not gated.**
 
-- **1c:** browser journeys C1 to C4 as two teachers (in-memory teacher screens, not the first-hour lane's real-emulator rig, which was not rerun); each mutation of the hiding and of the saves was caught.
+- **1c:** browser journeys C1 to C4 as two teachers (in-memory teacher screens, not the first-hour lane's real-emulator rig, which was not rerun); removing the hiding, and giving the saves the short class list, were each caught. Giving the Library's controls the short list was **not** caught: the save works the classes out again from the full list, so nothing goes wrong.
 - **1a, whole rules suite:** 446 on main's rules, 454 on the draft rules, no failures. Two tests added afterwards (a live correction of 180 students at once; the ten shared lessons) pass on both: that file is 28 of 28.
-- **1a, mutations, each caught:** another teacher of the school, the second class's teacher changing the class list, a district administrator elsewhere, an unverified address, create versus update, removing the last class, the six-class limit, and others.
+- **1a, tests:** another teacher of the school, the second class's teacher, the older `admin` label, a district administrator at home and elsewhere, root, an unverified address, create versus update, removing the last class, six and more classes. Fourteen mutations of the condition were each caught, before the last two tests were added.
 - **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
 - **1b, whole functions emulator suite (`test:challenge-finish`'s files):** 673, no failures; callable boundaries 80, no failures; six mutations caught.
 - **2, the same suite:** 671, no failures; callable boundaries 80, no failures; three mutations caught. Two older test files gave their students no class; they now do.
