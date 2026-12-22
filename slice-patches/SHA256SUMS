@@ -1,8 +1,12 @@
-2e5b8ea8119c39fd661fbb5578ea734d7779911efcd2cf75a9ae4dcc040cf8d8  ./README.md
+8365126d05daa4b7c9b172e6e58bffb2b52ee377a2498253287740345ec5c2c1  ./README.md
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
 ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt
 7fd1475be9645eb8c8787e86390749ccbf2bfc61f71c1bf68b722ad017c52408  ./fixes-on-f3156b0b3/mutations-r5-pre2.txt
+527983bdca958ef053ab710fead5c6b3dbb29fb326b021748fb1651fecba8345  ./guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch
+d05e40e3d34e68d2c249707221ad4bb1461c3753ca607ce0fd1f17fc18035c62  ./guard-on-630dbeb6/emulators.txt
+b465c59341eee95506f239ced2bcad4020090e6820e1d95983610482c79fd67f  ./guard-on-630dbeb6/ledger-against-parent.txt
+3689096b47f10c931b3ab907e6bc29a4522efe654efa54427aa407ef1ccf1ed8  ./guard-on-630dbeb6/mutations.txt
 dcbbf63a4719a030a09259c3fcb806b69f84adff34fd24d96aecb1734e0eb005  ./parked-sign-in-no-district-words/SIGN-IN-NO-DISTRICT-WORDS.patch
 f69e9c1ce6d2f3302c38d2d50254d96f1d4e40736a53b9dcd7b4e1233d43c9eb  ./parked-sign-in-no-district-words/first-load-bytes-of-the-withdrawn-browser-cuts.txt
 556f7337c43ac15b56f311765ed6f6e7bf7bffbc00dc4c02417e956f84075e99  ./parked-sign-in-no-district-words/mutations.txt

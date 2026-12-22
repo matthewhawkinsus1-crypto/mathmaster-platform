@@ -1,0 +1,750 @@
+From 62d762aa834b4d32872e89757147450615abfe75 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:47:40 +0000
+Subject: [PATCH] RELEASE-REFUSES-WITHOUT-READINESS: the release that turns
+ claimRequired on needs the readiness report
+
+No switch changes value. The release tool (scripts/release-firebase.mjs) refuses,
+before anything deploys, the one release whose checkout has claimRequired on while
+the commit released over has it off, unless --readiness names that project's
+readiness report for the current district: made within a day, judged with
+claimRequired on, READY, lines 21 and 24 READY and line 23 READY or NOTED
+(scripts/lib/releaseReadinessGate.mjs, pure, with its test). Every other release
+is asked for nothing and runs the code it ran before. The readiness report says
+what claimRequired was judged as (judgedWith), and gains line 25: the seven
+indexes the scoped walks ask by, judged from the project's own list when handed
+in (--indexes <file>), noted "not read" otherwise. Cut before R5 on the lead's
+ruling of 2026-12-22; cutting is not a yes to merge or to release.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ scripts/district-readiness.mjs               |  14 +-
+ scripts/lib/districtReadiness.mjs            |  36 +++-
+ scripts/lib/releaseReadinessGate.mjs         |  90 ++++++++
+ scripts/lib/scopedWalkIndexes.mjs            |  50 +++++
+ scripts/release-firebase.mjs                 |  47 ++++-
+ tests/platform/districtReadiness.test.mjs    |  40 ++++
+ tests/platform/releaseReadinessGate.test.mjs | 211 +++++++++++++++++++
+ tests/platform/scopedWalkIndexes.test.mjs    |  78 +++++++
+ 8 files changed, 563 insertions(+), 3 deletions(-)
+ create mode 100644 scripts/lib/releaseReadinessGate.mjs
+ create mode 100644 scripts/lib/scopedWalkIndexes.mjs
+ create mode 100644 tests/platform/releaseReadinessGate.test.mjs
+ create mode 100644 tests/platform/scopedWalkIndexes.test.mjs
+
+diff --git a/scripts/district-readiness.mjs b/scripts/district-readiness.mjs
+index 026fae22..a0d26b00 100644
+--- a/scripts/district-readiness.mjs
++++ b/scripts/district-readiness.mjs
+@@ -5,6 +5,8 @@
+  *   node scripts/district-readiness.mjs --district <id> --project <project-id>
+  *   node scripts/district-readiness.mjs --profile <file> --project <project-id>      # a district named by its profile file (gap 4)
+  *   ... --completeness <file>     # judge a completeness report handed in (its age included) instead of counting now
++ *   ... --indexes <file>          # judge the project's own index list handed in (line 25): the JSON that
++ *                                 # `gcloud firestore indexes composite list --format=json` prints
+  *   ... --json                    # the report as JSON
+  *   ... --expect <name>=<true|false>   # repeatable: judge a switch of this checkout, or `enforced` (the
+  *                                      # rules' flag), against what the runbook step expects; without it
+@@ -72,7 +74,17 @@ if (completenessFile) {
+   }
+ }
+ 
++let indexes;
++const indexesFile = valuesOf('--indexes')[0] ?? null;
++if (indexesFile) {
++  try {
++    indexes = JSON.parse(fs.readFileSync(indexesFile, 'utf8'));
++  } catch {
++    refuse(`--indexes ${indexesFile} cannot be read as JSON.`);
++  }
++}
++
+ const { db, auth, readFirestoreField } = openAccountsAndDatabase(project);
+-const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect, readField: readFirestoreField }));
++const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect, readField: readFirestoreField, indexes }));
+ process.stdout.write(args.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : readinessText(report));
+ process.exit(report.ready ? 0 : 1);
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index eea877f8..5d176b64 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -110,6 +110,13 @@
+  *                                  once claimRequired will be on, else NOTED. The tool cannot see an address let in
+  *                                  with no record and no label (INITIAL_TEACHER_EMAILS on the deployed functions,
+  *                                  the root administrator before a first sign-in): the line says so. Counts only.
++ *  25. the scoped walks' indexes  the seven district-first indexes the scoped walks ask by
++ *                                  (scripts/lib/scopedWalkIndexes.mjs). The tool reads no index: NOTED, "not
++ *                                  read", unless the project's own list is handed in (--indexes <file>, the
++ *                                  JSON of Google's index list). Handed in: READY when all seven are there
++ *                                  and built; otherwise NOT READY once scopeJobWalks will be on, else NOTED,
++ *                                  naming each collection whose index is missing or still building. A list
++ *                                  that cannot be read as one is NOT READY.
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -142,6 +149,7 @@ import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblem
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+ import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
++import { SCOPED_WALK_INDEXES, judgeScopedWalkIndexes } from './scopedWalkIndexes.mjs';
+ 
+ const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
+ const districtRecords = functionsRequire('./lib/districtRecords.js');
+@@ -232,7 +240,7 @@ export const readGoalWordsTtl = async ({ project, readField = null } = {}) => {
+   }
+ };
+ 
+-export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null }) => {
++export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null, indexes = undefined }) => {
+   const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
+   const recordFacts = async (id) => {
+     const found = await reader.readDistrictRecord(id);
+@@ -304,6 +312,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     assignmentsInNoClass,
+     rootAdministratorRecord,
+     staffRecords,
++    // Line 25: the project's index list as handed in (undefined when none was), judged; nothing is read here.
++    walkIndexes: indexes === undefined ? null : judgeScopedWalkIndexes(indexes),
+   };
+ };
+ 
+@@ -783,6 +793,26 @@ export const readinessLines = (facts) => {
+         + `Before claimRequired goes on, each must have a staff record carrying this district (the backfill stamps a record: scripts/backfill-district.mjs). ${UNSEEN}`));
+     }
+   }
++
++  // 25. The seven indexes the scoped walks ask by (audit four's finding on R6, the lead's ruling of 2026-12-22).
++  // A scoped walk whose index is missing or still building fails, and only the function's log says so. The tool
++  // reads no index; it judges the project's own list when the operator hands it in.
++  const indexTopic = 'the scoped walks\' indexes are built';
++  const walkIndexes = facts.walkIndexes ?? null;
++  const once = willBe('scopeJobWalks') ? READINESS.NOT_READY : READINESS.NOTED;
++  if (!walkIndexes) {
++    lines.push(line(25, indexTopic, READINESS.NOTED, `not read: the tool reads no index. Hand in the project's own list (--indexes <file>) to have the ${SCOPED_WALK_INDEXES.length} judged`));
++  } else if (!walkIndexes.readable) {
++    lines.push(line(25, indexTopic, READINESS.NOT_READY, 'the file handed in (--indexes) is not the project\'s index list'));
++  } else if (!walkIndexes.missing.length && !walkIndexes.building.length) {
++    lines.push(line(25, indexTopic, READINESS.READY, `all ${SCOPED_WALK_INDEXES.length} are in the project's list and built`));
++  } else {
++    const said = [
++      walkIndexes.missing.length ? `missing: ${walkIndexes.missing.join(', ')}` : null,
++      walkIndexes.building.length ? `not built yet: ${walkIndexes.building.map(({ collectionGroup, state }) => `${collectionGroup} (${state})`).join(', ')}` : null,
++    ].filter(Boolean).join('; ');
++    lines.push(line(25, indexTopic, once, `${said}. With scopeJobWalks on, each of those collections' scheduled job fails at its first run until its index is built (firestore.indexes.json)`));
++  }
+   return lines;
+ };
+ 
+@@ -808,6 +838,10 @@ export const readinessReport = (facts) => {
+     project: facts.project,
+     checkedAt: facts.checkedAt,
+     ready: !lines.some((entry) => entry.status === READINESS.NOT_READY),
++    // What claimRequired was judged as (lines 21, 23 and 24): its --expect value when one was given, else this
++    // checkout's. The release that turns it on reads this (scripts/lib/releaseReadinessGate.mjs), so a report
++    // whose lines only noted what they found cannot pass for one that judged it.
++    judgedWith: { claimRequired: typeof facts.expect?.claimRequired === 'boolean' ? facts.expect.claimRequired : facts.switches?.tenancy?.claimRequired === true },
+     record: {
+       found: record.found === true,
+       valid: record.found === true && !(record.problems?.length),
+diff --git a/scripts/lib/releaseReadinessGate.mjs b/scripts/lib/releaseReadinessGate.mjs
+new file mode 100644
+index 00000000..1d0615e7
+--- /dev/null
++++ b/scripts/lib/releaseReadinessGate.mjs
+@@ -0,0 +1,90 @@
++/*
++ * THE RELEASE THAT TURNS claimRequired ON IS REFUSED WITHOUT THE DISTRICT'S READINESS REPORT
++ * (scripts/release-firebase.mjs, before its first deploy).
++ *
++ * With claimRequired on, a caller whose sign-in and own record name no district is refused. The root
++ * administrator, and every teacher, is then let in only by a staff record that carries their district
++ * (readiness lines 23 and 24, scripts/lib/districtReadiness.mjs), and every PIN sign-in only with
++ * requestDistrictFromAccount on (line 21). The readiness tool already says NOT READY for each. Nothing made
++ * an operator run it: the release tool shipped whatever the checkout held. This is that check.
++ *
++ * Asked for one release only: the one whose checkout has claimRequired on while the commit it releases over
++ * has it off (or cannot be read), and only when it ships functions. With claimRequired off in the checkout,
++ * or already on in the commit released over, nothing is asked and the release tool does what it did before.
++ *
++ * PURE: no file, no network, no clock but the one handed in. The release tool reads the two sources by git
++ * and the report from the file the operator names (--readiness <file>).
++ *
++ * WHAT IT CANNOT SEE, so it stays a step for a person (the readiness tool says the same on line 24): an
++ * address the deployed functions let in with no staff record and no label, INITIAL_TEACHER_EMAILS, and the
++ * root administrator before a first sign-in.
++ */
++
++/** The switches' file, as the release tool reads it at each commit. */
++export const TENANCY_SOURCE_FILE = 'functions/shared/districtTenancy.mjs';
++/** The readiness report's own mark (scripts/lib/districtReadiness.mjs READINESS_REPORT_KIND; held equal by a test). */
++export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
++/** A report older than this is refused: a day. */
++export const READINESS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
++/** A report dated later than the release's clock by more than this is refused. */
++export const READINESS_MAX_AHEAD_MS = 5 * 60 * 1000;
++/** The lines the release is judged on, and the statuses each may carry. */
++export const REQUIRED_LINES = Object.freeze([
++  Object.freeze({ number: 21, allowed: Object.freeze(['ready']) }),
++  // Line 23 is NOTED, not judged, when the root administrator's record names another sound, active district:
++  // their sign-in is that district's to judge, and here they have no standing access (decision Q4).
++  Object.freeze({ number: 23, allowed: Object.freeze(['ready', 'noted']) }),
++  Object.freeze({ number: 24, allowed: Object.freeze(['ready']) }),
++]);
++
++/** claimRequired as one commit's switches file has it: true, false, or null when the file does not say. */
++export const claimRequiredIn = (source) => {
++  const found = [...String(source ?? '').matchAll(/^[ \t]*claimRequired:[ \t]*(true|false)[ \t]*,/gm)];
++  return found.length === 1 ? found[0][1] === 'true' : null;
++};
++
++/**
++ * Whether this release needs the report: it ships functions, this checkout has claimRequired on, and the
++ * commit released over does not have it on. A checkout whose file does not say is not asked (it has no such
++ * switch to turn on); a base whose file does not say is read as off, so the report is asked for.
++ */
++export const readinessNeededForRelease = ({ headSource, baseSource, shipsFunctions }) => shipsFunctions === true
++  && claimRequiredIn(headSource) === true
++  && claimRequiredIn(baseSource) !== true;
++
++/**
++ * The report judged for this release. Returns the problems, each a sentence; none means the release may go.
++ *   report    the readiness report as read from the file (anything; null when none was given)
++ *   project   the project this release deploys to
++ *   district  the district the report must be for
++ *   now       the release's clock, a Date
++ */
++export const readinessProblemsForRelease = ({ report, project, district, now }) => {
++  if (report === null || report === undefined) return ['no readiness report was given'];
++  if (typeof report !== 'object' || Array.isArray(report) || report.kind !== READINESS_REPORT_KIND) return ['the file is not a readiness report'];
++  const problems = [];
++  if (report.project !== project) problems.push(`the report is for the project "${String(report.project)}", and this release is to "${project}"`);
++  if (report.district !== district) problems.push(`the report is for the district "${String(report.district)}", and this release needs "${district}"`);
++  const checked = typeof report.checkedAt === 'string' ? Date.parse(report.checkedAt) : NaN;
++  if (!Number.isFinite(checked)) {
++    problems.push('the report does not say when it was made');
++  } else {
++    const age = now.getTime() - checked;
++    if (age > READINESS_MAX_AGE_MS) problems.push(`the report is ${Math.floor(age / 3_600_000)} hours old, and a day is the most`);
++    if (age < -READINESS_MAX_AHEAD_MS) problems.push('the report is dated later than now');
++  }
++  if (report.judgedWith?.claimRequired !== true) {
++    problems.push('the report was not judged with claimRequired on (run it from this checkout, or with --expect claimRequired=true)');
++  }
++  if (report.ready !== true) problems.push('the report says NOT READY');
++  const lines = Array.isArray(report.lines) ? report.lines : [];
++  for (const { number, allowed } of REQUIRED_LINES) {
++    const found = lines.filter((entry) => entry?.number === number);
++    if (found.length !== 1) problems.push(`the report has no line ${number}`);
++    else if (!allowed.includes(found[0].status)) problems.push(`line ${number} reads ${String(found[0].status).toUpperCase()}`);
++  }
++  return problems;
++};
++
++/** The command that makes the report, for the refusal's words. */
++export const readinessCommandFor = ({ project, district }) => `node scripts/district-readiness.mjs --district ${district} --project ${project} --expect claimRequired=true --json > readiness.json`;
+diff --git a/scripts/lib/scopedWalkIndexes.mjs b/scripts/lib/scopedWalkIndexes.mjs
+new file mode 100644
+index 00000000..5f052bdc
+--- /dev/null
++++ b/scripts/lib/scopedWalkIndexes.mjs
+@@ -0,0 +1,50 @@
++/*
++ * THE SEVEN INDEXES THE SCOPED WALKS NEED (readiness line 25, scripts/lib/districtReadiness.mjs).
++ *
++ * With scopeJobWalks on, seven scheduled jobs ask for their own district's records in a range of dates. Each
++ * such query needs a composite index, district first (firestore.indexes.json). A walk whose index is missing,
++ * or still building, fails with FAILED_PRECONDITION, in the function's log only. The readiness tool reads no
++ * index itself: the operator hands it the project's own list, as JSON, and this judges that list.
++ *
++ * PURE. The list is Google's (the Index resources that `gcloud firestore indexes composite list --format=json`
++ * prints): each entry's `name` ends ".../collectionGroups/<collection>/indexes/<id>", with `queryScope`,
++ * `fields` (each a `fieldPath` with an `order` or an `arrayConfig`; Google adds `__name__` last) and `state`.
++ */
++
++/** The seven, as firestore.indexes.json declares them (tests/platform/scopedWalkIndexes.test.mjs holds that), with the job each serves. */
++export const SCOPED_WALK_INDEXES = Object.freeze([
++  Object.freeze({ collectionGroup: 'studentResponseCheckpoints', fields: Object.freeze(['district', 'status', 'candidateFinalizeAt']), job: 'finalizeStudentResponseCheckpoints' }),
++  Object.freeze({ collectionGroup: 'classroomPushQueue', fields: Object.freeze(['district', 'notBefore']), job: 'drainClassroomPushQueue' }),
++  Object.freeze({ collectionGroup: 'examSessions', fields: Object.freeze(['district', 'autoFinalizeAt']), job: 'finalizeAbandonedSecureExams' }),
++  Object.freeze({ collectionGroup: 'liveChallengePrivate', fields: Object.freeze(['district', 'serverSweepDueAt']), job: 'closeOverdueLiveChallengeRounds' }),
++  Object.freeze({ collectionGroup: 'presence', fields: Object.freeze(['district', 'updatedAt']), job: 'expireStaleStudentPresence' }),
++  Object.freeze({ collectionGroup: 'liveSpotlightFrames', fields: Object.freeze(['district', 'expiresAt']), job: 'deleteExpiredStudentSpotlightFrames' }),
++  Object.freeze({ collectionGroup: 'askTeacherQuestions', fields: Object.freeze(['district', 'updatedAt']), job: 'expireAskTeacherQuestions' }),
++]);
++
++const collectionOf = (name) => /\/collectionGroups\/([^/]+)\/indexes\/[^/]+$/.exec(String(name ?? ''))?.[1] ?? null;
++const ascendingFields = (fields) => (Array.isArray(fields) ? fields : [])
++  .filter((field) => field?.fieldPath !== '__name__')
++  .map((field) => (field?.order === 'ASCENDING' && typeof field.fieldPath === 'string' ? field.fieldPath : null));
++
++/**
++ * The project's list judged. Returns { readable, missing, building }:
++ *   readable  false when what was handed in is not such a list (then the other two are empty)
++ *   missing   the collections of the seven with no such index in the list
++ *   building  the collections whose index is there and not yet READY, each with the state it is in
++ */
++export const judgeScopedWalkIndexes = (listed) => {
++  if (!Array.isArray(listed) || listed.some((entry) => !entry || typeof entry !== 'object' || collectionOf(entry.name) === null)) {
++    return { readable: false, missing: [], building: [] };
++  }
++  const missing = [];
++  const building = [];
++  for (const wanted of SCOPED_WALK_INDEXES) {
++    const same = listed.filter((entry) => collectionOf(entry.name) === wanted.collectionGroup
++      && entry.queryScope === 'COLLECTION'
++      && JSON.stringify(ascendingFields(entry.fields)) === JSON.stringify(wanted.fields));
++    if (!same.length) missing.push(wanted.collectionGroup);
++    else if (!same.some((entry) => entry.state === 'READY')) building.push({ collectionGroup: wanted.collectionGroup, state: String(same[0].state ?? 'not said') });
++  }
++  return { readable: true, missing, building };
++};
+diff --git a/scripts/release-firebase.mjs b/scripts/release-firebase.mjs
+index 65be4cba..e66e1a52 100644
+--- a/scripts/release-firebase.mjs
++++ b/scripts/release-firebase.mjs
+@@ -30,6 +30,8 @@
+  *                         deploy rules/Hosting even if a function did not ship
+  *                         or the functions do not prove the commit
+  *   --yes                 do not ask for the project id before executing
++ *   --readiness <file>    the district's readiness report as JSON; asked for by one
++ *                         release only, the one that turns claimRequired on (below)
+  *   --project <id>        default FIREBASE_PROJECT or mathmaster-aleks
+  *   --whats-live          print the commit Hosting, the functions (platformBuildInfo)
+  *                         and, when gcloud is on PATH, every function's mm-git-sha
+@@ -52,6 +54,13 @@
+  * (scripts/verify-callable-access.mjs). A callable a browser still cannot
+  * reach stops the release the same way.
+  *
++ * The release that turns claimRequired on (this checkout has it on, the commit
++ * released over does not) is refused, before anything deploys, unless
++ * --readiness names that project's readiness report for the current district,
++ * made within a day, judged with claimRequired on, READY, with lines 21, 23 and
++ * 24 in order (scripts/lib/releaseReadinessGate.mjs). No other release is
++ * asked for one, and none reads the option.
++ *
+  * The plan, the order, the verify decision and the retry rules live in
+  * scripts/lib/releasePlan.mjs and scripts/lib/releaseExecutor.mjs and are
+  * unit-tested without Firebase or a network (tests/platform/releasePlan.test.mjs).
+@@ -62,7 +71,7 @@
+ 
+ import './lib/operatorLoadGuard.mjs';
+ import { spawn, spawnSync } from 'node:child_process';
+-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
++import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import readline from 'node:readline/promises';
+ import { fileURLToPath } from 'node:url';
+@@ -88,6 +97,8 @@ import {
+   summarizeFunctionLabels,
+ } from './lib/releasePlan.mjs';
+ import { executeReleasePlan } from './lib/releaseExecutor.mjs';
++import { TENANCY_SOURCE_FILE, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';
++import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+ import { releaseAccessVerdict } from './lib/callableAccess.mjs';
+ import { ensureCallableAccess } from './verify-callable-access.mjs';
+ 
+@@ -361,11 +372,45 @@ if (shipsFirst.length) console.log(`  First, each alone: ${shipsFirst.join(', ')
+ if (shipsEarly.length) console.log(`  Then, before the functions that write what they read: ${shipsEarly.join(', ')}. If one does not deploy, no later function group does.`);
+ if (shipsAfterChecks.length) console.log(`  After both checks, each alone, and only if every other function shipped and both passed: ${shipsAfterChecks.join(', ')}.`);
+ 
++// READINESS GATE, the plan's note: begin
++// The release that turns claimRequired on needs the district's readiness report (releaseReadinessGate.mjs).
++const readinessNeeded = readinessNeededForRelease({
++  headSource: fileAt('HEAD', TENANCY_SOURCE_FILE),
++  baseSource: fileAt(base, TENANCY_SOURCE_FILE),
++  shipsFunctions: plannedFunctions.length > 0,
++});
++if (readinessNeeded) {
++  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
++  console.log(`\n  This release turns claimRequired on. --execute is refused without --readiness <file>, made by:\n    ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
++}
++// READINESS GATE, the plan's note: end
++
+ if (!EXECUTE) {
+   console.log('\nPlan only. Re-run with --execute to deploy.');
+   process.exit(0);
+ }
+ 
++// READINESS GATE, the refusal: begin
++if (readinessNeeded) {
++  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
++  const readinessFile = option('readiness');
++  let readiness = null;
++  if (readinessFile) {
++    try {
++      readiness = JSON.parse(readFileSync(readinessFile, 'utf8'));
++    } catch {
++      readiness = 'unreadable';
++    }
++  }
++  const readinessProblems = readinessProblemsForRelease({ report: readiness, project: PROJECT, district: CURRENT_DISTRICT_ID, now: new Date() });
++  if (readinessProblems.length) {
++    fail(`this release turns claimRequired on, and it is refused: ${readinessProblems.join('; ')}. Nothing was deployed. `
++      + `Make the report and hand it in with --readiness <file>:\n  ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
++  }
++  console.log(`\n== Readiness report for "${CURRENT_DISTRICT_ID}" accepted (${readiness.checkedAt}): READY, judged with claimRequired on.`);
++}
++// READINESS GATE, the refusal: end
++
+ if (!flag('yes')) {
+   const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+   const answer = await prompt.question(`\nThis deploys to PRODUCTION (${PROJECT}). Type the project id to continue: `);
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 1157dbcf..6cfe763b 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -89,6 +89,7 @@ test('a district with everything in place: every line ready or noted, and the re
+     [23, 'the root administrator\'s staff record exists and carries this district', 'ready'],
+     // Line 24: every account labelled a teacher has a staff record carrying this district: READY.
+     [24, 'every staff account\'s own staff record carries this district', 'ready'],
++    [25, 'the scoped walks\' indexes are built', READINESS.NOTED],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -938,3 +939,42 @@ test('24. every staff account\'s own staff record: each account labelled a teach
+   assert.deepEqual(judged(undefined, { expect: { claimRequired: true } }).slice(0, 3), [24, READINESS.NOT_READY, `not counted. ${UNSEEN}`]);
+   assert.deepEqual(judged(undefined).slice(0, 2), [24, READINESS.NOTED]);
+ });
++
++test('the report says what claimRequired was judged as: the expected value when one is given, else this checkout\'s', () => {
++  // The release that turns claimRequired on reads this (scripts/lib/releaseReadinessGate.mjs).
++  const facts = READY_FACTS();
++  assert.deepEqual(readinessReport({ ...facts, expect: { claimRequired: true } }).judgedWith, { claimRequired: true });
++  assert.deepEqual(readinessReport({ ...facts, expect: { claimRequired: false }, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: true } } }).judgedWith, { claimRequired: false });
++  assert.deepEqual(readinessReport({ ...facts, expect: {}, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: true } } }).judgedWith, { claimRequired: true });
++  assert.deepEqual(readinessReport({ ...facts, expect: {}, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, claimRequired: false } } }).judgedWith, { claimRequired: false });
++});
++
++test('line 25, the scoped walks\' indexes: not read unless the project\'s list is handed in; then judged once scopeJobWalks will be on', () => {
++  const line25 = (facts) => readinessLines(facts).find((entry) => entry.number === 25);
++  const facts = READY_FACTS();
++  const scoped = (value) => ({ ...facts.switches, tenancy: { ...facts.switches.tenancy, scopeJobWalks: value } });
++  // No list handed in: noted, whatever the switch, so no report's verdict changes for want of a file.
++  for (const value of [true, false]) {
++    const entry = line25({ ...facts, switches: scoped(value) });
++    assert.equal(entry.status, READINESS.NOTED);
++    assert.match(entry.why, /^not read: the tool reads no index\. Hand in the project's own list \(--indexes <file>\) to have the 7 judged$/);
++  }
++  assert.equal(line25({ ...facts, walkIndexes: null }).status, READINESS.NOTED);
++  // All seven there and built.
++  const built = line25({ ...facts, walkIndexes: { readable: true, missing: [], building: [] } });
++  assert.deepEqual([built.status, built.why], [READINESS.READY, "all 7 are in the project's list and built"]);
++  // One missing, one still building: NOT READY once the switch will be on (this checkout's, or expected), noted before.
++  const short = { readable: true, missing: ['presence'], building: [{ collectionGroup: 'examSessions', state: 'CREATING' }] };
++  const on = line25({ ...facts, switches: scoped(true), walkIndexes: short });
++  assert.equal(on.status, READINESS.NOT_READY);
++  assert.match(on.why, /^missing: presence; not built yet: examSessions \(CREATING\)\. With scopeJobWalks on, each of those collections' scheduled job fails at its first run/);
++  assert.equal(line25({ ...facts, switches: scoped(false), walkIndexes: short }).status, READINESS.NOTED);
++  assert.equal(line25({ ...facts, switches: scoped(false), expect: { scopeJobWalks: true }, walkIndexes: short }).status, READINESS.NOT_READY);
++  assert.equal(line25({ ...facts, switches: scoped(true), expect: { scopeJobWalks: false }, walkIndexes: short }).status, READINESS.NOTED);
++  assert.equal(readinessReport({ ...facts, switches: scoped(true), walkIndexes: short }).ready, false);
++  // A file that is not the list is never in order.
++  for (const value of [true, false]) {
++    const entry = line25({ ...facts, switches: scoped(value), walkIndexes: { readable: false, missing: [], building: [] } });
++    assert.deepEqual([entry.status, entry.why], [READINESS.NOT_READY, "the file handed in (--indexes) is not the project's index list"]);
++  }
++});
+diff --git a/tests/platform/releaseReadinessGate.test.mjs b/tests/platform/releaseReadinessGate.test.mjs
+new file mode 100644
+index 00000000..6f6e6273
+--- /dev/null
++++ b/tests/platform/releaseReadinessGate.test.mjs
+@@ -0,0 +1,211 @@
++// The release that turns claimRequired on is refused without the district's readiness report
++// (scripts/lib/releaseReadinessGate.mjs, called by scripts/release-firebase.mjs before its first deploy).
++// Every condition is held here: no report, not a report, another project, another district, stale, dated
++// ahead, not judged with claimRequired on, NOT READY, and each of lines 21, 23 and 24 missing or not in order.
++// And the other half: a release that does not turn the switch on is asked for nothing.
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import test from 'node:test';
++
++import {
++  READINESS_MAX_AGE_MS, READINESS_MAX_AHEAD_MS, READINESS_REPORT_KIND, REQUIRED_LINES, TENANCY_SOURCE_FILE,
++  claimRequiredIn, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease,
++} from '../../scripts/lib/releaseReadinessGate.mjs';
++import { READINESS, READINESS_REPORT_KIND as THE_REPORTS_OWN_KIND } from '../../scripts/lib/districtReadiness.mjs';
++import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const NOW = new Date('2027-01-12T15:00:00.000Z');
++const ON = 'export const DISTRICT_TENANCY = Object.freeze({\n  stampNewWrites: true,\n  claimRequired: true,\n});\n';
++const OFF = ON.replace('claimRequired: true', 'claimRequired: false');
++const goodReport = (over = {}) => ({
++  kind: READINESS_REPORT_KIND,
++  district: 'tx-desoto',
++  project: 'demo-release',
++  checkedAt: '2027-01-12T09:00:00.000Z',
++  ready: true,
++  judgedWith: { claimRequired: true },
++  lines: [
++    { number: 5, topic: 'switches', status: 'noted', why: '' },
++    { number: 21, topic: 'the pair', status: 'ready', why: '' },
++    { number: 23, topic: 'the root administrator', status: 'ready', why: '' },
++    { number: 24, topic: 'every staff account', status: 'ready', why: '' },
++  ],
++  ...over,
++});
++const problems = (report) => readinessProblemsForRelease({ report, project: 'demo-release', district: 'tx-desoto', now: NOW });
++const withLine = (number, change) => goodReport({ lines: goodReport().lines.flatMap((entry) => (entry.number === number ? change(entry) : [entry])) });
++
++test('the switch is read from the switches file as each commit has it', () => {
++  assert.equal(claimRequiredIn(ON), true);
++  assert.equal(claimRequiredIn(OFF), false);
++  assert.equal(claimRequiredIn(null), null, 'a commit with no such file does not say');
++  assert.equal(claimRequiredIn('export const X = 1;\n'), null);
++  assert.equal(claimRequiredIn(`${ON}\n  claimRequired: false,\n`), null, 'said twice is not said');
++  assert.equal(claimRequiredIn('// claimRequired: true,\n'), null, 'a comment is not the switch');
++  // This checkout's own file reads as the running switch does: the reader and the code cannot part ways.
++  assert.equal(claimRequiredIn(readFileSync(TENANCY_SOURCE_FILE, 'utf8')), DISTRICT_TENANCY.claimRequired);
++});
++
++test('only the release that turns claimRequired on is asked for the report', () => {
++  const needed = (headSource, baseSource, shipsFunctions = true) => readinessNeededForRelease({ headSource, baseSource, shipsFunctions });
++  assert.equal(needed(ON, OFF), true, 'off before, on now, functions ship');
++  assert.equal(needed(ON, null), true, 'a base that does not say is read as off');
++  assert.equal(needed(ON, 'no switches here'), true);
++  assert.equal(needed(ON, ON), false, 'already on in the commit released over: every later release is as before');
++  assert.equal(needed(ON, OFF, false), false, 'no function ships, so the switch does not');
++  // With claimRequired off in the checkout, nothing is asked, whatever the base and whatever ships.
++  for (const base of [ON, OFF, null, 'x']) {
++    for (const ships of [true, false]) assert.equal(needed(OFF, base, ships), false);
++  }
++  assert.equal(needed(null, OFF), false, 'a checkout with no such switch has none to turn on');
++});
++
++test('a checkout several commits past the live build: asked when the switch went on anywhere in between, read by git as the tool reads it', (t) => {
++  // A history of six commits. The switch goes on in the fourth; other files change before and after it.
++  const repo = mkdtempSync(path.join(os.tmpdir(), 'release-readiness-'));
++  t.after(() => rmSync(repo, { recursive: true, force: true }));
++  const git = (...args) => {
++    const result = spawnSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@example.test', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@example.test' } });
++    assert.equal(result.status, 0, `git ${args.join(' ')}: ${result.stderr}`);
++    return result.stdout.trim();
++  };
++  // The release tool's own reader (scripts/release-firebase.mjs fileAt): a file as one commit has it, null when it has none.
++  const fileAt = (rev, file) => {
++    const result = spawnSync('git', ['cat-file', 'blob', `${rev}:${file}`], { cwd: repo, encoding: 'utf8' });
++    return result.status === 0 ? result.stdout : null;
++  };
++  const commit = (files, message) => {
++    for (const [file, text] of Object.entries(files)) {
++      mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
++      writeFileSync(path.join(repo, file), text);
++    }
++    git('add', '-A');
++    git('commit', '-q', '-m', message);
++    return git('rev-parse', 'HEAD');
++  };
++  git('init', '-q');
++  const commits = [
++    commit({ 'README.md': 'one\n' }, 'before the switches file exists'),
++    commit({ [TENANCY_SOURCE_FILE]: OFF }, 'the switch, off'),
++    commit({ 'README.md': 'two\n' }, 'something else'),
++    commit({ [TENANCY_SOURCE_FILE]: ON }, 'the switch on'),
++    commit({ 'README.md': 'three\n' }, 'something else after'),
++    commit({ [TENANCY_SOURCE_FILE]: `${ON}// a later comment\n` }, 'the file touched again, the switch still on'),
++  ];
++  const needed = (live, head) => readinessNeededForRelease({ headSource: fileAt(head, TENANCY_SOURCE_FILE), baseSource: fileAt(live, TENANCY_SOURCE_FILE), shipsFunctions: true });
++  const expected = [
++    // [the live build's commit, this checkout's commit, asked]
++    [0, 5, true], [1, 5, true], [2, 5, true], // live before the switch went on, the checkout five, four and three commits past it
++    [0, 3, true], [1, 3, true], [2, 3, true], [2, 4, true],
++    [3, 5, false], [4, 5, false], [3, 4, false], [5, 5, false], // live already has it on
++    [0, 2, false], [1, 2, false], [0, 1, false], // the checkout has it off
++    [0, 0, false], // no switches file at all
++    [5, 2, false], [3, 1, false], // releasing an older commit over a newer one turns nothing on
++  ];
++  for (const [live, head, asked] of expected) assert.equal(needed(commits[live], commits[head]), asked, `live ${live}, checkout ${head}`);
++  // A live commit this clone does not have reads as "does not say", so the report is asked for.
++  assert.equal(needed('0'.repeat(40), commits[5]), true);
++});
++
++test('a ready report for this project and district, made today and judged with claimRequired on, lets the release go', () => {
++  assert.deepEqual(problems(goodReport()), []);
++  // The root administrator's record naming another sound, active district is noted on line 23, not judged.
++  assert.deepEqual(problems(withLine(23, (entry) => [{ ...entry, status: READINESS.NOTED }])), []);
++  // A day old, to the millisecond, still passes; so does a clock a few minutes behind the report's.
++  assert.deepEqual(problems(goodReport({ checkedAt: new Date(NOW.getTime() - READINESS_MAX_AGE_MS).toISOString() })), []);
++  assert.deepEqual(problems(goodReport({ checkedAt: new Date(NOW.getTime() + READINESS_MAX_AHEAD_MS).toISOString() })), []);
++});
++
++test('each thing missing, mismatched or stale is a refusal', () => {
++  const refused = (report, pattern) => {
++    const found = problems(report);
++    assert.equal(found.length, 1, JSON.stringify(found));
++    assert.match(found[0], pattern);
++  };
++  refused(null, /no readiness report was given/);
++  refused(undefined, /no readiness report was given/);
++  refused('unreadable', /not a readiness report/);
++  refused([], /not a readiness report/);
++  refused(goodReport({ kind: 'something-else' }), /not a readiness report/);
++  refused(goodReport({ project: 'demo-other' }), /for the project "demo-other", and this release is to "demo-release"/);
++  refused(goodReport({ district: 'tx-other' }), /for the district "tx-other", and this release needs "tx-desoto"/);
++  refused(goodReport({ checkedAt: undefined }), /does not say when it was made/);
++  refused(goodReport({ checkedAt: 'yesterday' }), /does not say when it was made/);
++  refused(goodReport({ checkedAt: new Date(NOW.getTime() - READINESS_MAX_AGE_MS - 1).toISOString() }), /24 hours old, and a day is the most/);
++  refused(goodReport({ checkedAt: new Date(NOW.getTime() + READINESS_MAX_AHEAD_MS + 1).toISOString() }), /dated later than now/);
++  refused(goodReport({ judgedWith: { claimRequired: false } }), /not judged with claimRequired on/);
++  refused(goodReport({ judgedWith: undefined }), /not judged with claimRequired on/);
++  refused(goodReport({ ready: false }), /says NOT READY/);
++  refused(goodReport({ ready: 'true' }), /says NOT READY/);
++  for (const { number } of REQUIRED_LINES) {
++    refused(withLine(number, () => []), new RegExp(`has no line ${number}`));
++    refused(withLine(number, (entry) => [entry, entry]), new RegExp(`has no line ${number}`));
++    refused(withLine(number, (entry) => [{ ...entry, status: READINESS.NOT_READY }]), new RegExp(`line ${number} reads NOT READY`));
++  }
++  // Lines 21 and 24 are judged lines: noted is not in order for them.
++  refused(withLine(21, (entry) => [{ ...entry, status: READINESS.NOTED }]), /line 21 reads NOTED/);
++  refused(withLine(24, (entry) => [{ ...entry, status: READINESS.NOTED }]), /line 24 reads NOTED/);
++  assert.deepEqual(problems(goodReport({ lines: 'none' })), ['the report has no line 21', 'the report has no line 23', 'the report has no line 24']);
++});
++
++test('every problem is said, not only the first', () => {
++  const found = problems(goodReport({ project: 'demo-other', ready: false, judgedWith: { claimRequired: false } }));
++  assert.equal(found.length, 3);
++});
++
++test('the gate reads the report the readiness tool writes: the same mark, the same statuses, the three lines', () => {
++  assert.equal(READINESS_REPORT_KIND, THE_REPORTS_OWN_KIND);
++  assert.deepEqual(REQUIRED_LINES.map(({ number }) => number), [21, 23, 24]);
++  for (const { allowed } of REQUIRED_LINES) {
++    for (const status of allowed) assert.ok(Object.values(READINESS).includes(status), status);
++    assert.ok(!allowed.includes(READINESS.NOT_READY));
++  }
++  assert.equal(readinessCommandFor({ project: 'demo-release', district: 'tx-desoto' }),
++    'node scripts/district-readiness.mjs --district tx-desoto --project demo-release --expect claimRequired=true --json > readiness.json');
++});
++
++test('the release tool asks before anything deploys, and only inside the gate: without it, it is the tool it was', () => {
++  const source = readFileSync('scripts/release-firebase.mjs', 'utf8');
++  const marks = ['// READINESS GATE, the plan\'s note: begin', '// READINESS GATE, the plan\'s note: end', '// READINESS GATE, the refusal: begin', '// READINESS GATE, the refusal: end'];
++  const at = marks.map((mark) => {
++    assert.equal(source.split(mark).length, 2, mark);
++    return source.indexOf(mark);
++  });
++  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order');
++  const note = source.slice(at[0], at[1]);
++  const refusal = source.slice(at[2], at[3]);
++  // The refusal comes after the plan-only exit and before the project is confirmed, the gates run, or a step deploys.
++  const planOnly = source.indexOf('if (!EXECUTE) {');
++  assert.ok(at[1] < planOnly && planOnly < at[2]);
++  for (const later of ["if (!flag('yes'))", "gate('Deploy provenance", 'await executeReleasePlan(']) {
++    assert.ok(source.indexOf(later) > at[3], later);
++  }
++  assert.match(refusal, /fail\(`this release turns claimRequired on, and it is refused: /);
++  assert.match(refusal, /readinessProblemsForRelease\(\{ report: readiness, project: PROJECT, district: CURRENT_DISTRICT_ID, now: new Date\(\) \}\)/);
++  // Inside the gate, the one statement that runs for every release is the question itself; all else is under it.
++  const statements = (block) => executableSource(block).split('\n').filter((text) => /^\S/.test(text));
++  assert.deepEqual(statements(note).map((text) => text.replace(/\s+/g, ' ').trim()), ['const readinessNeeded = readinessNeededForRelease({', '});', 'if (readinessNeeded) {', '}']);
++  assert.deepEqual(statements(refusal).map((text) => text.replace(/\s+/g, ' ').trim()), ['if (readinessNeeded) {', '}']);
++  assert.match(note, /shipsFunctions: plannedFunctions\.length > 0,/);
++  assert.match(note, /headSource: fileAt\('HEAD', TENANCY_SOURCE_FILE\),\n  baseSource: fileAt\(base, TENANCY_SOURCE_FILE\),/);
++  // Outside the gate nothing names it but the two imports: with the gate's two blocks taken out, the tool's
++  // running code is the code it was before this patch, plus imports it does not use.
++  const outside = executableSource(`${source.slice(0, at[0])}${source.slice(at[1], at[2])}${source.slice(at[3])}`);
++  const naming = outside.split('\n').filter((text) => /readiness|CURRENT_DISTRICT_ID|resolveDistrictProfile|districtProfile|TENANCY_SOURCE_FILE|readFileSync/i.test(text));
++  assert.deepEqual(naming, [
++    "import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';",
++    "import { TENANCY_SOURCE_FILE, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';",
++    "import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';",
++  ]);
++  // The district is asked of the profile module, under the question, in each block: never of the raw records
++  // (tests/platform/districtNameGuard.test.mjs), and never for a release that is not asked for a report.
++  for (const block of [note, refusal]) {
++    assert.equal(block.split('\n  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;\n').length, 2);
++    assert.equal(block.split('resolveDistrictProfile').length, 2);
++  }
++  assert.doesNotMatch(source, /districtProfileData/);
++});
+diff --git a/tests/platform/scopedWalkIndexes.test.mjs b/tests/platform/scopedWalkIndexes.test.mjs
+new file mode 100644
+index 00000000..07855116
+--- /dev/null
++++ b/tests/platform/scopedWalkIndexes.test.mjs
+@@ -0,0 +1,78 @@
++// The seven indexes the scoped walks ask by (scripts/lib/scopedWalkIndexes.mjs), as readiness line 25 judges
++// the project's own list: the seven are the ones firestore.indexes.json declares and the ones the walks' test
++// names; a list with all seven built is in order; one missing, one still building, one with its fields in
++// another order, and a file that is no list, each is said.
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++
++import { SCOPED_WALK_INDEXES, judgeScopedWalkIndexes } from '../../scripts/lib/scopedWalkIndexes.mjs';
++
++const declared = JSON.parse(readFileSync('firestore.indexes.json', 'utf8')).indexes;
++// The project's list as Google prints it: a name, the scope, the fields with __name__ added last, and a state.
++const listedAs = ({ collectionGroup, fields }, { state = 'READY', id = 'CICAgOjXh4EK' } = {}) => ({
++  name: `projects/demo-indexes/databases/(default)/collectionGroups/${collectionGroup}/indexes/${id}`,
++  queryScope: 'COLLECTION',
++  fields: [...fields.map((fieldPath) => ({ fieldPath, order: 'ASCENDING' })), { fieldPath: '__name__', order: 'ASCENDING' }],
++  state,
++});
++const ALL = () => SCOPED_WALK_INDEXES.map((index) => listedAs(index));
++
++test('the seven are declared in firestore.indexes.json, each district first, and are the walks the walks\' own test names', () => {
++  assert.equal(SCOPED_WALK_INDEXES.length, 7);
++  assert.equal(new Set(SCOPED_WALK_INDEXES.map(({ collectionGroup }) => collectionGroup)).size, 7);
++  for (const { collectionGroup, fields, job } of SCOPED_WALK_INDEXES) {
++    assert.equal(fields[0], 'district', collectionGroup);
++    assert.match(job, /^[a-z][A-Za-z]+$/);
++    const same = declared.filter((index) => index.collectionGroup === collectionGroup && index.queryScope === 'COLLECTION'
++      && JSON.stringify(index.fields.map((field) => [field.fieldPath, field.order])) === JSON.stringify(fields.map((fieldPath) => [fieldPath, 'ASCENDING'])));
++    assert.equal(same.length, 1, `${collectionGroup}: declared once, in this order`);
++  }
++  // tests/platform/jobWalkIndexes.test.mjs holds each walk's source to its row; this list names the same collections.
++  const walksTest = readFileSync('tests/platform/jobWalkIndexes.test.mjs', 'utf8');
++  const named = [...walksTest.slice(walksTest.indexOf('const WALKS = ['), walksTest.indexOf('];', walksTest.indexOf('const WALKS = ['))).matchAll(/^\s+\['([A-Za-z]+)',/gm)].map((match) => match[1]);
++  assert.deepEqual([...named].sort(), SCOPED_WALK_INDEXES.map(({ collectionGroup }) => collectionGroup).sort());
++});
++
++test('all seven in the project\'s list and built: nothing missing, nothing building', () => {
++  assert.deepEqual(judgeScopedWalkIndexes(ALL()), { readable: true, missing: [], building: [] });
++  // Other indexes in the list change nothing.
++  const more = [...ALL(), listedAs({ collectionGroup: 'assignments', fields: ['district', 'dueAt'] }), listedAs({ collectionGroup: 'presence', fields: ['classId', 'updatedAt'] }, { state: 'CREATING' })];
++  assert.deepEqual(judgeScopedWalkIndexes(more), { readable: true, missing: [], building: [] });
++});
++
++test('one missing is named; one not built yet is named with its state', () => {
++  for (const [at, wanted] of SCOPED_WALK_INDEXES.entries()) {
++    const without = ALL().filter((_, index) => index !== at);
++    assert.deepEqual(judgeScopedWalkIndexes(without), { readable: true, missing: [wanted.collectionGroup], building: [] });
++    const creating = ALL().map((entry, index) => (index === at ? { ...entry, state: 'CREATING' } : entry));
++    assert.deepEqual(judgeScopedWalkIndexes(creating), { readable: true, missing: [], building: [{ collectionGroup: wanted.collectionGroup, state: 'CREATING' }] });
++  }
++  assert.deepEqual(judgeScopedWalkIndexes([]), { readable: true, missing: SCOPED_WALK_INDEXES.map(({ collectionGroup }) => collectionGroup), building: [] });
++  const stateless = ALL().map((entry, index) => (index === 0 ? { ...entry, state: undefined } : entry));
++  assert.deepEqual(judgeScopedWalkIndexes(stateless).building, [{ collectionGroup: SCOPED_WALK_INDEXES[0].collectionGroup, state: 'not said' }]);
++});
++
++test('an index that is not the walk\'s is not counted for it', () => {
++  const presence = SCOPED_WALK_INDEXES.find(({ collectionGroup }) => collectionGroup === 'presence');
++  const others = ALL().filter((entry) => !entry.name.includes('/presence/'));
++  const cases = {
++    'the date before the district': listedAs({ collectionGroup: 'presence', fields: [...presence.fields].reverse() }),
++    'a field more': listedAs({ collectionGroup: 'presence', fields: [...presence.fields, 'classId'] }),
++    'the district alone': listedAs({ collectionGroup: 'presence', fields: ['district'] }),
++    'a collection group index': { ...listedAs(presence), queryScope: 'COLLECTION_GROUP' },
++    'the date descending': { ...listedAs(presence), fields: [{ fieldPath: 'district', order: 'ASCENDING' }, { fieldPath: 'updatedAt', order: 'DESCENDING' }, { fieldPath: '__name__', order: 'DESCENDING' }] },
++    'an array field': { ...listedAs(presence), fields: [{ fieldPath: 'district', arrayConfig: 'CONTAINS' }, { fieldPath: 'updatedAt', order: 'ASCENDING' }] },
++  };
++  for (const [name, entry] of Object.entries(cases)) {
++    assert.deepEqual(judgeScopedWalkIndexes([...others, entry]), { readable: true, missing: ['presence'], building: [] }, name);
++  }
++  // Two of the same, one built: built.
++  assert.deepEqual(judgeScopedWalkIndexes([...others, listedAs(presence, { state: 'CREATING', id: 'A' }), listedAs(presence, { id: 'B' })]), { readable: true, missing: [], building: [] });
++});
++
++test('what is not the project\'s list is said to be unreadable, never read as "all missing" or "all there"', () => {
++  for (const notAList of [null, undefined, 'text', 7, {}, { indexes: [] }, [null], ['x'], [{}], [{ name: 'projects/p/databases/(default)' }], [...ALL(), { collectionGroup: 'presence' }]]) {
++    assert.deepEqual(judgeScopedWalkIndexes(notAList), { readable: false, missing: [], building: [] }, JSON.stringify(notAList));
++  }
++});
+-- 
+2.43.0
+

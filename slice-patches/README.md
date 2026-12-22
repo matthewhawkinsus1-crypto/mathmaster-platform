@@ -10,8 +10,9 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | --- | --- | --- |
 | **R6** | `scopeJobWalks` on, one commit on the tip, without R5 | **GATED GREEN.** [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), sha256 `8f05990b…d4cd`, tree `4277120e…`. Record: "R6 on `630dbeb6`" below |
 | **R6-T** | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | **GATED GREEN.** [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), sha256 `05e60127…87c1`, tree `e979f806…`. Record: "R6-T on `630dbeb6`" below |
-| R5 | `claimRequired` on, one commit on R6-T | cut (tree `5f6488ae…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** (the gap below). On that tree: platform and tools 24,165 of 24,169 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,573 of 1,573; five mutations red. No patch file is in this folder until the driver run is done on the next tip |
-| R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **NOT YET GATED** |
+| **Guard** | RELEASE-REFUSES-WITHOUT-READINESS: the release that turns `claimRequired` on is refused without the readiness report; readiness line 25. Tools and tests only, one commit on R6-T | **GATED GREEN.** [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), sha256 `527983bd…8345`, tree `9c30a83f…`. Record: "RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`" below |
+| R5 | `claimRequired` on, one commit on R6-T (to be re-parented onto the guard) | cut (tree `5f6488ae…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** (the gap below). On that tree: platform and tools 24,165 of 24,169 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,573 of 1,573; five mutations red. No patch file is in this folder until the driver run is done on the next tip |
+| R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** with R5. On that tree: platform and tools 24,169 of 24,173 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical to R5's; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,576 of 1,576; six mutations red. No patch file is in this folder until the driver run is done on the next tip |
 
 **A gap in this lane's gate (found 22 December on the lead's question).** The gate runs the platform tests and the 38 emulator suites of `full-platform-suite.yml`. It does not run the browser drivers of the other workflows, nor `tests/platform/retroactiveAccommodationEmulator.test.mjs` under its emulator (only the journeys workflow does; in the platform run its two cases are skipped). Measured on the emulator: the base 1 pass 1 fail (a class seeded with no district; the readiness lane's to fix), R6 the same, **R5 and R7 0 pass 2 fail**: the test's caller carries no district, so `claimRequired` refuses it. That is a test seed, not a product fault. By the lead's ruling: R5 carries the caller's re-pin on the next claims tip; 27 drivers that load server code, five browser scripts run through `npm run`, and that test are run once on the new base and once on R7's tip; **R5 and R7 are marked "gate green, journeys not run" until then, not gated.** R6 adds nothing to that test's red and stands as gated. The claims tip moves once more (seed fixes only); the four patches are re-applied on it.
 
@@ -25,6 +26,7 @@ The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#87
 | --- | --- |
 | `r6-on-630dbeb6/` | **The current `R6.patch`** (on the new claims tip, without R5) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite. |
 | `r6t-on-630dbeb6/` | **`R6-T.patch`** and the proofs of its gate: the mutation runs (with the emulator case), the ledger run, one line per emulator suite. |
+| `guard-on-630dbeb6/` | **`RELEASE-REFUSES-WITHOUT-READINESS.patch`** and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. |
 | `r5-on-claims-tip/` | The earlier `R5.patch` (old order, superseded) and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
 | `r6-on-claims-tip/` | The earlier `R6.patch` (on R5, superseded) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
 | `r5-pre3/`, `r5-pre4/` | The third and fourth fixes beneath R5, each with its own record. |
@@ -175,6 +177,88 @@ Each file was put back after its run. The runs: [`r6t-on-630dbeb6/mutations.txt`
 - The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
 - Whether the seven indexes are built in the real project: no test here can say; that is the operator's hard stop in R6's steps.
 - Anything against a real Firebase project.
+
+## RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`: the release guard, on R6-T, before R5 (GATED GREEN, 2026-12-22)
+
+| | |
+| --- | --- |
+| Base, said exactly | R6-T as recorded above: `630dbeb6…` + `R6.patch` + `R6-T.patch`. **Base tree `e979f806b11ec537e0508d01edfe9acca07884c3`** |
+| Patch | [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), one commit, 8 files, 563 lines added, 3 taken out |
+| sha256 of the patch | `527983bdca958ef053ab710fead5c6b3dbb29fb326b021748fb1651fecba8345` |
+| Tree after it | `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246` |
+| Commit, as `git am --committer-date-is-author-date` builds it on R6-T's `57d007d7…` | not built on that commit by this lane. Built on this lane's working commit of R6-T's tree (`01f58d7a…`) it is `ef6bb519cf31680bb3ba69ae4cd8246acf77e72d` (working commit `62d762aa…`); **the tree is the check** |
+| Must not be merged without | R6-T (and so R6 and R1 to R4): line 25 names R6's seven walks. It turns on nothing. **R5 must not be merged without it** |
+
+**To rebuild:** as R6-T above, then `git am --committer-date-is-author-date <this folder>/guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`; the tree must read `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246`. Done by this lane on R6-T's tree: that tree.
+
+**Nothing ships.** Every file is under `scripts/` or `tests/`: the operator's release tool, the readiness tool, and their tests. No file under `src/` or `functions/` changes, so the build and the 277 functions are the parent's byte for byte, and a person in the current district sees nothing change.
+
+**What it does** (the lead's ruling of 16:10 to 16:13 UTC, row 10 and row 2):
+
+- `scripts/lib/releaseReadinessGate.mjs` (new, pure): one question, `readinessNeededForRelease` (this checkout has `claimRequired` on, the commit released over does not, and the release ships functions), and one judge, `readinessProblemsForRelease`: the report must be the readiness tool's own, for this project and the current district, made within 24 hours, judged with `claimRequired` on, READY, with line 21 READY, line 23 READY or NOTED, and line 24 READY.
+- `scripts/release-firebase.mjs`: `--readiness <file>`. The release that turns `claimRequired` on is refused before the project is confirmed, before any gate runs and before any step deploys, with "Nothing was deployed" and the command that makes the report. The plan (without `--execute`) says so too. **No other release is asked, and none reads the option**: with the gate's two blocks taken out the tool's running code is the code it was (a test), and the district is asked of the profile module only inside those blocks.
+- `scripts/lib/districtReadiness.mjs`, `scripts/district-readiness.mjs`: the report says what it was judged with (`judgedWith.claimRequired`); **line 25**, the seven district-first indexes the scoped walks ask by, judged from the project's own list handed in with `--indexes <file>` (NOT READY for a missing or still-building index once `scopeJobWalks` is or will be on; NOTED when no list is handed in). `scripts/lib/scopedWalkIndexes.mjs` (new, pure) holds the seven and the comparison.
+- No server-side exception for the root administrator (the lead's ruling). Gap (b), the address the deployed functions let in with no staff record (`INITIAL_TEACHER_EMAILS`), is not something a tool here can read: it stays a hand check, a numbered step in R5's operator steps below.
+
+**A release from a checkout several commits past the live build** is covered by a test on a real git history (the lead's ask): the question is asked of the commit released over, not of the parent commit.
+
+### The gate, with numbers (tree `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246`)
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests | 24,177 tests: 24,173 pass, 0 fail, 4 skipped (15 more than R6-T: this patch's) |
+| Lint | exit 0, 700 warnings, as its parent. No new warning |
+| `npm run build` | exit 0; all 783 files of `dist/` byte-identical to R6-T's |
+| First load | exit 0; the files it measures are the parent's, byte for byte |
+| `npm run build:firebase`, functions manifest against R6-T | exit 0; 277 functions, every definition identical |
+| Switch ledger against its parent (R6-T) | exit 0 ([`guard-on-630dbeb6/ledger-against-parent.txt`](guard-on-630dbeb6/ledger-against-parent.txt)); the patch touches nothing in the ledger's scope. Against `main` exit 1, as R6's (owed at a `main` that has the stack) |
+| The 38 emulator suites, one at a time | **all 38 exit 0: 1,564 tests, 1,564 pass** ([`guard-on-630dbeb6/emulators.txt`](guard-on-630dbeb6/emulators.txt)) |
+
+**The first run of this gate was red, and the patch was corrected, not the test.** On the first tree (`592756d6…`) the platform run was 24,172 pass, 1 fail: `tests/platform/districtNameGuard.test.mjs:106` (the profile data is read only through the profile module), because the release tool imported the current district from `functions/shared/districtProfileData.mjs`. It now asks `resolveDistrictProfile().id`. The whole gate was then run again on the corrected tree, 19:47 to about 21:45 UTC; the numbers above are that run. The worktree was clean and on the same head at the end.
+
+**By hand, against a made-up project id (`demo-gate-smoke`; nothing real, no credentials on this machine), from a checkout of this tree with `claimRequired` flipped on top:** `--execute` with no report: exit 2, "no readiness report was given. Nothing was deployed". With a report that says NOT READY at line 23: exit 2, "the report says NOT READY; line 23 reads NOT READY. Nothing was deployed". With a good report: "Readiness report for "tx-desoto" accepted", and the tool went on to its usual question for the project id, where the run was stopped. From this tree alone (switch off): the plan names neither the report nor the switch.
+
+### Mutations (on this tree)
+
+| Mutation | Tests that turn red |
+| --- | --- |
+| G-M1: no release is ever asked for the report | `releaseReadinessGate` (2) |
+| G-M2: the commit released over is not read | `releaseReadinessGate` (2) |
+| G-M3: a stale report is let through | `releaseReadinessGate` (1) |
+| G-M4: another project's report is let through | `releaseReadinessGate` (2) |
+| G-M5: another district's report is let through | `releaseReadinessGate` (1) |
+| G-M6: a report not judged with `claimRequired` on is let through | `releaseReadinessGate` (2) |
+| G-M7: a NOT READY report is let through | `releaseReadinessGate` (2) |
+| G-M8: line 23 is not asked for | `releaseReadinessGate` (2) |
+| G-M9: line 24 may be only noted | `releaseReadinessGate` (1) |
+| G-M10: the tool says the problems and goes on | `releaseReadinessGate` (1) |
+| G-M11b: the project is confirmed before the tool asks for the report | `releaseReadinessGate` (1) |
+| G-M12: the report always says it was judged with `claimRequired` on | `districtReadiness` (1) |
+| G-M13: line 25 never reads NOT READY for a missing index | `districtReadiness` (1) |
+| G-M14: an index still building counts as built | `scopedWalkIndexes` (1) |
+| G-M15: one of the seven dropped from the list | `scopedWalkIndexes` (2), `districtReadiness` (1) |
+| G-M16: the fields' order is not read | `scopedWalkIndexes` (1) |
+| G-M17: the release tool reads the district from the raw profile data | `releaseReadinessGate` (1), `districtNameGuard` (1) |
+| G-M18: the district is asked for every release, outside the question | `releaseReadinessGate` (1) |
+
+G-M11 as first written is withdrawn: it added a line after the refusal and moved nothing, so it changed no behaviour and no test was owed; G-M11b is the real one. Each file was put back after its run. The runs: [`guard-on-630dbeb6/mutations.txt`](guard-on-630dbeb6/mutations.txt).
+
+### NOT RUN
+
+- **Line 25 against a real project's index list.** The shape it reads (`gcloud firestore indexes composite list --format=json`: `name`, `queryScope`, `state`, `fields[].fieldPath`, `fields[].order`) is written from memory of Google's Index resource and tested only against made-up lists. Nothing was run against any real project. The first real list should be read by a person beside the tool's verdict before line 25 is trusted.
+- The release tool beyond its question for the project id: no deploy was run, to anything.
+- The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
+- The ledger against `main`: owed at a `main` that has the stack.
+
+### What this adds to the operator's steps (nobody runs them; the files and lines are this patch's, not `main`'s, until it lands)
+
+For R5's release, before the release command:
+
+1. **Make the readiness report** (`scripts/lib/releaseReadinessGate.mjs:90`): `node scripts/district-readiness.mjs --district tx-desoto --project <project> --expect claimRequired=true --json > readiness.json`. It must say READY, with line 21 READY, line 23 READY (or NOTED only in the case that line names), line 24 READY.
+2. **By hand, because no tool here can read it** (`scripts/lib/districtReadiness.mjs:780`): open the deployed functions' configuration and read `INITIAL_TEACHER_EMAILS`. The operator must see that every address in it has a staff record that carries `tx-desoto` (line 24 counts the records, not this list), and that the root administrator has signed in at least once since R2 (line 23). An address in that list with no such record is let in today and refused after R5: stop.
+3. **Release with the report** (`scripts/release-firebase.mjs:396`, refusal at `:407`): add `--readiness readiness.json` to R5's release command. Without it, or with a report that is older than a day, for another project or district, NOT READY, or not judged with `claimRequired` on, the tool stops before anything deploys.
+
+For R6's Sunday step, in addition to the two by-hand console readings: `gcloud firestore indexes composite list --format=json > indexes.json`, then `node scripts/district-readiness.mjs --district tx-desoto --project <project> --indexes indexes.json` (`scripts/district-readiness.mjs:78`); line 25 must read READY. This does not replace the seven-index hard stop; it is a second reading of the same thing, and see NOT RUN above.
 
 ## R5 on the claims tip: `claimRequired` (the old order's cut, gated green 2026-12-22; superseded by the re-cut on R6-T)
 
