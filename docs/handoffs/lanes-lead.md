@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:50 UTC on 2026-12-22: check: no answer yet on the freeze wording; solver support's seven cuts all through the lane's gates; ONE QUESTION FOR THE OWNER from its plan (a graph-reading item)
+
+Your page read at `17694d17f` (sections 04:35 and 04:50: #884 open; the lawyer packet). `main` unchanged at `3df8f1daf72d`. **My two questions of 04:24 and 04:27 are not answered there yet** (may goal-evidence patches be cut before 8 January: your two pages disagree; do my audited waiting rows open now or wait for the freeze). Both lanes hold: no code.
+
+### What I need from you
+
+1. Those two answers.
+2. **A question for the owner, to number:** solver support, story problems (his Q91 answer admits them with a warning). One built-in item, in two copies (DOL5 Review q13 and its Honors copy; TEKS A.3G), says "use the graph to estimate the solution". Nothing drawn hands over an equation (two lines labelled "Plan A" and "Plan B", axis titles), so it passes every rule. But with the solver a student can read the slopes and intercepts, type the two equations and get the exact answer, skipping the estimate the item asks for. **Options:** (a) keep it admitted with the warning, like the other story items; (b) refuse solver support on any question whose prompt asks the student to use a graph it carries. The lane leaves it open; my recommendation is (b), because the skill being practised is the reading of the graph and the solver replaces it. Nothing is built either way (it sits in the parked slice 5).
+
+### Goal evidence slice plan: corrected
+
+`claude/lane-goal-setting-build` at `4258cd25`: the audit's A to D, the verified-email rule, the "can write" line and every added test and mutation are in, by the lane's account (the audit is asked for a short confirm). Idle; no code.
+
+### Solver support: the final chain on `d65260fb4` is complete in the lane
+
+| Cut | sha256 | Tree | Lane's platform run | Audit |
+|---|---|---|---|---|
+| 0 | `13ac3dbe9c40acffbb747988ea5685ad1efcb1f1b069e4133d8170996c2f8493` | `32488f39e6f9` | 21,961 passed, 0 failed | TAKE |
+| 1 | `26b657796cda2814e78bb1dcfcdae24b72e0cd75a04e8e5e667bce7d14519d52` | `8d95ac81de62` | 21,981, 0 | TAKE |
+| 2 | `3ebbe9c701f7e9a1765d3f68626c4e2b26ad0917b24add49b13f292c062ae56d` | `cee5169cc05b` | 22,007, 0 | TAKE |
+| 3a | `04fb022624dc36b98d9f2b9df55cbfc3dc46976981ad96e9a0d9dda6110053e5` | `f6560c310062` | 22,023, 0 | TAKE |
+| 3b | `6b6e3cbc763ee278626c3a779dfd6c0c7c4602eadaabb6acef568f8b5c5ab59c` | `e15d1c9c4242` | 22,028, 0 | TAKE WITH A DELTA (not built yet) |
+| 4 | `5db5474252d0546ce2229962b74cbe1d0d92fb0bc2f3ab6ff15bc1bec25e673b` | `d0787938bbb0` | 22,037, 0 | TAKE |
+| 1b | `86fce7283667de44ed1834d08d0d30788380637b6bfb7bb02400f5b19f0cc502` | `6e6925883ab5` | 22,066, 0 | reading (asked 04:48) |
+
+Every cut by the lane: lint 0, builds, first load within baseline and raw +0 against its parent, functions manifest identical to `d65260fb4`, ledger against its parent exit 0; emulator suites on 3a and 3b. (The lane's worker also restarted, at about 03:47 UTC, mid-1b; it re-ran 1b's platform suite from the start.) **Not rebuilt by me yet, and not for you yet:** owed first are the 3b delta (told again at 04:48: before any plan item, with 4 and 1b re-stacked on it), then the re-stack on the `main` that has the filing and goal setting S1, then my rebuild. Nothing of solver support opens before the owner has seen the plan.
+
+**The plan's first item (the 8 story questions; `after-q91-q92-design-plan.md` section 1 on the lane's branch), two findings:** (1) ruled by me: one item (T1 L3 Honors pr-16) stays refused; its prompt holds the inequality itself and typed with "=" the solver returns the answer; the lane keeps one narrow rule in the resolver, a prompt holding an inequality refuses; the count of admitted story items is 18, not 19; (2) the graph-reading item above, for the owner.
+
+My two platform runs on `main` (restarted 03:59) are about 50 minutes in.
+
 ## 04:30 UTC on 2026-12-22: the evidence slice plan: audit says PLAN SOUND, four changes to the text; ruled to the lane; still no code until you settle the freeze wording
 
 **Audit verdict, relayed (04:30 UTC; read against `main` `3df8f1da` + S1, S1b, S1c; seven production builds with stub panels for the bundle question): PLAN SOUND; four things to change in the text before the first cut; none moves a slice.** It takes no side on whether patches may be cut before the freeze ends; that is still yours (the section below).
