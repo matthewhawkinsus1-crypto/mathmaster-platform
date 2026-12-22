@@ -1,0 +1,8 @@
+// The teacher in the new view, after the student worked with the new tools. STATE = the school with that work in it.
+import { check, controls, done, newTeacher, press, rail, school, settle, shot, teacher, words } from './lib.mjs';
+const page = await teacher(await school(), { reset: false }); await newTeacher(page).catch(() => {});
+const run = async (name, work) => { try { await work(); } catch (error) { check(false, name, error.message.split('\n')[0]); await shot(page, `${name.replace(/\W+/g, '-')}-stopped`); } };
+await run('gradebook', async () => { await page.getByRole('combobox').first().selectOption({ label: 'Algebra II — Period 3' }); await settle(page); await rail(page, 'Grading'); await settle(page, 2000); await shot(page, 'grading'); await page.getByRole('button', { name: 'Gradebook', exact: true }).first().click().catch(() => {}); await settle(page, 1500); await shot(page, 'gradebook'); console.log((await words(page)).slice(0, 1500)); });
+await run('student', async () => { await rail(page, 'Students'); await page.getByPlaceholder('Search student or class').fill('Adler, Kai').catch(() => {}); await page.getByPlaceholder('Search student or class').fill('Adler'); await settle(page); await press(page, /Adler, Kai/); await settle(page, 2500); await shot(page, 'student'); console.log((await controls(page)).slice(8).join(' | ')); });
+await run('work', async () => { await page.locator('li, tr, article, div').filter({ hasText: 'New Tools Tour' }).filter({ has: page.getByRole('button', { name: /Work/ }) }).last().getByRole('button', { name: /Work/ }).first().click({ timeout: 10000 }); await settle(page, 2500); await shot(page, 'work'); console.log((await words(page)).slice(-2500)); });
+await done();

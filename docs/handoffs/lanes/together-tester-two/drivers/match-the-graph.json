@@ -1,0 +1,106 @@
+{
+ "schemaVersion": 5,
+ "assignment": {
+  "title": "Match the Graph",
+  "courseId": "algebra2",
+  "folder": "Algebra II",
+  "instructionalPurpose": "lesson",
+  "gradingPurpose": "classwork"
+ },
+ "toolPolicy": {
+  "calculator": "none"
+ },
+ "variantPolicy": {
+  "mode": "shared"
+ },
+ "sections": [
+  {
+   "id": "classwork",
+   "role": "classwork",
+   "title": "Classwork",
+   "questions": [
+    {
+     "questionId": "tour-grab-1",
+     "standard": "A2.6C",
+     "alignments": [
+      {
+       "framework": "teks",
+       "code": "A2.6C",
+       "role": "primary"
+      }
+     ],
+     "prompt": "Match the target graph of a transformed absolute value function.",
+     "studentActions": [
+      "analyzeTransformations"
+     ],
+     "transformation": {
+      "mode": "match"
+     },
+     "family": "absolute",
+     "target": {
+      "a": 0.5,
+      "h": 3,
+      "k": -2
+     },
+     "initial": {
+      "a": 1,
+      "h": 0,
+      "k": 0
+     },
+     "graphBounds": {
+      "xMin": -8,
+      "xMax": 8,
+      "yMin": -8,
+      "yMax": 8
+     },
+     "dok": 2,
+     "difficultyBand": 2
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "role": "practice",
+   "title": "Practice",
+   "questions": [
+    {
+     "questionId": "tour-grab-2",
+     "standard": "A2.6C",
+     "alignments": [
+      {
+       "framework": "teks",
+       "code": "A2.6C",
+       "role": "primary"
+      }
+     ],
+     "prompt": "Below is the graph of y=|x|. Translate it to make the graph of y=|x+2|−4.",
+     "studentActions": [
+      "analyzeTransformations"
+     ],
+     "transformation": {
+      "mode": "match"
+     },
+     "family": "absolute",
+     "target": {
+      "a": 1,
+      "h": -2,
+      "k": -4
+     },
+     "initial": {
+      "a": 1,
+      "h": 0,
+      "k": 0
+     },
+     "graphBounds": {
+      "xMin": -8,
+      "xMax": 8,
+      "yMin": -8,
+      "yMax": 8
+     },
+     "dok": 2,
+     "difficultyBand": 2
+    }
+   ]
+  }
+ ]
+}

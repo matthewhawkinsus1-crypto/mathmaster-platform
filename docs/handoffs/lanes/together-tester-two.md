@@ -2,6 +2,25 @@
 
 Branch `claude/lane-together-tester-two`. Base: `main` `3c11bfcefb1f` (tree `ea6e56bc51e6`). Newest first. No product patch is cut here. The assembled trees live in scratch and are not pushed. Drivers and pictures: `docs/handoffs/lanes/together-tester-two/`.
 
+## Step 3: the walk, every switch on
+
+Demo school, 1366 by 768, no touch screen, the school's own clock (a December Wednesday morning). Teacher Elena Navarro in the new teacher view; students Kai Adler and Quinn Adler (Algebra II, Period 3) in the new student view. A scratch-only change lets the school open (F0). `new-tools-tour.json` is a lesson I wrote for the walk: two graph matches and five Shapes questions.
+
+| Step | Result |
+|---|---|
+| Sign in; new teacher Home; a class; Students; Library | Works |
+| Assign a Library lesson to Algebra I, Period 1 | Works to the end |
+| Upload the new-tools lesson, review it, give it to Algebra II, Period 3 | Works |
+| Grab the Graph by mouse: a wrong try, then right | Marked "Not quite", then "Correct!" (F3, F4) |
+| Shapes by mouse: place the image and write the rule (wrong, then right), name the moves | All marked correct at the end |
+| Plane Space by mouse: Build it, Turn the planes, in the demo's own 3x3 Systems lesson | Both marked correct (F1, F2) |
+| Each of those six by keyboard alone | All marked correct |
+| The teacher: gradebook, the student's work, the inspector on all six | Right credit; the answers are in words a teacher can read |
+| Mastery | Opens on another course than the class (polish row) |
+| Dark theme; Larger text | Every tool opens; F1 and F2 are worse with Larger text |
+| A secure Test in the new student view | Not walked by me yet: the frame lane's own driver is running on the tree with everything on |
+| A data display | Not reached yet: My Math Path has no published practice in the demo school. Needs the emulator rig |
+
 ## Step 2, part one: every switch OFF
 
 Every built site here was built once, with one fixed build stamp.
@@ -13,11 +32,15 @@ Every built site here was built once, with one fixed build stamp.
 | The whole tree against `main` | 48 files changed, 4 added: the teacher patches P1 to P25 as well, some of which show in the classic view on purpose (P25) |
 | First load, whole tree against `main`, gzip | sign-in 0; student Home +2; teacher Home -101 |
 
+**Full platform suite, all off, on the first tree `16ebfd9e313f`: 22,499 tests, 22,491 passed, 6 failed, 2 skipped, exit 1.** Bisected: four came with Plane Space (three fixed by its newest cut, M6 is left), one was my own joining of two import lines (fixed in my tree; a test reads them as two lines), one is M7. **Not re-run on the newer tree**; the files of those six were, with two red (M6, M7).
+
 Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The switch ledger exits 1 (finding M2).
 
 ## Step 1: what is in the tree
 
-**All six switches can be built, and are in one tree.** Product tree `cfb58c4d3a13`. With the demo school on it (test files only, the six-lesson Library): `16ebfd9e313f`. Every patch's sha256 matched its lane's page, and each stack, rebuilt alone on its own base, gave the lane's stated tree.
+**Rebuilt at about 22:55 UTC with Plane Space patches 2 to 7 and the 8.10C drafts as re-cut that evening; nothing else had moved.** Product tree now `d7e0b54b5bc7`, with the demo school `e63afc07170e`; five switches on, `694cb12562bf`. The table below is the first assembly; the order is the same.
+
+**All six switches can be built, and are in one tree.** First product tree `cfb58c4d3a13`. With the demo school on it (test files only, the six-lesson Library): `16ebfd9e313f`. Every patch's sha256 matched its lane's page, and each stack, rebuilt alone on its own base, gave the lane's stated tree.
 
 | Order | What | From | Tree after | Turned on by |
 |---|---|---|---|---|
@@ -31,17 +54,49 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 
 ## Findings
 
+### What a visitor sees
+
+Every one: demo school, 1366 by 768. "All off" is my tree with every build switch off.
+
+| # | Rate | Switches | What a visitor sees |
+|---|---|---|---|
+| F0 | BLOCKER, for the demo school only | `PLANE_SPACE` alone is enough. Fine with all off, and with the other four on | **The demo school does not open.** A blank page for the teacher, and for a student in either view. The seed has to make up class work for the two questions that became Plane Space, and stops: "no way to answer a planeSpace question" (`demoSchoolAlgebraTwo.js`, `demoResponse`). With an answer given for them (scratch only) all three open |
+| F1 | SERIOUS | New student view and `PLANE_SPACE` together. Not in today's view | **In "Build it", the words naming the four number controls are hidden under the minus buttons**: "x nu", "eq". The words end at 852, the button begins at 820. [Picture](together-tester-two/pictures/F1-build-it-labels-under-buttons.png) |
+| F2 | SERIOUS | The same pair | **"Turn the planes" opens with Submit below the screen** (764 to 808 of 768), with Start over and Sound. In today's view Submit is on the screen, but the picture's turn buttons and Reset view are cut (736 to 780). [Picture](together-tester-two/pictures/F2-turn-the-planes-submit-below.png) |
+| F3 | SERIOUS for a demo | All off too; worse in the new student view. Not caused by Grab the Graph | **After Submit on a graph match, the graph leaves the screen.** "Correct!" is read under an empty panel. All off, a strip of the graph is left (-248 to 132, under the bars); in the new view none (-461 to -227). The long "Transformation bridge" panel pushes the verdict down. One Submit in each of four builds, three with all on. [Picture](together-tester-two/pictures/F3-correct-under-an-empty-panel.png) |
+| F4 | SERIOUS for a demo | All off too | **The graph to match is squashed.** A unit up is 62% of a unit across, so y = \|x\| is not at 45 degrees; 54% with Grab the Graph. The new view keeps the shape but the grid is 291 by 156 px, so Grab's half step up is about 5 px. Measured twice in the new view with Grab, once in each other build. [Picture](together-tester-two/pictures/F4-squashed-graph.png) |
+
 ### For the merge order only (no visitor sees these)
 
 | # | Rate | What |
 |---|---|---|
 | M1 | SERIOUS | **Plane Space and Shapes do not apply one after the other.** They add lines at the same places in ten code and test files plus `vite.config.js`: the grading manifest and graders, `submissionIngestion.mjs`, five tool registry files, V5 authoring and Pre-Flight. Place a point and Shapes meet in `pathToolContracts.mjs` and two test helpers. Resolved here by keeping both sides; `submissionIngestion.mjs` and `authoringIntentV5Core.js` also need a closing brace put back by hand. Whichever lands second is cut again |
 | M2 | MINOR | The switch ledger exits 1 on the joined tree: 30 hunks without a box, 145 recorded hunks gone. The joining does this; the records are owed at the merge |
+| M4 | SERIOUS, at switch-on | First-load check with all on: student Home 725.5 KB against a baseline of 685.0 (8.0 allowed), so it fails. Alone: new student view 720.5, `NEW_COURSES` 695.5 (both fail); Plane Space 691.5; data displays and Grab the Graph 691.0, as off. One build each |
+| M5 | MINOR | Plane Space's newest cut (patch 5, `085302385cbe`) no longer leaves the off build as it was: three files differ on its own base, +39 raw bytes in `assignmentV5PreflightModel`, teacher Home +14 and student Home +2 gzip |
+| M6 | MINOR | Still red on Plane Space's newest cut, on its own stack: `rolelessLabels.test.mjs`. The move log is a plain `<p>` with an `aria-label` (`planeSpaceControls.jsx:119`) |
+| M7 | MINOR | The demo school's files on `main` need `T1_L1_Solving_Linear_Equations.json` in `DRIVER_LESSONS` (`ciPlan.test.mjs`) |
 | M3 | MINOR | `grab-02` and the student view add steps at the same place in `student-runtime-browser-gates.yml`; the "every switch off" page and `vite.config.js` clash for every tool. Both sides kept |
 
 ## Polish notes
 
-The walk has not run yet. Every row names the switches that were on.
+Raise only. Each row was seen on one walk, in the new teacher and student views; only the rows also listed under Findings were bisected.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Plane Space or Shapes, student with the Larger text support, new student view | Buttons and tabs grow a great deal; the task, the directions and the words beside the controls do not. "More" is cut to "Mo…", "Assignments" fills the rail edge to edge. [Picture](together-tester-two/pictures/P-larger-text-plane-space.png) | yes | student | `studentQuestion.css` | Quinn Adler; all on |
+| Any question, new student view, while the Warm-Up is open | "Warm-Up is active" lies over half of Submit in Build it until it is closed | yes | student | | Kai Adler; all on |
+| Any question, new student view | "Warm-Up open" twice and "Full screen" twice on one screen; "Open Work View" hangs over the edge of the tool's blue title bar | yes | student | | Kai Adler; all on |
+| Graph match, as opened | The words "vertex" and "arm" lie on the axis numbers and touch each other | yes | student | `GrabTheGraph.jsx` | New Tools Tour, question 1; all on |
+| Graph match, right after a wrong Submit | "This is the same answer as your last try. Submitting it again uses another try." shows at once, before the student has done anything | no | student | | the same; all on |
+| Shapes, "Name one move, or two in a row" | The image is labelled A″, B″, C″, which says two moves were used | no | student | `PlaneFigures.jsx:46` | New Tools Tour, question 4; all on |
+| Plan → Library | Each lesson says "onTime" or "closed", a code word. Five of the six lessons have no button to assign them. The most visible button beside "Library" is "Repair Center". [Picture](together-tester-two/pictures/P-library-ontime.png) | yes | teacher, visitor | | six-lesson demo Library; all on |
+| Plan → Assignments | "ONTIME" on every lesson, also on one "not assigned" | yes | teacher, visitor | | demo school; all on |
+| Right after Create & Assign | Four notices down the right side, over the search box and the lessons; the good news is last, under a warning about Google Classroom. [Picture](together-tester-two/pictures/P-four-notices-after-assigning.png) | yes | teacher, visitor | | Two-Step Equations: Practice; all on |
+| Grading → Mastery, class "Algebra II, Period 3" chosen | The page opens on Algebra I and "All classes": three different answers to "which class is this?" Every student reads "Insufficient". [Picture](together-tester-two/pictures/P-mastery-wrong-course.png) | yes | teacher, visitor | | demo school; all on |
+| A student's work, View Student Work, on any new tool | "No saved scratchpad is available for this question", though the work is there: it is under Inspect Response | yes | teacher, visitor | | Kai Adler; all on |
+| A student's work, the list of questions | Tools by their code names: "transformationsLab", "planeFigures" | yes | teacher, visitor | | Kai Adler; all on |
+| Inspect Response on a right answer | "Why was this marked wrong?" under a question marked Correct; "Recorded grader response (legacy)"; the lesson's database id beside its title | yes | teacher, visitor | | Kai Adler; all on |
+| A student's work, top | "Back to class list" is a grey browser button; the student's name and score are centred in one half of a wide blue box. [Picture](together-tester-two/pictures/P-back-to-class-list.png) | yes | teacher | | Kai Adler; all on |
+| Students | "Compact roster first. Open a student only when you need details.": a designer's note, not a teacher's words. Every row says "Establishing Baseline" twice | yes | teacher, visitor | | demo school; all on |
+| Class, "All classes" | Each card says the period twice; its typeface is not the rest of the page's | no | teacher | | demo school; all on |

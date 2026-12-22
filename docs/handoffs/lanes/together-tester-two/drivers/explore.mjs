@@ -2,7 +2,7 @@
 import { controls, done, school, shot, settle, student, teacher, words } from './lib.mjs';
 const [who, ...steps] = process.argv.slice(2);
 const context = await school();
-let page = await teacher(context);
+let page = process.env.STATE && who !== 'teacher' ? null : await teacher(context, { reset: !process.env.STATE });
 if (who !== 'teacher') page = await student(context, who, { view: process.env.VIEW || 'new' });
 for (const step of steps) {
   const [verb, ...rest] = step.split(':'); const what = rest.join(':');
