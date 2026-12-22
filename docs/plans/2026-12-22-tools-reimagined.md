@@ -64,7 +64,7 @@ Every concept loads on demand as its own chunk, as every tool does now (`src/too
 - **What the student does.** *Build it:* tilts and slides three planes until they meet in one point; then through a star at a given point; then "no solution, but no two planes parallel"; then three planes sharing one line. *Turn the planes:* picks a plane and a partner, turns a dial, and the plane swings on the line the two share while its equation rewrites itself. See part 3.
 - **How it is graded.** Build: the browser sends twelve whole numbers (three planes). The server works out, with exact whole-number arithmetic, how the planes meet. Many right answers; no key exists. Turn: the browser sends the list of moves. The server holds its own copy of the system, replays the moves, refuses any illegal one, and checks the last form names x, y and z alone.
 - **Keyboard and screen reader.** Every action is a labelled button or a key. The equations are the equal alternative: a student who cannot see the planes changes the numbers and hears "A and B meet in a line. No point is on all three." That is the same mathematics, not a lesser copy.
-- **Cost on a slow Chromebook.** Measured: 59 frames a second at four-times slowdown, 1.4 ms to draw a frame, 38 KB of code (15 KB compressed). It draws only when something changes.
+- **Cost on a slow Chromebook.** Measured on the prototype: 59 frames a second at four-times slowdown, 1.4 ms to draw a frame, 46 KB of code and styles (15 KB compressed). It draws only when something changes.
 - **Reuses.** The exact plane arithmetic already in `threePlaneGeometry.mjs`; the systems workspace's question format; the lesson's own equations.
 - **Weeks.** 3 (Build 1, Turn 2).
 
@@ -74,7 +74,7 @@ Every concept loads on demand as its own chunk, as every tool does now (`src/too
 - **What the student does.** Slides three root pegs along the ground and clicks a stretch stepper. The track reshapes at once. When ready, sends a cart down the track.
 - **How it is graded.** The browser sends the roots and the stretch. The server evaluates that polynomial at each gate with exact fractions. Many right answers.
 - **Keyboard and screen reader.** Each peg is a slider (arrow keys). A small table reads the track's height at every gate, live. A student can solve it from the table alone.
-- **Cost.** One curve and a few circles on a 2D canvas. Estimated under 25 KB.
+- **Cost.** Measured on the prototype: 59 frames a second at four-times slowdown, 1.1 ms to draw a frame, 25 KB of code (9 KB compressed).
 - **Reuses.** The polynomial arithmetic in the Polynomial Workshop; the division table can sit beside it so the picture and the table agree.
 - **Weeks.** 1.5.
 
@@ -84,7 +84,7 @@ Every concept loads on demand as its own chunk, as every tool does now (`src/too
 - **What the student does.** Picks an operation and a number with clicks, and puts it on one pan. The beam starts to tip. Putting the same thing on the other pan levels it. Anything else, or waiting too long, and the scale breaks, the weights spill, and the step is rewound. Negative amounts are balloons that pull up.
 - **How it is graded.** The browser sends the list of both-sides moves. The server replays them on its own copy of the equation. The beam never needs the value of x: it is level when both sides were treated alike, so the answer is never in the picture.
 - **Keyboard and screen reader.** All buttons. The timer is off for anyone who asks for less motion, and can be switched off by anyone. Status is spoken: "Left side changed. Do the same to the right."
-- **Cost.** Small 2D canvas, a few dozen shapes. Estimated under 25 KB.
+- **Cost.** Measured on the prototype: 58 frames a second at four-times slowdown, 1.4 ms to draw a frame, 28 KB of code (9 KB compressed).
 - **Reuses.** The step solver's rules and grader (`StepByStepAlgebraCore`), and Solver Race's server replay. This is a new face on the platform's best tool, not a new engine.
 - **Weeks.** 2.
 

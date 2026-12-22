@@ -268,7 +268,7 @@ function resize() {
 let basis, lastPieces = [], knobAt = null, pivot = null;
 const P = (p) => project(cam, basis, p);
 function line3(a, b) { const p = P(a), q = P(b); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
-function path(poly) { ctx.beginPath(); poly.forEach((p, i) => { const q = P(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+function path(poly) { ctx.beginPath(); poly.forEach((p, i) => { const q = P(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
 
 function draw() {
   basis = cameraBasis(cam);
@@ -457,7 +457,7 @@ cv.addEventListener('keydown', (e) => {
   else if (k === 'arrowup') cam.pitch = Math.min(1.45, cam.pitch + 0.08); else if (k === 'arrowdown') cam.pitch = Math.max(-1.45, cam.pitch - 0.08);
   else if ('abc'.includes(k) && k.length === 1) {
     const i = 'abc'.indexOf(k);
-    if (turn) (e.shiftKey ? pickSource(i) : pickTarget(i)); else { S.sel = i; renderPanel(); }
+    if (!turn) { S.sel = i; renderPanel(); } else if (e.shiftKey) pickSource(i); else pickTarget(i);
   } else if (k === '[' || k === ']') { const d = k === ']' ? 1 : -1; if (turn) setK(S.k + d); else setCoef(S.sel, 3, d); }
   else if (!turn && 'xyz'.includes(k) && k.length === 1) setCoef(S.sel, 'xyz'.indexOf(k), e.shiftKey ? -1 : 1);
   else if (k === 'enter') { if (turn && S.k !== 0) lockIn(); else check(); }

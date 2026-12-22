@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Rider (prototype)</title>
+<link rel="stylesheet" href="../shared/proto.css">
+<style>
+  .facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .facts li { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; font-size: 14px; }
+  .facts li .now { font: 600 13px ui-monospace, monospace; color: var(--soft); }
+  .facts li.miss { border-color: #f2b8b3; background: #fdecea; }
+  .facts li.hit { border-color: #9fd9bd; background: #e7f7ef; }
+  .poly { font: 600 18px/1.3 "Cambria Math", Georgia, serif; }
+  .poly small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+  .ctl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .ctl .stp { flex-direction: row; }
+  .ctl label { font-size: 12px; color: var(--soft); display: block; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1>Gate Rider</h1>
+    <span class="tag">Prototype. Made-up data. Not the product.</span>
+    <span class="small">Algebra II · Remainder and Factor Theorems (A2.7C, A2.7D)</span>
+    <span class="spacer"></span>
+    <a href="../index.html">All prototypes</a>
+  </header>
+  <div class="stage">
+    <div class="view">
+      <canvas id="cv" tabindex="0" role="application"
+        aria-label="A track shaped by a polynomial. Keys 1, 2, 3 choose a peg. Left and right arrows move it. Up and down arrows stretch the track. Every action is also a button in the panel."></canvas>
+      <div class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> peg · <kbd>←</kbd><kbd>→</kbd> move it · <kbd>↑</kbd><kbd>↓</kbd> stretch · <kbd>Enter</kbd> check and ride · drag a peg, or drag the track up and down</div>
+    </div>
+    <aside class="panel" aria-label="Task and controls">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="task"><b id="kicker"></b><p>Build a track that makes every fact true. Then send the cart.</p></div>
+      <ul class="facts" id="facts" aria-label="The facts, and what your track does now"></ul>
+      <div class="poly" id="poly" aria-live="polite"></div>
+      <div class="ctl" id="ctl"></div>
+      <div class="row">
+        <button class="act" id="check">Check and ride</button>
+        <button class="act alt" id="reset">Start over</button>
+      </div>
+      <div class="say" id="say" role="status" aria-live="polite"></div>
+    </aside>
+  </div>
+</div>
+<script type="module" src="./gate-rider.js"></script>
+</body>
+</html>
