@@ -199,7 +199,8 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n
     });
     frames = []; idles = []; asked.length = 0;
     await drawn({ next }, async () => {});
-    [...frames, ...idles].forEach((run) => run?.());
+    frames.forEach((run) => run?.());
+    idles.forEach((run) => run?.());
     assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
   } finally {
     Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
