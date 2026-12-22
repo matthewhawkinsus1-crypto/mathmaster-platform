@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-07aebaf9bc3874c9",
-  "contentHash": "07aebaf9bc3874c953ba0de8cbe320261e081284dcf22b9473de282562124e22",
-  "questionCount": 1175,
+  "releaseId": "course-path-v2-99d6e17fa2e52ee6",
+  "contentHash": "99d6e17fa2e52ee6a209d8dc13ece8843eae2c9a5d5394c50f234adc31ce575d",
+  "questionCount": 1176,
   "courses": [
     "grade6",
     "grade7",
@@ -14,7 +14,7 @@
   ],
   "courseCounts": {
     "grade6": 241,
-    "grade7": 216,
+    "grade7": 217,
     "grade8": 233,
     "algebra1": 245,
     "algebra2": 240
@@ -30,8 +30,8 @@
     {
       "courseId": "grade7",
       "file": "grade7_pathQuestionBank_seed.json",
-      "sha256": "5e7d612f57bd8070798052a5b2dd204aeca2b15ea6ba937b8d266a80706783ff",
-      "bytes": 439497
+      "sha256": "d70b2e4a0c4e790b047821561daf6c5a329e81357f08c0f42bdaa9c1927fb0bb",
+      "bytes": 441366
     },
     {
       "courseId": "grade8",
@@ -5258,7 +5258,7 @@
       "id": "mm_gen_7_7_11A_negative-constant",
       "familyId": "mathmaster:7.11A:gen-negative-constant",
       "courseId": "grade7",
-      "contentHash": "b60592cf408d9b158b4097623716d1fe524d19f42649f6e59edb427dab55951c",
+      "contentHash": "a02e8e60306178354b2b5ff453228df99d1b72f843dc5057d7dd2ff6791c7d75",
       "samples": 12
     },
     {
@@ -5280,6 +5280,13 @@
       "familyId": "mathmaster:7.11A:gen-subtract-equation",
       "courseId": "grade7",
       "contentHash": "953c44411f3b693a16b66302da137afae72b5d3bfbeb25e8c058a55874398472",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_7_7_11A_temperature-rise",
+      "familyId": "mathmaster:7.11A:gen-temperature-rise",
+      "courseId": "grade7",
+      "contentHash": "59b983ee6c8a18cbae5ca5202429a4e68ee770433dda7f8d20e697568db53a9d",
       "samples": 12
     },
     {
@@ -8280,10 +8287,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-22T15:54:09.565Z",
+    "builtAt": "2026-12-22T16:01:17.044Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "f79217355050242975a9c5fa0105b7563478d6b2",
+    "gitCommit": "e73d084579802bf54d882f4cb20b8fe4dd9b7ae8",
     "nodeVersion": "v22.24.0",
-    "certificationMs": 1664
+    "certificationMs": 1423
   }
 }
