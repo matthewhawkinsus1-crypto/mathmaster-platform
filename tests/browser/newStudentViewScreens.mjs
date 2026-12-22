@@ -1,0 +1,191 @@
+/*
+ * THE NEW STUDENT VIEW'S ASSIGNMENTS LIST AND ASSIGNMENT PAGE, IN A BROWSER
+ * (the student view build, slice 3).
+ *
+ * With the build switch on (the harness config below defines it; the app's own
+ * switch stays false), the harness's synthetic students open Assignments and
+ * one assignment, on a laptop, a tablet and two phones, in light and dark, at
+ * 200 percent browser text, and with all six accommodations. On each:
+ *   - axe (WCAG A and AA) finds nothing;
+ *   - the page does not scroll sideways;
+ *   - every button, tab and field is at least 32 px high on a laptop and 44 on
+ *     a phone (the design's sizes);
+ *   - on a phone the docked button sits on the bottom bar, over no part of it.
+ * Then the journeys: the list by keyboard alone (tabs with the arrow keys, a
+ * row opened with Enter, focus on the new page's heading, and Back to the tab
+ * it was left on), and Late Pass: the list's button opens today's confirm
+ * step, and a closed section's "Review" opens Review My Work. The harness has
+ * no answers service, so that it asks about the pass before any solution is
+ * held by tests/platform/studentNextScreens.test.mjs.
+ *
+ *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
+ *
+ * It starts its own harness on port 5290 and stops it at the end. With
+ * NEW_STUDENT_VIEW_HARNESS_ORIGIN set, it uses that server instead.
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { auditAccessibility } from './accessibilityAudit.mjs';
+import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PORT = 5290;
+const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
+const SHOTS = process.argv.find((entry) => entry.startsWith('--shots='))?.slice(8) || null;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
+  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
+  // Its own process group, stopped at the end, on a failure and on a signal.
+  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
+  let up = false;
+  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
+    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
+    if (!up) await wait(500);
+  }
+  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
+}
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const launchOptions = {};
+if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
+else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
+const browser = await chromium.launch(launchOptions);
+
+const failures = [];
+const check = (name, ok, detail = '') => {
+  console.log(`${ok ? '✓' : '✗'} ${name}${ok || !detail ? '' : ` — ${detail}`}`);
+  if (!ok) failures.push(`${name}${detail ? `: ${detail}` : ''}`);
+};
+
+const open = async ({ width, height, student = '910002', query = '', dark = false, scale = 1 }) => {
+  const phone = width < 600;
+  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  if (scale !== 1) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&studentView=new${query}`, { waitUntil: 'load', timeout: 180000 });
+  await page.waitForSelector('html[data-student-view="new"] [data-place="assignments"]', { timeout: 90000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('[data-place="assignments"]').click();
+  await page.waitForSelector('[data-student-next="assignments"] [data-next-row="a-today"]', { timeout: 60000 });
+  return { context, page, phone, errors };
+};
+const row = (page, id) => page.locator(`[data-next-row="${id}"]`);
+const openRow = async ({ page, phone }, id) => {
+  await (phone ? row(page, id) : row(page, id).locator('.svn-button--open')).click();
+  await page.waitForSelector('[data-student-next="assignment"]');
+};
+
+const measure = (page, { least }) => page.evaluate((smallest) => {
+  const root = document.querySelector('[data-student-next]');
+  const box = (element) => element.getBoundingClientRect();
+  const small = [...root.querySelectorAll('button, select, input')].filter((element) => box(element).height > 0 && box(element).height < smallest - 0.5)
+    .map((element) => `${element.getAttribute('aria-label') || element.textContent || element.id} ${box(element).height.toFixed(0)}px`);
+  const dock = root.querySelector('.svn-dock');
+  const bar = document.querySelector('[data-student-frame-places="bar"]');
+  return { small, sideways: document.documentElement.scrollWidth - window.innerWidth, dockGap: dock && bar ? Math.abs(box(dock).bottom - box(bar).top) : null, docked: Boolean(dock) };
+}, least);
+
+const SIZES = [
+  { name: 'laptop', width: 1366, height: 768 },
+  { name: 'laptop-dark', width: 1366, height: 768, dark: true },
+  { name: 'tablet', width: 800, height: 1100 },
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'phone-dark', width: 390, height: 844, dark: true },
+  { name: 'small phone, 200% text', width: 360, height: 740, scale: 2 },
+  { name: 'laptop, 200% text', width: 1366, height: 768, scale: 2 },
+  { name: 'laptop, six accommodations', width: 1366, height: 768, student: '910005' },
+  { name: 'phone, six accommodations, dark', width: 390, height: 844, student: '910005', dark: true },
+];
+const look = async (size) => {
+  const view = await open({ query: '&teamsGrades=latePass', ...size });
+  const { page, phone } = view;
+  const inspect = async (screen) => {
+    await page.waitForTimeout(250);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${screen}-${size.name.replace(/[^a-z0-9]+/gi, '-')}.png`) });
+    const { counts } = await auditAccessibility(page, { name: screen, viewport: size.name });
+    const m = await measure(page, { least: phone ? 44 : 32 });
+    const problems = [
+      Object.keys(counts).length ? `axe: ${JSON.stringify(counts)}` : '',
+      m.sideways > 0 ? `scrolls sideways by ${m.sideways}px` : '',
+      m.small.length ? `too small: ${m.small.join('; ')}` : '',
+      phone && screen === 'assignment' && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
+    ].filter(Boolean);
+    check(`${screen}, ${size.name}`, problems.length === 0, problems.join(' | '));
+  };
+  await inspect('assignments');
+  await page.getByRole('tab', { name: /Can reopen/ }).click();
+  await inspect('assignments-can-reopen');
+  await page.getByRole('tab', { name: /To do/ }).click();
+  await openRow(view, 'a-today');
+  await inspect('assignment');
+  check(`no page error, ${size.name}`, view.errors.length === 0, view.errors.join(' | '));
+  await view.context.close();
+};
+
+const keyboard = async () => {
+  const { page, context } = await open({ width: 1366, height: 768 });
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim() || '');
+  await page.waitForFunction(() => document.activeElement?.localName === 'h1', null, { timeout: 5000 }).catch(() => {});
+  check('keyboard: focus is on the screen\'s heading', await focused() === 'Assignments', await focused());
+  const order = [];
+  for (let press = 0; press < 5; press += 1) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.textContent.trim())); }
+  check('keyboard: tabs, search, marking period, the row\'s button, then its page', order[0].endsWith('-tab-todo') && order[1] === 'svn-search' && order[2] === 'svn-period' && /^Continue: /.test(order[3]) && /^Open /.test(order[4]), order.join(' → '));
+  await page.getByRole('tab', { name: /To do/ }).focus();
+  await page.keyboard.press('End');
+  check('keyboard: End opens the last tab', /^Done/.test(await focused()) && await page.getByRole('tab', { name: /Done/ }).getAttribute('aria-selected') === 'true');
+  const first = row(page, 'a-yesterday').locator('.svn-button--open');
+  await first.focus();
+  const ring = await first.evaluate((element) => getComputedStyle(element).outlineStyle);
+  check('keyboard: the focused button has a ring', ring !== 'none', ring);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-student-next="assignment"]');
+  await page.waitForFunction(() => document.activeElement?.localName === 'h1', null, { timeout: 5000 }).catch(() => {});
+  check('keyboard: Enter opens the page, with focus on its title', /Lesson 2/.test(await focused()), await focused());
+  await page.goBack();
+  await page.waitForSelector('[data-student-next="assignments"]');
+  check('Back returns to the tab that was open', await page.getByRole('tab', { name: /Done/ }).getAttribute('aria-selected') === 'true');
+  await context.close();
+};
+
+const latePass = async () => {
+  const view = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
+  const { page, context } = view;
+  await page.getByRole('tab', { name: /Can reopen/ }).click();
+  await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor({ timeout: 15000 });
+  check('Late Pass: the list\'s button opens the confirm step', /Late Pass/.test(await dialog.innerText()));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  check('Late Pass: Escape closes it and nothing is spent', await dialog.count() === 0 && /You have 2\./.test(await page.locator('.svn-note').innerText()));
+  await openRow(view, 'a-teams-slope');
+  await page.getByRole('button', { name: 'Review: Classwork' }).click();
+  await page.waitForSelector('[role="tabpanel"] [aria-label="Review my work"]', { timeout: 20000 }).catch(() => {});
+  check('"Review" opens My answers, with Review My Work in it', await page.getByRole('tab', { name: 'My answers' }).getAttribute('aria-selected') === 'true' && await page.locator('[role="tabpanel"] [aria-label="Review my work"]').count() === 1);
+  await context.close();
+};
+
+// Three at a time: each page runs the whole app.
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
+const worker = async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const [name, run] = job;
+    try { await run(); } catch (error) { check(name, false, error.message.split('\n').slice(0, 3).join(' ')); }
+  }
+};
+await Promise.all([worker(), worker(), worker()]);
+await browser.close();
+if (failures.length) {
+  console.error(`\n${failures.length} failure(s):\n${failures.map((failure) => `  ${failure}`).join('\n')}`);
+  process.exit(1);
+}
+console.log('\nThe Assignments list and the assignment page hold on every size measured.');
+process.exit(0);

@@ -4435,6 +4435,7 @@ function App() {
             reopenedByAssignment={reopenedWork}
             initialAttention={assignmentsAttention}
             onInitialAttentionShown={() => setAssignmentsAttention(null)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}
           />
         </>,
       );
@@ -4773,6 +4774,7 @@ function App() {
             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
           origin={assignmentResultRoute.origin || 'assignments'}
           onBackToHome={() => openStudentDashboardMode('assignments')}
+          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           recoveryPanel={studentRecoverySummary.length ? (
             <SectionRecoveryPanel
               summary={studentRecoverySummary}

@@ -20,6 +20,9 @@
 //   made, with no else, and `.routes` is read nowhere else in App.jsx. A
 //   folded trailing argument to createStudentShellViews instead (V1) leaves
 //   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
+// - the one other thing App.jsx does for the new view is hand two of its
+//   screens a `next` prop, each a folded spread of null (slice 3), and
+//   lazyScreens.js mounts them in two folded `if` statements;
 // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
 //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
 //   declaration with nothing to run, and the only static imports are ones the
@@ -47,6 +50,12 @@ const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && stu
   + '}} > {today} </StudentFrameSlot>) : today;';
 const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
   + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
+
+// Slice 3: what the new screens need that today's do not, one folded line in each one's place.
+const APP_SCREEN_LINES = [
+  '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}',
+  '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
+];
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -130,7 +139,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_STATEMENT], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_STATEMENT, ...APP_SCREEN_LINES], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 
@@ -171,4 +180,28 @@ test('studentFrameSlot.js leaves nothing behind with the switch off', () => {
   };
   const running = ast.body.filter((node) => !declarationOnly(node)).map((node) => squash(source.slice(node.start, node.end)).slice(0, 80));
   assert.deepEqual(running, [], 'every top-level statement is a declaration with nothing to run, or folded');
+});
+
+test('lazyScreens.js mounts the new screens in folded statements only, and today\'s screens are declared as they were (slice 3)', () => {
+  const source = raw('src/app/lazyScreens.js');
+  const ast = parseAst(source, { lang: 'js', sourceType: 'module' });
+  const inFoldedIf = (parents, node) => parents.some((parent, index) => parent.type === 'IfStatement' && switchGuards(parent.test) && !parent.alternate && (parents[index + 1] ?? node) === parent.consequent);
+  const newScreens = [];
+  const outside = [];
+  walk(ast, (node, parents) => {
+    const imports = node.type === 'ImportExpression' && node.source.value.includes('/student/next/');
+    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
+    if (imports) newScreens.push(node.source.value);
+    if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
+  });
+  assert.deepEqual(newScreens, ['../components/student/next/StudentNextAssignments.jsx', '../components/student/next/StudentNextAssignment.jsx']);
+  assert.deepEqual(outside, [], 'reached with the switch off');
+  // The one file imported statically for it runs nothing at the top level, and brings only what the slot already brings.
+  const mount = parseAst(raw('src/app/student/next/studentNextScreen.js'), { lang: 'js', sourceType: 'module' });
+  assert.deepEqual(mount.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value).sort(), ['./studentFrameSlot.js', 'react']);
+  for (const node of mount.body) {
+    const inner = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
+    if (inner.type !== 'VariableDeclaration') { assert.ok(['ImportDeclaration', 'FunctionDeclaration'].includes(inner.type), inner.type); continue; }
+    for (const entry of inner.declarations) assert.ok(['Literal', 'ArrowFunctionExpression'].includes(entry.init.type), entry.id.name);
+  }
 });

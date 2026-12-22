@@ -10,6 +10,7 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
 import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.js';
 import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
+import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -138,6 +139,10 @@ const studentScreen = (load, opening) => {
     // The way Home each screen is handed: Grades, Assignments and Rewards
     // navigate (onNavigate); the result page has its own (onBackToHome).
     const home = props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
+    // The new student view's screen in its place, where it has one (off: folded away).
+    if (globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.next) {
+      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, props)) });
+    }
     return createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home },
       createElement(Visit, props));
   };
@@ -148,6 +153,12 @@ export const StudentGradeCenter = studentScreen(() => import('../components/stud
 export const StudentAssignmentsCenter = studentScreen(() => import('../components/student/StudentAssignmentsCenter.jsx'), 'Opening your assignments…');
 export const StudentRewardsCenter = studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
 export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
+// THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
+// whole statement is folded away, its import()s too, and each screen above is today's.
+if (globalThis.__NEW_STUDENT_VIEW__) {
+  withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
+  withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
+}
 
 /*
  * REVIEW MY WORK, IN A PLACE OF ITS OWN ON THE RESULT PAGE.
