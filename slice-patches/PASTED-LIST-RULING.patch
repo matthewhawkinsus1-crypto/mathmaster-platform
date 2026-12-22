@@ -1,7 +1,7 @@
 From 9b2308d4e33e92654392ceabd3bb523c2453f1ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:49:22 +0000
-Subject: [PATCH 1/4] Pasted list: a row is Ready only when the screen is sure
+Subject: [PATCH 1/5] Pasted list: a row is Ready only when the screen is sure
  of its ID and names
 
 On audit five and the integrator's ruling:
@@ -301,7 +301,7 @@ index 5d1e573d1..c22a3eb48 100644
 From 9cae4ec4ef5c20bb0db84f972a858c48c5ed9eda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:18 +0000
-Subject: [PATCH 2/4] Test: a tab line wrapped whole in quotation marks is
+Subject: [PATCH 2/5] Test: a tab line wrapped whole in quotation marks is
  blocked
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
@@ -329,7 +329,7 @@ index 132c08929..01b02ccd1 100644
 From b964df0c43a5945c75c9b507b2d5d5e4341c946b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:28 +0000
-Subject: [PATCH 3/4] Test: quotation marks in a tab line block the row
+Subject: [PATCH 3/5] Test: quotation marks in a tab line block the row
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
@@ -358,7 +358,7 @@ index 01b02ccd1..93436e383 100644
 From f11988ede9e5bef80ef6130292ffb3a40431ebd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:50:51 +0000
-Subject: [PATCH 4/4] Ledger: box the pasted-list sure-cells hunks, and state
+Subject: [PATCH 4/5] Ledger: box the pasted-list sure-cells hunks, and state
  the limits
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
@@ -414,6 +414,36 @@ index 3bb5799cc..251cd2ca7 100644
 +{"key":"ebe2f53b33de0a95","at":"+75,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
 +{"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
  ]
+-- 
+2.43.0
+
+
+From ec0c560ce9549aca9c77056af4df955686654bab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:52:27 +0000
+Subject: [PATCH 5/5] Test: the screen shows the header row it leaves out
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ tests/platform/pastedRosterRun.test.mjs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
+index c22a3eb48..075140e55 100644
+--- a/tests/platform/pastedRosterRun.test.mjs
++++ b/tests/platform/pastedRosterRun.test.mjs
+@@ -223,6 +223,11 @@ test('a header in another order: the screen says so, shows no row and offers no
+   assert.equal(action(view, 'review')?.props.disabled, true);
+ });
+ 
++test('a header row that is left out is shown on the screen with its line number', () => {
++  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
++  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
++});
++
+ test('with no header row, the preview heads its columns with what each is read as', () => {
+   const view = open('1500001\tWilliams\tJordan');
+   const headings = all(view.output, (node) => node.type === 'th').map(textOf);
 -- 
 2.43.0
 

@@ -1,6 +1,6 @@
-From 057971f9665669e2f8cbe2fafe410391d5de6791 Mon Sep 17 00:00:00 2001
+From 4ba05c738e32dcd7ee7b1bbd03dcb6c246a0cbc9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:51:42 +0000
+Date: Tue, 22 Dec 2026 00:52:43 +0000
 Subject: [PATCH] Pasted list: warn when the roster already has that name,
  re-cut on the sure-cells fixes
 
@@ -12,8 +12,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
  src/components/admin/PastedRosterDialog.jsx   |  4 ++-
  src/platform/admin/pastedRosterModel.js       | 29 +++++++++++++++++--
  tests/platform/pastedRosterRun.test.mjs       | 14 +++++++++
- .../platform/pastedRosterValidation.test.mjs  | 14 +++++++++
- 7 files changed, 83 insertions(+), 13 deletions(-)
+ .../platform/pastedRosterValidation.test.mjs  | 19 ++++++++++++
+ 7 files changed, 88 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/pasted-list-name-warning.md
 
 diff --git a/docs/plans/switch-ledger/notes/pasted-list-name-warning.md b/docs/plans/switch-ledger/notes/pasted-list-name-warning.md
@@ -166,7 +166,7 @@ index 35dcc25ed..5bc13946d 100644
  };
  
 diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
-index c22a3eb48..ac53430c0 100644
+index 075140e55..b68c5cb56 100644
 --- a/tests/platform/pastedRosterRun.test.mjs
 +++ b/tests/platform/pastedRosterRun.test.mjs
 @@ -103,6 +103,7 @@ test('nothing is sent from the paste, the preview or the confirm step; Back retu
@@ -177,7 +177,7 @@ index c22a3eb48..ac53430c0 100644
    click(view, 'back');
    assert.equal(phase(view), 'preview');
    await settle();
-@@ -229,6 +230,19 @@ test('with no header row, the preview heads its columns with what each is read a
+@@ -234,6 +235,19 @@ test('with no header row, the preview heads its columns with what each is read a
    assert.deepEqual(headings, ['Line', 'District/SIS student ID', 'First name', 'Last name', 'Result']);
  });
  
@@ -198,10 +198,10 @@ index c22a3eb48..ac53430c0 100644
    const view = open('1500001\tJordan\n15-002\tAvery\tLee');
    assert.equal(action(view, 'review').props.disabled, true);
 diff --git a/tests/platform/pastedRosterValidation.test.mjs b/tests/platform/pastedRosterValidation.test.mjs
-index 2a309da0d..8242e7ad1 100644
+index 2a309da0d..ef3c81002 100644
 --- a/tests/platform/pastedRosterValidation.test.mjs
 +++ b/tests/platform/pastedRosterValidation.test.mjs
-@@ -120,3 +120,17 @@ test('the roster check is advisory: with a stale list the row is ready, and the
+@@ -120,3 +120,22 @@ test('the roster check is advisory: with a stale list the row is ready, and the
    const rows = previewOf('1500100\tAna\tRuiz', []);
    assert.equal(rows[1].status, 'ready');
  });
@@ -218,6 +218,11 @@ index 2a309da0d..8242e7ad1 100644
 +  assert.match(rows[2].warning, /\(ID 1500200\)/, 'a record that holds only a display name');
 +  assert.equal(rows[3].warning, undefined, 'a combined record is not a second student');
 +  assert.equal(rows[4].warning, undefined, 'both parts must match');
++});
++
++test('spacing inside a name does not hide a namesake', () => {
++  const students = [{ studentId: '1500100', sisStudentId: '1500100', firstName: 'Mary Ann', lastName: 'Lee' }];
++  assert.match(previewOf('1500900\tMary  Ann\tLee', students)[1].warning, /\(ID 1500100\)/);
 +});
 -- 
 2.43.0
