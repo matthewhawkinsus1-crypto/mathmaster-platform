@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 18:37 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 19:13 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -11,14 +11,18 @@ applied nowhere.
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite exit 0: 22,099 tests, 22,097 pass, 0 failed, 2 skipped, on `4dbae08c01d0` (the patch on `6279164f`). Audit: TAKE.** Then 9 lines added to its note, nothing else (`bell-offline-answer-words.delta.txt`). Its browser test, `dolCloseCopy.mjs`, must stay in CI: two of the audit's ten mutations are caught only there | `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee` | `6279164f`, `7b7b870ad5de`; on `4d3a1e29`, `755137034ca1` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Needs the owner's yes, not given yet;** full suite queued | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); **full suite then exit 0: 22,100 tests, 22,098 pass, 0 failed, 2 skipped, on this tree. Audit: CONFIRMED, TAKE. Frozen** | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
+| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **Slice 1 of 4, behind `lateTestAnswers`, off.** Cut; its own tests pass, ten of ten mutations red; the emulator suites are running, the full suite after them | `1efbeb07c687ae6312a50affe090440744e3100ef685d90b13186be540eae800` | `32a5b9bb`, `02c8a95fdc56` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
 `main` is now `6279164f`. The three waiting patches apply to it, ledger exit 0, and their suites run on these trees: Path `b0a9448b84cb`,
 bell words `4dbae08c01d0`, Warm-Up words `322991a79d79`.
 
-Late Test answers (Q171, Q172): the owner said yes (Q197); go-ahead given. The cut plan with exact lines is at the top of
-`late-test-answer-design.md`. Nothing cut: waiting for the new `main`, and for an answer on two files.
+**Go-ahead for the late-answer build** (the integrator's, in writing, sent on by the lead at 19:06 UTC): the owner said yes to all
+three questions (Q197). Files: `functions/testCycleFunctions.js`, `functions/shared/districtServerFeatures.mjs` in place of
+`districtFeatures.mjs`, the one entry in `functions/shared/districtFeatureGate.mjs`, and the named lines of `SecureExamContainer.jsx`
+(kept small: the blank-submit lane cuts after this). The flag on the session and the two extra refusals are agreed. Each slice is
+cut on the `main` of the moment, and names it. Plan: `late-test-answer-design.md`.
 
 Waiting on the lead's word, nothing cut: finding 23 (large text; the accessibility lane is taking a second look), finding 19 (`time-up-offline-note.md`: the exact words, and keeping the device's
 copy). `told-plainly-proposal.md` and `test-next-while-offline-design.md` stay proposals.
