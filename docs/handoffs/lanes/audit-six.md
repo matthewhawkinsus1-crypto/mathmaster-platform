@@ -42,6 +42,32 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## Content patches (`claude/lane-content-fixes` at `065593844c70`): lesson marking TAKE once my full suite passes; Path marking TAKE WITH CHANGES
+
+| # | Patch | sha256 | Tree on `4d3a1e29f206` | Tree on main `32a5b9bb41f4` | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 1 | CONTENT-FIXES-1-LESSON-MARKING | `5631867f97b1` | `511a8a15c7d4` | `20fc6c1f5285` | **TAKE** once the full suite passes (running) |
+| 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE WITH CHANGES** (one, below) |
+
+Every sha256 and tree matches. Both apply on current main, 2 after 1. Ledger, lint, writing check, build and first load pass; every build script gives back the committed files.
+
+- **Owed, 2: a graph reading 0.2 away is right in some versions and wrong in others.** On the four A.3G estimates, 1.5 typed as 1.7 is right and 2.5 typed as 2.7 is wrong: the limit is exactly 0.2 and decimals do not land on it exactly.
+  Of 300 draws, an x that is 0.2 off was right in 93. The patch's test tries one draw and passes. A limit of 0.2001 cures it (I tried it); the test should try several draws, x and y, both ways. Nobody is worse off than today, when 0.2 off is always wrong.
+- **1, tried on every typed box of the 38 changed lesson files** (86,537 answers, both graders): every key and accepted form is right; no other spelling of a right answer that was right before is refused now; page and server agree. Test pins that moved got tighter or name the new form.
+- **1 reaches students only when a teacher imports a lesson from these files;** the site does not read them itself. What happens to a lesson already assigned I did not test.
+- **2, by hand:** all 141 changed families read with a drawn instance and worked: the keys are correct. **By script:** 19,300 draws, 59,000 typed keys and accepted forms, 1,682 graph and tool answers, all right. The accepted forms I could compute equal the key, but for the budget question, where `0<=h<=10` is meant to pass beside `h<=10`. No choice list offers the same words twice; the right choice, and only it, is right.
+  Nothing that was right is refused now, but for `2(1x+7)` for `2(x+7)`, and answers to 6.6J, 8.10C and the redrawn numbers, where the question itself changed.
+- **2 changes nothing for a student until a Path release is published.** Student sessions read the published bank in the database, and I found no Path question in the built site.
+  One other door, not on the lane's page: after an ordinary functions deploy, "Refresh course Path bank" (admin page, under Deprecated) installs the new questions without a release. Do not press it.
+- **Planted faults, four, all red:** a wrong key in 8.10C, a graph limit of 0.6, the old regression limit in DOL 3, and `b>=420` accepted. The new tests: 56 of 56 and 61 of 61; without the patches 54 and 61 of them fail.
+- **Browser drivers, running:** every question renders, math entry, and the two that type every Path key.
+
+**There before these patches, for the content lane:**
+- `mm_A2_7F_v2_quotient-restriction-error-full-repair`, version 2, asks for every restriction of a quotient it never shows. No student can answer it.
+- `mm_A_2C_v2_nonconsecutive-points-model`, version 2, says a student reported (2, 7) and shows (2, 6), the answer, beside it.
+- `a2r1-p-9`, first box: a student who uses 3.14 for pi is a tenth off in most versions and is now refused. The question says "Use a calculator" and does not name pi's value.
+- `{x | x ∈ ℝ, x ≠ 2}` is refused where `{x | x ≠ 2}` is right (A2.7F).
+
 ## Operations fix wave, re-cut (`claude/lane-review-operations` at `17060bc91318`): TAKE all six, in order
 
 | # | Patch | sha256 | Tree on `53cb8403cfd7` | Tree on main `4d3a1e29f206` |
