@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:30:19 +0000
+Subject: [PATCH] Moving explanations: Back stops Play, and CI runs the moving
+ checks, same switch, off
+
+With MOVING_EXPLANATIONS on, pressing Back while an example plays was undone
+two seconds later. Back now stops Play. The student journeys workflow runs the
+two moving browser checks with the switch on in their own server.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ .github/workflows/student-teacher-journeys.yml       | 12 ++++++++++++
+ .../supports/workedExample/MovingBoard.jsx.json      |  2 +-
+ src/platform/supports/workedExample/MovingBoard.jsx  |  3 ++-
+ tests/browser/stepAlgebraReplayMoving.mjs            | 10 +++++++++-
+ 4 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -967,6 +967,18 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/stepAlgebraReplay.mjs
++      # The same examples with MOVING_EXPLANATIONS on, in a server of their own:
++      # nothing moves before Next, Play stops at the end and at Back, and with
++      # reduced motion every step is there at once. Off as shipped.
++      - name: Moving examples (Step Algebra and the plane, the switch on here only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5198"
++        run: |
++          npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/moving-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5198/tests/browser/feedbackTeaches.html >/dev/null && break; sleep 1; done
++          node tests/browser/stepAlgebraReplayMoving.mjs && node tests/browser/planeReplayMoving.mjs
+       # WE-D: a radical equation example plays on the relation workspace's own
+       # engine, with the factoring slides (in the sequence on Classwork, behind
+       # "Show how" on Practice); an extraneous root is rejected on its own slide.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+index 4f67b79585e4bc3decc70060fd082f9eddb2e86f..6e9e17230908cac7467ec6c44ee9eca8483e2972 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6efc6cfa0201a53f","at":"+1,263 (added)","box":"b","what":"Moving explanations, a graph (switch off): +import { useEffect, useRef, useState } from 'react';"}
++{"key":"6bf16b7544c199b0","at":"+1,264 (added)","box":"b","what":"Moving explanations, Back stops Play (switch off): +import { useEffect, useRef, useState } from 'react';"}
+ ]
+diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
+index 7011de155720728bd6af768a7bf9a06ec23dc23f..e03847826bf5685340ad5179c93d25567e49b8a7 100644
+--- a/src/platform/supports/workedExample/MovingBoard.jsx
++++ b/src/platform/supports/workedExample/MovingBoard.jsx
+@@ -61,6 +61,8 @@ export function useMovingExample({ slides, position, forward, asking }) {
+     const plays = forward && !asking && !noMotion && last > 0;
+     now = { position, asking, beat: plays ? 0 : last, moving: plays };
+     setDrawn(now);
++    // Back is the student taking over: Play stops, or it would go forward again.
++    if (!forward && playing) setPlaying(false);
+   }
+   return {
+     offered: slides.some((slide) => slide.board?.stage),
+@@ -203,7 +205,6 @@ export function MovingBoard({ MathText, slide, moving, Figure }) {
+ 
+ const option = { display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 };
+ 
+-/** Play, Pause, watch again, and what a student may turn off. It also keeps the time: one timer, and only while something plays. */
+ /** Play or Pause, in the bar with Back and Next so it is always in view; it keeps the one timer. */
+ export function MovingPlay({ moving, slides, onNext, onRestart, buttonStyle }) {
+   const { at, beat, last, playing, asking, slow, noMotion, moving: stepMoving } = moving;
+diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
+index fe05742598741a8d145e453bf2f779c27defff69..82900fc29ffd332d97244aad67f3d25c48b387cd 100644
+--- a/tests/browser/stepAlgebraReplayMoving.mjs
++++ b/tests/browser/stepAlgebraReplayMoving.mjs
+@@ -11,7 +11,7 @@
+ //   it opens on the problem and nothing moves until the student presses Next;
+ //   a step plays once and stops on its finished line; Pause holds it; Back
+ //     shows the step finished; "Watch this step again" plays it again;
+-//   "Play" goes through the steps and stops at the end, with no loop;
++//   "Play" goes through the steps and stops at the end, with no loop; Back stops it;
+ //   "reduce motion" and "No movement": the finished step at once;
+ //   on the DOL there is none of it;
+ //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
+@@ -143,6 +143,14 @@ for (const device of [LAPTOP, PHONE]) {
+     await player.locator('[data-moving-play]').click();
+     if (await player.locator('[data-moving-play="play"]').count()) await player.locator('[data-moving-play="play"]').click();
+   }
++  // Back takes over from Play: the step gone back to stays, however long the student looks at it.
++  await until(page, () => Number(document.querySelector('[data-worked-example-player]').dataset.exampleSlideNumber) >= 3, 20000);
++  const from = (await seen(player)).slide;
++  await player.locator('[data-example-back]').click();
++  await page.waitForTimeout(6000);
++  const held = await seen(player);
++  check(held.slide === from - 1 && held.play === 'Play', 'Back while it plays: it stops, and the step gone back to stays', JSON.stringify([from, held]));
++  await player.locator('[data-moving-play="play"]').click();
+   const began = Date.now();
+   check(await until(page, () => Boolean(document.querySelector('[data-example-your-turn]')), 45000), 'Play goes through every step to the end', `${Math.round((Date.now() - began) / 100) / 10} s`);
+   await page.waitForTimeout(4500);
+-- 
+2.43.0
+

@@ -1,17 +1,18 @@
 # Moving explanations and Classwork notes: the patches
 
-Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5aeb75b`. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
+Seven patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5aeb75b`. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
 | WRITING-STANDARD | `main` | nothing | No. Tests and a list. |
 | MOVING-EQUATIONS | the patch above | `MOVING_EXPLANATIONS`, off | No. |
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
-| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
+| MOVING-BACK | MOVING-GRAPHS, with or without the two below | the same switch, off | No. Back stops Play; CI runs the moving checks. |
+| NOTES-CLOZE | MOVING-GRAPHS | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
 | TIPS-RENAME | `main`, alone | **no switch** | **Yes.** The integrator reports the owner's yes. |
 
-Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
+Order: top to bottom, TIPS-RENAME apart. MOVING-BACK answers audit six and must be in before `MOVING_EXPLANATIONS` is turned on: without it, Back pressed while an example plays is undone two seconds later. It can also go in after the slices below it. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
 ## In the new student view
 
@@ -64,6 +65,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 | WRITING-STANDARD | `b60e56d568326563922e630186f76324b0ee9037095ae6887b5ead7459f95b58` | `82471e2e290755640bcd52bb1ebeb7b731485935` | ledger 0, lint 0, build 0, first load 0, suite 0: 22039 pass, 0 fail, 2 skipped |
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | ledger 0, lint 0, build 0, first load 0, suite 0: 22049 pass, 0 fail, 2 skipped |
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | **running, not finished** |
+| MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `bcbc2bc2257ec59c8e1d0c0086304c8ab48c3130` | **running, not finished** |
 | NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `d578412fd445d8caf71e8d854fe903799c72012a` | **running, not finished** |
 | PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `87e15ca28f0d8509c5057b7680e16b35ad6bb430` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
