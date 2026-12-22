@@ -12,11 +12,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 ---
  tests/browser/movingNotesInNewView.mjs        | 119 +++++++++++++++++
  .../browser/teacherWorkflow/fakeFirestore.js  |   5 +-
- tests/browser/teacherWorkflow/fixture.js      |   2 +-
+ tests/browser/teacherWorkflow/fixture.js      |   2 +
  .../teacherWorkflow/movingNotesLesson.js      |  33 +++++
  .../teacherWorkflow/movingNotesLesson.json    | 121 ++++++++++++++++++
  .../movingNotesNewView.vite.config.mjs        |  14 ++
- 6 files changed, 292 insertions(+), 2 deletions(-)
+ 6 files changed, 293 insertions(+), 1 deletion(-)
  create mode 100644 tests/browser/movingNotesInNewView.mjs
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.js
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.json
@@ -171,15 +171,15 @@ index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..530644306861fdf6394431fc20bdb969
    persist();
  };
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index d57b26c500deb41b09978f9d5989299babf17cfc..778d1736f3b7da2052db71292922a75c9e1bf148 100644
+index d57b26c500deb41b09978f9d5989299babf17cfc..837198dd1dfcc9af99cde93c5368b78d34fe0fc1 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
-@@ -251,7 +251,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
-     : questionSet === 'familyChoice' ? familyChoiceLessonSections
+@@ -252,6 +252,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
      : questionSet === 'lmr' ? lmrLessonSections
        : questionSet === 'systems' ? systemsLessonSections
--        : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
-+        : ['matrices', 'dividing', 'radicals', 'runtime', 'room', 'moving'].includes(questionSet) && compiledSections ? compiledSections
+         : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
++           // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
++           : questionSet === 'moving' && compiledSections ? compiledSections
            // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
            : questionSet === 'staar' && compiledSections ? compiledSections
            : lessonSections;
