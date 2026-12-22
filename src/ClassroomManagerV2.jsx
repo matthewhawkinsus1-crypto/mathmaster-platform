@@ -744,7 +744,7 @@ export default function ClassroomManagerV2({
                 id="classroom-identity-list"
                 value={identityText}
                 onChange={(event) => setIdentityText(event.target.value)}
-                placeholder={'123456, Jane Doe, jane.doe@district.org\n123457, John Smith'}
+                placeholder={'123456, Marlowe Exampleton, marlowe.exampleton@school.example\n123457, Briar Samplewood'}
                 rows={5}
                 style={{ ...input, resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
               />
