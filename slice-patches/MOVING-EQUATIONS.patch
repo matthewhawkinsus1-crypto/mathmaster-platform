@@ -1,0 +1,1157 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:53:43 +0000
+Subject: [PATCH] Moving explanations: an equation's example steps move, switch
+ off
+
+With MOVING_EXPLANATIONS on, a Step Algebra example step is acted out when the
+student presses Next: the tile lands on both sides, what cancels is crossed
+out, the new line appears. Play, Pause, watch again, slower, no movement. The
+parts are the tool's own engine's. Off as shipped: the still lines, as before.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../shared/learningDesignSwitches.mjs.json    |   3 +
+ .../notes/moving-explanations.md              |  10 +
+ .../workedExample/MovingBoard.jsx.json        |   3 +
+ .../WorkedExamplePlayer.jsx.json              |   9 +
+ .../supports/workedExample/movingPlan.js.json |   3 +
+ .../workedExample/movingStage.js.json         |   3 +
+ .../workedExample/stepAlgebraReplay.js.json   |   5 +
+ functions/shared/learningDesignSwitches.mjs   |  10 +
+ .../supports/workedExample/MovingBoard.jsx    | 228 ++++++++++++++++++
+ .../workedExample/WorkedExamplePlayer.jsx     |  24 +-
+ .../supports/workedExample/movingPlan.js      |  43 ++++
+ .../supports/workedExample/movingStage.js     |  46 ++++
+ .../workedExample/stepAlgebraReplay.js        |   5 +
+ tests/browser/stepAlgebraReplayMoving.mjs     | 187 ++++++++++++++
+ .../stepAlgebraReplayMoving.vite.config.mjs   |  26 ++
+ tests/platform/movingExplanations.test.mjs    | 153 ++++++++++++
+ tests/platform/movingExplanationsOff.test.mjs |  53 ++++
+ tests/platform/planeReplay.test.mjs           |   2 +-
+ tests/platform/radicalReplay.test.mjs         |   2 +-
+ tests/platform/stepAlgebraReplay.test.mjs     |   4 +-
+ tests/platform/workedExampleChecks.test.mjs   |   4 +-
+ tests/platform/workedExamplePlayer.test.mjs   |   8 +-
+ vite.config.js                                |   3 +
+ 24 files changed, 826 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/moving-explanations.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+ create mode 100644 src/platform/supports/workedExample/MovingBoard.jsx
+ create mode 100644 src/platform/supports/workedExample/movingPlan.js
+ create mode 100644 src/platform/supports/workedExample/movingStage.js
+ create mode 100644 tests/browser/stepAlgebraReplayMoving.mjs
+ create mode 100644 tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+ create mode 100644 tests/platform/movingExplanations.test.mjs
+ create mode 100644 tests/platform/movingExplanationsOff.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index aa6908b2792774c1efcc849a3c09840860681add..3ae6d48a4f4336647e0c4f0271dab7a7dd00b8d7 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c78b8e06c017b76e52d708c77d5ba9fea3fa54b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c3c7dba5051dd10c","at":"+33,10","box":"b","what":"MOVING_EXPLANATIONS: +export const MOVING_EXPLANATIONS = false;"}
++]
+diff --git a/docs/plans/switch-ledger/notes/moving-explanations.md b/docs/plans/switch-ledger/notes/moving-explanations.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d075d8f040461b663e3508a794c99d1c2309be61
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/moving-explanations.md
+@@ -0,0 +1,10 @@
++# Moving explanations (lane: moving explanations and guided notes)
++
++Design: `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the owner accepted its recommendations on 22 December 2026. The switch: `MOVING_EXPLANATIONS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__MOVING_EXPLANATIONS__` from it.
++
++Every hunk is box **b**: off, a worked example is drawn and played as it was.
++
++## Equations
++
++- `movingStage.js` (new) and the hunks in `stepAlgebraReplay.js`: with the switch on, a move also carries its parts (each side's terms, the tile, what it cancels). Off, neither is called: a replay has no `stage` key (`movingExplanationsOff.test.mjs`).
++- `MovingBoard.jsx` and `movingPlan.js` (new), and the hunks in `WorkedExamplePlayer.jsx`: the picture, its buttons and its timer. Each place the player draws them asks the build's constant first, and the hook is a stand-in that returns nothing. They are in the player's own chunk, which loads only when an example is opened.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f210e42cf8eba9507f113a5d66a641e4cf34fa0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"352c8f133dc6c8b7","at":"+1,228 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { useEffect, useRef, useState } from 'react';"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9ef6b7dbd849616618f5b6db2c234b1ea4b73f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
++{"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
++{"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
++{"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
++{"key":"c8999156987fd445","at":"+546","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
++{"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
++{"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2a62e85101673c957a67c7838f94d0a5d07fcf6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a816b43eb302f8bd","at":"+1,43 (added)","box":"b","what":"MOVING_EXPLANATIONS: +export const BEAT = /* @__PURE__ */ Object.freeze({ START: 'start', LAND: 'land', CANCEL: 'cancel', RESULT: 'result' });"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7eb1e5e8caf2907be4bfe60b9124d8e2ae20aab
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b73da0d6a45753b9","at":"+1,46 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { expressionToLatex, splitAdditiveTerms } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2064c0d4bb1dd2e7faf2180174485dc6ee5539da
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"247befb564596b2b","at":"+50,2","box":"b","what":"MOVING_EXPLANATIONS: +import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';"},
++{"key":"3b292649e04fa052","at":"+151,2","box":"b","what":"MOVING_EXPLANATIONS: +      ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? algebraMoveStage({ equation, operation, operand: move.operandExpres"},
++{"key":"7530bacc9dd15c12","at":"+189","box":"b","what":"MOVING_EXPLANATIONS: +    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),"}
++]
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 9cee8ac9eb64dcc283a7e52c8c2ca50691f58b74..a5ccc4ea72ef7e583e7a05dca944d1071e18ca49 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -30,6 +30,16 @@
+  */
+ export const CALCULATOR_TECHNIQUES = false;
+ 
++/*
++ * MOVING_EXPLANATIONS: the steps of a worked example the tool itself plays move
++ * (docs/plans/2026-12-22-moving-mini-explanations-design.md). OFF as shipped.
++ * Only the browser reads it: vite.config.js defines
++ * globalThis.__MOVING_EXPLANATIONS__ from it, so off, no line of it is in the
++ * build. Off, an example is drawn as the still lines it has always been.
++ * tests/platform/movingExplanations.test.mjs holds both states.
++ */
++export const MOVING_EXPLANATIONS = false;
++
+ /** For server code and tests (never folded by a build): is the feature on? */
+ export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
+ 
+diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f87af688a320b946b15f8bad1976304fb4bbd0f3
+--- /dev/null
++++ b/src/platform/supports/workedExample/MovingBoard.jsx
+@@ -0,0 +1,228 @@
++import { useEffect, useRef, useState } from 'react';
++import { HOLD_MS, MOVE_MS, SLOW_TIMES, beatDelay, lastBeatOf, pictureAt } from './movingPlan.js';
++
++/*
++ * A STEP THAT MOVES (docs/plans/2026-12-22-moving-mini-explanations-design.md).
++ *
++ * The same move the still board shows, acted out: the tile lands on both
++ * sides, what cancels is crossed out, the new line appears. Two short lines
++ * sit under it, the move and its why. Off as shipped; the player draws this
++ * only where the build defines globalThis.__MOVING_EXPLANATIONS__ as true.
++ *
++ * IT MOVES ONLY WHEN ASKED. A step plays when the student presses Next, then
++ * stops. "Play" goes on through the steps until Pause, a question, or the
++ * end. Nothing loops, and an example that opens by itself opens on the
++ * problem, which does not move.
++ *
++ * THE PICTURE IS DECORATION (aria-hidden): the step's own sentence is in the
++ * live region, whole, from the start, so a screen reader hears the move and
++ * its result at once and nothing is announced as it moves. Everything is in
++ * the page from the first beat and only fades or slides, so nothing below it
++ * jumps. With "reduce motion" asked for on the device, or "No movement"
++ * ticked, a step is simply there, finished. What is crossed out has a line
++ * through it and a tile has an edge: colour is never the only sign.
++ *
++ * It imports only React and its own plan, as the player does (first load).
++ */
++export const PLAY_LABEL = 'Play';
++export const PAUSE_LABEL = 'Pause';
++export const REPLAY_LABEL = 'Watch this step again';
++export const SLOWER_LABEL = 'Slower';
++export const STILL_LABEL = 'No movement';
++export const MORE_LABEL = 'More ways to see it';
++export const WORDS_LABEL = 'The steps in words';
++
++const REDUCE = '(prefers-reduced-motion: reduce)';
++const motionQuery = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(REDUCE) : null);
++
++// What the student chose stays for the next example, until the page is left.
++const chosen = { slow: false, still: false };
++
++/** The player's moving state. `position` and `asking` are the player's own. */
++export function useMovingExample({ slides, position, forward, asking }) {
++  const [deviceStill, setDeviceStill] = useState(() => motionQuery()?.matches === true);
++  const [slow, setSlow] = useState(chosen.slow);
++  const [still, setStill] = useState(chosen.still);
++  const [playing, setPlaying] = useState(false);
++  const [drawn, setDrawn] = useState({ position, asking, beat: 0, moving: false });
++  useEffect(() => {
++    const query = motionQuery();
++    if (!query?.addEventListener) return undefined;
++    const changed = (event) => setDeviceStill(event.matches === true);
++    query.addEventListener('change', changed);
++    return () => query.removeEventListener('change', changed);
++  }, []);
++  const stage = slides[position]?.board?.stage || null;
++  const last = lastBeatOf(stage);
++  const noMotion = deviceStill || still;
++  let now = drawn;
++  if (drawn.position !== position || drawn.asking !== asking) {
++    // A step reached by going forward plays; one gone back to is there, finished.
++    const plays = forward && !asking && !noMotion && last > 0;
++    now = { position, asking, beat: plays ? 0 : last, moving: plays };
++    setDrawn(now);
++  }
++  return {
++    offered: slides.some((slide) => slide.board?.stage),
++    at: position,
++    stage,
++    last,
++    deviceStill,
++    noMotion,
++    slow,
++    still,
++    playing,
++    asking,
++    // Turned off part-way, the step is finished at once.
++    beat: noMotion ? last : Math.min(now.beat, last),
++    moving: now.moving && !noMotion,
++    setBeat: (beat) => setDrawn({ position, asking, beat, moving: beat < last }),
++    setMoving: (moving) => setDrawn({ ...now, moving }),
++    setPlaying,
++    setSlow: (value) => { chosen.slow = value; setSlow(value); },
++    setStill: (value) => { chosen.still = value; setStill(value); if (value) setPlaying(false); },
++  };
++}
++
++const row = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', columnGap: 10, alignItems: 'center' };
++const side = { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, minWidth: 0 };
++const eased = (still, slow, what) => (still ? 'none' : what.map((name) => `${name} ${Math.round(MOVE_MS * (slow ? SLOW_TIMES : 1))}ms cubic-bezier(0.2, 0.8, 0.2, 1)`).join(', '));
++const mathsOf = (latex) => ['$', latex, '$'].join('');
++
++function Struck({ on, still, slow }) {
++  return (
++    <span
++      data-moving-strike={on ? 'on' : 'off'}
++      style={{ position: 'absolute', left: -2, right: -2, top: '50%', borderTop: '3px solid var(--mm-accent-text)', transform: `rotate(-14deg) scaleX(${on ? 1 : 0})`, transition: eased(still, slow, ['transform']) }}
++    />
++  );
++}
++
++export function MovingBoard({ MathText, slide, moving }) {
++  const { board } = slide;
++  const { stage } = board;
++  const picture = pictureAt(stage, moving.beat);
++  // Back to the first beat is a cut, not a rewind.
++  const still = moving.noMotion || moving.beat === 0;
++  const { slow } = moving;
++  const arrives = (there, from) => ({ opacity: there ? 1 : 0, transform: there ? 'none' : from, transition: eased(still, slow, ['opacity', 'transform']) });
++  const lines = stage.kind === 'lines';
++  return (
++    <div data-moving-board={board.kind} data-moving-beat={moving.beat} data-moving-last={moving.last} style={{ display: 'grid', gap: 10, minWidth: 0 }}>
++      <div
++        aria-hidden="true"
++        data-moving-stage=""
++        style={{ display: 'grid', gap: 8, minWidth: 0, padding: '14px 10px', borderRadius: 12, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 700, overflowX: 'auto', overflowY: 'hidden' }}
++      >
++        {lines ? (
++          <>
++            <div style={side}><MathText>{mathsOf(board.before)}</MathText></div>
++            <div data-moving-line="applied" style={{ ...side, ...arrives(picture.landed, 'translateY(-24px)') }}><MathText>{mathsOf(board.applied)}</MathText></div>
++          </>
++        ) : (
++          <>
++            <div style={row}>
++              {stage.sides.map((part, index) => (
++                <span key={index} data-moving-side={index ? 'right' : 'left'} style={{ ...side, order: index ? 3 : 1 }}>
++                  {part.terms.map((term, place) => (
++                    <span key={place} data-moving-term={term.gone ? 'cancels' : 'stays'} style={{ position: 'relative', opacity: term.gone && picture.struck ? 0.6 : 1, transition: eased(still, slow, ['opacity']) }}>
++                      <MathText>{mathsOf(term.latex)}</MathText>
++                      {term.gone ? <Struck on={picture.struck} still={still} slow={slow} /> : null}
++                    </span>
++                  ))}
++                </span>
++              ))}
++              <span style={{ order: 2 }}><MathText>{mathsOf('=')}</MathText></span>
++            </div>
++            <div style={row}>
++              {stage.sides.map((part, index) => (
++                <span key={index} style={{ ...side, order: index ? 3 : 1, ...(stage.operation === 'divide' ? { borderTop: `2px solid ${picture.landed ? 'currentColor' : 'transparent'}`, paddingTop: 6 } : {}) }}>
++                  <span
++                    data-moving-tile={picture.landed ? 'landed' : 'waiting'}
++                    style={{ position: 'relative', padding: '2px 10px', borderRadius: 10, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', ...arrives(picture.landed, 'translateY(-30px)') }}
++                  >
++                    <MathText>{mathsOf(stage.tile)}</MathText>
++                    {part.tileGone ? <Struck on={picture.struck} still={still} slow={slow} /> : null}
++                  </span>
++                </span>
++              ))}
++              <span style={{ order: 2, visibility: 'hidden' }}><MathText>{mathsOf('=')}</MathText></span>
++            </div>
++          </>
++        )}
++        <div data-moving-line="after" style={{ ...(lines ? side : row), padding: '8px 4px', borderRadius: 10, border: '1px solid var(--mm-primary-border)', borderLeft: '4px solid var(--mm-primary)', background: 'var(--mm-primary-soft)', ...arrives(picture.result, 'translateY(-14px)') }}>
++          {lines ? <MathText>{mathsOf(board.after)}</MathText> : (
++            <>
++              <span style={side}><MathText>{mathsOf(stage.after[0])}</MathText></span>
++              <MathText>{mathsOf('=')}</MathText>
++              <span style={side}><MathText>{mathsOf(stage.after[1])}</MathText></span>
++            </>
++          )}
++        </div>
++      </div>
++      <p aria-hidden="true" data-moving-words="" style={{ margin: 0, fontWeight: 800, lineHeight: 1.55 }}><MathText>{board.label}</MathText></p>
++      <p data-moving-spoken="" className="mm-visually-hidden"><MathText>{slide.show}</MathText></p>
++    </div>
++  );
++}
++
++const option = { display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 };
++
++/** Play, Pause, watch again, and what a student may turn off. It also keeps the time: one timer, and only while something plays. */
++/** Play or Pause, in the bar with Back and Next so it is always in view; it keeps the one timer. */
++export function MovingPlay({ moving, slides, onNext, onRestart, buttonStyle }) {
++  const { at, beat, last, playing, asking, slow, noMotion, moving: stepMoving } = moving;
++  const atEnd = slides[slides.length - 1]?.index === at;
++  const running = stepMoving || playing;
++  // The newest calls, so a redraw for any other reason does not start the wait over.
++  const latest = useRef(null);
++  useEffect(() => { latest.current = { moving, onNext }; });
++  useEffect(() => {
++    // "Why this step?" is the student's to answer, and the last step is the end: "Play" stops at both.
++    if (playing && (asking || (atEnd && beat >= last))) latest.current.moving.setPlaying(false);
++    if (asking) return undefined;
++    if (stepMoving && beat < last) {
++      const timer = setTimeout(() => latest.current.moving.setBeat(beat + 1), beatDelay(beat, slow));
++      return () => clearTimeout(timer);
++    }
++    if (!playing || atEnd) return undefined;
++    const timer = setTimeout(() => latest.current.onNext(), Math.round(HOLD_MS * (slow ? SLOW_TIMES : 1)));
++    return () => clearTimeout(timer);
++  }, [at, beat, last, playing, asking, slow, stepMoving, atEnd]);
++  const press = () => {
++    if (running) { moving.setPlaying(false); moving.setMoving(false); return; }
++    if (atEnd && beat >= last) onRestart();
++    else if (beat < last) moving.setMoving(true);
++    moving.setPlaying(true);
++  };
++  return noMotion || asking ? null : (
++    <button type="button" data-moving-play={running ? 'pause' : 'play'} onClick={press} style={buttonStyle}>{running ? PAUSE_LABEL : PLAY_LABEL}</button>
++  );
++}
++
++/** Under the step: watch it again, and the other ways to see it. */
++export function MovingControls({ MathText, moving, slides, hideWhys, buttonStyle }) {
++  const { last, asking, slow, noMotion } = moving;
++  return (
++    <div data-moving-controls="" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
++      {noMotion || asking || !moving.stage ? null : (
++        <button type="button" data-moving-again="" onClick={() => { moving.setPlaying(false); moving.setBeat(0); }} style={buttonStyle}>{REPLAY_LABEL}</button>
++      )}
++      <details data-moving-words-list="" style={{ minWidth: 0, flex: '1 1 12rem' }}>
++        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, color: 'var(--mm-primary-text)' }}>{MORE_LABEL}</summary>
++        {moving.deviceStill ? null : (
++          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
++            <label style={option}><input type="checkbox" data-moving-slower="" checked={slow} onChange={(event) => moving.setSlow(event.target.checked)} />{SLOWER_LABEL}</label>
++            <label style={option}><input type="checkbox" data-moving-still="" checked={moving.still} onChange={(event) => moving.setStill(event.target.checked)} />{STILL_LABEL}</label>
++          </div>
++        )}
++        <p style={{ margin: '4px 0', fontWeight: 700 }}>{WORDS_LABEL}</p>
++        <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 6, overflowWrap: 'anywhere' }}>
++          {slides.filter((slide) => slide.kind === 'step').map((slide) => (
++            <li key={slide.index} style={{ lineHeight: 1.55 }}><MathText>{[slide.show, hideWhys ? '' : slide.why].filter(Boolean).join(' ')}</MathText></li>
++          ))}
++        </ol>
++      </details>
++    </div>
++  );
++}
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index 36faefda6d11eab820dd96c5c364fa19e9b24d17..25952a56e408c42f4987a6558180fc177ae92f0a 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -29,6 +29,7 @@ import {
+   whyThisStepReadingText,
+   whyThisStepTranslationText,
+ } from './exampleSlides.js';
++import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';
+ 
+ /*
+  * THE WORKED-EXAMPLE PLAYER (WE-A; docs/platform/WORKED_EXAMPLES.md section 4
+@@ -83,6 +84,10 @@ import {
+  * SupportSheet.css, which the question's own chunk carries, so this chunk
+  * still brings no stylesheet.
+  *
++ * ITS STEPS MOVE (MovingBoard.jsx), where the build says so
++ * (globalThis.__MOVING_EXPLANATIONS__, off as shipped) and the step carries a
++ * `stage`: the same move in parts. It is drawn in place of the still lines.
++ *
+  * Loaded on demand (ExampleDialog.jsx): nothing here is in a page that shows no
+  * example. This chunk imports only React and its own slides (exampleSlides.js)
+  * and shares no module with the question's chunk, so opening an example adds
+@@ -401,6 +406,9 @@ function ReplayBoard({ MathText, board }) {
+   );
+ }
+ 
++// Off as shipped: the build folds this to nothing, and MovingBoard.jsx with it.
++const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;
++
+ export default function WorkedExamplePlayer({
+   // The two components every slide is drawn with, handed over by the panel
+   // (HintPanel.jsx), which has them already: importing them here would make
+@@ -442,6 +450,7 @@ export default function WorkedExamplePlayer({
+     const active = sheet?.ownerDocument?.activeElement;
+     if (sheet && (active === sheet || active?.hasAttribute?.('data-support-sheet-close'))) next.focus({ preventScroll: true });
+   }, []);
++  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });
+   if (!slides.length) return null;
+   const at = exampleSlideAt(slides, position);
+   const slide = slides[at];
+@@ -534,7 +543,7 @@ export default function WorkedExamplePlayer({
+         {/* Redrawn with each step, so it slides in; the live region around it stays. */}
+         <div key={at} className="mm-example-step" data-step-direction={direction}>
+         <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
+-        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
++        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
+           <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
+             {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
+           </p>
+@@ -577,6 +586,16 @@ export default function WorkedExamplePlayer({
+           onSupportEvidence={onSupportEvidence}
+         />
+       ) : null}
++      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? (
++        <MovingControls
++          MathText={MathText}
++          moving={moving}
++          slides={slides}
++          // The reasons wait for "Why this step?", which asks for one of them.
++          hideWhys={Boolean(whyCheck) && !whyAnswer && !whyAnswers.has(exampleKey(example))}
++          buttonStyle={button}
++        />
++      ) : null}
+       <div data-example-controls="" className="mm-example-controls">
+         <button
+           type="button"
+@@ -588,6 +607,9 @@ export default function WorkedExamplePlayer({
+           Back
+         </button>
+         <span data-example-progress="" style={{ ...muted, fontWeight: 700 }}>{at + 1} of {slides.length}</span>
++        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? (
++          <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
++        ) : null}
+         <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
+           {slide.last ? EXAMPLE_YOUR_TURN_LABEL : 'Next'}
+         </button>
+diff --git a/src/platform/supports/workedExample/movingPlan.js b/src/platform/supports/workedExample/movingPlan.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..40452ba673bb77e45d6de30404f77f23d273ad81
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingPlan.js
+@@ -0,0 +1,43 @@
++/*
++ * WHAT MOVES IN A STEP, AND WHEN. Pure, and it imports nothing: it is in the
++ * player's own chunk (WorkedExamplePlayer.jsx).
++ *
++ * A step is a few beats. Beat 0 is the line it starts from; each later beat
++ * adds one thing; the last is the finished step, which is also what Back,
++ * "No movement" and a device that asks for less motion show at once. So the
++ * picture depends only on the step and the beat, never on how it was reached.
++ */
++export const BEAT = /* @__PURE__ */ Object.freeze({ START: 'start', LAND: 'land', CANCEL: 'cancel', RESULT: 'result' });
++
++export const FIRST_BEAT_MS = 500;
++export const BEAT_MS = 900;
++export const MOVE_MS = 450;
++export const SLOW_TIMES = 1.7;
++// "Play" waits on a finished step long enough to read it, then goes on.
++export const HOLD_MS = 2200;
++
++/** The beats of a step's stage, in order; none for a step with nothing to move. */
++export const beatsOf = (stage) => {
++  if (!stage) return [];
++  if (stage.kind === 'lines') return [BEAT.START, BEAT.LAND, BEAT.RESULT];
++  const cancels = (stage.sides || []).some((side) => side.tileGone);
++  return [BEAT.START, BEAT.LAND, ...(cancels ? [BEAT.CANCEL] : []), BEAT.RESULT];
++};
++
++export const lastBeatOf = (stage) => Math.max(0, beatsOf(stage).length - 1);
++
++/** How long until the next beat, once `beat` is drawn. */
++export const beatDelay = (beat, slow = false) => Math.round((beat === 0 ? FIRST_BEAT_MS : BEAT_MS) * (slow ? SLOW_TIMES : 1));
++
++/** How long the whole step moves for. */
++export const stepDuration = (stage, slow = false) => {
++  const last = lastBeatOf(stage);
++  if (!last) return 0;
++  return Array.from({ length: last }, (_, beat) => beatDelay(beat, slow)).reduce((sum, each) => sum + each, MOVE_MS);
++};
++
++/** What is on the picture at a beat: has the tile landed, are the cancelled terms struck, is the new line there. */
++export const pictureAt = (stage, beat) => {
++  const reached = beatsOf(stage).slice(0, Math.max(0, beat) + 1);
++  return { landed: reached.includes(BEAT.LAND), struck: reached.includes(BEAT.CANCEL), result: reached.includes(BEAT.RESULT) };
++};
+diff --git a/src/platform/supports/workedExample/movingStage.js b/src/platform/supports/workedExample/movingStage.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bb400b7d10f8f2f17c325c0da2b17b0b87415b8
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingStage.js
+@@ -0,0 +1,46 @@
++/*
++ * A MOVE OF THE TOOL, IN PARTS (docs/plans/2026-12-22-moving-mini-explanations-design.md).
++ *
++ * The replay's board says a move as whole lines. For the picture that moves,
++ * the same move is said in parts: the terms of each side as they were, the
++ * tile that lands on both sides, and which terms it cancels. Every part comes
++ * from the engine (splitAdditiveTerms) and the two lines from the board, so
++ * the picture can show nothing the still lines would not. Built only while
++ * MOVING_EXPLANATIONS is on, and only when a replay is played.
++ */
++import { expressionToLatex, splitAdditiveTerms } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';
++
++const compact = (value) => String(value ?? '').replace(/[\s*]+/g, '');
++const sidesOf = (latex) => latex.split('=').map((side) => side.trim());
++
++/**
++ *   { stage: { kind: 'move', operation, tile, sides: [{ terms: [{ latex, gone }], tileGone }], after: [left, right] } }
++ *
++ * or {} where a side cannot be taken apart: the move is then drawn as its
++ * still lines. `gone` is a term the tile cancels. Dividing and multiplying
++ * strike nothing out: the tile lands on the whole side and the new line follows.
++ */
++export const algebraMoveStage = ({ equation, operation, operand, cancels = [], after }) => {
++  const left = splitAdditiveTerms(equation.left);
++  const right = splitAdditiveTerms(equation.right);
++  const landing = splitAdditiveTerms(operand);
++  const afterSides = sidesOf(after);
++  if (!left?.length || !right?.length || !landing?.length || afterSides.length !== 2) return {};
++  const additive = operation === 'add' || operation === 'subtract';
++  const single = landing.length === 1;
++  const sign = operation === 'subtract' ? -1 : 1;
++  // What lands, as a term of its own: subtracting 2x lands "− 2x", and subtracting −2x lands "+ 2x".
++  const landed = additive && single ? { sign: sign * landing[0].sign, size: compact(landing[0].magnitudeText) } : null;
++  const partsOf = (terms, side) => {
++    // The one term it cancels: the same size with the other sign, on a side the engine says cancels.
++    const gone = landed && cancels.includes(side)
++      ? terms.findIndex((term) => term.sign === -landed.sign && compact(term.magnitudeText) === landed.size)
++      : -1;
++    return { terms: terms.map((term, index) => ({ latex: term.latex, gone: index === gone })), tileGone: gone >= 0 };
++  };
++  const written = expressionToLatex(operand).trim();
++  const tile = !additive ? (operation === 'multiply' ? `\\times ${single ? written : `\\left(${written}\\right)`}` : written)
++    : landed ? `${landed.sign < 0 ? '-' : '+'} ${landing[0].magnitudeLatex}`
++      : `${sign < 0 ? '-' : '+'} \\left(${written}\\right)`;
++  return { stage: { kind: 'move', operation, tile, sides: [partsOf(left, 'left'), partsOf(right, 'right')], after: afterSides } };
++};
+diff --git a/src/platform/supports/workedExample/stepAlgebraReplay.js b/src/platform/supports/workedExample/stepAlgebraReplay.js
+index ae4370ba355de3d00943f3d14960c949710239c6..230b5e02c07efeb55d8557cdfa22c40be1c123a7 100644
+--- a/src/platform/supports/workedExample/stepAlgebraReplay.js
++++ b/src/platform/supports/workedExample/stepAlgebraReplay.js
+@@ -47,6 +47,8 @@ import {
+ } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';
+ import { DEFAULT_SUPPORT_LEVEL, resolveEquationAfterMove } from '../../../../functions/shared/algebra/algebraSupportLevels.mjs';
+ import { ParenthesisNode, parse } from '../../../../functions/shared/algebra/safeMath.mjs';
++import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';
++import { algebraMoveStage } from './movingStage.js';
+ 
+ export const STEP_ALGEBRA_REPLAY_TOOL = 'stepAlgebra';
+ export const STEP_ALGEBRA_REPLAY_OPERATIONS = Object.freeze(['add', 'subtract', 'multiply', 'divide']);
+@@ -146,6 +148,8 @@ const playReplayMove = (equation, operation, operand) => {
+       // and a side still had to be simplified after it.
+       cancelled: cancels.length && compact(cancelledLatex) !== compact(afterLatex) ? cancelledLatex : '',
+       after: afterLatex,
++      // The same move in parts, for the picture that moves (movingStage.js).
++      ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? algebraMoveStage({ equation, operation, operand: move.operandExpression, cancels, after: afterLatex }) : {}),
+     },
+   };
+ };
+@@ -182,6 +186,7 @@ const checkBoard = (first, variable, value) => {
+     cancelled: '',
+     after: `${expressionToLatex(leftValue)} = ${expressionToLatex(rightValue)}`,
+     sideValue: expressionToLatex(leftValue),
++    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),
+   };
+ };
+ 
+diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe05742598741a8d145e453bf2f779c27defff69
+--- /dev/null
++++ b/tests/browser/stepAlgebraReplayMoving.mjs
+@@ -0,0 +1,187 @@
++// THE STEP ALGEBRA REPLAY, MOVING
++// (docs/plans/2026-12-22-moving-mini-explanations-design.md, section 4).
++//
++//   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraReplayMoving.mjs
++//
++// The switch is on in that server and nowhere else. The lesson's own replay, in
++// the real QuestionEngine (the feedbackTeaches harness), on a laptop and a
++// 360 px phone:
++//
++//   it opens on the problem and nothing moves until the student presses Next;
++//   a step plays once and stops on its finished line; Pause holds it; Back
++//     shows the step finished; "Watch this step again" plays it again;
++//   "Play" goes through the steps and stops at the end, with no loop;
++//   "reduce motion" and "No movement": the finished step at once;
++//   on the DOL there is none of it;
++//   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
++//     dark theme and in forced colours.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/stepAlgebraReplayMoving.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/stepAlgebraReplayMoving');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? ` — ${String(detail).replace(/\s+/g, ' ')}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
++const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
++
++const open = async (device, { role = 'classwork', q = 'replay', contextOptions = {}, textScale = 1, theme = null } = {}) => {
++  const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20000);
++  page.on('pageerror', (error) => check(false, `${device.name}: page error`, String(error)));
++  if (textScale !== 1) {
++    const cdp = await context.newCDPSession(page);
++    await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * textScale), fixed: Math.round(13 * textScale) } });
++  }
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
++  if (theme) await page.evaluate((scheme) => { document.documentElement.dataset.theme = scheme; document.documentElement.style.colorScheme = scheme; }, theme);
++  await page.locator('[data-feedback-fixture]').waitFor();
++  await page.waitForTimeout(600);
++  return { page, context, player: page.locator('[data-example-dialog] [data-worked-example-player]') };
++};
++const next = async (player) => {
++  await player.locator('[data-example-next]').click();
++  const skip = player.locator('[data-why-skip]');
++  if (await skip.count()) await skip.click();
++};
++const seen = (player) => player.evaluate((root) => {
++  const board = root.querySelector('[data-moving-board]');
++  const shown = (selector) => { const element = root.querySelector(selector); return element ? Number(getComputedStyle(element).opacity) : null; };
++  return {
++    slide: Number(root.dataset.exampleSlideNumber), count: Number(root.dataset.exampleSlideCount),
++    beat: board ? Number(board.dataset.movingBeat) : null, last: board ? Number(board.dataset.movingLast) : null,
++    tile: shown('[data-moving-tile]'), after: shown('[data-moving-line="after"]'), struck: root.querySelectorAll('[data-moving-strike="on"]').length,
++    play: root.querySelector('[data-moving-play]')?.textContent || '', turn: Boolean(root.querySelector('[data-example-your-turn]')),
++  };
++});
++const until = (page, test, ms = 8000) => page.waitForFunction(test, null, { timeout: ms }).then(() => true, () => false);
++const finished = () => { const board = document.querySelector('[data-moving-board]'); return Boolean(board) && board.dataset.movingBeat === board.dataset.movingLast; };
++const fits = async (page, player, where) => {
++  const problems = await player.evaluate((root) => {
++    const found = [];
++    const wide = document.documentElement.clientWidth;
++    if (document.documentElement.scrollWidth > wide + 1) found.push('the page scrolls sideways');
++    for (const element of root.querySelectorAll('button, p, label, summary, li, [data-moving-stage]')) {
++      const box = element.getBoundingClientRect();
++      if (box.width > 1 && (box.left < -1 || box.right > wide + 1)) found.push(`${element.tagName} "${element.textContent.trim().slice(0, 24)}" leaves the screen`);
++    }
++    for (const button of root.querySelectorAll('button, summary, label')) if (button.getBoundingClientRect().height && button.getBoundingClientRect().height < 43.5) found.push(`"${button.textContent.trim()}" is ${button.getBoundingClientRect().height} px high`);
++    // Play is in view without scrolling: a point in its middle is the button itself.
++    const play = root.querySelector('[data-moving-play]')?.getBoundingClientRect();
++    if (play && !document.elementFromPoint(play.left + play.width / 2, play.top + play.height / 2)?.closest('[data-moving-play]')) found.push('Play is out of view');
++    const stage = root.querySelector('[data-moving-stage]');
++    if (/[{}\\$]/.test(stage?.innerText || '')) found.push(`the picture shows raw LaTeX: ${stage.innerText.replace(/\s+/g, ' ')}`);
++    if (stage && stage.scrollWidth > stage.clientWidth + 1) found.push(`the picture is ${stage.scrollWidth} px wide in ${stage.clientWidth}`);
++    return found;
++  });
++  check(problems.length === 0, `${where}: it all fits`, problems.join('; '));
++};
++
++for (const device of [LAPTOP, PHONE]) {
++  const { page, context, player } = await open(device);
++  await player.waitFor();
++  await page.waitForTimeout(3000);
++  let state = await seen(player);
++  check(state.slide === 1 && state.beat === null, `${device.name}: opened by itself, it waits on the problem`, JSON.stringify(state));
++  await next(player);
++  state = await seen(player);
++  check(state.slide === 2 && state.beat < state.last && state.after < 0.05, `${device.name}: Next starts the step from its first line`, JSON.stringify(state));
++  check(await until(page, finished), `${device.name}: the step finishes`);
++  await page.waitForTimeout(600);
++  state = await seen(player);
++  check(state.tile === 1 && state.after === 1 && state.struck === 2, `${device.name}: the tile landed, the pair is crossed out, the new line is there`, JSON.stringify(state));
++  await fits(page, player, `${device.name}, a finished step`);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}.png`) });
++  await page.waitForTimeout(3500);
++  state = await seen(player);
++  check(state.slide === 2 && state.beat === state.last, `${device.name}: it stops there: no loop, and it does not go on by itself`, JSON.stringify(state));
++  await player.locator('[data-moving-again]').click();
++  await page.waitForTimeout(700);
++  await player.locator('[data-moving-play="pause"]').click();
++  const paused = await seen(player);
++  await page.waitForTimeout(2000);
++  state = await seen(player);
++  check(paused.beat < paused.last && state.beat === paused.beat && state.play === 'Play', `${device.name}: "Watch this step again" plays it again, and Pause holds it`, JSON.stringify([paused.beat, state.beat]));
++  await next(player);
++  await player.locator('[data-example-back]').click();
++  state = await seen(player);
++  check(state.slide === 2 && state.beat === state.last, `${device.name}: Back shows the step finished`, JSON.stringify(state));
++  await player.locator('details[data-moving-words-list] summary').click();
++  await fits(page, player, `${device.name}, "More ways to see it" open`);
++  await player.locator('[data-moving-still]').check();
++  await next(player);
++  await page.waitForTimeout(80);
++  state = await seen(player);
++  check(state.slide === 3 && state.beat === state.last && state.after === 1 && state.play === '', `${device.name}: with "No movement" ticked a step is there at once`, JSON.stringify(state));
++  await context.close();
++}
++
++{
++  const { page, context, player } = await open(LAPTOP);
++  await player.waitFor();
++  // "Why this step?" is the student's: Play stops at it. It is skipped once, and Play goes on.
++  await player.locator('[data-moving-play="play"]').click();
++  const asked = await until(page, () => Boolean(document.querySelector('[data-why-skip]')), 20000);
++  if (asked) {
++    await page.waitForTimeout(3500);
++    check(await player.locator('[data-why-skip]').count() === 1, 'Play stops at "Why this step?" and waits for the student');
++    await player.locator('[data-why-skip]').click();
++    await player.locator('[data-moving-play]').click();
++    if (await player.locator('[data-moving-play="play"]').count()) await player.locator('[data-moving-play="play"]').click();
++  }
++  const began = Date.now();
++  check(await until(page, () => Boolean(document.querySelector('[data-example-your-turn]')), 45000), 'Play goes through every step to the end', `${Math.round((Date.now() - began) / 100) / 10} s`);
++  await page.waitForTimeout(4500);
++  const state = await seen(player);
++  check(state.turn && state.slide === state.count && state.play === 'Play', 'and stops there, on "Your turn"', JSON.stringify(state));
++  await context.close();
++}
++
++{
++  const { page, context, player } = await open(LAPTOP, { contextOptions: { reducedMotion: 'reduce' } });
++  await player.waitFor();
++  await next(player);
++  await page.waitForTimeout(80);
++  const state = await seen(player);
++  check(state.beat === state.last && state.tile === 1 && state.after === 1 && state.play === '', 'reduce motion: the finished step at once, and nothing to play', JSON.stringify(state));
++  await context.close();
++}
++
++for (const [name, options] of [
++  ['200% text on the phone', { textScale: 2 }],
++  ['dark theme on the phone', { theme: 'dark' }],
++  ['forced colours on the phone', { contextOptions: { forcedColors: 'active' } }],
++]) {
++  const { page, context, player } = await open(PHONE, options);
++  await player.waitFor();
++  await next(player);
++  await until(page, finished);
++  await page.waitForTimeout(600);
++  await fits(page, player, name);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${name.replace(/\W+/g, '-')}.png`) });
++  await context.close();
++}
++
++{
++  const { page, context } = await open(LAPTOP, { role: 'dol' });
++  check(await page.locator('[data-worked-example-player], [data-moving-board], [data-moving-controls]').count() === 0, 'on the DOL there is no example and nothing that moves');
++  await context.close();
++}
++
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/stepAlgebraReplayMoving.vite.config.mjs b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0bdca9d4bfe8ca02f83e8acf0cb331c21cd3e076
+--- /dev/null
++++ b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+@@ -0,0 +1,26 @@
++/*
++ * The app's own Vite config with ONE change: the moving explanations switch ON
++ * (globalThis.__MOVING_EXPLANATIONS__ = true), as a build would be after the
++ * owner flips functions/shared/learningDesignSwitches.mjs. Used only by
++ * tests/browser/stepAlgebraReplayMoving.mjs; the shipped constant is not
++ * touched.
++ *
++ *   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-moving-explanations-on'),
++    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'true' },
++  };
++});
+diff --git a/tests/platform/movingExplanations.test.mjs b/tests/platform/movingExplanations.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cb2a4d3a61d0a731b05de379ca47156fd376cf6
+--- /dev/null
++++ b/tests/platform/movingExplanations.test.mjs
+@@ -0,0 +1,153 @@
++/*
++ * MOVING EXPLANATIONS, SWITCHED ON: AN EQUATION'S STEPS
++ * (docs/plans/2026-12-22-moving-mini-explanations-design.md, section 4).
++ *
++ * The build constant is set before anything is imported, as a build with the
++ * switch on has it. What is held: the picture is the engine's own move and
++ * ends on the line the still board ends on; it depends only on the step and
++ * the beat; a step is short and stops; the words are in the page whole, once;
++ * and it asks a device for less motion before it moves. That it plays, pauses
++ * and stops in a browser is tests/browser/stepAlgebraReplayMoving.mjs.
++ */
++globalThis.__MOVING_EXPLANATIONS__ = true;
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { splitAdditiveTerms } from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { beatDelay, beatsOf, lastBeatOf, pictureAt, stepDuration } from '../../src/platform/supports/workedExample/movingPlan.js';
++
++const { replayStepAlgebra, stepAlgebraMovesFor } = await import('../../src/platform/supports/workedExample/stepAlgebraReplay.js');
++const { exampleSlides } = await import('../../src/platform/supports/workedExample/exampleSlides.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const played = (equation, moves = stepAlgebraMovesFor(equation)) => {
++  const replay = replayStepAlgebra({ equation, moves });
++  assert.equal(replay.ok, true, replay.error);
++  return replay;
++};
++const stagesOf = (replay) => replay.steps.map((step) => step.board.stage);
++const bare = (latex) => latex.replace(/[\s{}]/g, '');
++
++test('subtracting lands the same tile on both sides and strikes out only the pair that cancels', () => {
++  const [collect, numbers, divide, check] = stagesOf(played('5x + 3 = 2x - 9'));
++  assert.equal(bare(collect.tile), '-2x');
++  assert.deepEqual(collect.sides.map((side) => side.terms.map((term) => [bare(term.latex), term.gone])), [[['5x', false], ['+3', false]], [['2x', true], ['-9', false]]]);
++  assert.deepEqual(collect.sides.map((side) => side.tileGone), [false, true]);
++  assert.deepEqual(collect.after.map(bare), ['3x+3', '-9']);
++  assert.deepEqual(numbers.sides.map((side) => side.terms.map((term) => term.gone)), [[false, true], [false]]);
++  assert.equal(divide.operation, 'divide');
++  assert.equal(bare(divide.tile), '3');
++  assert.ok(divide.sides.every((side) => !side.tileGone && side.terms.every((term) => !term.gone)), 'dividing strikes nothing out');
++  assert.deepEqual(check, { kind: 'lines' });
++});
++
++test('adding, and an operand that is itself negative, land with the right sign', () => {
++  const [add] = stagesOf(played('x - 4 = 9'));
++  assert.equal(bare(add.tile), '+4');
++  assert.deepEqual(add.sides[0].terms.map((term) => term.gone), [false, true]);
++  // Subtracting -4 lands "+ 4": the tile says what happens to the side.
++  const [negative] = stagesOf(played('x - 4 = 9', [{ op: 'subtract', operand: '-4' }]));
++  assert.equal(bare(negative.tile), '+4');
++  assert.equal(negative.sides[0].tileGone, true);
++  const [multiply] = stagesOf(played('x/3 = 5', [{ op: 'multiply', operand: 3 }]));
++  assert.equal(bare(multiply.tile), '\\times3');
++});
++
++test('for every equation, the picture starts and ends on the still board\'s own lines', () => {
++  for (const equation of ['5x + 3 = 2x - 9', 'x - 4 = 9', '-x + 2 = 7', '7 = 3x + 1', '4x = 12', '2x + 8 = -3x - 7', '6 - 2x = 10']) {
++    for (const { board } of played(equation).steps) {
++      if (board.kind === 'check') continue;
++      const [left, right] = board.before.split('=').map(bare);
++      assert.deepEqual(board.stage.sides.map((side) => bare(side.terms.map((term) => term.latex).join(''))), [left, right], `${equation}: ${board.label}`);
++      assert.equal(bare(board.stage.after.join('=')), bare(board.after), `${equation}: ${board.label}`);
++      // A tile is struck exactly where a term is, one for one.
++      for (const side of board.stage.sides) assert.equal(side.terms.filter((term) => term.gone).length, side.tileGone ? 1 : 0);
++    }
++  }
++});
++
++test('the parts are the engine\'s terms, not a reading of the drawn line', () => {
++  const [{ board }] = played('5x + 3 = 2x - 9').steps;
++  assert.deepEqual(board.stage.sides[0].terms.map((term) => term.latex), splitAdditiveTerms('5x + 3').map((term) => term.latex));
++});
++
++test('a step is at most four seconds, starts from its first line and ends finished', () => {
++  const stages = ['5x + 3 = 2x - 9', '4x = 12', '6 - 2x = 10'].flatMap((equation) => stagesOf(played(equation)));
++  for (const stage of stages) {
++    assert.ok(stepDuration(stage) <= 4000, `${stepDuration(stage)} ms`);
++    assert.ok(stepDuration(stage, true) > stepDuration(stage), 'slower is slower');
++    assert.deepEqual(pictureAt(stage, 0), { landed: false, struck: false, result: false });
++    const done = pictureAt(stage, lastBeatOf(stage));
++    assert.equal(done.landed && done.result, true);
++    assert.equal(done.struck, (stage.sides || []).some((side) => side.tileGone));
++    // Nothing that has arrived leaves again.
++    beatsOf(stage).forEach((_, beat) => {
++      const [now, next] = [pictureAt(stage, beat), pictureAt(stage, beat + 1)];
++      for (const part of Object.keys(now)) assert.ok(!now[part] || next[part], part);
++      assert.ok(beatDelay(beat) > 0);
++    });
++  }
++  assert.equal(lastBeatOf(null), 0);
++  assert.equal(stepDuration(null), 0);
++});
++
++test('drawn: the picture is decoration, and the step\'s sentence is in the page once, from the first beat', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { MovingBoard, MovingControls, MovingPlay } = await server.ssrLoadModule('/src/platform/supports/workedExample/MovingBoard.jsx');
++    const MathText = ({ children }) => React.createElement('span', null, children);
++    const replay = played('5x + 3 = 2x - 9');
++    const slides = exampleSlides({ source: 'family', format: 'replay', ...replay });
++    const moving = { beat: 0, last: 3, noMotion: false, deviceStill: false, slow: false, still: false, playing: false, asking: false, moving: true, at: 1, stage: slides[1].board.stage };
++    const board = (props) => renderToStaticMarkup(React.createElement(MovingBoard, { MathText, slide: slides[1], moving: { ...moving, ...props } }));
++    for (const beat of [0, 1, 2, 3]) {
++      const html = board({ beat });
++      const spoken = html.replace(/<div aria-hidden="true" data-moving-stage=""[\s\S]*?(?=<p aria-hidden="true" data-moving-words)/, '').replace(/<p aria-hidden="true"[\s\S]*?<\/p>/, '');
++      assert.match(spoken, /3x\+3 = -9/, `beat ${beat}: the result is said from the start`);
++      assert.equal(spoken.match(/on both sides/g).length, 1, `beat ${beat}: said once`);
++      assert.match(html, /<div aria-hidden="true" data-moving-stage=""/, `beat ${beat}: the picture is not read out`);
++      // Every line is in the page from the first beat, so nothing below it jumps.
++      assert.match(html, /data-moving-line="after"/);
++    }
++    assert.match(board({ beat: 0 }), /data-moving-tile="waiting"/);
++    assert.match(board({ beat: 1 }), /data-moving-tile="landed"/);
++    assert.doesNotMatch(board({ beat: 1 }), /data-moving-strike="on"/);
++    assert.equal(board({ beat: 2 }).match(/data-moving-strike="on"/g).length, 2, 'the term and the tile that cancels it');
++    // Less motion: the finished step, with nothing that eases.
++    const still = board({ beat: 3, noMotion: true });
++    assert.doesNotMatch(still, /transition:(?!none)/);
++    const controls = (props, hideWhys = false) => renderToStaticMarkup(React.createElement(MovingControls, { MathText, moving: { ...moving, ...props }, slides, hideWhys, buttonStyle: {} }));
++    const play = (props) => renderToStaticMarkup(React.createElement(MovingPlay, { moving: { ...moving, ...props }, slides, buttonStyle: {} }));
++    assert.match(play({}), /data-moving-play="pause"[^>]*>Pause</);
++    assert.match(play({ beat: 3, moving: false }), /data-moving-play="play"[^>]*>Play</);
++    assert.equal(play({ deviceStill: true, noMotion: true }), '', 'nothing to play where nothing moves');
++    assert.doesNotMatch(controls({ deviceStill: true, noMotion: true }), /data-moving-again|data-moving-still/);
++    assert.match(controls({ still: true, noMotion: true }), /data-moving-still=""[^>]*checked/, 'and it can be turned back on');
++    assert.match(controls({}), /The steps in words/);
++    const why = replay.steps[0].why;
++    assert.ok(controls({}).includes(why));
++    assert.ok(!controls({}, true).includes(why), 'the reasons wait while "Why this step?" is still to be asked');
++  } finally {
++    await server.close();
++  }
++});
++
++test('nothing repeats, one timer at a time, and the player asks the build before it draws any of it', () => {
++  const board = executableSource(read('src/platform/supports/workedExample/MovingBoard.jsx'));
++  assert.doesNotMatch(board, /setInterval|requestAnimationFrame|infinite/);
++  assert.match(board, /prefers-reduced-motion: reduce/);
++  const effect = region(board, 'export function MovingPlay', 'const press', 'the timer');
++  assert.equal(effect.match(/setTimeout\(/g).length, effect.match(/clearTimeout\(/g).length);
++  // It is in the player's own chunk and shares no module with the question's.
++  assert.deepEqual([...board.matchAll(/from '([^']+)'/g)].map((match) => match[1]), ['react', './movingPlan.js']);
++  assert.doesNotMatch(read('src/platform/supports/workedExample/movingPlan.js'), /^import /m);
++  const player = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
++  for (const name of ['<MovingBoard ', '<MovingControls\n', '<MovingPlay ']) {
++    assert.equal(player.split(name).length, 2, name);
++    assert.match(player.slice(0, player.indexOf(name)).slice(-120), /globalThis\.__MOVING_EXPLANATIONS__ && /);
++  }
++});
+diff --git a/tests/platform/movingExplanationsOff.test.mjs b/tests/platform/movingExplanationsOff.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..241c4921f3df4d00381afa7c67aea002af606d8d
+--- /dev/null
++++ b/tests/platform/movingExplanationsOff.test.mjs
+@@ -0,0 +1,53 @@
++/*
++ * MOVING EXPLANATIONS, AS SHIPPED: OFF
++ * (docs/plans/2026-12-22-moving-mini-explanations-design.md).
++ *
++ * One constant, functions/shared/learningDesignSwitches.mjs, which the build
++ * reads through vite.config.js. This file runs with it as committed: a replay
++ * carries no parts to move, and the player draws the still lines and nothing
++ * of the moving picture. The "on" half is movingExplanations.test.mjs.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { MOVING_EXPLANATIONS } from '../../functions/shared/learningDesignSwitches.mjs';
++import { replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const equation = '5x + 3 = 2x - 9';
++const replay = replayStepAlgebra({ equation, moves: stepAlgebraMovesFor(equation) });
++
++test('the switch is off as shipped, and the build is given the same constant', async () => {
++  assert.equal(MOVING_EXPLANATIONS, false);
++  assert.equal(globalThis.__MOVING_EXPLANATIONS__, undefined);
++  assert.match(read('vite.config.js'), /import \{ MOVING_EXPLANATIONS \} from '\.\/functions\/shared\/learningDesignSwitches\.mjs'/);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__MOVING_EXPLANATIONS__'], JSON.stringify(MOVING_EXPLANATIONS));
++});
++
++test('off, a replay carries nothing to move', () => {
++  assert.equal(replay.ok, true);
++  assert.deepEqual(replay.steps.filter((step) => 'stage' in step.board), []);
++});
++
++test('off, the player draws the still lines and none of the moving picture, even if handed the parts', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: Player } = await server.ssrLoadModule('/src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
++    const step = { ...replay.steps[0], board: { ...replay.steps[0].board, stage: { kind: 'lines' } } };
++    // The first slide is the problem; a step's own drawing is asked for by leaving the problem's move out.
++    const html = renderToStaticMarkup(React.createElement(Player, {
++      example: { source: 'family', format: 'replay', prompt: replay.prompt, steps: [step], answer: replay.answer },
++      MathText: ({ children }) => React.createElement('span', null, children),
++      SupportedTextActions: () => null,
++    }));
++    assert.match(html, /data-worked-example-player=""/);
++    assert.doesNotMatch(html, /data-moving-/);
++  } finally {
++    await server.close();
++  }
++});
+diff --git a/tests/platform/planeReplay.test.mjs b/tests/platform/planeReplay.test.mjs
+index 81f4ab1c5d7d09eed19e9ed80f311ef584cd9e07..164112bd27df536dc1ecd7a18aa5f102d8f24c8b 100644
+--- a/tests/platform/planeReplay.test.mjs
++++ b/tests/platform/planeReplay.test.mjs
+@@ -399,6 +399,6 @@ test('what the player is handed: a picture with a name in words, and the same mo
+   assert.match(region, /stroke="none"/);
+   assert.doesNotMatch(region, /strokeWidth|strokeOpacity|stroke="currentColor"/);
+   const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+ });
+diff --git a/tests/platform/radicalReplay.test.mjs b/tests/platform/radicalReplay.test.mjs
+index 07a2f6f9ff3b2d8ca19f91a85fcca3d3e549b586..395f30f44523407e596c0dfa8286e60f1d7c88a0 100644
+--- a/tests/platform/radicalReplay.test.mjs
++++ b/tests/platform/radicalReplay.test.mjs
+@@ -527,7 +527,7 @@ test('the player draws a radical move, a rejected candidate and Show how', async
+     assert.match(source, /setPosition\(shownHowSlideIndex\(example, slide\.subSkill\?\.skill\)\)/);
+     // Still only React and its slides: the replay runs in the question's chunk.
+     const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-    assert.deepEqual(imports, ['react', './exampleSlides.js']);
++    assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+     assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   } finally {
+     await server.close();
+diff --git a/tests/platform/stepAlgebraReplay.test.mjs b/tests/platform/stepAlgebraReplay.test.mjs
+index 38f6ff61fde0b49a79c4dde15c1bf449125ad773..6b9df50fa45e13f253cba06b2881122e30424728 100644
+--- a/tests/platform/stepAlgebraReplay.test.mjs
++++ b/tests/platform/stepAlgebraReplay.test.mjs
+@@ -485,7 +485,7 @@ test('the player draws a move as the board\'s lines, each named in words', async
+     assert.deepEqual(slides.map((slide) => Boolean(slide.board)), [false, true, true, true, true, false]);
+     // The board component itself, on the move and on the check.
+     const playerSource = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
+-    assert.match(playerSource, /\{slide\.board \? <ReplayBoard MathText=\{MathText\} board=\{slide\.board\} \/> : \(/);
++    assert.match(playerSource, /(?:\{|<MovingBoard [^>]*\/> : )slide\.board \? <ReplayBoard MathText=\{MathText\} board=\{slide\.board\} \/> : \(/);
+     for (const name of ['Start with', 'The same move on both sides', 'Cancel on ', 'Simplify', 'The first equation', 'With the value put in', 'Both sides']) {
+       assert.ok(playerSource.includes(`'${name}`) || playerSource.includes(`\`${name}`), `the board names "${name}" in words`);
+     }
+@@ -503,7 +503,7 @@ test('the player draws a move as the board\'s lines, each named in words', async
+   assert.equal(slideReadingText(slide), 'Step 1 of 4. Subtract $2 x$ on both sides: $3x+3 = -9$. Why: Collect the x-terms on one side.');
+   // The player still imports only React and its slides; the replay runs in the question's chunk.
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   assert.ok(isSolvedEquation(parseEquationInput({ equation: 'x = -4' })));
+ });
+diff --git a/tests/platform/workedExampleChecks.test.mjs b/tests/platform/workedExampleChecks.test.mjs
+index ac49d72412f671548cb35251dc6ca9df7a5b574f..4273580502520fb8075db69a7ce50e881c871c6e 100644
+--- a/tests/platform/workedExampleChecks.test.mjs
++++ b/tests/platform/workedExampleChecks.test.mjs
+@@ -575,9 +575,9 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
+   // Once per example.
+   assert.match(region(player, 'const settleWhy = (answer) => {', '};', 'settling the question'), /whyAnswers\.set\(exampleKey\(example\), answer\)/);
+   assert.match(player, /const whyPending = whyHere && !whyAnswer && !whyAnswers\.has\(exampleKey\(example\)\);/);
+-  // The player still imports React and its own slides only.
++  // The player still imports React and modules of its own chunk only (MovingBoard.jsx's own imports: workedExamplePlayer.test.mjs).
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+ });
+ 
+ test('the words Read aloud and Translate are given', () => {
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 1c05ccf80daaf6dab80d5243e362e2c65a346aa3..83f485a39b098da2ed995b74787c250438d5d69f 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -720,10 +720,14 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
+   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
+   // of that reached the first load: scripts/check-first-load-budget.mjs.)
+   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(playerImports, ['react', './exampleSlides.js']);
++  assert.deepEqual(playerImports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++  // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
++  const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
++  assert.deepEqual(movingImports, ['react', './movingPlan.js']);
++  assert.doesNotMatch(read('src/platform/supports/workedExample/movingPlan.js'), /^import /m);
+   assert.doesNotMatch(read('src/platform/supports/workedExample/exampleSlides.js'), /^import /m);
+   for (const file of ['src/QuestionEngine.jsx', 'src/platform/supports/hints/HintPanel.jsx', 'src/platform/supports/workedExample/examplePlayer.js', 'src/platform/supports/workedExample/yourTurnFocus.js']) {
+-    assert.doesNotMatch(executableSource(read(file)), /exampleSlides/, `${file} does not import the player's slides`);
++    assert.doesNotMatch(executableSource(read(file)), /exampleSlides|MovingBoard|movingPlan/, `${file} does not import the player's slides or its moving picture`);
+   }
+   // The assignment screen is in Home's first load: it hands the lesson over and imports none of the example's code
+   // (its rules reach the question families and their graders).
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..cd028a196002ca9c532c2f4edcd41362f48e9154 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -56,6 +57,8 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
++      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
++      'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+

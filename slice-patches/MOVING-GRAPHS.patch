@@ -1,0 +1,460 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:49:01 +0000
+Subject: [PATCH] Moving explanations: a graph's example steps move, same
+ switch, off
+
+With MOVING_EXPLANATIONS on, a step of a line, system or inequality example
+adds its own part to the plane one at a time: the rise, the run, the point,
+the line from that point, the shading. What an earlier step drew stays still,
+and the words sit beside the picture. Off as shipped: the still picture.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ .../notes/moving-explanations.md              |  5 +
+ .../workedExample/MovingBoard.jsx.json        |  2 +-
+ .../WorkedExamplePlayer.jsx.json              |  8 +-
+ .../supports/workedExample/movingPlan.js.json |  2 +-
+ .../workedExample/movingStage.js.json         |  2 +-
+ .../workedExample/planeReplay.js.json         |  4 +
+ .../supports/workedExample/MovingBoard.jsx    | 41 +++++++-
+ .../workedExample/WorkedExamplePlayer.jsx     | 14 +--
+ .../supports/workedExample/movingPlan.js      |  3 +
+ .../supports/workedExample/movingStage.js     | 36 +++++++
+ .../supports/workedExample/planeReplay.js     |  8 +-
+ tests/browser/planeReplayMoving.mjs           | 95 +++++++++++++++++++
+ tests/platform/movingExplanations.test.mjs    | 18 ++++
+ tests/platform/movingExplanationsOff.test.mjs |  4 +
+ 14 files changed, 227 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/planeReplay.js.json
+ create mode 100644 tests/browser/planeReplayMoving.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/moving-explanations.md b/docs/plans/switch-ledger/notes/moving-explanations.md
+index d075d8f040461b663e3508a794c99d1c2309be61..4b82039c909239921b462cf281edd356cc6e2ce3 100644
+--- a/docs/plans/switch-ledger/notes/moving-explanations.md
++++ b/docs/plans/switch-ledger/notes/moving-explanations.md
+@@ -8,3 +8,8 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
+ 
+ - `movingStage.js` (new) and the hunks in `stepAlgebraReplay.js`: with the switch on, a move also carries its parts (each side's terms, the tile, what it cancels). Off, neither is called: a replay has no `stage` key (`movingExplanationsOff.test.mjs`).
+ - `MovingBoard.jsx` and `movingPlan.js` (new), and the hunks in `WorkedExamplePlayer.jsx`: the picture, its buttons and its timer. Each place the player draws them asks the build's constant first, and the hook is a stand-in that returns nothing. They are in the player's own chunk, which loads only when an example is opened.
++
++## Graphs
++
++- `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
++- `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+index 2f210e42cf8eba9507f113a5d66a641e4cf34fa0..5d177ebb6a55d219133ebdb80eb2f53c25393f95 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"352c8f133dc6c8b7","at":"+1,228 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { useEffect, useRef, useState } from 'react';"}
++{"key":"5516853dc20f8d11","at":"+1,265 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { useEffect, useRef, useState } from 'react';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index b9ef6b7dbd849616618f5b6db2c234b1ea4b73f2..6abc7f591d9fdc20ee1a6ce2e3fcaa231e20fdee 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -2,8 +2,14 @@
+ {"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
++{"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+-{"key":"c8999156987fd445","at":"+546","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
++{"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
++{"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
++{"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
++{"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
+ {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
++{"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
++{"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
+ {"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
+index e2a62e85101673c957a67c7838f94d0a5d07fcf6..d6c8ced7e1022868971e64930a090b7e2d1eeb2f 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingPlan.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a816b43eb302f8bd","at":"+1,43 (added)","box":"b","what":"MOVING_EXPLANATIONS: +export const BEAT = /* @__PURE__ */ Object.freeze({ START: 'start', LAND: 'land', CANCEL: 'cancel', RESULT: 'result' });"}
++{"key":"0b891ebba2b9fe4f","at":"+1,46 (added)","box":"b","what":"MOVING_EXPLANATIONS: +export const BEAT = /* @__PURE__ */ Object.freeze({ START: 'start', LAND: 'land', CANCEL: 'cancel', RESULT: 'result' });"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
+index b7eb1e5e8caf2907be4bfe60b9124d8e2ae20aab..0b797dbd79bbae586dc355f2edf7b28fed417b75 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingStage.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b73da0d6a45753b9","at":"+1,46 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { expressionToLatex, splitAdditiveTerms } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';"}
++{"key":"463d14cbffe4e4de","at":"+1,82 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { expressionToLatex, splitAdditiveTerms } from '../../../../functions/shared/algebra/algebraAstEngine.mjs';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/planeReplay.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/planeReplay.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b37d9be0e46e0634e9d108079e36db36baecfeed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/planeReplay.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3e0bd9a1c38b5699","at":"+60,2","box":"b","what":"MOVING_EXPLANATIONS: +import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';"},
++{"key":"bcfe54eb90bc9d74","at":"+792,3","box":"b","what":"MOVING_EXPLANATIONS: -    if (tool === PLANE_REPLAY_TOOL.LINE) return lineReplay(question);"}
++]
+diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
+index f87af688a320b946b15f8bad1976304fb4bbd0f3..602efaea7aef9e0b8914fb8b1ba1293543e2802d 100644
+--- a/src/platform/supports/workedExample/MovingBoard.jsx
++++ b/src/platform/supports/workedExample/MovingBoard.jsx
+@@ -98,7 +98,44 @@ function Struck({ on, still, slow }) {
+   );
+ }
+ 
+-export function MovingBoard({ MathText, slide, moving }) {
++/*
++ * A STEP ON THE PLANE. The player's own figure (PlaneFigure), with what the
++ * step adds coming in one part at a time: the rise, the run, the point, the
++ * line from that point, the shading. The figure keeps its name in words, the
++ * finished picture's; the step's sentence and its why sit beside it.
++ */
++function MovingPlane({ MathText, slide, moving, Figure }) {
++  const { board } = slide;
++  const { stage } = board;
++  const { shown } = pictureAt(stage, moving.beat);
++  const still = moving.noMotion || moving.beat === 0;
++  const arrive = (what, index, [x, y]) => {
++    const isNew = what.startsWith('arrow') || stage[what].includes(index);
++    if (!isNew) return undefined;
++    const there = shown.includes(what);
++    return {
++      opacity: there ? 1 : 0,
++      // Shading fades in; the rest grows from where it starts.
++      ...(what === 'regions' ? {} : { transform: `scale(${there ? 1 : 0})`, transformOrigin: `${x}px ${y}px` }),
++      transition: eased(still, moving.slow, ['opacity', 'transform']),
++    };
++  };
++  return (
++    <div data-moving-board={board.kind} data-moving-beat={moving.beat} data-moving-last={moving.last} data-moving-parts={stage.parts.join(' ')} style={{ display: 'grid', gap: 10, minWidth: 0 }}>
++      {/* The words beside the picture where there is room, under it on a phone. */}
++      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
++        <div style={{ flex: '0 1 20rem', minWidth: 0 }}><Figure plane={board.plane} arrive={arrive} /></div>
++        <div style={{ flex: '1 1 12rem', minWidth: 0, display: 'grid', gap: 10 }}>
++          <p data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{slide.show}</MathText></p>
++          {slide.why ? <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p> : null}
++        </div>
++      </div>
++    </div>
++  );
++}
++
++export function MovingBoard({ MathText, slide, moving, Figure }) {
++  if (slide.board.stage.kind === 'plane') return <MovingPlane MathText={MathText} slide={slide} moving={moving} Figure={Figure} />;
+   const { board } = slide;
+   const { stage } = board;
+   const picture = pictureAt(stage, moving.beat);
+@@ -205,7 +242,7 @@ export function MovingControls({ MathText, moving, slides, hideWhys, buttonStyle
+   const { last, asking, slow, noMotion } = moving;
+   return (
+     <div data-moving-controls="" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
+-      {noMotion || asking || !moving.stage ? null : (
++      {noMotion || asking || !last ? null : (
+         <button type="button" data-moving-again="" onClick={() => { moving.setPlaying(false); moving.setBeat(0); }} style={buttonStyle}>{REPLAY_LABEL}</button>
+       )}
+       <details data-moving-words-list="" style={{ minWidth: 0, flex: '1 1 12rem' }}>
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index 25952a56e408c42f4987a6558180fc177ae92f0a..c9d5f5de6cc999949baabe6f2fe38641ce5a0f35 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -236,7 +236,8 @@ const asMath = (latex) => ['$', latex, '$'].join('');
+ // run, each line solid or dashed, and what is shaded. Drawn from the replay's
+ // own numbers; the lines under it say the same move in words. Its strokes are
+ // the text colour, so it keeps its shape in the dark theme and forced colours.
+-function PlaneFigure({ plane }) {
++// `arrive` (a step that moves, MovingBoard.jsx) says how each part comes in: (what, index, where it grows from) => style.
++function PlaneFigure({ plane, arrive }) {
+   const { xMin, xMax, yMin, yMax } = plane.bounds;
+   const SIZE = 240;
+   const px = (x) => ((x - xMin) / (xMax - xMin)) * SIZE;
+@@ -256,7 +257,7 @@ function PlaneFigure({ plane }) {
+       {ticks(yMin, yMax).map((y) => <line key={`y${y}`} x1={0} y1={py(y)} x2={SIZE} y2={py(y)} stroke="currentColor" strokeOpacity={y === 0 ? 0.9 : 0.14} strokeWidth={y === 0 ? 1.5 : 1} />)}
+       {/* A shaded region is fill only: an edge of its own would lie along the boundary and close the gaps of a dashed line. */}
+       {plane.regions.map((region, index) => (
+-        <polygon key={`r${index}`} data-example-plane-region="" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="currentColor" fillOpacity={0.16} stroke="none" />
++        <polygon key={`r${index}`} data-example-plane-region="" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="currentColor" fillOpacity={0.16} stroke="none" style={arrive?.('regions', index, [SIZE / 2, SIZE / 2])} />
+       ))}
+       {/* y = mx + b across the plane, or a vertical line x = a (WE-E2). */}
+       {plane.lines.map((drawn, index) => (
+@@ -270,13 +271,14 @@ function PlaneFigure({ plane }) {
+           stroke="currentColor"
+           strokeWidth={2.5}
+           strokeDasharray={drawn.style === 'dashed' ? '7 5' : undefined}
++          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}
+         />
+       ))}
+       {plane.arrows.map((arrow, index) => (
+-        <line key={`a${index}`} data-example-plane-move="" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow.to[1])} stroke="currentColor" strokeWidth={2} strokeDasharray="2 3" />
++        <line key={`a${index}`} data-example-plane-move="" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow.to[1])} stroke="currentColor" strokeWidth={2} strokeDasharray="2 3" style={arrive?.(`arrow${index}`, index, [px(arrow.from[0]), py(arrow.from[1])])} />
+       ))}
+       {plane.points.map((point, index) => (
+-        <g key={`p${index}`} data-example-plane-point="">
++        <g key={`p${index}`} data-example-plane-point="" style={arrive?.('points', index, [px(point.x), py(point.y)])}>
+           <circle cx={px(point.x)} cy={py(point.y)} r={4.5} fill="currentColor" />
+           <text x={px(point.x) + (point.x > xMax - 4 ? -8 : 8)} y={py(point.y) + (point.y > yMax - 2 ? 14 : -7)} textAnchor={point.x > xMax - 4 ? 'end' : 'start'} fontSize={11} fontWeight={700} fill="currentColor" stroke="var(--mm-surface)" strokeWidth={3} paintOrder="stroke">{point.label}</text>
+         </g>
+@@ -543,12 +545,12 @@ export default function WorkedExamplePlayer({
+         {/* Redrawn with each step, so it slides in; the live region around it stays. */}
+         <div key={at} className="mm-example-step" data-step-direction={direction}>
+         <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
+-        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
++        {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} Figure={PlaneFigure} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
+           <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
+             {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
+           </p>
+         )}
+-        {slide.why ? (
++        {slide.why && !(globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage?.kind === 'plane') ? (
+           <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p>
+         ) : null}
+         {slide.showHow ? (
+diff --git a/src/platform/supports/workedExample/movingPlan.js b/src/platform/supports/workedExample/movingPlan.js
+index 40452ba673bb77e45d6de30404f77f23d273ad81..d88a133872d7956f913f1483f92306dde9fe38ab 100644
+--- a/src/platform/supports/workedExample/movingPlan.js
++++ b/src/platform/supports/workedExample/movingPlan.js
+@@ -19,6 +19,8 @@ export const HOLD_MS = 2200;
+ /** The beats of a step's stage, in order; none for a step with nothing to move. */
+ export const beatsOf = (stage) => {
+   if (!stage) return [];
++  // A plane adds what its step adds, one part at a time (rise, run, point, line, shading).
++  if (stage.kind === 'plane') return [BEAT.START, ...stage.parts];
+   if (stage.kind === 'lines') return [BEAT.START, BEAT.LAND, BEAT.RESULT];
+   const cancels = (stage.sides || []).some((side) => side.tileGone);
+   return [BEAT.START, BEAT.LAND, ...(cancels ? [BEAT.CANCEL] : []), BEAT.RESULT];
+@@ -39,5 +41,6 @@ export const stepDuration = (stage, slow = false) => {
+ /** What is on the picture at a beat: has the tile landed, are the cancelled terms struck, is the new line there. */
+ export const pictureAt = (stage, beat) => {
+   const reached = beatsOf(stage).slice(0, Math.max(0, beat) + 1);
++  if (stage?.kind === 'plane') return { shown: reached };
+   return { landed: reached.includes(BEAT.LAND), struck: reached.includes(BEAT.CANCEL), result: reached.includes(BEAT.RESULT) };
+ };
+diff --git a/src/platform/supports/workedExample/movingStage.js b/src/platform/supports/workedExample/movingStage.js
+index 1bb400b7d10f8f2f17c325c0da2b17b0b87415b8..36226fbb830125a58d8389b1e3eefa19d29f2018 100644
+--- a/src/platform/supports/workedExample/movingStage.js
++++ b/src/platform/supports/workedExample/movingStage.js
+@@ -44,3 +44,39 @@ export const algebraMoveStage = ({ equation, operation, operand, cancels = [], a
+       : `${sign < 0 ? '-' : '+'} \\left(${written}\\right)`;
+   return { stage: { kind: 'move', operation, tile, sides: [partsOf(left, 'left'), partsOf(right, 'right')], after: afterSides } };
+ };
++
++/* ------------------------------------------------------------- the plane */
++
++const place = (value) => JSON.stringify(value);
++const pointPlace = (point) => place([point.x, point.y]);
++const linePlace = (line) => place([line.m, line.b, line.x, line.style]);
++const regionPlace = (region) => place(region.points);
++const newOnes = (now = [], before = [], placeOf) => {
++  const there = new Set(before.map(placeOf));
++  return now.map((entry, index) => (there.has(placeOf(entry)) ? -1 : index)).filter((index) => index >= 0);
++};
++
++/**
++ * A plane replay whose steps each say what their move adds to the picture: the
++ * rise and run, then the points, the lines and the shading that were not in
++ * the step before. The pictures are the replay's own (planeReplay.js): this
++ * only says what is new in each, so a step that adds nothing (the check) does
++ * not move.
++ */
++export const withPlaneStages = (replay) => (replay.ok ? { ...replay, steps: replay.steps.map(planeStage) } : replay);
++
++function planeStage(step, index, steps) {
++  const now = step.board?.plane;
++  if (!now) return step;
++  const before = steps[index - 1]?.board?.plane || {};
++  const points = newOnes(now.points, before.points, pointPlace);
++  const lines = newOnes(now.lines, before.lines, linePlace);
++  const regions = newOnes(now.regions, before.regions, regionPlace);
++  const parts = [
++    ...(now.arrows || []).map((_, arrow) => `arrow${arrow}`),
++    points.length ? 'points' : '',
++    lines.length ? 'lines' : '',
++    regions.length ? 'regions' : '',
++  ].filter(Boolean);
++  return { ...step, board: { ...step.board, stage: { kind: 'plane', parts, points, lines, regions } } };
++}
+diff --git a/src/platform/supports/workedExample/planeReplay.js b/src/platform/supports/workedExample/planeReplay.js
+index 52156fe0d4137f462807b5c1f5b36927c03ca922..ed62dad6273660d2dbd5f724c18395af0b8023a9 100644
+--- a/src/platform/supports/workedExample/planeReplay.js
++++ b/src/platform/supports/workedExample/planeReplay.js
+@@ -57,6 +57,8 @@ import {
+   studentBoundaryLineFromEntry,
+   studentBuildInequalityEnabled,
+ } from '../../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
++import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';
++import { withPlaneStages } from './movingStage.js';
+ import graphing2Grader from '../../../../functions/shared/serverGrading/tools/graphing2.mjs';
+ import systemsWorkspaceGrader from '../../../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
+ 
+@@ -787,9 +789,9 @@ export const planeReplayToolOf = (question) => toolOf(question);
+ export const replayPlaneExample = (question) => {
+   const tool = toolOf(question);
+   try {
+-    if (tool === PLANE_REPLAY_TOOL.LINE) return lineReplay(question);
+-    if (tool === PLANE_REPLAY_TOOL.SYSTEM) return systemReplay(question);
+-    if (tool === PLANE_REPLAY_TOOL.INEQUALITY) return inequalityReplay(question);
++    if (tool === PLANE_REPLAY_TOOL.LINE) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(lineReplay(question)) : lineReplay(question);
++    if (tool === PLANE_REPLAY_TOOL.SYSTEM) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(systemReplay(question)) : systemReplay(question);
++    if (tool === PLANE_REPLAY_TOOL.INEQUALITY) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(inequalityReplay(question)) : inequalityReplay(question);
+   } catch (error) {
+     return refused(`${String(error?.message || 'the tool cannot play it')}.`);
+   }
+diff --git a/tests/browser/planeReplayMoving.mjs b/tests/browser/planeReplayMoving.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..32b126620766340c2460658567d2fbc3bf45ac11
+--- /dev/null
++++ b/tests/browser/planeReplayMoving.mjs
+@@ -0,0 +1,95 @@
++// THE PLANE AND INEQUALITY REPLAY, MOVING
++// (docs/plans/2026-12-22-moving-mini-explanations-design.md, section 3).
++//
++//   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/planeReplayMoving.mjs
++//
++// The switch is on in that server and nowhere else. An inequality's example
++// and a system of lines, in the real QuestionEngine, on a laptop and a 360 px
++// phone: each step's new parts start out of sight, come in one at a time and
++// end drawn; what an earlier step drew never moves; a step that adds nothing
++// is still; with reduce motion every part is there at once; it all fits.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/planeReplayMoving.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/planeReplayMoving');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? ` — ${String(detail).replace(/\s+/g, ' ')}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
++const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
++const open = async (device, q, contextOptions = {}) => {
++  const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20000);
++  page.on('pageerror', (error) => check(false, `${device.name} ${q}: page error`, String(error)));
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=classwork`, { waitUntil: 'networkidle' });
++  const player = page.locator('[data-example-dialog] [data-worked-example-player]');
++  await player.waitFor();
++  return { page, context, player };
++};
++const next = async (player) => {
++  await player.locator('[data-example-next]').click();
++  const skip = player.locator('[data-why-skip]');
++  if (await skip.count()) await skip.click();
++};
++// What is drawn: each part of the figure, and whether it can be seen.
++const drawn = (player) => player.evaluate((root) => {
++  const board = root.querySelector('[data-moving-board]');
++  const parts = [...root.querySelectorAll('[data-example-plane] [data-example-plane-point], [data-example-plane] [data-example-plane-line], [data-example-plane] [data-example-plane-region], [data-example-plane] [data-example-plane-move]')];
++  return {
++    kind: root.dataset.exampleSlideKind, beat: Number(board?.dataset.movingBeat), last: Number(board?.dataset.movingLast), parts: board?.dataset.movingParts || '',
++    hidden: parts.filter((part) => Number(getComputedStyle(part).opacity) < 0.05).length,
++    seen: parts.filter((part) => Number(getComputedStyle(part).opacity) > 0.95).length, all: parts.length,
++    words: root.querySelector('[data-moving-words]')?.innerText || '',
++    play: (() => { const box = root.querySelector('[data-moving-play]')?.getBoundingClientRect(); return !box || Boolean(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('[data-moving-play]')); })(),
++    wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++  };
++});
++const finished = (page) => page.waitForFunction(() => { const board = document.querySelector('[data-moving-board]'); return Boolean(board) && board.dataset.movingBeat === board.dataset.movingLast; }, null, { timeout: 8000 }).then(() => true, () => false);
++
++for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planesys']]) {
++  const { page, context, player } = await open(device, q);
++  const where = `${device.name} ${q}`;
++  let shaded = false;
++  for (let step = 1; step <= 14; step += 1) {
++    await next(player);
++    const first = await drawn(player);
++    if (first.kind !== 'step') break;
++    const adds = first.parts.split(' ').filter(Boolean).length;
++    if (adds) {
++      check(first.hidden > 0 && first.beat < first.last, `${where}, step ${step}: what is new (${first.parts}) starts out of sight, the rest is drawn`, `${first.hidden} hidden, ${first.seen} drawn`);
++      if (step === 2) { await page.waitForTimeout(950); await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-${q}-part-way.png`) }); }
++    } else check(first.hidden === 0, `${where}, step ${step}: it adds nothing, so it is still`);
++    await finished(page);
++    await page.waitForTimeout(550);
++    const done = await drawn(player);
++    check(done.seen === done.all && done.all > 0 && done.words.length > 0 && done.play && done.wide <= 1, `${where}, step ${step}: it ends with everything drawn, said in one line, Play in view, nothing sideways`, `${done.seen} of ${done.all}: ${done.words}`);
++    if (/regions/.test(done.parts) && !shaded) { shaded = true; await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-${q}-shaded.png`) }); }
++    if (await player.locator('[data-example-your-turn]').count()) break;
++  }
++  await context.close();
++}
++{
++  const { page, context, player } = await open(LAPTOP, 'plane', { reducedMotion: 'reduce' });
++  await next(player);
++  await page.waitForTimeout(80);
++  const state = await drawn(player);
++  check(state.hidden === 0 && state.beat === state.last, 'reduce motion: every part is there at once', JSON.stringify(state));
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/movingExplanations.test.mjs b/tests/platform/movingExplanations.test.mjs
+index 3cb2a4d3a61d0a731b05de379ca47156fd376cf6..fc8416c8b9788c5ac25970953d954fbc963c38d2 100644
+--- a/tests/platform/movingExplanations.test.mjs
++++ b/tests/platform/movingExplanations.test.mjs
+@@ -136,6 +136,24 @@ test('drawn: the picture is decoration, and the step\'s sentence is in the page
+   }
+ });
+ 
++test('on the plane, each step moves what it adds and nothing else, and its parts are the replay\'s own', async () => {
++  const { replayPlaneExample } = await import('../../src/platform/supports/workedExample/planeReplay.js');
++  const replay = replayPlaneExample({ type: 'graphing2', mode: 'slopeIntercept', line: { m: 2, b: -3 }, graphBounds: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 } });
++  assert.equal(replay.ok, true, replay.error);
++  const stages = replay.steps.map((step) => step.board.stage);
++  assert.deepEqual(stages.map((stage) => stage.parts), [['points'], ['arrow0', 'arrow1', 'points'], ['lines'], []]);
++  // The second step's new point is the second point; the first was there already.
++  assert.deepEqual(stages[1].points, [1]);
++  assert.equal(replay.steps[1].board.plane.points.length, 2);
++  assert.deepEqual(beatsOf(stages[1]), ['start', 'arrow0', 'arrow1', 'points'], 'the rise, the run, then the point');
++  assert.equal(lastBeatOf(stages[3]), 0, 'the check adds nothing, so it does not move');
++  for (const stage of stages) {
++    assert.ok(stepDuration(stage) <= 4000, `${stepDuration(stage)} ms`);
++    assert.deepEqual(pictureAt(stage, lastBeatOf(stage)).shown, beatsOf(stage));
++    assert.deepEqual(pictureAt(stage, 0).shown, ['start']);
++  }
++});
++
+ test('nothing repeats, one timer at a time, and the player asks the build before it draws any of it', () => {
+   const board = executableSource(read('src/platform/supports/workedExample/MovingBoard.jsx'));
+   assert.doesNotMatch(board, /setInterval|requestAnimationFrame|infinite/);
+diff --git a/tests/platform/movingExplanationsOff.test.mjs b/tests/platform/movingExplanationsOff.test.mjs
+index 241c4921f3df4d00381afa7c67aea002af606d8d..b1405aab7f10c33dbb606fd1a11045b0c92916b2 100644
+--- a/tests/platform/movingExplanationsOff.test.mjs
++++ b/tests/platform/movingExplanationsOff.test.mjs
+@@ -14,6 +14,7 @@ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { createServer } from 'vite';
+ import { MOVING_EXPLANATIONS } from '../../functions/shared/learningDesignSwitches.mjs';
++import { replayPlaneExample } from '../../src/platform/supports/workedExample/planeReplay.js';
+ import { replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
+ 
+ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+@@ -32,6 +33,9 @@ test('the switch is off as shipped, and the build is given the same constant', a
+ test('off, a replay carries nothing to move', () => {
+   assert.equal(replay.ok, true);
+   assert.deepEqual(replay.steps.filter((step) => 'stage' in step.board), []);
++  const plane = replayPlaneExample({ type: 'graphing2', mode: 'slopeIntercept', line: { m: 2, b: -3 }, graphBounds: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 } });
++  assert.equal(plane.ok, true, plane.error);
++  assert.deepEqual(plane.steps.filter((step) => 'stage' in step.board), []);
+ });
+ 
+ test('off, the player draws the still lines and none of the moving picture, even if handed the parts', async () => {
+-- 
+2.43.0
+

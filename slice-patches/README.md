@@ -28,6 +28,10 @@ The first figure, 50, was against `main`. MOVING-EQUATIONS and MOVING-GRAPHS hap
 - **The baseline does not move.** `scripts/first-load-baseline.json` is untouched, and the budget check passes without a change to it.
 - **The check itself stops at** 709,627 bytes for a student's Home and 828,676 for a teacher's.
 
+## For the preview of the new student view
+
+The three patches with switches were pushed on 22 December for the preview branch only, **before their gates finished**. They work in a browser. Nothing here is ready for `main` until its row under "Gates" says so.
+
 ## Gates
 
 Each on its own checkout of the exact tree. 0 means passed.
