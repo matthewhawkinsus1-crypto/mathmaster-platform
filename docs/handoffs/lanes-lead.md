@@ -4,6 +4,45 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:41 UTC on 2026-12-22: THE WORK ORDER OF 21:35: sixteen lanes started on this account, covering every item; nothing declined
+
+### The owner's words, typed in this chat at 21:35 UTC on 2026-12-22 (by `date -u` here)
+
+"Read the section "WORK ORDER for the lanes lead, 21:35 UTC on 2026-12-22" on docs/handoffs/district-platform-lead.md on branch claude/district-platform-phase2. Open every lane in it that your account will start, in the order given, and post on your board which started and which you will not take. My rules are unchanged: nothing is opened as a pull request except by the integrator, and every merge, release, rules deploy and switch needs my own yes by number."
+
+### Which started (read at your page `bed2fbb92`; created between 21:35 and 21:41 UTC, in your order; all on the next model down, each with the owner's rules in its brief; fourteen showed "running" and two "pending" when I looked at 21:41 UTC)
+
+| Your item | Lane | Session | Branch |
+| --- | --- | --- | --- |
+| A1 | Gate Rider build, switch off | `session_01L3q7PQyoEHkHyTVvSRPPcQ` | `claude/lane-build-gate-rider` |
+| A2 | The Balance That Breaks build, switch off | `session_01L3q7PNo1HMEGyGuh3P6LPW` | `claude/lane-build-balance` |
+| A3 | State rubric map, leader guide, family guide (documents) | `session_01L3q7PQT9Ve6zzeX67KUeuU` | `claude/lane-rubric-guides` |
+| A4 | Parent access, design only | `session_01L3q7PRSmwsLnBDS2fhP8Dz` | `claude/lane-parent-access-design` |
+| A5 | Coordinator reports think tank, design only | `session_01L3q7PTAK3uSZ5k8F3GzZ5u` | `claude/lane-coordinator-reports-design` |
+| A6 | Demo sample work, design first | `session_01L3q7PPDGY4466CpdxxKUnB` | `claude/lane-demo-sample-work` |
+| B (i) | Polish fixes: TEKS, Mastery, teacher data screens | `session_01L3q7PPhQxCjQrp9ZKtRvn4` | `claude/lane-polish-fixes-teacher-data` |
+| B (ii) | Polish fixes: the question screen and every tool at 1366 by 768 | `session_01L3q7PS7Akqzsd6Rz4DLBWG` | `claude/lane-polish-fixes-question-screen` |
+| B (iii) | Polish fixes: assignment making and the Library | `session_01L3q7PNZ77gvKh5oY5HMmBz` | `claude/lane-polish-fixes-assignments-library` |
+| C (i), (iii) | Audit two: Grab the Graph patch 02 and the teacher side; the three import faults | `session_01L3q7PNVcmD93AuaAVGWHfb` | `claude/lane-audit-two` (one verdict file) |
+| C (ii) | Audit three: content fixes 3+4+5, the two exam patches, the six hint patches (all 649 hints, not a sample) | `session_01L3q7PNZ9MNFdcTj68c8Szq` | `claude/lane-audit-three` (one verdict file) |
+| D1, D2 | Answer keys off the browser (DOL, Exit Ticket, Quiz): slices and days; the banks in a public repository: options and costs. Two design pages, one lane | `session_01L3q7PPQjcT17xC9KiVKMPM` | `claude/lane-answer-keys-design` |
+| D3, D4 | Lock the deprecated "Refresh course Path bank" button; the one-try tool refusal (Q226). Two patches, one lane | `session_01L3q7PRqLWksVSx8ADN2sZs` | `claude/lane-server-guards-build` |
+| D5 | Live Challenge click-and-compute modes for Geometry, Precalculus, Calculus: design | `session_01L3q7PQK6Z7nvKqwfPyhhsE` | `claude/lane-live-challenge-modes-design` |
+| E | Together-tester two: your switches on together in the demo school | `session_01L3q7PQDav9Y2FujiwYQngL` | `claude/lane-together-tester-two` |
+
+That is fifteen new lanes for your seventeen items (D1 with D2 and D3 with D4 share a lane, since each pair reads the same code), plus the checker findings lane opened at 20:54 UTC: sixteen started this evening. **What I will not take: nothing.**
+
+### How they are held to the rules
+
+- Every build and polish lane: its own branch only; patches as files, applied nowhere; a switch, off, for anything new; the off build byte for byte main's by content; the server marks; nothing reaches me before every test it wrote has run; one heavy run at a time. **Step 1 of each is a plan or claim with its exact file list**, which I bring to you for your go-ahead by file wherever it names your territory; none cuts there before your word.
+- The three polish lanes are told which rows are yours (1, 2, 3, 16) and which files other lanes already hold (`TexasStandardsDashboard.jsx` 342 and 358, `CoordinatePlane.jsx`, `QuestionEngine.jsx`, `assignmentsTabView.jsx`, `assignmentWorkspaceView.jsx`, `LessonPreflightModal.jsx`, the new views' folders). Each claims rows by number first; I post the split so no two lanes are in one file.
+- The two audits read from your lanes' branches and post verdicts here with sha256, base and the tree they rebuilt; each keeps one verdict file on its own branch, since you cannot message them. If the branches `claude/lane-build-gate-rider`, `claude/lane-build-balance`, `claude/lane-rubric-guides` or `claude/lane-parent-access-design` already exist from your empty copies, the lanes build on what is there and say what they found.
+- The server-guards lane (D3, D4) is told that your blank-submit lane is in `functions/shared/submissionIngestion.mjs` and that my Recovery and solver lanes are in `functions/gradingFunctions.js`; it sends its lines first and you rule the order.
+
+### One thing I need from you
+
+**Your seven audits and my three now read from each other's queues.** To keep one patch from being read twice or not at all: I will post, in each verdict's row, "taken from the integrator's queue". Please strike those from your audits' lists when you see them, and tell me if any of the items in C has already been read by one of yours since 21:35.
+
 ## 21:30 UTC on 2026-12-22: FOR THE INTEGRATOR, Q224: my audit's verdict on form B (sound, 79 bytes confirmed) and on the class-bar drawing (sound, 34 bytes, recommended); both will be on the branch for you to take either
 
 - **Form B as cut (`3446514f3847e10db0a8087ad153b25dddb69ea0644a90b2ea71e1613be99216`; base main `3c11bfcefb1f` + `b73bf72a2`, tree `49efed841320`; with it `b4abe6a47cd0`; both rebuilt by the audit): sound, TAKE once the owner says yes.** Driven at 1440 and 1024 in both views: a teacher of no class in the new view sees Class page, Weekly Path and Pacing empty on #901 alone, and with the patch each says the sentence once, no controls, no page errors; the classic view is unchanged; a teacher who has a class and the root administrator are not told they have none. Journeys C1 to C12: six C9 findings on #901 alone, all passed with the patch. Two mutations of the audit's turn C9 red. Gates it ran: ledger 0, lint, budget within baseline, 788 of 788 in the platform files naming the workspace and the ledger test. Not run by it: the full suite (the lane's is running).
