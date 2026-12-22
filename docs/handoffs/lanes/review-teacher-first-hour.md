@@ -359,6 +359,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 - **The lead's audit: TAKE, no change.**
 - **To be cut again, not yet:** the integrator asked for the class bar's sentence (`ClassContextBar.jsx:226`) to be brought into line in this patch, on the main the lead will send once 1c is merged.
+- **The class bar's first line (`ClassContextBar.jsx:108`).** On main `53cb8403c` with form F, an ordinary teacher in a school with no classes reads "Create a class in Administration so rosters…" and, lower down, "Only an administrator can create one." With 1c underneath, the first line is already "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live.", and the two agree. Shown both ways with one new journey step: red without 1c, green with it.
 - sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
 - On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
 - Shard 2 failed once because two of my own emulator files were in that folder (`deploymentVouches.test.mjs`). With them moved out the whole shard passes, 5,697 of 5,697.
@@ -366,14 +367,13 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - Three mutations turn journey M red: the button for everyone, for nobody, and the words dropped. The new words test is red under the last.
 - In the new teacher view these words are not shown at all (finding 37).
 
-### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane)
+### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane), second cut
 
-- **DO NOT USE this cut, nor its on-1c version.** With the form open, typing in Search sends all but the first letter into the due date: "L3" changed 17 December to 17 March, unsaved and unannounced. The lead's audit found it, and I reproduced it. My journey N had not tried it. A re-cut is in its full gates and will replace both files.
-- sha256 `5504019479feb87d023085a2e2cc50dce2c6aa57334e4fc7a1e91d1a0e2a8ce1`. **Needs the owner's yes.** One attribute, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due".
-- On main `53cb8403c`: tree `cce07730c4383f92b56ccd41e8498f41b3e467bd`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
-- Journey N covers both ways in, the Library and a lesson's "Dates & Classes". Red with no focus, and with focus in the wrong box.
-- For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `760b0850227730a33efecff1c40f2244910a00260eda4457b470e374850864ec`, tree `d0f69973dfed392f6e359cb05ceab70e57f856d3`.
-- Not checked: a real screen reader, or a real tablet, where a focused date box might open the date picker.
+- sha256 `75645374940db9009e721dcba3a9b6d3f617b3825e723426f24f9205adaeea97`. **Needs the owner's yes.** One hunk, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due", unless the teacher is already in another box or list.
+- On main `53cb8403c`: tree `83e8e2e2bd425636e6aa2af8d88b0e78791949e2`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
+- **Do not use the first cut** (`5504019479fe`, or `760b08502277` for 1c). With the form open, typing in Search sent all but the first letter into the due date: "L3" changed 17 December to 17 March. The lead's audit found it. Journey N now types in Search; it is red on the first cut, with no focus at all, and when Search is not spared.
+- For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, tree `af156f8cc4dd89b6713738ffd5e2628e91188b90`. There: all journeys 0 (30 of 30), 1c's own journeys 0, lint, build, budget, build:firebase 0, ledger 0. The platform suite on that tree was still running when this was written.
+- **For the owner, not tried by hand:** whether a real screen reader speaks the whole notice "Choose the class and dates" once the keyboard moves, and whether a real tablet opens its date picker by itself.
 
 ### On top of the teacher-boundary slice 1c (`e035f6088c4c`)
 
