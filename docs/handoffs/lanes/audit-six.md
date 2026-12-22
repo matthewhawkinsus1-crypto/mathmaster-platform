@@ -42,6 +42,24 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
+
+All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDARD `2d2ddb1623b7`, MOVING-EQUATIONS `481d8aef6cf9`, MOVING-GRAPHS `982f1c782846`, MOVING-BACK `09c2111b19f0`, NOTES-CLOZE `2ee0c2ef6839`, PLATFORM-WORDS `50f493a13364`. The ledger is clean at NOTES-CLOZE and at PLATFORM-WORDS.
+
+**NOTES-CLOZE (`73ce11fe0295`): nothing owed with the switch off; TAKE after MOVING-BACK once the full platform suite on the first five passes (queued).**
+- **Off:** nothing of the notes is in the build; three app files differ by at most 25 bytes; first load within baseline.
+- **On:** I filled in 12 cards, with words such as "answer", "key" and "correct", and put the record through the real server guard: accepted, unchanged. The unsubmitted-work recovery reads it as a tool's workspace, never as an answer. Its browser driver passes, 23 checks.
+- **Planted faults:** four go red. Three stay green in its unit tests: the cards still opening on a section that is locked or already worked; the DOL check in `QuestionEngine` removed (the role check behind it still holds); the record filed under question 1. Worth a test before the switch is turned on.
+- **Optional:** a single card with one blank has a word bank of one word, so there is nothing to choose. A warning to the teacher would do.
+
+**PLATFORM-WORDS (`3ea05b30386b`): TAKE WITH CHANGES, and it needs the owner's own yes. It has no switch: every student sees the new words.**
+- **Owed, one sentence:** the asymptote hint now ends "Look for a vertical one and a horizontal one." It is shown on 2ˣ, which has no vertical asymptote, in `L2_Day2_Transformations` (`q_warmup-1_1_3`) and `L2_Day1_Parent_Functions_Key_Attributes` (`q_classwork-2_2_8`), where "vertical x=0" is a wrong choice for 2ˣ. For example: "A function can have one, two or none." The Spanish changes with it.
+- **Compared before and after:** 1,819 platform hints and tips in the real lessons, 1,525 of them changed, and 770 drawn family questions. Same number of hints, in the same places; nothing a lesson's author wrote changed.
+- **Elimination:** four drawn questions now name the number to multiply by. The old sentence was held back there because it happened to contain a number from the answer; the new one does not, and the same guard still runs.
+- **Spanish:** lesson hints and tips not fully in Spanish go from 46 to 17.
+- **Optional:** the domain tip says "List every allowable input" and then asks for an interval; "Give" fits both. The absolute-value hint no longer says that zero gives one equation; no lesson question I found needs it.
+- **Ran:** build, first load, lint with no errors. **Running:** 78 test files that reach these words. **Not run:** the full platform suite on this patch, and its drivers.
+
 ## Teacher boundaries and rules-reads, current cuts (`claude/lane-review-rules-reads` at `6f39e1e88c16`): nothing owed on any; each is TAKE once the runs below pass
 
 | Patch | sha256 | Tree, on its base | Needs |
