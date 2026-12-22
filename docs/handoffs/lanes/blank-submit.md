@@ -30,7 +30,8 @@ they apply, is in "Delivery" below.
      one (`?studentView=new`) and in the teacher's "View as student".
    - The server refuses an empty response from any device: no try, grade or evidence. That is the
      assignment grader, My Math Path, Corrections, Live Challenge and Recovery Practice, each run
-     through its real callable on the emulator (Recovery through its action).
+     through its real callable on the emulator. Recovery is tested through its action, in the new cut only:
+     this page first said it had been run, and it had not.
    - Two answers that could not be told from "nothing" are now choices: "No interval works" in the
      sign chart, "None of these is a solution" in the radical check.
    - Work that is right as it stands is never refused.
@@ -98,6 +99,11 @@ The other tools' messages were read and claim a part is right only after checkin
 
 ## Delivery
 
+**Use the new cut of patches 2, 3 and 4.** They follow the Geometry tool and are in `slice-patches/`, with
+base, tree, sha256 and checks in `slice-patches/BLANK-SUBMIT-SPENDS-NO-TRY.md`. Patch 1 below still applies.
+The table and gates that follow are the first cut's.
+
+
 The patches are in `docs/handoffs/lanes/blank-submit/`, stated base `53cb8403cfd7`. They apply in this
 order with `git apply --index`; patch 2's browser checks read patch 1's words. After all four the tree
 is this branch's, apart from this page and its folder.
@@ -138,6 +144,30 @@ Challenge and blank-answer tests.
 - **One browser driver still fails here**: `secureExamNavigation`, "backtrackJourney", on a window
   resize the browser refuses. It fails the same way on the untouched base in this container.
 - Planted faults turned the tests red for each patch.
+
+## A DOL and a Quiz hold only questions MathMaster marks (the owner's Q235)
+
+![Assignment Review stops two DOL questions and says what to use instead](blank-submit/preflight-dol.png)
+
+The two sentences a teacher can read:
+
+- "Question 39 (DOL Q1) cannot be in a DOL: MathMaster cannot check its answer, so the score would come from
+  the student's device. Use another question type, or move this question to Classwork or Practice."
+- For a question written in the student's browser, the last sentence is "Use a Question Family, write one
+  question with its answer, or move this question to Classwork or Practice."
+
+**What it costs:** a teacher who edits or republishes an older assignment that already holds such a question
+is stopped until it is changed. None of the repository's 57 lesson files has one.
+
+Full Assignment Audit's two commits do not go through Pre-Flight, so the server refuses there, in the same
+words (its own patch, on top).
+
+**Known gaps, not built:**
+
+| Route | What happens today | What closing it would take |
+| --- | --- | --- |
+| Repair from Library | Copies a Library question into an assignment without this check | The server check already written for Full Assignment Audit, called before that repair writes, with its own emulator test |
+| Live content upgrade | Moves an assignment to newer content without this check | The same call before the upgrade writes, and a decision on an assignment that already holds such a question: refuse the upgrade, or leave that question as it is |
 
 ## Part (a): what happens on the base, before these patches, when Submit is pressed with nothing entered
 
