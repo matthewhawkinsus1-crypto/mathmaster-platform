@@ -7,15 +7,19 @@ emulator was needed. No screen reader was used.
 Second part added 22 December 2026, 11:40 UTC: "Second part" below (Live Challenge results and graph games, the STAAR
 view, the new teacher view, and the lead's two questions). F3 is corrected there and in its row.
 
+Third part added 22 December 2026, 12:25 UTC: the STAAR view in every colour choice, and two patches for it. It
+corrects two things said before: the two-line fix for F21, and that no text fails on a lesson.
+
 ## The answer first
 
-- **One BLOCKER, and only for some students (F21, second part).** In the STAAR test view, a student in the light
-  theme who picks "Yellow on Blue", "White on Black" or "White on Red" cannot see the answer they type: **1.01:1,
-  1.3:1 and 1.61:1**. Those colours are there for students who need them. The trial fix is two lines.
+- **Two BLOCKERS, for students who use the STAAR view's colour choices (F21, F27).** In the light theme with "Yellow
+  on Blue", "White on Black" or "White on Red", the answer they type is **1.01 to 1.61:1**, and System Settings, the
+  "not answered" warning and Help are blank cards (**1 to 1.07:1**). Both have a patch (third part). Those colours are
+  there for students who need them.
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Nine SERIOUS findings, 16 MINOR**, both parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Ten SERIOUS findings, 17 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -95,7 +99,7 @@ in another lane.
 - **Keyboard walk** at 1366 by 768 and at 200%: S1 to S10, 24 walks. Every stop was named and on screen when
   focused; no trap; dialogs hold focus. The date boxes' last stop is the browser's own calendar button.
 - **Focus-ring contrast**, both themes, up to 45 stops on ten scenes: only F1, F8 and F12 are below 3:1.
-- **Text contrast**: axe 4.11.4 found 0 failures on 16 scenes in light and dark (32 readings). My own pass found nothing beyond
+- **Text contrast**, before an answer is marked (F29 is after): axe 4.11.4 found 0 failures on 16 scenes in light and dark (32 readings). My own pass found nothing beyond
   decorative marks. Text on the sign-in panel's gradient, which axe cannot decide, was read from the pixels: 5.3:1
   at worst for the headline and paragraph.
 - **Reflow** at 320 px, 11 scenes: no page scrolls sideways. **At 200%**: none scrolls sideways either; the score
@@ -144,8 +148,8 @@ be seen: `docs/handoffs/lanes/review-accessibility/f3-typed-answer-1366x633.png`
 
 | # | Severity | Screen | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- | --- |
-| F21 | **BLOCKER** for these students | STAAR view, answer box | 1.4.3 | **SHOWN (P7).** A Practice in the STAAR view, light theme. System Settings, "Color Choices", pick a dark choice, type 11. The typed answer stays `#202124`: on Yellow on Blue `#000080`, **1.01:1**; White on Black `#000000`, **1.3:1**; White on Red `#8b0000`, **1.61:1**. The student cannot check what they typed before spending a try. The box turns dark because its surface is recoloured, but `--mm-input-text` is not in the list (`StaarShell.css:68-86`). In the dark theme, Light Yellow leaves a dark box (readable, 13.5:1). Screenshot: `review-accessibility/f21-staar-yellow-on-blue.png` | Low-vision and light-sensitive students, on graded practice. Only sections a teacher marks for the STAAR view | Add `--mm-input-text` and `--mm-input-bg` to that list: 14.91, 21 and 10.01:1 |
-| F22 | SERIOUS | STAAR view, the same colour choices | 1.4.3 | **SHOWN.** Twelve pieces of text, among them "Hide task", "Open Work View", "Vocabulary", "Read aloud", "Hint" and "More", stay `#174ea6`: **1.28:1** on White on Red, 2.04:1 on Yellow on Blue, 2.68:1 on White on Black. "The Warm-Up is open. It closes at 11:10 AM." and the Help "?" are white on white, **1:1**, or yellow on white, 1.07:1. In the dark theme Light Yellow has the same trouble (1.26 to 1.67:1). Smaller: the student's name tab is `#666666` in every choice (4.14:1 on Light Magenta), and the scroll arrow is 3.36:1 in all, the default included | The same students; the Hint and Read aloud buttons are supports | Add `--mm-primary-text` to the list, and give the bars the choice's own two colours. In my trial the first alone cleared those twelve; the pale "Learning goal" chip then needs its own |
+| F21 | **BLOCKER** for these students | STAAR view, answer box | 1.4.3 | **SHOWN (P7).** A Practice in the STAAR view, light theme. System Settings, "Color Choices", pick a dark choice, type 11. The typed answer stays `#202124`: on Yellow on Blue `#000080`, **1.01:1**; White on Black `#000000`, **1.3:1**; White on Red `#8b0000`, **1.61:1**. The student cannot check what they typed before spending a try. The box turns dark because its surface is recoloured, but `--mm-input-text` is not in the list (`StaarShell.css:68-86`). In the dark theme, Light Yellow leaves a dark box (readable, 13.5:1). Screenshot: `review-accessibility/f21-staar-yellow-on-blue.png` | Low-vision and light-sensitive students, on graded practice. Only sections a teacher marks for the STAAR view | **Corrected in the third part:** the two tokens first proposed here make other states worse; six are needed. Patch: `STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` |
+| F22 | SERIOUS | STAAR view, the same colour choices | 1.4.3 | **SHOWN.** Twelve pieces of text, among them "Hide task", "Open Work View", "Vocabulary", "Read aloud", "Hint" and "More", stay `#174ea6`: **1.28:1** on White on Red, 2.04:1 on Yellow on Blue, 2.68:1 on White on Black. "The Warm-Up is open. It closes at 11:10 AM." and the Help "?" are white on white, **1:1**, or yellow on white, 1.07:1. In the dark theme Light Yellow has the same trouble (1.26 to 1.67:1). Smaller: the student's name tab is `#666666` in every choice (4.14:1 on Light Magenta), and the scroll arrow is 3.36:1 in all, the default included | The same students; the Hint and Read aloud buttons are supports | Patch: `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` (third part) |
 | F23 | SERIOUS | Teacher navigation, classic and new view | 2.4.3, 4.1.3 | **SHOWN.** Choose a screen from the sidebar for the first time in a visit. The whole workspace is replaced by "Loading your MathMaster workspace…", focus falls to `body`, and nothing is announced. Seen for Grades, Students and Assignments (classic) and Grading, Students, Plan, Class and the Mastery tab (new). A second visit to the same screen keeps focus. A screen-reader teacher hears nothing and is back at the top of the page. | Screen-reader and keyboard teachers, on each screen's first opening | Keep the navigation mounted while a screen loads, or focus the new screen's heading as the student's side does |
 | F24 | MINOR | Live Challenge, game over | 4.1.3 | **SHOWN.** "Challenge complete", the student's place and the final standings appear with nothing announced, and focus is on `body`. Each round's results are in a live region | Blind students | The same live region for the final card (`ChallengeStudentShell.jsx:243`) |
 | F25 | MINOR | STAAR view, References | 2.4.3 | **SHOWN.** Escape closes the reference sheet and focus falls to `body`. The calculator and notepad return it to their buttons | Keyboard students | Return focus as the calculator does |
@@ -164,11 +168,112 @@ the STAAR view's "Choose a question". F7 also holds in the new view's gradebook.
   read as words. With motion allowed, first place gets 28 pieces of confetti and a trophy pop; with reduced motion on,
   nothing moves. Results fit at 200%.
 - **STAAR view.** Tools are a named toolbar; the "not answered" warning is a real alert dialog that holds focus,
-  closes on Escape and gives focus back; at 200% the bars fold into "Tools" and leave 236 of 384 px. The other choices
-  in the light theme pass for the question's own text.
+  closes on Escape and gives focus back; at 200% the bars fold into "Tools" and leave 236 of 384 px. The choices with
+  a light background pass in the light theme for the question's own text.
 - **New teacher view.** 86 of 93 readings (31 screens; light, dark and 200%). No failing text found, no
   sideways page scroll, nothing cut. Focus rings on Home at 3:1 or better in both themes; at 200% none of Home's 39 stops is hidden.
   Three lines on Setup's Math Tools sit on a gradient and were not decided here.
+
+# Third part, 22 December 2026, 12:25 UTC: the STAAR view in every colour choice
+
+Driven in the real app, each choice picked in System Settings, in both themes: a typed answer (empty, typed, marked
+wrong, marked right), three graph questions, the review page, and the dialogs. 120 page readings and 40 of marked answers.
+
+## Contrast as the product is today
+
+Ratios against what each thing is drawn on. **Bold is under 3:1**; words need 4.5:1, the rest 3:1. "Lowest words" is
+the typed-answer page before marking, with the scroll arrow (3.36:1 everywhere) left out.
+
+| Theme | Choice | Background | Typed | Placeholder | Caret | Focus ring | Box edge | Lowest words on the page | Graph axis | Line and points |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| light | Default | `#ffffff` | 16.1 | 4.83 | 4.51 | **1.62** | 4.51 | 4.5 or more | 4.5 | 7.03 |
+| light | Black on White | `#ffffff` | 16.1 | 4.83 | 4.51 | **1.62** | 4.51 | 4.5 or more | 4.5 | 7.03 |
+| light | Gray on Green | `#ccffcc` | 14.37 | 4.31 | 4.02 | **1.57** | 4.02 | 4.5 or more | 4.02 | 6.28 |
+| light | Light Blue | `#c6e2f5` | 11.96 | 3.59 | 3.35 | **1.49** | 3.35 | 4.26 | 3.34 | 5.22 |
+| light | Light Magenta | `#f7cff0` | 11.61 | 3.49 | 3.25 | **1.51** | 3.25 | 4.14 | 3.24 | 5.07 |
+| light | Light Yellow | `#ffffcc` | 15.66 | 4.7 | 4.38 | **1.62** | 4.38 | 4.5 or more | 4.38 | 6.84 |
+| light | Red on White | `#ffffff` | 16.1 | 4.83 | 4.51 | **1.62** | 4.51 | 4.5 or more | 4.5 | 7.03 |
+| light | White on Black | `#000000` | **1.3** | 4.34 | 4.66 | **1.44** | 4.66 | **1** | 4.67 | **2.99** |
+| light | White on Red | `#8b0000` | **1.61** | **2.07** | **2.22** | **1.07** | **2.22** | **1** | **2.22** | **1.42** |
+| light | Yellow on Blue | `#000080` | **1.01** | 3.31 | 3.55 | **1.42** | 3.55 | **1.06** | 3.56 | **2.28** |
+| dark | Default | `#1b1e25` | 13.51 | 6.73 | 8.57 | **2.36** | **1.6** | 4.03 | 3.71 | **2.37** |
+| dark | Black on White | `#ffffff` | 13.51 | 6.73 | 8.57 | **1.2** | 21 | **1.26** | 4.5 | 7.03 |
+| dark | Gray on Green | `#ccffcc` | 13.51 | 6.73 | 8.57 | **1.16** | 10.15 | **1.3** | 4.02 | 6.28 |
+| dark | Light Blue | `#c6e2f5` | 13.51 | 6.73 | 8.57 | **1.09** | 15.6 | **1.26** | 3.34 | 5.22 |
+| dark | Light Magenta | `#f7cff0` | 13.51 | 6.73 | 8.57 | **1.08** | 15.14 | **1.24** | 3.24 | 5.07 |
+| dark | Light Yellow | `#ffffcc` | 13.51 | 6.73 | 8.57 | **1.19** | 20.43 | **1.26** | 4.38 | 6.84 |
+| dark | Red on White | `#ffffff` | 13.51 | 6.73 | 8.57 | **1.2** | 7.38 | **1.72** | 4.5 | 7.03 |
+| dark | White on Black | `#000000` | 13.51 | 6.73 | 8.57 | **2.19** | 21 | **2.39** | 4.67 | **2.99** |
+| dark | White on Red | `#8b0000` | 13.51 | 6.73 | 8.57 | **1.57** | 10.01 | **1.38** | **2.22** | **1.42** |
+| dark | Yellow on Blue | `#000080` | 13.51 | 6.73 | 8.57 | **2.01** | 14.91 | **1.07** | 3.56 | **2.28** |
+
+In the dark theme the box keeps its dark surface (`#242832`) in every choice, which is why its text reads the same in
+all nine: readable, but not the choice the student made.
+
+| State or place | Light theme | Dark theme |
+| --- | --- | --- |
+| Answer marked wrong, the typed text | 15.35 in every choice (dark on a pale tint) | 13.51 |
+| Answer marked right (dimmed by the product) | 6.21 | 7.72 |
+| "Not quite. You have 2 tries left." | 4.05 in every choice, Default included (F29) | 4.5 or more |
+| Labels in a box marked wrong ("Write a single number") | **1.02 to 1.05** in the three dark choices | **1.24 to 2.29** in the six light ones |
+| System Settings, the warning, Help, the question menu, the Items strip | **1 to 1.07** in the three dark choices | **1.26 to 2** in the six light ones |
+| Review page (question numbers; on Yellow on Blue "Submit Test" too) | **1 to 1.07** in the three dark choices | **1.26 to 2** in the six light ones |
+| Graph questions, words | as "lowest words"; the axis's "0" is the axis's magenta, 2.22 on White on Red | the same |
+| Selected state (the pressed "Hide constraint" buttons) on White on Red | an edge of 10:1, no fill | not read |
+
+## New findings
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F27 | **BLOCKER** for these students | 1.4.3 | **SHOWN.** Light theme, White on Black or White on Red: System Settings, the "You have not answered…" warning, Help, the question menu and the Items strip are white words on white, **1:1**; Yellow on Blue is **1.07:1**. In System Settings only the colour samples and round buttons can be seen. In the dark theme the six light choices fail the other way round, 1.26 to 2:1. Screenshot: `review-accessibility/f27-staar-system-settings-white-on-black.png` | Students who need the colours: they cannot read the warning before leaving a question unanswered, or the names of the choices that would take them back | The labels patch below |
+| F28 | SERIOUS | 1.4.11 | **SHOWN.** The student's line and points are `#1e6264` in every choice: **1.42:1** on White on Red, 2.28:1 on Yellow on Blue, 2.99:1 on White on Black, and 2.37:1 in the dark theme's **Default**. The axes, `#e41674`, are 2.22:1 on White on Red | Low-vision students reading their own graph | Draw line and points in the choice's text colour there, and a lighter teal in the dark Default. No patch: the test's magenta and teal were chosen on purpose, so it is the owner's call |
+| F29 | MINOR, but everywhere | 1.4.3 | **SHOWN**, on an ordinary lesson too. "Not quite. You have 2 tries left." and "Focus on: …" are `#d93025` on `#fce8e6`, 16 px bold, **4.05:1** in the light theme (6.32:1 in the dark). `QuestionEngine.jsx:3625` | Low-vision students, on a very common message | Use `--mm-error-text` (`#a50e0e`) for those words |
+
+## Two patches, neither applied
+
+Both are cut against main `89f122214128a06d3b49b8eff931e8a13355f97d`; the second goes on top of the first.
+
+**1. `slice-patches/STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` (F21).** One hunk in `StaarShell.css`: six tokens, not
+the two I first proposed. **The two alone must not ship.** They fail 25 of the test's 90 readings, where today's code
+fails 10. A marked answer in the three dark choices would fall from 15.35:1 (wrong) and 6.21:1 (right) to between
+**1.02 and 1.05:1**, and the dark theme's caret from 8.57:1 to 1.24:1.
+
+| Lowest over the nine choices, both themes | Today | Two tokens | The patch |
+| --- | --- | --- | --- |
+| Typed answer | 1.01 | 7.38 | 7.38 |
+| Placeholder | 2.07 | 1.58 | 7.38 |
+| Caret | 2.22 | 1.24 | 7.38 |
+| Marked wrong | 13.51 | 1.02 | 7.38 |
+| Marked right | 6.21 | 1.03 | 4.6 |
+
+**2. `slice-patches/STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` (F22, F27).** Other tokens, so a file of its own.
+It gives the dialogs, menus, notices, labels and messages the choice's two colours. It changes how those choices look,
+so its ledger row is box **a** and it waits for the owner. The bars at the top keep the theme's colours.
+
+| Gate | Patch 1 | Patches 1 and 2 |
+| --- | --- | --- |
+| Platform test, without / with | 2 of 3 fail / pass; also red with any one of the six tokens removed | 2 of 2 fail / pass |
+| Browser test, without / with | exit 1 (10 of 90) / exit 0 | exit 1 (68 places) / exit 0 (1,674 words) |
+| `node scripts/switch-ledger.mjs` | **exit 1 without a row, exit 0 with it**: a CSS-only change under `src/` does need one. Box d | exit 0 |
+| `npm run lint` | exit 0 | exit 0 |
+| `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
+| First-load budget | exit 0 | exit 0 |
+| Related platform tests | 1,600 pass, 0 fail | 385 pass, 0 fail (a shorter list) |
+| Full `npm run test:platform` | not run on patch 1 alone | still running when this was written: **not a pass until reported** |
+
+**Built files.** 783 files, built before and after with the same fixed time and commit. With the fingerprints in file
+names masked, **781 are byte for byte the same**. The other two are `assets/StaarSection-*.css` (20,142 bytes; 20,340
+with patch 1) and the manifest, whose entries are the same in another order. No STAAR file is on a first-load path.
+First-load files do get new names, because a file's name follows the names it refers to; their code does not change.
+
+The browser tests are run by hand, not in CI. Adding them there touches `.github/`, which this lane may not edit.
+
+## Not covered in this part
+
+The calculators, reference sheet body, Line Reader and Work View in each choice; the "Submit Test" confirmation;
+choice (radio) questions; phones.
+
+# Comparison, all parts
 
 ## Against the conformance report draft
 
@@ -216,7 +321,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | 1.2.4, 1.2.5 Media | Not Applicable | NOT CHECKED | |
 | 1.3.4 Orientation | Supports / Not Evaluated | NOT CHECKED | |
 | 1.3.5 Identify Input Purpose | Supports / Supports | SUPPORTED AS CLAIMED | Read in `LoginScreen.jsx`. The sign-in "connect your account" ID box uses `autoComplete="off"` |
-| 1.4.3 Contrast (Minimum) | Partially / Partially | OVERCLAIMED in the detail (student) | The level is right. The row says only graph labels remain open; add F21 and F22, the STAAR view's colour choices. No failing text on the ten screens; graph labels were not re-measured |
+| 1.4.3 Contrast (Minimum) | Partially / Partially | OVERCLAIMED in the detail (student) | The level is right. The row says only graph labels remain open; add F21 and F22, the STAAR view's colour choices. Add F27, and F29 on an ordinary lesson: "In the light theme, no text fails on any screen read" does not hold once an answer is marked wrong. Graph labels were not re-measured |
 | 1.4.4 Resize Text | Supports / Supports | **OVERCLAIMED** | F6: "More" cut to "M…", text overlapped. The draft measured 200% *text* size, not browser zoom at laptop size |
 | 1.4.5 Images of Text | Supports / Supports | SUPPORTED AS CLAIMED | |
 | 1.4.10 Reflow | Partially / Partially | SUPPORTED AS CLAIMED | F6 is a height problem that this criterion does not name |
@@ -268,7 +373,7 @@ and one harness page. It changes no product file and is not wired into CI.
 | Trial fixes for all six | PASS | PASS | PASS | PASS | PASS | PASS | 0 |
 | Fixes removed (P4 to P6 re-run) | | | | FAIL | FAIL | FAIL | 1 |
 
-P7 (F21) was added in the second part: FAIL as reviewed (exit 1, with all seven red), PASS with the two-line trial fix (exit 0).
+P7 (F21) was added in the second part: FAIL as reviewed (exit 1, with all seven red), PASS with a two-line trial fix (exit 0). P7 reads only an unmarked answer, so it did not see that the two lines break a marked one; the patch in the third part has a test of every state.
 
 The trial fixes were made in the working tree only and removed; they are not in this branch. They show that the probes can pass, not
 that those fixes are finished: they had no other test run against them.
