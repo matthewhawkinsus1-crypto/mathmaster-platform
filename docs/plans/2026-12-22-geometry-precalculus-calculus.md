@@ -1,6 +1,6 @@
 # Geometry, Precalculus and Calculus: what Texas asks, what we have, and what to build
 
-Status: 2026-12-22. Parts 1 to 3 are done, and you have answered: Shapes on the plane goes first, and calculus is AP Calculus AB. Shapes on the plane is written behind a switch that is off and is not released, so no teacher or student sees anything new.
+Status: 2026-12-22. Parts 1 to 3 are done, and you have answered: Shapes on the plane goes first, and calculus is AP Calculus AB. Shapes on the plane and the proof builder are written behind a switch that is off. Neither is released, so no teacher or student sees anything new.
 
 ## Part 1. What Texas asks for
 
@@ -234,14 +234,14 @@ Written, behind the same switch, which is off. It is the route every assignment 
 
 There is an example set of ten questions, which needs a teacher's review before a class sees it.
 
-**Still to come:** today the browser is told the moves, so a student who looks inside the page could work out the answer. A version that sends only the picture and the wording comes next. My Math Path and tests wait for it. Until then, a visitor should not be shown the tool.
+**Written next, not yet audited:** a version that keeps the answer on the server, for My Math Path, secure tests and the Live Challenge game Move It. The browser gets the picture and the words of the task, and never the moves or the corners. In an ordinary assignment the browser still holds the whole question, as it does for the platform's other tools.
 
 ### B. Proof builder
 
 > *"Given: AB = CB, and BD bisects angle ABC. Prove: triangle ABD is congruent to triangle CBD."*
 > *Each line has a statement menu and a reason menu, plus boxes for the earlier lines it uses. "Add a line" adds the next.*
 
-- **How it is marked.** The author stores which statements follow from which, and by what reason. A line counts if the reason is one of those stored for it and the lines it uses are already proved. The proof is complete when the last statement is reached. Order does not matter where the mathematics does not care, and two different valid proofs can both be stored.
+- **How it is marked.** The author stores which statements follow from which, and by what reason. A line counts if the reason is one of those stored for it, with exactly the lines it uses, and those lines come earlier. The proof is complete when the last statement is reached. Order does not matter where the mathematics does not care, and two different valid proofs can both be stored.
 - **What it cannot do.** It will not accept a correct step that nobody stored. It would have to say "not one of the steps in this question", never "wrong". It does not read free writing.
 - **Keyboard.** Menus and buttons only.
 - **Needs from you.** The list of reasons your course uses, in your words, and a check of each proof.
@@ -367,43 +367,55 @@ AP Calculus AB comes after the Geometry pieces. What it needs is in [AP Calculus
 
 You have answered the first two: A goes first, and calculus is AP Calculus AB.
 
-1. **For B, the proof builder, which comes next:** would you check a list of proof reasons?
-2. **For AP Calculus AB:** can someone allow this environment to open `apcentral.collegeboard.org`, or put the College Board's course description in the project's private files? I have not been able to read the document itself.
+1. **For B, the proof builder:** would you check the names of its reasons and the six example proofs, in `docs/plans/new-courses/teacher-import/Proof_Builder.json` once the patch is in? A right step that nobody stored is not accepted, so a second pair of eyes matters here.
+2. **Also for B:** should students have to say which earlier lines each step uses? Today they do. Some teachers do not ask for it.
+
+The third, the AP Calculus document, is done: the site is open and the section below comes from the document.
 
 ## AP Calculus AB
 
-This is the College Board's copyrighted framework. The numbers below are theirs. The descriptions are mine, in short, and are not their text.
+This is the College Board's copyrighted framework. Unit names, BC-only topic names and numbers are in the document's own words, with its page. The short topic notes are mine.
 
-**How sure this is: not verified.** The College Board's site is closed to this environment. Everything here comes from web search summaries of its pages, not from the document. Every line that rests on one is marked **unverified**. Nothing will be built on those lines, and no standard entered, until someone checks them against the document. The integrator is asking you to allow the site or supply the document.
+**Where it comes from.** *AP Calculus AB and BC Course and Exam Description*. Its cover says "Effective Fall 2020"; the file is the College Board's June 2026 edition. I read it on 2026-12-22, along with its *Clarifications and Corrections*, "To be implemented for Fall 2026" (May 2026). Page numbers are the printed ones.
 
 ### The course
 
-*Unverified:* AB has eight units. BC has the same eight, six extra topics inside them, and two more units.
+"The eight units in AP Calculus AB and ten units in AP Calculus BC" (page 14).
 
-| Unit | Share of the multiple-choice section (AB) | What it asks, by topic number | BC adds | Checked against the document |
+| Unit | Share of the multiple choice: AB, BC (page 199) | What it asks, by topic number | BC only | Pages |
 |---|---|---|---|---|
-| **1. Limits and continuity** | 10–15% | 1.1–1.9: what a limit is; finding one from a graph, a table or algebra; squeezing. 1.10–1.13: breaks in a graph, and filling them. 1.14–1.16: limits at infinity, asymptotes, and the Intermediate Value Theorem | none | unverified |
-| **2. What a derivative is** | 10–15% | 2.1–2.4: average and instant rates, the definition, estimating, where one exists. 2.5–2.10: the power, sum, product and quotient rules; sine, cosine, e^x, ln x and the other trig functions | none | unverified |
-| **3. Derivatives of combined functions** | 5–10% | 3.1–3.4: the chain rule, implicit equations, inverses, inverse trig. 3.5–3.6: choosing a rule, and second and higher derivatives | none | unverified |
-| **4. Derivatives in context** | 10–15% | 4.1–4.3: meaning in a situation, motion on a line, other rates. 4.4–4.5: related rates. 4.6: estimating with the tangent line. 4.7: L'Hospital's Rule | none | unverified |
-| **5. Derivatives and graphs** | 15–20% | 5.1–5.2: Mean and Extreme Value Theorems. 5.3–5.7: rising, falling, highest, lowest, bending. 5.8–5.9: matching f, f′ and f″. 5.10–5.12: best-value problems, and curves given by an equation | none | unverified |
-| **6. Integrals** | 15–20% | 6.1–6.5: adding up change, Riemann sums, behavior of an area function. 6.6–6.10: rules for integrals, the Fundamental Theorem, antiderivatives, substitution, long division and completing the square. 6.14: choosing a method | 6.11, 6.12, 6.13 | unverified |
-| **7. Differential equations** | 5–10% | 7.1–7.2: writing one, and checking a solution. 7.3–7.4: slope fields. 7.6–7.8: separating variables, starting values, exponential growth | 7.5, 7.9 | unverified |
-| **8. Using integrals** | 10–15% | 8.1–8.3: average value, motion, totals in context. 8.4–8.6: area between curves. 8.7–8.12: volumes by slices, discs and washers | 8.13 | unverified |
+| **1. Limits and Continuity** | 10–15%, 5–10% | 1.1–1.9: what a limit is; finding one from a graph, a table or algebra; squeezing. 1.10–1.13: breaks in a graph, and removing them. 1.14–1.16: infinite limits, limits at infinity, asymptotes, the Intermediate Value Theorem | none | 30–31 |
+| **2. Differentiation: Definition and Fundamental Properties** | 10–15%, 5–10% | 2.1–2.4: average and instant rates, the definition, estimating, where one exists. 2.5–2.10: the power, sum, product and quotient rules; cos x, sin x, e^x, ln x and the other trig functions | none | 52–53 |
+| **3. Differentiation: Composite, Implicit, and Inverse Functions** | 5–10%, 5–10% | 3.1–3.4: the chain rule, implicit equations, inverses, inverse trig. 3.5–3.6: choosing a rule, and second and higher derivatives | none | 68 |
+| **4. Contextual Applications of Differentiation** | 10–15%, 5–10% | 4.1–4.3: meaning in a situation, motion on a line, other rates. 4.4–4.5: related rates. 4.6: estimating with the tangent line. 4.7: L'Hospital's Rule | none | 80 |
+| **5. Analytical Applications of Differentiation** | 15–20%, 10–15% | 5.1–5.2: Mean and Extreme Value Theorems. 5.3–5.7: rising, falling, highest, lowest, bending. 5.8–5.9: sketching and matching f, f′ and f″. 5.10–5.12: best-value problems, and curves given by an equation | none | 92 |
+| **6. Integration and Accumulation of Change** | 15–20%, 15–20% | 6.1–6.5: adding up change, Riemann sums, how an area function behaves. 6.6–6.10: rules for integrals, the Fundamental Theorem, antiderivatives, substitution, long division and completing the square. 6.14: choosing a method | 6.11 "Integrating Using Integration by Parts"; 6.12 "Integrating Using Linear Partial Fractions"; 6.13 "Evaluating Improper Integrals" | 110–111 |
+| **7. Differential Equations** | 5–10%, 5–10% | 7.1–7.2: writing one, and checking a solution. 7.3–7.4: slope fields. 7.6–7.8: separating variables, starting values, exponential models | 7.5 "Approximating Solutions Using Euler's Method"; 7.9 "Logistic Models with Differential Equations" | 130 |
+| **8. Applications of Integration** | 10–15%, 5–10% | 8.1–8.3: average value, motion, totals in context. 8.4–8.6: area between curves. 8.7–8.12: volumes by cross sections, discs and washers | 8.13 "The Arc Length of a Smooth, Planar Curve and Distance Traveled" | 144–145 |
+| **9. Parametric Equations, Polar Coordinates, and Vector-Valued Functions** | none, 10–15% | The whole unit is BC only: 9.1–9.9 | all | 164 |
+| **10. Infinite Sequences and Series** | none, 15–20% | The whole unit is BC only: 10.1–10.15 | all | 178–179 |
 
-*Unverified:* Units 9 and 10 are BC only.
-
-**So that BC is never blocked** (the numbers are unverified): the list keeps the College Board's own numbers, including the gaps at 6.11 to 6.13, 7.5, 7.9 and 8.13. Each topic is marked AB or BC only. Adding BC later adds rows and renumbers nothing.
+**So that BC is never blocked:** the list keeps the College Board's own numbers, including the gaps at 6.11 to 6.13, 7.5, 7.9 and 8.13. Each topic is marked AB or BC only. Adding BC later adds rows and renumbers nothing.
 
 ### The exam
 
-- *Unverified:* **From May 2027 the multiple-choice section changes:** 29 questions in 62 minutes without a calculator, then 13 in 38 minutes with one. It was 30 in 60 and 15 in 45.
-- *Unverified:* The written section is 2 questions in 30 minutes with a graphing calculator, then 4 in 60 minutes without.
-- *Unverified:* **Explaining counts.** Justifying an answer is 10–20% of the multiple choice and 35–60% of the written part. The platform cannot mark a free written explanation.
+- **Length:** "3 hours and 10 minutes long", with "42 multiple-choice questions and 6 free-response questions" (page 198).
+- **Multiple choice, half the score:** 29 questions in 62 minutes, "Graphing calculator not permitted"; then 13 in 38 minutes, "Graphing calculator required" (page 198). New for this school year: it was 30 in 60, then 15 in 45 (*Clarifications*, page 2).
+- **Written, the other half:** 2 questions in 30 minutes with a graphing calculator, then 4 in 60 minutes without (page 198).
+- **Explaining counts.** "Justification" is 10–20% of the multiple choice (page 200) and 35–60% of the written part (page 201). The platform cannot mark a free written explanation.
+- **The calculator must** graph a function, solve an equation, and find the value of a derivative and of a definite integral (page 7).
+
+### What changed when I read the document
+
+- **No number was wrong.** The unit count, AB shares, topic numbers, the six BC-only topics, question counts and times all match the document.
+- **Unit names** are now the College Board's own. Mine were loose.
+- **Added:** the BC shares, the names of the BC-only topics, how the score splits, what the calculator must do, and page numbers.
+- **Two unit names differ inside the document itself.** Page 15 calls Unit 2 "Definition and Fundamental Properties" and Unit 5 "Analytical Applications of Differentiation"; page 199 has "Definition and Basic Derivative Rules" and "Applying Derivatives to Analyze Functions". I use page 15's, which the unit pages use too.
+- **The exam change** starts with this school year's exam, as the clarifications say "Fall 2026".
 
 ### What the platform would need
 
-This is a first look, by unit. The unit numbers are unverified. The topic-by-topic verdicts, like those for Geometry and Precalculus, wait for the document.
+This is a first look, by unit. The topic-by-topic verdicts, like those for Geometry and Precalculus, come next.
 
 | Need | Units | Where it comes from |
 |---|---|---|
@@ -418,4 +430,4 @@ This is a first look, by unit. The unit numbers are unverified. The topic-by-top
 
 **What this means for the order.** Nothing changes: A, then B, then C. E comes next, because calculus leans on it most.
 
-Sources, all College Board: [Course and Exam Description](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf), [Course at a Glance poster](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-at-a-glance-printable-poster.pdf), [AP Calculus AB course page](https://apcentral.collegeboard.org/courses/ap-calculus-ab), [AP Calculus AB exam page](https://apcentral.collegeboard.org/courses/ap-calculus-ab/exam), [AB sample syllabus](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-sample-syllabus-1.pdf), and [changes for 2026-27](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-and-exam-description-clarifications-effective-fall-2026.pdf).
+Sources, both College Board: [Course and Exam Description](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf) and [Clarifications and Corrections, Fall 2026](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-and-exam-description-clarifications-effective-fall-2026.pdf).

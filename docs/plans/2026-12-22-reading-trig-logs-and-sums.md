@@ -1,6 +1,6 @@
 # Reading trig, logs and sums: the design
 
-Status: 2026-12-22, design only. Nothing here is built. It waits for the integrator's ruling. It is piece E of [the Geometry, Precalculus and Calculus plan](2026-12-22-geometry-precalculus-calculus.md), and AP Calculus AB needs it too.
+Status: 2026-12-22, design only. Nothing here is built. The five decisions below are made: you accepted every recommendation (Q190). It is piece E of [the Geometry, Precalculus and Calculus plan](2026-12-22-geometry-precalculus-calculus.md), and AP Calculus AB needs it too.
 
 It replaces what that plan said about marking piece E. The plan proposed trying both answers at a fixed set of values and asking for nine matching digits. That is a floating-point judgment, and this page does without it.
 
@@ -42,9 +42,9 @@ Each kind of answer is turned into something whose equality can be decided with 
 
 **Where a "no" is not a proof.** Nobody has proved that ln 2 and ln 3 have no hidden relation between them. A match is still certain. An unmatched log answer is wrong for every purpose a class has, but this is the one place where "wrong" rests on something mathematicians only believe.
 
-## Decisions I need
+## The five decisions, as you made them
 
-| | Question | What I recommend |
+| | Question | The rule |
 |---|---|---|
 | 1 | **Radians or degrees?** | The question says which. With "radians", 30° is refused with "this question is in radians", and with "degrees" a bare 30 is accepted. sin 30 with no unit is never read as sin 30°, unless the question is in degrees. |
 | 2 | **Where both sides exist.** tan x · cos x is not defined at 90°, and sin x is. 2 ln x needs x > 0, and ln x² does not. | Accept both, as textbooks do. Questions about domain keep their own answer box. |

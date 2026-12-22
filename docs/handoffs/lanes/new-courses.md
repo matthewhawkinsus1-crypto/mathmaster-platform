@@ -11,12 +11,13 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
   - **The tool, and assigning it** (`GEOMETRY-A-SHAPES-ON-THE-PLANE`). The first cut is on hold. This lane found that its questions kept the polygon in `figure`, a field every question already uses, so Pre-Flight refused them and nobody could have assigned one. The second cut renames the field, takes audit eight's three changes, and adds the import route and an example set of ten. Its full suite is running. It goes to audit eight (screen) and audit ten (grader).
   - **Standards, the answer kept on the server, and made items** (`GEOMETRY-A2-ISSUED-AND-STANDARDS`), on top of it. Written; full suite next. The 106 Geometry and Precalculus standards are known while the switch is on. My Math Path and secure tests can issue the tool without its moves where the moves are the answer. A generator makes items in three tiers with expected seconds, for the Live Challenge lane to use; the seconds are estimates, not measurements.
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
-- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): with audit ten, which says take it once its own full suite is clean.
-- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): written on top of the one above, full suite running. For audit ten. The owner's yes is asked at the merge.
+- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE, once its own full run is clean.
+- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with audit ten. The owner's yes is asked at the merge.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
-- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. Its five questions are with the owner (Q190). Nothing that changes how a stored question is graded goes to audit before the answer.
-- **AP Calculus AB:** a first look by unit, every line marked unverified, and nothing will be built on it. The integrator is asking the owner to allow the College Board's site or supply the document.
-- **Next:** the proof builder, then drawings.
+- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). To be built next after the Geometry pieces that are owed.
+- **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
+- **Piece B, the proof builder.** Written on top of the two shapes patches: write a proof, put its lines in order, or say which lines a step uses. It can be assigned, and issued with the answer kept on the server. Full suite next, then audit. It has no picture yet: the platform does not draw a question's figure in a tool, and that is piece C.
+- **Next:** drawings (piece C), then reading trig, logs and sums (piece E).
 
 ## Facts that differ from the brief
 
