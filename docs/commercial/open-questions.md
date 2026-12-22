@@ -12,6 +12,9 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q236 | Legal research lane (Q231) | The research on Texas Education Code §26.006(e) says to plan as if it covers the platform (medium confidence), and that the printed family report does not meet it. Should a view-only parent login be designed now, alongside district separation, or wait? | Design now, alongside; design only, building waits for your approval of the design. | The parent access design's order; what the district agreement and the sales answer say. |
+| Q237 | Audit eleven (Plane Space) | A Warm-Up question can come back in Section Recovery, where each question takes one answer. Does Section Recovery count as a one-try section for the rule that keeps Plane Space out (Q226)? | Yes, it counts, until the screen-reader words stop naming the answer. | The server rule and Pre-Flight's refusal for Plane Space. |
+| Q238 | Tool-sample lane | When an author names no model on a data-analysis or prediction question, the marking uses the closest fit, almost always a curve, even when the question says "line of best fit". Should no name mean a line, or should Pre-Flight ask the author to name the model before publishing? | Pre-Flight asks the author; nothing already stored is regraded. | The tool-sample lane's last marking patch. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
