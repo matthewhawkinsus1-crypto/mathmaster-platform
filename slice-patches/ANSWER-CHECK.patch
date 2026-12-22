@@ -1,0 +1,591 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+new file mode 100644
+index 000000000..6718893f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"261fffbdfa47a206","at":"+1,248 (added)","box":"b","what":"the check of a lesson's answer key; nothing loads it yet (notes/lesson-answer-check.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonKeyChecks.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonKeyChecks.mjs.json
+new file mode 100644
+index 000000000..cc4ca2c4a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonKeyChecks.mjs.json
+@@ -0,0 +1,13 @@
++[
++{"key":"125330cb7154b12b","at":"+66","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"19c6feff296ec16c","at":"+148,11","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"2129263279b39522","at":"+134,6","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"4053060a1bc5b0c6","at":"+64","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"5432c9bea5a07b1c","at":"+61,2","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"598ff473f6e7cc90","at":"+143,0","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"660bace290085f2c","at":"+68,14","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"6c55be20b78b2f2c","at":"+57,2","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"7970fd22113f643f","at":"+114,2","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"d5726da4ff092e69","at":"+89","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"},
++{"key":"e3c703e9b4b736d7","at":"+85,2","box":"b","what":"the engine of the lesson import, behind aiLessonImport, off: split so it can be reused, and stricter about what is linear (notes/lesson-answer-check.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+new file mode 100644
+index 000000000..59c237a26
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+@@ -0,0 +1,17 @@
++# Would MathMaster mark the keyed answer right? (lane: built-in AI design, slice A5, part 1)
++
++**Why.** A lesson an AI wrote can hold a question whose own answer the marking refuses. A student who is right is then marked wrong. The design is `docs/plans/2026-12-22-built-in-ai-design.md`, section A3, steps 5 and 6.
++
++**What it does.** `functions/shared/lessonAnswerCheck.mjs` reads each question of a lesson and says one of three things:
++
++- "Checked": MathMaster solved the question itself, and the marking takes that answer.
++- "Needs your look": it cannot say. A key that is only played back to the marking is always this one.
++- "Could not be used": the marking refuses the key, or takes nonsense, or there is no key.
++
++**What it can solve so far.** One linear equation in the step solver, and two linear equations on the algebra and graph screens. It plays back answer boxes, tables, pairs, typed systems and formulas. It says every other kind is not read yet.
++
++**Box b.** Nothing loads `lessonAnswerCheck.mjs` yet, so no teacher or student sees a change. The result screen, behind `AI_DRAFT_CHECKS`, is a later patch.
++
++**Box b, the engine under it.** `lessonKeyChecks.mjs` is reached only from the AI lesson import, which refuses while `aiLessonImport` is off, as it is for every district. Two changes: its solving is split out so that this check can use it, and it is stricter. It called an equation linear after trying 0, 1 and 2, and some curves pass through a line there. It now tries points far to both sides of zero as well.
++
++**The proof.** `tests/platform/lessonAnswerCheck.test.mjs`, and `lessonKeyChecks.test.mjs` unchanged. One guard has no test: "the marking takes a wrong answer", because no question found so far reaches it.
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+new file mode 100644
+index 000000000..05bb5d317
+--- /dev/null
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -0,0 +1,248 @@
++/*
++ * IF A STUDENT GAVE THE KEYED ANSWER, WOULD MATHMASTER MARK IT RIGHT? (slice A5, part 1, of
++ * docs/plans/2026-12-22-built-in-ai-design.md, steps 5 and 6 of its section A3.)
++ *
++ * A lesson an AI wrote, or a teacher pasted in, can hold a question whose own answer key is refused by the marking. A
++ * student who is right is then marked wrong. This reads each question of a lesson, hands its keyed answer to the marking
++ * the server uses, and says one of three things:
++ *
++ *   checked          MathMaster solved the question itself, a second way, and the marking takes that answer.
++ *   needsYourLook    this cannot say. The teacher solves it. It is NEVER called checked because nothing went wrong.
++ *   couldNotBeUsed   the marking refuses the question's own key, or takes nonsense, or there is no key.
++ *
++ * That the key and the marking agree is not proof: they can agree on a wrong answer, or on a sample problem a tool filled
++ * in. So a box question, whose key this can only play back, is always "needs your look".
++ *
++ * Reads: answer boxes, tables, ordered pairs, and systems and formulas with a typed answer. Solves: a linear equation in the
++ * step solver, and a system of two linear equations on the algebra and graph screens. Everything else says plainly that this
++ * kind is not read yet.
++ *
++ * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
++ */
++import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
++import { latexToExpression } from './algebra/latexToExpression.mjs';
++import { checkSolveEquation, checkSolveLinearSystem, linearSolutionOf, linearSystemSolutionOf } from './lessonKeyChecks.mjs';
++import { multiAnswerFields, tableEditableKeys } from './ordinaryResponseGrading.mjs';
++import { deliveredQuestionForGrading } from './serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from './serverGrading/serverResponseGrading.mjs';
++import { resolveStepAlgebraMode } from './serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { buildToolResponse } from './serverGrading/toolResponseContract.mjs';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const text = (value) => String(value ?? '').trim();
++
++const CHECKED = (answer) => ({ status: 'checked', answer, reason: 'MathMaster solved this a second way, and the marking takes the answer.' });
++const LOOK = (reason, answer = '') => ({ status: 'needsYourLook', answer, reason });
++const REFUSED = (reason, answer = '') => ({ status: 'couldNotBeUsed', answer, reason });
++
++/** No answer to any question. A question that marks this right marks everything right. */
++const NONSENSE = 'qqzzq';
++
++const isRight = (question, response) => {
++  const result = gradeServerResponse({ question, response });
++  return { marked: result.graded === true, right: result.graded === true && result.isCorrect === true, reason: result.reason || '', parts: list(result.parts) };
++};
++
++/** A number as a student types it: 4, −2.5, and 7/3 rather than 2.3333333. */
++export const typedNumber = (value) => {
++  if (Math.abs(value) < 1e-9) return '0';
++  for (let below = 1; below <= 1000; below += 1) {
++    const above = Math.round(value * below);
++    if (Math.abs(value - above / below) <= 1e-9 * Math.max(1, Math.abs(value))) return below === 1 ? String(above) : `${above}/${below}`;
++  }
++  return String(value);
++};
++
++/* ------------------------------------------------- questions whose key is played back */
++
++/** The choices of a box a student picks from, and which of them the marking takes. A student can give nothing else. */
++const choicesOf = (field) => {
++  const choices = isChoiceAnswerField(field) ? choiceFieldOptions(field) : [];
++  return choices.length ? { choices, taken: choices.filter((choice) => matchesFieldAnswer(choice, field)) } : {};
++};
++
++/** Every box: its id, what the teacher calls it, each answer the author said to take, and the choices when it is a list to pick from. */
++const boxesOf = (question) => {
++  if (question.type === 'multiAnswer') {
++    return multiAnswerFields(question).map((field) => ({ id: String(field.id), label: text(field.label) || String(field.id), keys: answerCandidatesForField(field).map(text).filter(Boolean), ...choicesOf(field) }));
++  }
++  if (question.type === 'table') {
++    const answers = question.table?.answers || {};
++    return tableEditableKeys(question).map((id) => ({ id, label: `table box ${id}`, keys: [text(answers[id])].filter(Boolean) }));
++  }
++  return null;
++};
++
++const pairText = (pair) => {
++  if (Array.isArray(pair)) return `(${pair.map(text).join(', ')})`;
++  if (pair && typeof pair === 'object') return `(${text(pair.x)}, ${text(pair.y)})`;
++  return text(pair);
++};
++const oneAnswerOf = (question) => {
++  if (question.type === 'literal') return list(question.acceptedAnswers).map(text).filter(Boolean);
++  return [pairText(question.answer ?? question.solution ?? '')].filter((key) => key && key !== '(, )');
++};
++
++const NO_KEY = 'It came with no answer that the marking can read.';
++const TAKES_ANYTHING = 'The marking takes any answer at all.';
++const LOOK_AT_THE_KEY = 'The marking takes this answer. MathMaster did not solve the question itself, so please check that the answer is true.';
++
++const playBackBoxes = (question, boxes) => {
++  if (!boxes.length) return REFUSED(NO_KEY);
++  const without = boxes.find((box) => !box.keys.length);
++  if (without) return REFUSED(`The box "${without.label}" came with no answer.`);
++  const unpickable = boxes.find((box) => box.choices && !box.taken.length);
++  if (unpickable) return REFUSED(`The right answer to "${unpickable.label}" is not one of its choices.`, unpickable.keys[0]);
++  if (boxes.some((box) => box.choices?.length > 1 && box.taken.length === box.choices.length)) return REFUSED(TAKES_ANYTHING);
++  const first = Object.fromEntries(boxes.map((box) => [box.id, box.keys[0]]));
++  const answer = boxes.map((box) => (boxes.length === 1 ? box.keys[0] : `${box.label}: ${box.keys[0]}`)).join('; ');
++  const give = (values) => isRight(question, { kind: 'fields', fields: Object.entries(values).map(([id, value]) => ({ id, value })) });
++  const keyed = give(first);
++  if (!keyed.marked) return LOOK('MathMaster cannot try this answer here. Please solve it yourself.', answer);
++  if (!keyed.right) {
++    const wrong = keyed.parts.filter((part) => !part.isCorrect).map((part) => `"${boxes.find((box) => box.id === part.id)?.label || part.id}"`);
++    return REFUSED(`The marking did not take the answer that came with it${wrong.length ? `, in ${wrong.join(' and ')}` : ''}.`, answer);
++  }
++  if (boxes.some((box) => give({ ...first, [box.id]: NONSENSE }).right)) return REFUSED(TAKES_ANYTHING, answer);
++  const several = boxes.find((box) => box.taken?.length > 1);
++  if (several) return LOOK(`The marking takes more than one choice for "${several.label}": ${several.taken.join(', ')}.`, answer);
++  const refused = boxes.flatMap((box) => box.keys.slice(1).filter((key) => !give({ ...first, [box.id]: key }).right));
++  if (refused.length) return LOOK(`The marking does not take every answer it was told to take: ${refused.join(', ')}.`, answer);
++  return LOOK(LOOK_AT_THE_KEY, answer);
++};
++
++const playBackOne = (question) => {
++  const keys = oneAnswerOf(question);
++  if (!keys.length) return REFUSED(NO_KEY);
++  const give = (value) => isRight(question, { value });
++  const keyed = give(keys[0]);
++  if (!keyed.marked) return LOOK('MathMaster cannot try this answer here. Please solve it yourself.', keys[0]);
++  if (!keyed.right) return REFUSED('The marking did not take the answer that came with it.', keys[0]);
++  if (give(NONSENSE).right) return REFUSED(TAKES_ANYTHING, keys[0]);
++  return LOOK(LOOK_AT_THE_KEY, keys[0]);
++};
++
++/* ------------------------------------------------- questions this solves itself */
++
++const plain = (equation) => {
++  try { return latexToExpression(text(equation)); } catch { return ''; }
++};
++
++/** The marking of a right piece of work, and of the same work with a wrong number in it. */
++const solveAndMark = ({ question, toolId, right, wrong, answer }) => {
++  const mark = (work) => isRight(question, buildToolResponse({ question, toolId, contractVersion: 1, work }));
++  const keyed = mark(right);
++  if (!keyed.marked) return LOOK('MathMaster solved this, and could not try its answer. Please solve it yourself.', answer);
++  if (!keyed.right) return REFUSED('MathMaster solved this, and the marking did not take the answer.', answer);
++  // No question found so far reaches this line, so no test proves it. It stays: if a marker ever did, "checked" would be a lie.
++  if (mark(wrong).right) return REFUSED('The marking takes a wrong answer.', answer);
++  return CHECKED(answer);
++};
++
++/** An equation written in the student's sentence, when it is one linear equation in the same unknown, must have the same solution. */
++const promptDisagrees = (prompt, unknown, value) => {
++  const found = text(prompt).replace(/\$/g, ' ').match(/[0-9A-Za-z+\-−*/().·×\s]*=[0-9A-Za-z+\-−*/().·×\s]*/g) || [];
++  return found.some((piece) => {
++    // Only the mathematics beside the equals sign: words of two or more letters end it.
++    const [left, right] = piece.split('=').map((side) => side.replace(/−/g, '-'));
++    const tail = left.split(/[A-Za-z]{2,}/).at(-1);
++    const head = right.split(/[A-Za-z]{2,}/)[0].replace(/[.\s]+$/, '');
++    const said = linearSolutionOf(`${tail}=${head}`);
++    return said.unknown === unknown && said.value !== undefined && Math.abs(said.value - value) > 1e-9 * Math.max(1, Math.abs(value));
++  });
++};
++/** An answer written on the question itself, which the marking of a workspace never reads. A wrong one is still a wrong answer. */
++const statedAnswerProblem = (question, compare, answer) => {
++  const stated = question.answer ?? question.solution;
++  if (stated === undefined || stated === null || stated === '') return null;
++  const said = Array.isArray(stated) ? stated.join(', ') : typeof stated === 'object' ? JSON.stringify(stated) : String(stated);
++  const { status } = compare(Array.isArray(stated) ? `(${said})` : stated);
++  if (status === 'failed') return REFUSED(`It came with the answer ${said}. MathMaster solved it and got a different one.`, answer);
++  if (status === 'unchecked') return LOOK(`It came with the answer ${said}, which MathMaster could not read.`, answer);
++  return null;
++};
++const THE_WORDS_DISAGREE = 'The words of the question and its mathematics do not have the same answer.';
++
++const solveEquationQuestion = (question) => {
++  if (list(question.algebraPrompts).length) return LOOK('It asks for more than the solution, and MathMaster cannot check the rest yet.');
++  if (question.objective?.kind && question.objective.kind !== 'isolate') return LOOK('It asks for a new form, not for a solution, and MathMaster cannot check that yet.');
++  const solved = linearSolutionOf(plain(question.equation || question.equationLatex));
++  if (solved.value === undefined) return LOOK(`MathMaster could not solve it: ${solved.reason}.`);
++  const answer = `${solved.unknown} = ${typedNumber(solved.value)}`;
++  if (promptDisagrees(question.prompt, solved.unknown, solved.value)) return REFUSED(THE_WORDS_DISAGREE, answer);
++  const stated = statedAnswerProblem(question, (said) => checkSolveEquation({ equation: plain(question.equation || question.equationLatex), answer: said }), answer);
++  if (stated) return stated;
++  const work = (value) => ({ equation: { left: solved.unknown, right: typedNumber(value) }, promptAnswers: [] });
++  return solveAndMark({ question, toolId: 'stepAlgebra', right: work(solved.value), wrong: work(solved.value + 1), answer });
++};
++
++const solveAlgebraicSystem = (question) => {
++  const equations = list(question.equations).map((entry) => plain(typeof entry === 'string' ? entry : entry?.equation || entry?.latex));
++  const solved = linearSystemSolutionOf(equations);
++  if (!solved.solution) return LOOK(`MathMaster could not solve it: ${solved.reason}.`);
++  const [u, v] = solved.unknowns;
++  const { solution, parsed } = solved;
++  const answer = `${u} = ${typedNumber(solution[u])}, ${v} = ${typedNumber(solution[v])}`;
++  const stated = statedAnswerProblem(question, (said) => checkSolveLinearSystem({ equations, answer: said }), answer);
++  if (stated) return stated;
++  // The check asks for both sides of each equation at the solution. They are worked out from the equations as written.
++  const verification = Object.fromEntries(parsed.map((sides, index) => {
++    const [left, right] = sides.map((side) => typedNumber(side.evaluate({ ...solution })));
++    return [`E${index + 1}`, { left, right }];
++  }));
++  return solveAndMark({
++    question, toolId: 'systemsWorkspace', answer,
++    right: { values: { ...solution }, verification },
++    wrong: { values: { ...solution, [u]: solution[u] + 1 }, verification },
++  });
++};
++
++const solveGraphedSystem = (question) => {
++  const { m1, b1, m2, b2 } = question.system || {};
++  // Real numbers only: an empty value reads as 0, and the tool's own sample is not this question.
++  if (![m1, b1, m2, b2].every((value) => typeof value === 'number' && Number.isFinite(value))) return LOOK('Its lines are not given as four numbers, so MathMaster cannot check it.');
++  const on = (m, b, x) => ({ x, y: m * x + b });
++  const construction = [[m1, b1], [m2, b2]].map(([m, b]) => ({ points: [on(m, b, 0), on(m, b, 1)] }));
++  const drawn = question.interaction === 'construct' ? { construction } : {};
++  if (m1 === m2) {
++    const same = b1 === b2;
++    return solveAndMark({
++      question, toolId: 'systemsWorkspace', answer: same ? 'infinitely many solutions' : 'no solution',
++      right: { ...drawn, classification: same ? 'infinite' : 'none' }, wrong: { ...drawn, classification: same ? 'none' : 'infinite' },
++    });
++  }
++  const x = (b2 - b1) / (m1 - m2);
++  const work = (atX) => ({ ...drawn, classification: 'one', x: typedNumber(atX), y: typedNumber(m1 * x + b1) });
++  return solveAndMark({ question, toolId: 'systemsWorkspace', answer: `(${typedNumber(x)}, ${typedNumber(m1 * x + b1)})`, right: work(x), wrong: work(x + 1) });
++};
++
++/* ------------------------------------------------- one question, and a lesson */
++
++const check = (question) => {
++  if (question.questionFamily || question.generator || list(question.variants).length) {
++    return LOOK('Each student gets a different version of this question. MathMaster checks those versions in Pre-Flight, not here.');
++  }
++  const boxes = boxesOf(question);
++  if (boxes) return playBackBoxes(question, boxes);
++  if (['orderedPair', 'system', 'literal'].includes(question.type)) return playBackOne(question);
++  if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'equation') return solveEquationQuestion(question);
++  if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
++  if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);
++  return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
++};
++
++/** One question as the import stored it: { status, answer, reason }. Never throws: a question that breaks the check needs a look. */
++export const checkQuestionAnswer = (question) => {
++  try {
++    return check(deliveredQuestionForGrading(question));
++  } catch {
++    return LOOK('MathMaster could not check this question. Please solve it yourself.');
++  }
++};
++
++/** A whole lesson, in order. Every question is in the list; none is dropped. */
++export const checkLessonAnswers = (questions) => {
++  const rows = list(questions).map((question, index) => ({ number: index + 1, questionId: text(question?.questionId), ...checkQuestionAnswer(question) }));
++  const count = (status) => rows.filter((row) => row.status === status).length;
++  return { rows, counts: { checked: count('checked'), needsYourLook: count('needsYourLook'), couldNotBeUsed: count('couldNotBeUsed') } };
++};
+diff --git a/functions/shared/lessonKeyChecks.mjs b/functions/shared/lessonKeyChecks.mjs
+index 74400abe4..4eef094e9 100644
+--- a/functions/shared/lessonKeyChecks.mjs
++++ b/functions/shared/lessonKeyChecks.mjs
+@@ -54,30 +54,39 @@ const valueAt = (sides, scope) => {
+     return null;
+   }
+ };
++// Far to both sides of zero, and not only 0, 1 and 2: x³ − 3x² + 3x − 5 = 0 sits on a straight line there, and is not one.
++const TEST_POINTS = Object.freeze([2, -1, -3.5, 7.25, -1009, 997]);
+ const show = (value) => (Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(10))));
+ 
+-/** One equation in one unknown, and the key a single number: checked by substitution, and by the equation being linear (one solution). */
+-export const checkSolveEquation = ({ equation, answer }) => {
++/** The one solution of a linear equation in one unknown, { unknown, value, residual }, or { reason } when this cannot say. */
++export const linearSolutionOf = (equation) => {
+   const sides = sidesOf(equation);
+-  if (!sides) return UNCHECKED('the equation could not be read as two sides with an equals sign');
++  if (!sides) return { reason: 'the equation could not be read as two sides with an equals sign' };
+   const symbols = symbolsOf(equation);
+-  if (symbols.length !== 1) return UNCHECKED(symbols.length === 0 ? 'the equation has no unknown' : 'the equation has more than one unknown');
++  if (symbols.length !== 1) return { reason: symbols.length === 0 ? 'the equation has no unknown' : 'the equation has more than one unknown' };
+   const [unknown] = symbols;
++  // Linear in the unknown: the difference of the sides lies on one line at every test point, so there is one solution.
++  const at = [0, 1, ...TEST_POINTS].map((point) => valueAt(sides, { [unknown]: point }));
++  if (at.some((value) => value === null)) return { unknown, reason: 'the equation could not be evaluated' };
++  const slope = at[1] - at[0];
++  if (!TEST_POINTS.every((point, index) => close(at[index + 2], at[0] + slope * point))) return { unknown, reason: 'the equation is not linear, so it may have more than one solution' };
++  if (close(slope, 0)) return { unknown, reason: close(at[0], 0) ? 'every value solves this equation' : 'no value solves this equation' };
++  return { unknown, value: -at[0] / slope, residual: (value) => valueAt(sides, { [unknown]: value }) };
++};
++
++/** One equation in one unknown, and the key a single number: checked by substitution, and by the equation being linear (one solution). */
++export const checkSolveEquation = ({ equation, answer }) => {
++  const solved = linearSolutionOf(equation);
++  if (!solved.unknown) return UNCHECKED(solved.reason);
++  const { unknown } = solved;
+   const keyText = String(answer ?? '').replace(new RegExp(`^\\s*${unknown}\\s*=\\s*`), '');
+   const key = readNumber(keyText);
+   if (key === null) return UNCHECKED('the answer is not a single number or fraction');
+-  // Linear in the unknown: the difference of the sides at three points lies on a line, so there is one solution.
+-  const at = [0, 1, 2].map((point) => valueAt(sides, { [unknown]: point }));
+-  if (at.some((value) => value === null)) return UNCHECKED('the equation could not be evaluated');
+-  const linear = close(at[2] - at[1], at[1] - at[0]);
+-  const slope = at[1] - at[0];
+-  if (!linear) return UNCHECKED('the equation is not linear, so it may have more than one solution');
+-  if (close(slope, 0)) return UNCHECKED(close(at[0], 0) ? 'every value solves this equation' : 'no value solves this equation');
+-  const residual = valueAt(sides, { [unknown]: key });
++  if (solved.reason) return UNCHECKED(solved.reason);
++  const residual = solved.residual(key);
+   if (residual === null) return UNCHECKED('the answer could not be put back into the equation');
+   if (!close(residual, 0)) {
+-    const solution = -at[0] / slope;
+-    return FAILED(`${unknown} = ${show(key)} does not satisfy ${String(equation).trim()}; the solution of that equation is ${unknown} = ${show(solution)}`);
++    return FAILED(`${unknown} = ${show(key)} does not satisfy ${String(equation).trim()}; the solution of that equation is ${unknown} = ${show(solved.value)}`);
+   }
+   return CHECKED(`${unknown} = ${show(key)} satisfies ${String(equation).trim()}, which has exactly one solution`);
+ };
+@@ -102,8 +111,8 @@ const readSystemKey = (answer, unknowns) => {
+   return null;
+ };
+ 
+-/** Two linear equations in two unknowns with exactly one solution, and a key that satisfies both. */
+-export const checkSolveLinearSystem = ({ equations, answer }) => {
++/** The one solution of two linear equations in two unknowns, { unknowns, solution, parsed }, or { reason } when this cannot say. */
++export const linearSystemSolutionOf = (equations) => {
+   if (!Array.isArray(equations) || equations.length !== 2) return UNCHECKED('only a system of two equations is checked');
+   const parsed = equations.map((equation) => sidesOf(equation));
+   if (parsed.some((sides) => !sides)) return UNCHECKED('an equation could not be read as two sides with an equals sign');
+@@ -122,16 +131,31 @@ export const checkSolveLinearSystem = ({ equations, answer }) => {
+     const a = f10 - f00;
+     const b = f01 - f00;
+     if (!close(f11 - f00, a + b) || !close(f20 - f10, a)) return UNCHECKED('an equation is not linear');
++    // The same far points for each unknown, and for both together.
++    const straight = TEST_POINTS.every((point) => [[point, 0], [0, point], [point, 2 - point], [point, point]].every(([x, y]) => {
++      const value = valueAt(sides, { [u]: x, [v]: y });
++      return value !== null && close(value, f00 + a * x + b * y);
++    }));
++    if (!straight) return UNCHECKED('an equation is not linear');
+     coefficients.push({ a, b, c: -f00 });
+   }
+   const determinant = coefficients[0].a * coefficients[1].b - coefficients[1].a * coefficients[0].b;
+   if (close(determinant, 0)) return UNCHECKED('the system does not have exactly one solution');
+-  const key = readSystemKey(answer, unknowns);
+-  if (!key) return UNCHECKED(`the answer is not a value for each of ${u} and ${v}`);
+   const solution = {
+     [u]: (coefficients[0].c * coefficients[1].b - coefficients[1].c * coefficients[0].b) / determinant,
+     [v]: (coefficients[0].a * coefficients[1].c - coefficients[1].a * coefficients[0].c) / determinant,
+   };
++  return { unknowns, solution, parsed };
++};
++
++/** Two linear equations in two unknowns with exactly one solution, and a key that satisfies both. */
++export const checkSolveLinearSystem = ({ equations, answer }) => {
++  const solved = linearSystemSolutionOf(equations);
++  if (!solved.solution) return solved;
++  const { unknowns, solution, parsed } = solved;
++  const [u, v] = unknowns;
++  const key = readSystemKey(answer, unknowns);
++  if (!key) return UNCHECKED(`the answer is not a value for each of ${u} and ${v}`);
+   for (let index = 0; index < 2; index += 1) {
+     const residual = valueAt(parsed[index], key);
+     if (residual === null) return UNCHECKED('the answer could not be put back into the equations');
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+new file mode 100644
+index 000000000..1b886463c
+--- /dev/null
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -0,0 +1,177 @@
++// WOULD MATHMASTER MARK THE KEYED ANSWER RIGHT? (slice A5, part 1, of docs/plans/2026-12-22-built-in-ai-design.md.)
++//
++// functions/shared/lessonAnswerCheck.mjs reads each question of a lesson and says "checked", "needs your look" or "could not
++// be used". The rule that matters most: it never says "checked" about a question it did not solve itself.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { checkLessonAnswers, checkQuestionAnswer, typedNumber } from '../../functions/shared/lessonAnswerCheck.mjs';
++import { checkSolveEquation, checkSolveLinearSystem } from '../../functions/shared/lessonKeyChecks.mjs';
++
++const says = (question, status, answer, reason = /./) => {
++  const row = checkQuestionAnswer(question);
++  assert.equal(row.status, status, JSON.stringify(row));
++  if (answer !== undefined) assert.equal(row.answer, answer);
++  assert.match(row.reason, reason);
++};
++/** The question as the import stores it. */
++const imported = (question) => parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5,
++  assignment: { title: 'Keys', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{ role: 'classwork', title: 'Classwork', questions: [{ primaryStandard: 'A.5A', dok: 2, difficultyBand: 2, ...question }] }],
++})).questions[0];
++const boxes = (...answerFields) => ({ type: 'multiAnswer', prompt: 'Answer each part.', answerFields });
++const solve = (equation, prompt = 'Solve for x.') => ({ type: 'stepAlgebra', equation, prompt });
++const algebraic = (equations, rest = {}) => ({ type: 'systemsWorkspace', mode: 'algebraic', prompt: 'Solve the system.', equations, ...rest });
++const graphed = (m1, b1, m2, b2, rest = {}) => ({ type: 'systemsWorkspace', mode: 'linear', prompt: 'Solve the system.', system: { m1, b1, m2, b2 }, ...rest });
++
++test('a linear equation: MathMaster solves it, and the step solver\'s own marking takes the answer', () => {
++  says(solve('3x + 6 = 21'), 'checked', 'x = 5');
++  says(solve('5 - 2x = 9'), 'checked', 'x = -2');
++  says(solve('3x + 1 = 8'), 'checked', 'x = 7/3');
++  says(solve('\\frac{x}{4} + 2 = 5'), 'checked', 'x = 12');
++  says(imported({ prompt: 'Solve 2(x − 3) = 10.', studentActions: ['solveEquation'], equation: '2(x-3)=10' }), 'checked', 'x = 8');
++});
++
++test('an equation it cannot solve is never called checked', () => {
++  says(solve('x*x = 9'), 'needsYourLook', '', /more than one solution/);
++  says(solve('x^2 = 9'), 'needsYourLook', '', /kind of question yet/);
++  says(solve('x + 1 = x + 2'), 'needsYourLook', '', /no value solves/);
++  says(solve('2x + 2 = 2(x + 1)'), 'needsYourLook', '', /every value solves/);
++  says(solve('x*x*x - 3x*x + 3x = 5'), 'needsYourLook', '', /not linear/);
++  says(solve(''), 'needsYourLook');
++  says({ ...solve('3x + 6 = 21'), algebraPrompts: [{ id: 'a', prompt: 'What is 3x?', acceptedExpressions: ['15'] }] }, 'needsYourLook', '', /more than the solution/);
++  says({ ...solve('y = 2(x + 3)'), objective: { kind: 'rewriteLinearForm' } }, 'needsYourLook');
++  says({ ...solve('3x + 6 = 21'), objective: { kind: 'slopeIntercept' } }, 'needsYourLook', '', /new form/);
++});
++
++test('the words of a question must have the same answer as its mathematics', () => {
++  says(solve('3x + 6 = 21', 'Solve 3x + 6 = 24.'), 'couldNotBeUsed', 'x = 5', /do not have the same answer/);
++  says(solve('3x + 6 = 21', 'Solve $3x + 6 = 24$ for x.'), 'couldNotBeUsed', 'x = 5');
++  says(solve('3x + 6 = 21', 'Solve 3x + 6 = 21.'), 'checked');
++  says(solve('3x + 6 = 21', 'Solve 6x + 12 = 42 in any order.'), 'checked', 'x = 5');
++  says(solve('3x + 6 = 21', 'Let n = 4 be the number of tickets. Solve for x.'), 'checked');
++});
++
++test('an answer written on the question must be the solution, though the workspace never reads it', () => {
++  says({ ...solve('3x + 6 = 21'), answer: 5 }, 'checked', 'x = 5');
++  says({ ...solve('3x + 6 = 21'), answer: 'x = 7' }, 'couldNotBeUsed', 'x = 5', /came with the answer x = 7.*different one/);
++  says({ ...solve('3x + 6 = 21'), answer: 'five' }, 'needsYourLook', 'x = 5', /could not read/);
++  says(algebraic(['x + 2y = 8', '3x - 2y = 0'], { solution: { x: 2, y: 3 } }), 'checked');
++  says(algebraic(['x + 2y = 8', '3x - 2y = 0'], { solution: [2, 3] }), 'checked');
++  says(algebraic(['x + 2y = 8', '3x - 2y = 0'], { solution: [3, 2] }), 'couldNotBeUsed', 'x = 2, y = 3', /different one/);
++});
++
++test('MathMaster\'s own solution, refused by the marking: the question cannot be used', () => {
++  says({ ...solve('2x + 4 = 10'), solveFor: 'y' }, 'couldNotBeUsed', 'x = 3', /solved this, and the marking did not take/);
++  says({ ...solve('2x + 4 = 10'), generatedAnswer: 4 }, 'couldNotBeUsed', 'x = 3', /solved this, and the marking did not take/);
++  says(algebraic(['a + b = 2', 'a - b = 0'], { variables: ['x', 'y'] }), 'couldNotBeUsed', 'a = 1, b = 1', /solved this, and the marking did not take/);
++});
++
++test('a system of two linear equations, on the algebra screen and on the graph screen', () => {
++  says(algebraic(['x + 2y = 8', '3x - 2y = 0']), 'checked', 'x = 2, y = 3');
++  says(algebraic(['2x + y = 5', 'x - 3y = 1']), 'checked', 'x = 16/7, y = 3/7');
++  says(algebraic(['x + 2y = 8', '3x - 2y = 0'], { requireVerification: false }), 'checked', 'x = 2, y = 3');
++  says(graphed(2, 0, -1, 6), 'checked', '(2, 4)');
++  says(graphed(2, 0, 2, 6), 'checked', 'no solution');
++  says(graphed(2, 6, 2, 6), 'checked', 'infinitely many solutions');
++  says(graphed(2, 0, -1, 6, { interaction: 'construct' }), 'checked', '(2, 4)');
++});
++
++test('a system the tool would fill in from its own sample is never called checked', () => {
++  says({ type: 'systemsWorkspace', mode: 'linear', prompt: 'Solve the system.' }, 'needsYourLook', '', /four numbers/);
++  says(graphed(2, null, -1, 6), 'needsYourLook', '', /four numbers/);
++  says(algebraic(undefined), 'needsYourLook');
++  says(algebraic(['x + y = 2', 'x + y = 5']), 'needsYourLook', '', /exactly one solution/);
++  says(algebraic(['x + y + z = 2', 'x - y = 1', 'y + z = 4']), 'needsYourLook');
++});
++
++test('answer boxes: the key is played back, and that alone is never called checked', () => {
++  says(boxes({ id: 'a', label: 'Slope', answer: '3' }), 'needsYourLook', '3', /takes this answer.*did not solve/);
++  says(boxes({ id: 'a', label: 'Slope', answer: '3' }, { id: 'b', label: 'Start', answer: '-2' }), 'needsYourLook', 'Slope: 3; Start: -2');
++  says(boxes({ id: 'a', label: 'Slope', answer: '3', acceptedAnswers: ['3', '6/2'] }), 'needsYourLook', '3', /did not solve/);
++});
++
++test('a key the marking refuses, a missing key, and a box that takes anything cannot be used', () => {
++  says(boxes({ id: 'a', label: 'Slope' }), 'couldNotBeUsed', '', /"Slope" came with no answer/);
++  says(boxes(), 'couldNotBeUsed', '', /no answer/);
++  says(boxes({ id: 'a', label: 'Sum', answer: '2x + 3x', answerForm: 'simplifiedPolynomial' }), 'couldNotBeUsed', '2x + 3x', /did not take.*"Sum"/);
++  says(boxes({ id: 'a', label: 'Start', answer: '4' }, { id: 'b', label: 'Rate', answer: '1 1/4', mixedNumbers: false }), 'couldNotBeUsed', 'Start: 4; Rate: 1 1/4', /, in "Rate"\.$/);
++  says(boxes({ id: 'a', label: 'Slope', answer: 'qqzzq' }), 'couldNotBeUsed', 'qqzzq', /any answer/);
++  says({ type: 'literal', prompt: 'Solve.', acceptedAnswers: ['qqzzq'] }, 'couldNotBeUsed', 'qqzzq', /any answer/);
++});
++
++test('an extra accepted answer the marking refuses is named', () => {
++  says(boxes({ id: 'a', label: 'Sum', answer: '5x', acceptedAnswers: ['2x + 3x'], answerForm: 'simplifiedPolynomial' }), 'needsYourLook', '5x', /every answer it was told to take: 2x \+ 3x/);
++});
++
++test('a list to pick from: the right answer must be one of the choices, and not every choice', () => {
++  const pick = (options, rest) => boxes({ id: 'a', label: 'Kind', type: 'choice', options, ...rest });
++  says(pick(['linear', 'quadratic'], { answer: 'linear' }), 'needsYourLook', 'linear', /did not solve/);
++  says(pick([{ id: 'l', label: 'linear' }, { id: 'q', label: 'quadratic' }], { answer: 'q' }), 'needsYourLook', 'q', /did not solve/);
++  says(pick(['linear', 'quadratic'], { answer: 'exponential' }), 'couldNotBeUsed', 'exponential', /"Kind" is not one of its choices/);
++  says(pick(['linear', 'quadratic'], { answer: 'linear', acceptedAnswers: ['quadratic'] }), 'couldNotBeUsed', '', /any answer/);
++  says(pick(['linear', 'quadratic', 'neither'], { answer: 'linear', acceptedAnswers: ['neither'] }), 'needsYourLook', 'linear', /more than one choice for "Kind": linear, neither/);
++});
++
++test('a table, a pair, a typed system and a formula', () => {
++  says({ type: 'table', prompt: 'Complete it.', table: { answers: { '0:y': 4, '1:y': '7' } } }, 'needsYourLook', 'table box 0:y: 4; table box 1:y: 7');
++  says({ type: 'orderedPair', prompt: 'Name the point.', answer: [-3, 7] }, 'needsYourLook', '(-3, 7)');
++  says({ type: 'orderedPair', prompt: 'Name the point.' }, 'couldNotBeUsed', '', /no answer/);
++  says({ type: 'system', prompt: 'Solve.', equations: ['y=x', 'y=-x+2'], answer: { x: 1, y: 1 } }, 'needsYourLook', '(1, 1)');
++  says({ type: 'literal', prompt: 'Solve A = bh for h.', solveFor: 'h', acceptedAnswers: ['A/b'] }, 'needsYourLook', 'A/b');
++});
++
++test('a formula whose answer is written where the marking does not read it cannot be used', () => {
++  // The marking of a formula reads acceptedAnswers. On 22 December 2026 the import kept `answer` only, so every student was wrong.
++  says({ type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', answer: 'A/l' }, 'couldNotBeUsed', '', /no answer that the marking can read/);
++});
++
++test('what it cannot read says so: another kind of question, a version for each student, and a question that breaks it', () => {
++  says({ type: 'dataModelingLab', mode: 'lineFit', points: [[1, 2], [2, 4]] }, 'needsYourLook', '', /kind of question yet/);
++  says({ ...solve('3x + 6 = 21'), questionFamily: { id: 'linear.twoStepEquation', version: 1 } }, 'needsYourLook', '', /different version/);
++  says({ ...solve('3x + 6 = 21'), variants: [{ id: 'v1' }] }, 'needsYourLook', '', /different version/);
++  for (const broken of [null, undefined, 7, [], {}, { type: 'multiAnswer', answerFields: [null] }]) assert.notEqual(checkQuestionAnswer(broken).status, 'checked');
++  says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);
++});
++
++test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {
++  const lesson = [solve('3x + 6 = 21'), boxes({ id: 'a', label: 'Slope' }), { type: 'matrixLab' }].map((question, index) => ({ ...question, questionId: `q${index + 1}` }));
++  const before = structuredClone(lesson);
++  const { rows, counts } = checkLessonAnswers(lesson);
++  assert.deepEqual(rows.map((row) => [row.number, row.questionId, row.status]), [[1, 'q1', 'checked'], [2, 'q2', 'couldNotBeUsed'], [3, 'q3', 'needsYourLook']]);
++  assert.deepEqual(counts, { checked: 1, needsYourLook: 1, couldNotBeUsed: 1 });
++  assert.deepEqual(lesson, before);
++  assert.deepEqual(checkLessonAnswers(undefined), { rows: [], counts: { checked: 0, needsYourLook: 0, couldNotBeUsed: 0 } });
++});
++
++test('the lesson files in the repository: no question is refused its own answer', () => {
++  const folder = new URL('../../teacher-import-jsons/', import.meta.url);
++  const files = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.json'));
++  const refused = [];
++  let checked = 0;
++  for (const file of files) {
++    const source = readFileSync(new URL(file, folder), 'utf8');
++    if (!/"schemaVersion":\s*5/.test(source)) continue;
++    const { rows, counts } = checkLessonAnswers(parseAssignmentBlueprintText(source).questions);
++    checked += counts.checked;
++    refused.push(...rows.filter((row) => row.status === 'couldNotBeUsed').map((row) => `${file}, question ${row.number}: ${row.reason}`));
++  }
++  assert.deepEqual(refused, []);
++  assert.ok(checked > 40, `${checked} questions solved a second way`);
++});
++
++test('a number is written the way a student types it', () => {
++  assert.deepEqual([4, -2.5, 7 / 3, 0, 1e-12, -16 / 7].map(typedNumber), ['4', '-5/2', '7/3', '0', '0', '-16/7']);
++});
++
++test('the engine under it: a curve that passes through a line at 0, 1 and 2 is not a line', () => {
++  // x³ − 3x² + 3x − 5 sits on x − 5 at 0, 1 and 2. The old reading took it for a line.
++  const answer = '5';
++  assert.equal(checkSolveEquation({ equation: 'x^3 - 3x^2 + 3x - 5 = 0', answer }).status, 'unchecked');
++  assert.equal(checkSolveLinearSystem({ equations: ['x + y + x*(x-1)*(x-2) = 5', 'x - y = 1'], answer: 'x=3, y=2' }).status, 'unchecked');
++  assert.equal(checkSolveLinearSystem({ equations: ['x + y + x*y*(x+y-2) = 5', 'x - y = 1'], answer: 'x=3, y=2' }).status, 'unchecked');
++  assert.equal(checkSolveLinearSystem({ equations: ['x + y = 5', 'x - y = 1'], answer: 'x=3, y=2' }).status, 'checked');
++});

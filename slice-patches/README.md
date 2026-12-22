@@ -10,6 +10,8 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | INSTRUCTION-ALARMS | `main`, alone or after the others | none: tests only | No. But see "For other lanes" |
 | TEST-NETWORK-GUARD | `main`, alone or after the others (cut on `53cb8403c`) | none: the test runner only | No. A test that reaches for the internet is refused |
 | AUTHORING-CARDS (slice A3) | all five above, on `main` `3c11bfcef` | `AUTHORING_CARDS`, off | No |
+| CARDS-CORRECTIONS (slice A3) | AUTHORING-CARDS | the same, off | No |
+| ANSWER-CHECK (slice A5, part 1) | `main` `3c11bfcef`, alone or after the others | none: nothing loads it yet | No |
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
@@ -28,7 +30,7 @@ The AI's instructions name 63 actions and explain none of them. This adds one ca
 
 **Do not turn it on yet.** Making the cards showed three marking faults that are on `main` today, with or without this patch:
 
-1. `solveLiteral`, solving a formula for a letter: every answer is marked wrong, the right one too.
+1. `solveLiteral`, solving a formula for a letter: no answer is marked, the right one too.
 2. `composeFunctions` and `findInverse`, with a line written as a(x − h) + k: the import loses the h, so right answers are marked wrong.
 3. `analyzeData`: on real data, a student who says "linear" is marked wrong.
 
@@ -43,6 +45,40 @@ The tool-sample lane has taken 1, and says 2 is already fixed in a patch it hold
 **No AI has read the cards.** Whether they lead to better lessons is not known until one does.
 
 This patch also holds the test audit ten asked for: the amount held for one request, 462,000 millionths of a dollar for 3,000 letters, worked out by hand.
+
+## CARDS-CORRECTIONS (slice A3)
+
+Audit ten took AUTHORING-CARDS and named what must change before the switch goes on. The tool-sample lane named two more. This is all of it but the marking faults:
+
+- `analyzeData` and `predictFromModel` now tell the AI to name the shape that is right (`expectedModel`). Without it, a curve is taken as right, because a curve fits at least as closely as a line.
+- `findInverse` now describes the real screen. It asks for f at one number and then back again. It never asks for the rule.
+- `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge` now ask for numbers that give whole answers. The marking takes a decimal there, and marks a right fraction or root wrong. **That is a fault on `main` today, and nobody has it.** An AI may not follow the card, so mending the marking is the better cure.
+- The least number of points or rows is now the real one, three.
+- Three new tests: a prompt has the same numbers as its fields; a "Supply" line names only real fields and real limits; and the example printed is the example marked. A changed sign, or two numbers changed places, is still not caught.
+
+**The condition, set by the integrator: nobody turns `AUTHORING_CARDS` on before all three of the tool-sample lane's fixes are on `main`.**
+
+**Gates.** 9 of 9 planted faults fail a test. Ledger 0, lint 0, build 0. Only `externalAiJson` holds the cards, 80,326 letters now. With the switch on, the text to paste grows by 8,251 letters for Grade 6 and 22,413 for Algebra II.
+
+## ANSWER-CHECK (slice A5, part 1)
+
+It reads a lesson's questions and asks: if a student gave the keyed answer, would MathMaster mark it right? It says one of three things.
+
+- **Checked.** MathMaster solved the question itself, and the marking takes that answer.
+- **Needs your look.** It cannot say. A key that is only played back to the marking is always this one, because a key and the marking can agree and both be wrong.
+- **Could not be used.** The marking refuses the key. Or it takes any answer, or there is no key, or the words and the mathematics have different answers.
+
+**What it solves so far:** one linear equation in the step solver, and two linear equations on the algebra and graph screens. **What it plays back:** answer boxes, tables, ordered pairs, typed systems and formulas. It says plainly that it does not read any other kind yet.
+
+**On the 1,826 questions in the repository's lesson files:** 74 checked, 1,752 need a look, none refused. Of those to look at: 639 had their key played back and taken; 543 give each student a different version; 544 are kinds it does not read yet; 26 it could not solve. So today it finds broken keys more than it saves reading. The kinds come next, most used first.
+
+**Nothing calls it yet.** The result screen, behind `AI_DRAFT_CHECKS`, is a later patch.
+
+**One change to code that is there:** `lessonKeyChecks.mjs`, used only by the AI lesson import, which is off for every district. It called an equation linear after trying 0, 1 and 2, and some curves pass through a line there. It now tries points far to both sides of zero.
+
+**Gates.** Tree alone on `main` `3c11bfcef` `f99da6e4e941`. Ledger 0, lint 0, build 0; no code added to any page. 19 of 20 planted faults fail a test. The one that does not is the guard "the marking takes a wrong answer": no question found so far reaches it, and the code says so.
+
+**All eight together** on `main` `3c11bfcef`: tree `067b9d7b40c8`. Full run 22,186 tests, 22,184 pass, 0 fail, 2 skipped (the Classroom emulator).
 
 ## For other lanes
 
@@ -77,6 +113,8 @@ ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.p
 a6dcc6c6edbc1637e575867a6260551ef0610b851fd6035bd31aa7d34841fa10  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 4fa4932d6b612fba9cfe1403a6b4549e05c35e1c2a40200e9070fb316715667d  AUTHORING-CARDS.patch
+e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTIONS.patch
+2a87bb2428c06c99199c9dbe64d620ab3c1d3f1855c758374ecb78a2bdd3cb32  ANSWER-CHECK.patch
 ```
 
 **The build, compared by file size (783 files).**
