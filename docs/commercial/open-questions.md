@@ -24,7 +24,6 @@ Last refreshed: 02:40 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q134 | **ACTION, a merge: #882**, R5-PRE4 (the last change R5 needs under it on `main`). Opened on your yes to Q133. Merge when its checks are green on both pages. | Yes. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
