@@ -25,10 +25,10 @@ Cuts: `slice-patches/restack-870b3d78/`. 5C, 5D and 5E are **held** in `slice-pa
 | `4-PREFLIGHT-SETTING` | CONFIRMED | `fad1ba586818e1a3a97e1bdcf41e4b8008175d2e` | exit 0 | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` |
 | `1B-V5-QUESTIONS` | TAKE | `6af59816a52bf3ea368c521169a54917103965da` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
 | `5A-THE-16-QUESTIONS` | TAKE | `8e958fda6bb47e4dbaa8379f91b7686924afc45c` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
-| `5B-PANEL` | was TAKE WITH TWO CHANGES; **cut again, to read** | `f0849cec0a4f713ddc4d167d4e0f12020a92179f` | exit 0 | `4ee2621c98dfdaca4bf6eeb510d95118621495d5c687b1886aab0a0d4fa04364` |
-| `5C-BUTTON` | **held**, no verdict | `c82b45a484477238e7124927a21d9d34afaea999` | exit 0 | `90ef7b4871fc0b99ead6e64f6e57f8185b91654a2a5ac8bf15ef601baca628f6` |
-| `5D-STUDENT-LESSON` | **held**, no verdict | `907242709a272ae2c8a262a1b1352c9405f88f6f` | exit 0 | `fb04d9cd23eb5ad019988022c12e0e521c14dcb4968b9369ba59775f4e35a8b6` |
-| `5E-PREVIEW` | **held**, no verdict | `f4daaa74e2421181ad83928ab5efc3c9c466d849` | exit 0 | `344e59df91d7980a3945ee2b51db38dbd2f23a9629dd49f2fe9b377cc22a01c3` |
+| `5B-PANEL` | TAKE (its page at `6bb4665ea`), on the re-cut before this one; since then one test line the lead ordered | `5a18220843c3ff3e45ff36ce9f2018689bafbc42` | exit 0 | `8a678eb6305f725108b316eaf1ab7e344e0ed762a8fe69640bfe92b42cf71c00` |
+| `5C-BUTTON` | **held**, no verdict | `0fdb1c888ad14c8ee0e0f0390d1763049ee936cb` | exit 0 | `e4bf89b146a831062fcecf8003e0497fe9960e4a14842908bc44841a2e109ce4` |
+| `5D-STUDENT-LESSON` | **held**, no verdict | `6db965479559e7a9024f2ddce805f006ecdc368e` | exit 0 | `01dd6d634cc01598478c91c7a141a77f1edba5bcd693b39dfd86a5d15e210fef` |
+| `5E-PREVIEW` | **held**, no verdict | `34946f2b42a7d7f8b003a524f7fa8b238177967c` | exit 0 | `6ac3a4d3419d114524766541bc6eecf88dc4f5b47e7a064d16f21259f2f00b92` |
 
 The lead: the TAKEs wait on the audit's own full platform run. **Land cut by cut:** squashed into one, the ledger exits 1 until the records are rewritten.
 
@@ -36,11 +36,12 @@ The lead: the TAKEs wait on the audit's own full platform run. **Land cut by cut
 1. No word about a result or about help before a move (an equation typed already solved).
 2. Tests hold the refusal of equations for the relation board, and that a move is kept for leaving and coming back. Each goes red when its rule is removed.
 3. The result is drawn as the board draws it: w = −9 − 16, not `w = -(9)-(16)`.
-4. Beyond the audit: "This question counts as done with help" shows only while the try being worked is marked. With the audit's change alone it would still have shown on a second try, which is not marked.
+4. Beyond the audit, and read by it: "This question counts as done with help" shows only while the try being worked is marked. With the audit's change alone it would still have shown on a second try, which is not marked.
+5. By the lead's order after the TAKE: a test line holds which board counts as the relation board. Making that check always false, or turning it round, goes red.
 
 **What changed in the held 5C and 5D:** my full platform run on `3c11bfce` ended **exit 1, seven tests red**, all from 5C and 5D, none from the nine cuts: they held the exact words of lines I had rewritten. No test was changed; the code was. 5C now marks the attempt only where a `multiAnswer` question is submitted, the one type the rules admit. The seven pass, and the site as shipped is byte for byte 5A's.
 
-**Full gates** on the final tree `f4daaa74e242` (all twelve), started 22:54 UTC: lint, manifest, build, budget, first load exit 0. Platform, rules, callable boundaries, isolation and challenge-finish: **still running**.
+**Full gates** on tree `f4daaa74e242` (all twelve; the final tree `34946f2b42a7` adds that one test line, which passes there), started 22:54 UTC: lint, manifest, build, budget, first load exit 0. Platform, rules, callable boundaries, isolation and challenge-finish: **still running**.
 
 **First load, by content, names held still, against `870b3d78`, every switch off:** 0 / 0 / 0, no file changed. With the button on (preview only): sign-in 0, each home page +70 bytes gzipped, owed before it could go in the site.
 

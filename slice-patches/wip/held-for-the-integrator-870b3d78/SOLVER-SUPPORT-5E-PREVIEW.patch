@@ -1,4 +1,4 @@
-From 503c1d23a8fac9066d50e8ea8a35915781c62cd2 Mon Sep 17 00:00:00 2001
+From 4abf20ba8a7ee96367f5bbdf6505537b730ca7d3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:26:38 +0000
 Subject: [PATCH] Solver as a support, slice 5e: the owner's preview switch,

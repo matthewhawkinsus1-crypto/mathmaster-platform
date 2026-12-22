@@ -1,4 +1,4 @@
-From 633b30fe8a890592ac4c95a423b3724d868ded95 Mon Sep 17 00:00:00 2001
+From 222f4688f3255543b619a4906fd8b3fb1b3c43ae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:10:28 +0000
 Subject: [PATCH] Solver as a support, slice 5d: the student's lesson hands the

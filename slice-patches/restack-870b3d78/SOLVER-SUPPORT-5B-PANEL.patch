@@ -1,4 +1,4 @@
-From 9a67536e5946decf60b0fb83bc261a77a83b6d0a Mon Sep 17 00:00:00 2001
+From aebf1711ebdda8d39fd8d8fd4b53eda7058dba94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:09:05 +0000
 Subject: [PATCH] Solver as a support, slice 5b: the student's button, its
@@ -24,10 +24,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
  .../solverSupport/useSolverSupport.jsx        |  76 ++++++
  src/services/assignmentAiService.js           |   3 +
  .../algebraArchitectureGuard.test.mjs         |   5 +
- tests/platform/solverSupportButton.test.mjs   | 241 ++++++++++++++++++
+ tests/platform/solverSupportButton.test.mjs   | 242 ++++++++++++++++++
  tests/platform/solverSupportPolicy.test.mjs   |   6 +-
  .../platform/solverSupportSetupCheck.test.mjs |  12 +-
- 21 files changed, 687 insertions(+), 13 deletions(-)
+ 21 files changed, 688 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solverSupport/SolverSupportPanel.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solverSupport/solverSupportCandidate.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solverSupport/solverSupportEntry.js.json
@@ -617,10 +617,10 @@ index c9830599d7ec64e13b97ec205500519356cf9346..8edbdec89dc658a7b4f0acdc9c1f0377
      // part's answer box opens. The question engine hands the workspace in
 diff --git a/tests/platform/solverSupportButton.test.mjs b/tests/platform/solverSupportButton.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c108a26720c79b99b034d6e0c1d7d4c694c9f5e9
+index 0000000000000000000000000000000000000000..d3daafa2707e5d83d30bd54a1f42db81a198fde4
 --- /dev/null
 +++ b/tests/platform/solverSupportButton.test.mjs
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +// THE SOLVER AS A SUPPORT, SLICE 5b: the student's button, its panel and what an attempt records.
 +//
 +// Held here:
@@ -822,6 +822,7 @@ index 0000000000000000000000000000000000000000..c108a26720c79b99b034d6e0c1d7d4c6
 +  assert.match(source, /if \(lastEquation\.current !== null && latex !== lastEquation\.current\) onMoveRef\.current\?\.\(\);/);
 +  assert.match(source, /onSlip=\{onRefusedMove\}/);
 +  // The relation board tells nobody when a move is made: refused before Start, or its attempts would pass as unaided.
++  assert.match(source, /const relation = check\.status === SETUP_STATUS\.READY && check\.workspace !== 'step';/);
 +  assert.match(source, /disabled=\{check\.status !== SETUP_STATUS\.READY \|\| relation\}/);
 +  // Nothing about a result, or help, before a move (an equation typed already solved); and only of the try that is marked.
 +  assert.match(source, /\{result && moved && <SolverSupportResult result=\{result\} withHelp=\{marked\} \/>\}/);
