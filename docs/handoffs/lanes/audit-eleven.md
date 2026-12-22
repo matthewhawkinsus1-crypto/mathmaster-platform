@@ -26,7 +26,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976` (all match) | Screen half of 01 and 03: **TAKE WITH CHANGES** (one test), full suite still to run here |
-| Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: no fault found; verdict when the full suite ends. One-try routes: see third round |
+| Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: **TAKE**, switch off. One-try routes: see third round (they bear on patch 5, not this one) |
 | LC-19 step 1, the careful clock | `5df6767481e006675767b5c7c8d8f5bb617773a0c9c92b05f866f2459877e753` | main `32a5b9bb4` | `253bf8adaeb2` (matches) | **TAKE WITH CHANGES** (two, below), switch off |
 
 **First load: 0 bytes added by any patch here with its switch off.** Each builds to the same files as the tree under it.
@@ -307,7 +307,11 @@ Not checked: the server half; Work View beyond the lane's check; a real Chromebo
 Lane branch `claude/lane-build-plane-space` at `d941e0b72`. Tree matches. Switch-off build is main's (783 files, `diff -r` 0), no
 trace of the tool in it; ledger 0; lint 0; first load within baseline; 31 of 31 in its three test files; 12 planted faults, 12 red;
 with the switch on the placeholder opens at 1366x768 and 390 with no page error. **Switch on: 230 gzip bytes added to a student's
-first load** (707,782 against 707,552) and 18 to sign-in. The full suite was still running when this was written.
+first load** (707,782 against 707,552) and 18 to sign-in; the owner's yes by number is needed before that switch goes on.
+
+Full suite, `npm run test:platform`, on tree `e8efa1fd451f`: 22,117 tests, 22,114 pass, 1 fail, 2 skipped. The one failure is
+`testsAffected.test.mjs` ("a real sample was checked (0)"), which fails the same way on plain main in this shallow clone.
+**Verdict: TAKE.** Not checked: the server half; patches 2 to 7, which the lane has cut again and not yet called gated.
 
 ### Plane Space and one-try sections (the owner's Q226; the integrator asked)
 
@@ -376,6 +380,22 @@ either Home on demand, and sign-in asks early for the one Home this student will
 the off build was identical (second round). No verdict here: the places lane says the screens lane's own final cut (`598bb429`)
 replaces this copy, and that is the one to judge when its lane calls it gated. Two things to look at then: a build config that
 sets the switch true without the alias (the lane names a test for it), and what a student sees if the Home file fails to load.
+
+### Later on 22 December
+
+- **Question frame lane called its cut final** (branch at `7b0e1cd76`). All ten checksums are the ones audited above, so the
+  verdicts on 05-A, 05-C, 05-E and 05-F are final. **05-H** (`9c54ef192b22`, the three checks owed) applies on 05-F, tree
+  `7231452dbbd9` matches, one test file and no app line; ledger 0, lint 0; its browser check 272 of 272 here, and
+  2 red with the one-heading rule taken out. The full-screen picture fault was not planted by me. **TAKE.**
+- **05-G:** the integrator ruled that larger text grows once everywhere, the bar included; 05-G is to be cut again as a pair with
+  the frame lane's SV-2e once A11Y-M is on main. It stays NOT YET and is out of the first landing set.
+- **Plane Space patch 5:** the lane says the variant route and the unknown-role route are now refused (not yet gated, not read
+  by me). The repair routes with no Pre-Flight are with the integrator.
+- **Places lane's next cuts** (`slice-patches/next/` at `65b86fa57`): SV-6-1 `7bb29baa5366`, SV-6-2 `85b03843a54b`, SV-6-4
+  `abb4dc9126d4`, SV-6-5 `40a6eebf128b`. Checksums match the lane's. Read against the cuts above: the app change is in
+  `studentPlaces.css` only. Not built: their base (main `870b3d781` with the landing order, tree `1585efa89563`) is not yet on
+  a branch. The verdicts above on SV-6-1, 6-2, 6-4 and 6-5 are for the earlier cuts until these are rebuilt here.
+  To test first: the new rule that forces the top bar to show on a place's question must never match a secure Test.
 
 ## Polish notes
 
