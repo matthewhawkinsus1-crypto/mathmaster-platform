@@ -5,9 +5,9 @@ For audit eight (screens) and audit ten (server). Behind `PLACE_A_POINT`, which 
 | | |
 |---|---|
 | Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
-| sha256 | `87451e9e1c575699612e4f1a12f0dfef4fb72ef99ade6743bee1106f57465552` |
+| sha256 | `dc8d844583521f53a86b7b2896c76c3a8428d411f8d247aebf581b8f0e73d8a7` |
 | Base | Patch 2's head, `b1174579080a` |
-| Head, tree | `aad59cf9dfc4`, tree `93c35154c32f` |
+| Head, tree | `6bc778f850b5`, tree `269915d36e88` |
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 
@@ -22,6 +22,7 @@ Number Line and Intervals gets a mode where the student places named points.
 - **It refuses a question that cannot be answered fairly:** a place between two marks, a point where the marker already starts, or a distance so wide that the wrong mark would pass.
 - **It refuses a blank answer key.** Audit ten found that one made of a space was read as 0.
 - **A half-placed answer is not complete**, so a deadline does not hand it in. A test holds this.
+- **After a reload the points come back.** A test reads the dots off the drawing, from a draft saved in Chromium and from damaged copies of it. The platform's draft sweep (`toolDraftRestoreSweep.test.mjs`) now opens this tool too, with the switch on. Audit ten found that it did not.
 - **Six questions wait in `drafts/`:** 6.2B (1), 6.2C (4) and 8.2B (1). They are in neither bank.
 
 ## With the switch off
@@ -31,8 +32,8 @@ Number Line and Intervals gets a mode where the student places named points.
 
 ## Proof
 
-- `placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs`: 18 tests, one of which drives the tool with keys only.
-- **Planted faults:** 20 of 20 turned a test red, then 2 of 2 for audit ten's two points.
+- `placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs`: 19 tests, one of which drives the tool with keys only.
+- **Planted faults:** 20 of 20 turned a test red, then 2 of 2 for audit ten's two points, and 3 of 3 for the reload.
 - **A real browser**, switch on, all six questions by keyboard alone: every point landed where it should, at 1366x768 and 390 wide, with no sideways scroll. I looked at dark mode too.
 - **A trial with both switches on** and all the drafts in the bank: the bank-wide key check passes. Only the tests that pin the bank's counts, and the tests that pin "off", fail.
 - **Suite:** running; the result will be added here. **Lint** and the **ledger** exit 0.

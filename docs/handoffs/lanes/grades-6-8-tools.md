@@ -40,11 +40,12 @@ Audit eight read all three patches: 1 and 2 "take with changes", 3 "take". Its c
 
 Audit ten read the keys and the server's part. It takes patches 1 and 2 as they are once their full runs are clean. Its two points on patch 3 are in: a blank answer key is refused, and a test holds that a half-placed answer is not complete.
 
-Audit ten's own full run then found two standing tests broken, and my run found a third. All three were faults in the patches, and no test was changed to pass:
+Audit ten's own full run then found four standing tests broken; my run had found three of them. All were faults in the patches, and no test was changed to pass:
 
 - **Step Algebra count (patch 1).** Rewriting a second 7.11A Step by Step question took the count to 38, below the 40 a test needs. The question is back as it was, and the ticket story is a new question. My earlier run missed this because a file the release build writes, which git ignores, was counted too.
 - **Snap note (patch 1).** The Graphing tool's note was reworded in the code, and a test reads that code. The words a student sees did not change.
 - **Contrast themes (patch 2).** The data displays did not name themselves, so a contrast theme left them in the app's own colors. Now they do.
+- **Draft sweep (patch 3).** No scene opened the place-a-point tool, so the test that damages every saved draft never reached it. Now it does, and another test shows the points come back after a reload.
 
 ## Left out, and why
 
