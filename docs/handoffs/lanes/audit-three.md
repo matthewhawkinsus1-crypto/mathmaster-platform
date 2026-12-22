@@ -1,3 +1,49 @@
+# Audit three: the content fixes lane's later patches
+
+Verdicts in full, newest first. The integrator reads this page.
+
+**Standing on 22 December 2026, about 22:00 UTC: no verdict yet. None of the eleven patches is pushed.**
+
+| Patches | How many | State |
+|---|---|---|
+| CONTENT-FIXES-3-WORDING, 4-EXPLANATIONS, 5-TAGS | 3 | **MISSING** from `claude/lane-content-fixes` |
+| CONTENT-FIXES-2-EXAM, 3-TO-5-EXAM | 2 | **MISSING** |
+| Hints for 649 grade 6 to 8 families | 6 | **MISSING** |
+
+I looked at `claude/lane-content-fixes` at `d59fd05a1` (21:12 UTC), at its whole history, and at every branch whose name has "content", "hint" or "exam" in it. The lane's page calls all eleven "built", with full runs to come. CONTENT-FIXES-2-COURSE is not pushed either ("in its full run"), and the lane says each patch sits on the one before.
+
+**Needed:** the lane pushes what is built now, marked "full run owed". I can read the hints and work the exam keys while the full runs go, and hold each verdict until its run is green. CONTENT-FIXES-2-COURSE has no named auditor that I can find.
+
+## The patches underneath: rebuilt, not judged here
+
+Every sha256 matches the lane's README. I applied each from its patch file and each tree matches the lane's.
+
+| Patch | sha256 | Base | Tree | On main `3c11bfcefb1f` |
+|---|---|---|---|---|
+| CONTENT-FIXES-1-LESSON-MARKING | `5631867f97b1` | `4d3a1e29f206` | `511a8a15c7d4` | applies, `39eb8043f02e` |
+| CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | on the one above | `3474189723b8` | applies, `494a7ace0922` |
+| CONTENT-FIXES-1B-GRAPH-ESTIMATES | `98900d42b918` | on the one above | `7572a17adb04` | applies, `0fe230ec813d` |
+| SYSTEMS-3X3-LESSON | `968f4b89dca5` | `32a5b9bb4` | `1b973d8945b4` | applies, `931ff607fad5` |
+| LESSON-FILES-NO-DISTRICT-NAME | `33f5b29051bc` | on the one above | `77235d6456b6` | applies, `25435370e860` |
+
+- **1, 2 and 1B: taken by audit six,** on one condition: TAKE all three together once its full suite with 1B on passes. 2 does not go in without 1B (`docs/handoffs/lanes/audit-six.md` on `claude/lane-audit-six`). I did not audit them again.
+- **SYSTEMS-3X3-LESSON:** audit ten has a TAKE for its keys. Its words, and the district name patch, are with audit eight.
+
+## Ready for the hints
+
+What is on main `3c11bfcefb1f` today, counted from the three banks:
+
+- Grades 6, 7 and 8 have 676 question families, each with one hint. 665 of them share a hint with another family: 398 have one sentence, 209 another. The lane's figure is 649; I will check which 16 it leaves out, and why.
+- None of these families has written versions. What changes between two students is the drawn numbers. No hint uses a drawn number today.
+- The server sends the hint after the second miss, never before (`functions/shared/pathSolutionSupport.mjs`). A question that allows one try never shows it.
+- `tests/platform/writingStandard.test.mjs` passes on main. A hint may have 20 words, 2 sentences, and 15 words in a sentence.
+
+I have a reading sheet that prints, for each changed hint: the question, its choices, key, number ranges, feedback and solution, and two drawn copies made by the product's own code. It also draws each question 40 times and marks a hint that contains the key, a sum that equals the key, or an unfilled blank. Three planted bad hints were all marked. It is a help to the reading and does not replace it: I read all 649.
+
+---
+
+Everything below is from the earlier audit three (17 to 19 December 2026), unchanged.
+
 # Lane: audit three (design documents read against the code)
 
 **Branch:** `claude/lane-audit-three`, from the spine `claude/district-platform-phase2` at `a7558edd`.
