@@ -236,6 +236,25 @@ Added 2026-12-22 18:12 UTC. Main `4d3a1e29f`, the repository's teacher harness, 
 
 **Not done:** "Try it yourself first" for a Live Challenge (its server function is not in the harness), and building a lesson with the outside AI.
 
+## Eighth pass: an ordinary teacher with no class
+
+Added 2026-12-22 20:06 UTC, asked for by the lead. The repository's teacher harness at 1440 and 1024 px, main `32a5b9bb4` with #901 (slice 1c) and form F, in both teacher views. Two schools: one with no classes at all, and one whose classes all belong to another teacher (`?colleague=all`). Finding 51 was also run on main with #901 and without form F, and on main alone.
+
+| # | Severity | Evidence | What appeared | Why it matters | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 51 | SERIOUS, **new with #901, which has not merged** | SHOWN at both widths. S30 | New teacher view, a school with classes, a teacher who teaches none of them. **"Class page", "Weekly Path" and "Pacing" are completely blank:** not a word below the top bar. Cause: #901 draws none of the three for such a teacher (`TeacherWorkspace.jsx:1174`, `:1196`, `:1427` with #901) and leaves the explanation to the class bar, which the new view does not show. The classic view says it well: "You are not the teacher of any class yet. Ask your administrator to give you your class." On main without #901 the three have content, but it is the other teachers' classes (finding 1). | This is a new teacher on their first day in a school already using MathMaster. "Run class" on Home leads straight to the blank page. | Show #901's own sentence on those three screens in the new view. It is still better than finding 1, so I do not propose holding #901 for it. |
+| 52 | MINOR | SHOWN at both widths, both views, on main too. S31 | A school with no classes, Weekly Path: "Create a class first. Weekly goals are set per class, because one section's week is not another's." (`WeeklyPathControls.jsx:112`). In the classic view, just above it: "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live." Found by the lead's audit. Not caused by form F. | It tells them to do what they cannot do, under a line that says who can. | The audit's words, **for the owner's yes, not given:** "Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class." |
+
+**The five screens the audit could not open.** None of them tells this teacher to create a class. Each reads the same in both views and both schools.
+
+| Screen | What this teacher sees |
+|---|---|
+| Path Simulator | Works in full: "Teacher Simulation — no student data is affected." |
+| Class & Bell Schedule | Works in full, for Periods 1 to 8, with "Save Course Settings" and "Save A/B Schedule". **A teacher with no class can change the times every teacher shares** (finding 6). |
+| Google Classroom | "Not connected", "Connect Google Classroom", and steps 1 and 8 only (P21). Nothing says there is no class to connect. |
+| Student Access | "0 students on the roster · 0 still to set a PIN" and "No students match that search.", though nothing was searched. Under "Class join codes" there is nothing, and no reason given. |
+| Demo Experience | Works in full, with its own invented classes. |
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -369,7 +388,8 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/open-administration-form-f-over-901.patch` (finding 3), the one to use
 
-- sha256 `eddd1a0fd9ed1d1f551d72dee08b986d9e29db38dfac2ed64c3b4cef938a34bb`. 5 hunks, all box a. Words: Q166 and Q170, as told by the lead. **Waits for the lead's audit as a delta.**
+- **The lead's audit: CONFIRMED, TAKE.** It must land after #901, never with it: its ledger fails on main without #901.
+- sha256 `eddd1a0fd9ed1d1f551d72dee08b986d9e29db38dfac2ed64c3b4cef938a34bb`. 5 hunks, all box a. Words: Q166 and Q170, as told by the lead.
 - Base: main `32a5b9bb4` with #901's branch (`b73bf72a2`) merged in, tree `9ddb240cb937b06427102ca1cbed62623d010f25`. Tree with the patch: `63f6f0d9244720a56b792c23ad7e67ad560f7361`.
 - Journeys 0 (26 of 26 in one run; L and N belong to the two assign-to-class patches), 1c's own journeys 0, build, budget, build:firebase 0, lint 0, ledger 0, platform shards 0, 0, 0, 0 (22,110 pass, 0 fail, 2 skipped).
 - First load: 17 compressed bytes fewer for the teacher, 0 for sign-in and the student.
@@ -384,6 +404,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - On main `53cb8403c`: tree `83e8e2e2bd425636e6aa2af8d88b0e78791949e2`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
 - **Do not use the first cut** (`5504019479fe`, or `760b08502277` for 1c). With the form open, typing in Search sent all but the first letter into the due date: "L3" changed 17 December to 17 March. The lead's audit found it. Journey N now types in Search; it is red on the first cut, with no focus at all, and when Search is not spared.
 - For the order with 1c, after the two files below: `slice-patches/assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, tree `af156f8cc4dd89b6713738ffd5e2628e91188b90`. There: all journeys 0 (30 of 30), 1c's own journeys 0, lint, build, budget, build:firebase 0, ledger 0. Platform shards 0, 0, 0, 0; first load 0 bytes over the stack below it.
+- **Once #901 and #922 are both in, use the on-1c file above, as it is.** Both pull requests create `docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json`, so whoever lands second must join the two lists. The rows must be **sorted by key**: #901's rows followed by #922's makes `switchLedger.test.mjs` fail. Joined and sorted, the base is main `32a5b9bb4` + #901 + #922, tree `8e769686037c61d60d9dab95edc338652dd5a7e1`; with the focus patch, tree `34a76f086c3192fa22ff2479010faa76f8c51841`. There: ledger 0, `switchLedger.test.mjs` 0, journeys L and N 0 at both widths. The full suite was not run on that tree.
 - **For the owner, not tried by hand:** whether a real screen reader speaks the whole notice "Choose the class and dates" once the keyboard moves, and whether a real tablet opens its date picker by itself.
 
 ### On top of the teacher-boundary slice 1c (`e035f6088c4c`)
