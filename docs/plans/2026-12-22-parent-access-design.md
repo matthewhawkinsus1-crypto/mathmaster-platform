@@ -71,10 +71,9 @@ The days are planning estimates for one builder, with tests and review. They are
 
 **Not this: do not give a parent the student's ID and PIN.** They would be signed in *as the student*. They could submit work, use attempts and write to the teacher in the child's name.
 
-### Two things in today's code that matter before any login
+### Before any login
 
-- **"Signed in" already opens some doors.** Shared settings and class records can be read by **anyone** signed in (`firestore.rules:2495`, `:2552`). So can assignments, until the platform's read-scope flags are on (`:2123`). A parent account would get all of that on day one. The rules must change first.
-- An account-linking check is missing; details with the lanes lead.
+Today's rules were written before parents; they are narrowed first (L1).
 
 ## 3. What may they see?
 
@@ -341,7 +340,7 @@ A web page of its own, made for a phone first. Example, with made-up names:
 ### How it is kept safe
 
 1. **A parent account can call only the functions on a short list.** `main` has about 250 server functions. Checking each by hand would miss one, so the check goes in the one wrapper they pass through (`withCallerDistrict`). It refuses a parent everything not on the list. A test must prove that every function passes through it. The separate administrator functions (`functions-path-admin/`) need the same check.
-2. **A parent's browser reads nothing from the database.** The rules are narrowed first, so that "signed in" no longer includes a parent.
+2. **A parent's browser reads nothing from the database.** The rules are narrowed first.
 3. **The server sends only what is on a list of allowed fields.** It does not take a lesson and strip the answers out, because a field someone adds later could slip through. Anything it does not recognize is not sent; the parent reads "This question can't be shown here yet. The school can show it to you."
 4. **We record little:** when a login was given, first used, last used and ended, so the district can show it gave one. We do not record which lessons a parent opened.
 5. **Guessing is slowed,** as student sign-in is today.
@@ -365,7 +364,7 @@ Nothing below has been touched. New names are suggestions.
 
 | Kind | What |
 | --- | --- |
-| **Rules** (`firestore.rules`) | Narrow the reads open to anyone signed in: `assignments`, `settings`, `platformFlags`, `classes`, `pathCoverage`, `pathReleaseState`. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
+| **Rules** (`firestore.rules`) | Narrow the reads to known roles; list with the lanes lead. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
 | **Shared server code** | `functions/functionsCommon.js` and `functions/lib/districtRequest.js` (the parent list in the wrapper); `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
 | **New callables** | `loadParentAccess`, `endParentAccess`, `startParentSignIn`, `finishParentSignIn`, `listParentClasses`, `getParentLesson` |
 | **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. |
