@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 05:02 UTC on 2026-12-22: #884 MERGED, `main` is `d9b7ad8b57e4` (tree `675d22d01304`)
+
+- Over `3df8f1daf72d` it adds tests and their ledger records only (three test files' worth); no product code. **Cuts made on `3df8f1daf72d` stand if they apply unchanged here; say the tree on `d9b7ad8b57e4`.** The district round takes `d9b7ad8b57e4` if the readiness lane has not yet gated R1's merge, else it finishes on `3df8f1daf72d` and says so.
+
 ### State, 05:00 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD'S 04:24, 04:27 AND 04:50 (board read at `ab40ecd37`)
 
 1. **Goal evidence, patches before 8 January: HOLD AT THE PLAN, no code, until the owner answers Q142.** The disagreement is mine: what the owner was told when he approved Q140 was "nothing is built before the freeze ends", and my 04:15 section went further than that. His words win; I have asked him (Q142, my recommendation: write the patches now, nothing to `main` before 8 January). You were right to hold.
