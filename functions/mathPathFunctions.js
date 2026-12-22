@@ -15,6 +15,8 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
+// A new or changed key written outside its box's form is refused, by the check Pre-Flight's screens share.
+const answerFormKeyGate = require("./lib/answerFormKeyGate");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
@@ -262,6 +264,28 @@ exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionTo
 async function processPathSeedImport({ db, actor, items, dryRun = false }) {
   const accepted = [];
   const rejected = [];
+  // The answer-form key check, only for a package that carries an answerForm
+  // setting: then the check and the generator are loaded (a load that fails
+  // refuses the import, which has written nothing), and the bank's stored
+  // documents for those questions are read, so a key resent unchanged is
+  // never refused. A package with none reads and answers exactly as before.
+  let answerFormCheck = null;
+  let pathGeneration = null;
+  const storedForAnswerForm = new Map();
+  if (answerFormKeyGate.carriesAnswerFormSetting(items)) {
+    try {
+      answerFormCheck = await answerFormKeyGate.loadAnswerFormKeyCheck();
+      pathGeneration = await import("./shared/pathQuestionGeneration.mjs");
+    } catch {
+      throw new HttpsError("unavailable", answerFormKeyGate.ANSWER_FORM_CHECK_UNAVAILABLE);
+    }
+    const ids = [...new Set(items.filter((item) => answerFormKeyGate.carriesAnswerFormSetting(item))
+      .map((item) => String(item?.id || "").trim()).filter(Boolean))];
+    if (ids.length) {
+      const snapshots = await db.getAll(...ids.map((id) => db.collection("pathQuestionBank").doc(id)));
+      snapshots.forEach((snapshot) => { if (snapshot.exists) storedForAnswerForm.set(snapshot.id, { id: snapshot.id, ...snapshot.data() }); });
+    }
+  }
   for (const item of items) {
     const id = String(item?.id || "").trim();
     const standards = (Array.isArray(item?.alignmentKeys) ? item.alignmentKeys : [])
@@ -305,6 +329,13 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     // eslint-disable-next-line no-await-in-loop
     const plan = await safeBuildTemplateIssuePlan(compiled.document, { operation: "seed-import-validation" });
     if (!plan.issuable) { rejected.push(describe(plan.reason, plan)); continue; }
+    if (answerFormCheck && answerFormKeyGate.carriesAnswerFormSetting(compiled.document)) {
+      const problem = answerFormKeyGate.seedAnswerFormProblem(answerFormCheck, pathGeneration, compiled.document, storedForAnswerForm.get(id) || null);
+      if (problem) {
+        rejected.push(describe("answer_form_key", { detail: answerFormCheck.answerFormSeedRefusal(problem, id) }));
+        continue;
+      }
+    }
     accepted.push(compiled.document);
   }
 

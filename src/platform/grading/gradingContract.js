@@ -293,7 +293,8 @@ const validateField = (field, {
       // not in the form, so every key must be in it.
       const form = field.answerForm === 'complexStandardForm' ? 'a complex number in standard form, a + bi' : 'a fraction';
       if (answerFormRules) {
-        const notInForm = [primary, ...accepted].filter(isPresent).filter((value) => answerFormRules.answerFormProblem(field, String(value), []) !== null);
+        // The check the server shares (functions/shared/answerFormKeyCheck.mjs): the box's keys, and which are not in its form.
+        const notInForm = answerFormRules.answerFormKeysNotInForm(field, answerFormRules.answerFormKeysOf(field, preferredPrimary, preferredAccepted));
         if (notInForm.length) {
           errors.push(
             `${display} asks for ${form} (answerForm "${field.answerForm}"), but its key ${notInForm.map((value) => `"${clean(value)}"`).join(', ')} is not written that way.`,
