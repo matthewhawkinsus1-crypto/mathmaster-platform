@@ -1,5 +1,8 @@
 # Lane: accessibility fixes
 
+**Where it stands:** eleven patches and one of tests are cut and gated (`accessibility-fixes/delivery.md`, with pictures). Each needs the owner's own yes.
+Nothing is applied to main. They are held for audit eight. The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
+
 Branch `claude/lane-accessibility-fixes`, base `main` `d542afea7b2f`. The accessibility review
 (`claude/lane-review-accessibility`, `docs/handoffs/lanes/review-accessibility.md`) finds; this lane fixes.
 
@@ -54,3 +57,37 @@ Raised by the question-frame lane as true in **both** student views, and not in 
 
 - G1. A question in steps, after "Next step": the keyboard focus is nowhere (2.4.3).
 - G2. Graph a line and step by step: focus starts on Hint, not on the work (no criterion failed).
+
+## Added after the check: the review's seventh part (22 December 2026, 16:13 UTC)
+
+- **F38** (My Math Path, high contrast): nobody holds it. Fixed here, patch K. The letters A to D turned out to be lost for **every** student in the light theme.
+- **F37** ("Larger text" enlarges the buttons but not the question, and the support report still says it was provided): nobody holds it. **Not fixed.**
+  It changes the size of nearly every student screen for every student marked inclusion, and the secure test and the report with it. It is a piece of work of
+  its own, and it touches files the question-frame lane is moving. The lead's call: who, and when.
+
+## What became of each finding
+
+| Patch | Findings |
+| --- | --- |
+| A | F4, F14, F15 (PINs) |
+| B | F5 |
+| C | F3, F20 |
+| D | F7, F16, F17 |
+| E | F19, F23 |
+| F | F8, F15 (Pre-Flight), F18 |
+| G | F10, F11, F12, F24 |
+| H | F13, F25, G1 |
+| I | F1, F2, F29 |
+| J | F6, the cut word only |
+| K | F38 |
+| Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 and G2 (no criterion failed; below); F37 (above) |
+
+## Polish notes (raised only)
+
+- F31, STAAR on a sideways phone: layers in the wrong order. G2, "Graph a line" and step by step: the keyboard starts on Hint, not on the work.
+- From Home, a card that opens a teacher's screen still shows the full-page wait the first time. Patch E covers the navigation, not those.
+- Text boxes in a dialog drawn outside the page's root are not reached by the rule for box edges (patch I). They were not measured.
+- High contrast in an assignment sets the edges of boxes to black in both themes (`App.css`), which would be lost on a dark page. Read in the code, not measured.
+- The ring that the math box's wrapper cut off (F1) was found by looking at a picture: the first measurement had passed it. Other controls inside a box that cuts
+  off what leaves it were not swept for the same fault.
+- In the last seconds of a Live Challenge round the clock pulses for up to 10 seconds. Reduced motion stops it.
