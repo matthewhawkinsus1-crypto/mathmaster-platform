@@ -220,11 +220,15 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 ## Polish notes
 
-- **Student, a finished Recovery on a phone with large text** (Grades, See results, Continue). "Original", "Recovery" and "Final" run into each other. A student who uses large text.
-- **Student, a finished Recovery.** "Nice work finishing your Recovery." shows even when time ran out and the answers were turned in for them. Any such student, once cut 1 is live.
-- **Teacher Home, tile, laptop with large text.** The "Establishing Baseline" pill runs past the edge of the tile. A teacher who uses large text.
-- **Grades, class table, phone.** The columns to the right are cut off mid-word. Every teacher on a phone.
-- **Teacher Home, Live Class tile.** A student with no lesson open gets a red tile, the same label twice, "No assignment open", an advice box and five buttons, one of them "Parent follow-up". For a student who finished, it reads as an alarm. Every teacher meets it each period.
-- **Grades, Details, question cards.** "Question 1 · multiAnswer · Grade ×4" shows an internal code for the kind of question. Every teacher who opens Details.
-- **Grades, class table.** The column headings run together at 1366 wide ("ClassworkPracticeDOL"). Every teacher.
-- **Grades, Details.** "DOL Recovery" in one box and "Exit ticket" in the next name the same thing.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | not looked up | invented school, tests/browser/teacherWorkflow fixture |
+| Grades, class table, Overall column, laptop | "1/6 ANSWERED" and "100% ON THOSE" break over two lines inside tall ovals, so a row fills a third of the window | yes | teacher | `src/app/teacher/gradebookTabView.jsx` | invented school, tests/browser/teacherWorkflow fixture |
+| Student: Grades, See results, Continue, a finished Recovery; phone, large text | "Original", "Recovery" and "Final" run into each other | no | student | `src/components/student/SectionRecoveryRunner.jsx:758` | invented school, tests/browser/teacherWorkflow fixture |
+| Student: the same page, when time ran out (only once cut 1 is live) | "Nice work finishing your Recovery." above "Time ended, so your saved answers were turned in." | no | student | `src/components/student/SectionRecoveryRunner.jsx:755` | invented school, tests/browser/teacherWorkflow fixture |
+| Teacher Home, live tiles; laptop, large text | The "Establishing Baseline" pill runs past the edge of its tile | no | teacher | `src/components/common/StudentPerformanceBadge.jsx:57` | invented school, tests/browser/teacherWorkflow fixture |
+| Grades, class table; phone | Columns to the right are cut off mid-word | yes | teacher | `src/app/teacher/gradebookTabView.jsx`:213 | invented school, tests/browser/teacherWorkflow fixture |
+| Teacher Home, a live tile for a student with no lesson open | A red tile with the same label twice, "No assignment open", an advice box and five buttons, one of them "Parent follow-up". For a student who finished, it reads as an alarm | yes | teacher | `src/components/teacher/LiveClassMonitor.jsx` | invented school, tests/browser/teacherWorkflow fixture |
+| Grades, Details, question cards | "Question 1 · multiAnswer · Grade ×4": an internal code for the kind of question | yes | teacher | `src/app/teacher/gradebookTabView.jsx`:246 | invented school, tests/browser/teacherWorkflow fixture |
+| Grades, class table; laptop, 1366 wide | Column headings run together: "ClassworkPracticeDOL" | yes | teacher | `src/app/teacher/gradebookTabView.jsx`:213 | invented school, tests/browser/teacherWorkflow fixture |
+| Grades, Details | "DOL Recovery" in one box and "Exit ticket" in the next name the same thing | no | teacher | not looked up | invented school, tests/browser/teacherWorkflow fixture |
