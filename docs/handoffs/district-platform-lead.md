@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 00:10 UTC on 2026-12-22: #876 and #877 MERGED; #878, #879 and draft #880 OPENED; #840 closed (Q114 to Q118)
+
+- **The owner at about 23:55 UTC on 21 December:** "Yes to Q114 to Q118" (decisions page).
+- **`main` is `fadc4f06eff08db6727fd8c066246eba0f4a173e`, tree `e4a18c59ce30`:** #876 (R5-PRE3) merged 00:03 as `9a1ab87368a0`, then #877 (launch diagnostics). R5-PRE3 is on `main`; R5's remaining precondition is R5-PRE4 (with the fourth audit).
+- **#878** SOLVER-RACE-AV-LABEL, head `3c0b321a1ec3`, tree `bef20c070cee` on `d65260fb4b86`. **#879** FORM-AND-PATH-SHAPE-GUARD, head `44053dd7ab5a`, tree `8e004017cbdd` on `d65260fb4b86`; Path release id `course-path-v2-ae29536d56d74986` (`main`: `course-path-v2-34404d8fa2350ddb`). **#880** draft HOLD, the rules promotion, head `7f193d5c404e`, tree `c7052b6bb22a` on `09b0271d9281`; replaces #840 (closed). All three subscribed. Merges of #878 and #879 are **Q119** and **Q120**.
+- **The guard (Q110):** built as B1 with a `kind == 'final'` query in place of `documentId()` (accepted: `documentId` would change the Firestore SDK chunk on every first load); sha256 `433e997c…`, tree `ef09eae23cba` on `d65260fb4b86`, 13 files; a request-count test proves the read reaches the server with a listener open; rules tests for who may run it; no composite index needed (reasoned, not tested: the emulator does not enforce indexes; to be confirmed on the real project before the release that carries it). With the fourth audit. The lane's hunt: 6 runs, no natural sighting.
+- **PASTED-LIST-ON:** fourth audit TAKE WITH CHANGES (row `ed688fdb5`): the switch patch is right; two faults in the screen to fix before real students: a header row is ignored, not read, so a sheet headed ID, Last, First previews swapped names as Ready; a first row with a blank or "N/A" ID is taken for a header and dropped silently. Ruled: both fixed in the lane as a second patch (`PASTED-LIST-FIXES.patch`), then back to the audit. Its merge waits for R1 on `main` and the first district record.
+- Readiness lane: ledger, lint and platform still running on the five final tips.
+
 ### State, 23:35 UTC on 2026-12-21: #877 green (Q116); the rules promotion audited and run by me (Q117); the shape guard run by me (Q118); the pasted-list cut and R5-PRE4 with the audit; a third test fix in the district merges
 
 - **#877** (head `36bc74581f57`): both pages 14 passed, 14 skipped, none failed; the rules-and-emulator job 4 of 4, which holds the Graph the Line launch suite, ran and passed. Merge asked as **Q116**.
