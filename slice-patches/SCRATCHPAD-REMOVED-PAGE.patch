@@ -1,0 +1,165 @@
+touches firestore.rules: NO. Browser only.
+
+diff --git a/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json b/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json
+new file mode 100644
+index 000000000..3bf4cf346
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"20a751b5a3d54ca9","at":"+8","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"647f5d2a4e94c50e","at":"+153,4","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"b33d12d058003364","at":"+6","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"dbbc7bb47e9dc9aa","at":"+158","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json b/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json
+new file mode 100644
+index 000000000..f05eecf60
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4ba9324518780310","at":"+129,11","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."}
++]
+diff --git a/src/app/student/scratchpadControls.js b/src/app/student/scratchpadControls.js
+index df57198ed..538d3156e 100644
+--- a/src/app/student/scratchpadControls.js
++++ b/src/app/student/scratchpadControls.js
+@@ -3,9 +3,9 @@
+  *
+  * Moved verbatim from App.jsx. These are plain functions: no state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitAssignmentRuntime.test.mjs holds the two sides to the same names in the same order). App owns the state and the refs they read and fill.
+  */
+-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
++import { doc, getDoc, setDoc } from 'firebase/firestore';
+ import { db } from '../../firebase';
+-import { buildScratchpadWrites, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
++import { buildScratchpadWrites, emptiedScratchpadPage, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
+ import { readCachedScratchpadPage, storeCachedScratchpad, touchCachedScratchpad } from '../../platform/student/practiceScratchpadCache.js';
+ import { normalizeQuestionRecord } from '../../attemptPolicy';
+ import { getAssignmentLifecycle } from '../../assignmentLifecycle';
+@@ -150,10 +150,12 @@ export function createScratchpadControls(
+         doc(db, 'grades', user.id, 'scratchpads', entry.docId),
+         entry.data,
+       )));
+-      // A page that will not delete is a stale extra page, not lost work, so it
+-      // must never fail the save the student is waiting on.
+-      await Promise.all(deletes.map((id) => deleteDoc(
++      // A removed page is emptied, not deleted: a student may not delete one
++      // (emptiedScratchpadPage). One that will not empty is a stale extra page,
++      // not lost work, so it must never fail the save the student is waiting on.
++      await Promise.all(deletes.map((id) => setDoc(
+         doc(db, 'grades', user.id, 'scratchpads', id),
++        emptiedScratchpadPage(compactRecord),
+       ).catch(() => {})));
+     } catch (error) {
+       console.error('Could not save the student scratchpad:', error);
+diff --git a/src/platform/student/scratchpadPages.js b/src/platform/student/scratchpadPages.js
+index 1321e767a..11c1b0339 100644
+--- a/src/platform/student/scratchpadPages.js
++++ b/src/platform/student/scratchpadPages.js
+@@ -126,4 +126,15 @@ export const buildScratchpadWrites = ({
+   return { writes, deletes };
+ };
+ 
++/**
++ * What a page the student removed holds from now on: no image. The rules let a
++ * student save over their own page but not delete it, and the page's delete was
++ * refused and ignored, so the image stayed stored after they dropped it. A
++ * loader reads only as many pages as page one declares, so this one is never
++ * read; if the student adds a page here again, it is written over.
++ */
++export const emptiedScratchpadPage = ({ assignmentId = null, questionIndex = null, updatedAt = null } = {}) => ({
++  assignmentId, questionIndex, updatedAt, dataUrl: '', removed: true,
++});
++
+ export default normalizeScratchpadPages;
+diff --git a/tests/platform/districtBrowserWholeWrites.test.mjs b/tests/platform/districtBrowserWholeWrites.test.mjs
+index 1854fa8f1..69a26117c 100644
+--- a/tests/platform/districtBrowserWholeWrites.test.mjs
++++ b/tests/platform/districtBrowserWholeWrites.test.mjs
+@@ -61,6 +61,7 @@ const HAND_READ = Object.freeze([
+   ['src/App.jsx', 'presence', 'whole'],
+   ['src/App.jsx', 'walkthroughSessions', 'whole'],
+   ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
++  ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
+   ['src/app/student/studentOutbox.js', 'studentResponseCheckpoints', 'whole'],
+   ['src/app/student/useStudentSpotlight.js', 'liveSpotlightFrames', 'whole'],
+   ['src/app/teacher/controls/assignmentLibraryControls.js', 'settings', 'not a district\'s'],
+diff --git a/tests/platform/scratchpadPages.test.mjs b/tests/platform/scratchpadPages.test.mjs
+index 785dfb6c2..912978ad3 100644
+--- a/tests/platform/scratchpadPages.test.mjs
++++ b/tests/platform/scratchpadPages.test.mjs
+@@ -233,4 +233,7 @@ test('a page that will not delete never fails the save', () => {
+   assert.notEqual(saver.indexOf('deletes.map'), -1, 'the save deletes the pages that were removed');
+   const deletes = saver.slice(saver.indexOf('deletes.map'));
+   assert.match(deletes.slice(0, 260), /catch\(\(\) => \{\}\)/);
++  // Emptied, not deleted: the rules refuse a student's delete, so the image stayed stored
++  // (tests/rules/scratchpadRemovedPage.test.mjs runs both).
++  assert.match(deletes.slice(0, 260), /setDoc\(\s*doc\(db, 'grades', user\.id, 'scratchpads', id\),\s*emptiedScratchpadPage\(compactRecord\)/);
+ });
+diff --git a/tests/rules/scratchpadRemovedPage.test.mjs b/tests/rules/scratchpadRemovedPage.test.mjs
+new file mode 100644
+index 000000000..63ecc8993
+--- /dev/null
++++ b/tests/rules/scratchpadRemovedPage.test.mjs
+@@ -0,0 +1,60 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
++
++import { buildScratchpadWrites, emptiedScratchpadPage, normalizeScratchpadPages, scratchpadPageCount } from '../../src/platform/student/scratchpadPages.js';
++
++// A scratchpad page a student removes holds no image afterwards. Their delete
++// of it is refused (and was ignored, so the image stayed stored); saving over
++// it is allowed (docs/handoffs/lanes/review-rules-reads.md, finding 9).
++// Synthetic identities only. Own projectId: suites share one emulator.
++
++let env;
++const student = () => env.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A' }).firestore();
++const page = (db, id) => doc(db, 'grades/S_A/scratchpads', id);
++const stored = async (id) => {
++  let data;
++  await env.withSecurityRulesDisabled(async (context) => { data = (await getDoc(page(context.firestore(), id))).data(); });
++  return data;
++};
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: 'mathmaster-scratchpad-removed-page',
++    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'grades/S_A'), { classId: 'class-a', status: 'active' }));
++});
++after(async () => { await env?.cleanup(); });
++
++test('a page the student removed keeps no image, and does not come back', async () => {
++  const db = student();
++  const record = { assignmentId: 'as1', questionIndex: 0, updatedAt: '2026-12-22T00:00:00.000Z' };
++  const save = async (pages, previousPageCount) => {
++    const { writes, deletes } = buildScratchpadWrites({ baseId: 'as1__question_0', pages, metadata: record, previousPageCount });
++    await Promise.all(writes.map((entry) => assertSucceeds(setDoc(page(db, entry.docId), entry.data))));
++    return deletes;
++  };
++  await save(['data:image/webp;base64,ONE', 'data:image/webp;base64,TWO'], 0);
++  const [removed, ...others] = await save(['data:image/webp;base64,ONE'], 2);
++  assert.deepEqual(others, []);
++
++  await assertFails(deleteDoc(page(db, removed)));
++  assert.equal((await stored(removed)).dataUrl, 'data:image/webp;base64,TWO', 'the premise: a refused delete leaves the image');
++
++  await assertSucceeds(setDoc(page(db, removed), emptiedScratchpadPage(record)));
++  const left = await stored(removed);
++  assert.equal(left.dataUrl, '');
++  assert.doesNotMatch(JSON.stringify(left), /TWO/);
++  const first = await stored('as1__question_0');
++  assert.equal(scratchpadPageCount(first), 1);
++  assert.deepEqual(normalizeScratchpadPages(first, [left]), ['data:image/webp;base64,ONE']);
++
++  // Added again later: the page is written over whole.
++  assert.deepEqual(await save(['data:image/webp;base64,ONE', 'data:image/webp;base64,THREE'], 1), []);
++  assert.equal((await stored(removed)).dataUrl, 'data:image/webp;base64,THREE');
++  assert.equal((await stored(removed)).removed, undefined);
++});

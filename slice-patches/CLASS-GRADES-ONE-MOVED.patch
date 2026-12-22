@@ -1,0 +1,271 @@
+touches firestore.rules: NO. Browser only.
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+new file mode 100644
+index 000000000..4a83b5375
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"68e73c37380cb3bb","at":"+60,8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"e1dadc1e4b4fd45b","at":"+10","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+new file mode 100644
+index 000000000..c60cb9bed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/classGradeRead.js.json b/docs/plans/switch-ledger/src/platform/assignments/classGradeRead.js.json
+new file mode 100644
+index 000000000..46bdc8782
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/classGradeRead.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4650d72ad41d3f23","at":"+1,31 (added)","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
++]
+diff --git a/src/app/teacher/controls/gradebookNavigation.js b/src/app/teacher/controls/gradebookNavigation.js
+index 3907c5e65..0c34e52d7 100644
+--- a/src/app/teacher/controls/gradebookNavigation.js
++++ b/src/app/teacher/controls/gradebookNavigation.js
+@@ -7,6 +7,7 @@ import { doc, getDoc } from 'firebase/firestore';
+ import { db } from '../../../firebase';
+ import { joinResponseDetail } from '../../../platform/grades/responseDetailStore.js';
+ import { normalizeStudentProfile } from '../../../studentSupport';
++import { readClassGradeRecords } from '../../../platform/assignments/classGradeRead.js';
+ import { fetchStudentEvidenceEvents } from '../../../platform/history/evidencePersistence.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ 
+@@ -56,12 +57,14 @@ export function createGradebookNavigation(
+    */
+   const loadClassGradeRecords = async (classId) => {
+     const roster = studentsInClass({ students: allStudents, classes, classId });
+-    const snapshots = await Promise.all(roster.map((student) => getDoc(doc(db, 'grades', student.id))));
+-    // Whole records: each record's detail is stored apart (gradeEntryStorage.mjs).
+-    const records = await Promise.all(snapshots
+-      .filter((snapshot) => snapshot.exists())
+-      .map(async (snapshot) => ({ id: snapshot.id, data: await joinResponseDetail(db, snapshot.id, snapshot.data() || {}) })));
+-    return records.map(({ id, data }) => ({ id, ...data, profile: normalizeStudentProfile(data?.profile || data) }));
++    // { students, notOpened }: a student who has since moved to another teacher is left out and counted.
++    return readClassGradeRecords(roster, async (student) => {
++      const snapshot = await getDoc(doc(db, 'grades', student.id));
++      if (!snapshot.exists()) return null;
++      // Whole records: each record's detail is stored apart (gradeEntryStorage.mjs).
++      const data = await joinResponseDetail(db, snapshot.id, snapshot.data() || {});
++      return { id: snapshot.id, ...data, profile: normalizeStudentProfile(data?.profile || data) };
++    });
+   };
+ 
+   const openGradeExport = ({ classIds = [], assignmentId = null } = {}) => {
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 8bc70fbd0..36844ed98 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -5,6 +5,7 @@ import { formatStudentLabel } from '../../platform/studentName.js';
+ import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
+ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPeriods.js';
+ import { describeClassLesson } from '../../platform/teacher/classLessonControls.js';
++import { notOpenedSentence } from '../../platform/assignments/classGradeRead.js';
+ import { classGradeProgress, classLiveProgress, PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
+ import { AssignmentLessonRows } from './ClassLessonControls.jsx';
+ import AssignmentSupportLayer from './AssignmentSupportLayer.jsx';
+@@ -127,6 +128,8 @@ function AssignmentRecoverySection({
+   classContext = null,
+   classLabel = '',
+   gradeStudents = null,
++  // How many of the class's records those left out (classGradeRead.js).
++  notOpened = 0,
+   onLoadClassGrades = null,
+   schedule = null,
+   nowValue = Date.now(),
+@@ -183,7 +186,8 @@ function AssignmentRecoverySection({
+     setRosterBusy(true);
+     setRosterError('');
+     try {
+-      const students = gradeStudents || (onLoadClassGrades ? await onLoadClassGrades(classContext.classId) : null);
++      const loaded = gradeStudents ? { students: gradeStudents, notOpened } : onLoadClassGrades ? await onLoadClassGrades(classContext.classId) : null;
++      const students = loaded?.students;
+       if (!students) throw new Error('Student records are not available here.');
+       const roster = buildTeacherRecoveryRoster({
+         assignment,
+@@ -194,7 +198,7 @@ function AssignmentRecoverySection({
+         nameOf,
+         nowValue,
+       });
+-      setSnapshot({ assignmentId: assignment.id, classId: classContext.classId, at: Date.now(), roster });
++      setSnapshot({ assignmentId: assignment.id, classId: classContext.classId, at: Date.now(), roster, notOpened: loaded.notOpened || 0 });
+       setOpenKey(null);
+     } catch (error) {
+       setRosterError(error?.message || 'Could not read student Recovery.');
+@@ -254,6 +258,7 @@ function AssignmentRecoverySection({
+               {openRoster && <div className="tw-card tw-card--muted"><NameList rows={openRoster.rows} detail={(row) => row.reasonText} onOpenStudent={onOpenStudent} /></div>}
+               <div className="tw-small tw-muted">
+                 As of {clock(snapshot.at)} · <button type="button" className="tw-link" disabled={rosterBusy} onClick={readRoster}>{rosterBusy ? 'Refreshing…' : 'Refresh'}</button>
++                {snapshot.notOpened > 0 && <div role="status">{notOpenedSentence(snapshot.notOpened)}</div>}
+               </div>
+             </>
+           ) : (
+@@ -325,7 +330,7 @@ export default function AssignmentHub({
+   const [classId, setClassId] = useState(null);
+   const [liveKey, setLiveKey] = useState(null);
+   const [gradeKey, setGradeKey] = useState(null);
+-  // Grade records fetched on request, per class: { students, at, loading, error }.
++  // Grade records fetched on request, per class: { students, notOpened, at, loading, error }.
+   const [loadedGrades, setLoadedGrades] = useState({});
+ 
+   // Reset only when a DIFFERENT assignment or class is asked for. Live data
+@@ -400,8 +405,8 @@ export default function AssignmentHub({
+     const key = classContext.classId;
+     setLoadedGrades((current) => ({ ...current, [key]: { ...current[key], loading: true, error: null } }));
+     try {
+-      const students = await onLoadClassGrades(key);
+-      setLoadedGrades((current) => ({ ...current, [key]: { students, at: Date.now(), loading: false, error: null } }));
++      const { students, notOpened } = await onLoadClassGrades(key);
++      setLoadedGrades((current) => ({ ...current, [key]: { students, notOpened, at: Date.now(), loading: false, error: null } }));
+       // "Show progress" takes itself away once the grades show, and focus fell to the page. It lands on the section's
+       // heading, where the numbers it asked for are read (as Recovery's does, above).
+       requestAnimationFrame(() => {
+@@ -535,6 +540,7 @@ export default function AssignmentHub({
+                     {!hasGradeRecords && fetched?.at && (
+                       <div className="tw-small tw-muted">
+                         As of {clock(fetched.at)} · <button type="button" className="tw-link" disabled={fetched.loading} onClick={loadGrades}>{fetched.loading ? 'Refreshing…' : 'Refresh'}</button>
++                        {fetched.notOpened > 0 && <div role="status">{notOpenedSentence(fetched.notOpened)}</div>}
+                       </div>
+                     )}
+                   </>
+@@ -581,6 +587,7 @@ export default function AssignmentHub({
+                 classContext={classContext}
+                 classLabel={classLabel}
+                 gradeStudents={hasGradeRecords ? roster : fetched?.students || null}
++                notOpened={hasGradeRecords ? 0 : fetched?.notOpened || 0}
+                 onLoadClassGrades={onLoadClassGrades}
+                 schedule={classSchedule}
+                 nowValue={nowValue}
+diff --git a/src/platform/assignments/classGradeRead.js b/src/platform/assignments/classGradeRead.js
+new file mode 100644
+index 000000000..393918f0e
+--- /dev/null
++++ b/src/platform/assignments/classGradeRead.js
+@@ -0,0 +1,31 @@
++/*
++ * A CLASS'S GRADE RECORDS, WITHOUT THE STUDENT WHO HAS JUST LEFT.
++ *
++ * The assignment hub reads one document per student on the teacher's roster. A
++ * student moved to another teacher after the roster loaded is refused to this
++ * one, and that one refusal used to fail the whole class. Such a student is
++ * left out and COUNTED, so the screen can say so; any other failure, or a
++ * refusal of every student, is still an error. Read-only screens only: a grade
++ * change stays all or nothing.
++ */
++export const readClassGradeRecords = async (roster = [], readStudent) => {
++  const results = await Promise.all(roster.map(async (student) => {
++    try {
++      return { record: await readStudent(student) };
++    } catch (error) {
++      if (error?.code !== 'permission-denied') throw error;
++      return { refusal: error };
++    }
++  }));
++  const refusals = results.filter((result) => result.refusal);
++  if (refusals.length && refusals.length === results.length) throw refusals[0].refusal;
++  return { students: results.map((result) => result.record).filter(Boolean), notOpened: refusals.length };
++};
++
++/** What the screen says about the students left out; empty when there are none. */
++export const notOpenedSentence = (count = 0) => {
++  if (!count) return '';
++  return count === 1
++    ? 'Not counted: 1 student whose record could not be opened. They may have moved to another teacher.'
++    : `Not counted: ${count} students whose records could not be opened. They may have moved to another teacher.`;
++};
+diff --git a/tests/platform/classGradeRead.test.mjs b/tests/platform/classGradeRead.test.mjs
+new file mode 100644
+index 000000000..5704b9ba5
+--- /dev/null
++++ b/tests/platform/classGradeRead.test.mjs
+@@ -0,0 +1,46 @@
++// One student moved to another teacher must not cost the class its progress
++// (docs/handoffs/lanes/review-rules-reads.md, finding 5): the hub's grade read
++// leaves that student out and says so, and any other failure is still one.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++
++import { notOpenedSentence, readClassGradeRecords } from '../../src/platform/assignments/classGradeRead.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const refused = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
++const roster = ['s1', 'moved', 's3'].map((id) => ({ id }));
++
++test('a refused student is left out and counted; the others keep their roster order', async () => {
++  const read = async ({ id }) => {
++    if (id === 'moved') throw refused();
++    return { id };
++  };
++  assert.deepEqual(await readClassGradeRecords(roster, read), { students: [{ id: 's1' }, { id: 's3' }], notOpened: 1 });
++});
++
++test('a student with no record is not one who was refused', async () => {
++  assert.deepEqual(await readClassGradeRecords(roster, async ({ id }) => (id === 's1' ? null : { id })), { students: [{ id: 'moved' }, { id: 's3' }], notOpened: 0 });
++  assert.deepEqual(await readClassGradeRecords([], async () => null), { students: [], notOpened: 0 });
++});
++
++test('a lost connection, and a refusal of the whole class, are still errors', async () => {
++  const offline = Object.assign(new Error('offline'), { code: 'unavailable' });
++  await assert.rejects(readClassGradeRecords(roster, async ({ id }) => { if (id === 's3') throw offline; return { id }; }), offline);
++  await assert.rejects(readClassGradeRecords(roster, async () => { throw refused(); }), { code: 'permission-denied' });
++});
++
++test('the sentence says how many, and nothing when nobody was left out', () => {
++  assert.equal(notOpenedSentence(0), '');
++  assert.match(notOpenedSentence(1), /^Not counted: 1 student whose record could not be opened\./);
++  assert.match(notOpenedSentence(4), /^Not counted: 4 students whose records could not be opened\./);
++});
++
++test('both places in the hub that load a class say who was left out', async () => {
++  const hub = executableSource(await readFile(new URL('../../src/components/teacher/AssignmentHub.jsx', import.meta.url), 'utf8'));
++  assert.match(hub, /\{fetched\.notOpened > 0 && <div role="status">\{notOpenedSentence\(fetched\.notOpened\)\}<\/div>\}/);
++  assert.match(hub, /\{snapshot\.notOpened > 0 && <div role="status">\{notOpenedSentence\(snapshot\.notOpened\)\}<\/div>\}/);
++  assert.match(hub, /notOpened: loaded\.notOpened \|\| 0/);
++  // Recovery reuses the records Progress loaded, so it is told whom they leave out.
++  assert.match(hub, /notOpened=\{hasGradeRecords \? 0 : fetched\?\.notOpened \|\| 0\}/);
++});
+diff --git a/tests/platform/recoveryV2Visibility.test.mjs b/tests/platform/recoveryV2Visibility.test.mjs
+index 3e33bce55..30c0304da 100644
+--- a/tests/platform/recoveryV2Visibility.test.mjs
++++ b/tests/platform/recoveryV2Visibility.test.mjs
+@@ -144,7 +144,8 @@ test('after Prepare Recovery adds everything, closing it leaves focus on the Rec
+ test('who can recover is read when the teacher asks, from the class\'s grade records, with the server\'s reasons', () => {
+   const section = region(hub, 'function AssignmentRecoverySection({', '\nexport default function AssignmentHub', 'hub Recovery section');
+   const read = region(section, 'const readRoster = async () => {', '\n  };', 'read roster');
+-  assert.match(read, /const students = gradeStudents \|\| \(onLoadClassGrades \? await onLoadClassGrades\(classContext\.classId\) : null\);/);
++  assert.match(read, /const loaded = gradeStudents \? \{ students: gradeStudents, notOpened \} : onLoadClassGrades \? await onLoadClassGrades\(classContext\.classId\) : null;/);
++  assert.match(read, /const students = loaded\?\.students;/);
+   assert.match(read, /buildTeacherRecoveryRoster\(\{/);
+   assert.match(section, /<NameList rows=\{openRoster\.rows\} detail=\{\(row\) => row\.reasonText\} onOpenStudent=\{onOpenStudent\} \/>/);
+   assert.match(section, /As of \{clock\(snapshot\.at\)\}/, 'it says how fresh it is');
+diff --git a/tests/platform/teacherAssignmentHubWiring.test.mjs b/tests/platform/teacherAssignmentHubWiring.test.mjs
+index 2189faeba..66d69f570 100644
+--- a/tests/platform/teacherAssignmentHubWiring.test.mjs
++++ b/tests/platform/teacherAssignmentHubWiring.test.mjs
+@@ -74,7 +74,7 @@ test('on the live screens the hub loads this class\'s progress on request instea
+   assert.match(hub, /hasGradeRecords\s*\?\s*classGradeProgress\(\{ assignment, roster, hasGradeRecords, nameOf(, hasPracticePass)? \}\)\s*:\s*fetched\?\.students\s*\?\s*classGradeProgress\(\{ assignment, roster: fetched\.students, hasGradeRecords: true, nameOf(, hasPracticePass)? \}\)\s*:\s*null/);
+   // …it offers to load them, and says how fresh they are once loaded.
+   assert.match(hub, /onClick=\{loadGrades\}/);
+-  assert.match(hub, /const students = await onLoadClassGrades\(key\);/);
++  assert.match(hub, /const \{ students, notOpened \} = await onLoadClassGrades\(key\);/);
+   assert.match(hub, /As of \{clock\(fetched\.at\)\}/);
+ });
+ 

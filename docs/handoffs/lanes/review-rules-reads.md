@@ -208,6 +208,8 @@ the owner's yes must cover them:
 
 No existing test stands against the changes for findings 1, 3, 7 and 8.
 
+**Fixes: [review-rules-reads-fixes.md](review-rules-reads-fixes.md).** The patch below is superseded by them.
+
 ## Tests-only patch
 
 `slice-patches/TEACHER-OWN-STUDENT-READS.patch` adds one file, `tests/rules/teacherOwnStudentReads.test.mjs`, for findings 1, 3 and 4.

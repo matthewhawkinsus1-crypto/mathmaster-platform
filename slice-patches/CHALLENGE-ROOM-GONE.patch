@@ -1,0 +1,100 @@
+touches firestore.rules: NO. Browser only.
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+new file mode 100644
+index 000000000..c5e6c0b1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
+new file mode 100644
+index 000000000..d7a89507d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"04de504e7478836e","at":"+31,8","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."}
++]
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index eff80863e..04fe8748c 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -72,6 +72,7 @@ import {
+   scorePresentation,
+   standingsRows,
+ } from '../../platform/liveChallenge/challengeStandingsModel.js';
++import { hostedRoomIsGone } from '../../platform/liveChallenge/challengeJoinRetry.js';
+ import { hostRoster, invitedCountFor } from '../../platform/liveChallenge/challengePresenceModel.js';
+ import { replayExperienceFromRoom, replayRequestFromRoom, replaySummary } from '../../platform/liveChallenge/challengeReplayModel.js';
+ import { useChallengeClock, useLatest, usePreviousRoundSummary, useRoundSolution, useRoundSummary, useStandingsPublisher } from '../../platform/liveChallenge/challengeHooks.js';
+@@ -503,11 +504,14 @@ export default function LiveChallengeTeacher({
+     setShowAliases(false);
+     if (!roomId) return undefined;
+     rememberHostedRoom(roomId);
++    let everRead = false;
+     return watchLiveChallengeRoom(roomId, (next) => {
++      everRead = everRead || Boolean(next);
+       setRoomMissing(!next);
+       setRoom((current) => acceptChallengeSnapshot(current, next));
+     }, (error) => {
+       console.warn('Live Challenge room listener failed:', error);
++      if (hostedRoomIsGone(error, { everRead })) { setRoomMissing(true); return; }
+       setMessage(teacherErrorSentence(error, 'Could not load the Live Challenge.'));
+     });
+   }, [roomId]);
+diff --git a/src/platform/liveChallenge/challengeJoinRetry.js b/src/platform/liveChallenge/challengeJoinRetry.js
+index c4a757e4f..d006f264b 100644
+--- a/src/platform/liveChallenge/challengeJoinRetry.js
++++ b/src/platform/liveChallenge/challengeJoinRetry.js
+@@ -28,6 +28,14 @@ export const joinRetryDelayMs = (failures, random = Math.random) => {
+ // may pass, and is retried after a pause.
+ export const isFinalJoinRefusal = (error) => /permission-denied|failed-precondition|not-found|invalid-argument/.test(String(error?.code || ''));
+ 
++/**
++ * A room the host's screen has not been able to read even once, and is refused:
++ * to its host, that is a room that no longer exists (the rules read the room's
++ * teacher, so a missing room is refused, not absent), or another teacher's left
++ * in this tab. A room already on screen is never dropped for a refusal.
++ */
++export const hostedRoomIsGone = (error, { everRead = false } = {}) => !everRead && /permission-denied/.test(String(error?.code || ''));
++
+ /**
+  * The wait between tries, apart from the screen: `failed()` starts a pause
+  * (`waiting` is true until it ends, then `onWake` is called once), `succeeded()`
+diff --git a/tests/platform/liveChallengeJoinBackoff.test.mjs b/tests/platform/liveChallengeJoinBackoff.test.mjs
+index 2bfb79c46..45f1993b1 100644
+--- a/tests/platform/liveChallengeJoinBackoff.test.mjs
++++ b/tests/platform/liveChallengeJoinBackoff.test.mjs
+@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import {
+-  JOIN_RETRY_MAX_MS, JOIN_RETRY_MIN_MS, createJoinRetry, isFinalJoinRefusal, joinRetryDelayMs,
++  JOIN_RETRY_MAX_MS, JOIN_RETRY_MIN_MS, createJoinRetry, hostedRoomIsGone, isFinalJoinRefusal, joinRetryDelayMs,
+ } from '../../src/platform/liveChallenge/challengeJoinRetry.js';
+ 
+ const student = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeStudent.jsx', import.meta.url), 'utf8');
+@@ -137,3 +137,17 @@ test('a join that succeeds clears the count, and takes down the sentence a faile
+ test('leaving the screen clears a pause that is running', () => {
+   assert.match(code, /useEffect\(\(\) => \(\) => joinRetryRef\.current\.dispose\(\), \[\]\);/);
+ });
++
++test('a host\'s remembered room that no longer exists is refused, not absent: it is forgotten, but a room on screen never is',  () => {
++  const refused = { code: 'permission-denied' };
++  assert.equal(hostedRoomIsGone(refused), true);
++  assert.equal(hostedRoomIsGone(refused, { everRead: true }), false, 'a running game survives a refusal (a sign-in renewing)');
++  for (const error of [{ code: 'unavailable' }, { code: 'unauthenticated' }, new Error('offline'), null]) assert.equal(hostedRoomIsGone(error), false);
++
++  const host = executableSource(readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8'));
++  const watch = region(host, 'return watchLiveChallengeRoom(roomId, (next) => {', '}, [roomId]);', 'the host\'s room listener');
++  assert.match(watch, /everRead = everRead \|\| Boolean\(next\);/);
++  // Before the error sentence, and the same state a room that reads as absent sets.
++  assert.match(watch, /if \(hostedRoomIsGone\(error, \{ everRead \}\)\) \{ setRoomMissing\(true\); return; \}\s*setMessage\(/);
++  assert.match(host, /if \(!roomMissing \|\| !roomId\) return;\s*missingRoomsRef\.current\.add\(roomId\);\s*forgetHostedRoom\(\);/);
++});

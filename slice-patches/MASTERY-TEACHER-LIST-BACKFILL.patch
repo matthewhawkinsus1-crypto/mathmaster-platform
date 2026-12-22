@@ -1,0 +1,364 @@
+touches firestore.rules: NO. An operator script; dry run by default, and running it on real records is the owner's decision.
+
+diff --git a/scripts/backfill-mastery-teacher-lists.mjs b/scripts/backfill-mastery-teacher-lists.mjs
+new file mode 100644
+index 000000000..d20bdd8b8
+--- /dev/null
++++ b/scripts/backfill-mastery-teacher-lists.mjs
+@@ -0,0 +1,73 @@
++#!/usr/bin/env node
++/*
++ * PUT THE TEACHER BACK ON MASTERY RECORDS THAT NAME NOBODY
++ * (scripts/lib/masteryTeacherLists.mjs says which, and why).
++ *
++ *   node scripts/backfill-mastery-teacher-lists.mjs --project <project-id>
++ *       # DRY RUN: reads every roster row and that student's mastery profile and
++ *       # weekly history, prints counts and a plan fingerprint. Writes nothing.
++ *
++ *   node scripts/backfill-mastery-teacher-lists.mjs --project <project-id> --execute \
++ *        --confirm-project <project-id> --plan <fingerprint> --i-understand-this-writes
++ *       # WRITES the authorization fields of exactly the records the dry run
++ *       # planned; refused if the plan has changed since. A record it wrote
++ *       # carries authorizationBackfilledAt. Run again: nothing left to write.
++ *
++ * Run it only after the functions deploy that carries the mastery trigger's
++ * fix: before it, the next assignment answer empties the list again. After it,
++ * a student's next graded answer names their teacher without this tool.
++ *
++ * RUNNING THIS REPAIRS EXISTING DATA, WHICH IS THE OWNER'S DECISION.
++ * It prints counts only, never a student or an address.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { firestoreValues, openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { applyMasteryListPlan, readMasteryListPlan } from './lib/masteryTeacherLists.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--i-understand-this-writes'],
++  values: ['--project', '--confirm-project', '--plan'],
++});
++const execute = args.flags.has('--execute');
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (execute) {
++  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
++  if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++} else if (args.values['--plan'] || args.values['--confirm-project'] || args.flags.has('--i-understand-this-writes')) {
++  problems.push('--plan, --confirm-project and --i-understand-this-writes mean nothing without --execute.');
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/backfill-mastery-teacher-lists.mjs for the two forms of this command.');
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  const plan = await readMasteryListPlan({ db, project, documentIdField: firestoreValues().FieldPath.documentId() });
++  console.log(`${execute ? 'THE PLAN, READ AGAIN' : 'DRY RUN. Nothing was written'}. Project "${project}":`);
++  console.log(`  students on the roster        ${plan.counts.students}`);
++  console.log(`  mastery records looked at     ${plan.counts.recordsLookedAt}`);
++  Object.entries(plan.perCollection).forEach(([name, { lookedAt, toWrite }]) => console.log(`    ${name.padEnd(26)}${lookedAt}, of which ${toWrite} to write`));
++  console.log(`  already name a teacher        ${plan.counts.alreadyNamed}`);
++  console.log(`  no teacher to name, left      ${plan.counts.noTeacherToName}`);
++  console.log(`  TO WRITE                      ${plan.counts.toWrite}`);
++  console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
++  if (execute) {
++    if (args.values['--plan'] !== plan.fingerprint) {
++      console.error('REFUSED. Nothing was written: the records have changed since the dry run. Run the dry run again.');
++      process.exit(1);
++    }
++    const result = await applyMasteryListPlan({ db, plan, serverTimestamp: firestoreValues().FieldValue.serverTimestamp });
++    console.log(`WRITTEN: ${result.written}. Named by the student's own answer meanwhile, or gone: ${result.namedMeanwhile}. Failed: ${result.failed}.`);
++    process.exit(result.failed ? 1 : 0);
++  }
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/scripts/lib/masteryTeacherLists.mjs b/scripts/lib/masteryTeacherLists.mjs
+new file mode 100644
+index 000000000..c80c5a2c0
+--- /dev/null
++++ b/scripts/lib/masteryTeacherLists.mjs
+@@ -0,0 +1,117 @@
++/*
++ * WHICH MASTERY RECORDS NAME NO TEACHER, AND WHO THEY SHOULD NAME
++ * (scripts/backfill-mastery-teacher-lists.mjs).
++ *
++ * Until the mastery trigger's fix, an answer whose evidence event carries no
++ * `authorizedTeacherEmails` (an assignment answer's, for one) emptied that list
++ * on the student's mastery profile and weekly history. The TEKS dashboard finds
++ * profiles by the list, so it leaves those students out.
++ *
++ * Only a record whose list is missing or empty is ever touched, and only its
++ * authorization fields, built from the student's class today by the same
++ * planner the administrator's backfill uses (backfillRecordAuthorization,
++ * which covers profiles but not the weekly history). A student with no teacher
++ * is counted and left alone. No score, skill or week is read or written.
++ */
++import { createHash } from 'node:crypto';
++
++import { needsAuthorizationBackfill, planAuthorizationBackfill } from '../../functions/shared/authorizationContext.mjs';
++
++export const MASTERY_LIST_COLLECTIONS = Object.freeze(['studentMasteryProfiles', 'studentMasteryHistory']);
++const ROSTER_FIELDS = ['classId', 'assignedTeacherEmail'];
++const LIST_FIELDS = ['classId', 'originClassId', 'originTeacherEmail', 'authorizedTeacherEmails'];
++const PAGE = 200;
++
++const namesNobody = (record) => !Array.isArray(record.authorizedTeacherEmails) || record.authorizedTeacherEmails.length === 0;
++
++/** What to do with one record: 'named' (left alone), 'no-teacher' (left alone) or 'write', with the fields. */
++export const planMasteryList = ({ record, studentId, student, classRecord }) => {
++  if (!namesNobody(record) || !needsAuthorizationBackfill(record)) return { action: 'named' };
++  const [update] = planAuthorizationBackfill({ records: [{ ...record, id: studentId }], studentId, student, classRecord }).updates;
++  const fields = Object.fromEntries(Object.entries(update.fields).filter(([name]) => name !== 'authorizationBackfilledAt'));
++  return fields.authorizedTeacherEmails.length ? { action: 'write', fields } : { action: 'no-teacher' };
++};
++
++/** One fingerprint for the whole plan: any other record, or other field, gives another. */
++const fingerprintOf = (project, writes) => createHash('sha256')
++  .update(JSON.stringify([project, writes.map(({ path, fields }) => [path, fields]).sort(([a], [b]) => (a < b ? -1 : 1))]))
++  .digest('hex').slice(0, 16);
++
++const classReader = (read) => {
++  const known = new Map();
++  return async (classId) => {
++    if (!classId) return null;
++    if (!known.has(classId)) {
++      const snapshot = await read(classId);
++      known.set(classId, snapshot.exists ? { classId, teacherOfRecord: snapshot.data().teacherOfRecord } : null);
++    }
++    return known.get(classId);
++  };
++};
++
++/** Reads only. Every roster row, and each student's two mastery records if they exist. */
++export const readMasteryListPlan = async ({ db, project, documentIdField, pageSize = PAGE }) => {
++  const counts = { students: 0, recordsLookedAt: 0, alreadyNamed: 0, noTeacherToName: 0, toWrite: 0 };
++  const perCollection = Object.fromEntries(MASTERY_LIST_COLLECTIONS.map((name) => [name, { lookedAt: 0, toWrite: 0 }]));
++  const writes = [];
++  const classOf = classReader((classId) => db.collection('classes').doc(classId).get());
++  let last = null;
++  /* eslint-disable no-await-in-loop */
++  for (;;) {
++    let query = db.collection('grades').orderBy(documentIdField).select(...ROSTER_FIELDS).limit(pageSize);
++    if (last) query = query.startAfter(last);
++    const roster = await query.get();
++    if (roster.empty) break;
++    last = roster.docs[roster.docs.length - 1];
++    counts.students += roster.size;
++    for (const collection of MASTERY_LIST_COLLECTIONS) {
++      const records = await db.getAll(...roster.docs.map((row) => db.collection(collection).doc(row.id)), { fieldMask: LIST_FIELDS });
++      for (const [index, snapshot] of records.entries()) {
++        if (!snapshot.exists) continue;
++        const student = roster.docs[index].data();
++        const plan = planMasteryList({ record: snapshot.data(), studentId: snapshot.id, student, classRecord: await classOf(student.classId) });
++        counts.recordsLookedAt += 1;
++        perCollection[collection].lookedAt += 1;
++        if (plan.action === 'named') counts.alreadyNamed += 1;
++        else if (plan.action === 'no-teacher') counts.noTeacherToName += 1;
++        else {
++          counts.toWrite += 1;
++          perCollection[collection].toWrite += 1;
++          writes.push({ path: snapshot.ref.path, studentId: snapshot.id, fields: plan.fields });
++        }
++      }
++    }
++  }
++  /* eslint-enable no-await-in-loop */
++  return { counts, perCollection, writes, fingerprint: fingerprintOf(project, writes) };
++};
++
++/**
++ * Writes the plan, one record per transaction, each read again first: a record
++ * a student's answer has named a teacher on meanwhile is left as it is.
++ */
++export const applyMasteryListPlan = async ({ db, plan, serverTimestamp }) => {
++  const result = { written: 0, namedMeanwhile: 0, failed: 0 };
++  for (const { path, studentId } of plan.writes) {
++    const ref = db.doc(path);
++    try {
++      // eslint-disable-next-line no-await-in-loop
++      const action = await db.runTransaction(async (transaction) => {
++        const [snapshot] = await transaction.getAll(ref, { fieldMask: LIST_FIELDS });
++        const [row] = await transaction.getAll(db.collection('grades').doc(studentId), { fieldMask: ROSTER_FIELDS });
++        if (!snapshot.exists || !row.exists) return 'gone';
++        const student = row.data();
++        const classRecord = await classReader((classId) => transaction.get(db.collection('classes').doc(classId)))(student.classId);
++        const now = planMasteryList({ record: snapshot.data(), studentId, student, classRecord });
++        if (now.action === 'write') transaction.update(ref, { ...now.fields, authorizationBackfilledAt: serverTimestamp() });
++        return now.action;
++      });
++      if (action === 'write') result.written += 1;
++      else result.namedMeanwhile += 1;
++    } catch {
++      // One record never stops the run; the next dry run counts what is left.
++      result.failed += 1;
++    }
++  }
++  return result;
++};
+diff --git a/tests/integration/masteryTeacherListBackfill.test.mjs b/tests/integration/masteryTeacherListBackfill.test.mjs
+new file mode 100644
+index 000000000..935f35ac3
+--- /dev/null
++++ b/tests/integration/masteryTeacherListBackfill.test.mjs
+@@ -0,0 +1,130 @@
++/*
++ * THE MASTERY TEACHER-LIST BACKFILL, AS AN OPERATOR RUNS IT, AGAINST A REAL
++ * FIRESTORE (emulator): scripts/backfill-mastery-teacher-lists.mjs.
++ *
++ * The dry run writes nothing and prints counts only; --execute writes exactly
++ * the plan it was shown, on the profile and the weekly history alike, changes
++ * no other field and no record that names a teacher already; a changed plan is
++ * refused; a second run has nothing left. Run through
++ * npm run test:challenge-finish. Synthetic identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const admin = createRequire(import.meta.url)(path.join(repo, 'functions/node_modules/firebase-admin'));
++// A project of its own: the tool reads the whole roster, and other files' students are not its plan.
++const PROJECT = 'demo-mastery-teacher-lists';
++const app = admin.initializeApp({ projectId: PROJECT }, 'mastery-teacher-lists');
++const db = app.firestore();
++const { applyMasteryListPlan, readMasteryListPlan } = await import('../../scripts/lib/masteryTeacherLists.mjs');
++
++const TEACHER = 'lists.now@example.test';
++const FORMER = 'lists.before@example.test';
++const EMPTIED = { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] };
++const profile = (id) => db.doc(`studentMasteryProfiles/${id}`);
++const history = (id) => db.doc(`studentMasteryHistory/${id}`);
++const KEPT = { profiles: { 'A.5A': { mastery: { estimate: 80 } } }, updatedAt: 7, district: 'district-a' };
++const everything = async () => Object.fromEntries((await Promise.all(['studentMasteryProfiles', 'studentMasteryHistory', 'grades', 'classes']
++  .map(async (name) => (await db.collection(name).get()).docs.map((entry) => [entry.ref.path, entry.data()])))).flat());
++
++const run = (...args) => {
++  const child = spawnSync(process.execPath, ['scripts/backfill-mastery-teacher-lists.mjs', '--project', PROJECT, ...args], {
++    cwd: repo, encoding: 'utf8', env: { ...process.env, GCLOUD_PROJECT: PROJECT, NODE_OPTIONS: '' },
++  });
++  return { ...child, all: child.stdout + child.stderr, plan: /PLAN FINGERPRINT: (\w+)/.exec(child.stdout)?.[1] };
++};
++const execute = (plan) => run('--execute', '--confirm-project', PROJECT, '--plan', plan, '--i-understand-this-writes');
++
++const seed = async () => {
++  await db.doc('classes/list-class').set({ teacherOfRecord: TEACHER });
++  const row = { classId: 'list-class', assignedTeacherEmail: TEACHER, status: 'active' };
++  await Promise.all(['s-emptied', 's-missing', 's-named', 's-new'].map((id) => db.doc(`grades/${id}`).set(row)));
++  await db.doc('grades/s-nobody').set({ status: 'active' });
++  // Emptied by an assignment answer, on both; written before the field existed; named already; no teacher at all.
++  await profile('s-emptied').set({ studentId: 's-emptied', ...KEPT, ...EMPTIED });
++  await history('s-emptied').set({ studentId: 's-emptied', weeks: { '2026-11-02': { skills: {} } }, ...EMPTIED });
++  await profile('s-missing').set({ ...KEPT });
++  await profile('s-named').set({ ...KEPT, classId: 'old', originClassId: 'old', originTeacherEmail: FORMER, authorizedTeacherEmails: [FORMER] });
++  await history('s-named').set({ weeks: {}, authorizedTeacherEmails: [FORMER] });
++  await profile('s-nobody').set({ ...KEPT, ...EMPTIED });
++};
++const clear = async () => Promise.all(['studentMasteryProfiles', 'studentMasteryHistory', 'grades', 'classes'].map((name) => db.recursiveDelete(db.collection(name))));
++
++before(async () => { await clear(); await seed(); });
++after(async () => { await clear(); await app.delete(); });
++
++test('the dry run counts, names nobody and writes nothing', async () => {
++  const stored = await everything();
++  const dry = run();
++  assert.equal(dry.status, 0, dry.all);
++  assert.match(dry.stdout, /DRY RUN\. Nothing was written/);
++  assert.match(dry.stdout, /students on the roster +5\n/);
++  assert.match(dry.stdout, /mastery records looked at +6\n/);
++  assert.match(dry.stdout, /studentMasteryProfiles +4, of which 2 to write/);
++  assert.match(dry.stdout, /studentMasteryHistory +2, of which 1 to write/);
++  assert.match(dry.stdout, /already name a teacher +2\n/);
++  assert.match(dry.stdout, /no teacher to name, left +1\n/);
++  assert.match(dry.stdout, /TO WRITE +3\n/);
++  assert.doesNotMatch(dry.all, /s-emptied|s-missing|@example/, 'counts only');
++  assert.deepEqual(await everything(), stored);
++});
++
++test('a roster longer than one page is read to its end', async () => {
++  const read = (pageSize) => readMasteryListPlan({ db, project: PROJECT, documentIdField: admin.firestore.FieldPath.documentId(), pageSize });
++  const whole = await read();
++  assert.equal(whole.counts.students, 5);
++  assert.deepEqual(await read(2), whole);
++});
++
++test('--execute is refused without the plan, with another plan, and after the records changed', async () => {
++  const stored = await everything();
++  assert.equal(run('--execute', '--confirm-project', PROJECT, '--i-understand-this-writes').status, 2);
++  assert.equal(execute('0000000000000000').status, 1);
++  const shown = run().plan;
++  await profile('s-new').set({ ...KEPT, ...EMPTIED });
++  const refused = execute(shown);
++  assert.equal(refused.status, 1);
++  assert.match(refused.stderr, /REFUSED\. Nothing was written/);
++  await profile('s-new').delete();
++  assert.deepEqual(await everything(), stored);
++});
++
++test('--execute writes exactly the plan, and a second run has nothing left', async () => {
++  const stored = await everything();
++  const done = execute(run().plan);
++  assert.equal(done.status, 0, done.all);
++  assert.match(done.stdout, /WRITTEN: 3\. .*Failed: 0\./);
++  const now = await everything();
++  const repaired = ['studentMasteryProfiles/s-emptied', 'studentMasteryHistory/s-emptied', 'studentMasteryProfiles/s-missing'];
++  for (const [where, data] of Object.entries(stored)) {
++    if (!repaired.includes(where)) { assert.deepEqual(now[where], data, `${where} is untouched`); continue; }
++    const { authorizationBackfilledAt, ...rest } = now[where];
++    assert.ok(authorizationBackfilledAt, `${where} says it was repaired`);
++    assert.deepEqual(rest, {
++      ...data, studentId: where.split('/')[1], classId: 'list-class', originClassId: 'list-class', originTeacherEmail: TEACHER, authorizedTeacherEmails: [TEACHER],
++    });
++  }
++  // What the TEKS dashboard asks.
++  const found = await db.collection('studentMasteryProfiles').where('authorizedTeacherEmails', 'array-contains', TEACHER).get();
++  assert.deepEqual(found.docs.map((entry) => entry.id).sort(), ['s-emptied', 's-missing']);
++  const again = run();
++  assert.match(again.stdout, /TO WRITE +0\n/);
++  assert.equal(execute(again.plan).status, 0);
++  assert.deepEqual(await everything(), now);
++});
++
++test('a record an answer names a teacher on between the plan and its write is left as the answer wrote it', async () => {
++  await profile('s-new').set({ ...KEPT, ...EMPTIED });
++  const plan = await readMasteryListPlan({ db, project: PROJECT, documentIdField: admin.firestore.FieldPath.documentId() });
++  assert.equal(plan.counts.toWrite, 1);
++  const answered = { ...KEPT, classId: 'list-class', originClassId: 'list-class', originTeacherEmail: FORMER, authorizedTeacherEmails: [FORMER, TEACHER] };
++  await profile('s-new').set(answered);
++  assert.deepEqual(await applyMasteryListPlan({ db, plan, serverTimestamp: admin.firestore.FieldValue.serverTimestamp }), { written: 0, namedMeanwhile: 1, failed: 0 });
++  assert.deepEqual((await profile('s-new').get()).data(), answered);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index 4d1e8cc1b..9badce470 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -18,6 +18,7 @@ const out = path.join(os.tmpdir(), 'confirm-project-never-written');
+ const WRITES = {
+   'backfill-district.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'backfill-district-claims.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'backfill-mastery-teacher-lists.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8c3cb08ff..1e7137f09 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -38,6 +38,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/backfill-district-claims.mjs': 'refuses',
+   'scripts/backfill-district.mjs': 'plan',
+   'scripts/backfill-mastery-scoring.mjs': 'refuses',
++  'scripts/backfill-mastery-teacher-lists.mjs': 'refuses',
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
+   'scripts/district-readiness.mjs': 'refuses',
