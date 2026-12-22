@@ -58,3 +58,10 @@ Both screens keep their code and handlers. With `nv` (null in Classic) they
 read and set the one filter the workspace already kept (`libraryNavigation`),
 the Repair Center is a button, and internal labels are words. Test:
 `newTeacherViewPlan.test.mjs`, which draws each screen both ways.
+
+## Patch 5: a phone, and the lesson strip
+
+Rules in `teacherNext.css` only, each under `html[data-teacher-view='new']`,
+which the classic view never sets. No component changes. On a phone every
+button, chooser and fold is at least 32 px high; the lesson strip draws the
+same rows and buttons with lines in place of boxes.

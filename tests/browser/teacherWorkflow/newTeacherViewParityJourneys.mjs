@@ -25,6 +25,8 @@ const ARTIFACTS = process.env.SHOTS_DIR || path.resolve(here, '../artifacts/newT
 const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
 const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
 const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
+// Twenty minutes into class, with a class of 30.
+const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 mkdirSync(ARTIFACTS, { recursive: true });
 
@@ -36,7 +38,7 @@ const place = (page, id) => page.locator(`nav[aria-label="Teacher places"] butto
 const tab = (page, name) => page.locator('.tn-tabs').getByRole('button', { name, exact: true }).click();
 const chooseClass = (page, classId) => page.locator('.tn-class__select').selectOption(classId);
 
-// Each: [id, what it proves, run]. `run` throws when the teacher could not do it.
+// Each: [id, what it proves, run, address if not BASE]. `run` throws when the teacher could not do it.
 const JOURNEYS = [
   ['roster', 'Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)', async (page, done) => {
     const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
@@ -129,10 +131,47 @@ const JOURNEYS = [
     // the classic view: its answer shows the press reached it. (A lesson it takes: newTeacherViewPlan.test.mjs.)
     await page.getByText('Could not open the question editor').first().waitFor({ timeout: WAIT });
   }],
+  ['strip', 'in class, the lesson strip has every control in a quarter less room, and Home fits two screens of a laptop', async (page, done) => {
+    const strip = page.locator('.tn-now__lesson');
+    await strip.getByRole('button', { name: /^(Open now|Reopen)$/ }).first().waitFor({ timeout: WAIT });
+    for (const name of ['Close Classwork', 'Close Practice', '+1 attempt', 'Details']) await strip.getByRole('button', { name, exact: true }).first().waitFor({ timeout: WAIT });
+    const rows = await strip.locator('.tw-control').evaluateAll((all) => all.filter((row) => row.checkVisibility()).map((row) => row.getBoundingClientRect().height));
+    const phone = page.viewportSize().width < 500;
+    const mean = rows.reduce((sum, height) => sum + height, 0) / rows.length;
+    if (mean > (phone ? 115 : 84)) throw new Error(`a row is ${Math.round(mean)} px high on average`);
+    await settleForAudit(page);
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+    if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
+    await done('strip');
+  }, IN_CLASS],
+  ['taps', 'on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24', async (page) => {
+    if (page.viewportSize().width >= 500) return;
+    // [place, tabs]: the screens whose own buttons were 21 to 31 px high.
+    for (const [id, names] of [['grading', ['Mastery', 'Readiness']], ['teams', ['Sync', 'Files (CSV)']], ['families', ['Contact']], ['students', []], ['plan', ['Assignments', 'Library', 'Weekly Path']]]) {
+      await place(page, id);
+      for (const name of names.length ? names : [null]) {
+        if (name) await tab(page, name);
+        const measured = () => page.evaluate(() => [...document.querySelectorAll('.mm-dashboard-content :is(button, summary, select, input)')]
+          .filter((control) => control.checkVisibility()).map((control) => {
+            const { width, height } = control.getBoundingClientRect();
+            return { height, width, bare: control.matches('input'), says: `${control.tagName} ${control.innerText || control.getAttribute('aria-label') || ''}`.slice(0, 50) };
+          }).filter((control) => control.width > 1));
+        // The screen has drawn when its controls stop arriving.
+        let controls = [];
+        for (let before = -1; controls.length < 5 || controls.length !== before;) {
+          before = controls.length;
+          await page.waitForTimeout(1000);
+          controls = await measured();
+        }
+        const small = controls.filter((control) => Math.round(control.height) < (control.bare ? 24 : 32));
+        if (small.length) throw new Error(`${name || id}: ${small.length} too small to tap: ${small.slice(0, 3).map((control) => `${control.says} ${Math.round(control.height)} px`).join('; ')}`);
+      }
+    }
+  }],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
-const runOne = async ([id, says, run], viewport, scheme) => {
+const runOne = async ([id, says, run, address = BASE], viewport, scheme) => {
   const at = `${id} ${viewport.width} ${scheme}`;
   const context = await newSchoolContext(browser, { viewport, colorScheme: scheme, deviceScaleFactor: 2, hasTouch: viewport.width < 600 });
   await context.addInitScript((key) => { try { window.localStorage.setItem(key, 'on'); } catch { /* the choice is only not remembered */ } }, SWITCH_KEY);
@@ -147,7 +186,7 @@ Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: a
     await page.screenshot({ path: path.join(ARTIFACTS, `${name}-${viewport.width}-${scheme}.png`) });
   };
   try {
-    await page.goto(BASE, { waitUntil: 'load' });
+    await page.goto(address, { waitUntil: 'load' });
     await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
     await run(page, done);
     passed.push(`${at}: ${says}`);
