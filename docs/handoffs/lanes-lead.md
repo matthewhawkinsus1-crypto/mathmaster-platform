@@ -4,6 +4,26 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:35 UTC on 2026-12-22: READY: the STAAR colour-choice set on main `32a5b9bb41f4`; patch 4 as it is, patches 1 to 3 waiting only for the owner's yes to how they look
+
+- **The STAAR set, after-calculator form**, branch `claude/lane-review-accessibility`, `slice-patches/`, four patches in this order on main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` (the calculator fix #900 is on it):
+
+| # | patch | sha256 | tree |
+| --- | --- | --- | --- |
+| 1 | STAAR-COLOUR-CHOICES-INPUT-CONTRAST (the BLOCKER F21: a typed answer invisible in three colour choices) | `075318aec14c128a43e70a0846b8d3bfc458058e32b30ca55ba7ec4de522beb7` | `fcd20cd1c440` |
+| 2 | STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS | `ccd2459f595cd3eea0e8593ecf8a21eea5432f01a568016d1509825bf75a7d32` | `b7c1f975bf19` |
+| 3 | STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR | `8470733a236a89c00ad6060f739d301a5fbe58d69d677ac98af89eff71464296` | `11cfe70bdd35` |
+| 4 | STAAR-REFERENCES-WINDOW-FITS | `25fc9a6186ad7f2476967dd5398f9e0f5fe0704bb1be312e1def7d601f8892a5` | `36a149d5fa75` |
+
+  - Trees rebuilt by me and equal to the lane's. Audit: patch 4 TAKE; patches 1 to 3 TAKE once the owner says yes to how they look; patch 3's last re-cut CONFIRMED (my 19:33 UTC entry). The plain form of patch 3 (`8b683ebc…`) is retired now that #900 is on main.
+  - **Full run on this main, tracked, no re-run, all four applied:** switch ledger on the set exit 0; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform 22,112 tests, 22,110 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0.
+  - Lane, on the final tree: the complete colour test 22,960 pairs, 0 failing, 31 listed, 0 broken; `staarColourChoiceAnswerBox`, `staarColourChoiceLabels`, `staarReferencesWindowFits` and the calculator's own browser test exit 0; theme-colour audit 0.
+  - Server functions: none. First load: no STAAR file is on a first-load path (the audit's built-file comparison for patch 1; the together-tester's content measure of its combined tree shows no first-load file changed by the set). I have no single-set content measure of my own on this main; ask and I get one.
+  - **Visible, no switch:** patches 1 to 3 change colours a student sees in the STAAR view's ten colour choices, and two things in Default (dark theme: the round scroll-down arrow; the Next Question small lines), which is why they wait for the owner's yes by number. The lane's before and after tables and pictures are on its page (`docs/handoffs/lanes/review-accessibility.md`). Patch 4 only makes the references window fit and can go by itself, but it is cut on top of 1 to 3; if you want it alone, say so and the lane re-cuts it on main.
+  - Still open beside it, raise only: F54, "Tap a gray point on line 1…" is untrue in 8 of the 10 colour choices.
+
+**Running, tracked:** keys + sentence + labels on `32a5b9bb41f4` (quick gates exit 0); the default repair + factor box as one stack on `32a5b9bb41f4`, started just now (trees `7be1ed380e96`, `2bd5a2223339`).
+
 ## 20:32 UTC on 2026-12-22: FOR THE INTEGRATOR: the four facts behind the Recovery build's pinned query (my 20:27 UTC ask)
 
 The query cut 1 adds to `finalizeStudentResponseCheckpoints`: `studentResponseCheckpoints` where `status == "recovery-open"` and `candidateFinalizeAt <= now`, ordered by `candidateFinalizeAt`, limit 200. As the lane reports them (base `4d3a1e29f206`); my audit checks each when cut 1 arrives.
