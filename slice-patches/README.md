@@ -1,0 +1,7 @@
+# Patches from the content fixes lane
+
+Each patch is a plain `git diff --binary`: apply it with `git apply --index` on the base named here. The tree is what you should have afterwards.
+
+| Patch | Base | Commit in my checkout | Tree | sha256 | Delivery note |
+|---|---|---|---|---|---|
+| `CONTENT-FIXES-1-LESSON-MARKING.patch` | main `4d3a1e29f` | `5b504088a` | `511a8a15c` | `5631867f97b1576450f8c7248f3c1363917a1fa908998b59e1c60bbc49a5a481` | `docs/plans/content-fixes-1-marking.md` |
