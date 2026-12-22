@@ -71,3 +71,50 @@ R3 meets only those of R1 and R2. Claims meets the same six as R4.
 - **The Pass 3 emulator journeys stay blind to the label.** Giving them a carrying browser means wiring auth into `firebaseEmulator.js`. That is a larger change, not in this patch. The dispatch there still proves the switched-on build (once it is defined) breaks no journey, but no write carries the district.
 - **The dispatch (the integrator's, after the round):** "Student and Teacher Journeys" (`student-teacher-journeys.yml`, 24 jobs) and "Student Pass 3 Emulator Journeys" (`student-pass3-emulator-journeys.yml`, 6 jobs), each once with `ref` `claude/pr-district-r3`. With the patch in, the first of them runs R3's writes switched on, with labelled accounts.
 - **By hand, after the round (ruled):** I widen my check (`slice-patches/switch-on-checks/r3`) from 2 to all 22 writes on R3's final head, against the emulators, and post the table.
+
+## 4. R4's lists in the journeys (ruled: build it)
+
+**The patch:** `slice-patches/r4-journeys-district/0001-teacher-harness-stamped-school-and-lists-switch.patch`. It is one commit, `df38fa8641`, made locally on R4's head (`d4168b07ef61`) after a local merge of section 3's R3 commit. It goes on R4 in the round, after R4's merge of R3. It touches tests and the nightly's workflow only, so no ledger record.
+
+1. **The fake school is stamped** (`fixture.js`, `stampFixtureDistrict`), as the backfill stamps a real one.
+   - Every top-level record carries the current district, except the collections that are no district's records. It reads `COLLECTIONS_NOT_STAMPED` from `functions/shared/districtTenancy.mjs` itself.
+   - A record under a roster row never carries one, and a record that already names a district keeps it.
+   - `&unstamped=<path>` leaves a record out on purpose.
+2. **The harness folds `QUERIES_ASK_BY_DISTRICT`** from the module, as `vite.config.js` does. From R4 the journeys run the role-wide lists asking by district.
+3. **A new journey, `districtListsJourneys.mjs`,** sits beside Ask my teacher in "Student and Teacher Journeys":
+   - L1: with everything stamped, an Algebra II Period 3 student's Home offers today's lesson ("Do this next").
+   - L2: today's lesson is left unstamped. It is still in the store, with no district. With the switch on, Home does not offer it, and offers My Math Path in its place. With the switch off, Home still offers it.
+
+**This is exactly what an incomplete backfill would look like to a real student once R4's switch is on.** The lesson is there, and the student cannot see it: no error, nothing to report, just a missing lesson. **The R4 release gate: the backfill's dry count of unstamped records must be zero before R4's switch goes on.**
+
+**Shown, on R4's head with R3's commit merged, a fresh harness server each run:**
+
+| Run | Result |
+|---|---|
+| The lists journey, as shipped (switch on) | 8 of 8 |
+| The same, switch turned off in the module | 8 of 8 |
+| The same, the fake school left unstamped (stamping disabled) | **4 of 8**: L1 on both viewports, Home without the lesson |
+| Ask my teacher | 84 of 84 |
+| Shared device (`privateControlsJourneys.mjs`) | 436 checks, 0 findings |
+| The teacher journeys (`journeys.mjs`, A to K and retry, 1440 and 1024) | pass |
+| District ID (`districtIdJourneys.mjs`) | pass |
+
+Lint exits 0. The harness and switch tests pass 32 of 32, and the CI-shape tests 640 of 640. The commit merges into claims with no conflict. These are five of the nightly's journeys, not all 24 jobs: the dispatch is the full check.
+
+## 5. Known gap: the Pass 3 emulator journeys carry no district (for the owner)
+
+The Pass 3 emulator journeys and the other emulator-bridge journeys build through `tests/browser/emulator/` (21 drivers under `tests/browser/` use those configs). They swap `src/firebase.js` for `firebaseEmulator.js`, which connects Firestore to the emulator only:
+- no auth (`auth = null`);
+- carryCallerDistrict never wired;
+- the emulator runs with Firestore only (`emulator/firebase.json`), under deliberately permissive rules (`harnessRules.rules`), because the browser is not signed in.
+
+So whatever the switches say, no write from those browsers carries a district, and the lists there do not ask by one. Their tokens (for example `liveChallengeShellQa.mjs` 174 to 175) reach only the callables bridge, the server side.
+
+**What closing it takes:**
+1. Add the Auth emulator to `emulator/firebase.json`.
+2. Connect auth in `firebaseEmulator.js` and wire `carryCallerDistrict` as `src/firebase.js` does.
+3. Sign each driver's browser in with a custom token that carries role, student number and district. That touches the page setup of each driver; the six nightly Pass 3 jobs come first.
+4. Stamp what each driver seeds, as section 4 does for the fake school.
+5. Then, ideally, run them under the real `firestore.rules` instead of the permissive file. That is the larger half: every seeded record and every write would have to pass the real rules.
+
+Steps 1 to 4 are one harness change plus a per-driver sign-in. Step 5 is a change of what those journeys prove. Not in this round.
