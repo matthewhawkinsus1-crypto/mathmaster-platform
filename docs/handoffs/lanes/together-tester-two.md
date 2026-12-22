@@ -18,8 +18,18 @@ Demo school, 1366 by 768, no touch screen, the school's own clock (a December We
 | The teacher: gradebook, the student's work, the inspector on all six | Right credit; the answers are in words a teacher can read |
 | Mastery | Opens on another course than the class (polish row) |
 | Dark theme; Larger text | Every tool opens; F1 and F2 are worse with Larger text |
-| A secure Test in the new student view | Not walked by me yet: the frame lane's own driver is running on the tree with everything on |
-| A data display | Not reached yet: My Math Path has no published practice in the demo school. Needs the emulator rig |
+| A secure Test in the new student view | The frame lane's driver, with everything on: 193 checks, all pass, a course Test and a practice test, 1366 and 390 wide. I did not walk one by hand |
+| Data displays, on the emulator rig (the real rules and functions; My Math Path has no published practice in the demo school) | A bar graph and box plots drawn, answered wrong and right; the server marks both as it should. The questions are the 21 drafts, put in the rig's bank by my script. Dot plots, histograms and stem-and-leaf plots were not reached |
+
+## Step 2, part two: every switch ON
+
+Tree `694cb12562bf` (the five build switches set to true). Exit 0: lint, build, `build:firebase`. The first-load check fails (M4).
+
+**The features' own browser checks, one at a time: 15 of 16 pass.** Plane Space (4 files), Shapes, Grab the Graph (58 checks), the new student view (secure Test 193, question frame 263, frame 110, Grades 89, places 421, bar text 12), the new teacher view (96, widths, a plain district).
+
+The one red, `newStudentViewScreens.mjs`, 75 of 76: "and Grades knows it is hidden". Red in four runs, with all on, with the new student view alone, and on the student-view lanes' own copy (`c884d542765d`). **The product is right; the check is wrong.** On a phone the button's words wrap, and the check looks for "Show grade" on one line. Walked by hand at both sizes: no grade is shown on Grades or Home once hidden, and it stays hidden.
+
+Emulator suites and `tests/tools` with all on: running. The platform suite with all on, and again with all off on the newest tree: not run.
 
 ## Step 2, part one: every switch OFF
 
@@ -66,6 +76,8 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 | F3 | SERIOUS for a demo | All off too; worse in the new student view. Not caused by Grab the Graph | **After Submit on a graph match, the graph leaves the screen.** "Correct!" is read under an empty panel. All off, a strip of the graph is left (-248 to 132, under the bars); in the new view none (-461 to -227). The long "Transformation bridge" panel pushes the verdict down. One Submit in each of four builds, three with all on. [Picture](together-tester-two/pictures/F3-correct-under-an-empty-panel.png) |
 | F4 | SERIOUS for a demo | All off too | **The graph to match is squashed.** A unit up is 62% of a unit across, so y = \|x\| is not at 45 degrees; 54% with Grab the Graph. The new view keeps the shape but the grid is 291 by 156 px, so Grab's half step up is about 5 px. Measured twice in the new view with Grab, once in each other build. [Picture](together-tester-two/pictures/F4-squashed-graph.png) |
 
+| F5 | MINOR, reported, not bisected here | All on. The grades 6-8 lane reports the same button covering long questions, without these switches | **A bar-graph question opens with its answer box behind "Check my answer".** The button floats at 710 to 758; the box begins at 746, and its label is hidden. Scrolling shows it. Two students. [Picture](together-tester-two/pictures/F5-display-answer-box-under-button.png) |
+
 ### For the merge order only (no visitor sees these)
 
 | # | Rate | What |
@@ -100,3 +112,6 @@ Raise only. Each row was seen on one walk, in the new teacher and student views;
 | A student's work, top | "Back to class list" is a grey browser button; the student's name and score are centred in one half of a wide blue box. [Picture](together-tester-two/pictures/P-back-to-class-list.png) | yes | teacher | | Kai Adler; all on |
 | Students | "Compact roster first. Open a student only when you need details.": a designer's note, not a teacher's words. Every row says "Establishing Baseline" twice | yes | teacher, visitor | | demo school; all on |
 | Class, "All classes" | Each card says the period twice; its typeface is not the rest of the page's | no | teacher | | demo school; all on |
+| My Path, a session, a wrong answer on a data display | One amber line, "The bar gives a number of students, not a percent." Nothing says the answer was wrong, and the count of tries has scrolled away | yes | student | | the rig's made-up student; all on |
+| My Path, any question before an answer is typed | "Check my answer" is white on pale grey: it looks missing, not waiting | yes | student | | the same |
+| Grades on a phone, new student view | "Hide grade" wraps onto three lines: an eye, "Hide", "grade" | no | student | `[data-hide-grade]` | Kai Adler; all on |
