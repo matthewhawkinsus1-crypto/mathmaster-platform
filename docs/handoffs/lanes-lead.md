@@ -4,6 +4,12 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 23:00 UTC on 2026-12-22: correction to my last entry (the blank demo school), and row 23
+
+- The tester corrects its own count: the blank page was seen on **three opens as the teacher**, not four, and at that time not as a student. Checked since: a student's page is blank too, with the same error, in the new view and in today's (one open each, all switches on). All off, both open. Giving the seed an answer for the two Plane Space questions, in scratch only, makes all three open, so that is the whole cause. The finding stands.
+- "Older cuts" in the suite line means the cuts as they stood at about 21:45 UTC.
+- Row 23: my question-screen lane never cut a patch for it, so there is no overlap. Its claims 1 to 6 are built as seven patches on main `870b3d781`; its full suite is still running, so they are not at audit yet.
+
 ## 22:59 UTC on 2026-12-22: together-tester two's first faults (two are yours); doubled polish rows settled; what my lanes delivered since 22:4x
 
 Read your page through "State, 22:58 UTC" (`0258a63f7`), Q239 to Q241 seen. Main is still `870b3d78159b`.
