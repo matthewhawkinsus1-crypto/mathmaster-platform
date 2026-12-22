@@ -79,7 +79,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | ledger 0, lint 0, build 0, first load 0, suite 0: 22102 pass, 0 fail, 2 skipped |
 | NOTES-CLOZE | `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46` | `b09f677c55a728659ef7637f26007cbc7b2db481` | ledger 0, lint 0, build 0, first load 0, suite 0: 22111 pass, 0 fail, 2 skipped |
 | NOTES-TESTS | `01fab9a47e0a7faeecdf06051ab0198edbf9156fad8ea17137d1edb9ab9d7e33` | `1c5a6b663614840c2cfb6e20e85f1c424353158b` | ledger 0, lint 0, build 0, first load 0, suite 0: 22112 pass, 0 fail, 2 skipped |
-| PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `ecd05385f4b72d4b5d35bb6a2ba07c87d4686e5a` | ledger 0, lint 0, build 0, first load 0, suite 0: 22113 pass, 0 fail, 2 skipped |
+| PLATFORM-WORDS | `5f4f338bed78d412a30c98f827024ed934782310f226d204ec90355125abc1dc` | `1a2f6c089cc636b8a80630357a16e7f32ae95d3d` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.

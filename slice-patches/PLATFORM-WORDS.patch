@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:30:08 +0000
+Date: Tue, 22 Dec 2026 20:16:01 +0000
 Subject: [PATCH] Platform words: the platform's own hints and tips are short
 
 Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
@@ -71,13 +71,14 @@ index 0000000000000000000000000000000000000000..4f40f3f12235f113caafaf60405bd166
 +- Three saved copies of what a question's supports say are updated (`tests/platform/fixtures/*SupportSurfaces.json`), in their hints alone.
 diff --git a/docs/plans/switch-ledger/src/guidedNotes.js.json b/docs/plans/switch-ledger/src/guidedNotes.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5ff4c44610a122d184e172790dfddf34b2fd60ca
+index 0000000000000000000000000000000000000000..6fa21304361a0d6f017d2226a157d6f4db13c68e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/guidedNotes.js.json
 @@ -0,0 +1,18 @@
 +[
 +{"key":"1508ac373908f867","at":"+130","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Connect the representations', 'Start with the independent and dependent quantities, then keep the same relationship consistent as y"},
 +{"key":"1b578ddec2b12bdc","at":"+101","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Plan the equation move', 'Identify the term or operation preventing the variable from being isolated. Use the inverse operation on "},
++{"key":"22106ed50d4171c4","at":"+139","box":"a","what":"Platform words: -      ['Create a mathematical sorting rule', 'Choose a property that can be checked on every card, such as function/non-function, continuou"},
 +{"key":"2448e817c03dad81","at":"+133","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Match behavior to context', 'Compare what each axis represents, the starting value, whether the graph rises/falls/stays constant, a"},
 +{"key":"26171aecb5884570","at":"+116","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Track each input', 'Build the mapping from the ordered pairs. If one input is paired with two different outputs, the relation is no"},
 +{"key":"3e2724ae93576b95","at":"+104","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Isolate the requested variable', 'Treat every other letter as a known quantity. Undo addition/subtraction before multiplication/div"},
@@ -90,8 +91,7 @@ index 0000000000000000000000000000000000000000..5ff4c44610a122d184e172790dfddf34
 +{"key":"ccb6a5cd94af3637","at":"+110","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Build the inequality graph', 'Place the boundary value first. Use a closed endpoint for ≤ or ≥ and an open endpoint for < or >, the"},
 +{"key":"da07568328852910","at":"+75,11","box":"a","what":"Platform words: -    quantityRoles: 'Ask which quantity can be chosen or measured first. That quantity is the independent input; the quantity whose value ch"},
 +{"key":"e0c1815ee8fe4b5a","at":"+142","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Satisfy the constraints, not one secret equation', 'Translate each required characteristic into a feature of the function family. A"},
-+{"key":"f4205e5113128e6a","at":"+113","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Build the interval', 'Match each bracket/parenthesis decision to the endpoint: included endpoints are closed and excluded endpoints"},
-+{"key":"fddda874890a722f","at":"+139","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Create a mathematical sorting rule', 'Choose a property that can be checked on every card, such as function/non-function, continuou"}
++{"key":"f4205e5113128e6a","at":"+113","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      ['Build the interval', 'Match each bracket/parenthesis decision to the endpoint: included endpoints are closed and excluded endpoints"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
 new file mode 100644
@@ -3882,7 +3882,7 @@ index a7d77ec704a71632edeff91c28c7836ca37ff844..92af811c9d7ba6af375127466af5ae73
  teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-5  hint:aa096594154d  20  lesson
  teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-5  tip:19edd7afbb0f  23  lesson
 diff --git a/src/guidedNotes.js b/src/guidedNotes.js
-index 1e1d333099996b047c6ca0c8e5af265ad83abecb..e8a3fbc7bae0ba803b7bbd22806ca5d3a65e6f68 100644
+index 1e1d333099996b047c6ca0c8e5af265ad83abecb..0930cf45adb4c9bb2a22ed946074e8c0cca343e9 100644
 --- a/src/guidedNotes.js
 +++ b/src/guidedNotes.js
 @@ -72,17 +72,17 @@ const stageGuidance = (stage = {}, question = {}) => {
@@ -3977,7 +3977,7 @@ index 1e1d333099996b047c6ca0c8e5af265ad83abecb..e8a3fbc7bae0ba803b7bbd22806ca5d3
      ],
      openSortBoard: [
 -      ['Create a mathematical sorting rule', 'Choose a property that can be checked on every card, such as function/non-function, continuous/discrete, family, symmetry, or left-to-right behavior. Place every card consistently, then explain the property that defines each group.'],
-+      ['Create a mathematical sorting rule', 'Choose a property you can check on every card. Say what each group shares.'],
++      ['Use one rule for each group', 'Say what the cards in a group share. Check that on every card.'],
      ],
      constraintFunctionBuilder: [
 -      ['Satisfy the constraints, not one secret equation', 'Translate each required characteristic into a feature of the function family. Adjust parameters until every listed constraint is true, then use the graph and equation together to verify the construction.'],
