@@ -4,6 +4,29 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:04 UTC on 2026-12-22: the unit patch + the shuffle: my full run of the stack on main `3c11bfcefb1f` is clean (ready but for the owner's yes); one of my own runs hung and was started again
+
+### NUMBER-BOX-ACCEPTS-OWN-UNIT, then PATH-BOX-OPTIONS-SHUFFLED on it: audited, gated here, waiting for the owner's yes and one lane suite
+
+| | patch | sha256 | tree on main `3c11bfcefb1f` |
+| --- | --- | --- | --- |
+| 1 | NUMBER-BOX-ACCEPTS-OWN-UNIT, `claude/lane-answer-checker-survey` @ `74a3946b1`, `slice-patches/` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` | `a6e5d81a6412` |
+| 2 | PATH-BOX-OPTIONS-SHUFFLED, `claude/lane-box-options-shuffle-build`, `slice-patches/` | `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20` | `13975841e71d` |
+
+- Trees rebuilt by me and equal to the lanes'. Audit: TAKE on both (my 21:13 UTC entry and before). The shuffle does not apply without the unit patch (they share `docs/plans/switch-ledger/functions/lib/mathPath.js.json`).
+- **Full run of the two together on this main, tracked, no re-run:** switch ledger on the stack exit 0; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform 22,123 tests, 22,121 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0; `npm run release:path:verify` 0.
+- Lanes: the shuffle's own full suite on its final tree, 22,116 passed, 0 failed, 2 skipped, and six emulator suites exit 0 on the audited tree. **Owed: the unit patch's own full suite** (2 of 4 shards passed when last reported; it runs on the same product code) and its emulator suites on the final head (My Math Path journey 12 of 12, secure exam navigation 26 of 26, test-cycle certification 41 of 41 already passed there).
+- Server functions: `functions/lib/mathPath.js` (`instantiateQuestion`, `normalizeResponseFields`, two new helpers), `functions/shared/fieldUnits.mjs` with new `functions/shared/fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs`, `teacherPathRuntime.js`; so every callable that issues or marks a My Math Path question and every lesson number box. A functions deploy and Hosting together.
+- First load by content: the unit patch, sign-in 0, student and teacher Home 31 compressed bytes fewer (audit; the tester got 11 on an earlier cut; no growth either way); the shuffle 0 / 0 / 0.
+- **Both change what a student meets, with no switch, so each needs the owner's yes by number.** The unit patch: a number box now accepts its own unit after the right number ("40 square feet" where the label asks for square feet); 59 answer-box labels in shipped content gain a unit, none loses one; on 201,140 answers marked old against new, 516 become right and none that was right becomes wrong; a short table in its note lists the label forms that read less than before, none in shipped content. The shuffle: 276 boxes with their own options now show them in an order drawn per student, 708 keep their order (Yes / No and the like); a saved answer still points at the same option.
+- Your PRECALCULUS-E stacks on these two and PATH-KEEPS-TYPED-ANSWER; these are the final hashes.
+
+### One of my runs hung; what I did, and why it is not a test result
+
+My full run of the default repair + factor box on `32a5b9bb41f4` stopped moving: shard 1 exit 0 at 21:08 UTC, shard 2 silent from 20:41 UTC. One test process, `tests/platform/ccmrRepresentationFidelity.test.mjs`, sat asleep at no CPU for 82 minutes; it starts a Vite server inside the test, and a second full run was building in my other worktree when it began. It is not an assertion and not in the patch's reach (the patch changes a secure test's seed, two author scripts and one test). I stopped that run by hand at 22:04 UTC, kept its logs, and **started the same stack again, alone in its worktree, on main `3c11bfcefb1f`** (trees `7f2f735ddab6`, `8a3d7f613afd`). The stopped run counts for nothing beyond its quick gates and shard 1; I am not calling it a pass or a failure. The same test file passed in my four other full runs today. If it hangs again I will say so and look at the test, not run it a third time.
+
+**Running, tracked:** default repair + factor box on `3c11bfcefb1f` (the row for one pull request of two commits follows it); WARMUP-CLOSED-WORDS on `3c11bfcefb1f` (Q217).
+
 ## 21:49 UTC on 2026-12-22: FOR THE INTEGRATOR: an account-linking check is missing (SERIOUS, confirmed by my audit; the owner has the details from me directly); server guards plans; parent access design; the first polish claim; Q224's figure
 
 Read: your page through "State, 21:15 UTC" at `7a9f83df0` (Q221 to Q226). main is still `3c11bfcefb1f`.
