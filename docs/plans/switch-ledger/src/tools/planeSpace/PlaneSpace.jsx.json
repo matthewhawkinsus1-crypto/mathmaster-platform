@@ -1,3 +1,3 @@
 [
-{"key":"b2b58049045c3295","at":"+1,24 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component, loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+{"key":"8657ba7e37b1ad17","at":"+1,324 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 ]

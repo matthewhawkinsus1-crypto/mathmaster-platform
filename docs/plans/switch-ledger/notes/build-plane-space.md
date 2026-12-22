@@ -18,3 +18,12 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - `submissionIngestion.mjs`: while the switch is off, a submitted Plane Space item is held for the teacher. No question of today's is one: the tool schema refuses the id while off.
 - New files, loaded only by switched code: `toolMath/planeSpace/planeSpaceMath.mjs` (tests: `tests/tools/planeSpaceMath.test.mjs`), `serverGrading/declarations/planeSpace.mjs`, `serverGrading/tools/planeSpace.mjs`, `src/tools/planeSpace/PlaneSpace.jsx`, `planeSpaceToolLoader.js`, `planeSpacePersistence.js`.
 - With the switch on: `tests/platform/planeSpaceRegistration.test.mjs`.
+
+## PLANE-SPACE-2-BUILD: "Build it"
+
+- `serverGrading/tools/planeSpace.mjs`: the build mode now grades. The work is `{ planes }`, twelve whole numbers; each requirement of the goal is one part, worked out in exact whole-number arithmetic (`planeSpaceMath.mjs`). No answer is stored. Tests: `tests/tools/planeSpaceSharedGrading.test.mjs` (the browser path and the server path agree).
+- `planeSpaceMath.mjs`: one sentence reworded (`axisNote`).
+- `src/tools/planeSpace/PlaneSpace.jsx`: the Build it screen. New files it alone imports: `planeSpaceScene.js` (the picture, a plain 2D canvas; tests: `tests/tools/planeSpaceScene.test.mjs`) and `planeSpace.css`.
+- `planeSpacePersistence.js`: names the three `useState` values that are not an answer.
+- Every one of these is reached only through the switched loader or the switched registration. Checked again by the two-build comparison: 783 files, `diff -r` prints nothing.
+- In a browser with the switch on: `tests/browser/planeSpace.mjs` (1366 by 768, keyboard alone and mouse alone).
