@@ -21,7 +21,7 @@
  * `?notify=every-write` restores the old stress mode (every listener re-emits
  * on any write), which the endurance journey uses on purpose.
  */
-import { buildTeacherWorkflowFixture } from './fixture.js';
+import { buildTeacherWorkflowFixture, stampFixtureDistrict } from './fixture.js';
 
 const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
 
@@ -268,7 +268,11 @@ const loadOrSeed = () => {
     return;
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
-  if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+  if (inspectorScenario) {
+    inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+    // It replaces a record of the school: stamped again, as the rest is.
+    stampFixtureDistrict(fixture, params);
+  }
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };
