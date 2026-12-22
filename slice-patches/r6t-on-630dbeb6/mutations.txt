@@ -1,0 +1,11 @@
+R6T-M1 presence's index taken out of the file (audit four's) -> RED: jobWalkIndexes(1)
+R6T-M2 the reduction's first query loses its district (audit four's) -> RED: answerHistoryReductionScoped(1)
+R6T-M3 the reduction's no-school-year query loses its district -> RED: answerHistoryReductionScoped(1)
+R6T-M4 the job hands the reduction no walk -> RED: answerHistoryReductionScoped(1)
+R6T-M5 an index with the date before the district -> RED: jobWalkIndexes(1)
+R6T-M6 a walk asks a second range (its row no longer says its shape) -> RED: jobWalkIndexes(1)
+
+The emulator case (tests/integration/studentAnswerHistoryReduction.test.mjs under the Firestore emulator):
+clean -> # pass 4 # fail 0 
+R6T-M2 again (the reduction's first query loses its district) -> # pass 3 # fail 1 
+not ok 1 - the scheduled job, run on the real clock, reduces only a year that has ended by today: its own 2001-02, nothing of another file's

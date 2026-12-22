@@ -1,0 +1,246 @@
+From 01f58d7a9ba518d97ec258873d788305cc18435b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:45:00 +0000
+Subject: [PATCH] R6-T: tests that hold the scoped walks' indexes and the
+ answer history reduction scoped
+
+Tests only; nothing that ships changes. Audit four's two findings on R6
+(row 72586b2b7): with presence's index taken out of firestore.indexes.json
+every platform test stayed green, and with the district taken out of the
+answer history reduction's first query its tests and the district-jobs suite
+stayed green. Sits on R6 (scopeJobWalks on).
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../studentAnswerHistoryReduction.test.mjs    |  9 ++
+ .../answerHistoryReductionScoped.test.mjs     | 97 +++++++++++++++++++
+ tests/platform/jobWalkIndexes.test.mjs        | 78 +++++++++++++++
+ 3 files changed, 184 insertions(+)
+ create mode 100644 tests/platform/answerHistoryReductionScoped.test.mjs
+ create mode 100644 tests/platform/jobWalkIndexes.test.mjs
+
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 25690610..6012bd13 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -72,14 +72,22 @@ after(async () => {
+ test('the scheduled job, run on the real clock, reduces only a year that has ended by today: its own 2001-02, nothing of another file\'s', async () => {
+   const restore = history.standInSchoolYearEndsForTest(JOB_YEAR_ENDS);
+   const jobRecord = HISTORY.doc('ahreduce-job-year');
++  const otherDistrictRecord = HISTORY.doc('ahreduce-job-year-other');
+   try {
+     // R6 (scopeJobWalks on as shipped): the job's pass asks only for the current district's records, so the one
+     // record the job is to reduce carries the current district, not this file's own. Its year, 2001-02, is still
+     // written by no other file, so the count stays exact; this file's other records keep this file's district and
+     // the job, scoped, does not reach them.
+     await jobRecord.set({ ...record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }), district: CURRENT_DISTRICT_ID });
++    // THE JOB IS HELD SCOPED (audit four, on R6): a record of the SAME ended year in another district (this file's
++    // own) is left whole by the job's pass. Without the district in the job's first query it would be cut to its
++    // first attempt, and nothing else in this file or in the district-jobs suite would say so.
++    await otherDistrictRecord.set(record('ahreduce-job-year-other', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
++    const otherBefore = (await otherDistrictRecord.get()).data();
++    assert.notEqual(otherBefore.district, CURRENT_DISTRICT_ID);
+     const before = await snapshot();
+     await fns.reduceStudentAnswerHistory.run({});
++    assert.deepEqual((await otherDistrictRecord.get()).data(), otherBefore, 'another district\'s record of the same ended year: the scoped job does not reach it');
+     const after = await snapshot();
+     assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
+     assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
+@@ -90,6 +98,7 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
+   } finally {
+     restore();
+     await jobRecord.delete();
++    await otherDistrictRecord.delete();
+   }
+   // Put the record back for the clock test.
+   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
+diff --git a/tests/platform/answerHistoryReductionScoped.test.mjs b/tests/platform/answerHistoryReductionScoped.test.mjs
+new file mode 100644
+index 00000000..a5938715
+--- /dev/null
++++ b/tests/platform/answerHistoryReductionScoped.test.mjs
+@@ -0,0 +1,97 @@
++// THE YEARLY REDUCTION OF THE ANSWER HISTORY ASKS ONLY FOR ITS OWN DISTRICT'S RECORDS, IN BOTH ITS QUERIES.
++//
++// Audit four, on release R6 (scopeJobWalks): with the district taken out of the reduction's first query, every
++// platform test, the job's own emulator file and the district-jobs suite stayed green. The job
++// (reduceStudentAnswerHistory, functions/platformFunctions.js) reads nothing before the first school year has
++// ended, so the suites that run every job on the real clock never see its queries. This file gives it a clock
++// after a year's end and a database that records what is asked:
++//
++//   - told a district to walk (jobWalkDistrict's answer when scopeJobWalks is on), each query on the collection,
++//     the ended year's and the one for records with no school year, carries `district == <that district>`;
++//   - told none (the switch off, the undo), no query names the district: the walk is the one before R6;
++//   - the scheduled job hands the reduction jobWalkDistrict's own answer.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++
++const require = createRequire(import.meta.url);
++const store = require('../../functions/lib/studentAnswerHistoryStore.js');
++const history = await import('../../functions/shared/studentAnswerHistory.mjs');
++const { jobWalkDistrict } = require('../../functions/lib/jobWalkScope.js');
++const { withEachDistrict } = require('../../functions/lib/districtRequest.js');
++const { DISTRICT_TENANCY } = await import('../../functions/shared/districtTenancy.mjs');
++
++/** A database that answers every query with nothing, and keeps what each one asked. */
++const recordingDb = () => {
++  const asked = [];
++  const query = (collection, wheres) => ({
++    where: (field, op, value) => query(collection, [...wheres, [field, op, value]]),
++    orderBy: () => query(collection, wheres),
++    limit: () => query(collection, wheres),
++    startAfter: () => query(collection, wheres),
++    get: async () => { asked.push({ collection, wheres }); return { empty: true, docs: [], size: 0 }; },
++  });
++  return { asked, collection: (name) => query(name, []), batch: () => ({ set() {}, commit: async () => {} }) };
++};
++
++// The day after the first known school year's last day: the earliest moment the job reads anything.
++const AFTER_A_YEAR_END = Date.parse('2027-05-22T09:23:00Z');
++// The pass's district: the current one, the only district a pass runs for without a stand-in.
++const { CURRENT_DISTRICT_ID: WALKED } = await import('../../functions/shared/districtProfileData.mjs');
++/** The reduction run as the job runs it: inside one district's pass (the store stamps its writes for the pass's district). */
++const inAPass = async (run) => {
++  let result;
++  await withEachDistrict('reduceStudentAnswerHistory', async () => [WALKED], async () => { result = await run(await jobWalkDistrict()); })();
++  return result;
++};
++const districtOf = (entry) => entry.wheres.filter(([field]) => field === 'district');
++
++test('told a district to walk: the ended year\'s query and the no-school-year query each ask for that district only', async () => {
++  assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'release R6 ships the scoped walks on');
++  const db = recordingDb();
++  // No switch stood in: the walk's district is what jobWalkDistrict answers inside the pass, as shipped.
++  const result = await inAPass((walkDistrict) => {
++    assert.equal(walkDistrict, WALKED, 'as shipped, the pass is told its own district to walk');
++    return store.reduceEndedAnswerHistory(db, { nowMs: AFTER_A_YEAR_END, walkDistrict });
++  });
++  assert.ok(result.years.length >= 1, 'a school year has ended by this clock, so the job reads');
++  const byYear = db.asked.filter((entry) => entry.wheres.some(([field, , value]) => field === 'schoolYear' && value !== null));
++  const noYear = db.asked.filter((entry) => entry.wheres.some(([field, , value]) => field === 'schoolYear' && value === null));
++  assert.equal(byYear.length, result.years.length, 'one query for each ended year');
++  assert.equal(noYear.length, 1, 'one query for the records with no school year');
++  assert.equal(db.asked.length, byYear.length + noYear.length, 'and no other query');
++  for (const entry of db.asked) {
++    assert.equal(entry.collection, history.STUDENT_ANSWER_HISTORY_COLLECTION);
++    assert.deepEqual(districtOf(entry), [['district', '==', WALKED]], `asked for ${WALKED} only: ${JSON.stringify(entry.wheres)}`);
++  }
++});
++
++test('told no district (scopeJobWalks off, the undo): the same queries, and none names a district', async () => {
++  const scopedDb = recordingDb();
++  await inAPass((walkDistrict) => store.reduceEndedAnswerHistory(scopedDb, { nowMs: AFTER_A_YEAR_END, walkDistrict }));
++  const db = recordingDb();
++  await inAPass(() => store.reduceEndedAnswerHistory(db, { nowMs: AFTER_A_YEAR_END, walkDistrict: null }));
++  assert.ok(db.asked.length >= 2);
++  assert.equal(db.asked.length, scopedDb.asked.length);
++  for (const entry of db.asked) assert.deepEqual(districtOf(entry), []);
++  assert.deepEqual(db.asked.map((entry) => entry.wheres), scopedDb.asked.map((entry) => entry.wheres.filter(([field]) => field !== 'district')),
++    'scoped, each query is the unscoped one with the district added and nothing else');
++});
++
++test('before the first year has ended the job asks nothing, scoped or not (why the every-job suites cannot hold this)', async () => {
++  for (const walkDistrict of [null, WALKED]) {
++    const db = recordingDb();
++    assert.deepEqual(await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-21T23:59:00Z'), walkDistrict }), { reduced: 0, years: [] });
++    assert.deepEqual(db.asked, []);
++  }
++});
++
++test('the scheduled job hands the reduction jobWalkDistrict\'s own answer as its walk', () => {
++  const source = readFileSync(new URL('../../functions/platformFunctions.js', import.meta.url), 'utf8');
++  const job = source.slice(source.indexOf('exports.reduceStudentAnswerHistory = onSchedule('));
++  const body = job.slice(0, job.indexOf('\n}));') + 1);
++  assert.match(body, /withEachDistrict\("reduceStudentAnswerHistory"/, 'one pass for each district');
++  assert.match(body, /const walkDistrict = await jobWalkDistrict\(\);/);
++  assert.match(body, /reduceEndedAnswerHistory\(getFirestore\(\), \{\s*walkDistrict,/, 'the pass\'s district is the reduction\'s walk');
++});
+diff --git a/tests/platform/jobWalkIndexes.test.mjs b/tests/platform/jobWalkIndexes.test.mjs
+new file mode 100644
+index 00000000..792a607c
+--- /dev/null
++++ b/tests/platform/jobWalkIndexes.test.mjs
+@@ -0,0 +1,78 @@
++// THE INDEXES THE SCOPED JOB WALKS NEED (release R6, scopeJobWalks).
++//
++// docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 7: "the indexes are built". With scopeJobWalks
++// on, seven scheduled walks pair `district == <the pass's district>` with a range on a date. Firestore serves an
++// equality with a range on another field only from a composite index, district first and the range field last.
++// The emulator does not check indexes, and the readiness report does not look: a missing one shows only in a real
++// project, as that job's query failing (FAILED_PRECONDITION) on every run.
++//
++// Audit four, on R6: with presence's index taken out of firestore.indexes.json, every platform test that reads
++// the file stayed green. This file holds that each of the seven is declared, and that each walk in the functions
++// is still the shape its row says (so a walk that changes its fields fails here and its row is read again).
++//
++// It does not hold that an index is DEPLOYED or has finished BUILDING: that is the operator's check before the
++// release (slice-patches/README.md, R6's steps).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const { indexes } = JSON.parse(read('firestore.indexes.json'));
++
++/** The seven: [collection, the equalities after the district, the range field, the file that walks it, the collection as that file names it]. */
++const WALKS = [
++  ['studentResponseCheckpoints', ['status'], 'candidateFinalizeAt', 'functions/gradingFunctions.js', 'CHECKPOINT_COLLECTION'],
++  ['classroomPushQueue', [], 'notBefore', 'functions/lib/classroomPushQueue.js', 'CLASSROOM_PUSH_QUEUE'],
++  ['examSessions', [], 'autoFinalizeAt', 'functions/testCycleFunctions.js', '"examSessions"'],
++  ['liveChallengePrivate', [], 'serverSweepDueAt', 'functions/liveChallengeFunctions.js', 'LIVE_CHALLENGE_PRIVATE'],
++  ['presence', [], 'updatedAt', 'functions/platformFunctions.js', '"presence"'],
++  ['liveSpotlightFrames', [], 'expiresAt', 'functions/lib/liveSpotlight.js', 'SPOTLIGHT_FRAME_COLLECTION'],
++  ['askTeacherQuestions', [], 'updatedAt', 'functions/mathPathFunctions.js', 'lifecycle.ASK_TEACHER_COLLECTION'],
++];
++
++const declared = (collectionGroup) => indexes
++  .filter((index) => index.collectionGroup === collectionGroup && index.queryScope === 'COLLECTION')
++  .map((index) => index.fields.map((field) => `${field.fieldPath}:${field.arrayConfig || field.order}`));
++
++test('there are seven scoped walks that pair the district with a date, each a different collection', () => {
++  assert.equal(WALKS.length, 7);
++  assert.equal(new Set(WALKS.map(([collection]) => collection)).size, 7);
++});
++
++for (const [collection, equalities, range] of WALKS) {
++  test(`${collection}: firestore.indexes.json declares district, ${[...equalities, range].join(', ')}, in that order`, () => {
++    const needed = ['district', ...equalities, range].map((field) => `${field}:ASCENDING`);
++    assert.ok(declared(collection).some((fields) => fields.length === needed.length && fields.every((part, i) => part === needed[i])),
++      `${collection}: no composite index [${needed.join(', ')}] (collection scope); declared for it: ${JSON.stringify(declared(collection))}. `
++      + 'Without it the scoped walk fails on every run in a real project; the emulator does not say so.');
++  });
++}
++
++const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++
++for (const [collection, equalities, range, file, named] of WALKS) {
++  test(`${collection}: the walk in ${file} is still the district, ${[...equalities, range].join(', ')}`, () => {
++    const source = read(file);
++    const scopedStart = new RegExp(`db\\.collection\\(${escaped(named)}\\)\\.where\\("district", "==", walkDistrict\\)`);
++    const found = scopedStart.exec(source);
++    assert.ok(found, `${file} walks ${collection} with the district first when scoped`);
++    // The query built from that start, up to its .get(): its equalities and its one range, and no other field asked.
++    const built = source.slice(found.index, source.indexOf('.get()', found.index));
++    const asked = [...built.matchAll(/\.where\("([^"]+)", "([^"]+)"/g)].map(([, field, op]) => [field, op]).filter(([field]) => field !== 'district');
++    assert.deepEqual(asked.filter(([, op]) => op === '==').map(([field]) => field), equalities, `${collection}: the equalities beside the district`);
++    const ranges = asked.filter(([, op]) => op !== '==');
++    assert.equal(ranges.length, 1, `${collection}: one range: ${JSON.stringify(ranges)}`);
++    assert.equal(ranges[0][0], range);
++    assert.ok(['<', '<='].includes(ranges[0][1]), `${collection}: a range the index serves ascending`);
++    for (const [, field] of built.matchAll(/\.orderBy\("([^"]+)"/g)) assert.equal(field, range, `${collection}: ordered by its range field only`);
++  });
++}
++
++test('the collection each file names is the one its row says', () => {
++  const constant = (file, name, value) => assert.match(read(file), new RegExp(`${escaped(name)} = ["']${escaped(value)}["']`), `${file}: ${name}`);
++  constant('functions/functionsCommon.js', 'CHECKPOINT_COLLECTION', 'studentResponseCheckpoints');
++  constant('functions/lib/classroomPushQueue.js', 'CLASSROOM_PUSH_QUEUE', 'classroomPushQueue');
++  constant('functions/functionsCommon.js', 'LIVE_CHALLENGE_PRIVATE', 'liveChallengePrivate');
++  constant('functions/lib/liveSpotlight.js', 'SPOTLIGHT_FRAME_COLLECTION', 'liveSpotlightFrames');
++  constant('functions/shared/askTeacherLifecycle.mjs', 'ASK_TEACHER_COLLECTION', 'askTeacherQuestions');
++});
+-- 
+2.43.0
+

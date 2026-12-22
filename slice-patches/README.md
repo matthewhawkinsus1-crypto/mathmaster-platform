@@ -9,9 +9,11 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | Patch | What it is | State on the new tip |
 | --- | --- | --- |
 | **R6** | `scopeJobWalks` on, one commit on the tip, without R5 | **GATED GREEN.** [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), sha256 `8f05990b…d4cd`, tree `4277120e…`. Record: "R6 on `630dbeb6`" below |
-| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | cut (tree `e979f806…`), six unit mutations red; **NOT YET GATED** (its gate is running) |
-| R5 | `claimRequired` on, one commit on R6-T | cut (tree `5f6488ae…`); **NOT YET GATED** |
+| **R6-T** | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | **GATED GREEN.** [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), sha256 `05e60127…87c1`, tree `e979f806…`. Record: "R6-T on `630dbeb6`" below |
+| R5 | `claimRequired` on, one commit on R6-T | cut (tree `5f6488ae…`); **NOT YET GATED**, and it will change: see the gap below |
 | R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **NOT YET GATED** |
+
+**A gap in this lane's gate (found 22 December on the lead's question).** The gate runs the platform tests and the 38 emulator suites of `full-platform-suite.yml`. It does not run the browser drivers of the other workflows, nor `tests/platform/retroactiveAccommodationEmulator.test.mjs` under its emulator (only the journeys workflow does; in the platform run its two cases are skipped). Measured on the emulator: the base 1 pass 1 fail (a class seeded with no district; the readiness lane's to fix), R6 the same, **R5 and R7 0 pass 2 fail**: the test's caller carries no district, so `claimRequired` refuses it. That is a test seed, not a product fault. By the lead's ruling: R5 carries the caller's re-pin on the next claims tip; 27 drivers that load server code, five browser scripts run through `npm run`, and that test are run once on the new base and once on R7's tip; **R5 and R7 are marked "gate green, journeys not run" until then, not gated.** R6 adds nothing to that test's red and stands as gated. The claims tip moves once more (seed fixes only); the four patches are re-applied on it.
 
 The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#876), R5-PRE4 (#882). `refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
 
@@ -22,6 +24,7 @@ The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#87
 | Folder | What it is |
 | --- | --- |
 | `r6-on-630dbeb6/` | **The current `R6.patch`** (on the new claims tip, without R5) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite. |
+| `r6t-on-630dbeb6/` | **`R6-T.patch`** and the proofs of its gate: the mutation runs (with the emulator case), the ledger run, one line per emulator suite. |
 | `r5-on-claims-tip/` | The earlier `R5.patch` (old order, superseded) and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
 | `r6-on-claims-tip/` | The earlier `R6.patch` (on R5, superseded) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
 | `r5-pre3/`, `r5-pre4/` | The third and fourth fixes beneath R5, each with its own record. |
@@ -120,6 +123,58 @@ They are the steps written under "R6 on the claims tip" below ("The operator's s
 1. **R6 is released before R5.** Nothing in its steps waits for `claimRequired`. Readiness lines 3, 9, 10 and 11 must read READY; line 11 is read on or after Wednesday 6 January 2027, after that day's classes (the owner's answer).
 2. **The seven indexes are a hard stop**, as written there: each of the seven named in the table must be listed as built in the project before the release, or a scoped walk fails with FAILED_PRECONDITION.
 3. **The way back** is the same: the switch off and the functions released again; a walk that is not scoped needs no index.
+
+## R6-T on `630dbeb6`: tests only, on R6 (GATED GREEN, 2026-12-22)
+
+| | |
+| --- | --- |
+| Base, said exactly | R6 as recorded above: `630dbeb6…` + `r6-on-630dbeb6/R6.patch`. **Base tree `4277120e9a69885a79aabafcb649415ab9f37834`** |
+| Patch | [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), one commit, 3 files, 184 lines added, none taken out |
+| sha256 of the patch | `05e60127536f03f1bf35d6f6ac3fe11e0e2faacc3efdec56ad968cffd13d87c1` |
+| Tree after it | `e979f806b11ec537e0508d01edfe9acca07884c3` |
+| Commit, as `git am --committer-date-is-author-date` builds it on R6's `b688272b…` | `57d007d7ec8dde059fbbdf3a4c0b5c796ddcff67` (the tree is the check) |
+| Must not be merged without | R6 (and so R1 to R4). It turns on nothing |
+
+**To rebuild:** as R6 above, then `git am --committer-date-is-author-date <this folder>/r6t-on-630dbeb6/R6-T.patch`; the tree must read `e979f806b11ec537e0508d01edfe9acca07884c3`. Done by this lane: that tree.
+
+**Nothing ships.** All three files are under `tests/`. It answers audit four's two findings on R6 (row `72586b2b7`):
+
+- `tests/platform/jobWalkIndexes.test.mjs` (new): each of the seven scoped walks has its index in `firestore.indexes.json`, district first, in the order the walk asks; and each walk's source still has the shape its row says.
+- `tests/platform/answerHistoryReductionScoped.test.mjs` (new): `reduceStudentAnswerHistory`, run inside a district's pass, puts the district on both of its queries; with no walk it puts none; it asks nothing before a school year has ended; the job hands the reduction its walk.
+- `tests/integration/studentAnswerHistoryReduction.test.mjs`: the scheduled-job case also writes a record of the same ended year in another district and holds that the job leaves it whole.
+
+### The gate, with numbers (tree `e979f806b11ec537e0508d01edfe9acca07884c3`)
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests | 24,162 tests: 24,158 pass, 0 fail, 4 skipped (20 more than R6: this patch's) |
+| Lint | exit 0, 700 warnings, as its parent. No new warning |
+| `npm run build` | exit 0; all 783 files of `dist/` byte-identical to R6's |
+| First load | exit 0 |
+| `npm run build:firebase`, functions manifest against R6 | exit 0; 277 functions, every definition identical |
+| Switch ledger against its parent (R6) | exit 0 ([`r6t-on-630dbeb6/ledger-against-parent.txt`](r6t-on-630dbeb6/ledger-against-parent.txt)); against `main` exit 1, as R6's |
+| The 38 emulator suites, one at a time | **all 38 exit 0: 1,564 tests, 1,564 pass** ([`r6t-on-630dbeb6/emulators.txt`](r6t-on-630dbeb6/emulators.txt)) |
+
+Two runs, each within the machine's two-hour limit: platform, lint and builds 11:50 to about 12:50 UTC; the emulator suites about 12:55 to 13:50 UTC. Nothing failed and nothing was run a second time. The worktree was clean at the end.
+
+### Mutations
+
+| Mutation | Tests that turn red |
+| --- | --- |
+| R6T-M1: `presence`'s index taken out of `firestore.indexes.json` (audit four's) | `jobWalkIndexes` (1) |
+| R6T-M2: the reduction's first query loses its district (audit four's) | `answerHistoryReductionScoped` (1); **and the emulator case**: `studentAnswerHistoryReduction` under the Firestore emulator goes from 4 pass to 3 pass, 1 fail (the scheduled-job case) |
+| R6T-M3: the reduction's no-school-year query loses its district | `answerHistoryReductionScoped` (1) |
+| R6T-M4: the job hands the reduction no walk | `answerHistoryReductionScoped` (1) |
+| R6T-M5: an index with the date before the district | `jobWalkIndexes` (1) |
+| R6T-M6: a walk asks a second range | `jobWalkIndexes` (1) |
+
+Each file was put back after its run. The runs: [`r6t-on-630dbeb6/mutations.txt`](r6t-on-630dbeb6/mutations.txt).
+
+### NOT RUN
+
+- The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
+- Whether the seven indexes are built in the real project: no test here can say; that is the operator's hard stop in R6's steps.
+- Anything against a real Firebase project.
 
 ## R5 on the claims tip: `claimRequired` (the old order's cut, gated green 2026-12-22; superseded by the re-cut on R6-T)
 
