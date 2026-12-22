@@ -49,6 +49,13 @@ The student purge cannot be used instead: `districtCheck` (`scripts/lib/studentP
 
 **Smallest fix.** In `accountVerdict`, also prove an account that an exported `studentDirectory` record names: same uid, same address, claims naming that record's student, and that student in the export. Accounts that signed in and never linked stay unprovable (finding 4).
 
+**Patch (cut, not applied): `slice-patches/district-google-accounts.patch`.**
+- sha256 `c4cf56d4529beb0efb639f6aa75dc12ee4a934c2ab53e44855345f4e1ca69019`. Applies to `main` at `dc3ce3280`; tree with it applied `682ee2b72fc5fa2d712ffba01ec1cb64974b11d3`.
+- It proves a Google account only when one exported `studentDirectory` record names it and the address, claims and exported student all agree. Student and teacher counts now follow what was proven, not the uid's spelling. The certificate's "what this cannot prove" gains a line for accounts with no directory record, which are still left.
+- Run on that tree: account purge unit and operator guard tests 27 of 27, district export/purge emulator suite 6 of 6, switch ledger clean, lint of the three files clean.
+- Planted faults, run on `d9b7ad8b5` (the three files are unchanged since): dropping the claims check, the address check or the directory read each turned a unit test red; a planted fault also turned the emulator suite red.
+- Full `npm run test:platform` on `d9b7ad8b5` with the patch: 22027 pass, 1 fail. The failure was this container's shallow clone being too short for `testsAffected.test.mjs`; with full history that file passes 5 of 5. The full suite was not run again on `dc3ce3280`.
+
 ## 2. BLOCKER: there is no disaster restore
 
 **Evidence.**
