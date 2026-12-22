@@ -187,14 +187,14 @@ Today's Home left the new view's first load with the screens lane's `SV-4-3`. Sl
 | Screens | TEAMS grades (`myTeamsGrades`, `useMyTeamsGrades`) | 3,400 |
 | Screens | Late Pass (`latePass`, `latePassCandidates`, its hook). `studentNextWork` takes one constant from it | 5,000 |
 | Screens | `ClassPointsCelebrations`, `BuildStamp` | 900 |
-| Frame | The More sheet, account panel, log-out. Measured by the frame lane; it recommends leaving them, so that Log Out never waits for a download | 600 |
+| Frame | The More sheet, account panel, log-out: **left as it is**, confirmed by the integrator, so that Log Out never waits for a download | 0 (600 possible) |
 | Question frame | Its slot, needed only in an assignment | 900 at most |
 
-With all of it, about 10,800 less: some 725,300, still about 15,700 over the limit and 17,800 more than today. The rest is the new
+With the rest, about 10,200 less: some 725,900, still about 16,300 over the limit and 18,400 more than today. The rest is the new
 Home and the frame themselves. The baseline is the owner's to decide; nothing here raises it.
 
-**The integrator's ruling:** the screens lane defers Late Pass, the celebration and the build stamp; the frame and question frame
-lanes theirs; each a small patch after its slices land. The rest, and a baseline for the new view, go to the owner at switch-on.
+**The integrator's ruling:** the screens lane defers Late Pass, the celebration and the build stamp; the question frame lane its
+slot; each a small patch after its slices land. The rest, and a baseline for the new view, go to the owner at switch-on.
 
 **Time until Home is drawn: the new view is later.** Production builds of the test harness from this copy, nothing cached, processor
 slowed four times: the student performance suite's own Chromebook and phone settings. Medians.
@@ -215,10 +215,19 @@ slowed four times: the student performance suite's own Chromebook and phone sett
 - **Fetching the frame and Home at the very start does not help.** Tried, as a build only: 2,939 ms against 2,884. So the time is not
   the download but the work before Home's first drawing.
 - **Correction.** This page said there was no difference. That timed the Open Recovery button, which today's Home draws last.
+- To repeat it: `slice-patches/time-to-home.mjs`; the build commands are at its top.
 - Not measured: a real Chromebook, the real server.
 
 **For the screens and frame lanes:** the target, no later than today, is met on neither size for the first useful thing. The new Home
 could draw what it has while the rest is worked out, as today's does.
+
+## With the accessibility fixes
+
+- **"Decluttered interface" on My Path (answer 191, their `A11Y-Q`):** this lane does not redraw My Path's parts, it restyles today's.
+  Their `data-clutter="hide"` therefore reaches the new view with their patch, and nothing here sets how those parts are displayed.
+  Class points: this lane draws none of its own. **To check when `A11Y-Q` is pushed:** the new view with that support on.
+- **Larger text (`A11Y-M`):** every text size in `studentPlaces.css` uses `--mm-px`; there is no large-text rule in it.
+- `A11Y-C`, `H`, `I`, `J` and `K` apply on the combined copy with no clash in the code.
 
 ## Departures from the approved design
 
