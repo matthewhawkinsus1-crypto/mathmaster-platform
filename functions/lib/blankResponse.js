@@ -17,10 +17,16 @@
  */
 async function blankResponseMessage(grading, responsePayload, graded, raw) {
   if (graded?.isCorrect) return null;
-  const [{ pathResponseIsBlank }, { BLANK_RESPONSE_MESSAGE }] = await Promise.all([
+  const [{ pathRawWork, pathResponseIsBlank }, { BLANK_RESPONSE_MESSAGE }, { gradeToolWork }] = await Promise.all([
     import("../shared/pathBlankResponse.mjs"), import("../shared/serverGrading/blankWork.mjs"),
+    import("../shared/serverGrading/serverResponseGrading.mjs"),
   ]);
-  return pathResponseIsBlank({ privateGrading: grading, payload: responsePayload || {}, ...(raw === undefined ? {} : { raw }) })
+  const payload = responsePayload || {};
+  const work = raw === undefined ? pathRawWork(payload) : raw;
+  if (pathResponseIsBlank({ privateGrading: grading, payload, raw: work })) return BLANK_RESPONSE_MESSAGE;
+  // The one blank only a tool's grader can tell: a data lab's starting line,
+  // which it fits itself (toolGraderDefinition.mjs `untouched`).
+  return grading?.pathToolId && gradeToolWork({ toolId: grading.pathToolId, question: grading.definition || {}, work })?.blank === true
     ? BLANK_RESPONSE_MESSAGE : null;
 }
 

@@ -24,8 +24,10 @@ import { buildIngestedAttempt } from '../../functions/shared/submissionIngestion
 import { pathResponseIsBlank } from '../../functions/shared/pathBlankResponse.mjs';
 import { resolveTransformationsQuestion } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
+import { createRequire } from 'node:module';
 import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
 
+const { blankResponseMessage } = createRequire(import.meta.url)('../../functions/lib/blankResponse.js');
 const REWRITE = Object.freeze({ type: 'stepAlgebra2', mode: 'rewriteLinearForm', targetForm: 'factoredLinear', equation: 'y = 15x - 45', questionId: 'rewrite', prompt: 'Rewrite it.' });
 const UNTOUCHED_REWRITE = Object.freeze({ equation: { left: 'y', right: '15x - 45' }, steps: [] });
 
@@ -245,6 +247,20 @@ test('the server refuses an empty typed answer, and only an empty one', () => {
   assert.equal(attempt(question, typed('0')).blank, undefined);
   assert.equal(attempt(question, typed('0')).record.totalAttempts, 1);
   assert.equal(serverResponseIsBlank({ question, response: null }), false, 'a delivery with no response keeps the path it always took');
+});
+
+test('GENERATED: every untouched tool is refused by the Path, Live Challenge and Corrections, as by the assignment grader', async () => {
+  const wrong = [];
+  let asked = 0;
+  for (const scene of allScenes().filter(({ type }) => TOOL_GRADING_DECLARATIONS[type])) {
+    const raw = (await renderer.open(scene)).works[0];
+    if (!raw) continue;
+    asked += 1;
+    const message = await blankResponseMessage({ pathToolId: scene.type, definition: scene }, { responses: {}, raw }, { isCorrect: false });
+    if (message !== BLANK_RESPONSE_MESSAGE) wrong.push(scene.id);
+  }
+  assert.deepEqual(wrong, []);
+  assert.ok(asked > 60, `${asked} untouched tools were sent`);
 });
 
 test('My Math Path, Live Challenge and Corrections: an empty response is refused, a zero is not', () => {
