@@ -64,13 +64,17 @@ export function ToolDataNotReady({ onNextQuestion = null, nextQuestionLabel = ''
   );
 }
 
+// "Open Work View" lies over the area's top right corner above 600px; a
+// phone keeps a row of its own for it (WorkViewShell.css).
+const WORK_VIEW_BUTTON_ROOM = 'clamp(14px, calc((100vw - 600px) * 999), 170px)';
+
 /** Above the tool in a teacher's preview: what is on screen is the tool's example. */
 export function ToolExampleNotice({ gaps }) {
   return (
     <p
       role="note"
       data-tool-example-notice=""
-      style={{ margin: '0 0 12px', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--mm-warning-border, #f9ab00)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', textAlign: 'left', lineHeight: 1.5 }}
+      style={{ margin: '0 0 12px', padding: `12px ${WORK_VIEW_BUTTON_ROOM} 12px 14px`, borderRadius: 10, border: '1px solid var(--mm-warning-border, #f9ab00)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', textAlign: 'left', lineHeight: 1.5 }}
     >
       <strong>Example only.</strong> This question has no numbers for the tool to use, so the tool is showing its own example. Missing: {fieldNames(gaps)}. Fix the question before students open it.
     </p>

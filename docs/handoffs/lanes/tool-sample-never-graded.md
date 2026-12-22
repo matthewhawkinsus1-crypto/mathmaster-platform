@@ -1,0 +1,179 @@
+# Lane: a tool's own example is never a student's question (TOOL-SAMPLE-NEVER-GRADED)
+
+Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`. Nothing here is deployed. No stored data was read or changed.
+
+## The fault
+
+Many tools carry a built-in example, so a demonstration can open with nothing written for it. When a question's numbers were missing, or sat under a name the platform does not read (`coeffs` for `coefficients`), the tool opened on that example. The shared grader, the same code on the device and the server, marked the student against it. Nobody was told.
+
+Reproduced on unmodified main through the real import, Pre-Flight, the rendered tools and the server grader. Of the 93 student actions, given none of their data:
+
+- 19 are refused at import and 50 are blocked by Pre-Flight.
+- 24 are accepted. **17 of those show and mark the tool's example.** Each screen is byte for byte the example's. The other 7 have no example.
+- For 15 of the 17, an answer the grader accepts on the author's question is marked wrong. `findInverse` still marks it right, because its answer is the input itself. For `solveInequalitySystem` the point tried fits both systems, so a wrong mark was not shown.
+
+The device and the server always use the same example. The full table is at the end.
+
+## What was built
+
+| | What | When |
+| --- | --- | --- |
+| (a) | Import, Pre-Flight and the Path bank refuse a question that would open on the tool's example: "This question has no numbers for the tool to use: `coefficients` is missing." A field nothing reads is named in a warning. | Always on |
+| (a) | A teacher's preview says "Example only" above the example. | Always on |
+| (b) | The student reads "This question is not ready. Tell your teacher." The tool is not mounted, so nothing can be drafted, sent or counted. | `refuseToolSamples` on |
+| (c) | The server gives no verdict, reason `tool-data-missing`. A submission is held for review with no score; a deadline closes it unmarked; section Recovery takes no mark from it. | `refuseToolSamples` on |
+
+The switch is `refuseToolSamples` in the stored document `settings/serverGrading`. It is absent, so it is off. Only the root administrator can write it.
+
+**Decisions**
+
+- **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own.
+- **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
+- **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
+- **An input the tool picks inside the author's own mathematics is not a gap**, such as the x of a composition. It is shown on screen.
+- **The switch ships off.** No committed lesson has a gap, so there is no case from them for shipping it on. The owner's count of stored lessons decides.
+
+## The count
+
+`node scripts/report-tool-data-gaps.mjs --project <id> --confirm-project <id>` is for the owner's terminal only. It reads two collections by field mask, writes nothing and prints counts by district, with no name, id or question. It has not been run on any real project.
+
+Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 14 "has no effect" warnings to committed lessons and refuse none.
+
+## What a repair would be (listed, not done)
+
+The owner has ruled against rescoring without his choice. For each question the count finds:
+
+1. Put the numbers under the name the tool reads, or add them, through the ordinary question repair. The refusal message names the field.
+2. List the attempts already marked on that question. Every one was marked against the example, the right marks included.
+3. The owner chooses, per question: leave the marks, exclude the question, or regrade.
+
+## Limits
+
+- **With the switch on, an unready question stays unanswered.** It can count as a zero when the assignment closes, until the teacher fixes or excludes it. The student's message does not promise otherwise.
+- **The reason does not reach the teacher's screens.** A held submission's reason is on the student's device and in the checkpoint; the teacher sees the problem in Pre-Flight and in the preview.
+- **A stored lesson is not re-checked** until someone opens it in Pre-Flight or repairs it. The count finds them.
+- If the setting cannot be read within 4 seconds, the screen opens as before. The server reads it for itself.
+- The Response Inspector's replay and the preview of a recovered draft still show the old verdict. Neither writes a grade.
+- A misspelt name inside a list, such as one card's `label`, is not named. No tool shows its own example for one.
+- My Math Path has no such example: it does not issue a question whose data is missing (tested for every Path tool).
+- With the switch off, each section Recovery action reads one more settings document.
+
+## Found beside it (raise only)
+
+- **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected.
+
+## Polish notes
+
+- A graph window given to the analysis actions (`findVertex` and the like) has no effect. The author is now told.
+- `solveLiteral` with `answer` rather than `acceptedAnswers` is never marked by the server (`no-answer-key`).
+- `chooseNumberLine` always redraws its numbers at random.
+
+## Verify
+
+```
+node --test tests/platform/toolSampleNeverGraded.test.mjs
+npm run test:challenge-finish      # includes tests/integration/toolDataGapsReport.test.mjs, in the emulator
+npm run ledger:switches
+```
+
+GATES
+
+## The 93 actions
+
+"None" is the question without any of the fields in the second column. "Misspelt" has them all under other names. "Partial" counts the versions with one field, or one number inside a field, missing or misspelt. The last two columns are after this patch; a partial version still accepted leaves the tool no number of its own to use.
+
+| Action | Needs | None, on main | Misspelt, on main | Partial accepted, on main | Student's screen and server, on main | None, now | Partial accepted, now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| solveEquation | equation | **accepted** | **accepted** | one field only | no sample; server: no-readable-equation | **accepted** | – |
+| solveStepByStep | equation | **accepted** | **accepted** | one field only | no sample; server: no-readable-equation | **accepted** | – |
+| fractionAnswer | answer | **accepted** | **accepted** | one field only | random drill by design; device-graded | **accepted** | – |
+| chooseNumberLine | choices, answer | Pre-Flight blocks | Pre-Flight blocks | 2 of 4 | never reached | Pre-Flight blocks | 2 of 4 |
+| constructInterval | intervals | Pre-Flight blocks | Pre-Flight blocks | 1 of 4 | never reached | Pre-Flight blocks | 1 of 4 |
+| writeInterval | intervals | Pre-Flight blocks | Pre-Flight blocks | 1 of 4 | never reached | Pre-Flight blocks | 1 of 4 |
+| readGraph | graph, responses | import refuses | import refuses | 12 of 17 | never reached | import refuses | 12 of 17 |
+| constructGraph | function | Pre-Flight blocks | Pre-Flight blocks | 8 of 8 | never reached | Pre-Flight blocks | 8 of 8 |
+| investigateFunction | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 2 of 8 |
+| analyzeDomain | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzeRange | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzeIncreasing | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzeDecreasing | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzeConstant | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzePositive | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| analyzeNegative | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| findVertex | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| findXIntercepts | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| findYIntercept | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| findMaximum | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| findMinimum | function | import refuses | import refuses | 8 of 8 | never reached | import refuses | 8 of 8 |
+| solveLiteral | equation, solveFor, answer | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 4 of 6 |
+| solveSystem | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| graphSystem | system | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
+| solveInequalitySystem | inequalities, testPoint | **accepted** | **accepted** | 11 of 11 | the tool's example; the author's right answer: not shown wrong: the point tried fits both | Pre-Flight blocks | 9 of 11 |
+| rowReduce | matrix | **accepted** | **accepted** | 12 of 12 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 12 |
+| completeTable | table | Pre-Flight blocks | Pre-Flight blocks | 0 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
+| stateOrderedPair | answer | **accepted** | **accepted** | one field only | no sample; server: no-answer-key | **accepted** | – |
+| multipleResponses | responses | Pre-Flight blocks | Pre-Flight blocks | 2 of 3 | never reached | Pre-Flight blocks | 2 of 3 |
+| identifyQuantities | quantities, correctIndependentId, correctDependentId | import refuses | import refuses | 2 of 9 | never reached | import refuses | 2 of 9 |
+| configureAxes | quantities, correctIndependentId, correctDependentId | import refuses | import refuses | 2 of 9 | never reached | import refuses | 2 of 9 |
+| writeEquation | correctEquation | **accepted** | **accepted** | one field only | that part is not asked | **accepted** | – |
+| classifyContinuity | relationshipType | **accepted** | **accepted** | one field only | that part is not asked | **accepted** | – |
+| matchGraphsToStories | scenarios, graphs, correctMatches | import refuses | import refuses | 2 of 15 | never reached | import refuses | 2 of 15 |
+| compareGraphs | graphs, fields | import refuses | import refuses | 5 of 10 | never reached | import refuses | 5 of 10 |
+| writeGraphStory | function | Pre-Flight blocks | Pre-Flight blocks | 6 of 6 | never reached | Pre-Flight blocks | 6 of 6 |
+| interpretPointInContext | point | **accepted** | **accepted** | one field only | point read from the author's graph and wording | **accepted** | – |
+| buildMapping | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| plotRelation | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| classifyFunction | pairs | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| analyzeSequence | sequence.first, sequence.difference, targetN | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 2 of 6 |
+| findSequenceTerm | sequence.first, sequence.difference, targetN | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 6 |
+| findMissingTerm | sequence.first, sequence.difference, missingIndex | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
+| writeRecursive | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| writeExplicit | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| compareSequences | left.first, left.difference, right.first, right.ratio, compareN | Pre-Flight blocks | Pre-Flight blocks | 8 of 10 | never reached | Pre-Flight blocks | 0 of 10 |
+| partialSum | sequence.first, sequence.difference, sumN | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
+| buildSequenceTable | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| plotSequence | sequence.first, sequence.difference | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| connectRepresentations | sets, targetId | Pre-Flight blocks | Pre-Flight blocks | 6 of 9 | never reached | Pre-Flight blocks | 6 of 9 |
+| findRepresentationMismatch | sets, targetId, mixedSet | Pre-Flight blocks | Pre-Flight blocks | 4 of 17 | never reached | Pre-Flight blocks | 4 of 17 |
+| sortIntoOwnGroups | items, validSchemes | Pre-Flight blocks | Pre-Flight blocks | 3 of 9 | never reached | Pre-Flight blocks | 3 of 9 |
+| sortIntoCategories | items, categories, validSchemes | Pre-Flight blocks | Pre-Flight blocks | 2 of 12 | never reached | Pre-Flight blocks | 2 of 12 |
+| buildFunctionFromConstraints | constraints | Pre-Flight blocks | Pre-Flight blocks | 3 of 4 | never reached | Pre-Flight blocks | 3 of 4 |
+| analyzeData | data.points | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
+| fitDataModel | data.points | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
+| predictFromModel | data.points, data.predictionX | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 2 of 4 |
+| calculateCorrelation | data.points | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| findInverse | function | **accepted** | **accepted** | 8 of 8 | the tool's example; the author's right answer: right (the answer is the input itself) | Pre-Flight blocks | 8 of 8 |
+| composeFunctions | f, g, x | **accepted** | **accepted** | 22 of 22 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 18 of 22 |
+| analyzeParabolaGeometry | parabola.h, parabola.k, parabola.p | **accepted** | **accepted** | 6 of 6 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 6 |
+| factorPolynomial | coefficients | **accepted** | **accepted** | one field only | the tool's example; the author's right answer: wrong | Pre-Flight blocks | – |
+| dividePolynomial | dividend, divisor | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| longDivision | dividend, divisor | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| syntheticDivision | dividend, candidateRoot | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| multiplyPolynomials | leftBinomial, rightBinomial | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| addSubtractPolynomials | operation, firstPolynomial, secondPolynomial | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
+| solveInequality | factors, relation | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 1 of 6 |
+| solveRadicalEquation | radicalEquation | Pre-Flight blocks | Pre-Flight blocks | 4 of 8 | never reached | Pre-Flight blocks | 4 of 8 |
+| complexOperations | complex.z, complex.w, complex.operation | Pre-Flight blocks | Pre-Flight blocks | 2 of 14 | never reached | Pre-Flight blocks | 0 of 14 |
+| analyzeComplex | complex.z | **accepted** | **accepted** | 0 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| exponentialLogBridge | base, exponent | **accepted** | **accepted** | 4 of 4 | the tool's example; the author's right answer: wrong | Pre-Flight blocks | 0 of 4 |
+| solveExponential | equation.base, equation.m, equation.c, equation.rhs | Pre-Flight blocks | Pre-Flight blocks | 2 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
+| solveLogarithmic | equation.base, equation.m, equation.c, equation.result | Pre-Flight blocks | Pre-Flight blocks | 2 of 8 | never reached | Pre-Flight blocks | 0 of 8 |
+| analyzeTransformations | function | Pre-Flight blocks | Pre-Flight blocks | 6 of 8 | never reached | Pre-Flight blocks | 6 of 8 |
+| constructLine | line.m, line.b | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| modelingLab | labDefinition | Pre-Flight blocks | Pre-Flight blocks | 2 of 4 | never reached | Pre-Flight blocks | 2 of 4 |
+| proveConstantRate | rows | Pre-Flight blocks | Pre-Flight blocks | 0 of 2 | never reached | Pre-Flight blocks | 0 of 2 |
+| interpretExpressionMeaning | expressions, choiceBanks | Pre-Flight blocks | Pre-Flight blocks | 0 of 15 | never reached | Pre-Flight blocks | 0 of 15 |
+| connectLinearRepresentations | source | Pre-Flight blocks | Pre-Flight blocks | 0 of 4 | never reached | Pre-Flight blocks | 0 of 4 |
+| locateMatrixElements | matrices, targets | Pre-Flight blocks | Pre-Flight blocks | 5 of 11 | never reached | Pre-Flight blocks | 5 of 11 |
+| operateOnMatrices | matrices, operation, left, right | Pre-Flight blocks | Pre-Flight blocks | 9 of 14 | never reached | Pre-Flight blocks | 9 of 14 |
+| writeMatrixEquation | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| solveMatrixEquation | equations | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| completeSingularSystem | equations, targets | Pre-Flight blocks | Pre-Flight blocks | 1 of 6 | never reached | Pre-Flight blocks | 1 of 6 |
+| simplifyRadical | radical.radicand | Pre-Flight blocks | Pre-Flight blocks | one field only | never reached | Pre-Flight blocks | – |
+| radicalToExponent | radical.base, radical.power, radical.index | Pre-Flight blocks | Pre-Flight blocks | 4 of 6 | never reached | Pre-Flight blocks | 4 of 6 |
+| exponentToRadical | rationalExponent.base, rationalExponent.numerator, rationalExponent.denominator | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
+| selectMultiple | options, correctChoices | Pre-Flight blocks | Pre-Flight blocks | 0 of 6 | never reached | Pre-Flight blocks | 0 of 6 |
+| chooseFromDropdown | sentence, dropdowns | Pre-Flight blocks | Pre-Flight blocks | 1 of 8 | never reached | Pre-Flight blocks | 1 of 8 |
+| placeTiles | tiles, lines, boxes | Pre-Flight blocks | Pre-Flight blocks | 1 of 9 | never reached | Pre-Flight blocks | 1 of 9 |
+| matchTableGrid | columns, rows | Pre-Flight blocks | Pre-Flight blocks | 1 of 7 | never reached | Pre-Flight blocks | 1 of 7 |
+| operateOnFunctions | f, g, operations | import refuses | import refuses | 12 of 22 | never reached | import refuses | 12 of 22 |

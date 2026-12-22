@@ -48,6 +48,10 @@ const READ = {
   intervalNumberLine: { intervals: ['min', 'max', 'from', 'to', 'lower', 'upper', 'minClosed', 'maxClosed', 'label'] },
 };
 
+// `minInclusive: false` is not read, and the endpoint is open without it: a
+// field that says "no" loses nothing.
+const saysSomething = (value) => value !== undefined && value !== null && value !== false && value !== '';
+
 /** Names inside the question's data objects that nothing reads, as `functionSpec.vertexX` or `factors[0].zero`. */
 export const unreadSpecFields = (question) => {
   if (!isObject(question)) return [];
@@ -56,7 +60,7 @@ export const unreadSpecFields = (question) => {
     const value = field.split('.').reduce((source, name) => source?.[name], question);
     const specs = Array.isArray(value) ? value.map((spec, index) => [spec, `${field}[${index}]`]) : [[value, field]];
     return specs.flatMap(([spec, at]) => (isObject(spec)
-      ? Object.keys(spec).filter((name) => !names.includes(name)).map((name) => `${at}.${name}`)
+      ? Object.keys(spec).filter((name) => !names.includes(name) && saysSomething(spec[name])).map((name) => `${at}.${name}`)
       : []));
   });
 };

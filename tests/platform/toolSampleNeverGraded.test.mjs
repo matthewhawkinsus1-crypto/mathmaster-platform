@@ -149,6 +149,9 @@ test('a misspelt number inside the data is named where the tool has an agreed va
   assert.equal(found?.severity, 'warning');
   assert.match(JSON.stringify(found), /`function\.hh` is not read\. Check the spelling/);
   assert.deepEqual(unreadSpecFields({ type: 'functionInvestigation2', function: { type: 'quadratic', a: 1, hh: 3 } }), ['function.hh']);
+  const interval = (closed) => ({ type: 'intervalNumberLine', intervals: [{ min: 1, max: 5, minInclusive: closed }] });
+  assert.deepEqual(unreadSpecFields(interval(true)), ['intervals[0].minInclusive'], 'the closed end the author asked for would be open');
+  assert.deepEqual(unreadSpecFields(interval(false)), [], 'an open end is what the tool draws without it');
   assert.deepEqual(unreadSpecFields({ type: 'multiAnswer', function: { anything: 3 } }), [], 'a tool not on the list is not judged');
 });
 
