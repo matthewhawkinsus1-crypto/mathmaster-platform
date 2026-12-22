@@ -1,4 +1,4 @@
-4866c23f4852a1613879d2a2568fda1beb0520364b1490a59fa68ba72b9b5afe  ./README.md
+b1ca3d2a1594c84218bfba4080e455779df83256cac38c1666e8ee7da80f1000  ./README.md
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
 ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt
@@ -60,6 +60,11 @@ b9de2baf5d76e6e3b797603eb9ce170cf155da39f43d23d4974bbaa245c09c0b  ./r5/emulators
 7aadc767dc8c28440dfaa79f3a0f1c7b2465b7c3c64d36194f24aa2da80e1d77  ./r5/old-base/emulators.txt
 f6d98a7f44f9b0a50ac653ffe16207c00ac2e6158e2fa99cd179bc241324e644  ./r5/old-base/ledger.txt
 94dda252b994d79322be8d3167ab587fa9240a6a8371a023abe1c72281965f3d  ./r5/old-base/mutations.txt
+8f05990b7914b2e99f8af89dd46d7e58a444a166dd8819a6d2e6e6f7f092d4cd  ./r6-on-630dbeb6/R6.patch
+9cad82099144aba677469c03e03a88e6281b0ebe01887bba14886f3c3f6ee883  ./r6-on-630dbeb6/emulators.txt
+e96acdaba9c61f8e4485157d4e4284d9091844469b77b8cefe2adc0f626de004  ./r6-on-630dbeb6/ledger-against-main.txt
+540b4fe717d984e5c3ddeddca71604e4451b1ec6350dfa17e0c0cb402ecaa2b7  ./r6-on-630dbeb6/ledger-against-parent.txt
+adc9b71df82896068c5fdbb123675827e0062acbaa2546fdec7b85e04665ab66  ./r6-on-630dbeb6/mutations.txt
 491adfd0a62e63a09280ec832e13e00df7918b308fde54d7ed7a32d39863c1c0  ./r6-on-claims-tip/R6.patch
 15f2cbb44ba06736a6e266c184c24469fc951ab0aaab3dedba118699c5770586  ./r6-on-claims-tip/emulators.txt
 aa59cf951998b8df4e57ffc5b35fbba23e9ff1b4a3fa45665eba81a1f0961ac7  ./r6-on-claims-tip/ledger-against-main.txt

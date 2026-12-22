@@ -4,30 +4,26 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 ## Where this stands (2026-12-22)
 
-**R5 and R6 are re-cut on the lead's claims tip and GATED GREEN there** (the sections "R5 on the claims tip" and "R6 on the claims tip"). R7 is restacked on R6 and **NOT YET GATED**. The lead has said one more round onto `main` is coming; the three cuts are re-applied on that tip once, so each is kept as a patch that says its base.
+**The stack is re-cut once on the lead's new claims tip, in the owner's calendar's order: R6, R6-T, R5, R7** (the lead's rulings, 22 December, 09:19 and 09:22 UTC). The tip is `claude/pr-district-claims` `630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7` (tree `8a1d95f57ca542a99748bc1e33a6c74fec688cdd`), which has `main` `d9b7ad8b57e4` inside it, R1 to R4 and the four fixes R5-PRE to R5-PRE4. Each patch gets its own full gate there, one at a time, and is delivered after it.
 
-| Patch | What it is | State |
+| Patch | What it is | State on the new tip |
 | --- | --- | --- |
-| R5-PRE, R5-PRE2 | the sign-in fault R5 showed, and three more callables that refuse first | **on `main`** (#864). [`r5-pre/`](r5-pre/README.md), [`r5-pre2/`](r5-pre2/README.md) |
-| R5-PRE3 | the batch deletion started for no district is refused before the deletion | **on `main`** (#876); audit four: TAKE, nothing owed. [`r5-pre3/`](r5-pre3/README.md) |
-| R5-PRE4 | two operator tools start their writes for the district they name | **on `main`** (#882); audit four: TAKE, nothing owed. [`r5-pre4/`](r5-pre4/README.md) |
-| **R5** | `claimRequired` on, one commit | **GATED GREEN on `claude/pr-district-claims` `7d8dd99b` + R5-PRE3 + R5-PRE4.** [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch). It goes to the owner only after R6's gate (the lead's ruling). **It can lock the root administrator out; see its operator's steps.** |
-| **R6** | `scopeJobWalks` on, one commit on R5 | **GATED GREEN on R5.** [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), sha256 `491adfd0…c1c0`, tree `7d350a40…`. Its Sunday 10 January step is the owner's Q145 option a. Audit four: TAKE WITH CHANGES (row `72586b2b7`), nothing that ships changes: the index check is now in its operator's steps; the two tests are R6-T |
-| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | written, six mutations red on its two unit files; **NOT YET GATED**, not yet in this folder. The lead's ruling (22 December, 09:16 UTC): it is not gated on this tip; it is applied once on the lead's next claims tip, between R6 and R7, and gated there |
-| R7 | `knownDistrictsFromRecords` on, one commit on R6-T | restacked; **NOT YET GATED** |
+| **R6** | `scopeJobWalks` on, one commit on the tip, without R5 | **GATED GREEN.** [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), sha256 `8f05990b…d4cd`, tree `4277120e…`. Record: "R6 on `630dbeb6`" below |
+| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | cut (tree `e979f806…`), six unit mutations red; **NOT YET GATED** (its gate is running) |
+| R5 | `claimRequired` on, one commit on R6-T | cut (tree `5f6488ae…`); **NOT YET GATED** |
+| R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **NOT YET GATED** |
 
-`refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
+The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#876), R5-PRE4 (#882). `refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
 
-Everything from "R5 on `main` `f3156b0b3`" downward is the record of earlier bases. It is kept for the measurement, the administrators table and the reasoning, which have not changed; its hashes and its operator line numbers are superseded by the section "R5 on the claims tip". The old R6 section there is superseded by "R6 on the claims tip"; the R7 section is rewritten when R7 is gated.
-
-**The order changes at the next re-cut (the lead's ruling, 22 December, 09:19 UTC).** The owner's accepted calendar releases R6 on Saturday 9 January, the rules and their flag on Monday 11 January, and R5 after that. So on the lead's next claims tip the stack is cut once in that order: **R6** (on the R4-and-claims tip, without R5), **R6-T**, **R5** (on R6-T), **R7**, one full gate per patch, each record saying what it must not be merged without (R6: R1 to R4 and the fixes as they apply; R5: also the rules promotion live and the flag reading enforced). The records below are of the cuts in the old order, R5 then R6: what each switch does, its measurements and its operator's steps stand; the hashes, the bases and "assumes R5 on" in R6's record do not.
+**The earlier cuts, in the old order (R5, then R6, then R7 on the claims tip `7d8dd99b`), were each gated green and are superseded by the cuts above:** R5 (tree `23cc8ecc…`), R6 (tree `7d350a40…`, audit four: TAKE WITH CHANGES, row `72586b2b7`, nothing that ships changes) and R7 (tree `b07ea99f…`: platform and tools 24,086 tests, 24,082 pass, 0 fail, 4 skipped; lint 699 as its parent; build byte-identical; 277 functions identical; ledger against its parent exit 0; all 38 emulator suites exit 0, 1,569 of 1,569; one run, 07:45 to about 09:40 UTC on 22 December). Their sections are kept below for what each switch does, the measurements and the operator's steps, which stand; their hashes, bases and "assumes R5 on" in the old R6 record do not.
 
 ## What is in this folder
 
 | Folder | What it is |
 | --- | --- |
-| `r5-on-claims-tip/` | **The current `R5.patch`** and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
-| `r6-on-claims-tip/` | **The current `R6.patch`** and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
+| `r6-on-630dbeb6/` | **The current `R6.patch`** (on the new claims tip, without R5) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite. |
+| `r5-on-claims-tip/` | The earlier `R5.patch` (old order, superseded) and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
+| `r6-on-claims-tip/` | The earlier `R6.patch` (on R5, superseded) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
 | `r5-pre3/`, `r5-pre4/` | The third and fourth fixes beneath R5, each with its own record. |
 | `r6-q107-measurement/` | The weekly Path grades job run twice for a published week, measured on the emulator. |
 | `r5/` | The superseded `R5.patch` (on `main` `f3156b0b3`) and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. `r5/old-base/`: the same for the cut on the old base. |
@@ -40,7 +36,92 @@ Everything from "R5 on `main` `f3156b0b3`" downward is the record of earlier bas
 
 The earlier `candidates/` folder is removed. Its three patches were cut on a base the first-release lane has since re-cut; the branch history keeps them.
 
-## R5 on the claims tip: `claimRequired` (GATED GREEN, 2026-12-22)
+## R6 on `630dbeb6`: `scopeJobWalks`, cut before R5 (GATED GREEN, 2026-12-22)
+
+| | |
+| --- | --- |
+| Base, said exactly | `claude/pr-district-claims` `630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7`, **tree `8a1d95f57ca542a99748bc1e33a6c74fec688cdd`** (`main` `d9b7ad8b57e4` is inside it; R4 beneath it is `dff5b9b0ae8b`) |
+| Patch | [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), one commit, 23 files |
+| sha256 of the patch | `8f05990b7914b2e99f8af89dd46d7e58a444a166dd8819a6d2e6e6f7f092d4cd` |
+| Tree after it | `4277120e9a69885a79aabafcb649415ab9f37834` |
+| Commit, as `git am --committer-date-is-author-date` builds it on the base | `b688272b69d82f07394b387d81270d16757d8ef3` (this lane's working commit of the same tree was `517a571b…`; the tree is the check) |
+| Must not be merged without | R1, R2, R3 and R4 (all inside the base). It is cut on the claims tip, so it applies on that tip. It does not need R5 |
+| Switches it assumes on | `stampNewWrites`, `dualWriteDistrictSettings` (R1); `issueDistrictClaim`, `requestDistrictFromAccount` (R2); the browser's `BROWSER_CARRIES_DISTRICT` (R3) and `QUERIES_ASK_BY_DISTRICT` (R4). Off: `claimRequired`, `knownDistrictsFromRecords`, `refuseInactiveDistrict` |
+
+**To rebuild:**
+
+```
+git worktree add --detach /tmp/r6 630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7
+cd /tmp/r6 && git am --committer-date-is-author-date <this folder>/r6-on-630dbeb6/R6.patch
+git rev-parse HEAD^{tree}    # 4277120e9a69885a79aabafcb649415ab9f37834
+```
+
+Done by this lane in a new worktree: that tree.
+
+**One switch and nothing else in what ships.** Outside `tests/` and `docs/` the patch touches one file, `functions/shared/districtTenancy.mjs` (8 lines added, 4 taken out): `scopeJobWalks: false` to `true`, and two comments. The other 22 files: 10 platform test files (one a new helper, `tests/platform/helpers/jobWalksNotScoped.mjs`), 9 emulator test files, the ledger record, its note, and one row of the switches table.
+
+### What changed from the cut audit four read (sha256 `491adfd0…c1c0`, tree `7d350a40…`, on R5)
+
+The switch line, the guard and the switch's own comment are the same. What differs, file by file (the two cuts' diffs compared):
+
+- `functions/shared/districtTenancy.mjs`: one comment only. The sentence that lists the releases no longer says "R5 turns on claimRequired", because R5 is not beneath this cut; it now ends "R6 turns on scopeJobWalks (…); the rest are off: a caller needs no claim."
+- 8 files are the same change as before, byte for byte: `jobWalkScope`, `districtJobWalksSwitch`, the switches table row, and five emulator test files.
+- 14 files differ, all tests, the ledger record and the note, and all for one reason: the earlier cut stood on R5 and used R5's helper (`tests/platform/helpers/claimNotRequired.mjs`) and R5's shipped values. Here `jobWalksNotScoped.mjs` carries its own stand-in; `districtStamping`, `districtReadiness`, `demoPeopleWriter`, `districtJobs`, `classroomReconcileRuns` and the wrapped-functions proof name `claimRequired` as off; the ledger record has R6's entries only (one key changed with the comment); the note says "cut before R5".
+- `tests/integration/districtJobs/districtJobs.test.mjs` runs 20 cases here, not 21: the case that was R5's is not in this cut.
+
+### The guard
+
+As in the earlier record below ("R6 on the claims tip"): on `main`, not re-cut, needs four switches and a zero count, and does not ask for `claimRequired`. This cut is the proof that it does not: R6 is gated here with `claimRequired` off.
+
+### What a person in the current district sees change
+
+**Nothing**, once the readiness lines in the operator's steps read READY. The measurements are those of the earlier record below, run again on this tree: every case of every wrapped function twice more over a stamped database, nothing differing; 14 of the 16 scheduled jobs in the emulators changing the same records and asking the same queries with the district added; the built site byte-identical to the base's.
+
+### The gate, with numbers (tree `4277120e9a69885a79aabafcb649415ab9f37834`, every check on that tree)
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`) | 24,142 tests: 24,138 pass, 0 fail, 4 skipped |
+| Lint (`npm run lint`) | exit 0, 700 warnings; the base has 700. No new warning |
+| `npm run build`, same build stamp as the base's build | exit 0; all 783 files of `dist/` byte-identical to the base's |
+| First load (`npm run check:first-load`) | exit 0, within its baseline; the files it measures are the base's, byte for byte |
+| `npm run build:firebase` | exit 0 |
+| Functions manifest against the base | exit 0: 277 functions, every definition identical |
+| Switch ledger, R6 against its parent (`630dbeb6…`) | exit 0: 1 file, 4 hunks, a 1, c 3, none unexplained, none without a box ([`r6-on-630dbeb6/ledger-against-parent.txt`](r6-on-630dbeb6/ledger-against-parent.txt)) |
+| The 38 emulator suites, one at a time (the `npm run` lines of `.github/workflows/full-platform-suite.yml`) | **all 38 exit 0: 1,564 tests, 1,564 pass.** `test:rules` 422 of 422, `test:challenge-finish` 675 of 675, `test:district-jobs:emulator` 20 of 20, `test:two-district-rehearsal:emulator` 28 of 28, `test:callable-boundaries:emulator` 81 of 81, `test:line-graph-launch:emulator` 4 of 4. One line per suite: [`r6-on-630dbeb6/emulators.txt`](r6-on-630dbeb6/emulators.txt) |
+
+**The run was stopped once and carried on; said plainly.** It started at 09:44 UTC. This machine stops a background run at two hours, and this run also built the base first, so it was stopped at 11:44 UTC with 34 of the 38 emulator suites done (all exit 0) and the 35th under way. The four not finished (`test:line-graph-launch:emulator`, `test:warmup-reopen:emulator`, `test:secure-exam-auto-finalize`, `test:callable-boundaries:emulator`) were then run, each from its start, on the same worktree: all exit 0. No suite failed and none was run again after a failure. The worktree was clean at the end, on the commit it started on.
+
+**Which base the ledger run used.** Against its parent: exit 0. Against `main` it exits 1 (1 hunk without a box, 2 recorded hunks gone: [`r6-on-630dbeb6/ledger-against-main.txt`](r6-on-630dbeb6/ledger-against-main.txt)), as it must while R1 to R4 are not on `main`. That run is owed at a `main` that has the stack.
+
+### Mutations (on this tree)
+
+| Mutation | Tests that turn red |
+| --- | --- |
+| R6-M1: the switch back off (`scopeJobWalks: true` to `false`) | `districtStamping` (1), `jobWalkScope` (1), `districtJobWalksSwitch` (1), `switchLedger` (1) |
+| R6-M2: the wrapped functions' proof no longer stamps its database | `districtWrappedEntry` (1), `districtWrappedDiscipline` (1) |
+| R6-M3: the scope is never applied (`functions/lib/jobWalkScope.js` returns null always) | `jobWalkScope` (4) |
+| R6-M4: a walked collection dropped from the guard's list (`weeklyPathClassroomConfig`) | `districtJobWalksSwitch` (1) |
+
+Each file was put back after its run. The runs: [`r6-on-630dbeb6/mutations.txt`](r6-on-630dbeb6/mutations.txt).
+
+### NOT RUN
+
+- The ledger against a `main` that has R1 to R4: there is no such `main` yet.
+- The browser suites (Playwright) and any check on a real device.
+- Google itself: the by-hand run's command in the operator's steps is Google's, not `main`'s, and was not run.
+- Anything against a real Firebase project. Nothing was deployed. Nobody ran the operator's steps.
+- R6-T's tests are not in this patch; they are the next commit, gated on its own.
+
+### The operator's steps for R6
+
+They are the steps written under "R6 on the claims tip" below ("The operator's steps for R6. Nobody has run these."), final, with these three things said for this cut:
+
+1. **R6 is released before R5.** Nothing in its steps waits for `claimRequired`. Readiness lines 3, 9, 10 and 11 must read READY; line 11 is read on or after Wednesday 6 January 2027, after that day's classes (the owner's answer).
+2. **The seven indexes are a hard stop**, as written there: each of the seven named in the table must be listed as built in the project before the release, or a scoped walk fails with FAILED_PRECONDITION.
+3. **The way back** is the same: the switch off and the functions released again; a walk that is not scoped needs no index.
+
+## R5 on the claims tip: `claimRequired` (the old order's cut, gated green 2026-12-22; superseded by the re-cut on R6-T)
 
 This is the current R5. One more re-apply is coming (the lead's next round onto `main`); the patch says its base so that it can be applied there once.
 
@@ -193,7 +274,7 @@ node scripts/release-firebase.mjs --whats-live
 3. Readiness lines 21, 23 and 24 READY with `--expect claimRequired=true`: in the operator's steps.
 4. The `INITIAL_TEACHER_EMAILS` hand check: in the operator's steps.
 
-## R6 on the claims tip: `scopeJobWalks` (GATED GREEN, 2026-12-22)
+## R6 on the claims tip: `scopeJobWalks` (the old order's cut on R5, gated green 2026-12-22; its hashes are superseded by "R6 on `630dbeb6`", its operator's steps stand)
 
 | | |
 | --- | --- |
