@@ -91,19 +91,31 @@ copy). `told-plainly-proposal.md` and `test-next-while-offline-design.md` stay p
 
 ## Polish notes
 
-The new student view has its own list, in `new-student-view.md`.
+Raised only, newest at the top. "Demo school" is the made-up fixture school on local builds and emulators.
 
-Raised only. Things seen in passing that fall short of a finished product.
-
-| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-| --- | --- | --- | --- |
-| Any classwork, Warm-Up or exit ticket question that is an equation to solve | An empty pale rounded square under the title "Literal Equations", above the answer box (`shots/words3-warmup-with-and-without.png`) | It looks like a picture that did not load | Every student |
-| The same questions | The title "Literal Equations" over "Solve 2y = 10 for y." | It is the lesson tool's name, not something a student needs | Every student |
-| Answer box, the same questions | The gray words "type expression for y" | No capital letter; it asks for an expression where the answer is a number | Every student |
-| Exit ticket, on opening | "The exit ticket is open now" with "Start the exit ticket" above the exit ticket already open, and a pop-up saying "start now" as well | Three invitations to do what the student is doing | Every student, every exit ticket |
-| Exit ticket | "Answer all 1 question before the timer reaches zero." | "all 1 question" | Every one-question exit ticket |
-| The bar over the question | "Exit ticket (DOL)" | DOL is staff shorthand | Every student |
-| Any page with the large-text support | The toolbar's words double in size and take two rows; the question stays small (findings 18 and 23) | The support enlarges the wrong things | Students with that support |
-| Any question while offline | "Device reporting unavailable (callable-internal); locally saved work is unchanged." (finding 7) | An engineer's sentence | Every student who loses Wi-Fi |
-| Test, "Submit test" while offline | One word: "internal" (finding 16) | An error code | Every student who loses Wi-Fi |
-| The sign-in page | "guided notes, interactive graphing and daily exit tickets (DOL) — on whatever device is in front of you." | Selling words on a page students see daily | Every student |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A Warm-Up question after the Warm-Up closed, for a student with large text: open the assignment's Warm-Up | The sentence saying it is closed sits underneath the toolbar, which is two rows tall. The student sees only an answer box and "Next question" | yes | student | `src/app/student/assignmentWorkspaceView.jsx:1505` (the words); the toolbar covers them | demo school, main `32a5b9bb` |
+| The same closed Warm-Up, any student | The answer box still looks open: bright blue border, cursor-ready, "type expression for y", though nothing can be sent | no | student |  | demo school, main `32a5b9bb` |
+| A question left alone for 2 minutes | A dark page and "Are you still working?" in red, over work already marked "Question complete" | no | student | `src/app/student/studentShellViews.jsx:265` | demo school, main `32a5b9bb` |
+| New student view: Home, and every place | Two sets of navigation at once: the new rail, and six coloured buttons for the same six places (`shots/new-view-home.png`) | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: the rail beside the page | One place, two names: My Path and My Math Path, Rewards and My Rewards, Tests and Tests & Exams | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: Home | "All work saved" twice, top right and under the buttons | no | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: Grades, My Path, Rewards | The page's name two or three times: top bar, the way back, the page's own title (`shots/new-view-my-path.png`) | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: Home, Rewards | The student's name and period in the dark bar and again in the page | no | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: top of every page | A white bar, a dark blue bar, then the page's own header: about 290 pixels of a 768 screen before Home's first useful line | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: My Path | Centred text on the left half, left-aligned labels below, and a page width unlike the other places | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: Grades | "What changed" and "Ways to raise your grade" are two boxes that touch, one title bold and one not | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| New student view: a lesson question | The top bar scrolls away as the question opens, so the way back is not on screen | no | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| Grades and Rewards, both views | "Your class is not connected to TEAMS yet." One district's gradebook, unknown to a visitor from another | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| Everywhere, both views | Coloured emoji beside drawn icons | no | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
+| Any question that is an equation to solve (classwork, Warm-Up, exit ticket) | An empty pale rounded square under the title, like a picture that did not load (`shots/words3-warmup-with-and-without.png`) | yes | student, visitor |  | demo school, main `53cb8403` or earlier today |
+| The same questions | The title "Literal Equations" over "Solve 2y = 10 for y.": the lesson tool's name, not the student's | yes | student, visitor |  | demo school, main `53cb8403` or earlier today |
+| The same questions, the answer box | "type expression for y": no capital letter, and it asks for an expression where the answer is a number | yes | student, visitor | `src/LiteralGrader.jsx:58` | demo school, main `53cb8403` or earlier today |
+| Exit ticket, on opening | Three invitations to do what the student is doing: "The exit ticket is open now", "Start the exit ticket", and a pop-up saying "start now" | yes | student, visitor |  | demo school, main `53cb8403` or earlier today |
+| Exit ticket with one question | "Answer all 1 question before the timer reaches zero." | yes | student, visitor | `src/app/student/assignmentWorkspaceView.jsx:984` | demo school, main `53cb8403` or earlier today |
+| The bar over an exit ticket question | "Exit ticket (DOL)": DOL is staff shorthand | no | student, visitor |  | demo school, main `53cb8403` or earlier today |
+| Any page with the large-text support on | The toolbar's words double and take two rows; the question stays the same size (findings 18 and 23) | yes | student, visitor |  | demo school, main `53cb8403` or earlier today |
+| Any question while offline | "Device reporting unavailable (callable-internal); locally saved work is unchanged." (finding 7) | yes | student | `src/app/student/assignmentWorkspaceView.jsx:1614` | demo school, main `53cb8403` or earlier today |
+| A Test, "Submit test" while offline | One word: "internal" (finding 16) | yes | student |  | demo school, main `53cb8403` or earlier today |
+| The sign-in page | "interactive graphing and daily exit tickets (DOL) — on whatever device is in front of you.": selling words on a page students see daily | no | student, visitor |  | demo school, main `53cb8403` or earlier today |
