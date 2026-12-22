@@ -119,7 +119,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Twelve SERIOUS findings, 21 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Fourteen SERIOUS findings, 21 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -524,6 +524,18 @@ still in its row but its line is not drawn until the row is edited. Seen on the 
 
 **Not covered:** phones in a colour choice; an unusual window size; the tile and table questions after marking; graph lines other than the
 calculator's first colour.
+
+# Seventh part: two supports that do not do what they say (22 December 2026, 16:13 UTC)
+
+Main `53cb8403cfd7`. In-memory harness, made-up students. "Larger text" was ticked on the teacher's support profile editor, and "Inclusion / support status" by itself in a second run.
+Shared by the current and new student views unless their code differs: the question runtime is the same.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F37 | SERIOUS | none by itself (browser zoom still works, 1.4.4) | **SHOWN.** "Larger text" does not enlarge the question. Classwork, practice, Warm-Up, exit ticket, STAAR view: task 17 px without and with it, answer box 24 and 24, Submit 16 and 16, choices 16 and 16. The toolbar goes 13.3 to 25.9 px (two 120% wrappers nest). Secure test: nothing changes. My Math Path: the card's base goes 18 to 21.24 px and no word changes. **The support evidence report still says "Larger text — provided", "Recorded by MathMaster"** for the assignment. At 125% in a 1366 by 633 window the bigger toolbar covers 30% of the exit ticket's answer box as it opens; without the support it covers none. Picture: `review-accessibility/f37-larger-text-off-above-on-below.png` (off above, on below) | Students whose plan has larger text, and every student marked inclusion; teachers who rely on the report | Scale `--mm-px` itself on the wrapper (`App.css:353`; `PathSupportBar.jsx:42` for My Math Path), once and not nested, and give the secure test the same wrapper. A guess at the fix, not tried |
+| F38 | SERIOUS | 1.4.3 | **SHOWN**, light theme. My Math Path with "High contrast": the card is painted black and its inherited text white, but its inner boxes stay white. The letters **A, B, C, D on the choices are white on white, 1:1**; the label above the answer is `#3c4043` on black, 2.01:1; "Language tools" 3.47:1. The dark theme has none of these. The supports were given to the page as the server names them, not through the teacher's editor. Picture: `review-accessibility/f38-path-high-contrast-letters-gone.png` | Students whose plan has high contrast, and every student marked inclusion, on My Math Path | Set the colour tokens inside the card, not `background` and `color` alone (`PathSupportBar.jsx:49-53`) |
+
+Not checked: high contrast elsewhere; Live Challenge; phones; other question types.
 
 # Comparison, all parts
 
