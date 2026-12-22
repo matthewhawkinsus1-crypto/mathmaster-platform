@@ -132,8 +132,8 @@ test('quotation marks that cannot be read for sure block the row: never a cut-of
     assert.match(rows[0].reason, /quotation marks that cannot be read for sure/, text);
     assert.equal(preview(rowsToPasteBack(rowsNotCreated(rows)))[0].status, 'blocked', `still blocked when pasted back: ${text}`);
   }
-  // A whole tab line wrapped in quotation marks is not a quoted cell.
-  assert.ok(preview('"1500123\tJordan\tWilliams"').every((row) => row.status === 'blocked'));
+  // A tab line is not comma-quoted, however its commas and quotes fall.
+  assert.equal(preview('1500123\tJordan\tLee,"Williams"')[0].status, 'blocked');
   const long = `1500123,${'a , '.repeat(40)}"`;
   const before = Date.now();
   assert.equal(preview(long)[0].status, 'blocked');
