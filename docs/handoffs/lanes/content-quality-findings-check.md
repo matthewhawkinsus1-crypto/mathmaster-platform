@@ -4,9 +4,12 @@ The review checked: `claude/lane-review-content-quality` @ `aefdaa488ee0`, `docs
 The product: main at `dc3ce3280`, and again at `89f122214` (after #888). The reported slips gave the same verdicts on both.
 This is a check only. No question, grader or lesson was changed.
 
-**So far: rows 1 to 20. 12 CONFIRMED, 8 DIFFERENT, 0 REFUTED. Rows 21 to 41 follow.**
+**All 41 rows: 27 CONFIRMED, 13 DIFFERENT, 1 REFUTED (row 31).**
 
-"DIFFERENT" here never means the slip is not real: every input the review gives was reproduced. It means the list of questions, or the reason, is wider or narrower than the row says.
+- Rows 1 to 20: 12 confirmed, 8 different.
+- Rows 21 to 41: 15 confirmed, 5 different, 1 refuted.
+
+"DIFFERENT" never means the slip is not real: every input the review gives was reproduced. It means the list of questions, or the reason, is wider or narrower than the row says.
 
 ## How it was checked
 
@@ -18,14 +21,15 @@ My own scripts, in `content-quality-findings-check/` (none of the review lane's 
 
 "Wrong" below means not held, and refused by both; "right" means accepted by both. The screen and the server never disagreed. First, every multi-answer key in the 1,729 questions was put through the same path: none was refused, so a "wrong" is not my harness.
 
-I also typed the main slips, key by key, into the product's math editor in a real browser and graded what it sent (`typed-in-editor.mjs`). They gave the same verdicts.
+I also typed the main slips, key by key, into the product's math editor in a real browser and graded what it sent (`typed-in-editor.mjs`). They gave the same verdicts, with one exception: row 31.
 
 | Script | What it covers | Exit code |
 |---|---|---|
 | `rows-01-20.mjs` | rows 1 to 6, 8 to 11, 13 to 20 | 0 |
 | `row-07.mjs` | row 7, all 16 questions with a point of the student's own | 0 |
 | `row-12-units.mjs` | row 12, all 124 boxes of list U, and my own scan | 0 |
-| `scan-rules.mjs` | how wide each rule goes over all 57 lesson files, and trials of data-only fixes | 0 |
+| `rows-21-41.mjs` | rows 21 to 41, the two tool rows included | 0 |
+| `scan-rules.mjs` | how wide the rules of rows 5 to 17 go over all 57 lesson files, and trials of data-only fixes | 0 |
 | `typed-in-editor.mjs`, `unit-words-in-editor.mjs` | the same entries typed in the real editor | 0, 0 |
 
 Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file beside each one. Run one with `MM_ROOT=<a checkout of main with node_modules> node <script>`. Row 12 also needs `MM_REVIEW=<the review's report>`. The two editor scripts need `npx vite --port 5199 --strictPort` running in that checkout.
@@ -101,3 +105,58 @@ For that reason the review's second option is the better one: hold any number bo
 2. **Code, the rest.** m3t2l2-cw-2 and m3t2l2h-cw-2 take `125x+105y=3000`, and q30 would still take `2x+8y=-38`, because a whole multiple of a standard form is accepted on purpose (`answerEquivalence.mjs:2315`). m3t2l4h-p-16 takes any form because inequalities have no form rule at all (the same line as row 5).
 
 Of the 34 equation boxes I found that name a form, 14 accept another one; the other 20 check it.
+
+## Rows 21 to 41
+
+| Row | Verdict | What I saw |
+|---|---|---|
+| 21 | **CONFIRMED** | `b>=21` and `b>=421` are wrong. A judgment: hint 3 says only whole numbers of items can be sold, but the lesson keeps the exact boundary. The review marked it UNSURE. |
+| 22 | **CONFIRMED** | In both lessons. It works both ways: with the two equations swapped, the whole question is right. No other question has this fault (76 pairs of boxes tried). |
+| 23 | **CONFIRMED** | 24, 26 and 24.9 are wrong. The lines cross at 24.87, and the axis is marked every 4 pounds. |
+| 24 | **CONFIRMED** | `8x+12y=9.5(x+y)` is wrong; `8x+12y=9.5(20)` is right. |
+| 25 | **CONFIRMED** | In both lessons (m4t1l1h-pr-8 too). `1/2x` and `(1/2)x` are right. |
+| 26 | **DIFFERENT, wider** | Eight questions, not two: tg-u2-q2 and tg-u2-q5 in both Thanksgiving packets, and **dol3-review-q03 and q05 in both DOL3 reviews**. Each time the true signs are wrong and the signs of the opposite direction are right. |
+| 27 | **DIFFERENT, wider** | Four questions: tg-u3-q4 in both packets, and **dol3-review-q11 in both DOL3 reviews** (regression value 76.37; 75, 77 and 78 are right). |
+| 28 | **CONFIRMED** | `x^1.5` and `x^(6/4)` are wrong, straight after `1.5` and `6/4` are right. |
+| 29 | **DIFFERENT, wider** | Every one of the 39 boxes keyed by a sum that asks for a simplified polynomial refuses it in brackets: 25 questions. The 49 such boxes with other settings all accept it. |
+| 30 | **CONFIRMED** | `4/(2y+1)` is wrong. |
+| 31 | **REFUTED** | The text `(-infinity, 5]` is refused, but a student cannot send it. The math editor these boxes use turns the word into ∞ as it is typed: `(-infinity,5]` is sent as `(-\infty,5]` and is **right**. So are `(-inf,5]` and `(-oo,5]`. The review graded plain text. The number-line tool takes the word too. No change is needed. |
+| 32 | **CONFIRMED** | `s/c=3` and `y/x=3` are wrong; `s/3=c` is right. A judgment, as the review says. |
+| 33 | **CONFIRMED** | All four boxes, also when built in the editor as a fraction inside brackets. |
+| 34 | **CONFIRMED** | `2^(4/6)` is wrong and `4^(1/3)` is right. |
+| 35 | **DIFFERENT, wider** | All 13 boxes keyed by a power whose exponent is a terminating decimal refuse the decimal: 12 questions, not two. They include the exit tickets a2r3-dol-2 and reh-dol-2. |
+| 36 | **CONFIRMED** | `√(2y^3x)`, `√(2(xy^3))` and `y√(2xy)` are wrong. The box above takes `2y^3x`. |
+| 37 | **CONFIRMED** | `y^3+z^3` is wrong. |
+| 38 | **CONFIRMED** | `x^2-5x+6` is wrong. The other labels with "(…), with … =" in these lessons do want only the missing part, so these two and row 40 are the odd ones out. |
+| 39 | **DIFFERENT, wider** | The rule behind it: all 83 factored-form boxes with a factor like (x + 3) take it with numbers left to combine, such as `(x+4-1)`. Only fph-cw-6 leads students to it. |
+| 40 | **CONFIRMED** | `2/3` and `2^(4/6)` are wrong. |
+| 41 | **CONFIRMED** | In both lessons (the Step Algebra copy too). |
+
+### Data or code
+
+Line numbers are on main `89f122214`. My answer-form rules cover none of these rows.
+
+| Change | Rows |
+|---|---|
+| **Data: one more accepted answer** (tried; it works, and wrong answers stay wrong) | 21, 24, 25, 28, 30, 32, 34 (its `2^(4/6)` part only), 36, 37, 38, 40 |
+| **Data: a tolerance** (tried) | 23: `numericTolerance: 1` takes 24 to 26. 27: `predictionTolerance: 0.5` takes 22 and 22.4 only (76 and 76.4 in the DOL3 reviews). |
+| **Label, or data in part** | 41: an accepted answer takes only the exact order listed, so "(combine like terms)" in the label is safer. 35: "with a fraction exponent" in the label, or an accepted answer per box. |
+| **Reword the question, or code** | 22: taking the "any equation of this line" setting off does not help, because the two equations are whole multiples of each other (`answerEquivalence.mjs:2315`). Different ticket prices would remove the fault. |
+| **Code** | 26, 29, 33, the rule of 39, and refusing base 4 in row 34 |
+| **Nothing** | 31 |
+
+Where the code ones live:
+
+- **26:** `intervalTruth`, `functions/shared/toolMath/linearTableWorkbench/linearTableWorkbenchMath.mjs:74-81`. It always goes from the smaller x to the larger, while the panel's title keeps the order the student tapped (`src/tools/linearTableWorkbench/LinearTableWorkbench.jsx:349`). Titling the panel in x order would fix it without touching the grader.
+- **29:** `functions/shared/simplifiedPolynomialForm.mjs:285` treats a pair of brackets round the whole answer as grouping left undone. My complex-number rule already allows one outer pair, and this rule could do the same.
+- **33:** `functions/shared/simplestRadicalFormEquivalence.mjs:678` looks for a fraction standing as a factor but does not look inside its brackets. The comment above it says `(y⁴/x⁴)√x` should be read, so this is a plain bug.
+- **39:** `functions/shared/factoredPolynomialExpressionEquivalence.mjs:173` compares each factor by value. For fph-cw-6 alone, dropping `gradingMode: 'factoredForm'` refuses the unsimplified factor and still takes the factors in either order.
+- **25, 28, 35:** `simplestRadicalFormEquivalence.mjs:768` refuses a decimal against a key written with a fraction. That looks deliberate, so data or the label is the place to change it.
+
+## If only a few things are fixed
+
+1. **Units (row 12), 124 boxes:** hold the entry with "Write only the number". One place in the code, and it also covers the words the editor rewrites.
+2. **Unsolved inequalities (row 5), 37 boxes:** the student can copy the question back and be right.
+3. **Own point (row 7), 16 questions:** full marks with that step skipped.
+4. **Reversed row pairs (row 26), 8 questions, 4 of them in DOL3 reviews:** correct work is marked wrong, and wrong signs are marked right.
+5. **Data only:** rows 6, 10, 15, 16, 27 and the five DOL5 questions of row 17.

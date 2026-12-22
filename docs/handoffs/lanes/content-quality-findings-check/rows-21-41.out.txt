@@ -1,0 +1,399 @@
+
+=== 21. whole items: the next whole number
+  m3l3h-cw-6 · more · "An inequality for the numbers of items b for which candles earn MORE than popcorn" · key "b > 20" · inequality
+      "b>=21" -> wrong
+      "b>20" -> right
+      "21<=b" -> wrong
+      "b>=20" -> wrong
+      "b>21" -> wrong
+  m3l3-cw-6 · ineq · "An inequality for the number of boxes, b, in this region" · key "b>420" · inequality
+      "b>=421" -> wrong
+      "b>420" -> right
+      "b>=420" -> wrong
+  m3l3h-cw-6 · more · "An inequality for the numbers of items b for which candles earn MORE than popcorn" · key "b > 20" +["b>=21"] · inequality · DATA ONLY {"acceptedAnswers":["b>=21"]}
+      "b>=21" -> right
+      "b>20" -> right
+      "b>=20" -> wrong
+
+=== 22. the money box takes the ticket count
+  m3t2l2-cw-9 · money · "An equation for the money spent" · key "4x + 4y = 20" · equation
+      "x+y=5" -> right
+      "4x+4y=20" -> right
+      "4(x+y)=20" -> right
+      "y=5-x" -> right
+  m3t2l2-cw-9 · tickets · "An equation for the number of tickets" · key "x + y = 5" · equation
+      "4x+4y=20" -> right
+      "x+y=5" -> right
+      "y=5-x" -> right
+  the two swapped, whole question: true
+  m3t2l2h-cw-9 · money · "An equation for the money spent" · key "4x + 4y = 20" · equation
+      "x+y=5" -> right
+      "4x+4y=20" -> right
+      "4(x+y)=20" -> right
+      "y=5-x" -> right
+  m3t2l2h-cw-9 · tickets · "An equation for the number of tickets" · key "x + y = 5" · equation
+      "4x+4y=20" -> right
+      "x+y=5" -> right
+      "y=5-x" -> right
+  the two swapped, whole question: true
+  m3t2l2-cw-9 · money · "An equation for the money spent" · key "4x + 4y = 20" · equation · DATA ONLY {}
+      "x+y=5" -> right
+      "4x+4y=20" -> right
+      "4y+4x=20" -> right
+      "4(x+y)=20" -> right
+      "8x+8y=40" -> right
+  scan: 4 of 76 boxes
+     T2_L2_Solving_Systems_by_Substitution: m3t2l2-cw-9 money takes tickets's key x + y = 5, m3t2l2-cw-9 tickets takes money's key 4x + 4y = 20
+     T2_L2_Solving_Systems_by_Substitution_Honors: m3t2l2h-cw-9 money takes tickets's key x + y = 5, m3t2l2h-cw-9 tickets takes money's key 4x + 4y = 20
+
+=== 23. an estimate read from the graph
+  m3t2l2-cw-3 · potatoes · "Estimate from the graph: about how many pounds of potatoes, to the nearest whole pound?" · key "25" · number
+      "24" -> wrong
+      "25" -> right
+      "26" -> wrong
+      "24.9" -> wrong
+      "27" -> wrong
+  m3t2l2-cw-3 · onions · "Estimate from the graph: about how many pounds of onions, to the nearest whole pound?" · key "3" · number
+      "3" -> right
+      "3.1" -> wrong
+      "4" -> wrong
+  m3t2l2-cw-3 · potatoes · "Estimate from the graph: about how many pounds of potatoes, to the nearest whole pound?" · key "25" · number · DATA ONLY {"numericTolerance":1}
+      "24" -> right
+      "25" -> right
+      "26" -> right
+      "23" -> wrong
+      "27" -> wrong
+  graph: {"xMin":0,"xMax":6,"yMin":0,"yMax":32,"xStep":1,"yStep":4,"xAxisLabel":"Onions (pounds), x","yAxisLabel":"Potatoes (pounds), y","functions":[{"type":"line","m":-1.1904761904761905,"b":28.571428571428573},{"type":"line","m":8,"b":0}]}
+  Honors twin: none
+
+=== 24. value of the blend as 9.5(x+y)
+  m3t2l2h-pr-10 · value · "An equation for the total value of the blend" · key "8x + 12y = 190" · equation
+      "8x+12y=9.5(x+y)" -> wrong
+      "8x+12y=9.5(20)" -> right
+      "8x+12y=190" -> right
+      "-1.5x+2.5y=0" -> wrong
+      "4x+6y=95" -> right
+  m3t2l2h-pr-10 · value · "An equation for the total value of the blend" · key "8x + 12y = 190" +["8x+12y=9.5(x+y)"] · equation · DATA ONLY {"acceptedAnswers":["8x+12y=9.5(x+y)"]}
+      "8x+12y=9.5(x+y)" -> right
+      "9.5(x+y)=8x+12y" -> right
+      "8x+12y=190" -> right
+      "x+y=20" -> wrong
+
+=== 25. a decimal coefficient
+  m4t1l1-pr-8 · simplified · "Simplified" · key "x/2" · simplestRadicalForm
+      "0.5x" -> wrong
+      ".5x" -> wrong
+      "x*0.5" -> wrong
+      "1/2x" -> right
+      "(1/2)x" -> right
+      "x/2" -> right
+      "2x/4" -> wrong
+  m4t1l1h-pr-8 · simplified · "Simplified" · key "x/2" · simplestRadicalForm
+      "0.5x" -> wrong
+      ".5x" -> wrong
+      "x*0.5" -> wrong
+      "1/2x" -> right
+      "(1/2)x" -> right
+      "x/2" -> right
+      "2x/4" -> wrong
+  m4t1l1-pr-8 · simplified · "Simplified" · key "x/2" +["0.5x"] · simplestRadicalForm · DATA ONLY {"acceptedAnswers":["0.5x"]}
+      "0.5x" -> right
+      ".5x" -> right
+      "x/2" -> right
+      "2x/4" -> wrong
+  scan: 2 of 2 boxes
+     T1_L1-2_Properties_of_Integer_Exponents: m4t1l1-pr-8 simplified
+     T1_L1-2_Properties_of_Integer_Exponents_Honors: m4t1l1h-pr-8 simplified
+
+=== 28. x^1.5 and x^(6/4)
+  tgp-u10-4 · sum · "Same base, multiplying, so add the exponents: 1/4 + 5/4 =" · key "3/2" · number
+      "3/2" -> right
+      "6/4" -> right
+      "1.5" -> right
+  tgp-u10-4 · product · "x^(1/4) · x^(5/4), written as one power of x" · key "x^(3/2)" · simplestRadicalForm
+      "x^(3/2)" -> right
+      "x^1.5" -> wrong
+      "x^(1.5)" -> wrong
+      "x^(6/4)" -> wrong
+      "x√x" -> wrong
+      "√(x^3)" -> wrong
+  tgp-u10-4 · power · "(x^(2/3))^6, written as one power of x" · key "x^4" · expression
+      "x^(12/3)" -> right
+      "x^4" -> right
+  tgp-u10-4 · product · "x^(1/4) · x^(5/4), written as one power of x" · key "x^(3/2)" +["x^1.5","x^(6/4)"] · simplestRadicalForm · DATA ONLY {"acceptedAnswers":["x^1.5","x^(6/4)"]}
+      "x^1.5" -> right
+      "x^(6/4)" -> right
+      "x^(3/2)" -> right
+      "x^(1/4)*x^(5/4)" -> wrong
+  tgp-u10-4 · product · "x^(1/4) · x^(5/4), written as one power of x" · key "x^(3/2)" · expression · DATA ONLY {}
+      "x^1.5" -> wrong
+      "x^(6/4)" -> wrong
+      "x^(3/2)" -> right
+      "x^(1/4)*x^(5/4)" -> wrong
+
+=== 29. one pair of outer brackets
+  dp-pr-8 · other · "One of the two dimensions is 2x + 3. The other one is" · key "3x+5" · expression · answerForm simplifiedPolynomial
+      "(3x+5)" -> wrong
+      "3x+5" -> right
+      "5+3x" -> right
+  dp-pr-2 · energy · "The change per bulb: (−b² − 600b) ÷ b" · key "-b-600" · expression · answerForm simplifiedPolynomial
+      "(-b-600)" -> wrong
+      "-b-600" -> right
+      "-(b+600)" -> wrong
+  opp-pr-8 · first · "Total cost if the first painter works x of the 15 hours" · key "x+165" · expression · answerForm simplifiedPolynomial
+      "(x+165)" -> wrong
+      "x+165" -> right
+  scan of 88 boxes keyed by a sum; refused in brackets, by setting: {"equivalentExpression":[0,20],"expression":[0,27],"simplestRadicalForm":[0,2],"simplifiedPolynomial":[39,39]}; questions: 25; not simplifiedPolynomial: none
+
+=== 30. the remainder over the divisor
+  dp-cw-11 · remainder · "Written over the divisor 2y + 1, that remainder is" · key "4" · number
+      "4" -> right
+      "4/(2y+1)" -> wrong
+      "\\frac{4}{2y+1}" -> wrong
+      "2/(y+1/2)" -> wrong
+  dp-cw-11 · remainder · "Written over the divisor 2y + 1, that remainder is" · key "4" +["4/(2y+1)"] · number · DATA ONLY {"acceptedAnswers":["4/(2y+1)"]}
+      "4/(2y+1)" -> right
+      "4" -> right
+      "\\frac{4}{2y+1}" -> right
+
+=== 31. the word infinity
+  dol2r-wu-1 · range · "Range (interval notation)" · key "(-∞, 5]" · interval
+      "(-infinity, 5]" -> wrong
+      "(-infinity,5]" -> wrong
+      "(-inf,5]" -> right
+      "(-∞,5]" -> right
+      "(-\\infty,5]" -> right
+      "\\left(-\\infty,5\\right]" -> right
+  dol2r-dol-1 · range · "Range of f (interval notation)" · key "[-3, ∞)" · interval
+      "[-3,infinity)" -> wrong
+      "[-3,inf)" -> right
+  scan: 2 of 2 boxes
+     District_DOL2_Absolute_Value_and_3x3_Systems_Review: dol2r-wu-1 range, dol2r-dol-1 range
+
+=== 32. the ratio form
+  dol2r-wu-4 · compare · "The theater sold 3 times as many student tickets as child tickets." · key "s=3c" +["s-3c=0","c=s/3"] · equation
+      "s/c=3" -> wrong
+      "s=3c" -> right
+      "s/3=c" -> right
+      "c/s=1/3" -> wrong
+  dol2r-pr-15 · angleB · "Equation relating angle B to angle A" · key "y=3x" +["y-3x=0"] · equation
+      "y/x=3" -> wrong
+      "y=3x" -> right
+      "y/3=x" -> right
+  dol2r-wu-4 · compare · "The theater sold 3 times as many student tickets as child tickets." · key "s=3c" +["s-3c=0","c=s/3","s/c=3"] · equation · DATA ONLY {"acceptedAnswers":["s-3c=0","c=s/3","s/c=3"]}
+      "s/c=3" -> right
+      "s=3c" -> right
+      "c/s=3" -> wrong
+      "3=s/c" -> right
+  dol2r-pr-15 · angleB · "Equation relating angle B to angle A" · key "y=3x" +["y-3x=0","y/x=3"] · equation · DATA ONLY {"acceptedAnswers":["y-3x=0","y/x=3"]}
+      "y/x=3" -> right
+      "x/y=3" -> wrong
+
+=== 33. brackets round a fraction coefficient
+  a2r2-cw-4 · simplified · "√(y⁸/x⁷) =" · key "(y^4√x)/x^4" · simplestRadicalForm
+      "(y^4/x^4)√x" -> wrong
+      "y^4/x^4√x" -> right
+      "(y^4√x)/x^4" -> right
+      "(y^4/x^4)*√x" -> wrong
+      "\\left(\\frac{y^4}{x^4}\\right)\\sqrt{x}" -> wrong
+      "\\frac{y^4}{x^4}\\sqrt{x}" -> right
+  a2r2-cw-6 · first · "√(x³/y⁷) =" · key "(x√(xy))/y^4" · simplestRadicalForm
+      "(x/y^4)√(xy)" -> wrong
+      "x/y^4√(xy)" -> right
+  a2r2-cw-6 · second · "∛(8/(3y²)) =" · key "(2∛(9y))/(3y)" · simplestRadicalForm
+      "(2/(3y))∛(9y)" -> wrong
+      "2/(3y)∛(9y)" -> right
+  a2r2-cw-5 · simplified · "∛(2/(9x)) =" · key "∛(6x^2)/(3x)" · simplestRadicalForm
+      "(1/(3x))∛(6x^2)" -> wrong
+      "1/(3x)∛(6x^2)" -> right
+
+=== 34. a power of 2
+  a2r3-cw-8 · power16 · "⁶√16 as a power of 2" · key "2^(2/3)" · simplestRadicalForm
+      "2^(4/6)" -> wrong
+      "2^(2/3)" -> right
+      "4^(1/3)" -> right
+      "16^(1/6)" -> wrong
+      "∛4" -> wrong
+  a2r3-cw-8 · power16 · "⁶√16 as a power of 2" · key "2^(2/3)" +["2^(4/6)"] · simplestRadicalForm · DATA ONLY {"acceptedAnswers":["2^(4/6)"]}
+      "2^(4/6)" -> right
+      "2^(2/3)" -> right
+      "4^(1/3)" -> right
+
+=== 35. a decimal exponent
+  a2r3-cw-3 · w · "√w in exponential form" · key "w^(1/2)" · simplestRadicalForm
+      "w^0.5" -> wrong
+      "w^(0.5)" -> wrong
+      "w^(1/2)" -> right
+      "w^(2/4)" -> wrong
+  a2r3-cw-3 · x5 · "⁵√x in exponential form" · key "x^(1/5)" · simplestRadicalForm
+      "x^0.2" -> wrong
+      "x^(1/5)" -> right
+  a2r3-p-3 · exponential · "Exponential form" · key "x^(3/4)" · simplestRadicalForm
+      "x^0.75" -> wrong
+      "x^(3/4)" -> right
+  scan: 13 of 13 boxes
+     4_Rational_Exponents: re-cw-2 exponent, re-p-3 e1, re-p-6 product
+     4_Rational_Exponents_Honors: reh-wu-2 power, reh-cw-4 g1, reh-dol-2 power
+     Algebra2_Honors_Thanksgiving_Packet: tgp-u10-4 product, tgp-u10-5 first
+     L3_Rational_Exponents: a2r3-cw-3 w, a2r3-cw-3 x5, a2r3-cw-7 cyp1, a2r3-p-3 exponential, a2r3-dol-2 positive
+
+=== 36. the order under a root
+  a2r3-p-10 · reduced · "⁸√(16x⁴y¹²) as a square root" · key "√(2xy^3)" · expression
+      "√(2y^3x)" -> wrong
+      "√(2(xy^3))" -> wrong
+      "y√(2xy)" -> wrong
+      "√(2xy^3)" -> right
+      "√(y^3*2x)" -> wrong
+  a2r3-p-10 · base · "16x⁴y¹² = ( ? )⁴" · key "2xy^3" · expression
+      "2y^3x" -> right
+  a2r3-p-10 · reduced · "⁸√(16x⁴y¹²) as a square root" · key "√(2xy^3)" · simplestRadicalForm · DATA ONLY {"gradingMode":"simplestRadicalForm"}
+      "√(2xy^3)" -> right
+      "√(2y^3x)" -> wrong
+      "y√(2xy)" -> right
+      "(2xy^3)^(1/2)" -> wrong
+  a2r3-p-10 · reduced · "⁸√(16x⁴y¹²) as a square root" · key "√(2xy^3)" · equivalentExpression · DATA ONLY {"gradingMode":"equivalentExpression"}
+      "√(2xy^3)" -> wrong
+      "√(2y^3x)" -> wrong
+      "y√(2xy)" -> wrong
+  a2r3-p-10 · reduced · "⁸√(16x⁴y¹²) as a square root" · key "√(2xy^3)" +["√(2y^3x)","y√(2xy)"] · expression · DATA ONLY {"acceptedAnswers":["√(2y^3x)","y√(2xy)"]}
+      "√(2y^3x)" -> right
+      "y√(2xy)" -> right
+
+=== 37, 38. the missing factor alone
+  fp-p-15 · grouped · "After grouping: (x² − 3x + 2)(…) =" · key "(x^2-3x+2)(y^3+z^3)" · factoredForm
+      "y^3+z^3" -> wrong
+      "(y^3+z^3)" -> wrong
+      "(x^2-3x+2)(y^3+z^3)" -> right
+      "(y^3+z^3)(x^2-3x+2)" -> right
+  fph-cw-2 · grouped · "After grouping: (a + b)(…) =" · key "(a+b)(x^2-5x+6)" · factoredForm
+      "x^2-5x+6" -> wrong
+      "(x^2-5x+6)" -> wrong
+      "(a+b)(x^2-5x+6)" -> right
+      "(x-2)(x-3)" -> wrong
+  fph-cw-2 · grouped · "After grouping: (a + b)(…) =" · key "(a+b)(x^2-5x+6)" +["x^2-5x+6"] · factoredForm · DATA ONLY {"acceptedAnswers":["x^2-5x+6"]}
+      "x^2-5x+6" -> right
+      "(a+b)(x^2-5x+6)" -> right
+      "(x-2)(x-3)" -> wrong
+  fp-p-15 · grouped · "After grouping: (x² − 3x + 2)(…) =" · key "(x^2-3x+2)(y^3+z^3)" +["y^3+z^3"] · factoredForm · DATA ONLY {"acceptedAnswers":["y^3+z^3"]}
+      "y^3+z^3" -> right
+      "(x^2-3x+2)(y^3+z^3)" -> right
+      "(y+z)(y^2-yz+z^2)" -> wrong
+      "y^3-z^3" -> wrong
+
+=== 39. factors not simplified
+  fph-cw-6 · factored · "In x, simplified: (x + 1)³ − 8 =" · key "(x-1)(x^2+4x+7)" · factoredForm
+      "(x-1)((x+1)^2+2(x+1)+4)" -> right
+      "(x-1)(x^2+4x+7)" -> right
+      "(x+1-2)((x+1)^2+2(x+1)+4)" -> right
+      "(x+1-2)(x^2+4x+7)" -> right
+      "(x-1)(x^2+2x+1+2x+2+4)" -> right
+      "(x-1)(x^2+4x+8)" -> wrong
+  fph-cw-6 · factored · "In x, simplified: (x + 1)³ − 8 =" · key "(x-1)(x^2+4x+7)" · expression · DATA ONLY {}
+      "(x-1)(x^2+4x+7)" -> right
+      "(x^2+4x+7)(x-1)" -> right
+      "(x-1)((x+1)^2+2(x+1)+4)" -> wrong
+  one factor written with two numbers left to combine:
+  scan: 83 of 83 boxes
+     1_Factoring_Polynomials: fp-cw-2 g2 4(b-6+1), fp-cw-2 factored (-3a+4)(b-6+1), fp-cw-3 g1 x^2(x+6-1), fp-cw-3 g2 -2(x+6-1), fp-cw-3 factored (x+6-1)(x^2-2), fp-cw-11 grouped 6(x^2-4)(x+6-1), fp-cw-11 factored 6(x+3-1)(x-2)(x+5), fp-p-3 first (4x+3)(y-6+1), fp-p-3 second (-2x+3)(y+6-1), fp-p-4 first (d+3-1)(d^2+4), fp-p-6 t1 (x-3+1)(x-8), fp-p-6 t2 (x+6-1)(x-1), fp-p-6 t3 (x-9+1)(x+3), fp-p-8 first 2(x+2-1)(2x+3), fp-p-8 second (3x+5)(x+8-1), fp-p-9 a (x+7-1)^2, fp-p-12 first (y^2+25)(y+6-1)(y-5), fp-p-13 second 5(x+4-1)(x-3)(x+5), fp-p-14 factored 3(x+13-1)(x-12), fp-p-15 factored (x-3+1)(x-1)(y+z)(y^2-yz+z^2), fp-dol-1 factored 5(x-6+1)(x+6), fp-dol-2 factored 3(x+4-1)(x^2-3x+9)
+     1_Factoring_Polynomials_Honors: fph-wu-1 factored (5x+2)(x-5+1), fph-wu-2 factored 6(x^2+4)(x+3-1)(x-2), fph-wu-3 factored (x+8-1)^2, fph-cw-1 g1 2y(x+4-1), fph-cw-1 g2 z(x+4-1), fph-cw-1 factored (x+4-1)(2y+z), fph-cw-2 factored (a+b)(x-3+1)(x-3), fph-cw-3 inu (u-5+1)(u-9), fph-cw-3 factored (x-3+1)(x+2)(x-3)(x+3), fph-cw-4 inu (2u+1)(u-5+1), fph-cw-4 factored (2x^2+1)(x+3-1)(x-2), fph-cw-5 inu (u-9+1)(u+1), fph-cw-5 factored (x-3+1)(x^2+2x+4)(x+1)(x^2-x+1), fph-cw-6 inu (u-3+1)(u^2+2u+4), fph-cw-6 factored (x-2+1)(x^2+4x+7), fph-cw-7 squares (a-3+1)(a^2+2a+4)(a+2)(a^2-2a+4), fph-cw-11 factored 4x(x-5+1)(x-6), fph-p-1 factored 4(x-6+1)(x-3)(x+3), fph-p-2 factored (x-4+1)(x+3)(x^2+1), fph-p-3 second (x^4+1)(x^2+1)(x+2-1)(x-1), fph-p-4 inu (u-3+1)(u-3), fph-p-4 factored 2(2x-3)(x-3+1), fph-p-6 factored 3x(x+6-1)(x^2-5x+25), fph-p-7 factored 2(x-2+1)(x+1)(x-3)(x^2+3x+9), fph-p-9 group (x-4+1)^2, fph-p-11 factored (x+4-1)(x-2)(x+2), fph-p-13 factored n(n-2+1)(n+1), fph-p-14 factored (x-17+1)(x-2), fph-dol-1 factored (x-7+1)(x+6)(x-9)(x+9), fph-dol-3 factored (x-7+1)(x-3)(x+3)
+     2_Remainder_and_Factor_Theorems: rf-cw-4 depressed (x+7-1)(x+1), rf-cw-4 factored (x-4+1)(x+6)(x+1), rf-cw-8 factored (x-2+1)(x-3)(x+2), rf-cw-11 factored (x-3+1)(x-3)(x+1)(x+2), rf-p-5 factored (x-6+1)(x-3)(x+1), rf-p-8 factored (x-3+1)(x+1)(x+2), rf-p-9 factored (x+4-1)(x+1)(x-6), rf-p-10 factored (x-2+1)(x+1)(x-2)(x+3), rf-p-13 factored (x+3-1)(x-1)(x-5), rf-dol-2 factored (x-2+1)(x+4)(x-5)
+     2_Remainder_and_Factor_Theorems_Honors: rfh-cw-3 factored (x+3-1)(x-1)(x-3), rfh-cw-4 factored (x-4+1)(2x-1)(x+2), rfh-cw-6 factored (2x-1)(3x+2)(x+2-1), rfh-cw-9 factored (x-2+1)(x^2+3x+6), rfh-cw-11 factored 2(x+3-1)(x-1)(x-4), rfh-p-3 factored (x-3+1)(2x-1)(x+5), rfh-p-5 factored (x-2+1)(x+1)(2x-3)(x+2), rfh-p-6 factored (x-2+1)(2x-3)(x+2), rfh-p-7 factored (x+3-1)(x+1)(x-1)(x-5), rfh-p-11 factored (x-2+1)(x+2)(x+3), rfh-dol-2 factored (x-2+1)(3x-5)(x+5)
+     5_Solving_Radical_Equations_Honors: srh-cw-3 quad (x-4+1)(x+2)
+     5_Solving_Radical_Equations_Honors_Step_Algebra: srh-cw-3 quad (x-4+1)(x+2)
+     6_Unit_Test_Polynomials_Radicals_Honors: a2h-prt-review-3 inU (u-10+1)(u+4), a2h-prt-review-3 complete (x-4+1)(x+3)(x^2+4), a2h-prt-review-4 complete (2x+3)(x-4+1)(x+3), a2h-prt-review-6 complete (x+3-1)(x-2)(x+3), a2h-prt-review-7 complete (x-4+1)(2x-1)(x+1)
+     Algebra2_Honors_Thanksgiving_Packet: tgp-u8-6 factored (3x+2)(x+3-1), tgp-u8-7 cubes (x+3-1)(x^2-2x+4), tgp-u8-7 factored 2x(x+3-1)(x^2-2x+4)
+
+=== 40. the blank in 2^(…)
+  re-cw-7 · power · "⁶√16 as a power of 2: 2^(…)" · key "2^(2/3)" · simplestRadicalForm
+      "2/3" -> wrong
+      "2^(4/6)" -> wrong
+      "2^(2/3)" -> right
+      "4^(1/3)" -> right
+  re-cw-7 · power · "⁶√16 as a power of 2: 2^(…)" · key "2^(2/3)" +["2/3","2^(4/6)"] · simplestRadicalForm · DATA ONLY {"acceptedAnswers":["2/3","2^(4/6)"]}
+      "2/3" -> right
+      "4/6" -> wrong
+      "2^(4/6)" -> right
+      "4^(1/3)" -> right
+
+=== 41. the square before like terms are combined
+  srh-cw-6 · sq1 · "Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =" · key "x+2+2√(x+1)" · simplestRadicalForm
+      "1+2√(x+1)+x+1" -> wrong
+      "1+2√(x+1)+(x+1)" -> wrong
+      "x+2+2√(x+1)" -> right
+      "2√(x+1)+x+2" -> right
+      "(1+√(x+1))^2" -> wrong
+  srh-cw-6 · sq1 · "Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =" · key "x+2+2√(x+1)" · simplestRadicalForm
+      "1+2√(x+1)+x+1" -> wrong
+      "1+2√(x+1)+(x+1)" -> wrong
+      "x+2+2√(x+1)" -> right
+      "2√(x+1)+x+2" -> right
+      "(1+√(x+1))^2" -> wrong
+  srh-cw-6 · sq1 · "Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =" · key "x+2+2√(x+1)" +["1+2√(x+1)+x+1"] · simplestRadicalForm · DATA ONLY {"acceptedAnswers":["1+2√(x+1)+x+1"]}
+      "1+2√(x+1)+x+1" -> right
+      "1+2√(x+1)+(x+1)" -> wrong
+      "1+x+1+2√(x+1)" -> wrong
+  other boxes labelled as a square of a sum with a root:
+  scan: 7 of 7 boxes
+     3_Radical_Expressions_Honors: rxh-cw-6 sq [(2 + √3)² =] 7+4√3, rxh-p-9 sq [(3 − √5)² =] 14-6√5
+     5_Solving_Radical_Equations: sr-cw-3 square1 [Square both sides: x − 12 = (2 − √x)² =] 4-4√x+x, sr-p-4 square1 [Square both sides: x + 5 = (−1 − √x)² =] 1+2√x+x
+     5_Solving_Radical_Equations_Honors: srh-cw-6 sq1 [Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =] x+2+2√(x+1)
+     5_Solving_Radical_Equations_Honors_Step_Algebra: srh-cw-6 sq1 [Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =] x+2+2√(x+1)
+     L1_nth_Roots: a2r1-cw-12 square [(3√(3x))² =] 27x
+
+=== 26. a pair of rows taken in the other direction
+  Algebra1_DOL3_Review dol3-review-q03 (deriveEquation)
+     Row 1 → Row 2, Δx=4 Δy=6 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-4 Δy=-6 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=4 Δy=6 -> RIGHT
+  Algebra1_DOL3_Review dol3-review-q05 (constantRate)
+     Row 1 → Row 2, Δx=2 Δy=24 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-2 Δy=-24 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=2 Δy=24 -> RIGHT
+  Algebra1_DOL3_Review_Honors dol3-review-q03 (deriveEquation)
+     Row 1 → Row 2, Δx=4 Δy=6 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-4 Δy=-6 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=4 Δy=6 -> RIGHT
+  Algebra1_DOL3_Review_Honors dol3-review-q05 (constantRate)
+     Row 1 → Row 2, Δx=2 Δy=24 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-2 Δy=-24 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=2 Δy=24 -> RIGHT
+  Algebra1_Thanksgiving_Packet tg-u2-q2 (constantRate)
+     Row 1 → Row 2, Δx=1 Δy=15 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-1 Δy=-15 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=1 Δy=15 -> RIGHT
+  Algebra1_Thanksgiving_Packet tg-u2-q5 (deriveEquation)
+     Row 1 → Row 2, Δx=2 Δy=4 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-2 Δy=-4 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=2 Δy=4 -> RIGHT
+  Algebra1_Thanksgiving_Packet_Honors tg-u2-q2 (constantRate)
+     Row 1 → Row 2, Δx=1 Δy=15 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-1 Δy=-15 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=1 Δy=15 -> RIGHT
+  Algebra1_Thanksgiving_Packet_Honors tg-u2-q5 (deriveEquation)
+     Row 1 → Row 2, Δx=2 Δy=4 -> RIGHT
+     Row 2 → Row 1, read as titled: Δx=-2 Δy=-4 -> wrong (evidenceAccuracy)
+     Row 2 → Row 1, the signs of the other direction: Δx=2 Δy=4 -> RIGHT
+
+=== 27. the prediction
+  Algebra1_DOL3_Review dol3-review-q11 (lineFit) regression value 76.37, tolerance 2
+     73: wrong; 74: wrong; 75: RIGHT; 76.4: RIGHT; 76: RIGHT; 77: RIGHT; 78: RIGHT; 79: wrong
+     DATA ONLY 0.5: 73: wrong; 74: wrong; 75: wrong; 76.4: RIGHT; 76: RIGHT; 77: wrong; 78: wrong; 79: wrong
+     prompt: ne of best fit by moving the slope and the intercept yourself. Then run linear regression to write a linear function that fits the data. Use the regression function to predict the quiz score of a student who studies for 3.5 hours.
+  Algebra1_DOL3_Review_Honors dol3-review-q11 (lineFit) regression value 76.37, tolerance 2
+     73: wrong; 74: wrong; 75: RIGHT; 76.4: RIGHT; 76: RIGHT; 77: RIGHT; 78: RIGHT; 79: wrong
+     DATA ONLY 0.5: 73: wrong; 74: wrong; 75: wrong; 76.4: RIGHT; 76: RIGHT; 77: wrong; 78: wrong; 79: wrong
+     prompt: ne of best fit by moving the slope and the intercept yourself. Then run linear regression to write a linear function that fits the data. Use the regression function to predict the quiz score of a student who studies for 3.5 hours.
+  Algebra1_Thanksgiving_Packet tg-u3-q4 (lineFit) regression value 22.37, tolerance 2
+     19: wrong; 20: wrong; 21: RIGHT; 22.4: RIGHT; 22: RIGHT; 23: RIGHT; 24: RIGHT; 25: wrong
+     DATA ONLY 0.5: 19: wrong; 20: wrong; 21: wrong; 22.4: RIGHT; 22: RIGHT; 23: wrong; 24: wrong; 25: wrong
+     prompt:  class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10.
+  Algebra1_Thanksgiving_Packet_Honors tg-u3-q4 (lineFit) regression value 22.37, tolerance 2
+     19: wrong; 20: wrong; 21: RIGHT; 22.4: RIGHT; 22: RIGHT; 23: RIGHT; 24: RIGHT; 25: wrong
+     DATA ONLY 0.5: 19: wrong; 20: wrong; 21: wrong; 22.4: RIGHT; 22: RIGHT; 23: wrong; 24: wrong; 25: wrong
+     prompt:  class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10.
+
+=== 31, the number line. the same word in the tool
+     [-1,infinity) -> RIGHT
+     [-1,inf) -> RIGHT
+     [-1,∞) -> RIGHT
+     [-1,infinity] -> wrong (interval)

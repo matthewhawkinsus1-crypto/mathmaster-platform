@@ -7,6 +7,13 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-22T11:32Z: DONE, CONTENT-QUALITY CHECK, all 41 BLOCKER rows
+
+- Report: `content-quality-findings-check.md`. **27 CONFIRMED, 13 DIFFERENT, 1 REFUTED**, on main `89f122214`.
+- Refuted: row 31. The editor turns the typed word "infinity" into ∞, and the answer is right.
+- Wider than stated in rows 21 to 41: 26 and 27 (also the DOL3 reviews), 29, 35, 39.
+- Read-only: no question, grader or lesson was changed.
+
 ### 2026-12-22T11:27Z: CONTENT-QUALITY CHECK, rows 1 to 20 of the 41 BLOCKER rows
 
 - Report: `content-quality-findings-check.md`; scripts and outputs in the folder of the same name.
