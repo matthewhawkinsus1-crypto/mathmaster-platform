@@ -4,16 +4,22 @@ First findings page, 22 December 2026, 11:21 UTC. Product at `dc3ce32802823e1727
 product code. Emulated data only: the in-memory app harness and the stubbed harness pages, in Chromium. No Firestore
 emulator was needed. No screen reader was used.
 
+Second part added 22 December 2026, 11:40 UTC: "Second part" below (Live Challenge results and graph games, the STAAR
+view, the new teacher view, and the lead's two questions). F3 is corrected there and in its row.
+
 ## The answer first
 
-- **No BLOCKER.** Every task tried could be finished with the keyboard alone: sign in, open a lesson, type a math
-  answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read a grade, review a
-  lesson before assigning it.
-- **Seven SERIOUS findings, 13 MINOR.** The automated rules find none of them: axe reports 0 failures on all the
+- **One BLOCKER, and only for some students (F21, second part).** In the STAAR test view, a student in the light
+  theme who picks "Yellow on Blue", "White on Black" or "White on Red" cannot see the answer they type: **1.01:1,
+  1.3:1 and 1.61:1**. Those colours are there for students who need them. The trial fix is two lines.
+- On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
+  lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
+  a grade, review a lesson before assigning it.
+- **Nine SERIOUS findings, 16 MINOR**, both parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
-- **The conformance report draft overclaims on eight criteria** (3.2.2, 2.4.7, 2.4.3, 1.4.4, 1.4.12, 3.3.1, 1.3.1
-  and 4.1.2, the last two in the detail only). Its largest gap is 2.4.7: it says every keyboard stop "changed visibly", and one stop is
+- **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
+  1.4.12), and in the detail on 1.3.1, 1.4.3, 1.4.11, 4.1.2 and 2.4.11. Its largest gap is 2.4.7: it says every keyboard stop "changed visibly", and one stop is
   1:1 against its background.
 - **The three cheapest fixes help the most people:** F1 (one line, every math answer), F2 (one token and three
   declarations, every text box in the product) and F3 (one property, every Path question).
@@ -41,7 +47,7 @@ judgement about the school day, not a measurement.
 
 SHOWN = driven in the browser. READ = from the code only. "200%" means a window of 683 by 384 CSS pixels, which is
 what a 1366 by 768 screen gives at 200% browser zoom, ignoring the browser's own bars (so the real space is less).
-P1 to P6 are the probes in the patch described below.
+P1 to P7 are the probes in the patch described below.
 
 ### SERIOUS
 
@@ -49,7 +55,7 @@ P1 to P6 are the probes in the patch described below.
 | --- | --- | --- | --- | --- | --- |
 | F1 | S3, S4, S10: every math answer box | 1.4.11, 2.4.7 | **SHOWN (P1).** Tab to the answer box. The ring is `3px solid` at 35% strength: `#afcef7` on `#ffffff`, **1.62:1** (3:1 needed); dark theme `#4c5970` on `#1b1e25`, **2.36:1**. The box's border does not change on focus, so the pale ring and the text caret are the only signs. Cause: `math-field:focus-within` in `src/index.css:267-270`. The strong ring two rules later needs `:focus-visible`, which a focused math box does not match (`matches(':focus-visible')` is `false`). | Low-vision keyboard users, on the most-used input in the product | Draw that rule's ring in plain `var(--mm-focus)`: 4.51:1 in light |
 | F2 | S1, S3, S4, S5, S6, S7, S8: text boxes and choosers | 1.4.11 | **SHOWN (P6).** The edge is the only thing that marks the box, and it is `#dadce0` on `#ffffff`, **1.37:1**; dark `#3a404c` on `#161b24`, **1.66:1**. Seen on Student ID, PIN, "Search assignments", "Marking period", "Choose a question", the secure test's "Equation", "Gradebook assignment" and every Pre-Flight field. The assignment creator's fields are `#aecbfa` on `#ffffff`, 1.65:1. `src/theme/tokens.css:35` says control edges use `--mm-control-border`, "at least 3:1"; the light value of that token is `#dadce0`, and `src/index.css:147`, `:200` and `:340` apply `--mm-border` instead. The existing test checks the token in the dark theme only (`darkModeArchitecture.test.mjs:70`). | Low vision, older projectors, sunlit rooms | Light token `#80868b` and use `--mm-control-border` in those three rules: measured 3.68:1 light, 4.41:1 dark. The look changes slightly, so it is the owner's to approve |
-| F3 | S10: a Path question | 3.3.1 in effect; 2.4.11 in WCAG 2.2 | **SHOWN (P3).** Choose a wrong answer, press "Check my answer". Focus goes to "Not yet. Try again.", but the page does not scroll and the sticky button lies over the message. For the probe's four-choice question at 1366 wide, by window height: 580 and 600: 79% covered; 620: **96%**; 640: 64%; 660: 21%; 680 and up: 0%. The heights depend on the question's length; in the teacher's Demo it was fully hidden at 768. The component's own comment says a 1366x768 Chromebook leaves "roughly 600px of page". `PathSessionPlayer.jsx:764`. | Every sighted student on such a screen, and most of all those with low vision or attention needs: the button looks as if it did nothing, while a try is used | `scrollMarginBottom: 76` on the message: 0% covered at all eight heights tried |
+| F3 | S10: a Path question | 3.3.1 in effect; 2.4.11 in WCAG 2.2 | **SHOWN (P3), corrected in the second part.** After a wrong answer focus goes to "Not yet. Try again.", but the page does not scroll, and the sticky "Check my answer" can lie over the message. It depends on the window height, the question's length and **how far the student has scrolled**. On the student's own screen, a typed question answered by keyboard without scrolling: 100% hidden at window heights of 616 to 681. Table and screenshot under "F3 at the district's screen size". `PathSessionPlayer.jsx:764` | Every sighted student it happens to, most of all those with low vision or attention needs: the button looks as if it did nothing, while a try is used | `scrollMarginBottom: 76` on the message: 0% covered at the eight heights tried on the test page |
 | F4 | S1: sign-in at 200% | 3.3.1 | **SHOWN (P4).** Type an ID and a wrong PIN, press Enter. The error is drawn from y = -247 to y = -119, above the screen; focus stays in PIN and nothing visible changes. The "The two PINs do not match" message likewise: y = -266 to -199. At 100% the wrong-PIN error is in view. It is announced (`role="alert"`), so a screen reader hears it. `src/LoginScreen.jsx:485`. | Low-vision users at zoom. The server counts these attempts toward "a short lockout" (`accountsFunctions.js:545`) | Scroll the alert into view when it appears |
 | F5 | S3, S4: "Choose a question" | 3.2.2 | **SHOWN (P5).** Tab to the chooser and press the down arrow once. The question changes and focus jumps into the new question's answer box ("Slope"); the next arrow goes to the math box. A keyboard user cannot read down the list, and nothing warns them. `assignmentWorkspaceView.jsx:1147` and `:1259` act on every `change`. The numbered buttons and Next do the same job, so nobody is stuck. Chromium on Linux; a Mac opens the list on the arrow instead, and a Chromebook was not tried. | Keyboard and screen-reader students | Move on Enter or on a pointer's choice, not on each arrow. If that is too much, leave focus in the chooser |
 | F6 | S3, S4: a question at 200% | 1.4.4 (the clipped words); usability for the rest | **SHOWN.** Below 500 px of height a laptop is given the sideways-phone layout (`MobileViewportContainer.jsx:37` and `:46` test size only). Lesson: the bars take the top 258 of 384 px, and the task and the answer become two side-by-side scrolling panes **112 px** high holding 557 and 458 px. Submit is at the bottom of the narrow left pane. Exit ticket: the answer pane is 123 px high. At 250% (546 by 307) it is **29 px**. "More" is cut to "M…" (56 of 65 px), and "Question 1 of 1" is overlapped by Previous. It still works by scrolling and by Tab. | Low-vision students at zoom, on graded and timed work | Use the phone layout only for a touch device (`pointer: coarse`), or at least let the bars scroll away under 500 px. "Focus view" already helps, but the student has to find it |
@@ -78,7 +84,7 @@ is usable, and it is not counted above.
 
 ### Seen on the way, not accessibility
 
-**Path Simulator, teacher only: the page froze three times out of three.** Start a fresh student, start session 1, press a key in the
+**Path Simulator, teacher only: the page froze three times out of three.** (Cause found: see the second part.) Start a fresh student, start session 1, press a key in the
 answer box: the page stops responding (over 20 seconds) and the console repeats "Could not load weekly Path
 completions: Error: Maximum update depth exceeded" from `MyMathPathApp.jsx:446`. The demo's Path session and the
 student's session player did not freeze. This was in the harness; whether it happens in production is not known. It needs an owner
@@ -97,11 +103,78 @@ in another lane.
 - **Existing keyboard and reader checks** (`keyboardAndReaderChecks.mjs`, K4 and K6 to K9, re-run): 12 pass, 1 note, 0 fail. An
   earlier full run under load was cut off by my own time limit with one failed check and four not run; run alone, those checks passed.
 
+# Second part, 22 December 2026, 11:40 UTC
+
+Main is now `89f122214` (#888, a server-side check that changes no screen), merged into this branch.
+
+## The lead's two questions
+
+**1. Does the freeze reach a real student? Not reproduced.** SHOWN: the student's own app, My Math Path, "Start
+session 1 of 4", with the three session calls answered by a stand-in. Ten keys typed into a number box and into a
+text box, and a choice made, then "Check my answer" pressed: under 0.2 s, every character kept, 0 "Maximum update depth" errors.
+
+The cause is in the Simulator. `resolveSimulatedNow` (`simulationSlots.js:162`) returns a new `Date.now()` on every
+render unless the teacher has set a date. That makes a new practice history each time
+(`SimulatedStudentExperience.jsx:157-186`), which restarts the weekly-completions effect
+(`MyMathPathApp.jsx:434-472`), which renders again. With that clock held still, the same key presses
+work (one such error is still logged). The student's page keeps its history in state, so it does not have the
+loop. Smallest fix: read the clock once per simulated session.
+
+**2. F3 at the district's screen size.** The window heights below assume, and I have not measured on a Chromebook:
+768, less 48 for the shelf, less 87 for Chrome's tabs and address bar = **633**; about **600** with the bookmarks bar; about **681**
+with the shelf hidden. Please check one real device. Measured on the student's own screen at 1366 wide, "hidden" meaning the words themselves:
+
+| Window height | Typed answer, keyboard, page not scrolled | Typed answer: scroll positions where it is hidden | Four choices, keyboard | Four choices: scroll positions where it is hidden |
+| --- | --- | --- | --- | --- |
+| 584 | visible | 30 to 110 of 188 px | visible | 140 to 210 of 294 px |
+| 600 (bookmarks bar) | visible | 20 to 90 of 172 px | visible | 120 to 200 of 278 px |
+| 616 | **100% hidden** | 0 to 70 of 156 px | visible | 110 to 180 of 262 px |
+| **633 (assumed usual)** | **100% hidden** | 0 to 60 of 139 px | visible | 90 to 160 of 245 px |
+| 648 | **100% hidden** | 0 to 40 of 124 px | visible | 80 to 150 of 230 px |
+| 664 | **100% hidden** | 0 to 30 of 108 px | visible | 60 to 130 of 214 px |
+| 681 (shelf hidden) | **100% hidden** | 0 to 10 of 91 px | visible | 40 to 110 of 197 px |
+| 768 (full screen) | visible | none | **100% hidden** | 0 to 30 of 110 px |
+
+At the bottom of the page the message is always visible. So this is common, not constant: about half the
+scroll positions at 633 for a typed answer. The percentages in the first part came from a bare test page and
+overstated how regular it is. Screenshot, 1366 by 633, typed answer, keyboard only, "2 tries left" and no message to
+be seen: `docs/handoffs/lanes/review-accessibility/f3-typed-answer-1366x633.png`.
+
+## New findings
+
+| # | Severity | Screen | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- | --- |
+| F21 | **BLOCKER** for these students | STAAR view, answer box | 1.4.3 | **SHOWN (P7).** A Practice in the STAAR view, light theme. System Settings, "Color Choices", pick a dark choice, type 11. The typed answer stays `#202124`: on Yellow on Blue `#000080`, **1.01:1**; White on Black `#000000`, **1.3:1**; White on Red `#8b0000`, **1.61:1**. The student cannot check what they typed before spending a try. The box turns dark because its surface is recoloured, but `--mm-input-text` is not in the list (`StaarShell.css:68-86`). In the dark theme, Light Yellow leaves a dark box (readable, 13.5:1). Screenshot: `review-accessibility/f21-staar-yellow-on-blue.png` | Low-vision and light-sensitive students, on graded practice. Only sections a teacher marks for the STAAR view | Add `--mm-input-text` and `--mm-input-bg` to that list: 14.91, 21 and 10.01:1 |
+| F22 | SERIOUS | STAAR view, the same colour choices | 1.4.3 | **SHOWN.** Twelve pieces of text, among them "Hide task", "Open Work View", "Vocabulary", "Read aloud", "Hint" and "More", stay `#174ea6`: **1.28:1** on White on Red, 2.04:1 on Yellow on Blue, 2.68:1 on White on Black. "The Warm-Up is open. It closes at 11:10 AM." and the Help "?" are white on white, **1:1**, or yellow on white, 1.07:1. In the dark theme Light Yellow has the same trouble (1.26 to 1.67:1). Smaller: the student's name tab is `#666666` in every choice (4.14:1 on Light Magenta), and the scroll arrow is 3.36:1 in all, the default included | The same students; the Hint and Read aloud buttons are supports | Add `--mm-primary-text` to the list, and give the bars the choice's own two colours. In my trial the first alone cleared those twelve; the pale "Learning goal" chip then needs its own |
+| F23 | SERIOUS | Teacher navigation, classic and new view | 2.4.3, 4.1.3 | **SHOWN.** Choose a screen from the sidebar for the first time in a visit. The whole workspace is replaced by "Loading your MathMaster workspace…", focus falls to `body`, and nothing is announced. Seen for Grades, Students and Assignments (classic) and Grading, Students, Plan, Class and the Mastery tab (new). A second visit to the same screen keeps focus. A screen-reader teacher hears nothing and is back at the top of the page. | Screen-reader and keyboard teachers, on each screen's first opening | Keep the navigation mounted while a screen loads, or focus the new screen's heading as the student's side does |
+| F24 | MINOR | Live Challenge, game over | 4.1.3 | **SHOWN.** "Challenge complete", the student's place and the final standings appear with nothing announced, and focus is on `body`. Each round's results are in a live region | Blind students | The same live region for the final card (`ChallengeStudentShell.jsx:243`) |
+| F25 | MINOR | STAAR view, References | 2.4.3 | **SHOWN.** Escape closes the reference sheet and focus falls to `body`. The calculator and notepad return it to their buttons | Keyboard students | Return focus as the calculator does |
+| F26 | MINOR | New teacher view at 200% | none failed (1.4.10 names width) | **SHOWN.** At 683 by 384 the top bar and screen tabs end at 109 px and the bottom rail starts at 315: **206 of 384 px** are left for content. Nothing is cut and nothing scrolls sideways | Low-vision teachers | Let the tabs scroll away at small heights |
+
+F2 (faint box edges) also holds throughout the new teacher view (`#dadce0` on `#ffffff`, 1.37:1, 125 readings) and for
+the STAAR view's "Choose a question". F7 also holds in the new view's gradebook.
+
+## What was checked and is sound
+
+- **Graph Feature Rush and Graph the Line** (as the teacher's practice round, which is the student's screen). Playable
+  by keyboard, and the best-described graphs in the product. Focus goes to the graph at the start. Arrows move a visible pointer that is read out ("Pointer
+  at (1.5, 0.5). The curve is at y −1.5."; "Point placed at (6, 1). Now place a second point."). A miss is said ("Not
+  the vertex — try again."), and so are "30 seconds left" and "10 seconds left". No failing text.
+- **Live Challenge results.** The round's result is put in a live region ("You placed 1st of 6 +940 points this round…"). Places are
+  read as words. With motion allowed, first place gets 28 pieces of confetti and a trophy pop; with reduced motion on,
+  nothing moves. Results fit at 200%.
+- **STAAR view.** Tools are a named toolbar; the "not answered" warning is a real alert dialog that holds focus,
+  closes on Escape and gives focus back; at 200% the bars fold into "Tools" and leave 236 of 384 px. The other choices
+  in the light theme pass for the question's own text.
+- **New teacher view.** 86 of 93 readings (31 screens; light, dark and 200%). No failing text found, no
+  sideways page scroll, nothing cut. Focus rings on Home at 3:1 or better in both themes; at 200% none of Home's 39 stops is hidden.
+  Three lines on Setup's Math Tools sit on a gradient and were not decided here.
+
 ## Against the conformance report draft
 
 `docs/accessibility/accessibility-conformance-report-draft.md`, as on main. It says it is a draft, that no screen
 reader was used and that nobody has signed it; all still true. SUPPORTED AS CLAIMED means that nothing found here on the ten
-screens contradicts the row. Where a row says "Partially Supports", findings that fit inside that are listed as additions to it. The new teacher view was not opened.
+screens contradicts the row. Where a row says "Partially Supports", findings that fit inside that are listed as additions to it. The new teacher view was opened in the second part.
 
 ### Level A
 
@@ -122,7 +195,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | 2.3.1 Three Flashes | Supports / Supports | NOT CHECKED | The one pulse seen in a round is about once a second |
 | 2.4.1 Bypass Blocks | Supports / Supports | SUPPORTED AS CLAIMED | |
 | 2.4.2 Page Titled | Supports / Supports | SUPPORTED AS CLAIMED | One nuance: a student's details keep the title "Grades – MathMaster" |
-| 2.4.3 Focus Order | Supports / Supports | **OVERCLAIMED** | F7, F13, F14. The row's evidence is six dialogs; these are not dialogs |
+| 2.4.3 Focus Order | Supports / Supports | **OVERCLAIMED** | F7, F13, F14, F23, F25. The row's evidence is six dialogs; these are not dialogs |
 | 2.4.4 Link Purpose | Supports / Supports | SUPPORTED AS CLAIMED | |
 | 2.5.1 Pointer Gestures | Partially / Supports | NOT CHECKED | |
 | 2.5.2 Pointer Cancellation | Supports / Supports | NOT CHECKED | |
@@ -143,7 +216,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | 1.2.4, 1.2.5 Media | Not Applicable | NOT CHECKED | |
 | 1.3.4 Orientation | Supports / Not Evaluated | NOT CHECKED | |
 | 1.3.5 Identify Input Purpose | Supports / Supports | SUPPORTED AS CLAIMED | Read in `LoginScreen.jsx`. The sign-in "connect your account" ID box uses `autoComplete="off"` |
-| 1.4.3 Contrast (Minimum) | Partially / Partially | SUPPORTED AS CLAIMED | No failing text on the ten; graph labels were not re-measured |
+| 1.4.3 Contrast (Minimum) | Partially / Partially | OVERCLAIMED in the detail (student) | The level is right. The row says only graph labels remain open; add F21 and F22, the STAAR view's colour choices. No failing text on the ten screens; graph labels were not re-measured |
 | 1.4.4 Resize Text | Supports / Supports | **OVERCLAIMED** | F6: "More" cut to "M…", text overlapped. The draft measured 200% *text* size, not browser zoom at laptop size |
 | 1.4.5 Images of Text | Supports / Supports | SUPPORTED AS CLAIMED | |
 | 1.4.10 Reflow | Partially / Partially | SUPPORTED AS CLAIMED | F6 is a height problem that this criterion does not name |
@@ -158,7 +231,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | 3.2.4 Consistent Identification | Supports / Not Evaluated | NOT CHECKED | |
 | 3.3.3 Error Suggestion | Partially / Not Evaluated | SUPPORTED AS CLAIMED | "Not quite. You have 2 tries left. Focus on: Fraction." Pre-Flight's messages also say what to do |
 | 3.3.4 Error Prevention | Supports / Partially | SUPPORTED AS CLAIMED | The secure test has a review page: "After you submit, you can't change your answers." |
-| 4.1.3 Status Messages | Partially / Not Evaluated | SUPPORTED AS CLAIMED | Add F10 (student). F7 and F17 are first evidence for the teacher cell |
+| 4.1.3 Status Messages | Partially / Not Evaluated | SUPPORTED AS CLAIMED | Add F10 and F24 (student). F7, F17 and F23 are first evidence for the teacher cell |
 
 ### The three WCAG 2.2 rows
 
@@ -179,7 +252,8 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
   gives focus back.
 - Live Challenge answers are real radio buttons with arrow keys, and the start is counted aloud ("Get ready… 3").
 - Reduced motion: nothing was animating in any scene scanned with it on; the round's pulse and the lobby's dot both stop.
-- A skip link, one main landmark and a page title everywhere. Page changes move focus to the heading.
+- A skip link, one main landmark and a page title everywhere. A student's page changes move focus to the heading (a
+  teacher's do not: F23).
 - The student profile drawer takes focus, closes on Escape and returns focus to the name that opened it.
 
 ## Tests-only patch
@@ -194,6 +268,8 @@ and one harness page. It changes no product file and is not wired into CI.
 | Trial fixes for all six | PASS | PASS | PASS | PASS | PASS | PASS | 0 |
 | Fixes removed (P4 to P6 re-run) | | | | FAIL | FAIL | FAIL | 1 |
 
+P7 (F21) was added in the second part: FAIL as reviewed (exit 1, with all seven red), PASS with the two-line trial fix (exit 0).
+
 The trial fixes were made in the working tree only and removed; they are not in this branch. They show that the probes can pass, not
 that those fixes are finished: they had no other test run against them.
 
@@ -205,10 +281,11 @@ that those fixes are finished: they had no other test run against them.
   takes over the arrow keys sensibly; table reading; braille; and whether a blind student can finish a lesson.
 - **Browser and device.** Chromium on Linux only. No Chromebook, Safari, Firefox, real browser zoom, magnifier, switch or voice
   control. Zoom was imitated by window size.
-- **Screens and states.** Phones; the new teacher view; the STAAR test view, which has colours of its own; Windows contrast themes; Google
-  sign-in; Live Challenge results, podium and the two graph games in play; celebrations; later stages of a secure
-  test; a finished Path session; Spanish. Reduced motion was measured on still scenes and a round's last seconds, and read in the
-  code for the rest.
+- **Screens and states.** Phones; Windows contrast themes; Google sign-in; later stages of a secure test; a finished
+  Path session; Spanish; the teacher's projector; in the graph games, a right answer, a finished set and the two other
+  rush games; the STAAR view's review page, drawing tools and graph questions; seven of the new teacher view's 93
+  readings (Setup and one Families screen, where my time limit cut the run), and most of that view's own dialogs.
+  Reduced motion was measured on still scenes, a round's last seconds and the results; the rest was read in the code.
 - **The moment an exit ticket closes.** Moving the page's clock past the end left "0:00" and an enabled Submit for
   6 seconds. That may be the harness, so it is a question, not a finding.
 - **Graph questions** were checked for names and for keyboard reach by the repository's own script, not worked by hand.

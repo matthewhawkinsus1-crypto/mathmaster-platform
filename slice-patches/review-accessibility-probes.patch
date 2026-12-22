@@ -1,9 +1,9 @@
 diff --git a/tests/browser/accessibilityReviewProbes.mjs b/tests/browser/accessibilityReviewProbes.mjs
 new file mode 100644
-index 000000000..f445f5f6b
+index 000000000..66b80cf4c
 --- /dev/null
 +++ b/tests/browser/accessibilityReviewProbes.mjs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,167 @@
 +/*
 + * PROBES FOR THE ACCESSIBILITY REVIEW'S FINDINGS
 + * (docs/handoffs/lanes/review-accessibility.md). One probe per finding; each is
@@ -21,6 +21,7 @@ index 000000000..f445f5f6b
 + *   P4  F4  a failed sign-in is on the screen at 200% zoom of 1366x768 (3.3.1)
 + *   P5  F5  one arrow key in "Choose a question" does not leave the chooser (3.2.2)
 + *   P6  F2  the edge of a text box is 3:1 against the page (1.4.11): sign-in, light and dark
++ *   P7  F21 STAAR view, light theme: a typed answer is 4.5:1 in each dark colour choice (1.4.3)
 + */
 +import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 +import { startServers, stopServers } from './accessibility/servers.mjs';
@@ -132,6 +133,32 @@ index 000000000..f445f5f6b
 +    const [light, dark] = [await read('light'), await read('dark')];
 +    return [light >= 3 && dark >= 3, `the Student ID box's edge is ${light}:1 (light) and ${dark}:1 (dark)`];
 +  },
++  P7: () => withPage({}, async (page) => {
++    const as = 'as=student&studentId=910004&questions=staar&server=1';
++    await page.goto(`${origins.app}/tests/browser/teacherWorkflow/index.html?${as}&reset=1`, { timeout: 60_000 });
++    await page.locator('nav[aria-label="Student navigation"]').first().waitFor();
++    await page.goto(`${origins.app}/assignments/a-today/practice/1?${as}`, { timeout: 60_000 });
++    const box = page.locator('[data-staar-shell] math-field').first();
++    await box.waitFor();
++    await box.focus();
++    await page.keyboard.type('11');
++    const ratios = [];
++    for (const choice of ['White on Black', 'White on Red', 'Yellow on Blue']) {
++      await page.getByRole('button', { name: 'System Settings' }).click();
++      await page.getByRole('radio', { name: choice }).check();
++      await page.keyboard.press('Escape');
++      await page.waitForTimeout(500);
++      ratios.push([choice, await box.evaluate((element) => {
++        const parts = (value) => /\(([^)]+)\)/.exec(value)[1].split(/[ ,/]+/).slice(0, 3).map(Number);
++        const luminance = (colour) => colour.map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
++          .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++        const typed = element.shadowRoot.querySelector('.ML__latex') || element.shadowRoot.querySelector('[part="content"]');
++        const [light, dark] = [luminance(parts(getComputedStyle(typed).color)), luminance(parts(getComputedStyle(element).backgroundColor))].sort((a, b) => b - a);
++        return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100;
++      })]);
++    }
++    return [ratios.every(([, ratio]) => ratio >= 4.5), `the typed answer: ${ratios.map(([choice, ratio]) => `${choice} ${ratio}:1`).join(', ')}`];
++  }),
 +};
 +/* eslint-enable no-undef */
 +
