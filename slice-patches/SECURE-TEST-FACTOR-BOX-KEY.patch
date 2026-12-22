@@ -1,0 +1,1339 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
+index 003aaca3b..d59034e1f 100644
+--- a/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
+@@ -3,6 +3,77 @@
+ {"key":"0232f4d1967a8135","at":"+63437,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"05218b3889213ce4","at":"+63117,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"067f835f5f8345df","at":"+63381,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"06cfbfc7010378e6","at":"+14776","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#10","at":"+15253","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#11","at":"+15306","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#12","at":"+15359","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#13","at":"+15412","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#14","at":"+15465","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#15","at":"+15571","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#16","at":"+15624","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#17","at":"+15677","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#18","at":"+15730","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#19","at":"+15783","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#2","at":"+14829","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#20","at":"+15889","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#21","at":"+15942","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#22","at":"+15995","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#23","at":"+16048","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#24","at":"+16101","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#25","at":"+16207","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#26","at":"+16260","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#27","at":"+16313","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#28","at":"+16472","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#29","at":"+16631","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#3","at":"+14882","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#30","at":"+16684","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#31","at":"+16737","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#32","at":"+16843","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#33","at":"+16896","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#34","at":"+17055","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#35","at":"+17161","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#36","at":"+17320","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#37","at":"+17373","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#38","at":"+17426","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#39","at":"+17479","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#4","at":"+14935","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#40","at":"+17532","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#41","at":"+17585","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#42","at":"+17691","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#43","at":"+17797","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#44","at":"+17850","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#45","at":"+17903","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#46","at":"+17956","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#47","at":"+18009","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#48","at":"+18062","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#49","at":"+18274","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#5","at":"+14988","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#50","at":"+18327","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#51","at":"+18433","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#52","at":"+18486","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#53","at":"+18539","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#54","at":"+18645","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#55","at":"+18804","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#56","at":"+18910","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#57","at":"+18963","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#58","at":"+19016","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#59","at":"+19069","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#6","at":"+15041","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#60","at":"+19122","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#61","at":"+19175","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#62","at":"+19281","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#63","at":"+19334","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#64","at":"+19440","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#65","at":"+19493","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#66","at":"+19546","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#67","at":"+19599","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#68","at":"+19652","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#69","at":"+19705","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#7","at":"+15094","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#70","at":"+19758","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#71","at":"+19811","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#8","at":"+15147","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"06cfbfc7010378e6#9","at":"+15200","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
+ {"key":"116ee08609378dda","at":"+63605,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"12225d995c92f28e","at":"+63693,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"19039703ebeb64ea","at":"+62613,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+@@ -17,11 +88,37 @@
+ {"key":"3feb5a8530838245","at":"+60629,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"46ce0e2e1a590c97","at":"+63917,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"4ad3156217e790a1","at":"+62669,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4cc5cc99c7bc3fe4","at":"+15518","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#10","at":"+17002","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#11","at":"+17108","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#12","at":"+17214","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#13","at":"+17267","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#14","at":"+17638","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#15","at":"+17744","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#16","at":"+18115","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#17","at":"+18168","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#18","at":"+18221","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#19","at":"+18380","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#2","at":"+15836","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#20","at":"+18592","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#21","at":"+18698","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#22","at":"+18751","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#23","at":"+18857","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#24","at":"+19228","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#25","at":"+19387","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#3","at":"+16154","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#4","at":"+16366","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#5","at":"+16419","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#6","at":"+16525","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#7","at":"+16578","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#8","at":"+16790","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
++{"key":"4cc5cc99c7bc3fe4#9","at":"+16949","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
+ {"key":"4e572c4813c42d94","at":"+62125,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"4fc824a85d53c819","at":"+60253,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"529383dda406a545","at":"+63749,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"5326b25e7a4f61b7","at":"+62557,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"553ddc074ff63fb2","at":"+60038","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"553ddc074ff63fb2#2","at":"+60038","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
+ {"key":"59ff4734e131fdf1","at":"+61837,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"5d52cd29fbe61790","at":"+64309,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"66199f4ddd068f74","at":"+64421,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+@@ -39,6 +136,7 @@
+ {"key":"914258159a2dc59a","at":"+63549,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"9228899d66f5e8a5","at":"+60341,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"9bd5f89a380530fc","at":"+62893,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9db5af21c6c9fae0","at":"+14723","box":"d","what":"A fix (the lanes lead, 2026-12-22): data only, the secure bank written by its author scripts. The box that asks whether x - r is a factor is keyed by the id of the option, which the server compares, not by its label; the family moves to familyVersion 2."},
+ {"key":"9eae9cdec1bc5144","at":"+60429,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"ad4890fe425311cd","at":"+60717,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+ {"key":"afdde0d5efd1a450","at":"+64029,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
+diff --git a/docs/plans/switch-ledger/notes/secure-test-factor-box-key.md b/docs/plans/switch-ledger/notes/secure-test-factor-box-key.md
+new file mode 100644
+index 000000000..f0179a878
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-factor-box-key.md
+@@ -0,0 +1,122 @@
++# Secure unit test: the boxes of SECURE-TEST-FACTOR-BOX-KEY
++
++Data only: no grader or other product code changes. Every hunk under `functions/` is in `functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json`, written by its author scripts, and is box **(d), a fix**.
++
++**What was wrong.** `a2h_pr_synthetic_quartic`, "Is x + 3 a factor of P(x)?", Yes or No. The key was stored as the option's label, `No`. The server compares the option's id, `no`. So both options were marked wrong in all 96 versions, and a student with the quotient, the remainder and this box all right scored two thirds.
++
++**What changes.** `choiceField` in the author script stores the option's id. The key of this box changes in the 96 versions (Yes is right in 25 of them, No in 71). The family moves to `familyVersion` 2. No prompt, option, hint or solution changes.
++
++**What it costs a student today.** In the words of the lanes lead's audit: the test has 15 questions of equal weight; a student who draws this family loses a third of one question, about 2.2 points of 100, and in Corrections it can never be marked right, so all three tries are lost.
++
++**Only this family changes.** Of the seed's 32 families, the other 31 are the same as before.
++
++**The owner's decision (Q204, 22 December 2026):** yes to this fix. The product regrades nothing. He wants to know which students drew the box: the search is under "Which students drew the box", for him to run. Any change to a mark is the teacher's, by the existing form.
++
++## An existing test held the fault in place
++
++`tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs`, line 117. Old line, which asked for the label:
++
++```js
++else assert.equal(field(version, 'factor'), R === 0 ? 'Yes' : 'No');
++```
++
++New line, which asks for the option's id:
++
++```js
++else assert.equal(field(version, 'factor'), R === 0 ? 'yes' : 'no', 'keyed by the option\'s id');
++```
++
++The remainder still decides the answer, by the Factor Theorem. In the same file, "the secure grader accepts every key" sent each key back as it is stored, and the stored label equals itself. It now answers a choice box with the id the server sends for that option, as a student does. No assertion is removed.
++
++`tests/platform/secureTestFactoredQuotient.test.mjs` pins which families are at version 2. It now leaves this one to its own test.
++
++**The test that would have caught it:** `tests/platform/choiceBoxKeysAreOptions.test.mjs` presses every option of every choice box in the banks and secure tests, by the id the server sent, and asks for exactly one right option. On main it is red for this family only.
++
++**Mutations, both red in both files:** the key stored as the label again, and a key that names an id no option has.
++
++**No other box has the fault.** Of the 3,258 choice boxes in the secure tests and the banks, these 96 were the only ones without exactly one right option.
++
++**Seen on the way, not changed.** `mm_A_3C_v2_multi-feature-intercepts`, 2nd version, is marked by its graph tool, so its 6 answer boxes are never marked. It is the only one of 164 tool-marked versions that has any.
++
++## Release
++
++Deploy the functions. **An item already issued keeps its old key,** so its Yes/No box still cannot be marked right. Marks already given do not change.
++
++**If the live database has its own copy of this family, the server uses that copy before the seed, and it needs the same fix.** Nobody here has read live data. The owner can check. This only reads, and it reads this one question. Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++(async () => {
++  const doc = await admin.firestore().collection("pathQuestionBank").doc("a2h_pr_synthetic_quartic").get();
++  if (!doc.exists) return console.log("NO LIVE COPY: the deployed seed is used. Nothing to do.");
++  const box = ((doc.get("variants") || [doc.data()])[0].responseFields || []).find((field) => field.id === "factor") || {};
++  const good = (box.choices || []).some((choice) => choice.id === box.expected);
++  console.log("LIVE COPY, version", doc.get("familyVersion"), "- key", JSON.stringify(box.expected), good ? "- GOOD" : "- OLD KEY: this copy needs the fix too");
++})();
++' PROJECT_ID
++```
++
++## Which students drew the box
++
++**For the owner to run himself. It only reads: nothing in it writes, and nobody here has run it on live data.** Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++const FAMILY = "a2h_pr_synthetic_quartic";
++const factor = (fields) => (fields || []).find((field) => field.id === "factor") || {};
++const label = (choices, id) => ((choices || []).find((choice) => choice.id === id) || {}).label;
++(async () => {
++  const db = admin.firestore();
++  const students = new Map();
++  const student = async (id) => {
++    if (!students.has(id)) {
++      const data = (await db.collection("grades").doc(id).get()).data() || {};
++      const room = data.classId ? (await db.collection("classes").doc(data.classId).get()).data() || {} : {};
++      students.set(id, [id, data.displayName || data.name || "(no name)", room.name || data.classId || "(no class)"].join(" | "));
++    }
++    return students.get(id);
++  };
++  let drew = 0;
++  let hurt = 0;
++  const sessions = await db.collection("examSessions").where("usedQuestionIds", "array-contains", FAMILY).get();
++  for (const doc of sessions.docs) {
++    const session = doc.data();
++    const order = (session.navigation || {}).itemOrder || Object.keys(session.responses || {});
++    for (const [index, id] of order.entries()) {
++      const answer = (session.responses || {})[id];
++      const stored = (await doc.ref.collection("items").doc(id).get()).data() || {};
++      const item = stored.item || {};
++      if (((answer || {}).bankQuestionId || item.bankQuestionId) !== FAMILY) continue;
++      drew += 1;
++      const box = factor((item.privateGrading || {}).fields);
++      const old = box.expected === "Yes" || box.expected === "No";
++      const question = (answer || {}).questionSnapshot || {};
++      const choices = factor(question.responseFields).choices;
++      const picked = answer ? label(choices, ((answer.responsePayload || {}).responses || {}).factor) || "left blank" : "not submitted yet";
++      const lost = old && picked === box.expected;
++      if (lost) hurt += 1;
++      const test = session.courseTest || {};
++      console.log([await student(session.studentId), test.cycleStage || "practice test", "assignment " + (test.assignmentId || "none"), "question " + (index + 1), "chose " + picked, old ? "right answer " + box.expected : "corrected key", lost ? "MARKED WRONG BUT RIGHT" : old && !answer ? "WILL BE MARKED WRONG" : "no loss on this box", "session " + doc.id].join(" | "));
++    }
++  }
++  const plans = await db.collection("testCycleCorrectionPlans").select("studentId", "assignmentId", "activeQuestions").get();
++  for (const doc of plans.docs) {
++    for (const open of Object.values(doc.get("activeQuestions") || {})) {
++      const box = factor((open.privateGrading || {}).fields);
++      if (open.bankQuestionId === FAMILY && (box.expected === "Yes" || box.expected === "No")) console.log([await student(doc.get("studentId")), "OPEN IN CORRECTIONS with the old key", "assignment " + doc.get("assignmentId"), "tries used " + (open.attemptsUsed || 0)].join(" | "));
++    }
++  }
++  console.log(drew + " time(s) drawn; " + hurt + " marked wrong on this box with the right answer chosen.");
++})();
++' PROJECT_ID
++```
++
++- **One line for each time a student drew the question,** in a Test or a Retest: who, their class, which box they chose, and whether they lost the box with the right answer. A lost box costs a third of one question.
++- **"WILL BE MARKED WRONG"** means the student has the question open with the old key and has not submitted. Whatever they choose in that box will not count.
++- **It also lists Corrections questions still open with the old key.** A closed Corrections question is not stored, so the search cannot find those. Corrections give no marks.
++- **It prints students' names and answers.** Keep the output to yourself; do not paste it into a chat, a ticket or a pull request.
++- **Tested on the emulator** with a real Test taken through the real calls, on main's seed and on this patch's. The database was the same before and after.
+diff --git a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
+index ae02d42f6..3a305abe3 100644
+--- a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
++++ b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
+@@ -14685,7 +14685,7 @@
+     {
+       "id": "a2h_pr_synthetic_quartic",
+       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_synthetic_quartic",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "courseId": "algebra2",
+       "active": true,
+       "validated": true,
+@@ -14720,7 +14720,7 @@
+           "id": "factor",
+           "label": "Is x + 3 a factor of P(x)?",
+           "inputProfile": "choice",
+-          "expected": "No",
++          "expected": "no",
+           "choices": [
+             {
+               "id": "yes",
+@@ -14773,7 +14773,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -14826,7 +14826,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -14879,7 +14879,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -14932,7 +14932,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -14985,7 +14985,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15038,7 +15038,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15091,7 +15091,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15144,7 +15144,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15197,7 +15197,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15250,7 +15250,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15303,7 +15303,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15356,7 +15356,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15409,7 +15409,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15462,7 +15462,7 @@
+               "id": "factor",
+               "label": "Is x + 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15515,7 +15515,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15568,7 +15568,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15621,7 +15621,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15674,7 +15674,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15727,7 +15727,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15780,7 +15780,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15833,7 +15833,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15886,7 +15886,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15939,7 +15939,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -15992,7 +15992,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16045,7 +16045,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16098,7 +16098,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16151,7 +16151,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16204,7 +16204,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16257,7 +16257,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16310,7 +16310,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16363,7 +16363,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16416,7 +16416,7 @@
+               "id": "factor",
+               "label": "Is x + 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16469,7 +16469,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16522,7 +16522,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16575,7 +16575,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16628,7 +16628,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16681,7 +16681,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16734,7 +16734,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16787,7 +16787,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16840,7 +16840,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16893,7 +16893,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16946,7 +16946,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -16999,7 +16999,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17052,7 +17052,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17105,7 +17105,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17158,7 +17158,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17211,7 +17211,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17264,7 +17264,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17317,7 +17317,7 @@
+               "id": "factor",
+               "label": "Is x + 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17370,7 +17370,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17423,7 +17423,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17476,7 +17476,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17529,7 +17529,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17582,7 +17582,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17635,7 +17635,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17688,7 +17688,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17741,7 +17741,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17794,7 +17794,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17847,7 +17847,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17900,7 +17900,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -17953,7 +17953,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18006,7 +18006,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18059,7 +18059,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18112,7 +18112,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18165,7 +18165,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18218,7 +18218,7 @@
+               "id": "factor",
+               "label": "Is x − 1 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18271,7 +18271,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18324,7 +18324,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18377,7 +18377,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18430,7 +18430,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18483,7 +18483,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18536,7 +18536,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18589,7 +18589,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18642,7 +18642,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18695,7 +18695,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18748,7 +18748,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18801,7 +18801,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18854,7 +18854,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18907,7 +18907,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -18960,7 +18960,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19013,7 +19013,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19066,7 +19066,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19119,7 +19119,7 @@
+               "id": "factor",
+               "label": "Is x − 2 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19172,7 +19172,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19225,7 +19225,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19278,7 +19278,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19331,7 +19331,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19384,7 +19384,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "Yes",
++              "expected": "yes",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19437,7 +19437,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19490,7 +19490,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19543,7 +19543,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19596,7 +19596,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19649,7 +19649,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19702,7 +19702,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19755,7 +19755,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+@@ -19808,7 +19808,7 @@
+               "id": "factor",
+               "label": "Is x − 3 a factor of P(x)?",
+               "inputProfile": "choice",
+-              "expected": "No",
++              "expected": "no",
+               "choices": [
+                 {
+                   "id": "yes",
+diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
+index 1062677ba..4fef2ac0f 100644
+--- a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
++++ b/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
+@@ -119,11 +119,13 @@ export const numberField = (id, label, expected) => ({ id, label, inputProfile:
+ export const setField = (id, label, expected) => ({
+   id, label, inputProfile: 'set', equivalence: 'numericSet', expected, placeholder: '{value, value, …}',
+ });
++const optionId = (option) => option.toLowerCase().replace(/[^a-z0-9]+/g, '-');
++/** `expected` names the option as the student reads it; the key is stored as its id, which is what the server compares. */
+ export const choiceField = (id, label, options, expected) => {
+   if (!options.includes(expected)) fail(`${id}: "${expected}" is not an option.`);
+   return {
+-    id, label, inputProfile: 'choice', expected,
+-    choices: options.map((option) => ({ id: option.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label: option })),
++    id, label, inputProfile: 'choice', expected: optionId(expected),
++    choices: options.map((option) => ({ id: optionId(option), label: option })),
+   };
+ };
+ 
+diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/polynomialFamilies.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/polynomialFamilies.mjs
+index 707028423..8a9f37369 100644
+--- a/scripts/content/algebra2HonorsPolyRadicalsTest/polynomialFamilies.mjs
++++ b/scripts/content/algebra2HonorsPolyRadicalsTest/polynomialFamilies.mjs
+@@ -217,7 +217,7 @@ const SYNTHETIC_FEEDBACK = [
+   'Check the quotient degree: it is one less than the degree of P(x). Then recheck each multiply-and-add.',
+ ];
+ 
+-const syntheticFamily = (id, label, versionsFor) => family({ id, standard: 'A2.7D', secondary: ['A2.7C'], label, versions: versionsFor() });
++const syntheticFamily = (id, label, versionsFor, familyVersion = 1) => family({ id, familyVersion, standard: 'A2.7D', secondary: ['A2.7C'], label, versions: versionsFor() });
+ 
+ const syntheticVersion = (coefficients, r, { askValue }) => {
+   const { row, quotient, remainder } = synthetic(coefficients, r);
+@@ -264,7 +264,7 @@ const syntheticQuartic = () => syntheticFamily('a2h_pr_synthetic_quartic', 'Synt
+     versions.push(syntheticVersion(coefficients, r, { askValue: false }));
+   }
+   return versions;
+-});
++}, 2);
+ 
+ const syntheticCubic = () => syntheticFamily('a2h_pr_synthetic_cubic', 'Synthetic division and the Remainder Theorem', () => {
+   const versions = [];
+diff --git a/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs b/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
+index bf23735fc..905158ae2 100644
+--- a/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
++++ b/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
+@@ -114,7 +114,7 @@ const CHECKS = {
+     assert.ok(sameInX((x) => P({ x }), (x) => (x - r) * Q({ x }) + R), 'P = (x − r)Q + R');
+     assert.ok(close(P({ x: r }), R), 'the remainder is P(r)');
+     if (stateValue) assert.ok(close(Number(field(version, 'value')), P({ x: r })));
+-    else assert.equal(field(version, 'factor'), R === 0 ? 'Yes' : 'No');
++    else assert.equal(field(version, 'factor'), R === 0 ? 'yes' : 'no', 'keyed by the option\'s id');
+   },
+   factorFindK(version) {
+     const segments = segmentsOf(version.prompt);
+@@ -313,7 +313,11 @@ test('the secure grader accepts every key and refuses the unfactored or unsimpli
+     for (const { template } of generation.effectivePathVariants(family)) {
+       const question = { ...template, id: family.id };
+       const grading = mathPath.privateGradingDefinition(question);
+-      const right = Object.fromEntries(question.responseFields.map((entry) => [entry.id, entry.expected]));
++      // A choice is answered with the id the server sends for the option, never with the stored key.
++      const sent = mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'key' });
++      const right = Object.fromEntries(question.responseFields.map((entry, index) => [entry.id, entry.choices
++        ? sent.responseFields[index].choices[entry.choices.findIndex((choice) => choice.id === entry.expected)]?.id
++        : entry.expected]));
+       const verdict = await mathPath.gradeResponse(grading, { responses: right });
+       assert.equal(verdict.isCorrect, true, `${family.id}: ${question.prompt} → ${JSON.stringify(right)}`);
+       for (const box of question.responseFields.filter((entry) => ['factoredForm', 'simplestRadicalForm'].includes(entry.equivalence))) {
+diff --git a/tests/platform/choiceBoxKeysAreOptions.test.mjs b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+new file mode 100644
+index 000000000..8f50f0038
+--- /dev/null
++++ b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+@@ -0,0 +1,109 @@
++/*
++ * EVERY CHOICE BOX CAN BE ANSWERED: exactly one of its options is right.
++ *
++ * On the Algebra II Honors unit test, "Is x + 3 a factor of P(x)?" was keyed
++ * "No", the label, where the server compares the option's id, "no". Both options
++ * were marked wrong in all 96 versions, so a student with everything right
++ * scored two thirds. The bank's own test sent the key back as it is stored, and
++ * the stored key does equal itself.
++ *
++ * So nothing here sends a key. Every option of every choice box is pressed as a
++ * student presses it: the id the server sent, through its own issue and grading
++ * path (buildIssuePlan, buildSanitizedQuestion, storableItem, gradeIssuedItem).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import { effectivePathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const secureItems = require('../../functions/lib/secureItems.js');
++
++const documentsIn = (folder) => {
++  const at = new URL(`../../functions/seeds/${folder}/`, import.meta.url);
++  return readdirSync(at).filter((name) => name.endsWith('.json')).flatMap((name) => JSON.parse(readFileSync(new URL(name, at), 'utf8')).documents || [])
++    .filter((question) => question.active !== false);
++};
++const issue = async (template) => {
++  const { question, reason } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, 'choice-keys');
++  assert.ok(question, `${template.id}: ${reason}`);
++  const plan = await mathPath.buildIssuePlan(question);
++  assert.equal(plan.issuable, true, `${template.id}: ${plan.reason}`);
++  return {
++    question,
++    sent: mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'one', toolPayload: plan.toolPayload }),
++    item: secureItems.storableItem({ ...question, privateGrading: plan.privateGrading, ...(plan.toolPayload || {}) }),
++    markedByTool: !plan.privateGrading.fields,
++  };
++};
++const press = (item, responses) => secureItems.gradeIssuedItem(item, { responses });
++const optionsOf = (sent, index) => (sent.responseFields[index].choices?.length ? sent.responseFields[index].choices : sent.choices || []);
++
++const FACTOR_FAMILY = 'a2h_pr_synthetic_quartic';
++
++test('"is it a factor?": a fully right answer scores 1 in every version, and the other option does not', async () => {
++  const family = documentsIn('secureAssessments').find((question) => question.id === FACTOR_FAMILY);
++  assert.equal(family.familyVersion, 2);
++  const pressed = { Yes: 0, No: 0 };
++  for (const { template } of effectivePathVariants(family)) {
++    const { question, sent, item } = await issue(template);
++    const at = question.responseFields.findIndex((field) => field.id === 'factor');
++    const typed = Object.fromEntries(question.responseFields.filter((field) => field.id !== 'factor').map((field) => [field.id, field.expected]));
++    // The Factor Theorem, from the remainder: never from the stored key.
++    const [right, wrong] = Number(typed.remainder) === 0 ? ['Yes', 'No'] : ['No', 'Yes'];
++    const idOf = (label) => optionsOf(sent, at).find((option) => option.label === label).id;
++    const whole = await press(item, { ...typed, factor: idOf(right) });
++    assert.equal(whole.isCorrect, true, `${question.prompt}: ${right}`);
++    assert.equal(whole.score, 1, question.prompt);
++    const other = await press(item, { ...typed, factor: idOf(wrong) });
++    assert.equal(other.isCorrect, false, `${question.prompt}: ${wrong}`);
++    assert.equal(other.parts.find((part) => part.id === 'factor').isCorrect, false);
++    pressed[right] += 1;
++  }
++  assert.equal(pressed.Yes + pressed.No, 96);
++  assert.ok(pressed.Yes > 0 && pressed.No > 0, JSON.stringify(pressed));
++});
++
++test('an item issued before the change keeps the grading it was issued with', async () => {
++  const family = documentsIn('secureAssessments').find((question) => question.id === FACTOR_FAMILY);
++  const { template } = effectivePathVariants(family)[0];
++  const label = (field) => (field.id === 'factor' ? { ...field, expected: field.choices.find((choice) => choice.id === field.expected).label } : field);
++  const { question, sent, item } = await issue({ ...template, familyVersion: 1, responseFields: template.responseFields.map(label) });
++  const at = question.responseFields.findIndex((field) => field.id === 'factor');
++  for (const option of optionsOf(sent, at)) {
++    const graded = await press(item, { factor: option.id });
++    assert.equal(graded.parts.find((part) => part.id === 'factor').isCorrect, false, option.label);
++  }
++});
++
++test('in the secure tests and every bank, each choice box has exactly one right option', async () => {
++  const wrong = [];
++  const unmarked = [];
++  let boxes = 0;
++  for (const question of [...documentsIn('secureAssessments'), ...documentsIn('pathQuestionBank')]) {
++    for (const { template, variantIndex } of effectivePathVariants(question)) {
++      const isChoice = (field) => field.inputProfile === 'choice' || field.choices?.length;
++      if (!(template.responseFields || []).some(isChoice)) continue;
++      const { question: issued, sent, item, markedByTool } = await issue(template);
++      for (const [index, field] of issued.responseFields.entries()) {
++        const options = isChoice(field) ? optionsOf(sent, index) : [];
++        if (!options.length) continue;
++        const name = `${question.id} version ${variantIndex ?? 0} ${field.id}`;
++        if (markedByTool) { unmarked.push(name); continue; }
++        boxes += 1;
++        let right = 0;
++        for (const option of options) {
++          const graded = await press(item, { [field.id]: option.id });
++          if (graded.parts.find((part) => part.id === field.id)?.isCorrect) right += 1;
++        }
++        if (right !== 1) wrong.push(`${name}: ${right} right options`);
++      }
++    }
++  }
++  assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} boxes`);
++  assert.equal(boxes, 3258);
++  // A tool marks this question, so its extra boxes are not marked at all. Its own finding, not this one.
++  assert.deepEqual(unmarked, ['mm_A_3C_v2_multi-feature-intercepts version 1 diagnosis']);
++});
+diff --git a/tests/platform/secureTestFactoredQuotient.test.mjs b/tests/platform/secureTestFactoredQuotient.test.mjs
+index add4a81f3..77c56be20 100644
+--- a/tests/platform/secureTestFactoredQuotient.test.mjs
++++ b/tests/platform/secureTestFactoredQuotient.test.mjs
+@@ -198,7 +198,8 @@ test('an item issued before the change keeps the grading it was issued with', as
+ test('only the families whose grading changed moved to version 2, and no student is sent the list', () => {
+   const lists = (family) => family.variants.some((variant) => variant.responseFields.some((field) => field.accepted));
+   for (const family of bank) {
+-    assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
++    // a2h_pr_synthetic_quartic moved for its own reason: choiceBoxKeysAreOptions.test.mjs.
++    if (family.id !== 'a2h_pr_synthetic_quartic') assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
+     // a2h_pr_build_polynomial listed another arrangement of its answer before this change.
+     if (family.id !== 'a2h_pr_build_polynomial') assert.equal(lists(family), LISTING.includes(family.id), family.id);
+   }

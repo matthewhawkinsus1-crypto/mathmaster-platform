@@ -59,6 +59,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 19:10 UTC: three decisions, and the secure test's factor box is cut.**
+  - **Unit patch (`6bca9446…`):** the integrator has allowed, in writing, `functions/lib/mathPath.js`, `fieldUnits.mjs`, the new `fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs` and `teacherPathRuntime.js`, "in the zero-growth form only". It goes first and the options-shuffle patch stacks on it. It goes to the audit when its full suite ends clean. The integrator's new courses lane is building an exact-answer checker for My Math Path; its file list comes before either of ours opens.
+  - **SECURE-TEST-FACTOR-BOX-KEY:** the owner said yes (Q204). The product regrades nothing; any change to a mark is the teacher's. He wants to know which students drew the box, so the note carries a read-only search for him to run himself. We never run it.
+  - **Bank keys and sentence:** the lead accepts the first-load measure with names held still, 0 on all three paths, and is posting the stack as ready.
+  - Main is now `32a5b9bb4` (#899 and #900 in). Nothing is re-based; each patch states its base.
+
 - **2026-12-22 19:05 UTC: the bank keys patch adds no content to the first load.** The lead's exact measure showed 5 to 38 bytes more. The file the patch changes is not in the first load; the bytes are new file names compressing by chance. Raw size is the same to the byte, and my own build of the same patch gives +6, +3 and -9. Numbers and method: `docs/handoffs/lanes/first-load-measure/bank-keys.md`.
 
 - **2026-12-22 18:55 UTC: two audit verdicts, and the change one of them asked for.**

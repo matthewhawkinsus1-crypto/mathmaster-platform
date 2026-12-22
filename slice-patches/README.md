@@ -6,11 +6,12 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY. Cut again so the first load does not grow (it shrinks by 54 bytes); every gate to run again.** Replaces `6b4ce12f…` | main `53cb8403c` | `4cdffa9bd` | `d07ef4339` | `6bca9446406de12d35063cdb61ddf31b598bbee61e22dd2c0501b08078f7c8df` |
+| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY. Cut again so the first load does not grow (it shrinks by 54 bytes); every gate to run again.** The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `6b4ce12f…` | main `53cb8403c` | `4cdffa9bd` | `d07ef4339` | `6bca9446406de12d35063cdb61ddf31b598bbee61e22dd2c0501b08078f7c8df` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **AUDIT: TAKE once the full suite ends clean; it is running.** Keys, sentence and this one are offered as one stack | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE WITH ONE CHANGE. The change is made and ready to read; full suite to run again.** Replaces `53d3fc3f…`. Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `ed0b0cfda` | `8f518d79f`; `3c9af0d38` with the sentence patch | `e17ba838fa42192731708421a82c1cf9c0d293bdf927656b50d744539eb52c90` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
+| `SECURE-TEST-FACTOR-BOX-KEY.patch` (owner's yes, Q204): "Is x + 3 a factor?" is keyed by the option's id, so the right option is marked right. **NOT READY, full suite running, 2 of 4 shards passed** | main `53cb8403c` + the factored-form patch (tree `bc1148b64`) | `52ee2217b` | `6fbeca22d` | `8a5b8b377173b5b727aa6983562c456045463990de4ae08ada1da96ac984db06` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
 | `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91), with `familyVersion` raised. **FROZEN: the audit's TAKE, confirmed on this cut, 22 December.** Every gate finished | main `d542afea7` | `de32fc9e8` | `267bfd64a`; `6db1d38cf` on `53cb8403c` | `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af` |
 | `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch`: one sentence in the keys patch's release note, as the audit asked; documents only. Goes straight after the keys patch | main `53cb8403c` + keys (tree `6db1d38cf`) | `a0e772852` | `a9e557d23` | `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27` |
@@ -104,6 +105,19 @@ The patch's own page has the owner's part, the two questions left out of rounds,
 - **Gates, on `74329df32`:** exit 0 for lint, build, first load, the five bank and release checks and the ASVAB audit. The full platform suite in four shards: 5,508, 5,547, 5,438 and 5,601 tests, **22,094 in all, 0 fail**, 2 skipped. On the emulator: `liveChallengeVersionDraw` 4 of 4 on this stack, and all the Live Challenge suites, 198 of 198, on the first cut. After that head only the note changed, to say how this meets the game design.
 - **First load, exact bytes against the labels patch's build:** sign-in 0, student home 0, teacher home 0.
 - 0 tool questions changed.
+
+## SECURE-TEST-FACTOR-BOX-KEY.patch
+
+Data and tests only. `docs/plans/switch-ledger/notes/secure-test-factor-box-key.md`, in the patch, has the fault, the edited test lines, the release steps and two read-only searches for the owner.
+
+- **One family changes,** `a2h_pr_synthetic_quartic`: 96 versions, now `familyVersion` 2. The other 31 are the same as before.
+- **The product regrades nothing** (Q204). Any change to a mark is the teacher's, by the existing form.
+- **Which students drew the box:** a search for the owner to run himself. Tried on the emulator with four students taking a Test through the real calls, on main's seed and on this one. It named the one student who lost the box with the right answer, and the database was the same before and after. Nobody here has run it on live data. It prints students' names.
+- **Tests:** 26 of 26. On the old seed 6 are red. Four mutations, all red.
+- **Offer it together with the factored-form patch.** Both raise a `familyVersion` in the same seed file, and the ledger rows are written against main. On main the two together give ledger exit 0. With the factored-form patch already merged, this one alone gives exit 1: one row needs a new key.
+- **First load:** 0 bytes, names held still. No file under `src/` changes.
+- **Gates, on `d0e990156`** (after it only the note changed): lint, build and first load exit 0; shards 1 and 2 of 4 passed, 3 and 4 running. Emulator: secure exam navigation and test-cycle certification exit 0. Writing standard 12 of 12 on `4d3a1e29f`.
+- 0 tool questions touched.
 
 ## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
 
