@@ -63,3 +63,4 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - `authoringIntentV5Core.js`: inside the same switched block, the compiled item takes its hints, reviews and translations from the `planeSpace` block only.
 - `planeSpacePreflight.js`: a Plane Space item is refused in any section whose role gives one try (the owner's decision, Q226). The file is still reached only through the switched line in `assignmentV5PreflightModel.js`.
 - The patch is put together in delivery order from the branch's commits, and its records are keyed against PLANE-SPACE-4-FIT, the tree it lands on. The records on the branch are those.
+- `planeSpaceMath.mjs`: `findTurnRoute` finds a way to finish a Turn the planes system inside the move limit. It is new code that only Pre-Flight calls, through `planeSpaceQuestionProblems`, which is reached only while the switch is on. The grader and the screen do not read it.

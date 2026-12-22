@@ -20,14 +20,14 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 ## The patches
 
 
-Patches 1 to 4 are runs of commits on the branch as they stand. Patches 5, 6 and 7 are in delivery order, not branch order, because later fixes to patch 5 and the lesson were committed on the branch after other work, and history on the branch is never rewritten. They were put together in a scratch worktree by replaying the branch's own commits. Patch 7 is cut on the content fixes lane's lesson: apply that lane's patch with `git apply` after patch 6, then `git am` patch 7. Its "tree after" includes that lane's patch. The branch's tip holds the same code as the seven patches, without that lane's patch.
+Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in delivery order, not branch order, because later fixes (two of them asked for by the grading auditor) were committed on the branch after other work, and history on the branch is never rewritten. They were put together in a scratch worktree by replaying the branch's own commits. Patch 7 is cut on the content fixes lane's lesson: apply that lane's patch with `git apply` after patch 6, then `git am` patch 7. Its "tree after" includes that lane's patch. The branch's tip holds the same code as the seven patches, without that lane's patch.
 
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` | `759a6b7b08844056306cff9c38cda65683e100f9` | `4d8992aab572d67fefe8591ec0f70c0c54583bba680c541bfe323bc5362b875b` | 3 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `c486077da8f794a530622f881471ec7cdf927b6b` | `87732ed492aa0fbe60af17a8ed09d5231f3ea37aa7d2bd24ec2346dd5085c3fa` | 2 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `511fc23b76fcc9c8681ded07ce6d6d2dbff5797f` | `f94f27a7e0a46aec00ab2d0c25bf101a3e6a92ed058c912483889a7acea1d272` | 3 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` and `b3a9f836c` | `4c3bbee5b0ee258d40c88a56a6cd6755c3756c0a` | `cf4be663f3a9a525ed2a319277fe55437d78a1aca6c9cf3e3a59316dfde34508` | 4 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `263d860cd9b1b69e8b1ec1c752b18b90d99a9638` | `1a49ce065d269c70d95c1f23be28713b90e653e8ac2d3194426bbae1de3af3d5` | 2 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `8165eada5aae8f65ecec56f9e2f6fc19f9782d1a` | `e7d0c4a5ac4b92eabc7f328d5ab201e0bde79c8598cdedb3d2ae8c1eba8a2a00` | 3 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -88,7 +88,7 @@ For every patch, on a clean checkout of the tree it leaves: lint; all of `tests/
 
 The switch ledger: each patch's records are keyed against the patch before it, which is the tree it lands on. Checked with `node scripts/switch-ledger.mjs --base <patch before> --head <this patch>`; every hunk has a box.
 
-Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (85 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
+Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (94 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
 
 In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item mounted through the app's own question engine):
 
@@ -105,6 +105,7 @@ All four pass on the final tree.
 - **A screen reader.** The names, roles, the live region and the picture's text alternative were checked as the browser exposes them. Nobody listened to it with ChromeVox, NVDA or VoiceOver.
 - **The real signed-in app.** The browser checks mount the question through the app's question engine, with a copy of the assignment screen's bars built from the app's own class names. They do not sign in, load an assignment from the database, or call a deployed function.
 - **The grading function as deployed.** The real function was run in the test process against the Firestore emulator (patch 6). It was not deployed, and not called over the network from a browser.
+- **Whether a refused Turn the planes system truly has no way through.** Pre-Flight refuses a system when the tool's route finder finds no way to finish it in 40 moves. The finder tries six plain routes, so a refusal is not proof that there is no way; it errs toward refusing. On systems with numbers up to 5 it passed all 3,000 tried; up to 10, 2,995 of 3,000; up to 99, about one in nine.
 - **The server does not itself refuse a Plane Space answer from a one-try section.** The refusal is in Pre-Flight, where the tool is offered. A lesson cannot be given with the tool in an exit ticket, but if one were stored some other way the server would mark it.
 - **The teacher's screens in a browser.** Pre-Flight and View Student Work were tested as the data those screens draw. The screens themselves were not opened with a Plane Space item.
 - **Firestore rules tests** (`npm run test:rules`). Not run. No rules file is changed.
@@ -114,6 +115,14 @@ All four pass on the final tree.
 ## With the switch on: tests that would need their lists extended
 
 These are written for the off state and pass. When the owner turns the switch on, they will need Plane Space added to a fixture or a count, the same as for any new tool: the `toolDraftSyncContract` and `enterContractSurvey` fixtures; the count of 26 tools in `accessibilityCertificationContract` and `studentFocusNotObscured`; the gates that read `toolRegistry.js` as text (`toolDraftPersistenceContract`, `serverGradingCoverageGate`, `drawnQuestionKind`); the example in `assignmentKeySplitCoverageGate`; `SERVER_GRADING_COVERAGE.md`; and `SWITCH_DEFINES` and `TOOL_DRAFT_SWITCHED_SCENES` in `tests/platform/helpers/toolDraftRender.mjs`.
+
+## From the grading audit of patch 1
+
+Audit ten took patch 1 (switch off) with nothing owed, and asked for three things later. All are done or noted:
+
+1. **Patch 2:** a test that misses the point on each plane in turn (`tests/tools/planeSpaceThroughPoint.test.mjs`). The planes still meet in one point each time, so only the per-plane check can catch it. It fails when plane C's check is skipped.
+2. **Patch 5:** a system with large numbers may need more than the 40 moves an answer holds. Rather than a smaller number limit, Pre-Flight now gives no Turn the planes system unless a way to finish it inside the limit is known (`findTurnRoute` in `planeSpaceMath.mjs`; `tests/tools/planeSpaceRoute.test.mjs`). The grader and the screen never read the route.
+3. **Landing:** `vite.config.js` must end with ONE import of `CALCULATOR_TECHNIQUES`. This lane's line there is a separate import of `PLANE_SPACE`. When it is merged with another lane's change to the same lines, keeping both sides as they are imports `CALCULATOR_TECHNIQUES` twice.
 
 ## Polish notes
 

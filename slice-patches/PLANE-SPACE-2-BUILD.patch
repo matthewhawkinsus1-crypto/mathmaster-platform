@@ -1,7 +1,7 @@
-From c74071e81f9a88efa0d1447d3a0ae3a8c7cec034 Mon Sep 17 00:00:00 2001
+From cef40c6d2cc9fb5ccdeab6bee375a4c225c7d348 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:56:55 +0000
-Subject: [PATCH 1/3] PLANE-SPACE-2-BUILD: Build it, graded from twelve whole
+Subject: [PATCH 1/4] PLANE-SPACE-2-BUILD: Build it, graded from twelve whole
  numbers
 
 The student tilts and slides three planes; the work is { planes } and
@@ -1861,10 +1861,10 @@ index 000000000..9181dc476
 2.43.0
 
 
-From b259060f69fe0ae7a3e03dec4b2f5b48d6157c70 Mon Sep 17 00:00:00 2001
+From 32b110f7a494d898ab4d2b01bc5b63b4d341d105 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:57:29 +0000
-Subject: [PATCH 2/3] PLANE-SPACE-2-BUILD: switch-ledger records and the lane's
+Subject: [PATCH 2/4] PLANE-SPACE-2-BUILD: switch-ledger records and the lane's
  notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -1955,10 +1955,10 @@ index 000000000..fe4357797
 2.43.0
 
 
-From c23c7e35273332576005bb2d75d872945b1c72d8 Mon Sep 17 00:00:00 2001
+From 894e683dc86d1d5290f6f8a28053455a3738edff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:58:03 +0000
-Subject: [PATCH 3/3] PLANE-SPACE-2-BUILD: ledger records keyed against the
+Subject: [PATCH 3/4] PLANE-SPACE-2-BUILD: ledger records keyed against the
  slice it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -2022,6 +2022,93 @@ index 1f0057645..0529bf28e 100644
 -{"key":"9ac60c224e75562b","at":"+1,15 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +{"key":"f978c8ff4d037ba8","at":"+9,6","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's draft-persistence entry (the three planes are draft-backed), spread in only inside the switched branch. This hunk: -  planeSpace: entry(['planeSpace/PlaneSpace.jsx']), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
+-- 
+2.43.0
+
+
+From 5700c5ff47aadad7e694e9269cc757b9f4610a3f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:35:59 +0000
+Subject: [PATCH 4/4] PLANE-SPACE-2-BUILD: a test that misses the point on each
+ plane in turn
+
+Asked for by the grading auditor: a fault that skips one plane in
+"passes through the point" must not stay green. The point is missed on
+A, then B, then C, with the planes still meeting in one point, through
+the judge, the browser path and the server path.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ tests/tools/planeSpaceThroughPoint.test.mjs | 60 +++++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+ create mode 100644 tests/tools/planeSpaceThroughPoint.test.mjs
+
+diff --git a/tests/tools/planeSpaceThroughPoint.test.mjs b/tests/tools/planeSpaceThroughPoint.test.mjs
+new file mode 100644
+index 000000000..5634400bd
+--- /dev/null
++++ b/tests/tools/planeSpaceThroughPoint.test.mjs
+@@ -0,0 +1,60 @@
++/*
++ * planeSpace, "Build it" through a point: EACH PLANE IS CHECKED, NOT TWO OF THREE.
++ *
++ * A fault that skipped one plane when asking "does it pass through the point"
++ * would mark a wrong build right. So the point is missed on each plane in
++ * turn, by the judge, by the browser path and by the server path, and each
++ * time that plane's own part is the one that is wrong.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const { planeSpaceGrader } = await import('../../functions/shared/serverGrading/tools/planeSpace.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
++const { judgeBuild, planeThroughPoint, describeMeeting } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++
++const POINT = [2, 1, 3];
++const QUESTION = { questionId: 'q-through', type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'throughPoint', throughPoint: POINT, prompt: 'Build it.', startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]] };
++const NAMES = ['A', 'B', 'C'];
++// Three planes through (2, 1, 3) that meet only there.
++const RIGHT = [[1, 0, 0, 2], [0, 1, 0, 1], [1, 1, 1, 6]];
++// The same build with one plane slid off the point. The three still meet in exactly one point, so only "passes through" can catch it.
++const missOn = (index) => RIGHT.map((plane, at) => (at === index ? [plane[0], plane[1], plane[2], plane[3] + 1] : plane.slice()));
++
++test('the right build passes through the point on every plane', () => {
++  assert.deepEqual(RIGHT.map((plane) => planeThroughPoint(plane, POINT)), [true, true, true]);
++  assert.deepEqual(judgeBuild(QUESTION, RIGHT).map((requirement) => requirement.met), [true, true, true, true]);
++});
++
++test('missing the point on plane A, then B, then C: that plane\'s part is wrong each time, and the build is not right', () => {
++  for (const index of [0, 1, 2]) {
++    const planes = missOn(index);
++    assert.equal(describeMeeting(planes).all, 'point', 'the planes still meet in one point, so nothing else gives the miss away');
++    const expected = [0, 1, 2].map((at) => at !== index);
++    assert.deepEqual(planes.map((plane) => planeThroughPoint(plane, POINT)), expected, `plane ${NAMES[index]}`);
++    const judged = judgeBuild(QUESTION, planes);
++    assert.deepEqual(judged.slice(0, 3).map((requirement) => requirement.met), expected, `judge, plane ${NAMES[index]}`);
++    assert.match(judged[index].words, /misses the point\.$/);
++
++    const browser = gradeToolCheck(planeSpaceGrader(), QUESTION, { planes });
++    const server = gradeServerResponse({ question: QUESTION, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
++    for (const [path, result] of [['browser', browser], ['server', server]]) {
++      assert.equal(result.graded, true, path);
++      assert.equal(result.isCorrect, false, `${path}: a build that misses the point on plane ${NAMES[index]} is not right`);
++      assert.deepEqual(NAMES.map((name) => result.parts.find((entry) => entry.id === `through-${name}`).isCorrect), expected, `${path}, plane ${NAMES[index]}`);
++      assert.equal(result.score, 0.75, path);
++    }
++  }
++});
++
++test('missing the point on two planes, or on all three, is caught plane by plane', () => {
++  for (const missed of [[0, 1], [0, 2], [1, 2], [0, 1, 2]]) {
++    const planes = RIGHT.map((plane, at) => (missed.includes(at) ? [plane[0], plane[1], plane[2], plane[3] - 2] : plane.slice()));
++    const server = gradeServerResponse({ question: QUESTION, response: JSON.parse(JSON.stringify(gradeToolCheck(planeSpaceGrader(), QUESTION, { planes }).toolResponse)) });
++    assert.deepEqual(NAMES.map((name) => server.parts.find((entry) => entry.id === `through-${name}`).isCorrect), [0, 1, 2].map((at) => !missed.includes(at)), missed.join(','));
++    assert.equal(server.isCorrect, false);
++  }
++});
 -- 
 2.43.0
 

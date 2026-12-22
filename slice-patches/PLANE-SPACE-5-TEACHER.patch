@@ -1,7 +1,7 @@
-From e070c73627964bc635682375ddd803a1bbd79080 Mon Sep 17 00:00:00 2001
+From 6dae08a63cef318f0c2375961469dd48db85fe5d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
-Subject: [PATCH 1/5] PLANE-SPACE-5-TEACHER: review before assigning, and View
+Subject: [PATCH 1/6] PLANE-SPACE-5-TEACHER: review before assigning, and View
  Student Work
 
 Review before assigning. A lesson question that carries a planeSpace
@@ -825,10 +825,10 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From 326157650bb50f35a4031e5272c024e3c109dd3d Mon Sep 17 00:00:00 2001
+From 02389468931271779e7053c7496fd0e55bdeda2f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
-Subject: [PATCH 2/5] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+Subject: [PATCH 2/6] PLANE-SPACE-5-TEACHER: switch-ledger records and the
  lane's notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -984,10 +984,10 @@ index c757463f7..3115b0917 100644
 2.43.0
 
 
-From 6a27628ce069a9eb9e5aac09589a539a995cec88 Mon Sep 17 00:00:00 2001
+From 511207d55fdc2d4575fa1cf741d5d07a86eed143 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
-Subject: [PATCH 3/5] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
+Subject: [PATCH 3/6] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
  and reviews from the block, not from the multiple-choice form
 
 A hint such as "hide and show one plane at a time", or a review of the
@@ -1050,10 +1050,10 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From 28ce845927c1a37382e749c375e65b7580414ddc Mon Sep 17 00:00:00 2001
+From 14d79504284a64d7f24270b30ebc2ce1c78b562c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
-Subject: [PATCH 4/5] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
+Subject: [PATCH 4/6] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
  Ticket, a Quiz or a Test
 
 The owner's decision (Q226): keep the tool out of exit tickets, and any
@@ -1188,18 +1188,259 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From 70ead2ca8c672fcdc4e9ddc43672d813734bce9f Mon Sep 17 00:00:00 2001
+From 47531f4855e74c4479ef5e6952cb05a60d6fc76c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 21:21:54 +0000
-Subject: [PATCH 5/5] PLANE-SPACE-5-TEACHER: ledger records keyed against the
+Date: Tue, 22 Dec 2026 21:36:50 +0000
+Subject: [PATCH 5/6] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
+ planes system unless a way to finish it is known
+
+Asked for by the grading auditor: an answer holds 40 moves with
+multipliers up to 12, and a system with large numbers can need more. The
+maths module now finds a route (the shortest of six plain ones) and
+Pre-Flight refuses a system it finds none for, telling the teacher to
+use smaller numbers. The grader and the screen never read the route.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../toolMath/planeSpace/planeSpaceMath.mjs    |  80 ++++++++++++++
+ tests/tools/planeSpaceRoute.test.mjs          | 101 ++++++++++++++++++
+ 2 files changed, 181 insertions(+)
+ create mode 100644 tests/tools/planeSpaceRoute.test.mjs
+
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index be9f66fb9..e2533398e 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -441,6 +441,85 @@ export const tidyDivisor = (row) => {
+   return (lead < 0 ? -1 : 1) * (divisor || 1);
+ };
+ 
++/* ------------------------------------------------------------ a known route */
++
++const PIVOT_ORDERS = /* @__PURE__ */ Object.freeze([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]);
++
++/** One way through, clearing the letters in the order given. Returns the moves, or null when a move was refused or it ran long. */
++const routeByOrder = (system, order, cap) => {
++  let rows = copyPlanes(system);
++  const moves = [];
++  const play = (move) => {
++    const step = applyMove(rows, move);
++    if (!step.ok || moves.length >= cap) return false;
++    rows = step.rows;
++    moves.push(move);
++    return true;
++  };
++  // target becomes target + k·source, in steps no larger than the multiplier limit.
++  const addTimes = (target, source, k) => {
++    let left = k;
++    while (left !== 0) {
++      const step = Math.sign(left) * Math.min(Math.abs(left), TURN_LIMITS.multiplier);
++      if (!play({ type: 'add', target, source, k: step })) return false;
++      left -= step;
++    }
++    return true;
++  };
++  const tidy = (row) => {
++    const divisor = tidyDivisor(rows[row]);
++    return divisor === 1 || play({ type: 'divide', target: row, k: divisor });
++  };
++  const free = [0, 1, 2];
++  const pivots = [];
++  // Down: for each letter, subtract equations from each other until one of the free equations holds it alone among them.
++  for (const letter of order) {
++    for (;;) {
++      const holding = free.filter((row) => rows[row][letter] !== 0);
++      if (!holding.length) return null;
++      if (holding.length === 1) break;
++      const pivot = holding.reduce((best, row) => (Math.abs(rows[row][letter]) < Math.abs(rows[best][letter]) ? row : best));
++      for (const row of holding) {
++        if (row === pivot) continue;
++        // The nearest whole number of times the pivot goes into this entry.
++        const times = Math.round(rows[row][letter] / rows[pivot][letter]);
++        if (!addTimes(row, pivot, -times)) return null;
++      }
++    }
++    const pivot = free.find((row) => rows[row][letter] !== 0);
++    if (!tidy(pivot)) return null;
++    free.splice(free.indexOf(pivot), 1);
++    pivots.push([pivot, letter]);
++  }
++  // Back up: the last equation holds one letter; clear that letter from the others, and so on.
++  for (let at = pivots.length - 1; at >= 0; at -= 1) {
++    const [pivot, letter] = pivots[at];
++    if (!tidy(pivot) || rows[pivot][letter] !== 1) return null;
++    for (const row of [0, 1, 2]) {
++      if (row !== pivot && rows[row][letter] !== 0 && !addTimes(row, pivot, -rows[row][letter])) return null;
++    }
++  }
++  return isSolvedForm(rows) ? moves : null;
++};
++
++/**
++ * A list of legal moves that takes a turn system to its solved form, or null
++ * when none was found within the move limit. It is the shortest of six plain
++ * routes (one for each order of clearing x, y and z), not the shortest there
++ * is. Pre-Flight uses it so that no system is given unless a way to finish it
++ * inside the limit is known. A null is not proof that there is no way.
++ */
++export const findTurnRoute = (system, cap = TURN_LIMITS.moves) => {
++  if (!isPlaneTriple(system)) return null;
++  if (isSolvedForm(system)) return [];
++  let best = null;
++  for (const order of PIVOT_ORDERS) {
++    const route = routeByOrder(system, order, best ? best.length - 1 : cap);
++    if (route && (!best || route.length < best.length)) best = route;
++  }
++  return best;
++};
++
+ /* -------------------------------------------------------------- authoring */
+ 
+ /** Why a Plane Space question cannot be given to a student, as a list of sentences (empty when it can). */
+@@ -469,5 +548,6 @@ export const planeSpaceQuestionProblems = (question = {}) => {
+   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
+   else if (point.some((coordinate) => Math.abs(coordinate.numerator) > PLANE_SPACE_BOX)) problems.push(`planeSpace system's solution must be inside the picture (each of x, y, z from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}).`);
+   if (isSolvedForm(system)) problems.push('planeSpace system is already solved: the student would have nothing to turn.');
++  if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in ${TURN_LIMITS.moves} moves by any route the tool knows. Use a system with smaller numbers.`);
+   return problems;
+ };
+diff --git a/tests/tools/planeSpaceRoute.test.mjs b/tests/tools/planeSpaceRoute.test.mjs
+new file mode 100644
+index 000000000..90f5c1c3f
+--- /dev/null
++++ b/tests/tools/planeSpaceRoute.test.mjs
+@@ -0,0 +1,101 @@
++/*
++ * planeSpace, "Turn the planes": NO SYSTEM IS GIVEN UNLESS A WAY TO FINISH IT IS KNOWN.
++ *
++ * An answer holds at most 40 moves, with multipliers up to 12. A system with
++ * large numbers may need more than that, and a student could then never
++ * finish. So Pre-Flight asks the tool's own route finder for a way through,
++ * and refuses a system it finds none for.
++ *
++ * These tests pin that every route found is legal, ends solved and fits the
++ * limit; that the lesson's system and small systems are passed; that a system
++ * with no known route is refused in words a teacher can act on; and that the
++ * finder holds no answer the grader reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__PLANE_SPACE__ = true;
++
++const { TURN_LIMITS, findTurnRoute, isSolvedForm, planeSpaceQuestionProblems, replayMoves } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++const { planeSpaceQuestionErrors } = await import('../../src/platform/preflight/planeSpacePreflight.js');
++
++const LESSON = [[2, 3, -1, 9], [3, -2, 2, -3], [1, 4, 3, 6]];
++const TOO_LONG = [[39, -25, 47, -58], [21, -49, -73, -4], [-36, 45, -44, 98]];
++const turn = (system) => ({ type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', system: { A: system[0], B: system[1], C: system[2] }, activityRole: 'practice' });
++
++// A fixed run of whole numbers, so the same systems are tried every time.
++const numbers = (seed) => {
++  let state = seed;
++  return (count) => { state = (state * 1103515245 + 12345) % 2147483648; return state % count; };
++};
++const systems = (limit, howMany, seed) => {
++  const next = numbers(seed);
++  const found = [];
++  while (found.length < howMany) {
++    const point = [0, 1, 2].map(() => next(13) - 6);
++    const system = [0, 1, 2].map(() => {
++      const row = [0, 1, 2].map(() => next(2 * limit + 1) - limit);
++      return [...row, row[0] * point[0] + row[1] * point[1] + row[2] * point[2]];
++    });
++    if (system.every((row) => Math.abs(row[3]) <= 99) && !planeSpaceQuestionProblems({ mode: 'turn', system }).some((problem) => !/could not be finished/.test(problem))) found.push(system);
++  }
++  return found;
++};
++
++test('the lesson\'s system has a known route, and it is legal, solved and inside the limit', () => {
++  const route = findTurnRoute(LESSON);
++  assert.ok(route && route.length > 0 && route.length <= TURN_LIMITS.moves);
++  const replay = replayMoves(LESSON, route);
++  assert.equal(replay.legal, true);
++  assert.equal(isSolvedForm(replay.rows), true);
++  assert.deepEqual([...replay.rows].sort((a, b) => b[0] - a[0] || b[1] - a[1]), [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, -1]]);
++  assert.deepEqual(planeSpaceQuestionErrors(turn(LESSON)), []);
++});
++
++test('every route found, on 1,200 systems of every size, is legal, ends solved and fits the limit', () => {
++  let found = 0;
++  let refused = 0;
++  for (const [limit, seed] of [[3, 3], [5, 5], [9, 9], [20, 20], [50, 50], [99, 99]]) {
++    for (const system of systems(limit, 200, seed)) {
++      const route = findTurnRoute(system);
++      const problems = planeSpaceQuestionProblems({ mode: 'turn', system });
++      if (!route) {
++        refused += 1;
++        assert.equal(problems.length, 1);
++        assert.match(problems[0], /could not be finished in 40 moves/);
++        continue;
++      }
++      found += 1;
++      assert.deepEqual(problems, [], JSON.stringify(system));
++      assert.ok(route.length <= TURN_LIMITS.moves, `${route.length} moves`);
++      assert.ok(route.every((move) => move.type === 'divide' || Math.abs(move.k) <= TURN_LIMITS.multiplier));
++      const replay = replayMoves(system, route);
++      assert.equal(replay.legal, true, JSON.stringify(system));
++      assert.equal(isSolvedForm(replay.rows), true, JSON.stringify(system));
++    }
++  }
++  assert.ok(found > 600 && refused > 100, `${found} found, ${refused} refused: both sides are tried`);
++});
++
++test('small systems, the size a lesson uses, are all passed', () => {
++  for (const system of systems(5, 300, 41)) assert.ok(findTurnRoute(system), JSON.stringify(system));
++});
++
++test('Pre-Flight refuses a system with no known route, and tells the teacher what to do', () => {
++  assert.equal(findTurnRoute(TOO_LONG), null);
++  assert.deepEqual(planeSpaceQuestionErrors(turn(TOO_LONG), { questionNumber: 4 }), ['Question 4: planeSpace system could not be finished in 40 moves by any route the tool knows. Use a system with smaller numbers.']);
++});
++
++test('an already solved system needs no moves, and something that is not a system has no route', () => {
++  assert.deepEqual(findTurnRoute([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, -1]]), []);
++  assert.equal(findTurnRoute([[1, 0, 0, 1]]), null);
++  // Two planes parallel: no single solution, so no route.
++  assert.equal(findTurnRoute([[1, 1, 1, 1], [1, 1, 1, 2], [0, 0, 1, 3]]), null);
++});
++
++test('the route is for Pre-Flight only: the grader and the screen never read it', () => {
++  for (const file of ['functions/shared/serverGrading/tools/planeSpace.mjs', 'functions/shared/serverGrading/declarations/planeSpace.mjs', 'src/tools/planeSpace/PlaneSpace.jsx', 'src/tools/planeSpace/planeSpaceControls.jsx']) {
++    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /findTurnRoute/, file);
++  }
++});
+-- 
+2.43.0
+
+
+From 709dbdc278eb09eb42bad8280821b9c066d73cbf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:37:12 +0000
+Subject: [PATCH 6/6] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json          | 2 ++
  .../src/platform/contract/authoringIntentV5Core.js.json         | 2 +-
  .../src/platform/preflight/planeSpacePreflight.js.json          | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
+ 3 files changed, 4 insertions(+), 2 deletions(-)
 
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 2e5f9d8d2..16d6a91d4 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"2bc0b3c9008f7f12","at":"+333,4","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -export const turnSystemOf = (question = {}) => ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4829fd55f3fd487e","at":"+551","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +  if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in $ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"49909d8bb72df6b8","at":"+272,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const startPlanesOf = (question = {}) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4d8d0bebb91850d9","at":"+444,79","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const PIVOT_ORDERS = /* @__PURE__ */ Object.freeze([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2 Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"733e234a25fa274f","at":"+249,21","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +export const namedPlanes = (value) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"881d23dbabb8b717","at":"+466","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than $ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"91788438703d4f05","at":"+280","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane) Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 index d78377c2d..7e61ede6e 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
