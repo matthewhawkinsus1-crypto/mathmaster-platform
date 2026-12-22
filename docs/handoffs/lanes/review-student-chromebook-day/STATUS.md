@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 15:56 UTC. Findings: `../review-student-chromebook-day.md` (23). Patches are files under `slice-patches/`,
+As of 2026-12-22 16:18 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -8,14 +8,14 @@ applied nowhere.
 | SUBMIT-GRADES-WHAT-IS-SHOWN | 1 | **Merged as pull request 895** | `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302` | `c874fbe1`, `c654d3e3527d` |
 | SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE | 1 | **Audit: CONFIRMED.** Opens after 895 | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` | on the fix, `b8cb8e3a8329` |
 | SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | Cut; three secure-exam emulator suites exit 0; **full platform suite running** | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` | `d542afea`, `236aa5918fce` |
-| BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite queued** | `da5a86a0f953f1c4ef3f8508db80fb7455855d356a411846d5ff4aa3a4d9d521` | `d542afea` + the fix, `a477e4148e7b` |
+| BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite queued** | `dc8be651002d96dbad3c7bbd9ddf6bc66d99aad2919694073b2934a25e4eeba0` | `53cb8403`, `08bebf73c606` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Needs the owner's yes, not given yet;** full suite queued | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE; the change is made (`path-keeps-typed-answer.delta.txt`); **full suite queued** | `e2a61f5387efe07e0718d0b8c68c996e92a1389ec1879062197acb127aae1cb3` | `c874fbe1`, `d4dbfc6ffc93`; on `d542afea`, `7ca6f8ff7024` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
 `main` is now `53cb8403`. All four waiting patches apply to it, ledger exit 0. Trees there: Test Next `6cdddab35835`, bell words
-`a477e4148e7b`, Warm-Up words `e3dd3a8017a3`, Path `c73f864d1a2e`.
+`08bebf73c606`, Warm-Up words `e3dd3a8017a3`, Path `c73f864d1a2e`.
 
 Late Test answers (Q171, Q172): design in `late-test-answer-design.md`, sent to the lead; nothing cut.
 
@@ -23,6 +23,8 @@ Waiting on the lead's word, nothing cut: finding 23 (large text; the accessibili
 copy). `told-plainly-proposal.md` and `test-next-while-offline-design.md` stay proposals.
 
 ## Polish notes
+
+The new student view has its own list, in `new-student-view.md`.
 
 Raised only. Things seen in passing that fall short of a finished product.
 

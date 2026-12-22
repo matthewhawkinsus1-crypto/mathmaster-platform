@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/bell-offline-answer-words.md b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
 new file mode 100644
-index 000000000..a72c226a3
+index 000000000..8160e9018
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,78 @@
 +# Lane review of a student's Chromebook day (finding 2, BELL-OFFLINE-ANSWER-WORDS): why the box
 +
 +Words only. Box a: the owner's yes, by number, **Q155** (the server's rule is kept; the student is told). No behaviour,
@@ -72,9 +72,13 @@ index 000000000..a72c226a3
 +preview turns nothing in, so the promise would be untrue there. The engine knows a preview by the host not saving for the
 +close.
 +
-+## Stacked on SUBMIT-GRADES-WHAT-IS-SHOWN
++## Which lines of `src/QuestionEngine.jsx`
 +
-+Both change `src/QuestionEngine.jsx`, in different hunks; this patch adds its rows to that fix's ledger record.
++On `main` `53cb8403`, five places, none of them in the submit path, the answer's state or what is sent: the import (about
++line 172), the name the `assignmentLockedMessage` prop arrives under (340), five lines after `locked` is worked out (1011),
++and the line above the question (3593, two places). It reads `isCorrect`, `isExpired`, `assignmentLocked` and whether
++`onResponseCheckpoint` was given. `claude/lane-blank-submit` works in the same file: the only thing to watch there is the
++line after `locked`. This patch adds its rows to the ledger record the Submit fix made.
 +
 +Proof: `tests/platform/offlineAtCloseCopy.test.mjs`, new, renders the real question. `tests/browser/dolCloseCopy.mjs` gains a
 +close in front of the student, offline and online, at two sizes; its other cases are unchanged.

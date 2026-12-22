@@ -1,0 +1,7 @@
+// Findings 9 and 11 in the new student view: the lobby's promised time, the first round's clock, and the words after the connection drops. RIG_NEW_VIEW=1; seeds its own school.
+import { device, tab, enter, text, log, browser, shot, db } from './work.mjs'; import { seed } from './seed.mjs'; import { seedBank } from './extras.mjs'; import { teacherToken, callAs } from './teacher.mjs';
+await seed('questions=real'); await seedBank(); await db.doc('classes/c-alg2-p3').set({ course: 'algebra1' }, { merge: true }); const call = callAs(await teacherToken());
+const { roomId } = await call('createLiveChallenge', { classId: 'c-alg2-p3', courseId: 'algebra1', standardCode: 'mixed', questionStyle: 'noTools', roundCount: 3, roundSeconds: 60, scoringStrategyId: 'correctCount' });
+const c = await device(); const p = await tab(c); await enter(p, '910003'); await p.waitForTimeout(3000); await shot(p, 'nv-live-home'); await p.getByRole('button', { name: /Enter Challenge Lobby/ }).click(); await p.waitForTimeout(3000); log('lobby', (await text(p)).slice(0, 700)); await shot(p, 'nv-live-lobby');
+await call('startLiveChallenge', { roomId }); for (let i = 0; i < 60 && !(await p.locator('math-field, [role=radio], input[type=radio]').count()); i += 1) await p.waitForTimeout(250); log('round', (await text(p)).slice(0, 700)); await shot(p, 'nv-live-round');
+await c.setOffline(true); await p.waitForTimeout(40000); log('offline, time over', (await text(p)).slice(0, 700)); await shot(p, 'nv-live-offline'); await browser.close(); process.exit(0);

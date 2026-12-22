@@ -16,6 +16,8 @@ export const device = async ({ height = 768, storageState } = {}) => {
 };
 export const tab = async (context, name = 'A') => {
   const page = await context.newPage();
+  // RIG_NEW_VIEW=1 (on a build made with RIG_NEW_STUDENT_VIEW=1): every student is opted in to the new student view, as ?studentView=new leaves them.
+  if (process.env.RIG_NEW_VIEW) await page.addInitScript(() => { try { for (let i = 1; i < 25; i += 1) localStorage.setItem(`mathmaster:newStudentView:${910000 + i}`, 'on'); } catch { /* blocked */ } });
   page.on('pageerror', (e) => log(`${name} PAGEERROR`, e.message.slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && process.env.CONSOLE) log(`${name} console`, m.text().slice(0, 220)); });
   page.on('dialog', async (d) => { log(`${name} DIALOG`, d.type(), d.message()); await d.accept().catch(() => {}); });

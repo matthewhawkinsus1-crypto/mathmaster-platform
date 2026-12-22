@@ -1,0 +1,10 @@
+// A secure Test inside the new student view's frame: can the student leave by the rail, what is said, and is the answer kept? (seedTestForAll.mjs first)
+//   node newViewTest.mjs <student>      RIG_NEW_VIEW=1 for the new view; without it, today's view (Log Out and the page's own links only)
+import { device, tab, signIn, home, log, browser, text, shot, db } from './work.mjs'; import { ORIGIN } from './lib.mjs';
+const id = process.argv[2] || '910001'; const c = await device(); const p = await tab(c); await signIn(p, { id, first: false }); await home(p); await p.goto(`${ORIGIN}/test-cycle/lane-test`);
+for (let i = 0; i < 2; i += 1) { await p.getByRole('button', { name: /^(Start Test|Resume)/ }).first().click(); await p.waitForTimeout(3000); }
+const s = async () => { const d = (await db.collection('examSessions').where('studentId', '==', id).get()).docs[0].data(); return `${d.status}, integrity events ${d.violationCount ?? 0}`; };
+await p.locator('math-field').first().click(); await p.keyboard.type('77'); await p.waitForTimeout(100); await shot(p, `nvt-test-${process.env.RIG_NEW_VIEW ? 'new' : 'today'}`); log('links and buttons outside the question', await p.evaluate(() => [...document.querySelectorAll('a,button')].filter((e) => e.offsetParent && !e.closest('[inert]') && !e.closest('main form')).map((e) => (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\n/g, ' ').slice(0, 26)).filter(Boolean).join(' / ')));
+const link = p.locator('nav a, nav button').filter({ hasText: /^(My Path|Grades)$/ }).first(); log('rail link', await link.count());
+if (await link.count()) { await link.click({ timeout: 4000 }).then(() => log('pressed'), (e) => log('cannot be pressed:', String(e).slice(0, 160))); await p.waitForTimeout(4000); log('after', new URL(p.url()).pathname, (await text(p)).slice(60, 420), '|', await s()); await shot(p, 'nvt-after-rail'); await p.goBack(); await p.waitForTimeout(4000); log('Back', new URL(p.url()).pathname, (await text(p)).slice(60, 700), await p.evaluate(() => document.querySelector('math-field')?.value ?? null), '|', await s()); }
+await browser.close(); process.exit(0);

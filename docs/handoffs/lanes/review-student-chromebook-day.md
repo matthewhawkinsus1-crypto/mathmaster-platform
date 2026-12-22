@@ -24,7 +24,9 @@ Screen 1366 by 768 (and 1366 by 633, about what is left under Chrome's and Chrom
 **To start the rig, follow `rig/README.md` from step 1**; it gives every command and the one file to
 write by hand. Journeys named below are in `rig/journeys/`.
 
-New student view: **off** (as shipped). Every finding is on the current student view.
+New student view: **off** (as shipped). Findings 1 to 23 were made on the current student view; every one is shared code, so it
+is in the new view too. `review-student-chromebook-day/new-student-view.md` has the marks, finding 24 and a first lesson
+watched in the new view.
 
 ## Findings
 
@@ -53,6 +55,7 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | 21 | MINOR | SHOWN (added 14:24 UTC) | **When the clock closes the Warm-Up, the student is told the teacher did:** "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed." Nobody had closed it (`rig/journeys/bellWords.mjs warmup`). | It blames the teacher for a timer, and it says nothing about an answer left behind by a dropped connection. | `slice-patches/WARMUP-CLOSED-WORDS.patch`, on `main` `d542afea`: that one line (`src/app/student/assignmentWorkspaceView.jsx:1505`) becomes "The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.", true whoever closed it. To say *which* it was would need one more field, `teacherClosed`, from `getWarmupState` in `src/assignmentLifecycle.js` (code on the page, not a callable); not proposed. |
 | 22 | **SERIOUS** | SHOWN (added 14:42 UTC) | **In a Test, Next saves the answer before the last keys when the page has stalled, and the rest is gone.** 77 typed over 1, then Next in a stall: the server holds 7, or 1, and the box shows that on going back. Through "Review and submit" and "Submit test": 77 was on screen, **1 was graded**, 3 of 3. Nothing tells the student. See "Finding 22 in detail". | A Test has one submission and no second look. The student saw the right answer go in. | `slice-patches/SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN.patch`, on `main` `d542afea`. A move waits for the answer on screen to be reported, then saves. On the emulators 12 of 12 kept, against 0 of 12 on `main`. When it happens the harm equals finding 1's. |
 | 23 | **SERIOUS**, awaiting a second look | SHOWN (added 15:56 UTC) | **The large-text support does not make the question larger.** On classwork the task is 17 pixels with the support and without it, the answer box 24 and 24, Submit 16 and 16. What grows is the toolbar's words, from 13 to 26, the banner and a few buttons (`rig/textSizes.mjs`, `shots/large-text-classwork-none-and-large.png`). **In a secure Test nothing grows at all** (`rig/textSizesTest.mjs`). | The support is on a student's plan, and the teacher's page offers it as "Larger text". The student gets the same small question and less room for it. It is on for every student marked inclusion too, with nothing ticked. | See "Finding 23 in detail". No patch. |
+| 24 | **SERIOUS**, new student view only (its switch is off) | SHOWN (added 16:18 UTC) | **During a secure Test the new view's rail stays open.** One press on Grades or My Path leaves the Test, with no question asked and no integrity event. The bar above says "All work saved" while the Test says the answer is not saved. | The Test is meant to be locked, and a visiting coordinator will look for exactly this. | The frame checks `secureExam === true` and is handed the Test's id. One word in a held file: `review-student-chromebook-day/new-student-view.md`. |
 
 ### Finding 1 in detail
 
