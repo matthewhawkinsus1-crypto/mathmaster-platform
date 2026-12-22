@@ -1,0 +1,1675 @@
+From 32dec58dad56a0748d194038ff75abcca19b2074 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:56:33 +0000
+Subject: [PATCH] Solver as a support, slice 3a: the record, stamped only on an
+ admitted flag
+
+Nothing admits one: the district switch is off and no caller passes it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../responseCheckpointFinalizer.mjs.json      |   9 +
+ .../shared/solverSupportRecord.mjs.json       |   3 +
+ .../shared/submissionIngestion.mjs.json       |   9 +
+ .../notes/solver-support-slice3.md            |  13 +
+ .../shared/responseCheckpointFinalizer.mjs    |  22 +-
+ functions/shared/solverSupportRecord.mjs      | 129 ++++
+ functions/shared/submissionIngestion.mjs      |  23 +-
+ .../integration/solverSupportRecord.test.mjs  | 200 ++++++
+ .../fixtures/solverSupportRecord.golden.json  | 641 ++++++++++++++++++
+ .../helpers/solverSupportRecordScenarios.mjs  | 131 ++++
+ tests/platform/solverSupportRecord.test.mjs   | 311 +++++++++
+ 11 files changed, 1485 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverSupportRecord.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice3.md
+ create mode 100644 functions/shared/solverSupportRecord.mjs
+ create mode 100644 tests/integration/solverSupportRecord.test.mjs
+ create mode 100644 tests/platform/fixtures/solverSupportRecord.golden.json
+ create mode 100644 tests/platform/helpers/solverSupportRecordScenarios.mjs
+ create mode 100644 tests/platform/solverSupportRecord.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..afffaced1b3303d2e7773e984a40d0138d24e9ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"274afc55d3149c90","at":"+556,11","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"690f78a9ab72c0cc","at":"+387,3","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"7ace9ee597e38fca","at":"+432","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"88cc657b5701b9e5","at":"+478","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"bddd66c5e98fe7cb","at":"+489","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"d307de55f52a034b","at":"+26","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"},
++{"key":"df4c94fbea0b87fb","at":"+391","box":"b","what":"the admission call once in the server-only finalizer (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord and withSolverSupportEvidence, and the ignored-flag descriptor: with the switch off both stamps return the same object and the finalized record is byte-identical to main's (golden + emulator suite); the descriptor appears only when a device sent a flag"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverSupportRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/solverSupportRecord.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0af3d912079e22c611e5b33bb0ecf0b17ea09bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverSupportRecord.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d3e68750667dc814","at":"+1,129 (added)","box":"b","what":"new server-only module, imports nothing: admitSolverSupportFlag drops a device flag unless district switch, assignment setting and role all allow it; withSolverSupportRecord and withSolverSupportEvidence return the same object when not admitted; nothing in the device bundle imports it (attemptPolicy.mjs and attemptEvidenceEvent.mjs are main's)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c67dec867dc477a627de900189f91fd0acc81328
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"03c1e67b951031cb","at":"+91","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"811831dae3e542e8","at":"+975,11","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"912139e5979b386b","at":"+571,3","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"9708a6c2660ae209","at":"+853","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"ad86d9c752e66ecc","at":"+942","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"},
++{"key":"cef74509e42ac7ec","at":"+576,2","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag; the admission reads the role from the stored question first, the envelope's only when the question names none, so the builder by itself refuses a DOL question sent as Classwork"},
++{"key":"e588393bef297390","at":"+955","box":"b","what":"the admission call once in the server-only builder (solverSupportDistrictOn input, default off), the stamps via withSolverSupportRecord (the stored record) and withSolverSupportEvidence (the evidence event), and the ignored-flag descriptor: with the switch off both stamps return the same object, every device flag is dropped and the ingested attempt is byte-identical to main's (solverSupportRecord.test.mjs golden, 639 scenarios); the descriptor appears only when a device sent a flag"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice3.md b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6339b7f2cd3cb95cffe1a40c08ee0fb1d7961cad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+@@ -0,0 +1,13 @@
++# Solver as a support, slice 3a: the record (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch; owner Q65. The lanes lead's go of 2026-12-20 (rulings 1-7). A patch only: it goes to the owner before it is opened. Cut on `main` `c874fbe1` + slices 0 to 2; records computed with `--base` at slice 2's head, so they box this slice only.
++
++Every hunk is **(b)**: reached only by a device's `solverSupportUsed` flag that is admitted, and nothing admits one. `admitSolverSupportFlag` keeps a flag only with the district switch on (`solverSupportDistrictOn`, which defaults off and which no caller passes yet: the caller is `functions/gradingFunctions.js`, slice 3b, the integrator's), the assignment's `toolPolicy.solverSupport` on, a Classwork or Practice role and an assignment that is not secure. So every flag is removed, and `tests/platform/solverSupportRecord.test.mjs` holds each of 639 scenarios through the two builders byte for byte to a golden made on `main` (`tests/platform/fixtures/solverSupportRecord.golden.json`; regenerate with the command in `tests/platform/helpers/solverSupportRecordScenarios.mjs`).
++
++Zero first-load bytes: the stamp is made once in each server-only builder (`withSolverSupportRecord` on the stored record and `withSolverSupportEvidence` on the evidence event, in `submissionIngestion.mjs` and `responseCheckpointFinalizer.mjs`), and `attemptPolicy.mjs`, `attemptEvidenceEvent.mjs`, `practiceMastery.mjs` and every file under `src/` are left exactly as on `main` (the device loads them; the byte-exact first-load compare against slice 0 shows no content change). The stored `isMathematicallyIndependent: false` already gives mastery 0.75, no independent success, Recovery not counted and "Supported attempt"; the Recovery gate key and the device's own reading move to slices 5/6.
++
++The read normaliser `normalizeQuestionRecord` is NOT changed: `sanitizeClientAttemptRecord` stores a device's claimed record through it, so a flag kept there would reach storage without the admission (a test holds it unchanged).
++
++The audit's warning, carried into every slice: a Test Cycle has no input of its own in the resolver; it is refused only through its secure runtime mode and its role. Every caller must pass those honestly, and the wiring slice must test that a Test Cycle and a secure exam get no solver, end to end.
++
++The admission in `buildIngestedAttempt` reads the role from the stored question first, and from the envelope only when the question names none (the audit's change of 2026-12-22, folded in here). So the builder refuses a DOL question sent as Classwork by itself; its pins are in slice 3b's tests. The checkpoint builder already takes the server's role.
+diff --git a/functions/shared/responseCheckpointFinalizer.mjs b/functions/shared/responseCheckpointFinalizer.mjs
+index 2ef48e2456fc82935ec16b40927b1e058217f21f..eb697b916ab7c86beec6c614abf139732327b8f0 100644
+--- a/functions/shared/responseCheckpointFinalizer.mjs
++++ b/functions/shared/responseCheckpointFinalizer.mjs
+@@ -23,6 +23,7 @@
+  * does not match, a type the server cannot mark — all of them stop the
+  * checkpoint rather than letting it through on a default.
+  */
++import { admitSolverSupportFlag, solverSupportIgnoredDescriptor, withSolverSupportEvidence, withSolverSupportRecord } from './solverSupportRecord.mjs';
+ import { resolveAuthoritativeClose, SCHOOL_TIME_ZONE } from './sectionDeadline.mjs';
+ import {
+   gradeServerResponse,
+@@ -383,7 +384,11 @@ export const buildCheckpointFinalization = ({
+   privateOverride = undefined,
+   // Injectable for the grade-independence tests only; production never sets it.
+   classify = undefined,
++  // The solver as a support (solverSupportRecord.mjs): whether the district's
++  // switch is on, from the caller. Off by default, so every flag is removed.
++  solverSupportDistrictOn = false,
+ } = {}) => {
++  const solverSupport = admitSolverSupportFlag({ supportUsage: checkpoint?.supportUsage, assignment, activityRole: decision.activityRole, districtFeatureOn: solverSupportDistrictOn });
+   // The same resolver, with the same assignment, as a manual Submit.
+   const activityPolicy = getEffectiveActivityPolicy(decision.activityRole, assignment);
+   const academicAt = occurredAt === null || occurredAt === undefined
+@@ -424,7 +429,7 @@ export const buildCheckpointFinalization = ({
+   });
+ 
+   const record = {
+-    ...outcome.record,
++    ...withSolverSupportRecord(outcome.record, solverSupport),
+     lastSubmissionId: decision.submissionId,
+     submissionOrigin: 'deadline-auto-submit',
+     finalizationReason: decision.reason || null,
+@@ -470,7 +475,7 @@ export const buildCheckpointFinalization = ({
+     classify,
+   });
+ 
+-  const evidenceEvent = gradedQuestion?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
++  const evidenceEvent = withSolverSupportEvidence(gradedQuestion?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
+     studentId: text(checkpoint.studentId),
+     assignment,
+     question: gradedQuestion,
+@@ -481,7 +486,7 @@ export const buildCheckpointFinalization = ({
+     supportUsage: record.supportUsage || {},
+     occurredAt: academicAt,
+     misconceptionEvidence,
+-  });
++  }), solverSupport);
+ 
+   /*
+    * THE PROJECTIONS AN ATTEMPT UPDATES BESIDES ITS OWN RECORD.
+@@ -548,6 +553,17 @@ export const buildCheckpointFinalization = ({
+     dolGrade,
+     dolDateKey,
+     academicAt,
++    // Only when a device sent a flag that was not admitted: what the caller logs.
++    ...(solverSupport.ignored ? {
++      solverSupportIgnored: solverSupportIgnoredDescriptor({
++        ignored: solverSupport.ignored,
++        assignmentId,
++        studentId: checkpoint?.studentId,
++        questionIndex: checkpoint?.questionIndex,
++        questionId: question?.questionId || question?.id || null,
++        attemptIndex: decision?.canonicalRecord?.attemptCount ?? null,
++      }),
++    } : {}),
+   };
+ };
+ 
+diff --git a/functions/shared/solverSupportRecord.mjs b/functions/shared/solverSupportRecord.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc54cf98a36ab2c410bc2e47b45c2166c4652127
+--- /dev/null
++++ b/functions/shared/solverSupportRecord.mjs
+@@ -0,0 +1,129 @@
++// THE SOLVER AS A SUPPORT: IS A DEVICE'S "SOLVED WITH THE SOLVER" FLAG ADMITTED?
++//
++// Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++// (branch claude/lane-solver-anywhere-design; the owner's Q44 and Q65).
++// Slice 3 of the build: the record. An attempt made with the solver is a
++// SUPPORTED attempt: its score and status are what they are, but it counts
++// three quarters toward mastery, it is not an independent success, and it does
++// not count toward unlocking Recovery.
++//
++// The device is not trusted. A flag is kept only when ALL of these hold, read
++// from the server's own facts; otherwise it is removed, nothing is stored for
++// it, and the caller is handed a descriptor to log (never the answer):
++//
++//   1. the district's switch `solverSupport` is on (the caller says so; until a
++//      caller passes true, every flag is removed);
++//   2. the server's copy of the assignment says toolPolicy.solverSupport ===
++//      true;
++//   3. the question's role (the server's, withAuthoritativeActivityRole) is
++//      Classwork or Independent Practice;
++//   4. the assignment is not secure.
++//
++// Only `true` is a flag. Any other value under the key (a string, a number, an
++// object, false, null) is removed as malformed. With no key at all, the usage
++// object is returned AS IS (the same object), so a record without a flag is
++// byte-identical to what it is today.
++//
++// Pure: no database, no logging. The caller logs `solver-support-flag-ignored`.
++// It imports nothing: attemptPolicy.mjs imports it, and activityPolicies.mjs
++// imports attemptPolicy.mjs, so reading the role through activityPolicies here
++// would make a cycle. The role is read exactly as normalizeActivityRole reads
++// it (trimmed, lower case), with no fallback; a test holds the two equal.
++
++export const SOLVER_SUPPORT_FLAG = 'solverSupportUsed';
++export const SOLVER_SUPPORT_RECORD_ROLES = Object.freeze(['classwork', 'practice']);
++
++export const SOLVER_SUPPORT_IGNORED = Object.freeze({
++  MALFORMED: 'malformed',
++  DISTRICT_OFF: 'districtOff',
++  ASSIGNMENT_OFF: 'assignmentOff',
++  ROLE: 'role',
++  SECURE: 'secure',
++});
++
++/** A role as activityPolicies.normalizeActivityRole reads it, with no fallback to Classwork. */
++export const solverSupportRecordRole = (role) => {
++  const normalized = String(role || '').trim().toLowerCase();
++  return SOLVER_SUPPORT_RECORD_ROLES.includes(normalized) ? normalized : null;
++};
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++const withoutFlag = (supportUsage) => {
++  const { [SOLVER_SUPPORT_FLAG]: _removed, ...rest } = supportUsage;
++  return rest;
++};
++
++/**
++ * { supportUsage, ignored }: `supportUsage` is what may be stored; `ignored`
++ * is null, or the condition that failed when a flag was sent and removed.
++ */
++export const admitSolverSupportFlag = ({
++  supportUsage = null,
++  assignment = null,
++  activityRole = null,
++  districtFeatureOn = false,
++} = {}) => {
++  if (!isObject(supportUsage) || !Object.hasOwn(supportUsage, SOLVER_SUPPORT_FLAG)) {
++    return { supportUsage, ignored: null, admitted: false };
++  }
++  const R = SOLVER_SUPPORT_IGNORED;
++  const refuse = (reason) => ({ supportUsage: withoutFlag(supportUsage), ignored: reason, admitted: false });
++  if (supportUsage[SOLVER_SUPPORT_FLAG] !== true) return refuse(R.MALFORMED);
++  if (districtFeatureOn !== true) return refuse(R.DISTRICT_OFF);
++  if (assignment?.toolPolicy?.solverSupport !== true) return refuse(R.ASSIGNMENT_OFF);
++  if (!solverSupportRecordRole(activityRole)) return refuse(R.ROLE);
++  if (assignment?.secure === true) return refuse(R.SECURE);
++  return { supportUsage, ignored: null, admitted: true };
++};
++
++/** What the caller logs for an ignored flag: where to find the attempt, which condition failed; never an answer. */
++export const solverSupportIgnoredDescriptor = ({ ignored, assignmentId, studentId, questionIndex, questionId = null, attemptIndex = null }) => (
++  ignored ? {
++    event: 'solver-support-flag-ignored',
++    reason: ignored,
++    assignmentId: String(assignmentId ?? ''),
++    studentId: String(studentId ?? ''),
++    questionIndex: Number.isFinite(Number(questionIndex)) ? Number(questionIndex) : null,
++    questionId: questionId === null || questionId === undefined ? null : String(questionId),
++    attemptIndex: Number.isFinite(Number(attemptIndex)) ? Number(attemptIndex) : null,
++  } : null
++);
++
++/*
++ * THE STORED RECORD OF AN ADMITTED ATTEMPT. The attempt policy is NOT changed
++ * (attemptPolicy.mjs is in every first load, and the owner's rule is zero
++ * bytes added there): it keeps only the support keys it knows. So the two
++ * builders, which run only on the server, stamp the record they store, once,
++ * here: the flag, and "not independent". Anything not admitted is returned AS
++ * IS (the same object), so every other record is byte-identical.
++ */
++export const withSolverSupportRecord = (record, admission) => (
++  admission?.admitted === true && isObject(record)
++    ? { ...record, supportUsage: { ...(isObject(record.supportUsage) ? record.supportUsage : {}), [SOLVER_SUPPORT_FLAG]: true, isMathematicallyIndependent: false } }
++    : record
++);
++
++/*
++ * THE EVIDENCE EVENT OF AN ADMITTED ATTEMPT. attemptEvidenceEvent.mjs is NOT
++ * changed either (the device loads it): it already reads "not independent"
++ * from the stamped record's supportUsage. The builders add, here, the two
++ * things it does not know: the flag in the event's supportUsage, and the
++ * telemetry row, last (after the support rows it writes). Anything not
++ * admitted is returned AS IS.
++ */
++export const withSolverSupportEvidence = (event, admission) => (
++  admission?.admitted === true && isObject(event)
++    ? {
++      ...event,
++      supportUsage: { ...(isObject(event.supportUsage) ? event.supportUsage : {}), [SOLVER_SUPPORT_FLAG]: true },
++      supportTelemetry: [
++        ...(Array.isArray(event.supportTelemetry) ? event.supportTelemetry : []),
++        { stage: 'used', supportType: 'solverSupport', reducesMathematicalIndependence: true },
++      ],
++    }
++    : event
++);
++
++/** The record's own field: present only when true (a conditional spread), never false. */
++export const solverSupportRecordField = (supportUsage) => (supportUsage?.[SOLVER_SUPPORT_FLAG] === true ? { [SOLVER_SUPPORT_FLAG]: true } : {});
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index e052e84392009f01be0ee2836deb18e9a6016083..ced5ed1d589076b2de31a1427d29307f0e7fbd2d 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -88,6 +88,7 @@ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
+ import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
++import { admitSolverSupportFlag, solverSupportIgnoredDescriptor, withSolverSupportEvidence, withSolverSupportRecord } from './solverSupportRecord.mjs';
+ 
+ export {
+   FORBIDDEN_ENVELOPE_FIELDS,
+@@ -567,8 +568,13 @@ export const buildIngestedAttempt = ({
+   // read by the caller inside the same transaction: their own DOL attempt
+   // grant. The envelope is never consulted for it.
+   privateOverride = undefined,
++  // The solver as a support (solverSupportRecord.mjs): whether the district's
++  // switch is on, from the caller. Off by default, so every flag is removed.
++  solverSupportDistrictOn = false,
+ } = {}) => {
+   const envelope = withAuthoritativeActivityRole({ envelope: claimedEnvelope, question });
++  // The role is the server's own: the stored question's first, the envelope's only when the question names none.
++  const solverSupport = admitSolverSupportFlag({ supportUsage: envelope.supportUsage, assignment, activityRole: trimmed(question?.activityRole) || envelope.activityRole, districtFeatureOn: solverSupportDistrictOn });
+   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
+   const academicAt = occurredAt === null || occurredAt === undefined
+     ? resolveAcademicOccurrenceAt({ envelope, assignment, ingestedAt })
+@@ -844,7 +850,7 @@ export const buildIngestedAttempt = ({
+     : null;
+ 
+   const stamped = {
+-    ...cleanRecord,
++    ...withSolverSupportRecord(cleanRecord, solverSupport),
+     lastSubmissionId: envelope.actionId,
+     submissionOrigin: 'server-ingestion',
+     gradedBy,
+@@ -933,7 +939,7 @@ export const buildIngestedAttempt = ({
+   // step after an answer overwrote the answer's event. Neither is an answer:
+   // they build none (third audit, C13; tests/integration/
+   // stepEvidenceMastery.test.mjs). A Modeling Lab writes its own event.
+-  const evidenceEvent = envelope.kind !== 'ordinarySubmission' || question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
++  const evidenceEvent = withSolverSupportEvidence(envelope.kind !== 'ordinarySubmission' || question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({
+     studentId: trimmed(envelope.studentId),
+     assignment,
+     // The delivered instance, so the event names the family and the exact
+@@ -946,7 +952,7 @@ export const buildIngestedAttempt = ({
+     supportUsage: stamped.supportUsage || {},
+     occurredAt: academicAt,
+     misconceptionEvidence: misconception?.evidence || null,
+-  });
++  }), solverSupport);
+ 
+   return {
+     blocked: false,
+@@ -966,6 +972,17 @@ export const buildIngestedAttempt = ({
+     dolGrade,
+     dolDateKey,
+     academicAt,
++    // Only when a device sent a flag that was not admitted: what the caller logs.
++    ...(solverSupport.ignored ? {
++      solverSupportIgnored: solverSupportIgnoredDescriptor({
++        ignored: solverSupport.ignored,
++        assignmentId,
++        studentId: envelope?.studentId,
++        questionIndex: envelope.questionIndex,
++        questionId: question?.questionId || question?.id || null,
++        attemptIndex: canonical.attemptCount,
++      }),
++    } : {}),
+   };
+ };
+ 
+diff --git a/tests/integration/solverSupportRecord.test.mjs b/tests/integration/solverSupportRecord.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..93dbd4ad329caf96a59bec6daa6f5c1f1128bf1a
+--- /dev/null
++++ b/tests/integration/solverSupportRecord.test.mjs
+@@ -0,0 +1,200 @@
++/*
++ * THE SOLVER AS A SUPPORT, SLICE 3a, IN THE EMULATOR: THE REAL FUNCTIONS STORE
++ * NOTHING NEW FOR A FLAG A DEVICE SENDS.
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++ * (claude/lane-solver-anywhere-design); the lanes lead's go of 2026-12-20.
++ *
++ * Drives the REAL ingestStudentSubmissions and sweepStudentResponseCheckpoints
++ * (whose checkpoint path is buildCheckpointFinalization, the builder that
++ * finalizeStudentResponseCheckpoints and expediteCheckpointsOnSectionClose
++ * also use) against the Firestore emulator, through the canonical persistence
++ * harness. With slice 3a no caller passes the district switch, so every flag
++ * is removed at the builder. Each student here sends one variant of the flag;
++ * a CONTROL student sends the same work with no flag. Every stored document
++ * of a flagged student must equal its control's, field for field, apart from
++ * the student's own id and the server's own clock fields, which are named
++ * (never matched by a pattern), and must not carry the key anywhere.
++ *
++ * It runs beside every other top-level integration suite on one emulator
++ * (npm run test:challenge-finish), so it shares NOTHING with them: its own
++ * class, assignment, students and checkpoints under its own prefix, seeded and
++ * removed here, and the canonical harness's shared fixture is never touched.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { db, fns, studentRequest, teacherRequest } from './canonicalPersistenceHarness.mjs';
++
++const PREFIX = 'solversupportrecord';
++const TEACHER_EMAIL = 'solver.support.teacher@desotoisd.org';
++const CLASS_ID = `${PREFIX}-class`;
++const ASSIGNMENT_ID = `${PREFIX}-assignment`;
++const teacher = (data) => teacherRequest(data, TEACHER_EMAIL);
++// One capture time for every envelope, so no student's work differs from its control's by the clock.
++const CAPTURED = Date.now() - 60_000;
++const question = (index, accepted) => ({
++  questionId: `${PREFIX}-q${index}`, id: `${PREFIX}-q${index}`, type: 'literal', activityRole: 'classwork',
++  prompt: `Solver support record question ${index}`, solveFor: 'y', acceptedAnswers: [accepted],
++});
++const assignmentDoc = () => ({
++  title: 'Solver support record', assignedClassIds: [CLASS_ID], schemaVersion: 5,
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++  sections: [{ id: `${PREFIX}-section`, role: 'classwork', title: 'Classwork', questions: [question(0, '2x+1'), question(1, 'x+5')] }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++});
++const seedStudent = async (studentId) => db.collection('grades').doc(studentId).set({
++  displayName: studentId, classId: CLASS_ID, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_EMAIL,
++  status: 'active', gradesByAssignment: {}, assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
++});
++const submissionEnvelope = ({ actionId, questionIndex, response, previousTotalAttempts = 0, record = null }) => ({
++  schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: ASSIGNMENT_ID, questionIndex,
++  questionId: `${PREFIX}-q${questionIndex}`, variantIndex: 0, activityRole: 'classwork', capturedAt: CAPTURED,
++  previousTotalAttempts, record: record || { totalAttempts: previousTotalAttempts + 1, attemptCount: previousTotalAttempts + 1, status: 'attempted' },
++  response, hasClassworkGrade: true, hasDolGrade: false,
++});
++const ingest = async (studentId, submissions) => (await fns.ingestStudentSubmissions.run(studentRequest(studentId, { submissions }))).receipts;
++const readGradeDoc = async (studentId) => (await db.collection('grades').doc(studentId).get()).data() || {};
++const removeMine = async () => {
++  for (const collection of ['classes', 'grades', 'assignments', 'studentSubmissionReceipts', 'studentResponseCheckpoints', 'studentDevicePersistenceReports', 'studentSessionSummaries']) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(collection).get();
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(snapshot.docs.filter((doc) => doc.id.startsWith(PREFIX) || String(doc.data()?.studentId || '').startsWith(PREFIX)).map((doc) => doc.ref.delete()));
++  }
++};
++
++// The server's own clock: when it received or wrote. Named, never matched by pattern.
++const CLOCK_FIELDS = new Set(['ingestedAt', 'updatedAt', 'serverReceivedAt', 'receivedAt', 'lastSavedAt', 'recordedAt', 'finalizedAt', 'finalizedAtRunTime', 'lastAttemptAt', 'academicOccurredAt', 'metAt', 'decidedAt', 'serverIngestedAt', 'createdAt']);
++
++const VARIANTS = Object.freeze({
++  plain: { solverSupportUsed: true },
++  plainWithHint: { solverSupportUsed: true, hintUsed: true },
++  string: { solverSupportUsed: 'true' },
++  one: { solverSupportUsed: 1 },
++  object: { solverSupportUsed: { on: true } },
++  falseFlag: { solverSupportUsed: false },
++  nullFlag: { solverSupportUsed: null },
++});
++const CONTROL_FOR = (name) => (name === 'plainWithHint' ? 'hint' : 'none');
++const CONTROLS = Object.freeze({ none: null, hint: { hintUsed: true } });
++const ALL = { ...CONTROLS, ...VARIANTS };
++const student = (name, setting) => `${PREFIX}-solver-${setting}-${name}`;
++
++const stripped = (value, ids) => {
++  if (Array.isArray(value)) return value.map((entry) => stripped(entry, ids));
++  if (value && typeof value === 'object') {
++    if (typeof value.toDate === 'function') return '<server time>';
++    return Object.fromEntries(Object.entries(value)
++      .filter(([key]) => !CLOCK_FIELDS.has(key))
++      .map(([key, entry]) => [ids.reduce((text, [from, to]) => text.split(from).join(to), key), stripped(entry, ids)]));
++  }
++  if (typeof value === 'string') return ids.reduce((text, [from, to]) => text.split(from).join(to), value);
++  return value;
++};
++const carriesFlag = (value) => JSON.stringify(value).includes('solverSupportUsed');
++
++const setAssignmentSetting = async (on) => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set({ toolPolicy: { calculator: 'inherit', solverSupport: on } }, { merge: true });
++};
++
++test.before(async () => {
++  await removeMine();
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Solver support record', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active' });
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignmentDoc());
++});
++test.after(async () => { await removeMine(); });
++
++for (const setting of ['off', 'on']) {
++  test(`ingestStudentSubmissions, the assignment's setting ${setting}: every flag variant stores exactly its control's documents`, async () => {
++    await setAssignmentSetting(setting === 'on');
++    for (const name of Object.keys(ALL)) {
++      const id = student(name, setting);
++      // eslint-disable-next-line no-await-in-loop
++      await seedStudent(id);
++      const usage = ALL[name];
++      const envelope = (actionId, value) => ({
++        ...submissionEnvelope({ actionId, questionIndex: 0, response: { kind: 'scalar', type: 'literal', value, fields: [] } }),
++        ...(usage ? { supportUsage: usage } : {}),
++      });
++      // A wrong answer, then the right one, the second sent twice: the flag on every send.
++      // eslint-disable-next-line no-await-in-loop
++      await ingest(id, [envelope(`${id}-a1`, '2x+2')]);
++      // eslint-disable-next-line no-await-in-loop
++      await ingest(id, [{ ...envelope(`${id}-a2`, '2x+1'), previousTotalAttempts: 1, record: { totalAttempts: 2, attemptCount: 2, status: 'attempted' } }]);
++      // eslint-disable-next-line no-await-in-loop
++      await ingest(id, [{ ...envelope(`${id}-a2`, '2x+1'), previousTotalAttempts: 1, record: { totalAttempts: 2, attemptCount: 2, status: 'attempted' } }]);
++    }
++    for (const name of Object.keys(VARIANTS)) {
++      const id = student(name, setting);
++      const controlId = student(CONTROL_FOR(name), setting);
++      // eslint-disable-next-line no-await-in-loop
++      const [mine, theirs] = await Promise.all([readGradeDoc(id), readGradeDoc(controlId)]);
++      assert.equal(carriesFlag(mine), false, `${name}: the grade document carries no flag`);
++      assert.deepEqual(stripped(mine, [[id, '<student>']]), stripped(theirs, [[controlId, '<student>']]), `${name}: the grade document equals its control's`);
++      // eslint-disable-next-line no-await-in-loop
++      const receipts = await db.collection('studentSubmissionReceipts').where('studentId', '==', id).get();
++      // eslint-disable-next-line no-await-in-loop
++      const controlReceipts = await db.collection('studentSubmissionReceipts').where('studentId', '==', controlId).get();
++      const norm = (snapshot, who) => snapshot.docs.map((doc) => stripped({ id: doc.id, ...doc.data() }, [[who, '<student>']])).sort((a, b) => a.id.localeCompare(b.id));
++      assert.equal(receipts.size, controlReceipts.size, `${name}: as many receipts`);
++      assert.equal(carriesFlag(receipts.docs.map((doc) => doc.data())), false, `${name}: no receipt carries the flag`);
++      assert.deepEqual(norm(receipts, id), norm(controlReceipts, controlId), `${name}: the receipts equal the control's`);
++    }
++  });
++}
++
++test('sweepStudentResponseCheckpoints (the checkpoint builder of finalize, sweep and expedite): a flagged checkpoint stores its control\'s documents', async () => {
++  await setAssignmentSetting(true);
++  // Closed an hour ago, so the sweep finalizes work acknowledged before that.
++  const now = Date.now();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set({
++    releaseAt: new Date(now - 3 * 86_400_000).toISOString(),
++    dueAt: new Date(now - 2 * 3_600_000).toISOString(),
++    lateDueAt: new Date(now - 3_600_000).toISOString(),
++  }, { merge: true });
++  for (const name of Object.keys(ALL)) {
++    const id = student(name, 'sweep');
++    // eslint-disable-next-line no-await-in-loop
++    await seedStudent(id);
++    const usage = ALL[name];
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('studentResponseCheckpoints').doc(`${PREFIX}-cp-${name}`).set({
++      schemaVersion: 2, documentId: `${PREFIX}-cp-${name}`, studentId: id, assignmentId: ASSIGNMENT_ID, classId: CLASS_ID,
++      questionIndex: 1, questionId: `${PREFIX}-q1`, variantIndex: 0, activityRole: 'classwork', revision: 1,
++      response: { kind: 'scalar', type: 'literal', value: 'x+5', fields: [] }, isComplete: true, previousTotalAttempts: 0,
++      candidateFinalizeAt: null, status: 'active', secure: false, serverAcknowledgedAt: new Date(now - 3 * 3_600_000),
++      ...(usage ? { supportUsage: usage } : {}),
++    });
++  }
++  const swept = await fns.sweepStudentResponseCheckpoints.run(teacher({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
++  assert.equal(swept.complete, true);
++  for (const name of Object.keys(VARIANTS)) {
++    const id = student(name, 'sweep');
++    const controlId = student(CONTROL_FOR(name), 'sweep');
++    // eslint-disable-next-line no-await-in-loop
++    const [mine, theirs] = await Promise.all([readGradeDoc(id), readGradeDoc(controlId)]);
++    assert.equal(carriesFlag(mine), false, `${name}: the grade document carries no flag`);
++    assert.deepEqual(
++      stripped(mine, [[id, '<student>'], [`${PREFIX}-cp-${name}`, '<cp>']]),
++      stripped(theirs, [[controlId, '<student>'], [`${PREFIX}-cp-${CONTROL_FOR(name)}`, '<cp>']]),
++      `${name}: the grade document equals its control's`,
++    );
++    // eslint-disable-next-line no-await-in-loop
++    const [cp, controlCp] = await Promise.all([
++      db.collection('studentResponseCheckpoints').doc(`${PREFIX}-cp-${name}`).get(),
++      db.collection('studentResponseCheckpoints').doc(`${PREFIX}-cp-${CONTROL_FOR(name)}`).get(),
++    ]);
++    assert.notEqual(cp.data().status, 'active', `${name}: the sweep decided the checkpoint`);
++    assert.ok(mine?.gradesByAssignment?.[ASSIGNMENT_ID]?.['1'], `${name}: and finalized it into the grade record (status ${cp.data().status})`);
++    assert.equal(cp.data().status, controlCp.data().status, `${name}: and decided it as its control's`);
++    const { supportUsage: _sent, ...mineCp } = cp.data();
++    const { supportUsage: _controlSent, ...theirCp } = controlCp.data();
++    assert.deepEqual(
++      stripped(mineCp, [[id, '<student>'], [`${PREFIX}-cp-${name}`, '<cp>']]),
++      stripped(theirCp, [[controlId, '<student>'], [`${PREFIX}-cp-${CONTROL_FOR(name)}`, '<cp>']]),
++      `${name}: the checkpoint is decided as its control's (the device's own copy of its usage aside)`,
++    );
++  }
++});
+diff --git a/tests/platform/fixtures/solverSupportRecord.golden.json b/tests/platform/fixtures/solverSupportRecord.golden.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..05408519c75937e832d8206963577f46ef02eb9d
+--- /dev/null
++++ b/tests/platform/fixtures/solverSupportRecord.golden.json
+@@ -0,0 +1,641 @@
++{
++ "ingest:classwork/plain/none/right": "c1eb19281f434a0d6ca95d6e84e3dc5ad5f97fa826c94c5a025fc770776a3f2d",
++ "finalize:classwork/plain/none/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/none/wrong": "863224b544939acfb63b37ab3e5f2d6ae68379e332a5a2c89c4d58d1ff303416",
++ "finalize:classwork/plain/none/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/hint/right": "06bb528930e197adff9b223658e7f2bcf6d2a41ab3a533cef06de68d0d8f3de3",
++ "finalize:classwork/plain/hint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/plain/hint/wrong": "f124a087edd0759aab12969d8e74219a1788f91cfdb42b13097519d847bc21eb",
++ "finalize:classwork/plain/hint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/plain/plain/right": "d3b44491000070170844e16401e4c158ff7f6fa37f7789197a4cd7c9dbf0ef41",
++ "finalize:classwork/plain/plain/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/plain/wrong": "dd1b442e2a8ce465ef3400fcbc8e173b0e5963547a2eac681c4032be95cefb45",
++ "finalize:classwork/plain/plain/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/plainWithHint/right": "68d448d6500b0152d09e6dc195a0efd32130c84af9297548e553bda3f036ccc2",
++ "finalize:classwork/plain/plainWithHint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/plain/plainWithHint/wrong": "d5619530567b5325b79d0c05318921f70dc00d6648f5488646d260c6b7b1d3b5",
++ "finalize:classwork/plain/plainWithHint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/plain/string/right": "e0194d30ae8fc24d367e7f8dbf7237f31c7a4e1adb7fa679e2694e05c9a6a25b",
++ "finalize:classwork/plain/string/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/string/wrong": "884247ca77729c615efc6747a999fa8baff2dfc0a108372767d70e538ee40017",
++ "finalize:classwork/plain/string/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/one/right": "90efa99c4c3843d5184ff2383c9b2b98676afd20093077dd69cb10ed1de4854b",
++ "finalize:classwork/plain/one/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/one/wrong": "0e769d6910b3967829830d02354dadf277870bc3b9f1e1bb7244be12a67caf54",
++ "finalize:classwork/plain/one/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/object/right": "d6233ebd0da26ed12b64de5f81b8c9d63a43109202c8b07e6cddea2d4c09ec8e",
++ "finalize:classwork/plain/object/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/object/wrong": "c14eea84da6c216f980bf3c5c4ca57b671bf923dd727ba7f554962a0a66ed112",
++ "finalize:classwork/plain/object/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/falseFlag/right": "bee0ad2bcfe1e851cc97b16a4f4d95360c1c5ce8a8f5c87b155ed9c54a955cbb",
++ "finalize:classwork/plain/falseFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/falseFlag/wrong": "4071bad58316f77b96426cdc5804b213524266e8782944b95d145cf621728b8b",
++ "finalize:classwork/plain/falseFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/plain/nullFlag/right": "f52abafc07fe9770383310cc23f3d416fb9327b4f65efe8d019b266abd5cdd47",
++ "finalize:classwork/plain/nullFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/plain/nullFlag/wrong": "fca152c4bbcce633fb13d09eb6e2c4d3eedd14a2f22eb26dc417d228fdb84b5b",
++ "finalize:classwork/plain/nullFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/none/right": "7f9536372b31a84816dc63f760feb73cd1976c00ba19fc1dd906a5fb6ab1dd0b",
++ "finalize:classwork/on/none/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/none/wrong": "a187a1e3d3b9fec122e4b87b496908dc97711c8a10d99e84c07b20453df78496",
++ "finalize:classwork/on/none/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/hint/right": "f83c53d9f4886122b442657d73f872ed262fcc33ae8f1936fcd66f8bfd8c81c7",
++ "finalize:classwork/on/hint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/on/hint/wrong": "0b8cd299dd0be6ba1842bc4383f7f0c285ebd847a38e48b431cb89ba5d43c568",
++ "finalize:classwork/on/hint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/on/plain/right": "cf97625e0e48fc52679eeb29674f2ea49699f3777e815434a930110eaf834f89",
++ "finalize:classwork/on/plain/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/plain/wrong": "db36e76e2cf0f2bee6a36d1410460cc0710c86bdcdee28059c88e3df24721f23",
++ "finalize:classwork/on/plain/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/plainWithHint/right": "14a958c4f37158f3a12d9749bffa83b7a68ff2d9119a8b4d856b9e21cb748a88",
++ "finalize:classwork/on/plainWithHint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/on/plainWithHint/wrong": "19457b3da7b43bbbe8970e3602f2272de921d1fd95ed5eed118be4b6e790c787",
++ "finalize:classwork/on/plainWithHint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/on/string/right": "f40e9d904e68ae6920f73ca7b9090d9c4458cda0cd64a7c4f1c47087d28f8899",
++ "finalize:classwork/on/string/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/string/wrong": "7c7ac3000974cd1ffc0ee13137ee3b7969ebeb49439fcdeed0e623fedfe7f91f",
++ "finalize:classwork/on/string/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/one/right": "0ef18404324f24c0d2e48806c81dfd24038827ce1df1cb1eacd99685f2157499",
++ "finalize:classwork/on/one/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/one/wrong": "de831bdc52d4f82911e6c98013ddb4a7ed6979125d991f9be558bb587838fccc",
++ "finalize:classwork/on/one/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/object/right": "946a6864bdf031f5142baba46d17ebcd029771e2b4d1d11eede864282a38ba2e",
++ "finalize:classwork/on/object/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/object/wrong": "bcb49dee95116b40dc6e29c1579282c7fff0effbc21381283ae4ca22ccfb7ec6",
++ "finalize:classwork/on/object/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/falseFlag/right": "77243427c4f8e763b64317c95de483c39649736271ee1cb7d3150ecd78f21fe9",
++ "finalize:classwork/on/falseFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/falseFlag/wrong": "95dad52a7e8724f736b67f9c48986ff6c52483d7d615a0a2c53c78941efbacf6",
++ "finalize:classwork/on/falseFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/on/nullFlag/right": "6e05c2ae247774d5702c854891a8041a979c1be864edeb3e28d13d138eb29fc6",
++ "finalize:classwork/on/nullFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/on/nullFlag/wrong": "578f6643ec58fbf41a22e418bd9cbbf9cd5485df2109da9870dcc467f236d09a",
++ "finalize:classwork/on/nullFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/none/right": "ebcee529df20f6dcdb958b7cdabfbac6b6bd1b23e61d0941e8ef05436599eb29",
++ "finalize:classwork/onSecure/none/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/none/wrong": "0cf8257336cb1306cd164889fb2e3fc18a136426292ad22289f6da4db69fa7dd",
++ "finalize:classwork/onSecure/none/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/hint/right": "5e2903b6c9626bec4b65dd424c90225c9d2e1e180f815e2f80d055c6f5a5812c",
++ "finalize:classwork/onSecure/hint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/onSecure/hint/wrong": "ca94621f12e8e060c03c4739aa5a556ad475eb6ad7fa7a61dc6cfc30e7809b4b",
++ "finalize:classwork/onSecure/hint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/onSecure/plain/right": "3e4adfacbdc7e56fd90a68698b79c800c7356c38bee33d7b4af12f6ee91038bf",
++ "finalize:classwork/onSecure/plain/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/plain/wrong": "541fea881f92e0dba4532d60ec52163c16480ddc2b0fd20b5770862fc95bcf96",
++ "finalize:classwork/onSecure/plain/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/plainWithHint/right": "dcdc912ddff7d9dec223662f4fe2e59ed4e0934e733856287a3d17c83b4ef756",
++ "finalize:classwork/onSecure/plainWithHint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/onSecure/plainWithHint/wrong": "d0775495eddbb4a437900a969d26863406a7cea9fedb25b5fa0f59cd0e0b3822",
++ "finalize:classwork/onSecure/plainWithHint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/onSecure/string/right": "05ec0568049c102b4bb75ddef0abb10cb754d0ef51629a3d377ff29ee1d270ba",
++ "finalize:classwork/onSecure/string/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/string/wrong": "08cddcac272f3d21ae519bbeb8b95849e0371dcee16d8836c8291443c0837119",
++ "finalize:classwork/onSecure/string/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/one/right": "3bd85d573b385209314c638afea4bc3869892d5ee1df4879b1145b2e15d6bc2b",
++ "finalize:classwork/onSecure/one/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/one/wrong": "2cd310964153b6f19dbd920d7ce3b5ecc945ab424dccabeb3fd49f65968a78c4",
++ "finalize:classwork/onSecure/one/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/object/right": "b9fc9d4133a1b0c379c33fe7a460db66d5ab2da4d4cfe6f7747ab53acc4a5338",
++ "finalize:classwork/onSecure/object/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/object/wrong": "47690acd2a454130724a6bc43b792d295e9228a7cc9360ad5aa90f2b5c964262",
++ "finalize:classwork/onSecure/object/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/falseFlag/right": "11e0a6a8c7be76b98b29c1cb546066a6274c76ea6c50efdff3d2f49f1baf76d2",
++ "finalize:classwork/onSecure/falseFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/falseFlag/wrong": "b848784a17c03c46b0852c0537b3266d5b9a30558750439c3984fc533a5e3a30",
++ "finalize:classwork/onSecure/falseFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/onSecure/nullFlag/right": "628a4bc5afc6aabf4f974e2eb7ec4c1e34afc20be9a631293e043ea7ee750cbb",
++ "finalize:classwork/onSecure/nullFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/onSecure/nullFlag/wrong": "15ff8b4c1f4e20d866888161313b820be5e2370b091f0370f01fef08fd320aae",
++ "finalize:classwork/onSecure/nullFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/none/right": "6f020cb67a3172daee56d6317fceb93d3ab6bcccb2ef040d70b8524502ad56a4",
++ "finalize:classwork/offExplicit/none/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/none/wrong": "62bfddc5dd18c254b4df3a2f20fef130f632b55030c5fd2f0a805eda472eb88c",
++ "finalize:classwork/offExplicit/none/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/hint/right": "796088e5c197d8bca614af96b65aba9058db30e61dd25c4dece67404e74efddd",
++ "finalize:classwork/offExplicit/hint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/offExplicit/hint/wrong": "a84e89a2270a3dd7a9566f313c32d29dcb1c9ceb0c9dd4d4c3560a28eb175aea",
++ "finalize:classwork/offExplicit/hint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/offExplicit/plain/right": "42a754d9fcd0f036756874acf2fbf4d7a29854e638283bdca8f917375e7dd36a",
++ "finalize:classwork/offExplicit/plain/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/plain/wrong": "f245c9cf309113a1084bf9fa832ec6e04b0e7800cb813a72b70975a58b131d3f",
++ "finalize:classwork/offExplicit/plain/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/plainWithHint/right": "fcd6c699dd2150524c92455b6555618916afd4fa53b23cbe8b95c96b49c3a184",
++ "finalize:classwork/offExplicit/plainWithHint/right": "62eeaa01125a734bc2c0533dfe3fecd0ad6690576f43639d8da01f21a360a1f4",
++ "ingest:classwork/offExplicit/plainWithHint/wrong": "fefea54d368c1041cf1cb15b79f30a54f6a16413ec1646b6f3c80b6fd4ae61bc",
++ "finalize:classwork/offExplicit/plainWithHint/wrong": "f3e4cb271ee70ba3cd2c2d841d5bc5133763fa8cb15f5ab0a8852b2c9c9a96a3",
++ "ingest:classwork/offExplicit/string/right": "22000290b4e7280a51e24e2f153e6a12e3e1cc7083f5c7d4c5fe9fe0d11b819f",
++ "finalize:classwork/offExplicit/string/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/string/wrong": "a0aeb397fbb434fb0e4506fb6859504f85d6c37543441bb1f3dd658fb6bb9fce",
++ "finalize:classwork/offExplicit/string/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/one/right": "af26ae6be2a9117462c661e7cdc9f0d00c04a6469b74a78ccc2acc1716f9b577",
++ "finalize:classwork/offExplicit/one/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/one/wrong": "eaf7c8cee1cc74ca4a80b64ede27761c111227d603b15b93737c6179b5733a2a",
++ "finalize:classwork/offExplicit/one/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/object/right": "a238c7b2d3d857e5f2ebe6761292dea68e188b47a220d334bcf28bbc6866722e",
++ "finalize:classwork/offExplicit/object/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/object/wrong": "a40ac1e8206be56f3e72ca7816d2b1f92c54816c5c7174537c0448c54fed1f8d",
++ "finalize:classwork/offExplicit/object/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/falseFlag/right": "ca1134cfd20ecf0c578c5458ae2cfb9bc7c3205ac9e6b867e187c0258355544a",
++ "finalize:classwork/offExplicit/falseFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/falseFlag/wrong": "da35bfa036057f74102b2bec9ffcb76d3946b85ff29340fadd97d7ddf54d8d68",
++ "finalize:classwork/offExplicit/falseFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:classwork/offExplicit/nullFlag/right": "2d36afe929162c5f9a444517d3e61b2bcb5eeda9de6efa9db687f921fa69ac2d",
++ "finalize:classwork/offExplicit/nullFlag/right": "4527b9f20b67e7429289cb0810f37b90985d70d114371462d4ebf9c23d4e5eb8",
++ "ingest:classwork/offExplicit/nullFlag/wrong": "992d3ac555ad82011cdaff67269fbd95887fffbd455bd7dc65cb8f48e88456e2",
++ "finalize:classwork/offExplicit/nullFlag/wrong": "d4c36200a7546a696fa37c9ebd33344cf5a17f5cc7c323e5f39fa106f918c112",
++ "ingest:practice/plain/none/right": "d4e5da4d227c510437130b29d00e599e262003fecf565eefae351f79873afffe",
++ "finalize:practice/plain/none/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/none/wrong": "7ee27dd5beab920b67cb121e13b1e47540f17e26c5f3c3c29835c5846a2b9f4d",
++ "finalize:practice/plain/none/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/hint/right": "b9c913af9bf80b708ea37d3c0d5f812aae2a3f647c4f94b873c6592e3ab7db22",
++ "finalize:practice/plain/hint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/plain/hint/wrong": "d8799b2c4e0fe430c643fd22a7a02caa94331042864a495703cadb8f21dc06ee",
++ "finalize:practice/plain/hint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/plain/plain/right": "5c64425400d7695cf57950320db832be8c0bca401d8a344b6f425678adba1a5a",
++ "finalize:practice/plain/plain/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/plain/wrong": "3c7933bb7bf1486c6346edcc4cbfe74cfde8cc53e78252ba0856eea03e8af974",
++ "finalize:practice/plain/plain/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/plainWithHint/right": "cd7e6251d42ed667965b889feb9aee31d1c750615046bca397159ac051183369",
++ "finalize:practice/plain/plainWithHint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/plain/plainWithHint/wrong": "4f2c553e7716e8abd2f15653bc8ef082415a34191da848947a1105ae68f5a87c",
++ "finalize:practice/plain/plainWithHint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/plain/string/right": "da731dee36f8c442e6b05288a640fa3aae3d7f47fabbedd32028f96550e6bf45",
++ "finalize:practice/plain/string/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/string/wrong": "bfe30789289f6c4e560ecea71af1314baaef622fc6e05c53805caf3159cbd1c2",
++ "finalize:practice/plain/string/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/one/right": "883b103d032ca0b2fb77990a26c31578d6ca9257f9730b4e16c2edbabae5108e",
++ "finalize:practice/plain/one/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/one/wrong": "60463b5a502014da6edb693647f3a615d7f833754d154ff3469b794002143888",
++ "finalize:practice/plain/one/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/object/right": "25e2aeaa00a3182e9411a4a131374bacdd411de36386b8976e912145cdad1c67",
++ "finalize:practice/plain/object/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/object/wrong": "e4026ce325aa4ed8ab011fd4debfdef4e1cfbad092d925d7c9234bf528c4969d",
++ "finalize:practice/plain/object/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/falseFlag/right": "0901ff034be7d1fc40e4a778e1ee38230f97ad2fd3499d1877b85ca9ceab9a1b",
++ "finalize:practice/plain/falseFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/falseFlag/wrong": "9897053efdf48e7071676a77bac2e0f4e010afcc0d64a6767aa12b6aa41e6655",
++ "finalize:practice/plain/falseFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/plain/nullFlag/right": "54fc1a8bd1c6dffe9eefa201b0d67bb20452a76df0db778670c1f024cf7f02db",
++ "finalize:practice/plain/nullFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/plain/nullFlag/wrong": "05cea15fa55b224c95e31ef9391c8537946d9ef525cb1129f98ff9fff5f75f24",
++ "finalize:practice/plain/nullFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/none/right": "4b1f3b1de24397a39199dde48a239c2ed8b67aac285478aadf1a745bb9adc98e",
++ "finalize:practice/on/none/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/none/wrong": "85cedb97b9e6eff53f1b38fd1522e2a2fa3321e1b8befc9290e5d12392cdc483",
++ "finalize:practice/on/none/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/hint/right": "befec08871ffa1f1805a8b1e37ab39cd3827cb58f866b458a850580afe99cf32",
++ "finalize:practice/on/hint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/on/hint/wrong": "a4c3ceea78d0a933fb6845588ed8f25c6a98dcb6ff10077c22ac3fe8f4a462e5",
++ "finalize:practice/on/hint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/on/plain/right": "8c75d83a9db76b10a22074a8020377fca3be77142fd865d3bdf07d765bbdbbe0",
++ "finalize:practice/on/plain/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/plain/wrong": "b8652b4f4ddb731c2e247e07da5e3f401f0f6789a4c773a5f3dd8edb860677ff",
++ "finalize:practice/on/plain/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/plainWithHint/right": "1ea7302ef96c89e1e448653c2237ad391bf6b739d6cb9deacfd9d3d8f54e5146",
++ "finalize:practice/on/plainWithHint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/on/plainWithHint/wrong": "9663c8baec1ac40fca723e4cea05a71f7d5195fd809b87b17b147e9a357335e9",
++ "finalize:practice/on/plainWithHint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/on/string/right": "6396bffeddb9895ae34a6f6784c96284e2c9248064a6245e892272a61b94d48a",
++ "finalize:practice/on/string/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/string/wrong": "1fe61aec25f9c604d4a137ab6b1bdfea011db745ec8818dd31664523b95f48f7",
++ "finalize:practice/on/string/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/one/right": "b56ad19099a0431da3f8d6716ca4e5a5e9b15e34c8f4585fd340b1237d3e42bd",
++ "finalize:practice/on/one/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/one/wrong": "ad1a9401226405b1b7f896bcf043c718c603d2b35c0b7927e959b57937e97a4e",
++ "finalize:practice/on/one/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/object/right": "17b5901fd53cdcf25f59a592c5df25ffd33ae102f563f5bfd0ccfc78fd89e2a2",
++ "finalize:practice/on/object/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/object/wrong": "ce3bd43465c71812f8dec7415b74793d723369d7d6ee72da54eefd4bba3b7d23",
++ "finalize:practice/on/object/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/falseFlag/right": "c71838fba312ba39fcf6bbe4bad6afbbe70f25f373072e8d8dcbe31fa56b04a1",
++ "finalize:practice/on/falseFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/falseFlag/wrong": "75397d0bc18275d55d7fe46d32033aa111b2381c920f3fd8018eb38b67270143",
++ "finalize:practice/on/falseFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/on/nullFlag/right": "c0bb4b1ff5ef1586c6acd76bde1e8f416a2efafb42580042aa5633ea8531c971",
++ "finalize:practice/on/nullFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/on/nullFlag/wrong": "1c01283eff111301063a65c572f0c8593e36daee69fb4de45fa558604498e20a",
++ "finalize:practice/on/nullFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/none/right": "71caaa2e1fd66e09d7db189bcec9d43227f5eb0e6eab659bb16a5b1be442c09e",
++ "finalize:practice/onSecure/none/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/none/wrong": "4da7f472a58487c81afda87f26e1ba328b63b17ac484b72cfa7855d09f67393b",
++ "finalize:practice/onSecure/none/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/hint/right": "565bc6e6029bc5b8b8da2862ebcf363c49b2f7df9eebc67f3c0296aad1ee2ac4",
++ "finalize:practice/onSecure/hint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/onSecure/hint/wrong": "85be3030efa813f8473950be7537afdcbad875bb13d490c2524aca8d77349666",
++ "finalize:practice/onSecure/hint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/onSecure/plain/right": "b8103f57caa1fa6098a68728f1842a11ed175d97400f4c693870dfd266f80a6e",
++ "finalize:practice/onSecure/plain/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/plain/wrong": "d7ac0e3e21b9e37266e23e2fed20b132543c7995faa67042245e1e046b489ce8",
++ "finalize:practice/onSecure/plain/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/plainWithHint/right": "833427e6a8f592d4887264e60a02a85986ac02258a95a2d7c0bf91858502ab15",
++ "finalize:practice/onSecure/plainWithHint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/onSecure/plainWithHint/wrong": "539035635141838a3d69aa89df8c3abed12023383815ac35dba3d21c738686c9",
++ "finalize:practice/onSecure/plainWithHint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/onSecure/string/right": "482c70d7783f0b12767ce10946635dd782168ca38e6ea495cd6602f68853f1d4",
++ "finalize:practice/onSecure/string/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/string/wrong": "0ac2842b9b1d537d67ddee601f04b00dc2fbfc835bf3ab84327607631c94ae54",
++ "finalize:practice/onSecure/string/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/one/right": "a10675456feb27cc121f6730fa76fa0d349945a7c543e31ead07ccc0b7f785d4",
++ "finalize:practice/onSecure/one/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/one/wrong": "8656f6b3ab693d2f1fae5e72b2f042a670dd204608902c01c2c82896e93f5d94",
++ "finalize:practice/onSecure/one/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/object/right": "be091be99f97bafe5e27c4427ed7acfd04e7abb89fea146470e001c2fb8c0f32",
++ "finalize:practice/onSecure/object/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/object/wrong": "3173c1da076405cc7de1019d9eef55d2900e16a1ff81d0fda8faafb9ccdd6aa0",
++ "finalize:practice/onSecure/object/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/falseFlag/right": "0cb159287c5bdb84d046eefa715ecf04daf4e26929ee1f30a83c03f6a66c7234",
++ "finalize:practice/onSecure/falseFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/falseFlag/wrong": "d2cba230e30d40a26bb3da68c73d36aa2f9a6f4fbe7077e6fcb3d9c47ccc2090",
++ "finalize:practice/onSecure/falseFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/onSecure/nullFlag/right": "bbb9d783c991d8c721c812f467f88ae75d4a0f932611afd2dd85bfa4d8bd1a8b",
++ "finalize:practice/onSecure/nullFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/onSecure/nullFlag/wrong": "59baf95238dd91eed8071a1aac3fde809dec0e0994fe784cba1fd0dd7ca0d9a5",
++ "finalize:practice/onSecure/nullFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/none/right": "524495f5be32994faa2db309862406dfa79f0f46567b129e76eea8b2ed6b9a0d",
++ "finalize:practice/offExplicit/none/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/none/wrong": "78d34549542b078b31d9e7c6e77b57a314e3bfb3989d0ff675930a9a5477711c",
++ "finalize:practice/offExplicit/none/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/hint/right": "b9a9e66fe7a3204f3cb0d07dc900f8bb1566b0587011d8b19dcde32091d5a8b9",
++ "finalize:practice/offExplicit/hint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/offExplicit/hint/wrong": "1ef1a6ce7bef87aa4417f010bc7d1884e0ab0f5439efd814324ed4d8947a011b",
++ "finalize:practice/offExplicit/hint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/offExplicit/plain/right": "e70127314cb844461be9bae33d4d293460d4299f5e369c8be3fc43a9b73f04c5",
++ "finalize:practice/offExplicit/plain/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/plain/wrong": "17eed81199b4b0b8e9e2f4bfaa6d41205dc3e408085fe749d745f0b326d4dcef",
++ "finalize:practice/offExplicit/plain/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/plainWithHint/right": "9917364efebe2a11bac4e1a64b5223d3e16889d711dcab3384038cdfcaa65c4e",
++ "finalize:practice/offExplicit/plainWithHint/right": "8581b636b3edfcac3e2341d7cf99dd0a69208f53c7b13b2051bbbaa8395f23aa",
++ "ingest:practice/offExplicit/plainWithHint/wrong": "64267adb903fdd0ec8888ed047bcdc601f6f236ef6f73836d0281ccb380bdde9",
++ "finalize:practice/offExplicit/plainWithHint/wrong": "c97c29ad4f5e18eb479262c4b2a59eae27049aa7ed0fd334ba176036516e24f5",
++ "ingest:practice/offExplicit/string/right": "ab646b377f554c38e1a079ea26e6a5763dbc1d96030770cb6a8f58bbfda91c20",
++ "finalize:practice/offExplicit/string/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/string/wrong": "46c88b9602ea79272c728eb5640024911ff474bde50ab598b31a4cd7a3a04468",
++ "finalize:practice/offExplicit/string/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/one/right": "ebd606b378461df1cf73385fb0dd416b486c385fa980dd420b06f7247cf6b141",
++ "finalize:practice/offExplicit/one/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/one/wrong": "44655879a649b1b12e3fb5f5b27d46308bf46e1507ae003615d1cfc8583edca2",
++ "finalize:practice/offExplicit/one/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/object/right": "57307934ee06cf6a906ae5f3d781e7f7e237e35a42b20a0132768a8da5af5186",
++ "finalize:practice/offExplicit/object/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/object/wrong": "e37d347bc7fad7cf2d16bf6bde646cd3a834203990276871e01915a747fc8bc0",
++ "finalize:practice/offExplicit/object/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/falseFlag/right": "612e35f00918c7120370ede1e09bab6a48a88dcac089867e07111540419a1ec5",
++ "finalize:practice/offExplicit/falseFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/falseFlag/wrong": "3ccf5eb8a1f0e808213a57c1388eb6a99806ad0a6b8fc267ce92ddad8b09fcd6",
++ "finalize:practice/offExplicit/falseFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:practice/offExplicit/nullFlag/right": "569586276a11ecbf4f2d94ff99270b774a728b49e77cf8662906d40172fc79a4",
++ "finalize:practice/offExplicit/nullFlag/right": "c984ba131611888cb5ec67877af2d15d6f0fce00d14b44d787e080831fcfb5b3",
++ "ingest:practice/offExplicit/nullFlag/wrong": "0599c79d6c7a8b61a3a3845bcc74584349f3c08cdb41c221ef41f2a866a676aa",
++ "finalize:practice/offExplicit/nullFlag/wrong": "a4c1146c7329eb1708d1ad57248cf12e64a2f297395cf86fb5813092c426f81e",
++ "ingest:dol/plain/none/right": "f23033f1217280d64e6bc55da71c60f4695e87516db2d3440610cfd21b89fc3f",
++ "finalize:dol/plain/none/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/none/wrong": "d98bdb8751fbb76942688e98f6ce337cda8073e9a41d385e77dcb1d2115156e7",
++ "finalize:dol/plain/none/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/hint/right": "e066e38d8736e29b14d063322205b494257cedaf1555666bbea3812b5a81f5cf",
++ "finalize:dol/plain/hint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/plain/hint/wrong": "c8adc314c01a43120116ccb94a4ee1c76c4cc2fde469cf489d465a27cdb6647b",
++ "finalize:dol/plain/hint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/plain/plain/right": "dc93ede34048a0b17baf4e01b4c729181516e24edb84eb12ff81600975cc4721",
++ "finalize:dol/plain/plain/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/plain/wrong": "60fe002ee1e4fc765e65703af2ec944327bf96f4569ed698d906a541085328ea",
++ "finalize:dol/plain/plain/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/plainWithHint/right": "dcce80e65eab4179e3b387afe54eaa6476f5d02aa5542293b96f0b5b06806bea",
++ "finalize:dol/plain/plainWithHint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/plain/plainWithHint/wrong": "23d3aa4137a863f7fc060fcd30b10f7c92870aade9c211bfe187048fd0496731",
++ "finalize:dol/plain/plainWithHint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/plain/string/right": "93e6299377e7f01d1d92b3ab887c994559cdd5a41a6c6e42b418782d6b461559",
++ "finalize:dol/plain/string/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/string/wrong": "ad40f9786608663880d6415fe55d0526dc11e7dd79d7d3d533288ff65ec9d412",
++ "finalize:dol/plain/string/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/one/right": "2adc707dcc67db99eba36192d65db914c4695103fd2744421d06ad6ff1a378af",
++ "finalize:dol/plain/one/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/one/wrong": "82f37bba72d157cd142ff7bf18643cb9ce1cea57f8d5ac6d213b675236d76cf7",
++ "finalize:dol/plain/one/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/object/right": "a3222a01555ec8f2709a98d6ff03e686d2eb25ba8cf3111163ca410f58a12771",
++ "finalize:dol/plain/object/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/object/wrong": "225b5b7e431143d86971c4d539c4051beb5c4ad6aff606f153b88942b848ee04",
++ "finalize:dol/plain/object/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/falseFlag/right": "5c32391223b93a5f24ca2507bb653f96120cff7bf76f8e5ff55ea8c1c607aed5",
++ "finalize:dol/plain/falseFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/falseFlag/wrong": "4fdb12aab9d2a500ebca298ccd8b1026d75d048ad9222056069c8a374192ef2a",
++ "finalize:dol/plain/falseFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/plain/nullFlag/right": "f0b49963a5f9afe22748fa7f20fcb2a01cfeaf388a2380a453ffe0ed06a32a84",
++ "finalize:dol/plain/nullFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/plain/nullFlag/wrong": "67c27d26ba87bb69ab8729fe29e0dbac4e9093e8ecdcdd0872a205da0cb391d3",
++ "finalize:dol/plain/nullFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/none/right": "14d87d3e00a44b8d4b733e69e61e52745b8ad9535e29aa44733851ce4843bd0a",
++ "finalize:dol/on/none/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/none/wrong": "eda2e8d5d289e94221b544df53a76360c705d14e05fb68ca28fca8098bbb6253",
++ "finalize:dol/on/none/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/hint/right": "0523c812504a684f399281a4fa5b96148d4b6137941cada6bcac1a70feaa6c82",
++ "finalize:dol/on/hint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/on/hint/wrong": "a9724b08682fcd04d0cddb5c2bd3e2ccce400e2742bc01025397091440cb6d8b",
++ "finalize:dol/on/hint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/on/plain/right": "a162b166c0927a96f1fd06594f452f7252bc2b61a8db645afaee983b38f52548",
++ "finalize:dol/on/plain/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/plain/wrong": "563828cde8647b091e53021ae2d18059f2cc702ce23fffd74fe4ff6e7c373d1f",
++ "finalize:dol/on/plain/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/plainWithHint/right": "41999ac246eeda6170bc4b56ed2201c0b66980b2d136c0bfbdeb9986f4efc6e4",
++ "finalize:dol/on/plainWithHint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/on/plainWithHint/wrong": "596b9cf99b0d7f9c1313604877a53eb1eb12e128c78b6797a540582e2a683d81",
++ "finalize:dol/on/plainWithHint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/on/string/right": "ed356426dcea437c3e2a16a38dd994b85d76b3f30978bb59f5a6e00d29068ee0",
++ "finalize:dol/on/string/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/string/wrong": "56a49fe361341c589e256023f7a8d0a77fee908e7bfe0cba282aeb431f52d835",
++ "finalize:dol/on/string/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/one/right": "085347282f436b3d529c7b72e94da1b64ebbfb4b7c0f026ec26d5ea6ea1b93ce",
++ "finalize:dol/on/one/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/one/wrong": "6b93916d1cb05ed4e48051a499eb0c95ec7cc5395feb34fbf3c2db7b0c1e4a6a",
++ "finalize:dol/on/one/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/object/right": "82dcd6508bf9ce36dfb2c2ba11b8e78454e25985fa702285a903aa39af1d12fd",
++ "finalize:dol/on/object/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/object/wrong": "502adc02d94c831decea123999e94a01d69890623c074b8341e98e0a749d7649",
++ "finalize:dol/on/object/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/falseFlag/right": "9ceb39e69b96ef2f0ae036a937beb8b51ef1e7268c834b2a87d0ab091d26d790",
++ "finalize:dol/on/falseFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/falseFlag/wrong": "90fe1c5ebfde5562cfd75787dfe97e321d1787a0f30c3ff28dd68b5fc97c8f38",
++ "finalize:dol/on/falseFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/on/nullFlag/right": "7c36135c3b8ec837ded9b11b7ebdb41673ee192e047daf43d72d212a72ad9f2b",
++ "finalize:dol/on/nullFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/on/nullFlag/wrong": "576fda34cc27857a48a40a7acfdb30ff8d7cf220f7522e4d09ef30e61772746c",
++ "finalize:dol/on/nullFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/none/right": "8e44d782b3b1a6c5ebe8c579a04b67db086e44b9d6e25556a813b92fc9654c7c",
++ "finalize:dol/onSecure/none/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/none/wrong": "d114945f6cbd017e03cc1ac2c21656b7f43fbd0a469a19e833274e9699c1fc20",
++ "finalize:dol/onSecure/none/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/hint/right": "f1764191f3e4d7d9b938417fd7b6419db84f41139f4e0cc3423813eaf8ae0209",
++ "finalize:dol/onSecure/hint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/onSecure/hint/wrong": "95f498b9f96808f70f3fb82f73b5078013900305cc4d90330078ca46357ab91c",
++ "finalize:dol/onSecure/hint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/onSecure/plain/right": "5555a2fff6a3848808102a64af2edf57149f474c01f843eec25739e038911568",
++ "finalize:dol/onSecure/plain/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/plain/wrong": "cd43d587ddff030e3c25220e0e4609d2e935cbe440ab0288f24a6a6b946d7128",
++ "finalize:dol/onSecure/plain/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/plainWithHint/right": "828d99b9b6d228923507ab55d04d14654dd9fa9a79fb6510221b8f6d29a5facd",
++ "finalize:dol/onSecure/plainWithHint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/onSecure/plainWithHint/wrong": "a804712fc99f7f6da87153a51db5da2d1538542e4a70eae69c53e5a0dab7bc4c",
++ "finalize:dol/onSecure/plainWithHint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/onSecure/string/right": "343a7d5747651db5cc39bbdb742f91170edfda440beff194d8f6dc61f4e5116e",
++ "finalize:dol/onSecure/string/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/string/wrong": "e1e03d7620ecaf102a45178dd8c651025f7d3953cb499aa57b4cbe79b1cb1c27",
++ "finalize:dol/onSecure/string/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/one/right": "2ce29ecee84538e2407b082fee0a460e0cd3dd3754776d2abc155e5a4a48f133",
++ "finalize:dol/onSecure/one/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/one/wrong": "84a698cbebac821d6709070f6443bcc135add77da49c602d83239889c8f51746",
++ "finalize:dol/onSecure/one/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/object/right": "79576fde39b5021edfba835d0560641073e9cf46070468f3e15ddf928de02655",
++ "finalize:dol/onSecure/object/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/object/wrong": "d969d61c61c51aaf380128e44a35292fc250dbff4838bfe84a116feca674efe0",
++ "finalize:dol/onSecure/object/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/falseFlag/right": "92aa8a064935b3bf7d3cc9b4b1096367c57778becdc444dd5a462cf6beecc916",
++ "finalize:dol/onSecure/falseFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/falseFlag/wrong": "f9177d5d7f957df033caf46c2ad34ce9418689251f77db57a3ddfe27c7f7186d",
++ "finalize:dol/onSecure/falseFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/onSecure/nullFlag/right": "6a13b81ca695db50f74c11e25f9f3c07d08a52be2080d3ec9caa49fbb354c19a",
++ "finalize:dol/onSecure/nullFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/onSecure/nullFlag/wrong": "42a8051142a6b6f8076f4ca26d2ac31fd1295eeb59dfd7e164710a3ff180ecbd",
++ "finalize:dol/onSecure/nullFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/none/right": "a076d5431fa4ea234a2c59d8e31b6d92612567d3fc2bb0dbf71a4905a4ff23f8",
++ "finalize:dol/offExplicit/none/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/none/wrong": "0d7fac6bf237ccac1d61a6aff84d4790788f3944955cd2f7eaa037dbc43cc337",
++ "finalize:dol/offExplicit/none/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/hint/right": "75b78388a65ecdd351608c332e6d6116299c6e8f34598fdccec9010f602ce250",
++ "finalize:dol/offExplicit/hint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/offExplicit/hint/wrong": "360fcd64ebce138dd57ca817df4845546e770567c2d47943ec6f49e1968fdc9f",
++ "finalize:dol/offExplicit/hint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/offExplicit/plain/right": "ebece37f4dce17beb4e62ef846b513a618cd68d818e040419b134a9902e30581",
++ "finalize:dol/offExplicit/plain/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/plain/wrong": "86267509be0b052a46b0be77df73e260446769415bf7277f74b9bdc6c6172f92",
++ "finalize:dol/offExplicit/plain/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/plainWithHint/right": "b5bd6918a1e7e3307d36df76c026d46391d5558a944c86ad5094d15e48fe243c",
++ "finalize:dol/offExplicit/plainWithHint/right": "79c8fc6fcaa6f29c01b5fba95f96829b6467ce7ceb028faa1a2a578e0c637f76",
++ "ingest:dol/offExplicit/plainWithHint/wrong": "85ec002594fcb6d5c60abe6360aebca23f6460773ef836a7546e8d56fe726aba",
++ "finalize:dol/offExplicit/plainWithHint/wrong": "0023622dba576c0e402cec94aa9e8410a4fcdc60b8c5e4537b14982c17d65d75",
++ "ingest:dol/offExplicit/string/right": "046da6b3639c5b58456df07c4548a7c14777166655128d571a5dc8b98c222aa9",
++ "finalize:dol/offExplicit/string/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/string/wrong": "fe92f318d764dcb934b33b8bcc4e028dc113b940f229720415217014ed3466c3",
++ "finalize:dol/offExplicit/string/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/one/right": "b9f7076bb7c0ae15dea74269310fdf94dd9dfe18ba1a1cb81761a1c351e46330",
++ "finalize:dol/offExplicit/one/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/one/wrong": "5b2e6ea40071834c6eba0fdbdcda587d0b9cc82e452c2cda02aee0a1e94335a8",
++ "finalize:dol/offExplicit/one/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/object/right": "a2515adbbe936d90d700a6cd46159fe9976d4148f23500626dacbe61da4ce8e9",
++ "finalize:dol/offExplicit/object/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/object/wrong": "52a8d17a3edb1dc9a3474b9c64eff8064a537f038fd7171097e18ab4acc5bb55",
++ "finalize:dol/offExplicit/object/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/falseFlag/right": "ffe77028f1bb4f193464360bef3abf0bcae0578a0384ec036b19c5d0b90af0ae",
++ "finalize:dol/offExplicit/falseFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/falseFlag/wrong": "79a967082b72e27dce09f511a4dc37fb4c96a9fb17099f2a0239ea872754cb33",
++ "finalize:dol/offExplicit/falseFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:dol/offExplicit/nullFlag/right": "d1c5bd21eda9ac2a8e14356118c0966e99cd0afd4fce31518502d666d17486cd",
++ "finalize:dol/offExplicit/nullFlag/right": "5b85f1daf4b2e62756faffce1899589236c8a28fc1981ee7e6be2f23cfb77e8e",
++ "ingest:dol/offExplicit/nullFlag/wrong": "86e80e3c87f48986c88777b5fd6a8319c6fcf1eb6cea270a7a56a5ba4f384ccd",
++ "finalize:dol/offExplicit/nullFlag/wrong": "ccfa6ee32bc75ff13b419a19d9cb557cc5c5c91e1f076a1a1c8916cc948ab7b6",
++ "ingest:test/plain/none/right": "2119128a56d6bc1f00bd95889ff3d8a1727167f31747d909025607a7d2989a75",
++ "finalize:test/plain/none/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/none/wrong": "9d05097152b7589979e1193ebbb65b4341d78aeef5a75283468283a7ca04fef6",
++ "finalize:test/plain/none/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/hint/right": "aa4d55f742abbdf810adb3b6679450e4c036cdab4cbe172ea8f32857da2d3ab7",
++ "finalize:test/plain/hint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/plain/hint/wrong": "84e3c210cfffdf7f43f5783dc505194b7a5a01b21a713af756f9df62e5914165",
++ "finalize:test/plain/hint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/plain/plain/right": "b07f22d20b71f776b8e8e34701e9a2a7f7f1ad991b55d83c0bcb6717a91ea92b",
++ "finalize:test/plain/plain/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/plain/wrong": "597e62b26a70b2b6bea19fe55d8ddfcab642d60f2572fa2c28274833d384da09",
++ "finalize:test/plain/plain/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/plainWithHint/right": "72b402c7c3a28969e161f6c9158ad1c6d7997b2b00995844986c883b24614ae6",
++ "finalize:test/plain/plainWithHint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/plain/plainWithHint/wrong": "30f23473888429467a8996c975cb8511448a1c939212e931b812044e887e17a1",
++ "finalize:test/plain/plainWithHint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/plain/string/right": "9aaabca8371a2bd47cdc0b495406849b400b3b8faec7260c39fea0637d39123b",
++ "finalize:test/plain/string/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/string/wrong": "98e275025a8bd7f3cd4c05a537b3411ba4967bc711507b852826d0ffe606e4cc",
++ "finalize:test/plain/string/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/one/right": "47ff4c7c04f0d447b03bbc952b6c6ce2f6641140fbe913fdbb3b59ec569cc98d",
++ "finalize:test/plain/one/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/one/wrong": "b6c686e8b85b40d6d97bcd11247e2881507fcfe1becce2a3a534bede811361ab",
++ "finalize:test/plain/one/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/object/right": "6ba423a8fa56a330038c5f6b21dafa1e3771f7578632b818c3406210010e0447",
++ "finalize:test/plain/object/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/object/wrong": "db1634d588dfe37d84ee95f195cf07c35a4b54559b5239644769a092ed189a40",
++ "finalize:test/plain/object/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/falseFlag/right": "e6234ee2b242d51b9372433503cd34d0ee56b7b69de3c0970959ff3af3ef1e39",
++ "finalize:test/plain/falseFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/falseFlag/wrong": "5483248fe4955e876eec69e916067b815a8308619aa3c9c8758caa914b2090db",
++ "finalize:test/plain/falseFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/plain/nullFlag/right": "0a6964ecae87463dbbcbe663496d8864000abc92b5ee358204486f8bbcf04360",
++ "finalize:test/plain/nullFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/plain/nullFlag/wrong": "2e6c203652e02f24b7d0a576d1b09864be7c41c4ee16e9773feba741a7f7e2a5",
++ "finalize:test/plain/nullFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/none/right": "430856811611dfa22418815d845e5599d4afa919873fa559f66f488b1d89cf3b",
++ "finalize:test/on/none/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/none/wrong": "0b9f01fc67594935b4387946dceea0e87c4a5c28f5196c2b7063cd67897ee406",
++ "finalize:test/on/none/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/hint/right": "a21505b0bfa52458414ea3931e042035b0723be9600d3b2f51aec1c9018f0b52",
++ "finalize:test/on/hint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/on/hint/wrong": "cf92a6358a61570c30b5aa24a8a66389c64ae4f6189c60ce92b52dbd9ebbf460",
++ "finalize:test/on/hint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/on/plain/right": "c774b70d9e1a8b7fad853361b27b92969cbd4793f83dce642f3d4585d8cd99c3",
++ "finalize:test/on/plain/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/plain/wrong": "b808cb858e998c329d7a5b631a63ce6d79f4ded4b50a2b3c3e27fb4059b8fbc3",
++ "finalize:test/on/plain/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/plainWithHint/right": "786526106cb40be4ac0968fce902a52436f8d7de00d9e7880a98a3abd3d306f6",
++ "finalize:test/on/plainWithHint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/on/plainWithHint/wrong": "17fd2a4daf450a0def87229a5b585700cbe3e9ccec81e0ff8d8b1387db1c94e8",
++ "finalize:test/on/plainWithHint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/on/string/right": "64aaf60ff23717f90a9dcd31760b394489c56a49afe01776acf895e75b96bd5b",
++ "finalize:test/on/string/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/string/wrong": "a5d3105e6e4920a351a6c6c6fbcd46fffd3c921509769980519a39ef010a0bdb",
++ "finalize:test/on/string/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/one/right": "b7bf7adb8663bdeb874eb46be3fde4c9449586ba969c3c134c68eefbccdd455a",
++ "finalize:test/on/one/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/one/wrong": "69370863005420f5f0ad3c2f6dd12bcc5a6874280b9f42e1f8e111ee0011a17b",
++ "finalize:test/on/one/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/object/right": "f4ebd3bda0c190b399e1f1dc4448131534c99e32441d60394c17aae833aa2883",
++ "finalize:test/on/object/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/object/wrong": "61f13f27920895ac1f46fafc349ab2f50fce4c59d46c93fc7efb003d8d7a392f",
++ "finalize:test/on/object/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/falseFlag/right": "0a003ba58bdb5ff3d09ffbe8150b7fa7b9e650a3483e58e51e9cfd7e852b1247",
++ "finalize:test/on/falseFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/falseFlag/wrong": "7ec61b39baf4365ebf2dccdbcba27a1288ac522bccfb96f8f3849b21f27515c0",
++ "finalize:test/on/falseFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/on/nullFlag/right": "b80369f7b1155b1abd7e3a60ccdf368bc2d03c56a3a3437d293cea51ed98704b",
++ "finalize:test/on/nullFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/on/nullFlag/wrong": "296ec0fc633bafbbc037d219f127b93a43c3756fba7a92bc05ba07eebb988379",
++ "finalize:test/on/nullFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/none/right": "4e99aaaee754a36fd1c9b1bdbdab63f631cfad46d421204946a40c405280265b",
++ "finalize:test/onSecure/none/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/none/wrong": "92ae332b3dafcec7b6b118cb44956dbce84debed17318b3413ebfcefc2775e8a",
++ "finalize:test/onSecure/none/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/hint/right": "74d0543cf3b991b2dd3c4ac6749fb3a588a8c2ef50abe33e1e77bd4c3a790aac",
++ "finalize:test/onSecure/hint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/onSecure/hint/wrong": "a8f3ab9387aba26bf0b88843fe4144fb5f9ac488abe33d674b4e7e000e697044",
++ "finalize:test/onSecure/hint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/onSecure/plain/right": "46180624f4ec78bf0e9cc812939eec79dc0915a92c885cb703c45ecb62f0a277",
++ "finalize:test/onSecure/plain/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/plain/wrong": "7c27a04ca3608e6bf3e14a59f24ac34184aa35b90fff532dc82ba72a8dfac3c2",
++ "finalize:test/onSecure/plain/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/plainWithHint/right": "27e60c34dd9e937ad87e774224624e488247e65df2f5695de2c60ccb306f664d",
++ "finalize:test/onSecure/plainWithHint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/onSecure/plainWithHint/wrong": "f8e400da4a9ae95d5073f17794364152dca3a61aa362fdb4333352442a9f15db",
++ "finalize:test/onSecure/plainWithHint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/onSecure/string/right": "5728b88c650dbcf3649fe1ed4d1510a0afe8e22d1639cfdc91c21ad6f75e2349",
++ "finalize:test/onSecure/string/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/string/wrong": "16a04105bce8260cdbedd1e0c07673e892403074e733d37667aa7fc832cc9d98",
++ "finalize:test/onSecure/string/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/one/right": "172c413ae80f69c4724ae26b3a551b021bb67f221700a3f926f6fbc8b335ff4b",
++ "finalize:test/onSecure/one/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/one/wrong": "a92065b8311256f004ab0a42768f4bd9aaa9ad738923df3cba498200d363b1be",
++ "finalize:test/onSecure/one/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/object/right": "d1b1c9bf8844b8aaf92003f1c8fbad44ec459d1d52672261b8d683d1a4dcd505",
++ "finalize:test/onSecure/object/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/object/wrong": "839fdc640cd46d98458d2b8493ac6607ea0bcb3f0e0aa3b728336028db1ab069",
++ "finalize:test/onSecure/object/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/falseFlag/right": "0198c07004a42b19bf206dda6af9ac8ed85eb7b8dba222791d913384a793c709",
++ "finalize:test/onSecure/falseFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/falseFlag/wrong": "46939dca31f90be4d46b9e2cbd27ae1421c03b9d6385b3102058a0931a003111",
++ "finalize:test/onSecure/falseFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/onSecure/nullFlag/right": "83b3302151d9334fbbd9fb978cea37155c90f6e317b45e2688667dac8efdb8da",
++ "finalize:test/onSecure/nullFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/onSecure/nullFlag/wrong": "2435004483b2a0cb5c01a8f824c03faefa8dbf7c8d7a09345edbeb3df7b2bd95",
++ "finalize:test/onSecure/nullFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/none/right": "64e764adba218f8aa1c1f64b1c48955bc64b95ae2ba5b69c5c6ca5f47f83f9c9",
++ "finalize:test/offExplicit/none/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/none/wrong": "321065c1fe9d35adc05314572d7662e3d57261fd35e421d883bbcc991d6c81be",
++ "finalize:test/offExplicit/none/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/hint/right": "f9616330513df23cb675799754db1adebe50eb7c9b0463ed7f44748da8b8c449",
++ "finalize:test/offExplicit/hint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/offExplicit/hint/wrong": "48d29815f0a66cdeba2eed92c0214e45e775c9deeec7848e20f11577de279e87",
++ "finalize:test/offExplicit/hint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/offExplicit/plain/right": "07bd97283b87f691e6baaa9343f7cfed3777da4147b7614114d4500873dd7201",
++ "finalize:test/offExplicit/plain/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/plain/wrong": "171c03e96f38966964e4292a61afc8b1eea64845c3c1ba80bfa1aa7c47a7ad30",
++ "finalize:test/offExplicit/plain/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/plainWithHint/right": "c6a83f60fb315183efd83b710dc375bf463442f0a23eb392028d169e806ad0b9",
++ "finalize:test/offExplicit/plainWithHint/right": "549f5ee8217a5e5b70e5086505da1960f3aa763b0718302165455798ea2e11a4",
++ "ingest:test/offExplicit/plainWithHint/wrong": "eb4001fe87fad1c9a1213bf09b8077cc8a0a72f51ca64c6a942e9674c32fd346",
++ "finalize:test/offExplicit/plainWithHint/wrong": "6bc455a88174f15efcf800e6b50fa7e637f97c99e720ca402e461388ca4c08a3",
++ "ingest:test/offExplicit/string/right": "bfc36b9fa0c598ea65397a6711e3f5db207404bdfd4baa5c0caa51336ebe6fe7",
++ "finalize:test/offExplicit/string/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/string/wrong": "dd150fc4bc07f0313562aa4e697f1d8ee38958e8d1a4e11111de1bfdf130b550",
++ "finalize:test/offExplicit/string/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/one/right": "7ff7c8d3fa4f9c5b6a25921870edbd9074c37d7acfc7f7f6794caab472bc53e1",
++ "finalize:test/offExplicit/one/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/one/wrong": "039d01b741d0b5ebaba6f4418440559d2c300139e0c1e80bf49e7ff5d81ce4af",
++ "finalize:test/offExplicit/one/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/object/right": "3682ebf6c965f60f1cd4efd1211038b39d7fe071881055365b701e4d143e9166",
++ "finalize:test/offExplicit/object/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/object/wrong": "252f559223033927f3ef546a7aced893fd246a84300d3be52417b9be6ce51b2e",
++ "finalize:test/offExplicit/object/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/falseFlag/right": "91190681b52a37e9c38645fc33d5ae1ceebd7ce3d33aebd0052dc17ca1de5646",
++ "finalize:test/offExplicit/falseFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/falseFlag/wrong": "0c140f10728734df8c1ee2cfc3d7ed1b379692985e33261b9a560c4b61932ff8",
++ "finalize:test/offExplicit/falseFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "ingest:test/offExplicit/nullFlag/right": "e0324cfefa9fa05957ed34979fe6505466d8dfc083e38c5784332e0d1757a474",
++ "finalize:test/offExplicit/nullFlag/right": "7a72866bbebd6fd4eea9d3b4fbbd002a1fa3c1ffb0d09f519834d92182b7378a",
++ "ingest:test/offExplicit/nullFlag/wrong": "a29e72097e6508b0e5ae215d45327343b2ed1e5e37f412ed47defbcf0654b56a",
++ "finalize:test/offExplicit/nullFlag/wrong": "3fe3591babd19ffca6983243e4d9ee9e982ed6baaa427ac75d0e77f825ecf5cb",
++ "draft:classwork/on/none": "9fa5e28f880427b8feac05ac1778d90d002d240cb9546a1c86064c8231c0a3ad",
++ "draft:classwork/on/hint": "3d44ddd8402ae409e6495ce29f65a93c80192355e053aa7fbd10ef41395b4aae",
++ "draft:classwork/on/plain": "c90f29907389254afe5e1efeda1379ee7e69970ac64fe44d2a61ea9fbd4aae12",
++ "draft:classwork/on/plainWithHint": "c95ae1e6080b658141c3725825a73061b5b49c9e07546f45af74b4feac8c5cc7",
++ "draft:classwork/on/string": "7929b0ca48a1f0d81072b6a514958b515a8b9749626a95f4c6416b8be22a33bd",
++ "draft:classwork/on/one": "810f7b342384ea5a2873955d30f3cde28f2306afd47391fd97f091780acacc29",
++ "draft:classwork/on/object": "e74710141075b3599e41e44051bfc7a8542d1677ec60ea70ca0ad6d24726177d",
++ "draft:classwork/on/falseFlag": "93f3d0d0a5c6f5d9fa9494b1bddb5850edf6510adba24cd77b6cde55e553d5f3",
++ "draft:classwork/on/nullFlag": "279b70fc84566eafda92a9663aacc4210663688b13dc16b3aaebcca8ea1a0da5",
++ "draft:practice/on/none": "a9d0491aee099c618d4ca0379d942ff2190e9970e9617129ff01b0d901b18b37",
++ "draft:practice/on/hint": "fc350b706aa7a8b96218dbec152fd82359f072c497eb8cb5a58d5c32be18219d",
++ "draft:practice/on/plain": "7a90189300bbde73f924177bdecce6be58440742167ebe24b4ba82aecd340d8c",
++ "draft:practice/on/plainWithHint": "12096258a7862dff618d7ccc41e0b25f6f9a514c59a2826f1cacddc4474a193d",
++ "draft:practice/on/string": "434a5a918d3899e72f6801db6b788d4c9121df42256c30af1f73587e2eb2815b",
++ "draft:practice/on/one": "de7025fd3565d49159f157d42a250333c006fcc796d3597ab0a35dca25182735",
++ "draft:practice/on/object": "30c8e026ccd6239ac00eb0b173e51f472ba569c21df52fecd7fe4ea466e64d64",
++ "draft:practice/on/falseFlag": "93bfc66a38bbe096e1c3c99f24baa6ffb7618d2db8f0f915b9933ecf3d39bb72",
++ "draft:practice/on/nullFlag": "6121f8ec79cd1b6cba0bacfc5a86f640fcb1182db9424ddc9b1d64684e2afa94",
++ "draft:dol/on/none": "7ba28766d230ea01425494685c934017700533480ab98a370ed2482ea7bd2266",
++ "draft:dol/on/hint": "ab1ba4a5e5f7ba0bd8309ef42fdab3faa1acc3a3b5f810cc9438c4ff52fd8d9e",
++ "draft:dol/on/plain": "43be7169a85a9970b0c2c3f5e8c5f4ecf2bafbda8b6cd9ab28b61fda8ea3d45e",
++ "draft:dol/on/plainWithHint": "4c10d82102cae8076cf63b4109250969351704f341ba4ec5473d531d11f62bfe",
++ "draft:dol/on/string": "5685d42f9e90703f2d0ac838a21626235828e2ab579e09238b4616e4a6a6a203",
++ "draft:dol/on/one": "2639dfe8d20188677a24fa8fd72e45e69e8ee01df99589c15b5a482ea0583c29",
++ "draft:dol/on/object": "8ebac2e510574b9b4512e94e68974907f47c3b95318bf67e1fd98b788a02e7ed",
++ "draft:dol/on/falseFlag": "1d8cad78e8ff038b841cd537ea4dec0285f386a7c3fff6c04acab32ae50cc6aa",
++ "draft:dol/on/nullFlag": "bb47c0a1085b09639f1d74fe2f8afd29b8192bb16d2fb5ccd66c8cba6cc269ea",
++ "draft:test/on/none": "96c6fdc163174d28a919deb2f727ac44f97a770bd2d0e0e71f72551acb96619e",
++ "draft:test/on/hint": "78e1aef9cfdf47957079834f846aee6fe69d8b7b9eb65e7c6801ad4f35072983",
++ "draft:test/on/plain": "1f22c94b684b311656e27373c1ad783201d1314a87f9a4402cda0cb075adce3a",
++ "draft:test/on/plainWithHint": "6d698b3f55ff0945da0de89447340422f5bba6f7bd6a7483468dc7f46b50bf8a",
++ "draft:test/on/string": "ed20367dc054a4ead450c92e997a47fe90b0aff1c0281df4df495d4e48995b3f",
++ "draft:test/on/one": "4df6cd327df76098b5b4b093010e50a79bbb07ce3bb5ed74950a21713767b127",
++ "draft:test/on/object": "336dc08bd695b747762b988175dba8ebff236d9f08fd2d7731f3b964830f94f0",
++ "draft:test/on/falseFlag": "4ae32e711b8f88ef617aeb490cd229c8fe44136690b408cc3c41e1a3a2ecaaab",
++ "draft:test/on/nullFlag": "13f8a9030681ddad5e91193462991551ddfe1036f423685653643494ad8769f9",
++ "attempt:none": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:none": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:none": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:hint": "7360c15b65e00785a1767d2614626a131a8a814244a027eaf145ae8b29de6f53",
++ "step:hint": "c860d8bcecb7fbc30e5fd1966dd6d0d030d1365585d87dc83a70ca7d6aa4feca",
++ "normalize:hint": "d16e5cb230190a6453293de556e1a32a068dbbf95ae7b8e316aee83e20c94c17",
++ "attempt:plain": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:plain": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:plain": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:plainWithHint": "7360c15b65e00785a1767d2614626a131a8a814244a027eaf145ae8b29de6f53",
++ "step:plainWithHint": "c860d8bcecb7fbc30e5fd1966dd6d0d030d1365585d87dc83a70ca7d6aa4feca",
++ "normalize:plainWithHint": "d16e5cb230190a6453293de556e1a32a068dbbf95ae7b8e316aee83e20c94c17",
++ "attempt:string": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:string": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:string": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:one": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:one": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:one": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:object": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:object": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:object": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:falseFlag": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:falseFlag": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:falseFlag": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01",
++ "attempt:nullFlag": "7b5380f0e4bf7e7fc259f103472cb5cb45318b6bf64e0db411e8aae72f4223e7",
++ "step:nullFlag": "86410cb3ae8aec912d033400862050063902fb65df0d711bf8e5917d9edb279a",
++ "normalize:nullFlag": "022ea3a0d93487eb052a497ec1d2713418df67b96f05331310533b005dbd5f01"
++}
+diff --git a/tests/platform/helpers/solverSupportRecordScenarios.mjs b/tests/platform/helpers/solverSupportRecordScenarios.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4337acf15edc21e7425bfd37384bbb0b827cacb4
+--- /dev/null
++++ b/tests/platform/helpers/solverSupportRecordScenarios.mjs
+@@ -0,0 +1,131 @@
++// The scenarios of the solver-as-a-support record (slice 3): one per path into
++// storage, each run through the shared builders the five functions use
++// (submissionIngestion.buildIngestedAttempt for ingestStudentSubmissions;
++// responseCheckpointFinalizer.buildCheckpointFinalization for
++// finalize/sweep/expediteStudentResponseCheckpoints), and the attempt
++// policy's recorders. Fixed ids and a fixed clock: nothing is masked.
++//
++// `runScenarios(root)` imports the builders from the tree at `root`, so the
++// same scenarios run against main's tree (to make the golden) and this tree.
++//   node tests/platform/helpers/solverSupportRecordScenarios.mjs <root of a checkout of main e281c2f33> > tests/platform/fixtures/solverSupportRecord.golden.json
++// The golden holds one sha256 per scenario: of its output as JSON, with the
++// descriptor `solverSupportIgnored` (which main has no notion of) left out.
++import { createHash } from 'node:crypto';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++const CAPTURED = Date.parse('2026-09-14T15:10:00Z');
++const INGESTED = Date.parse('2026-09-14T15:12:00Z');
++const CLOSE = Date.parse('2026-09-14T20:00:00Z');
++const RUN = Date.parse('2026-09-14T20:05:00Z');
++
++const LITERAL = (activityRole) => ({
++  type: 'literal', acceptedAnswers: ['2x+1'], solveFor: 'y', activityRole,
++  questionId: 'q-solve', id: 'q-solve', prompt: 'Solve for y', assessedConstruct: 'A.12E',
++});
++
++export const FLAGS = Object.freeze({
++  none: null,
++  hint: { hintUsed: true },
++  plain: { solverSupportUsed: true },
++  plainWithHint: { solverSupportUsed: true, hintUsed: true },
++  string: { solverSupportUsed: 'true' },
++  one: { solverSupportUsed: 1 },
++  object: { solverSupportUsed: { on: true } },
++  falseFlag: { solverSupportUsed: false },
++  nullFlag: { solverSupportUsed: null },
++});
++
++export const ASSIGNMENTS = Object.freeze({
++  plain: { id: 'A1', releaseAt: '2026-09-10' },
++  on: { id: 'A1', releaseAt: '2026-09-10', toolPolicy: { calculator: 'inherit', solverSupport: true } },
++  onSecure: { id: 'A1', releaseAt: '2026-09-10', secure: true, toolPolicy: { solverSupport: true } },
++  offExplicit: { id: 'A1', releaseAt: '2026-09-10', toolPolicy: { solverSupport: false } },
++});
++
++export const ROLES = Object.freeze(['classwork', 'practice', 'dol', 'test']);
++export const ANSWERS = Object.freeze({ right: '2x+1', wrong: '2x+2' });
++
++const load = async (root, rel) => import(pathToFileURL(path.join(root, rel)).href);
++
++/** Every scenario's built output, keyed by name, with the district switch as given (default: not passed). */
++export const runScenarios = async (root, { districtOn = undefined } = {}) => {
++  const ingestion = await load(root, 'functions/shared/submissionIngestion.mjs');
++  const finalizer = await load(root, 'functions/shared/responseCheckpointFinalizer.mjs');
++  const attempts = await load(root, 'functions/shared/attemptPolicy.mjs');
++  const schema = await load(root, 'functions/shared/responseCheckpointSchema.mjs');
++  const extra = districtOn === undefined ? {} : { solverSupportDistrictOn: districtOn };
++  const out = {};
++  for (const role of ROLES) {
++    for (const [assignmentName, assignment] of Object.entries(ASSIGNMENTS)) {
++      for (const [flagName, supportUsage] of Object.entries(FLAGS)) {
++        for (const [answerName, value] of Object.entries(ANSWERS)) {
++          const key = `${role}/${assignmentName}/${flagName}/${answerName}`;
++          const envelope = ingestion.buildSubmissionEnvelope({
++            actionId: `act-${key}`, kind: 'ordinarySubmission', studentId: 'S1042', assignmentId: 'A1',
++            questionIndex: 0, questionId: 'q-solve', activityRole: role, capturedAt: CAPTURED, previousTotalAttempts: 0,
++            record: { totalAttempts: 1, attemptCount: 1, status: 'attempted' },
++            response: { kind: 'scalar', type: 'literal', value, fields: [] },
++            ...(supportUsage ? { supportUsage } : {}),
++          });
++          out[`ingest:${key}`] = ingestion.buildIngestedAttempt({
++            envelope, assignment, question: LITERAL(role), canonicalRecord: null,
++            classworkIndices: [0], ingestedAt: INGESTED, ...extra,
++          });
++          const checkpoint = {
++            documentId: 'cp-1', schemaVersion: 2, studentId: 'S1042', assignmentId: 'A1', questionIndex: 0,
++            questionId: 'q-solve', variantIndex: 0, activityRole: role, revision: 3,
++            response: { kind: 'scalar', type: 'literal', value, fields: [] }, isComplete: true,
++            previousTotalAttempts: 0, serverAcknowledgedAt: new Date(CAPTURED), clientMetadata: { timeSpentSeconds: 120 },
++            ...(supportUsage ? { supportUsage } : {}),
++          };
++          const decision = {
++            action: 'finalize', status: schema.CHECKPOINT_STATUS.AUTO_SUBMITTED, reason: 'warmup-close', cutoff: CLOSE,
++            submissionId: 'deadline:cp-1:3',
++            grading: { graded: true, isCorrect: answerName === 'right', isComplete: true, parts: [{ id: 'literal', label: 'Expression', isComplete: true, isCorrect: answerName === 'right', response: value }] },
++            activityRole: role, canonicalRecord: { totalAttempts: 0, attemptCount: 0, status: 'unattempted', variantIndex: 0 },
++          };
++          out[`finalize:${key}`] = finalizer.buildCheckpointFinalization({
++            checkpoint, assignment, question: LITERAL(role), decision, classworkIndices: [0], runAt: RUN, ...extra,
++          });
++        }
++      }
++    }
++  }
++  // A recovered workspace draft (applyWorkspaceDraftRecovery): the envelope
++  // is built exactly as that callable builds it (record null, no supportUsage
++  // passed), from a draft that carries the flag in its saved response.
++  for (const role of ROLES) {
++    for (const [flagName, supportUsage] of Object.entries(FLAGS)) {
++      const key = `${role}/on/${flagName}`;
++      const envelope = ingestion.buildSubmissionEnvelope({
++        actionId: `draft-recovery:draft-1:${key}`, kind: 'ordinarySubmission', studentId: 'S1042', assignmentId: 'A1',
++        questionIndex: 0, questionId: 'q-solve', variantIndex: 0, activityRole: role, capturedAt: CAPTURED,
++        previousTotalAttempts: 0, record: null,
++        response: { kind: 'scalar', type: 'literal', value: ANSWERS.right, fields: [], ...(supportUsage ? { supportUsage } : {}) },
++      });
++      out[`draft:${key}`] = ingestion.buildIngestedAttempt({
++        envelope, assignment: ASSIGNMENTS.on, question: LITERAL(role), canonicalRecord: null,
++        classworkIndices: [0], ingestedAt: INGESTED, ...extra,
++      });
++    }
++  }
++  // The recorders on their own, and the read of a stored record.
++  for (const [flagName, supportUsage] of Object.entries(FLAGS)) {
++    out[`attempt:${flagName}`] = attempts.recordQuestionAttempt({ record: null, isCorrect: true, supportUsage, occurredAt: CAPTURED });
++    out[`step:${flagName}`] = attempts.recordQuestionStep({ record: null, stepGrade: { earned: 1, possible: 1, equationBefore: '2x=4', equationAfter: 'x=2' }, countsAttempt: true, supportUsage, occurredAt: CAPTURED });
++    out[`normalize:${flagName}`] = attempts.normalizeQuestionRecord({ status: 'correct', attemptCount: 1, ...(supportUsage ? { supportUsage } : {}) });
++  }
++  return JSON.parse(JSON.stringify(out));
++};
++
++/** One sha256 per scenario, the ignored-flag descriptor left out. */
++export const scenarioHashes = (outputs) => Object.fromEntries(Object.entries(outputs).map(([key, value]) => {
++  const { solverSupportIgnored: _descriptor, ...stored } = value || {};
++  return [key, createHash('sha256').update(JSON.stringify(value && typeof value === 'object' ? stored : value)).digest('hex')];
++}));
++
++if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
++  const root = path.resolve(process.argv[2] || '.');
++  process.stdout.write(`${JSON.stringify(scenarioHashes(await runScenarios(root)), null, 1)}\n`);
++}
+diff --git a/tests/platform/solverSupportRecord.test.mjs b/tests/platform/solverSupportRecord.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9569ab81398eb982fd2091ca77b8e4f4d2167fa
+--- /dev/null
++++ b/tests/platform/solverSupportRecord.test.mjs
+@@ -0,0 +1,311 @@
++// The solver as a support, slice 3: the record "solved with the solver".
++//
++// Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++// (branch claude/lane-solver-anywhere-design; the owner's Q65), section 3;
++// the lanes lead's go of 2026-12-20 with its seven rulings.
++//
++// What is proved here, at the shared builders the five functions store
++// through (ingestStudentSubmissions: submissionIngestion.buildIngestedAttempt;
++// finalize/sweep/expediteStudentResponseCheckpoints: responseCheckpointFinalizer
++// .buildCheckpointFinalization; advanceSectionRecovery reads what they stored):
++//   1. with no flag, or a flag that is not admitted, every built document is
++//      byte for byte what main e281c2f33 builds (a golden of sha256 per
++//      scenario, made on main: helpers/solverSupportRecordScenarios.mjs);
++//   2. a flag is admitted only with the district switch on, the assignment's
++//      setting on, a Classwork or Practice role and an assignment that is not
++//      secure; anything else is removed and described for the log, never the
++//      answer; a malformed flag is treated as absent;
++//   3. an admitted flag changes exactly the listed fields and nothing else:
++//      no score, status, attempt count or credit moves;
++//   4. the numbers the owner's Q65 design moves, each both ways: three
++//      quarters toward mastery, not an independent success, not counted for
++//      the Recovery gate, "Supported attempt";
++//   5. T7: while the switch exists, an admitted attempt is stored "not
++//      independent". The fold lives in the server-only builders
++//      (withSolverSupportRecord), NOT in the attempt policy: attemptPolicy.mjs
++//      is in every first load, and the owner's rule is zero bytes added there.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++import {
++  SOLVER_SUPPORT_IGNORED as IGNORED,
++  admitSolverSupportFlag,
++  solverSupportIgnoredDescriptor,
++  solverSupportRecordRole,
++  withSolverSupportEvidence,
++  withSolverSupportRecord,
++} from '../../functions/shared/solverSupportRecord.mjs';
++import { normalizeActivityRole } from '../../functions/shared/activityPolicies.mjs';
++import { normalizeQuestionRecord, recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
++import { buildAttemptEvidenceEvent } from '../../functions/shared/attemptEvidenceEvent.mjs';
++import { attemptWasIndependent } from '../../functions/shared/practiceMastery.mjs';
++import { SUPPORTED_CREDIT, applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
++import { DISTRICT_FEATURES } from '../../functions/shared/districtFeatures.mjs';
++import { classifyAttemptEvidence } from '../../src/platform/mastery/evidenceClassification.js';
++import { ANSWERS, ASSIGNMENTS, FLAGS, ROLES, runScenarios, scenarioHashes } from './helpers/solverSupportRecordScenarios.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const GOLDEN = JSON.parse(readFileSync(new URL('./fixtures/solverSupportRecord.golden.json', import.meta.url), 'utf8'));
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const ADMITTED_ROLES = new Set(['classwork', 'practice']);
++const ADMITTED_FLAGS = new Set(['plain', 'plainWithHint']);
++const isAdmitted = (key) => {
++  const [kind, role, assignment, flag] = key.replace(/^(ingest|finalize):/, '$1/').split('/');
++  return ['ingest', 'finalize'].includes(kind) && ADMITTED_ROLES.has(role) && assignment === 'on' && ADMITTED_FLAGS.has(flag);
++};
++
++test('the golden covers every scenario: 4 roles × 4 assignments × 9 flags × 2 answers, through both builders, a recovered draft per role and flag, and the recorders', () => {
++  assert.equal(Object.keys(GOLDEN).length, ROLES.length * Object.keys(ASSIGNMENTS).length * Object.keys(FLAGS).length * Object.keys(ANSWERS).length * 2 + ROLES.length * Object.keys(FLAGS).length + Object.keys(FLAGS).length * 3);
++});
++
++test('a recovered workspace draft that carries the flag stores exactly what main stores, even with the switch and the setting on', async () => {
++  // applyWorkspaceDraftRecovery builds its envelope with no record and no
++  // supportUsage (read here, not changed: gradingFunctions.js is the integrator's),
++  // so a flag saved in a draft can never be admitted on recovery.
++  const source = readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8');
++  const start = source.indexOf('exports.applyWorkspaceDraftRecovery =');
++  const call = source.indexOf('ingestion.buildSubmissionEnvelope({', start);
++  const envelope = source.slice(call, source.indexOf('}),', call));
++  assert.ok(start > 0 && call > start, 'the recovery envelope is found');
++  assert.match(envelope, /record: null,/);
++  assert.doesNotMatch(envelope, /supportUsage|solverSupport/);
++  const hashes = scenarioHashes(await runScenarios(ROOT, { districtOn: true }));
++  const drafts = Object.keys(GOLDEN).filter((key) => key.startsWith('draft:'));
++  assert.equal(drafts.length, ROLES.length * Object.keys(FLAGS).length);
++  assert.deepEqual(drafts.filter((key) => hashes[key] !== GOLDEN[key]), []);
++});
++
++test('switch not passed (as every caller is today) or off: every built document is byte for byte main\'s', async () => {
++  for (const districtOn of [undefined, false]) {
++    const hashes = scenarioHashes(await runScenarios(ROOT, { districtOn }));
++    const differ = Object.keys(GOLDEN).filter((key) => hashes[key] !== GOLDEN[key]);
++    // Every one, the recorders called directly with a flag included: the attempt policy keeps only the keys it knows.
++    assert.deepEqual(differ, [], String(districtOn));
++  }
++});
++
++test('switch on: only Classwork and Practice, the assignment\'s setting on, not secure, a plain true flag, change anything', async () => {
++  const hashes = scenarioHashes(await runScenarios(ROOT, { districtOn: true }));
++  for (const key of Object.keys(GOLDEN)) {
++    assert.equal(hashes[key] !== GOLDEN[key], isAdmitted(key), key);
++  }
++});
++
++const diffPaths = (a, b, prefix = '', out = []) => {
++  if (JSON.stringify(a) === JSON.stringify(b)) return out;
++  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
++    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) diffPaths(a[key], b[key], `${prefix}.${key}`, out);
++    return out;
++  }
++  out.push(prefix);
++  return out;
++};
++
++test('an admitted flag changes exactly the listed fields, and no score, status, attempt count or credit', async () => {
++  const off = await runScenarios(ROOT, { districtOn: false });
++  const on = await runScenarios(ROOT, { districtOn: true });
++  for (const key of Object.keys(on).filter(isAdmitted)) {
++    const paths = diffPaths(off[key], on[key]).filter((path) => !path.startsWith('.solverSupportIgnored')).sort();
++    const withHint = key.includes('/plainWithHint/');
++    const expected = [
++      '.assignmentTracker.0.supportUsage.solverSupportUsed',
++      '.evidenceEvent.supportTelemetry',
++      '.evidenceEvent.supportUsage.solverSupportUsed',
++      '.record.supportUsage.solverSupportUsed',
++      // With a hint the attempt was already not independent: only the flag and its telemetry row are added.
++      ...(withHint ? [] : [
++        '.assignmentTracker.0.supportUsage.isMathematicallyIndependent',
++        '.evidenceEvent.performance.isMathematicallyIndependent',
++        '.evidenceEvent.supportUsage.isMathematicallyIndependent',
++        '.record.supportUsage.isMathematicallyIndependent',
++      ]),
++    ].sort();
++    assert.deepEqual(paths, expected, key);
++    for (const field of ['status', 'attemptCount', 'totalAttempts', 'partialCredit', 'bestPartialCredit']) {
++      assert.deepEqual(on[key].record[field], off[key].record[field], `${key}: ${field}`);
++    }
++    assert.deepEqual(on[key].result, off[key].result, `${key}: result`);
++    assert.deepEqual(on[key].evidenceEvent.performance.score, off[key].evidenceEvent.performance.score, `${key}: score`);
++    assert.equal(on[key].record.supportUsage.solverSupportUsed, true);
++    assert.equal(on[key].evidenceEvent.supportTelemetry.at(-1).supportType, 'solverSupport');
++  }
++});
++
++test('the record field is only ever true: with no admitted flag the key is absent, never false or null', async () => {
++  const on = await runScenarios(ROOT, { districtOn: true });
++  for (const [key, value] of Object.entries(on)) {
++    if (!/^(ingest|finalize):/.test(key)) continue;
++    for (const usage of [value.record?.supportUsage, value.evidenceEvent?.supportUsage]) {
++      if (!usage) continue;
++      if (isAdmitted(key)) assert.equal(usage.solverSupportUsed, true, key);
++      else assert.equal(Object.hasOwn(usage, 'solverSupportUsed'), false, key);
++    }
++  }
++});
++
++test('every refused or malformed flag is described for the log with where to find it and why, and never the answer', async () => {
++  const cases = [
++    [{ districtOn: false }, 'practice/on/plain/right', IGNORED.DISTRICT_OFF],
++    [{ districtOn: true }, 'practice/plain/plain/right', IGNORED.ASSIGNMENT_OFF],
++    [{ districtOn: true }, 'practice/offExplicit/plain/right', IGNORED.ASSIGNMENT_OFF],
++    [{ districtOn: true }, 'dol/on/plain/right', IGNORED.ROLE],
++    [{ districtOn: true }, 'test/on/plain/right', IGNORED.ROLE],
++    [{ districtOn: true }, 'practice/onSecure/plain/right', IGNORED.SECURE],
++    [{ districtOn: true }, 'practice/on/string/right', IGNORED.MALFORMED],
++    [{ districtOn: true }, 'practice/on/one/right', IGNORED.MALFORMED],
++    [{ districtOn: true }, 'practice/on/object/right', IGNORED.MALFORMED],
++    [{ districtOn: true }, 'practice/on/falseFlag/right', IGNORED.MALFORMED],
++    [{ districtOn: true }, 'practice/on/nullFlag/right', IGNORED.MALFORMED],
++  ];
++  for (const [options, scenario, reason] of cases) {
++    const built = await runScenarios(ROOT, options);
++    for (const kind of ['ingest', 'finalize']) {
++      const descriptor = built[`${kind}:${scenario}`].solverSupportIgnored;
++      assert.deepEqual(descriptor, {
++        event: 'solver-support-flag-ignored', reason, assignmentId: 'A1', studentId: 'S1042', questionIndex: 0, questionId: 'q-solve',
++        attemptIndex: 0,
++      }, `${kind}:${scenario}`);
++      assert.doesNotMatch(JSON.stringify(descriptor), /2x\+1|2x\+2/, 'no answer text');
++    }
++  }
++  // No flag sent: no descriptor at all. An admitted flag: none either.
++  const on = await runScenarios(ROOT, { districtOn: true });
++  assert.equal('solverSupportIgnored' in on['ingest:practice/on/none/right'], false);
++  assert.equal('solverSupportIgnored' in on['ingest:practice/on/hint/right'], false);
++  assert.equal('solverSupportIgnored' in on['ingest:practice/on/plain/right'], false);
++});
++
++test('the admission alone: no key returns the same object; each condition refuses in its order; a role is read as the platform reads it', () => {
++  const usage = { hintUsed: false };
++  assert.equal(admitSolverSupportFlag({ supportUsage: usage }).supportUsage, usage, 'the same object, untouched');
++  for (const supportUsage of [null, 'x', []]) assert.deepEqual(admitSolverSupportFlag({ supportUsage }), { supportUsage, ignored: null, admitted: false });
++  const on = { supportUsage: { solverSupportUsed: true, calculatorUsed: true }, assignment: { toolPolicy: { solverSupport: true } }, activityRole: 'practice', districtFeatureOn: true };
++  assert.deepEqual(admitSolverSupportFlag(on), { supportUsage: on.supportUsage, ignored: null, admitted: true });
++  assert.deepEqual(admitSolverSupportFlag({ ...on, districtFeatureOn: 'true' }), { supportUsage: { calculatorUsed: true }, ignored: IGNORED.DISTRICT_OFF, admitted: false });
++  assert.equal(admitSolverSupportFlag({ ...on, assignment: { toolPolicy: { solverSupport: 'true' } } }).ignored, IGNORED.ASSIGNMENT_OFF);
++  assert.equal(admitSolverSupportFlag({ ...on, assignment: null }).ignored, IGNORED.ASSIGNMENT_OFF);
++  assert.equal(admitSolverSupportFlag({ ...on, assignment: { secure: true, toolPolicy: { solverSupport: true } } }).ignored, IGNORED.SECURE);
++  for (const role of ['', null, 'warmup', 'review', 'corrections', 'dol', 'quiz', 'test', 'homework']) {
++    assert.equal(admitSolverSupportFlag({ ...on, activityRole: role }).ignored, IGNORED.ROLE, String(role));
++  }
++  for (const role of [' Practice ', 'CLASSWORK', 'practice', 'classwork', 'Test', 'unknown', '', null, undefined, 'warmup']) {
++    const platform = normalizeActivityRole(role, null);
++    assert.equal(solverSupportRecordRole(role), ['classwork', 'practice'].includes(platform) ? platform : null, `read as normalizeActivityRole reads ${String(role)}`);
++  }
++  assert.equal(solverSupportIgnoredDescriptor({ ignored: null }), null);
++});
++
++test('the read normaliser is main\'s: a record a device claims cannot carry the flag into storage through it', () => {
++  const claimed = normalizeQuestionRecord({ status: 'correct', attemptCount: 1, supportUsage: { solverSupportUsed: true } });
++  assert.equal(Object.hasOwn(claimed.supportUsage, 'solverSupportUsed'), false);
++  const source = executableSource(readFileSync(new URL('../../functions/shared/attemptPolicy.mjs', import.meta.url), 'utf8'));
++  const normalizer = source.slice(source.indexOf('export const normalizeQuestionRecord'), source.indexOf('export const getAttemptsRemaining'));
++  assert.doesNotMatch(normalizer, /solverSupport/);
++});
++
++test('T7: while the switch exists, an admitted attempt is stored "not independent", by the server-only builders; the attempt policy is main\'s', async () => {
++  assert.ok(DISTRICT_FEATURES.solverSupport, 'the switch is here');
++  const on = await runScenarios(ROOT, { districtOn: true });
++  for (const key of Object.keys(on).filter(isAdmitted)) {
++    assert.equal(on[key].record.supportUsage.isMathematicallyIndependent, false, key);
++    assert.equal(on[key].evidenceEvent.performance.isMathematicallyIndependent, false, key);
++  }
++  const record = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record;
++  assert.equal(withSolverSupportRecord(record, { admitted: false }), record, 'not admitted: the same object');
++  assert.equal(withSolverSupportRecord(record, { admitted: true }).supportUsage.isMathematicallyIndependent, false);
++  // Zero first-load bytes: the attempt policy, the Recovery gate and the device's support memory are not touched.
++  for (const file of ['functions/shared/attemptPolicy.mjs', 'functions/shared/practiceMastery.mjs', 'src/platform/supports/supportUseMemory.js', 'src/platform/mastery/evidenceClassification.js']) {
++    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /solverSupport/, file);
++  }
++});
++
++const evidenceWith = (supportUsage, correct = true) => ({
++  eventKey: 'ev-1', occurredAt: 1000, masteryEvidenceKeys: ['texas:A.5A'],
++  questionSnapshot: { questionInstanceId: 'qi-1', questionId: 'q1', dok: 2, variantIndex: 0 },
++  source: { kind: 'assignment', assignmentId: 'lesson-1', activityRole: 'practice', questionIndex: 0 },
++  performance: { score: correct ? 1 : 0, isCorrect: correct, attemptNumber: 1 },
++  supportUsage,
++});
++
++test('mastery: a right answer with the solver earns three quarters, and is not an independent success; without, unchanged', () => {
++  const plain = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record.supportUsage;
++  const stored = withSolverSupportRecord({ supportUsage: plain }, { admitted: true }).supportUsage;
++  const supported = masteryEventFacts(evidenceWith(stored), mathPath);
++  const independent = masteryEventFacts(evidenceWith(plain), mathPath);
++  assert.equal(SUPPORTED_CREDIT, 0.75);
++  assert.equal(supported.independent, false);
++  assert.equal(independent.independent, true);
++  assert.equal(supported.creditedScore, independent.creditedScore * 0.75);
++  assert.equal(supported.weight, independent.weight, 'full evidence weight is kept');
++  const afterSupported = applyMasteryEvent({}, supported, 'A.5A', { now: 5 }).entry;
++  const afterIndependent = applyMasteryEvent({}, independent, 'A.5A', { now: 5 }).entry;
++  assert.equal(afterSupported.dimensions.independentSuccesses, 0);
++  assert.equal(afterIndependent.dimensions.independentSuccesses, 1);
++  assert.equal(afterSupported.dimensions.lastIndependentSuccessAt, null);
++});
++
++test('the Recovery gate does not count an attempt with the solver; without it, unchanged', () => {
++  const plain = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record.supportUsage;
++  const stored = withSolverSupportRecord({ supportUsage: plain }, { admitted: true }).supportUsage;
++  assert.equal(attemptWasIndependent(stored), false, 'the stored "not independent" is what the gate reads');
++  assert.equal(attemptWasIndependent(plain), true);
++  // Read back through the read normaliser (which drops the flag), the stored "not independent" still holds.
++  assert.equal(attemptWasIndependent(normalizeQuestionRecord({ status: 'correct', supportUsage: stored }).supportUsage), false);
++});
++
++test('the teacher reads "Supported attempt"; the evidence event carries the telemetry row; without the flag, unchanged', () => {
++  const plain = recordQuestionAttempt({ record: null, isCorrect: true, supportUsage: {} }).record.supportUsage;
++  const stored = withSolverSupportRecord({ supportUsage: plain }, { admitted: true }).supportUsage;
++  assert.equal(classifyAttemptEvidence({ supportUsage: stored }).key, 'supported', 'through the stored "not independent"');
++  assert.equal(classifyAttemptEvidence({ supportUsage: plain }).key, 'independentFirstAttempt');
++  // The evidence builder is main's (the device loads it): the server-only builders add the flag and the row (withSolverSupportEvidence).
++  const event = withSolverSupportEvidence(buildAttemptEvidenceEvent({ studentId: 'S1', assignment: { id: 'A1' }, question: { id: 'q1' }, questionIndex: 0, activityRole: 'practice', attemptRecord: { status: 'correct' }, attemptResult: { isCorrect: true }, supportUsage: stored, occurredAt: 1000 }), { admitted: true });
++  assert.deepEqual(event.supportTelemetry, [{ stage: 'used', supportType: 'solverSupport', reducesMathematicalIndependence: true }]);
++  assert.equal(event.supportUsage.solverSupportUsed, true);
++  assert.equal(event.performance.isMathematicallyIndependent, false);
++  const before = buildAttemptEvidenceEvent({ studentId: 'S1', assignment: { id: 'A1' }, question: { id: 'q1' }, questionIndex: 0, activityRole: 'practice', attemptRecord: { status: 'correct' }, attemptResult: { isCorrect: true }, supportUsage: plain, occurredAt: 1000 });
++  assert.equal(Object.hasOwn(before.supportUsage, 'solverSupportUsed'), false);
++  for (const admission of [{ admitted: false }, null, undefined, { admitted: 'true' }]) {
++    assert.equal(withSolverSupportEvidence(before, admission), before, 'not admitted: the same object');
++  }
++  assert.equal(withSolverSupportEvidence(null, { admitted: true }), null, 'no event (a step, a Modeling Lab): none');
++  assert.doesNotMatch(readFileSync(new URL('../../functions/shared/attemptEvidenceEvent.mjs', import.meta.url), 'utf8'), /solverSupport/, 'attemptEvidenceEvent.mjs is main\'s');
++});
++
++test('no score, points, late pass, reward or sweep module reads a support flag, so none can move with it', () => {
++  for (const name of ['latePassStore', 'classPointRewards', 'myTeamsPassFacts', 'rewardActionStore', 'practiceTrackerMerge', 'responseInspector', 'testCycleReviewScore', 'assignmentProjections', 'sectionRecoveryRecord']) {
++    const source = executableSource(readFileSync(new URL(`../../functions/shared/${name}.mjs`, import.meta.url), 'utf8'));
++    assert.doesNotMatch(source, /supportUsage|isMathematicallyIndependent|solverSupport/, name);
++  }
++  // The grade-entry store moves the whole supportUsage object into its detail document; it reads no flag.
++  const storage = executableSource(readFileSync(new URL('../../functions/shared/gradeEntryStorage.mjs', import.meta.url), 'utf8'));
++  assert.doesNotMatch(storage, /isMathematicallyIndependent|solverSupport/);
++});
++
++test('the grading-adjacent files change only by the admission call, the stamp and the descriptor', () => {
++  for (const file of ['functions/shared/submissionIngestion.mjs', 'functions/shared/responseCheckpointFinalizer.mjs']) {
++    const source = executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++    assert.equal((source.match(/admitSolverSupportFlag\(/g) || []).length, 1, `${file}: one admission`);
++    assert.equal((source.match(/withSolverSupportRecord\(/g) || []).length, 1, `${file}: one stamp, on the stored record`);
++    assert.equal((source.match(/withSolverSupportEvidence\(/g) || []).length, 1, `${file}: one stamp, on the evidence event`);
++  }
++  assert.doesNotMatch(readFileSync(new URL('../../functions/shared/attemptPolicy.mjs', import.meta.url), 'utf8'), /solverSupport/, 'attemptPolicy.mjs is main\'s');
++});
++
++test('the switch input is a server-side argument only: no request can set it, and in 3a no caller passes it', () => {
++  // The builders read it only from their own argument, never from the envelope or the checkpoint a device sent.
++  for (const file of ['functions/shared/submissionIngestion.mjs', 'functions/shared/responseCheckpointFinalizer.mjs']) {
++    const source = executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++    assert.equal((source.match(/solverSupportDistrictOn/g) || []).length, 2, `${file}: declared once (default false) and used once, in the admission`);
++    assert.match(source, /solverSupportDistrictOn = false,/);
++    assert.doesNotMatch(source, /(envelope|checkpoint|request|data)\??\.solverSupportDistrictOn/);
++  }
++  // Slice 3a: no function passes it, so every flag is removed (3b, the integrator's file, is where a caller will).
++  const backend = ['functions/gradingFunctions.js', 'functions/functionsCommon.js', 'functions/mathPathFunctions.js', 'functions/testCycleFunctions.js']
++    .map((file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')).join('\n');
++  assert.doesNotMatch(backend, /solverSupportDistrictOn/);
++});
+-- 
+2.43.0
+

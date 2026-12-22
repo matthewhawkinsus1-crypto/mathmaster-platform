@@ -11,7 +11,58 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `53cb8403cfd7` (the lead's word, 22 Dec 16:02 UTC): the chain to use
+## THE CHAIN ON MAIN `3c11bfcefb1f` (22 Dec 2026): the chain to use. The owner answered Q218, so slice 5 is un-parked
+
+**The owner's answer** (about 20:30 UTC, `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`): finish the button for his preview only, the district switch off for every district; 16 questions; the locker-plans and delivery-driver refusals kept.
+
+Cuts are in `slice-patches/restack-3c11bfce/`. 5C, 5D and 5E are **held** in `slice-patches/wip/held-for-the-integrator-3c11bfce/` until the integrator answers (its README has the steps for the preview branch). Every row below is from a fresh checkout of `3c11bfce`: the patch applies (exit 0) and gives the tree it was built as.
+
+| Patch `SOLVER-SUPPORT-…` | Against the audited chain | Tree after it | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | a table row and a note | `eca070dac6595451822d2f6619ea23b586e9adcc` | exit 0 | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | rework: imports nothing | `4fe55197bddda08a79717ad8351545c4ef97d230` | exit 0 | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | rework: imports nothing | `4b31bf592847ee6e57200118e2ad53522d7bedf5` | exit 0 | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | no change of code | `d3b79117186635abcf345c64f978a3e652389169` | exit 0 | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` |
+| `3B-CALLER` | no change of code | `747dc165f83644e1f58559ec39b627a32715f440` | exit 0 | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | no change of code | `fe6913a5a1dfe843e746eaef01062fa3b9586a37` | exit 0 | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` |
+| `1B-V5-QUESTIONS` | rework | `e6b434bf2f7cebb8d76e545bf5d29c40a1f85003` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | new | `9952a7ef893912f205ca1c735b787ab7ad5b7404` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | new | `1d8166220a899d8824cbf1655715c608546e8796` | exit 0 | `e35999ab950be6fd80e42c4c659646ec0315efbb271844315d7de7d330491391` |
+| `5C-BUTTON` | **held** | `7fcc78d9f97d1a9eae881d3aba3794a5dd60e4fb` | exit 0 | `7e17bab3d44094d3ce2f09ce34b37f34cb83ca09afe6b7bedc7c58d26d64dd13` |
+| `5D-STUDENT-LESSON` | **held** | `a2d0673ea48fe9d2e851b1d36165bfb9f8eb384e` | exit 0 | `532f05195884aa9d858819b6ab7b7d7ba24220ea964a9d67dd34ec688ea7da4c` |
+| `5E-PREVIEW` | **held** | `e7f17e5023ef41e804c55f1ca66791caf36a284b` | exit 0 | `4e937c35c3b7b702587bfed3d6ee556d3bf9d6b15c5bcdf2dd3ad41d30e8e54c` |
+
+**To audit:** 1, 2, 1B, 5A, 5B, then 5C, 5D, 5E. Cut 0 goes on main without E1 under it; whichever of the two merges second is re-cut.
+
+**"His preview only" is three locks** (`tests/platform/solverSupportButtonGate.test.mjs`, in 5C):
+1. The site holds no button. The test builds it with the release's own command and settings and searches every built file, lazy scripts and names included; built with the switch on, the same search finds everything. A second test fails if the switch or its line in `vite.config.js` is changed.
+2. The district switch is off for every district.
+3. The server drops the mark when the district's switch is off.
+
+The teacher's checkbox (cut 4) has lock 2 only: its code is in the site, drawn for no district. The repository is public, so anyone who takes the preview branch can run the preview, with made-up people; "he alone" is true of the live site, not of the code.
+
+**First load, by content with names held still, against `3c11bfce`, every switch off:** 0 / 0 / 0, no file changed; the build is byte for byte 5A's. With the button on (preview only): sign-in 0, student and teacher home +60 bytes gzipped each. That is owed before the switch could ever be on in the site.
+
+**Found by pressing it in a browser, and fixed:**
+- The solver's mark never reached the server: the device's attempt policy drops support keys it does not know. Every attempt would have counted as the student's own. The mark is now put back as the attempt is queued: 5B's `solverSupportMark.js`, and one line in `src/app/student/gradingControls.js`, so **5D is two files, not one line**.
+- A wrong answer wiped the solver's board and took the page away from "Not quite". The board now stays.
+
+**Open, not fixed:**
+- Work that is never submitted and is closed by the deadline carries no solver mark. It carries no hint mark today either: `App.jsx` sends the checkpoint without what help was used.
+- An operation placed but not finished (the board is still asking for its optional simplifying) is not counted as a move.
+
+**Checks:** solver, set-up and gate tests pass at every cut; 43 mutants, 42 caught; the other (the hook chosen without its switch) leaves the built site unchanged, because nothing then reads its answer. `node tests/browser/solverSupportNewStudentView.mjs`: exit 0, 11 cases, phone and laptop, reading what the made-up server stored. It is not in CI (that needs `ciAreas.mjs`). Pictures: `solver-anywhere-design/`.
+
+**Full gates:** started 21:44 UTC. Lint, functions manifest, build, first-load budget and first-load compare: exit 0. The platform suite, rules, callable boundaries, isolation and challenge-finish are **still running; not green yet**. They run on tree `1f9ab5fd5d68`; the final tree `e7f17e5023ef` adds seven lines to one test file (`solverSupportButtonGate.test.mjs`), which passes there, 6 of 6.
+
+**Lines touched in shared files** (on `3c11bfce`, before → after):
+- `functions/shared/submissionIngestion.mjs`: 90, 569, 571 (added lines), 847, 936, 949 (changed), 968 (11 added).
+- `functions/shared/responseCheckpointFinalizer.mjs`: 25, 385, 386 (added), 427, 473, 484 (changed), 550 (11 added).
+- `functions/gradingFunctions.js`: 178, 473, 592, 1149, 3152 (changed); 201, 203, 318, 319, 418, 468, 610, 612, 860, 861, 1016, 1084, 3095 (added).
+
+**With the two neighbours:** on the Recovery lane's cut 1 draft (`f49e159b`) all twelve apply; only the record `gradingFunctions.js.json` needs both sides' rows kept. The blank-submit patches 0001 and 0002 (`b5f822a1`) go onto our chain with no code conflict; their ledger records were left out of that trial. No tests were run on either mix.
+
+## THE CHAIN ON MAIN `53cb8403cfd7` (the lead's word, 22 Dec 16:02 UTC): superseded by the chain on `3c11bfce`
 
 **No patch needed a change:** the seven files cut for `d542afea` apply as they are, cut 4 included.
 
@@ -44,21 +95,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## For the student-view-places lane
 
-For the integrator's lane `claude/lane-student-view-places`. **Slice 5 is PARKED: take nothing from here until the integrator says so.** Base: main `53cb8403cfd7`.
-
-1. **The seven patches,** in the order of the table above.
-2. **Slice 5's source** (`src/` only): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. `git apply` on the seven: exit 0. It leaves out the one line of point 3. It has no ledger records, notes or unit tests with it: it is for looking at, not for main.
-3. **The one line that side writes,** in `src/app/student/assignmentWorkspaceView.jsx`, where the question screen is handed the calculator setting. Without it the solver never appears:
-   - from `assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}`
-   - to `assignmentToolPolicy={assignment?.toolPolicy}`
-   - The calculator does not change: `QuestionEngine` reads it out of the policy (`assignmentCalculatorModeFrom`).
-4. **The harness config and its switch stand-in** (tests only, under `slice-patches/wip/new-student-view-check/tests/browser/`): `solverSupportNewStudentView.vite.config.mjs` (`810bafdb13e3…`) and `solverSupportDistrictStandIn.js` (`cd9ebc2f49d9…`). They turn the district's solver switch on for the page only.
-5. **The seeded question:** the harness's fixture has none the solver accepts. The driver `solverSupportNewStudentView.mjs` puts one in through `window.__mmHarnessStore`: a `multiAnswer` item, standard A.5A, "What value of w makes the equation 3(w + 3) = 2(w − 8) true?", one number box, and `toolPolicy.solverSupport: true` on the lesson.
-6. **The viewer must be a student** (`&as=student&studentId=910003&studentView=new`). A teacher's preview never draws the new view, and it gives the question no course, so the solver is refused there.
-
-**What the draft driver showed on `53cb8403` + the seven + slice 5:** the button, Start, one move, Close and Submit work and can be reached in Classwork and Practice on a phone and a laptop, and on the phone for the student with every accommodation. No button with the setting off, with the district off, or on an open, unanswered DOL. Driver exit 0, 8 of 8 cases. (An earlier pass of the DOL case was hollow: that DOL was already finished, and a finished question never shows the button. The driver now clears the work and asserts that the question is open.) It does not show the attempt recorded as supported: the harness's server passes no district switch.
-
-**What slice 5's source does not have yet:** the plan's later rulings. It still offers the button only where the prompt itself holds an equation (11 built-in questions, not the plan's 16), and it has neither of the two kept rules (`promptHoldsInequality`, `promptUsesCarriedGraph`); those come with the 16.
+The earlier instructions here are replaced. What that side takes is `SOLVER-SUPPORT-5D-STUDENT-LESSON.patch`, two files under `src/app/student/`, on top of 5C, once the integrator says who writes it. The steps for the preview are in the README beside it.
 
 ## THE CHAIN ON MAIN `d542afea7b2f` (the lead's ruling A, 22 Dec 15:12 UTC): the same files, now used on `53cb8403`
 
@@ -102,20 +139,20 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 
 ## Polish notes
 
-Raise only; nothing here is fixed by this lane. Seen in the harness on `d542afea`.
+Raise only; seen on made-up data in the local harness. Newest at the top.
 
-| Screen and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-| --- | --- | --- | --- |
-| A question on a laptop, scrolled down (1366x768) | Page text shows faintly at both sides of the pinned "Your task" card ("If you m…", "…toward") | Half-hidden words behind a pinned card look like a drawing fault | Every student who scrolls a long question |
-| A question on a phone in the new view (`?studentView=new`, 390x844) | Two bars stacked at the bottom, tools and Submit over the places bar, about 124 px, with the navy bar and the task pinned above | A little over half the screen is left for the work | Every phone student, once the new view is on |
-| A number answer box (any question) | The placeholder "-7" sits in the box in large type, under a line that already says "For example -7" | It can be taken for an answer already typed | Every student |
-| Pre-Flight, "Tips by section" | "Tips should teach the mathematics, not narrate the interface… tool/workflow-aware tips" | It reads as a note to the builders, not help for a teacher | Every teacher creating an assignment with Classwork or Practice |
-| A DOL question on a phone (new view, 390x844) | "Show progress" drops onto a row of its own under the back and next buttons | A lone button on an empty row looks like a layout slip, and it takes space from the question | Phone students, where the section's name is long |
-| A question on a phone, when a reminder appears ("Warm-Up is active — start now"), with accommodations on | The reminder covers the question's text | The student cannot read the task until they close it | Phone students while a timed section is open |
-| The end of a one-question DOL | "You completed all 1 Exit ticket (DOL) question." | The sentence is built for many questions | Every student with a one-question DOL |
-| Ours, not opened: "Solve it step by step" under the answer box (slice 5) | A grey button with the browser's own bevel, beside the platform's rounded blue ones; the equation box has a bevelled edge too | It looks unstyled | Students, once the solver is on |
-| Ours, not opened: the solver's panel just after it opens (slice 5) | Phone: the equation box is at the bottom edge and Start is below it. Laptop: the tools bar covers part of the row with Start | The next step is hidden at the moment it is needed | Students, once the solver is on |
-| Ours, not opened: Pre-Flight, "Tools for this assignment" (slice 4) | One checkbox followed by a paragraph of five sentences | Too much to read for one switch | Teachers, once the solver is on |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A question after a wrong answer (demo student, Classwork, submit a wrong number) | Under "Not quite. You have 2 tries left." it says only "Focus on: w." | yes | student | `src/QuestionEngine.jsx` (not traced) | one number box labelled w |
+| The worked solution after the last try | The answer reads "w: -25", not "w = -25" | no | student | not known | the same question |
+| A question on a laptop, scrolled down (1366x768) | Page text shows faintly at both sides of the pinned "Your task" card, over grey bands | yes | student | not known | demo school lesson |
+| A question on a phone in the new view (`?studentView=new`, 390x844) | Two bars stacked at the bottom, tools and Submit over the places bar, and two at the top: a little over half the screen is left for the work | yes | student | not known | demo school lesson |
+| A number answer box (any question) | The example "-7" sits in the box in large type, under a line that already says "For example -7": it can be taken for an answer already typed | yes | student | not known | demo school lesson |
+| Pre-Flight, "Tips by section" (teacher, creating an assignment) | "Tips should teach the mathematics, not narrate the interface… tool/workflow-aware tips": a note to the builders, not help | yes | teacher | not known | demo school lesson |
+| A DOL question on a phone (new view, 390x844) | "Show progress" sits alone on a row of its own under the back and next buttons | no | student | not known | demo school DOL |
+| A question on a phone with accommodations on, when a reminder appears | "Warm-Up is active — start now" covers the question until it is closed | yes | student | not known | demo student with every accommodation |
+| The end of a one-question DOL | "You completed all 1 Exit ticket (DOL) question." | yes | student | not known | demo school DOL |
+| Ours, not opened: Pre-Flight, "Tools for this assignment" (cut 4) | One checkbox followed by a paragraph of five sentences | no | teacher | `src/components/teacher/LessonPreflightModal.jsx` | demo school lesson |
 
 ## THE RE-STACK ON MAIN `c874fbe1` (the lead's word, 22 Dec 13:40 UTC): superseded by the chain on `d542afea`
 
@@ -1158,4 +1195,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch; read this file and the page; continue from "Next".
+Fetch this branch and read the section on `3c11bfcefb1f` first. The working tree is rebuilt by applying the nine patches of `slice-patches/restack-3c11bfce/`, then the three held ones, in the table's order, to `3c11bfce`.
+
+**Next:** the long gates' results; the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, and the +60 bytes on the home screens.
