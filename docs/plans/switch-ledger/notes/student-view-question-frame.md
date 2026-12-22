@@ -7,8 +7,9 @@ Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
 - **What proves off changes nothing:** two exact builds, `main` at
   `c874fbe1d` and this slice, from two worktrees set up alike, then
   `diff -r`: no difference in any of the 783 files, the manifest included.
-- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
-  `placeQuestionStage`. Off, it is `stage`, as before.
+- **`assignmentWorkspaceView.jsx`**: two imports and one folded branch in the
+  ordinary question's stage, before the teacher's answers. Off, it is the
+  answers alone, as before. `placeQuestionStage` is `main`'s.
 - **`MobileViewportContainer.jsx`**: one folded statement before the
   return, for an upright phone. Off, the build drops it. It imports nothing for it. When it imported the slot,
   the build put that (empty) module in a file it shares with App and named the

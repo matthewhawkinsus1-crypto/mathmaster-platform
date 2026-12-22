@@ -21,7 +21,7 @@ and offers no tool of its own, so the calculator rules decide as they do today.
 
 | File | Whose | What |
 | --- | --- | --- |
-| `src/app/student/assignmentWorkspaceView.jsx` | shared | two imports; one folded branch in `placeQuestionStage` |
+| `src/app/student/assignmentWorkspaceView.jsx` | shared | two imports; one folded branch in the question's stage, before the teacher's answers |
 | `src/components/CalculatorPanel.jsx` | shared | two folded lines: where the student left it |
 | `src/components/assessment/GraphingCalculatorPanel.jsx` | shared | four folded expressions: the place and size the frame gives |
 | `src/components/student/MobileViewportContainer.jsx` | shared | one folded statement before the return, for the upright phone's tools |

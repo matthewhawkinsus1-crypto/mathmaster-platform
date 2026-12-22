@@ -5,9 +5,9 @@
  *
  * Two folded places call it, and with the switch off the build drops this
  * file and everything it alone imports:
- * - placeQuestionStage (assignmentWorkspaceView.jsx) puts StudentQuestionSlot
- *   around an ordinary question's stage, on a device opted in. A STAAR section
- *   keeps the STAAR test screen and never comes here;
+ * - assignmentWorkspaceView.jsx draws StudentQuestionSlot in an ordinary
+ *   question's stage, just before the question, on a device opted in. A STAAR
+ *   section keeps the STAAR test screen and never comes here;
  * - the upright phone's action bar (MobileViewportContainer.jsx) hands its
  *   tools to the component StudentQuestionSlot leaves it on globalThis. It
  *   does not import this file, nor this file it: the bar is in the question's
@@ -18,10 +18,11 @@
  *   globalThis the same way, where to open.
  *
  * What it guarantees:
- * - The question itself is not touched. The stage is handed over as it is
- *   and drawn in one place, outside the boundary and the Suspense: when the
- *   frame's file arrives or fails, nothing of the question remounts. No
- *   answer, check, hint or grade passes through this file or the frame.
+ * - The question itself is not touched and is not handed over: it is drawn
+ *   after this, not in it. What is handed over (the teacher's answers, there)
+ *   is drawn outside the boundary and the Suspense, so when the frame's file
+ *   arrives or fails nothing remounts. No answer, check, hint or grade passes
+ *   through this file or the frame.
  * - The tools are the question's own buttons. The frame adds none and names
  *   none, so what the calculator rules leave out here is what they leave out
  *   today.
@@ -36,9 +37,9 @@ import { useQuestionFrame } from './questionFrameStore.js';
 
 const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
 
-/** Today's question stage, with the question frame beside it. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
+/** The question frame, and after it what it is given, as it is. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
 export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
-  // Before the stage below draws its bar; the same component every time.
+  // Before the question after this draws its bar; the same component every time.
   globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
   globalThis.mathmasterCalculatorPlace = calculatorPlace;
   return createElement(

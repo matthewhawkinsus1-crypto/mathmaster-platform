@@ -48,11 +48,18 @@ test('today\'s files reach the frame in two folded places only', () => {
   assert.equal(drawn.length, 1);
   assert.ok(folded(drawn[0].parents, drawn[0].node), 'the slot is in the consequent of a globalThis.__NEW_STUDENT_VIEW__ test');
   const fold = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
-  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)',
-    'the switch first, never in a teacher\'s preview, and only on a device opted in');
-  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), 'stage', 'off, it is the stage as before');
-  const outer = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-2);
-  assert.equal(raw(WORKSPACE).slice(outer.test.start, outer.test.end), '!staarSectionShown', 'a STAAR section keeps the STAAR screen');
+  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)',
+    'the switch first, never in a teacher\'s preview, never on the STAAR screen, and only on a device opted in');
+  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), '!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />',
+    'off, it is the teacher\'s answers as before');
+  // The question comes after the slot and is not in it: nothing of the frame can remount it.
+  const slot = drawn[0].parents.at(-1);
+  const held = [];
+  let question = null;
+  walk(slot, (node) => { if (node.type === 'JSXOpeningElement') held.push(node.name?.name); });
+  walk(astOf(WORKSPACE), (node) => { if (node.type === 'JSXOpeningElement' && node.name?.name === 'QuestionEngine') question = node; });
+  assert.deepEqual(held, ['StudentQuestionSlot', 'TeacherAnswersList']);
+  assert.ok(slot.end < question.start, 'the slot is drawn first, so the phone\'s bar finds its dock');
 
   const bar = [];
   walk(astOf(BAR), (node, parents) => {
