@@ -1,10 +1,11 @@
 # Lane: accessibility fixes
 
-**Where it stands:** twenty-two patches and one of tests, on `main` `4d3a1e29f206`, are in `slice-patches/`, with their gates and pictures in
-[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). **The full platform suite passes on the final tree (22,094 pass, 0 fail, 2 skipped); V is not in that run and has its own checks.** Do not use H, N, P or Q from `c57558e38`: they fail five source contracts. Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
+**Where it stands:** twenty-two patches and one of tests, on `main` `32a5b9bb4`, are in three landing groups in `slice-patches/groups/`, with their gates and pictures in
+[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). The full platform suite passes on group 1; groups 2 and 3 are running. Audited with nothing owed: the tests, K, E, F, A and N; R was too, on a cut before its base changed. Audit eight's findings on D, G and O are answered in this cut.
+Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
 The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
-**The owner has answered** (22 December 2026): Q183 yes, patch P; Q184 yes, the three sentences, patch R; Q191 yes, the recommended list, patch Q. None of these is a yes to a merge.
+**The owner has answered** (22 December 2026): Q183 yes, patch P; Q184 yes, the three sentences, patch R; Q191 yes, the recommended list, patch Q. Q220 yes, to opening these as pull requests once audited; Q221 yes, to the sentence for a new record of high contrast, and to sign-in's 394 bytes. None of these is a yes to a merge.
 
 Branch `claude/lane-accessibility-fixes`, base `main` `d542afea7b2f`. The accessibility review
 (`claude/lane-review-accessibility`, `docs/handoffs/lanes/review-accessibility.md`) finds; this lane fixes.

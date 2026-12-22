@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-live-challenge.md b/docs/plans/switch-ledger/notes/accessibility-live-challenge.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..d899ecde512ec10b1db8e00552916853000aae19
+index 0000000000000000000000000000000000000000..aa1f1af212b38e956d7d344667f1e7d9873536d3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-live-challenge.md
 @@ -0,0 +1,11 @@
@@ -8,7 +8,7 @@ index 0000000000000000000000000000000000000000..d899ecde512ec10b1db8e00552916853
 +
 +Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
 +
-+A screen reader is given the last ten seconds, the result and the end of the challenge, the ring on "Read aloud" can be seen, and a dot stops pulsing after three beats. Nothing graded, saved or sent changes.
++A screen reader is given the last ten seconds, the result with a comeback or second chance as its card shows them, and the end of the challenge, the ring on "Read aloud" can be seen, and a dot stops pulsing after three beats. Nothing graded, saved or sent changes.
 +
 +- `src/components/liveChallenge/LiveChallengeStudent.jsx`
 +- `src/components/liveChallenge/ChallengeStudentShell.jsx`
@@ -26,26 +26,22 @@ index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff155
 +{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea6384f685344efc2f0bc87036efbe9933c..ebf19f2a70e780ffb21eac1b77eedf4143b4d7fe 100644
+index cc0cfea6384f685344efc2f0bc87036efbe9933c..8e7ed1ec545f202b34ede48baf08a7bd4128cbf2 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,9 +1,16 @@
+@@ -1,6 +1,12 @@
  [
 +{"key":"01cec65e1a0965b6","at":"+643","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
  {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
 +{"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
++{"key":"147d611800ec21df","at":"+604,18","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
 +{"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
-+{"key":"3ef961d8b94c25fc","at":"+779,2","box":"a","what":"NEEDS THE OWNER'S YES. F10: the result card is spoken by the status line, which is on the page before it"},
-+{"key":"47075a3d4b4f6a9d","at":"+594,16","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
++{"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
  {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
 +{"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
  {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
  {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
-+{"key":"a492eecc96e94603","at":"+791","box":"a","what":"NEEDS THE OWNER'S YES. F10: the points from the shared words"},
- {"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..422b59b61a22814159833323f78348477992e701
@@ -86,7 +82,7 @@ index d6e731f675155e71843bf5fddbf8fa4f7adc9285..504e2129f3b2fe49a4fdac6d6033ee40
            <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
              {/* A podium finish gets the trophy (silver and bronze below first). */}
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a12bfd406 100644
+index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3b94ea684 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -31,7 +31,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
@@ -98,7 +94,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
  import { GP_RACE_CSS } from './grandPrixTheme.js';
  import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
  import {
-@@ -601,8 +601,25 @@ export function ChallengeRound({
+@@ -601,8 +601,27 @@ export function ChallengeRound({
      ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
      : null;
  
@@ -109,6 +105,8 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
 +    ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
 +    : 'Time is up. Wait for your teacher to start the next round.';
 +  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
++  const comebackWords = result?.comebackBonus > 0 ? `Comeback! You missed the last one and got this one. +${result.comebackBonus}` : '';
++  const secondChanceWords = result?.secondChance && result.recoveryPoints > 0 ? `Second chance — you got points back on this one. +${result.recoveryPoints}` : '';
 +  const pointsWords = !result ? '' : perRoundScoring
 +    // A championship strategy ranks the round first; the points above
 +    // are round performance, and placement points arrive at round close.
@@ -116,7 +114,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
 +    // Their own points only: no rank while the class is still
 +    // answering (their place comes with the round's results).
 +    : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`;
-+  const spoken = resultWords ? `${resultWords} ${pointsWords}` : timeUpWords || (urgent && !locked ? '10 seconds left' : '');
++  const spoken = resultWords ? [resultWords, comebackWords, secondChanceWords, pointsWords].filter(Boolean).join(' ') : timeUpWords || (urgent && !locked ? '10 seconds left' : '');
 +
    return (
      <div style={{ display: 'grid', gap: 14 }}>
@@ -124,7 +122,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
        {/* The start lights' styles (grandPrixTheme.js): this round is also a
            teacher's dry run, which has no student page around it. */}
        <style>{GP_RACE_CSS}</style>
-@@ -633,7 +650,7 @@ export function ChallengeRound({
+@@ -633,7 +652,7 @@ export function ChallengeRound({
                  type="button"
                  data-mm-read-aloud="1"
                  onClick={() => speakAloud(promptText)}
@@ -133,7 +131,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
                >
                  <span aria-hidden="true">🔊 </span>Read aloud
                </button>
-@@ -766,13 +783,11 @@ export function ChallengeRound({
+@@ -766,32 +785,15 @@ export function ChallengeRound({
        {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
        {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
        {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
@@ -145,15 +143,16 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
        {result && (
 -        <section aria-live="polite" style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
 -          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`}</div>
-+        <section style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
-+          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{resultWords}</div>
-           {result.comebackBonus > 0 && (
-             <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
-               Comeback! You missed the last one and got this one. +{result.comebackBonus}
-@@ -783,15 +798,7 @@ export function ChallengeRound({
-               Second chance — you got points back on this one. +{result.recoveryPoints}
-             </div>
-           )}
+-          {result.comebackBonus > 0 && (
+-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
+-              Comeback! You missed the last one and got this one. +{result.comebackBonus}
+-            </div>
+-          )}
+-          {result.secondChance && result.recoveryPoints > 0 && (
+-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
+-              Second chance — you got points back on this one. +{result.recoveryPoints}
+-            </div>
+-          )}
 -          <div style={{ marginTop: 5, fontWeight: 800 }}>
 -            {perRoundScoring
 -              // A championship strategy ranks the round first; the points above
@@ -163,6 +162,11 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a
 -              // answering (their place comes with the round's results).
 -              : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`}
 -          </div>
++        <section style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
++          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{resultWords}</div>
++          {[comebackWords, secondChanceWords].filter(Boolean).map((words) => (
++            <div key={words} style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>{words}</div>
++          ))}
 +          <div style={{ marginTop: 5, fontWeight: 800 }}>{pointsWords}</div>
            {!result.secondChance && (result.speedBonus > 0 || result.streakBonus > 0) && <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))' }}>Accuracy base {Number(result.basePoints) || 0} · Speed +{Number(result.speedBonus) || 0} · Streak +{Number(result.streakBonus) || 0}</div>}
          </section>
@@ -183,10 +187,10 @@ index f703b86ec8922727a437ffbcbe945d76dc3740fe..ba6eb81d458c2ff23efb4ba692d7064f
  @keyframes mmShellFall { to { transform: translateY(105vh) rotate(540deg); opacity: .85; } }
 diff --git a/tests/browser/accessibilityFixes/cases/live-challenge.mjs b/tests/browser/accessibilityFixes/cases/live-challenge.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..46788f840d5be36cc22f2294bf9e504a007790d9
+index 0000000000000000000000000000000000000000..65a69d5991e7a98f55cd3c75a8034b0b0f6a06b5
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/live-challenge.mjs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,81 @@
 +/* A Live Challenge on a student's screen: its clock and its end are said, the keyboard has a place, nothing pulses on. */
 +/* eslint-disable no-undef */
 +const ROOM = 'liveChallengeRooms/a11y-room';
@@ -207,6 +211,23 @@ index 0000000000000000000000000000000000000000..46788f840d5be36cc22f2294bf9e504a
 +      const [heard, focus] = [await kit.heard(page), await kit.focused(page)];
 +      return [heard.filter((words) => words === '10 seconds left').length === 1 && heard.some((words) => words.startsWith('Time is up')) && focus.includes('Time is up'), `heard ${heard.length ? `"${heard.join('", "')}"` : 'nothing'}; focus on ${focus}`];
 +    }),
++  },
++  {
++    id: 'F10-more', wcag: '4.1.3', says: 'a comeback and a second chance are said with the result, as its card shows them',
++    run: async (kit) => {
++      const said = async (extra) => kit.withPage({}, async (page) => {
++        await kit.openScene(page, 'live-challenge', 'round');
++        await kit.listen(page);
++        await page.evaluate(([room, harnessGrading]) => window.__mmHarnessStore.update(room, { harnessGrading }), [ROOM, { isCorrect: true, scorePercent: 100, pointsAwarded: 900, totalScore: 1900, ...extra }]);
++        await page.locator('[role="radio"]').first().click();
++        await page.getByRole('button', { name: 'Lock In Answer' }).click();
++        await page.locator('section', { hasText: extra.comebackBonus ? 'Comeback!' : 'Second chance' }).first().waitFor({ timeout: 30_000 });
++        await page.waitForTimeout(500);
++        return (await kit.heard(page)).filter((words) => words.startsWith('Correct!'));
++      });
++      const heard = [...await said({ comebackBonus: 150 }), ...await said({ secondChance: true, recoveryPoints: 450 })];
++      return [heard.length === 2 && /Comeback! You missed the last one and got this one\. \+150 .*\+900/.test(heard[0]) && /Second chance — you got points back on this one\. \+450 .*\+900/.test(heard[1]), `heard "${heard.join('", "')}"`];
++    },
 +  },
 +  {
 +    id: 'F11', wcag: '2.2.2', says: 'the dot beside "players in" is still within five seconds',
@@ -251,3 +272,23 @@ index 0000000000000000000000000000000000000000..46788f840d5be36cc22f2294bf9e504a
 +    }),
 +  },
 +];
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..14f70e576b2599fca447012fcbc68353db9a8253 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1471,6 +1471,15 @@ const handlers = {
+     harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
+     return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
+   },
++  // A locked-in answer's grading: only the one a driver put on the room beforehand (`harnessGrading`). Scoring is the
++  // real callable's, so with none there the call fails as an undeployed function would.
++  submitLiveChallengeResponse: ({ roomId } = {}) => {
++    requireStudent();
++    const grading = harnessStore.get(`liveChallengeRooms/${String(roomId || '').trim()}`)?.harnessGrading;
++    if (grading) return grading;
++    harness.unimplementedCalls.push('submitLiveChallengeResponse');
++    throw unimplementedCallableError('submitLiveChallengeResponse');
++  },
+   // The signed-in student's weekly Path completions (functions/index.js
+   // getMyWeeklyPathCompletions): the shared completion rule
+   // (weeklyPathCompletion.mjs) over the student's own pathSessions documents —

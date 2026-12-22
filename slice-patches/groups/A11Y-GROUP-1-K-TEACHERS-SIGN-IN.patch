@@ -20,7 +20,7 @@ index 1f90cd9aa05e836eaee974ec79769c30830ba83e..e4537ace4b34046fc04d2fb7df48e6c7
          uses: actions/upload-artifact@v4
 diff --git a/docs/plans/switch-ledger/notes/accessibility-gradebook.md b/docs/plans/switch-ledger/notes/accessibility-gradebook.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..80027f08052854c667716a9dfb26910340691239
+index 0000000000000000000000000000000000000000..c14393c64c276553ad9f8677ee676521c9880404
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-gradebook.md
 @@ -0,0 +1,10 @@
@@ -28,7 +28,7 @@ index 0000000000000000000000000000000000000000..80027f08052854c667716a9dfb269103
 +
 +Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
 +
-+Opening a student and going back keep the keyboard's place, each row is named by its student, and choosing a filter is said. Nothing graded, saved or sent changes.
++Opening a student and going back keep the teacher's place, for the mouse and the keyboard: Details low in the list left the student's name far above the window, and Back left the teacher elsewhere in the list; now the name is in view, and Back returns to the student's row. Opening and going back keep the keyboard's place too, each row is named by its student, and choosing a filter is said. Nothing graded, saved or sent changes.
 +
 +- `src/app/teacher/gradebookTabView.jsx`
 +- `src/components/teacher/GradebookAssignmentBar.jsx`

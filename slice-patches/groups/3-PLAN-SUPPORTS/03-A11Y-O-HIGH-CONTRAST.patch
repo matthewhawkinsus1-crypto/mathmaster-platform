@@ -1,33 +1,44 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-high-contrast.md b/docs/plans/switch-ledger/notes/accessibility-high-contrast.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..c705cf87d60bf86ae1c9b72003f47391e7e2eff4
+index 0000000000000000000000000000000000000000..3c6f2bba79a19fc01df2f7246b273f9c113473ba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-high-contrast.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +# Accessibility O: High contrast in the dark theme
 +
 +Box (a) for every hunk: it needs the owner's own yes.
 +
-+For a student whose plan has high contrast (inclusion turns it on too), the edges of buttons and boxes are near white in the dark theme, where they were black on a dark page. In the light theme they go from black to the theme's near-black. Nothing graded changes.
++For a student whose plan has high contrast (inclusion turns it on too), the edges of buttons and boxes are near white in the dark theme, where they were black on a dark page. In the light theme they go from black to the theme's near-black. The math answer box, which high contrast had never reached, has the same edge in both themes, and keeps its red or green one in the light theme. Nothing graded changes.
 +
 +- `src/App.css`
++- `src/MathInput.jsx`
 +
 +Held by `tests/browser/accessibilityFixes/cases/high-contrast.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 1bddb47b6dffaf3aed1dcf2e7c241b0fc8a15c43..29876daf242789d8e7979ab460b671dd1d3431ca 100644
+index 1bddb47b6dffaf3aed1dcf2e7c241b0fc8a15c43..66c8b5b1f83d840b7d4ce343ca565bcb4deef0ef 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
-+{"key":"01995a28be7580db","at":"+363,5","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
  {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
++{"key":"6c0f40df297530e8","at":"+363,11","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
  {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
  {"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a41013b013ebaf8da86d0dadae879d90803486b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"}
++]
 diff --git a/src/App.css b/src/App.css
-index c0767e2aa2805f755052bca6de2ea9d16364b2bc..45c1a4a5694929a933d5d7094ea5ffc9e35eb3bb 100644
+index c0767e2aa2805f755052bca6de2ea9d16364b2bc..361d76a7b15a6cf439f5a577bbb6610075f002d5 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -360,7 +360,11 @@
+@@ -360,7 +360,17 @@
  .mathmaster-support-high-contrast select,
  .mathmaster-support-high-contrast textarea {
    border-width: 2px !important;
@@ -37,19 +48,38 @@ index c0767e2aa2805f755052bca6de2ea9d16364b2bc..45c1a4a5694929a933d5d7094ea5ffc9
 +  border-color: var(--mm-text-strong) !important;
 +  --mm-border: var(--mm-text-strong);
 +  --mm-control-border: var(--mm-text-strong);
++}
++
++/* The math answer box draws its own edge (MathInput.jsx), and keeps its red or green one in the light theme. */
++.mathmaster-support-high-contrast math-field {
++  --mm-control-border: var(--mm-text-strong);
++  --mm-math-edge: var(--mm-text-strong);
  }
  
  /* ------------------------------------------------- Responsive dashboard pass
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..ccfeb163d0582e617e20d10f55acaf51b96d0a82 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -873,7 +873,7 @@ export default function MathInput({
+     ? '#d93025'
+     : inputStatus === 'correct'
+       ? '#188038'
+-      : '#1a73e8';
++      : 'var(--mm-math-edge, #1a73e8)';
+ 
+   return (
+     <div
 diff --git a/tests/browser/accessibilityFixes/cases/high-contrast.mjs b/tests/browser/accessibilityFixes/cases/high-contrast.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..85324d1a732584005041aaa8495db6a4c989e391
+index 0000000000000000000000000000000000000000..86ee4f14fc778b26950cf7a0fbfaca30d2ce8f91
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/high-contrast.mjs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +/* "High contrast", the accommodation, on a lesson question: the edge of every button and box, in both themes. */
 +export default [
 +  {
-+    id: 'F39', wcag: '1.4.11', says: 'with "High contrast", the edge of every button and box on a question is 7:1 or more, light and dark',
++    id: 'F39', wcag: '1.4.11', says: 'with "High contrast", the edge of every button and box on a question, the math answer box too, is 7:1 or more, light and dark',
 +    run: async (kit) => {
 +      const read = [];
 +      for (const theme of ['light', 'dark']) {
@@ -57,14 +87,15 @@ index 0000000000000000000000000000000000000000..85324d1a732584005041aaa8495db6a4
 +          await kit.openScene(page, 'student-assignments', 'completed-section');
 +          await page.evaluate(() => window.__mmHarnessStore.update('grades/910002', { profile: { inclusionStatus: false, accommodations: ['high-contrast'], modifications: [], translationLanguage: null } }));
 +          await page.locator('.mathmaster-assignment-screen.mathmaster-support-high-contrast').waitFor({ timeout: 15_000 });
++          await page.locator('.mathmaster-support-high-contrast math-field').first().waitFor({ timeout: 30_000 });
 +          await page.waitForTimeout(600);
-+          const edges = await page.locator('.mathmaster-support-high-contrast :is(button, input, select, textarea):visible:enabled').evaluateAll((controls) => controls
++          const edges = await page.locator('.mathmaster-support-high-contrast :is(button, input, select, textarea, math-field):visible:enabled').evaluateAll((controls) => controls
 +            .filter((control) => parseFloat(getComputedStyle(control).borderTopWidth))
 +            .map((control) => [window.a11y.edge(control), (control.getAttribute('aria-label') || control.innerText || control.type).trim().replace(/\s+/g, ' ').slice(0, 24)]));
-+          return { theme, count: edges.length, faintest: edges.sort((a, b) => a[0] - b[0])[0] };
++          return { theme, math: await page.locator('.mathmaster-support-high-contrast math-field:visible').count(), count: edges.length, faintest: edges.sort((a, b) => a[0] - b[0])[0] };
 +        }));
 +      }
-+      return [read.every(({ count, faintest }) => count > 5 && faintest[0] >= 7), read.map(({ theme, count, faintest }) => `${theme}: ${count} edges, the faintest ${faintest[0]}:1 ("${faintest[1]}")`).join('; ')];
++      return [read.every(({ count, math, faintest }) => count > 5 && math > 0 && faintest[0] >= 7), read.map(({ theme, count, math, faintest }) => `${theme}: ${count} edges, ${math} of a math box, the faintest ${faintest[0]}:1 ("${faintest[1]}")`).join('; ')];
 +    },
 +  },
 +];
