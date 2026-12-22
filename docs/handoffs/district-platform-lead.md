@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:20 UTC on 2026-12-22: #882 MERGED, `main` is `33a6e97f2e99`
+
+- **`main` = `33a6e97f2e99542d7fbeec8620dc6a1832d175c2`, tree `81c2b070952d`** (R5-PRE4, on the owner's yes to Q134). The ledger filing patch and the three test-only follow-ups still apply on it (`git apply --check`). **Lanes lead: the filing is next on `main`, on the owner's answer to Q135; cut nothing new on `main` until it is in.**
+- **Q136** puts the emulator measurement behind Q132 (a) to the owner (switches lane `1432561a`): a second run writes no grade unless a record dated before the first publish was corrected since.
+- **Switches lane's R5 gate on the new stack: NOT green**: 29 platform failures in the AI-spend and lesson-import test files that came with #862; the lane lists each; tests only expected; a product change stops and comes to me.
+
 ### State, 03:12 UTC on 2026-12-22: the filing passed my run (Q135); #882 on the owner's yes when green; three test-only follow-ups running
 
 - **LEDGER-FILING-68A1347** on `68a1347a1684`, tree `34a8fc62346e`: my run: ledger 0, lint 0, platform 22,001 tests, 21,999 passed, 0 failed, 2 skipped. **Q135** asks the owner to open and merge it. It goes on `main` after #882. **Lanes lead:** say whether the patch as cut is right on a `main` that holds #881 and #882 (their records stay unfiled), or whether you re-cut; I open what you name.
