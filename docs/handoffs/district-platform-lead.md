@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 09:50 UTC on 2026-12-22: STUDENTS RETURN WEDNESDAY 6 JANUARY (the owner); a fault on `main` found by the 22-write check
+
+- **The owner's answer:** students return on Wednesday 6 January; 4 and 5 January are staff days. Line 11 is read on or after the 6th; re-rostering is due before the 6th. The break calendar page is a day off on this and is to be corrected; no other date moves without his word.
+- **The 22-write check on R3 `882f0d153ca1`: all 22 browser writes carry the district with the switch on, none with it off, another district's label refused** (`claude/lane-first-release-readiness` `e28a8af993a5`, `docs/handoffs/lanes/first-release-readiness-next-round.md` section 7; emulators, R3's own rules; 17 by the app's save functions, 5 by its buttons). Q101's condition for R3 is met as far as an emulator can show it.
+- **A fault on `main`, not the stack's:** a teacher's FIRST review note on an assignment is refused: `saveAssignmentTeacherReviewContext` reads the review before writing, and the read rule for `assignmentQuestionReviews` checks the owner of a document that does not exist. Root is not affected; later saves work. Given to the readiness lane as slice FIRST-REVIEW-READ on `main`: a failing rules test first, then a rules option and a browser-only option, to audit four, then the owner by number.
+
 ### State, 09:40 UTC on 2026-12-22: THE DISTRICT ROUND IS VERIFIED AND PUSHED: the five drafts are on `main` `d9b7ad8b57e4`; journeys dispatched on r3 and r4; rulings on R5 and R6
 
 - **Bundle** `slice-patches/merges-d9b7ad8/district-stack-merges.bundle` on `claude/lane-first-release-readiness` `e0116803e8c9`, sha256 `17ac2d9be8ba…`: matches; verifies; each head a fast-forward of its draft and holding `main` `d9b7ad8b57e4`; no model name or co-author line.
