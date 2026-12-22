@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 02:30 UTC on 2026-12-22: R5-PRE4 passed my run (Q133); the filing verified and running; Q132 corrects Q107
+
+- **R5-PRE4** (`slice-patches/r5-pre4/R5-PRE4.patch`, sha256 `7f6e4a5958e6…`, tree `a5f9f74e44cf` on `68a1347a1684`): my run: ledger 0, lint 0, platform 22,006 tests, 22,004 passed, 0 failed, 2 skipped. **Q133** asks the owner to open it.
+- **LEDGER-FILING-68A1347** (housekeeping `b5f5586c6bdd`, sha256 `0585c96e7fcd…`): hash matches; `git am` gives tree `34a8fc62346e`, as the lanes lead says; it touches only ledger files and the hash list in `tests/platform/switchLedger.test.mjs`; no model name. My run is going. Then the owner by number. With #881 it commutes (the lanes lead built both orders, tree `24f10056013c`).
+- **Q132, a correction to Q107:** the weekly Path grades job takes no class and walks every enabled class, so a by-hand run re-sends last week's published grades for real classes too. The switches lane measures on the emulator whether a second run changes any grade (and what late work does) before the owner is asked to rely on it. R6's step is written as the truth; Google's own command, marked unverified.
+- **Readiness lane's next-round note** (`108891790c`): after the filing, six ledger modify/delete conflicts, no code conflict. Ruled: the line 12 fix goes on R1 after its merge; a test-only patch gives the browser journeys' made-up accounts a district, for R3; after the round is pushed I start the two browser workflows on `claude/pr-district-r3` once. The round waits for my word.
+- **DEMO-ZERO-DAY-WAIT** (`claude/lane-demo-way-back-design` `c50fe56837fb`, sha256 `15508c8ff01f…`): with audit five; two tests owed so far (two loosenings broke nothing). Ruled: one re-cut after the filing; a second patch DEMO-WAY-BACK-WORDING for the stale lines on `main`; the district-branch lines come to me as text.
+- **Audit rows:** LAUNCH-SCENARIO-CLOSE TAKE, nothing owed (audit four `f2aa28cb5`); pasted list's NAME-WARNING-3 TAKE only with the owner's yes (audit five `0d6fdabf0`; all five patches on `68a1347a1684`, tree `6a83a9b7f`, 22,019 passed).
+- **Switches lane:** R5 re-applied on claims `7d8dd99b9664` + PRE3 + PRE4 (parent tree `bcae2adffcf6`); its gate is running.
+
 ### State, 02:05 UTC on 2026-12-22: the five drafts are at the FINAL MERGES of `09b0271d9281`; one more round after the filing
 
 - **Bundle** `slice-patches/merges-09b0271/district-stack-merges.bundle` on `claude/lane-first-release-readiness` `818de7d477`, sha256 `c838bfeb0d2a…`, verified. Each tip is one merge, a fast-forward of its draft, with `09b0271d9281` inside. **Pushed:** #869 R1 `00f0b7a24147` (tree `df55e8a3fa56`), #870 R2 `aff9383f663c` (`4390ef82cd5f`), #871 R3 `6b6ae982e456` (`99c7202b5320`), #872 R4 `d4168b07ef61` (`700a47f79d3d`), #873 claims `7d8dd99b9664` (`ca609b7ebdb7`).
