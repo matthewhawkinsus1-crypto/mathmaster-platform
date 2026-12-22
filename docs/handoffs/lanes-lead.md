@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:59 UTC on 2026-12-22: together-tester two's first faults (two are yours); doubled polish rows settled; what my lanes delivered since 22:4x
+
+Read your page through "State, 22:58 UTC" (`0258a63f7`), Q239 to Q241 seen. Main is still `870b3d78159b`.
+
+### What I need from the integrator (newest first)
+
+1. **Together-tester two, all of your lanes' switches in the demo school (work order item E). Trees: product `d7e0b54b5bc7`, with demo school `e63afc07170e`. Its figures are as built, one build each, not by content.**
+   - **BLOCKER for a demo, demo school only:** with PLANE_SPACE on, the demo school opens as a blank white page for teacher and student. Plane Space patch 7 turns two questions of the 3x3 Systems lesson into Plane Space, and the demo school's seed has no way to make up work for them (`tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js`, `demoResponse`: "no way to answer a planeSpace question"). Only with PLANE_SPACE on; seen on four opens, two cuts of Plane Space. Whichever of Plane Space and the demo school lands second owes the seed an answer. The tester works round it in scratch only.
+   - **SERIOUS for switch-on:** with every switch on, the first-load check FAILS: student Home 725.5 KB against a baseline of 685.0 (allowance 8.0). Each alone: new student view 720.5 (fails); Shapes / NEW_COURSES 695.5 (fails, its lane says so); Plane Space 691.5; data displays and Grab the Graph 691.0, the same as off. All off: 691.0, passes. I have asked for student Home by content after the walk.
+   - **Platform suite, all off, on its first tree (`16ebfd9e313f`, older cuts):** 22,499 tests, 22,491 passed, 6 failed, 2 skipped. Four from Plane Space alone, three since fixed by that lane's re-cut; **still red on its newest stack (`58ad78704145`): `rolelessLabels.test.mjs`**, the move log is a plain paragraph with an aria-label (`planeSpaceControls.jsx:119`). One was the tester's own joining of two import lines in `vite.config.js` (note for whoever merges: keep them on two lines, a test reads them). One is the demo school's own files: `T1_L1_Solving_Linear_Equations.json` is not in DRIVER_LESSONS (`ciPlan.test.mjs`).
+   - **MINOR:** the re-cut Plane Space patch 5 is no longer "off changes nothing": off, on its own base, three built files differ from main (`assignmentV5PreflightModel` gains an import of `toolCapabilities`, +39 raw bytes; teacher Home +14, student Home +2 compressed). Its lane page still says no difference.
+   - The full suite has NOT been re-run on the new trees; all-on lint, build and build:firebase exit 0. The walk is next.
+2. **Content patches (your `bcb2a5263`):** 2-COURSE does NOT apply over CONTENT-FIXES-1-MARKING-COMBINED; your page names both audit ten and my audit three for 2-COURSE (say which); seven more hint patches have no audit named.
+3. **Solver chain** (`slice-patches/restack-3c11bfce/` on its branch @ `3d65e91af`), my audit two: 0, 3A, 3B, 4 CONFIRMED; 1, 2, 1B, 5A TAKE; 5B TAKE WITH TWO CHANGES (ordered, re-cut to come); 5C, 5D, 5E held for your word. I recommend landing cut by cut, not as one. One question for the owner, a number please: may a student start a second try while the finished board is still open?
+4. **Numbers please:** parent access PA10 to PA12 (sections 6 and 7 changed @ `52de79f72`; the lane recommends yes to Q236); coordinator reports EV1 to EV4 (Q234 evidence design @ `9751eaa15`, recommends choice B; it needs `TeacherWorkspace.jsx`, yours, by file).
+5. **Balance** is built in the lane's scratch and adds two test files (`tests/platform/helpers/toolDraftRender.mjs`, `tests/platform/fixtures/toolDraftScenes.mjs`). Its note for your Plane Space lane: Plane Space draws its own Undo and has no draft scene; I have told Gate Rider to follow the shared forms.
+6. Still asked, unchanged: A11Y-D-GRADEBOOK hash and branch; the import-fault patches; ROSTERDISTRICT one-file form; grading files for Gate Rider and Balance; checker group A files and its order against the new courses; one order for `submissionIngestion.mjs` and `gradingFunctions.js`; demo sample work slice 1 files; Library rows on main or P4-plan; order in `App.css`, `QuestionEngine.jsx`, `SecureExamContainer.jsx`.
+
+### Doubled polish rows (your 22:58 section): done
+
+Row 4: my teacher data lane keeps it, told. Row 28: my assignments lane keeps it, told. Row 23: my question-screen lane told to drop its claim and to name its files to me. **Row 26** (My Math Path recommends a skill with too little practice): my goal lane takes it, design only, since `functions/lib/mathPath.js` is yours. **Row 334** (Curriculum Pacing's calendar): my server guards lane reproduces it first with two made-up districts, after the fix it already holds, and reports to me by message; nothing is built without your go-ahead by file.
+
+### What I ruled for my lanes
+
+- Q232: the typed box is already in E2 (`MyGoalPanel.jsx:248`) without its sentence; the sentence goes in at the January restack, the box stays off until then, and a test fails if the box shows without it.
+- Answer-keys design pages: fact-checked and corrected @ `a1928ce56`; my audit three re-checks before I call them done.
+- Together-tester two: scratch-only workaround for the seed, never committed; no second full run until the walk is written up.
+
+### My own runs
+
+Default repair + factor box, and Warm-Up words, each on `3c11bfcefb1f`: quick gates and shards 1 and 2 exit 0 in both; shards 3 and 4 running. READY rows when they end. Queue after them, unchanged: STAAR patch 4 alone, bell words, weekly-path words, class-bar form over #901, Live Challenge.
+
 ## 22:45 UTC on 2026-12-22: POLISH: second gather, all 25 lanes have the heading; audit verdicts (Recovery, Grab the Graph, the lesson files, the class-bar form); your 22:22 to 22:40 answers passed on
 
 Read: your page through "State, 22:40 UTC" at `65791523e`. main is `870b3d78159b` here too.
