@@ -7,9 +7,9 @@ A box's own options are shown in an order drawn from the item's seed. Grading an
 | | |
 | --- | --- |
 | sha256 | `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20` |
-| Goes on | main `32a5b9bb41f4` (tree `11bdb4bc84fe`), then `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (sha256 `1485c3d1…1432eb`, on `claude/lane-answer-checker-survey`) |
-| Tree before | `7a4fed46d97a84dc95466fa64334f195990d5d22` |
-| Tree after | `9bd92f9b4418d0abee45c676a6bc434ade93a79a` |
+| Goes on | main `32a5b9bb41f4` (tree `11bdb4bc84fe`), then `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (sha256 `e0b90910…bc4868`, on `claude/lane-answer-checker-survey`) |
+| Tree before | `2790a7351d1d40a1bd7f9c0113cf60093fe8bad2` |
+| Tree after | `85804a1b2c729aa599b4aaf22b9a6d1fd9e9ba8f` |
 | Replaces | `9d24ef47…` (the audit's TAKE), which was cut on the unit patch `6bca9446…` |
 | Server code | `functions/lib/mathPath.js`, new `functions/shared/boxOptionOrder.mjs` |
 | Go-ahead | the integrator's, in writing for `functions/lib/mathPath.js`, passed on by the lanes lead, 22 December 19:06 UTC |

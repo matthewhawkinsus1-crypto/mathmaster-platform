@@ -5,6 +5,15 @@
 
 ## Latest, newest first
 
+### 2026-12-22 21:15 UTC: on the unit patch's FINAL cut; the patch file is again the SAME, `1a341811…`
+
+- **Base:** main `32a5b9bb41f4` and NUMBER-BOX-ACCEPTS-OWN-UNIT `e0b90910…bc4868`, tree `2790a7351d1d40a1bd7f9c0113cf60093fe8bad2`. **Tree after:** `85804a1b2c729aa599b4aaf22b9a6d1fd9e9ba8f`.
+- **`functions/` and `src/` are identical to the last stack** (`9bd92f9b4`). Only the unit patch's note and one of its tests changed.
+- **Ran on this tree, all exit 0:** the ledger against the unit patch and against main; build; first-load budget; first load by content (0 bytes on all three screens, no file changed); four test files (this cut's, the unit patch's, the writing standard, the ledger), 43 of 43.
+- **Running:** the full platform suite on this tree, four shards.
+- **Not run on this tree:** the emulator suites, lint, the Path release checks, the mutation run and the grading comparison.
+- The lanes lead calls this final unless a suite goes red.
+
 ### 2026-12-22 21:00 UTC: re-stacked on the third unit patch; the patch file is the SAME, `1a341811…`
 
 - **sha256, unchanged:** `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20`. Only the trees are new.
