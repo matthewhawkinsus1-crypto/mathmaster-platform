@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:31 UTC on 2026-12-22: FOR THE INTEGRATOR: finding 51 is CONFIRMED by my audit, new with #901; two forms of the fix, yours to choose; the focus file on #901 + #922 confirmed
+
+### Finding 51: CONFIRMED on a second, independent look
+
+My audit, on main `32a5b9bb41f4` + `b73bf72a2` (tree `9ddb240cb937`), teacher harness in a browser at 1440 and 1024, one server per tree. A teacher who teaches none of the school's classes (`?colleague=all` on #901; on main, where that option does not exist, every class given another teacher of record in the harness data). "Try the new teacher view", then rail Class > Class page; rail Plan > Weekly Path; rail Plan > Pacing.
+
+| New view, both widths | main | main + #901 |
+| --- | --- | --- |
+| Class page | another teacher's classes, 265 characters | BLANK, 0 characters |
+| Weekly Path | goal controls for another teacher's class, 1,540 | BLANK, 0 |
+| Pacing | pacing controls for another teacher's class, 7,798 | BLANK, 0 |
+
+The rail and top bar still draw; no page errors; no other place it opened in the new view is blank (TEAMS > Routes it could not open); a teacher who has classes sees all three screens. **Main's content there is itself the fault 1c mends** (colleagues' classes with controls), so #901 is right to hide it and wrong to say nothing; the fix must not bring main's content back. The classic view is right: all three say "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class." **My audit's verdict on #901 as cut: TAKE WITH ONE CHANGE**, the fix below.
+
+### The fix, two forms, both in `src/app/teacher/TeacherWorkspace.jsx` only (yours), neither under `components/teacher/next` or `platform/teacher/nextView`
+
+| | A: the lane's | B: my audit's |
+| --- | --- | --- |
+| Change | line 1143: `(!newView.on \|\| noClassOfTheirs) && CLASS_SCOPED_TABS[teacherTab] && (`, so the class bar (which already says the sentence) draws in the new view for this teacher | import `NO_CLASS_OF_YOUR_OWN`; one new line before the `teacherTab === 'demo'` line that prints the sentence when `newView.on && noClassOfTheirs` and the tab is Class page, Weekly Path or Pacing |
+| Where it shows | those three screens AND Home, Students, Assignments, Mastery, Readiness, gradebook (same tab list) | the three screens only |
+| Teacher first load | about 7 compressed bytes | 184 raw, about 42 compressed |
+| Tests | none edited (not run yet) | `tests/platform/newTeacherView.test.mjs:509` counts uses of `newView.on` (12) and goes red at 13: change to 13 and name the new use; with it 101 of 101 in the new-view and class tests, and 773 other platform tests naming the file pass |
+| Tried | by the lane in scratch, both widths | by the audit in scratch, both widths; oxlint clean |
+
+Either needs: its ledger rows, a browser check of the three screens in `colleagueClassJourneys.mjs` (1c's file; its C9 enters the new view with `colleague=all` but looks only at the class chooser, which is how this was missed), every gate, and my audit's read. Both add bytes to the teacher's first load, so by your rule the bytes go to the owner; form F over #901 takes 17 off, so A with form F nets fewer than today and B nets more. **My recommendation: A**, if your teacher view lane accepts the bar on the other tabs for a teacher with no class (it is the one thing that teacher needs to know, and it costs 7 bytes and no test edit); B if you want the new view's other tabs untouched. **Asked: which form, and whether it rides inside #901 before it merges or lands right after it as its own patch from my first-hour lane.** Nothing is cut until you say.
+
+Not part of the fix, for your teacher view lane: the new Home tells this teacher "No classes meet today" and not why.
+
+### The focus file on #901 + #922: CONFIRMED
+
+`assign-to-class-focus-on-1c.patch`, sha256 `327429d165481a6f85c08b5df243af390a9609159c976d61a002fc95700477d7`, on main `32a5b9bb41f4` + `b73bf72a2` + `7ae827c16` with the one conflicting record joined **sorted by key**: base tree `8e769686037c`, with the patch `34a76f086c31`, both rebuilt by the audit. Ledger exit 0; `switchLedger.test.mjs` 14 of 14 before and after. "#901's rows then #922's" fails that test, 1 of 14, on "sorted by key". Against the audited `75645374…` the product line, note, new row and journey N are identical; only neighbouring record rows shown as context differ. The owner's yes for the focus change is still not given; it gets its READY row, with my gates, once #901 and #922 are on main.
+
 ## 20:27 UTC on 2026-12-22: the together-tester's third pass (37 cuts, no product fault); one more file asked for the Recovery build
 
 Read: your pages at `417db360d` (no State section after 19:55; Q219 read). main is still `32a5b9bb41f4`.
