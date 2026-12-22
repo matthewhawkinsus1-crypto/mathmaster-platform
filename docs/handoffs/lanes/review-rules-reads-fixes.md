@@ -88,7 +88,7 @@ From `review-restore-deletion.md` on `claude/lane-review-restore-deletion`, find
 (`firestore.rules`, `serverOwnedIdentityFields`), and permanently deleting that student removes the sign-in account the address names.
 
 **The MINOR rating is right.** The deletion skips an address that belongs to another linked student, a teacher or the root administrator, so it reaches only
-an account linked to nobody, and signing in with Google again makes a new one. No grade or work is under such an account. Two things to add: the address may be anyone's in the
+an account linked to nobody, and signing in with Google again makes a new one. Grades and work are filed by student ID, not by sign-in account; whether anything else that matters is kept under the old account was not checked. Two things to add: the address may be anyone's in the
 project, another district's teacher waiting to be added included; and the same field is one the Google Classroom screen matches students by, so a wrong one can also suggest a wrong match.
 
 **A rules change is right, and small:** the field joins the list no browser may write, beside `googleEmail`. **Nothing legitimate breaks:** in `src/` no
