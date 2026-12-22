@@ -1,0 +1,26 @@
+import sys
+r=sys.argv[1]+'/tests/browser/teacherWorkflow/'
+p=r+'fakeFirestore.js'; s=open(p).read()
+s=s.replace("requestedLesson === 'staar' ? await import('./staarLesson.js') : null;","requestedLesson === 'staar' ? await import('./staarLesson.js') : requestedLesson === 'tool' ? await import('./walkToolLesson.js') : null;")
+open(p,'w').write(s)
+p=r+'fixture.js'; s=open(p).read()
+s=s.replace("'runtime', 'room']","'runtime', 'room', 'tool']")
+open(p,'w').write(s)
+open(r+'walkToolLesson.js','w').write('''
+import { SAMPLE_SPECS } from '../../../src/dev/MathToolsLab.jsx';
+import { QUESTION_TYPE_CATALOG } from '../../../src/platform/contract/questionTypeCatalog.js';
+const params = new URLSearchParams(window.location.search);
+export const lessonSectionsFor = () => {
+  const id = params.get('tool');
+  let spec = {}; try { spec = JSON.parse(params.get('spec') || '{}'); } catch { /* none */ }
+  const base = SAMPLE_SPECS[id] || QUESTION_TYPE_CATALOG[id]?.example || {};
+  const q = (n, role) => ({ prompt: 'Complete the activity.', ...JSON.parse(JSON.stringify(base)), ...spec, type: id, questionId: `walk-${id}-${n}`, activityRole: role });
+  const plain = (n, role) => ({ questionId: `walk-plain-${n}`, activityRole: role, type: 'literal', prompt: 'Solve 5x − 5 = 20 for x.', solveFor: 'x', acceptedAnswers: ['5'] });
+  return [
+    { id: 'w-wu', role: 'warmup', title: 'Warm-Up', questions: [plain('w', 'warmup')] },
+    { id: 'w-cw', role: 'classwork', title: 'Classwork', questions: [q('c1', 'classwork'), plain('c2', 'classwork')] },
+    { id: 'w-pr', role: 'practice', title: 'Practice', questions: [plain('p', 'practice')] },
+    { id: 'w-dol', role: 'dol', title: 'DOL', questions: [plain('d', 'dol')] },
+  ];
+};
+''')

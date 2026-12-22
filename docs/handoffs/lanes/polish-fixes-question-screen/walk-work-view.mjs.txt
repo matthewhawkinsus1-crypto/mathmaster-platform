@@ -1,0 +1,90 @@
+import { newSchoolContext } from './walkmain/tests/browser/teacherWorkflow/schoolClock.mjs';
+import { writeFileSync } from 'node:fs';
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs');
+const TAG = process.env.TAG || 'main', ORIGIN = process.env.O || 'http://127.0.0.1:5188';
+const H = (process.env.H || '768,633').split(',').map(Number);
+const sys = (mode, extra) => ['systemsWorkspace', { mode, ...extra }];
+const eq3 = { equations: ['x + y + z = 6', 'x - y + z = 2', '2x + y - z = 1'], variables: ['x', 'y', 'z'] };
+const S = {
+  ...Object.fromEntries('dataModelingLab regressionCalculator inverseCompositionLab functionOperationsLab systemsWorkspace parabolaGeometryLab polynomialWorkshop signSolutionAnalyzer sequenceExplorer complexPlaneLab exponentialLogBridge transformationsLab representationMatch functionInvestigation2 graphing2 stepAlgebra2 intervalNumberLine relationMapping openSortBoard constraintFunctionBuilder linearTableWorkbench expressionMeaning representationBridge matrixLab radicalWorkshop responseFormats algebra fraction numberLine graphing functionGraph functionInvestigation graphAnalysis functionCharacteristics stepAlgebra literal system table orderedPair multiAnswer relationshipModel graphScenarioMatch graphComparison graphStory contextInterpretation modelingLab'.split(' ').map((t) => [t, [t, {}]])),
+  'systems-inequalities': sys('inequalities', { prompt: 'Graph the system y ≥ x + 1 and y < −0.5x + 6. Then classify the solution region.', inequalities: [{ m: 1, b: 1, relation: '>=' }, { m: -0.5, b: 6, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true } }),
+  'systems-algebraic': sys('algebraic', { prompt: 'Solve the system algebraically.', studentActions: ['solveSystem'], equations: ['2x + y = 7', 'x - y = -1'], variables: ['x', 'y'], requireVerification: true }),
+  'systems-algebraic3': sys('algebraic', { prompt: 'Solve the system algebraically.', studentActions: ['solveSystem'], ...eq3 }),
+  'systems-matrix': sys('matrix', { prompt: 'Solve the system represented by the augmented matrix.', matrix: { a11: 2, a12: 1, b1: 7, a21: 1, a22: -1, b2: -1 } }),
+  'systems-spatial': sys('spatial', { prompt: 'Explore the three planes, then classify the system.', ...eq3 }),
+};
+const names = (process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(S));
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const results = {};
+const measure = () => {
+  const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; };
+  const stage = document.querySelector('.mathmaster-question-stage');
+  const work = document.querySelector('.mathmaster-question-tool-workspace') || stage;
+  const bar = [...document.querySelectorAll('.mathmaster-desktop-action-bar')].find(vis);
+  const anchor = document.querySelector('.mathmaster-desktop-question-anchor');
+  const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
+  const name = (e) => (e.getAttribute('aria-label') || e.innerText || e.placeholder || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 50);
+  const hit = (e) => { const b = e.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + b.height / 2; if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return 'off'; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || h.contains(e)) ? 'ok' : 'covered'; };
+  const submits = [...document.querySelectorAll('button')].filter((b) => vis(b) && /^(submit|check|lock in|grade)/i.test(name(b)) && stage.contains(b)).map((b) => ({ n: name(b), r: r(b), hit: hit(b), dis: b.disabled || b.getAttribute('aria-disabled') === 'true' }));
+  const cut = [];
+  stage.querySelectorAll('button,label,h1,h2,h3,h4,p,span,td,th,strong,summary,select,legend').forEach((e) => {
+    if (!vis(e) || e.closest('math-field,.katex,.ML__latex,svg,[aria-hidden=true]') || !e.innerText?.trim()) return;
+    const s = getComputedStyle(e);
+    if ((s.overflowX !== 'visible' || e.tagName === 'BUTTON') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 5) cut.push(`${e.tagName} "${name(e)}" ${e.scrollWidth}>${e.clientWidth}`);
+  });
+  const c = document.createElement('canvas').getContext('2d');
+  stage.querySelectorAll('input,textarea').forEach((e) => { if (!vis(e) || !e.placeholder) return; const s = getComputedStyle(e); c.font = `${s.fontSize} ${s.fontFamily}`; const w = c.measureText(e.placeholder).width; const room = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); if (w > room + 1) cut.push(`PLACEHOLDER "${e.placeholder}" ${Math.round(w)}>${Math.round(room)}`); });
+  const wide = []; const sr = stage.getBoundingClientRect();
+  stage.querySelectorAll('*').forEach((e) => { if (e.closest('math-field,.katex')) return; const b = e.getBoundingClientRect(); if (b.right > sr.right + 2 && vis(e)) wide.push(`${e.tagName}.${String(e.className?.baseVal ?? e.className).slice(0, 30)} +${Math.round(b.right - sr.right)}`); });
+  const figs = [...work.querySelectorAll('svg,canvas')].filter((e) => vis(e) && e.getBoundingClientRect().height > 150).map((e) => r(e));
+  const boxes = [...work.querySelectorAll('.math-tool-workspace, [class*=workspace]')];
+  const last = [...work.querySelectorAll('button,input,select,p,span,svg,math-field')].filter(vis).filter((e) => !bar?.contains(e)).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+  return { y: scrollY, max: document.documentElement.scrollHeight - innerHeight, nav: r(document.querySelector('.mathmaster-assignment-unified-nav')), anchor: r(anchor), bar: r(bar), work: r(work), last: Math.round(last), submits, cut: [...new Set(cut)].slice(0, 12), wide: wide.slice(0, 5), figs };
+};
+const one = async (name) => {
+  const [tool, spec] = S[name]; const out = {};
+  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: H[0] } });
+  const page = await context.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
+  try {
+    const q = new URLSearchParams({ reset: '1', as: 'student', studentId: '910003', questions: 'tool', tool, spec: JSON.stringify(spec), p3StartMin: process.env.WU || '40' });
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${q}`, { timeout: 90000 });
+    await page.getByText('Log Out').first().waitFor({ timeout: 60000 }); await page.waitForTimeout(500);
+    await page.evaluate(() => { const g = window.__mmHarnessStore.get('grades/910003') || {}; window.__mmHarnessStore.update('grades/910003', { gradesByAssignment: { ...(g.gradesByAssignment || {}), 'a-today': {} } }); });
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+    await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 30000 });
+    await page.waitForTimeout(700);
+    const tab = page.locator('.mathmaster-section-tab', { hasText: 'Classwork' });
+    if (!(await page.locator('.mathmaster-assignment-unified-nav').innerText()).match(/Classwork\s*Q1/)) {
+      if (!(await tab.count())) await page.locator('.mathmaster-focus-view-button').click();
+      await tab.first().click(); await page.waitForTimeout(400);
+      const f = page.locator('.mathmaster-focus-view-button'); if (/Focus view/.test(await f.innerText())) await f.click();
+    }
+    await page.waitForTimeout(1800);
+    const o = page.getByRole('button', { name: /Open Work View/ }).first();
+    if (!(await o.count())) { out.none = true; } else {
+    await o.click(); await page.waitForTimeout(900);
+    for (const h of H) {
+      await page.setViewportSize({ width: 1366, height: h }); await page.waitForTimeout(500);
+      const m = () => page.evaluate(() => {
+        const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden'; };
+        const hit = (x, y) => document.elementFromPoint(x, y);
+        const stage = document.querySelector('.mathmaster-question-stage') || document.body;
+        const seen = (e) => { const b = e.getBoundingClientRect(); const x = b.left + b.width / 2; const at = (y) => { if (y < 0 || y > innerHeight) return 0; const h = hit(x, y); return h && (e.contains(h) || h.contains(e)) ? 1 : 0; }; return [at(b.top + 4), at((b.top + b.bottom) / 2), at(b.bottom - 4)].join(''); };
+        const sc = [...document.querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return /auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 3 && e.clientHeight > 150 && vis(e); }).map((e) => ({ c: String(e.className).slice(0, 50), h: e.clientHeight, more: e.scrollHeight - e.clientHeight }));
+        const subs = [...document.querySelectorAll('button')].filter((b) => vis(b) && /^submit/i.test(b.innerText)).map((b) => [b.innerText.replace(/\s+/g, ' ').slice(0, 30), Math.round(b.getBoundingClientRect().top), seen(b)]);
+        const figs = [...stage.querySelectorAll('svg,canvas')].filter((e) => vis(e) && e.getBoundingClientRect().height > 150).map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.top), seen(e)]; });
+        return { sc, subs, figs };
+      });
+      out[h] = { top: await m() }; await page.screenshot({ path: `shots/wv-${TAG}-${name}-${h}.png` });
+    } }
+  } catch (e) { out.error = e.message.slice(0, 300); await page.screenshot({ path: `shots/${TAG}-${name}-error.png` }).catch(() => {}); }
+  out.errs = errs; results[name] = out; await context.close();
+};
+const queue = [...names]; const t0 = Date.now();
+await one(queue.shift());
+await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await one(queue.shift()); }));
+await browser.close();
+writeFileSync(`wv-${TAG}.json`, JSON.stringify(results, null, 1));
+console.log((Date.now() - t0) / 1000, 's', Object.entries(results).filter(([, v]) => v.error || v.errs.length).map(([k, v]) => `${k}: ${v.error || v.errs[0]}`));
+for (const [k, v] of Object.entries(results)) console.log(k, v.none ? 'NO WORK VIEW' : H.map((h) => `[${h}] sub ${JSON.stringify(v[h]?.top.subs)} figs ${JSON.stringify(v[h]?.top.figs)} scroll ${v[h]?.top.sc.map((x) => `${x.h}+${x.more}`)}`).join(' '));
