@@ -87,6 +87,7 @@ per student taught, each time the monitor opens. "Retry all" is unchanged: it ca
 - **A refused save says so.** After 1a, a save under Dates & Classes that the rules refuse says "Only the teacher of this lesson’s first class can change which classes have it. Nothing was saved. To change only the dates, put the classes back as they were." and the editor stays open; "Review / Edit Setup" does the same. Without this, 1a would refuse in silence, so **1c must be released before 1a's rules**.
 - **A lesson keeps its classes in order.** Unticking a class and ticking it again, or "Select all", used to be able to put the other teacher's class first, and so hand them the class list under 1a.
 - **A student with no class record**, in a period a colleague teaches too, is still named in the bar as on no class roster, and is put on no teacher's roster, as today.
+- **"Release Feedback" on a Quiz or Test two teachers share** now says that the other teacher's class could not be checked, by the class's name. Today it says every assigned student has finished, without having looked at that class.
 - **The new teacher view** gets the same short list: checked in a browser. No file under `src/components/teacher/next` is changed.
 - Otherwise the root administrator sees no change. **Before the release, look in Administration for any live class with no teacher of record**: such a class disappears for every other teacher, and a district administrator who is not root sees only the classes they teach.
 - A teacher with no class sees a plain message in place of the class screens.
@@ -123,9 +124,9 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 ## Checks
 
-**All four together, as now cut, on main `c874fbe1d87f`:** STILL RUNNING. Until the results are recorded here, these patches are not gated.
+**All four together, as now cut, on main `d542afea7b2f`:** STILL RUNNING. Until the results are recorded here, these patches are not gated.
 
-- **1c:** the existing teacher journeys pass at both widths, and first load is within its baseline. Browser journeys C1 to C11 pass, as two teachers and the administrator (in-memory teacher screens; the first-hour lane's real-emulator rig was not rerun). Each new part was undone on purpose and caught, the new view's list and the shared period included. Not opened in a browser: the refusal message of "Review / Edit Setup". Giving the Library's controls the short list was **not** caught: the save works the classes out again from the full list, so nothing goes wrong.
+- **1c:** the existing teacher journeys pass at both widths, and first load is within its baseline. Browser journeys C1 to C12 pass, as two teachers and the administrator (in-memory teacher screens; the first-hour lane's real-emulator rig was not rerun). Each new part was undone on purpose and caught, the new view's list and the shared period included. Not opened in a browser: the refusal message of "Review / Edit Setup". Giving the Library's controls the short list was **not** caught: the save works the classes out again from the full list, so nothing goes wrong.
 - **1a, whole rules suite:** 446 on main's rules, 454 on the draft rules, no failures. Two tests added afterwards (a live correction of 180 students at once; the ten shared lessons) pass on both: that file is 28 of 28.
 - **1a, tests:** another teacher of the school, the second class's teacher, the older `admin` label, a district administrator at home and elsewhere, root, an unverified address, create versus update, removing the last class, six and more classes. Fourteen mutations of the condition were each caught, before the last two tests were added.
 - **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
@@ -135,7 +136,7 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
 |---|---|---|
-| `TEACHER-SEES-OWN-CLASSES` | `6fac4c4e27ce2fb9388a76bb96bcc9b92acc5a0fef1047e6e4422b19c6bfe7e1` | `13d21c1ca5a9a40a8d63268c970257e58da2a5d5` |
+| `TEACHER-SEES-OWN-CLASSES` | `67436c6cbd0bb0c0f142e8dd82d8362b87ef4fa5e4b49e399ed7fcbdd0424d45` | `993148c05d63e90e5e3daaa4a30c2b38fcaa59ed` |
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
 | `TEST-CYCLE-RECORDS-OWNER` | `ad55e31871d39a2277d2c86c2e20d51c2a57e9338a067ae644429d3e5841e1ed` | `8656941c98e1e5325e39089e0fcda7aef0b16c25` |

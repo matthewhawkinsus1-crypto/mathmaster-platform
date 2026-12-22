@@ -32,17 +32,53 @@ index 000000000..3b4ddacdb
 +]
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 new file mode 100644
-index 000000000..f87026612
+index 000000000..0a8330a7f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,44 @@
 +[
-+{"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++ {
++  "key": "079aeeb0f4783f6a",
++  "at": "+510,6",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ },
++ {
++  "key": "3ade5f269504c4f9",
++  "at": "+296",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ },
++ {
++  "key": "4aa1d1a8c62d3a64",
++  "at": "+3386",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ },
++ {
++  "key": "755b58c776a41ad8",
++  "at": "+4054",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ },
++ {
++  "key": "8788803bf1aad485",
++  "at": "+3749",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ },
++ {
++  "key": "c83d6538ee37fafa",
++  "at": "+1345,2",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ },
++ {
++  "key": "de44c224b5fc7806",
++  "at": "+3788",
++  "box": "a",
++  "what": "PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."
++ }
 +]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 new file mode 100644
@@ -176,6 +212,52 @@ index 000000000..69b3fad8e
 +[
 +{"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+new file mode 100644
+index 000000000..53ba615fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+@@ -0,0 +1,14 @@
++[
++ {
++  "key": "61024bffd66e2fb7",
++  "at": "+32",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ },
++ {
++  "key": "80215995e0ae3cf0",
++  "at": "+17",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ }
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseHold.js.json b/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseHold.js.json
+new file mode 100644
+index 000000000..9d8a9871e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseHold.js.json
+@@ -0,0 +1,20 @@
++[
++ {
++  "key": "01f17846700dad9f",
++  "at": "+108",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ },
++ {
++  "key": "04317454c697f61c",
++  "at": "+110",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ },
++ {
++  "key": "c8063c4f86a93487",
++  "at": "+116,2",
++  "box": "a",
++  "what": "The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"
++ }
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 new file mode 100644
@@ -390,7 +472,7 @@ index de57b62fe..5cbd09ade 100644
      student?.classId
        ? student.classId === classId
 diff --git a/src/App.jsx b/src/App.jsx
-index 990036f00..c8839760a 100644
+index 990036f00..7d476a1c4 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -293,6 +293,7 @@ import { forgetSessionPathCoverage } from './platform/path/pathCoverageService.j
@@ -435,6 +517,15 @@ index 990036f00..c8839760a 100644
      teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
    ) : NO_TEACHER_CONTROLS;
  
+@@ -3740,7 +3746,7 @@ function App() {
+   ] = teacherKit ? teacherKit.createDolClassControls(
+     confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
+     teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
+-    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
++    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
+   ) : NO_TEACHER_CONTROLS;
+ 
+   const [
 @@ -3779,7 +3785,7 @@ function App() {
      handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
      handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
@@ -716,6 +807,51 @@ index 9e681530f..a966b5864 100644
      const affectedAssignments = assignments
        .filter((assignment) => assignmentIsForStudent(assignment, { classId: event.classId }))
        .filter((assignment) => {
+diff --git a/src/app/teacher/controls/dolClassControls.js b/src/app/teacher/controls/dolClassControls.js
+index 52ccb8c98..094e55c7b 100644
+--- a/src/app/teacher/controls/dolClassControls.js
++++ b/src/app/teacher/controls/dolClassControls.js
+@@ -14,7 +14,7 @@ import { formatStudentName } from '../../../platform/studentName';
+ export function createDolClassControls(
+   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
+   teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
+-  setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
++  setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
+ ) {
+   const handleReleaseAssignmentFeedback = async (assignment) => {
+     if (!assignment?.id || !assignmentUsesTeacherReleasePolicy(assignment) || assignmentFeedbackWasReleased(assignment)) return;
+@@ -29,7 +29,7 @@ export function createDolClassControls(
+     });
+     const release = describeFeedbackRelease({
+       title: assignment.title,
+-      ...releaseHoldReport({ assignment, privateRecords, students: allStudents, classes, nowValue: Date.now() }),
++      ...releaseHoldReport({ assignment, privateRecords, students: allStudents, classes, allClasses, nowValue: Date.now() }),
+     });
+     const proceedWithRelease = await confirmAction({
+       title: release.title,
+diff --git a/src/app/teacher/feedbackReleaseHold.js b/src/app/teacher/feedbackReleaseHold.js
+index abf33927d..7062911fc 100644
+--- a/src/app/teacher/feedbackReleaseHold.js
++++ b/src/app/teacher/feedbackReleaseHold.js
+@@ -105,14 +105,16 @@ const list = (value) => (Array.isArray(value) ? value : []);
+  *                   read at release time; null when that read failed
+  *   students        the teacher's roster (their own classes only)
+  *   classes         the teacher's classes
++ *   allClasses      every class, only to name the ones this teacher does not teach
+  */
+-export const releaseHoldReport = ({ assignment, privateRecords = null, students = [], classes = [], nowValue = Date.now() }) => {
++export const releaseHoldReport = ({ assignment, privateRecords = null, students = [], classes = [], allClasses = classes, nowValue = Date.now() }) => {
+   const withControls = privateRecords ? teacherAssignmentView(assignment, privateRecords) : assignment;
+   const assignedClassIds = [...new Set(list(assignment?.assignedClassIds).map((id) => String(id || '').trim()).filter(Boolean))];
+   const myClassIds = new Set(list(classes).map((entry) => entry.classId).filter(Boolean));
+   const unchecked = [];
+   assignedClassIds.filter((classId) => !myClassIds.has(classId)).forEach((classId) => {
+-    unchecked.push({ classId, label: classId, reason: 'not one of your classes, so its students could not be checked' });
++    const record = list(allClasses).find((entry) => entry.classId === classId);
++    unchecked.push({ classId, label: record?.name || record?.period || 'Another class', reason: 'not one of your classes, so its students could not be checked' });
+   });
+   if (!privateRecords) {
+     assignedClassIds.filter((classId) => myClassIds.has(classId)).forEach((classId) => {
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
 index bf0fda6a9..9507085ab 100644
 --- a/src/app/teacher/gradebookTabView.jsx
@@ -1059,10 +1195,10 @@ index 000000000..c8baafb21
 +export const NO_CLASS_OF_YOUR_OWN = 'You are not the teacher of any class yet. Ask your administrator to give you your class.';
 diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 new file mode 100644
-index 000000000..4fd0cfdb2
+index 000000000..e4aced6bc
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,299 @@
 +// A COLLEAGUE'S CLASS IS NOT ON A TEACHER'S SCREENS, AGAINST THE REAL APP IN MEMORY.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -1091,6 +1227,7 @@ index 000000000..4fd0cfdb2
 +//       can give one
 +//   C11 a student with no class record, in a period a colleague teaches too, is
 +//       on no roster, and the bar says so
++//   C12 "Release Feedback" on a Quiz both teach names the colleague's class, not its id
 +//
 +// Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
 +import { mkdirSync, readFileSync } from 'node:fs';
@@ -1334,9 +1471,32 @@ index 000000000..4fd0cfdb2
 +  await shot(page, 'c11-no-roster');
 +  await context.close();
 +}
++{
++  const { context, page } = await open('&colleague=1');
++  await page.evaluate(() => {
++    const key = 'mm-teacher-workflow-harness-db-v1';
++    const db = JSON.parse(localStorage.getItem(key));
++    const lesson = db.find(([path]) => path === 'assignments/a-shared')[1];
++    lesson.sections = lesson.sections.map((section) => ({ ...section, role: 'quiz', type: 'quiz', activityRole: 'quiz', questions: (section.questions || []).map((question) => ({ ...question, activityRole: 'quiz' })) }));
++    localStorage.setItem(key, JSON.stringify(db));
++  });
++  await page.goto(`${PAGE.replace('?reset=1', '?')}&colleague=1`);
++  await page.getByRole('heading', { name: 'Instructor Dashboard' }).waitFor({ timeout: 90_000 });
++  await page.waitForTimeout(2500);
++  await go(page, 'Grades');
++  await page.locator('main').getByRole('button').and(page.locator('[aria-haspopup="listbox"]')).first().click();
++  await page.getByRole('option', { name: /Algebra I — Period 1/ }).first().click();
++  await page.waitForTimeout(1000);
++  await page.locator('main select').filter({ has: page.locator('option', { hasText: 'Shared Lesson' }) }).first().selectOption({ label: await page.locator('main option', { hasText: 'Shared Lesson' }).first().innerText() });
++  await page.getByRole('button', { name: 'Release Feedback to Students' }).click();
++  const asked = await page.getByRole('dialog').or(page.getByRole('alertdialog')).last().innerText();
++  expect('C12', asked.includes(`${NAME}: not one of your classes`) && !asked.includes(COLLEAGUE_CLASS.classId), `the question reads: ${asked}`);
++  await shot(page, 'c12-release');
++  await context.close();
++}
 +await browser.close();
 +findings.forEach((finding) => console.log(`FINDING ${finding}`));
-+console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C11 passed');
++console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C12 passed');
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
 index e1566194c..163d4ed2a 100644
@@ -1415,6 +1575,67 @@ index d57b26c50..934e1423d 100644
    return fixture;
  };
  
+diff --git a/tests/platform/feedbackReleaseHold.test.mjs b/tests/platform/feedbackReleaseHold.test.mjs
+index cfde8fb9b..1de4719af 100644
+--- a/tests/platform/feedbackReleaseHold.test.mjs
++++ b/tests/platform/feedbackReleaseHold.test.mjs
+@@ -16,7 +16,7 @@ import {
+ } from '../../src/app/teacher/feedbackReleaseHold.js';
+ import { readReleaseControls } from '../../src/app/teacher/feedbackReleaseControls.js';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+-import { executableSource, region } from './helpers/sourceContract.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
+ import { appSurfaceSource, teacherControlsSeam, teacherControlsSource } from './helpers/appScreens.mjs';
+ 
+ // Since the App split the kit also exports a teacher's control factories,
+@@ -129,12 +129,14 @@ test('(b) a private extension in a class not on screen keeps its student on the
+ 
+ test('(c) a class that could not be checked is named, and never called finished', () => {
+   const otherTeachers = quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] });
+-  const report = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, students: [student('Al', 'p1', '1', { 1: done, 2: done })], classes, nowValue: NOW });
++  const report = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, students: [student('Al', 'p1', '1', { 1: done, 2: done })], classes, allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }], nowValue: NOW });
+   assert.deepEqual(report.unchecked.map((entry) => entry.classId), ['p5-other-teacher']);
+   const release = describeFeedbackRelease({ title: 'Unit 2 Quiz', ...report });
+   assert.equal(release.confirmLabel, 'Release anyway');
+   assert.doesNotMatch(release.message, /Every assigned student has finished/);
+-  assert.match(release.message, /Not checked:\np5-other-teacher: not one of your classes/);
++  assert.match(release.message, /Not checked:\nAlgebra I — Period 5: not one of your classes/, 'by its name, never its id');
++  const unnamed = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, classes, nowValue: NOW });
++  assert.deepEqual(unnamed.unchecked.map((entry) => entry.label), ['Another class'], 'and never by its id when it has no name here');
+   // Extension records that could not be read leave every class unverified.
+   const unread = releaseHoldReport({ assignment: quiz(), privateRecords: null, students: [], classes, nowValue: NOW });
+   assert.deepEqual(unread.unchecked.map((entry) => entry.classId), ['p1', 'p3']);
+@@ -172,9 +174,25 @@ test('App asks before releasing, with the still-working list, from what the teac
+   for (const input of ['confirmAction', 'requireTeacherKit', 'allStudents', 'classes', 'setFeedbackReleaseBusyId']) {
+     assert.ok(teacherControlsSeam('createDolClassControls').parameters.includes(input), input);
+   }
+-  const handler = region(executableSource(dolControls), 'const handleReleaseAssignmentFeedback = async (assignment) => {', 'setFeedbackReleaseBusyId(assignment.id);', 'release handler');
+-  assert.match(handler, /const \{ describeFeedbackRelease, readReleaseControls, releaseHoldReport \} = requireTeacherKit\(\);[\s\S]*const privateRecords = await readReleaseControls\(\{/);
+-  assert.match(handler, /releaseHoldReport\(\{ assignment, privateRecords, students: allStudents, classes, nowValue: Date\.now\(\) \}\)/);
+-  assert.match(handler, /confirmAction\(\{\s*title: release\.title,\s*message: release\.message,\s*confirmLabel: release\.confirmLabel,\s*\}\)/);
+-  assert.match(handler, /if \(!proceedWithRelease\) return;/);
++  // The handler itself, run with a teacher who keeps the feedback held, then one who releases it.
++  const { parameters } = teacherControlsSeam('createDolClassControls');
++  for (const proceeds of [false, true]) {
++    const written = [];
++    const asked = [];
++    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
++      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
++    );
++    const given = {
++      confirmAction: async (question) => { asked.push(question); return proceeds; },
++      requireTeacherKit: () => ({ ...kit, readReleaseControls: async () => ({}) }),
++      user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
++      allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
++    };
++    // eslint-disable-next-line no-await-in-loop
++    await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
++    assert.equal(asked.length, 1);
++    assert.match(asked[0].message, /Al/, 'names who has not finished');
++    assert.match(asked[0].message, /Algebra I — Period 5: not one of your classes/, 'and the class it could not check, by its name');
++    assert.deepEqual(written.map(({ path, patch }) => [path, patch.feedbackReleased]), proceeds ? [['assignments/quiz-1', true]] : [], 'released only on a yes');
++  }
+ });
 diff --git a/tests/platform/teacherScreenClasses.test.mjs b/tests/platform/teacherScreenClasses.test.mjs
 new file mode 100644
 index 000000000..6fe046854
