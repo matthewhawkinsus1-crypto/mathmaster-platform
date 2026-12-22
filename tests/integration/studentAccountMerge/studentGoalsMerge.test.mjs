@@ -160,6 +160,25 @@ test('words that appear after the dry run, never shown, refuse the merge and not
   assert.deepEqual(await wordsOf(RETIRE), []);
 });
 
+test('the plan holds HOW MANY word documents, not only that there are some: one more, or one fewer, after the dry run refuses the merge with nothing written', { skip: SKIP }, async () => {
+  const refusedUnchanged = async (planDigest, why) => {
+    const before = await everything();
+    const refused = await call({ dryRun: false, planDigest }).then(() => null, (error) => error);
+    assert.equal(refused?.code, 'failed-precondition', why);
+    assert.match(String(refused?.message), /changed since the dry run/, why);
+    assert.deepEqual(await everything(), before, `${why}: nothing written`);
+  };
+  await seedWorld();
+  const three = await call({});
+  assert.equal(three.retiredAccount.stays.goalWords, 3);
+  await db.collection('studentGoalWords').doc('g-fourth').set(words('g-fourth', RETIRE, CLASS));
+  await refusedUnchanged(three.planDigest, '3 shown, 4 there');
+  const four = await call({});
+  assert.equal(four.retiredAccount.stays.goalWords, 4);
+  await db.collection('studentGoalWords').doc('g-fourth').delete();
+  await refusedUnchanged(four.planDigest, '4 shown, 3 there');
+});
+
 test('50 or more word documents: the dry run says nothing can be combined, states no number, and the merge refuses with nothing written', { skip: SKIP }, async () => {
   await seedWorld({ withGoals: false });
   for (let n = 0; n < 50; n += 1) {

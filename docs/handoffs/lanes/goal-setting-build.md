@@ -11,6 +11,49 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 00:04 UTC: audit TAKE on all three; S1b gains one test; the stack cut on `main` `d65260fb`
+
+**Verdict (relayed by the lanes lead):** the final recut on `09b0271d` is audit **TAKE on all three** (00:01 UTC, 22
+December), no change needed. The audit's own probes of S1b's new part held:
+- every count change after the dry run was refused with nothing written (0→1, 1→0, 3→4, 4→3, 3→49, 3→50);
+- a plan made by main's code is refused when words exist, and combines when none do (answer and digest byte for byte
+  main's);
+- 49 combines; 50 and 51 refuse whole.
+
+**One addition to S1b, test only (the lanes lead's ruling, 00:04 UTC).** The audit's mutation "the digest says only that
+there are SOME words, not how many" survived this lane's tests. The code was right; nothing pinned it. The new emulator
+test, in `tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs`: 3 word documents shown and a 4th added, then
+4 shown and one removed. Each merge is refused with today's message and nothing is written. That mutation
+(`|goalWords:some`) now turns this test alone red, 1 of 14, then restored.
+
+| Slice | Patch | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1 | `slice-patches/S1.patch` | `main` `d65260fb4b86cd62c34f55a128e2282b074ec09a` | `c19e34c6bc8ccd49ce2c8961e794517cb35f1f82` | `2889b999b2142819940425b920f2aa07f1103124` | `5018a2927edee6c7f252a0311b952c8cf78cd4f4dba80ed529494cc4846dc64f` (same bytes as audited) |
+| S1b | `slice-patches/S1b.patch` | S1 `c19e34c6bc8ccd49ce2c8961e794517cb35f1f82` | `e0a35afd5901f5302542be89ba130a174c05c846` | `015a474bf6bbe68dcc2f838c79a5f4a3064a3cf0` | `651668b63b307cf0471b97a9ef314f5c9fce69037f8f171993eac661857706d1` (new) |
+| S1c | `slice-patches/S1c.patch` | S1b `e0a35afd5901f5302542be89ba130a174c05c846` | `ee90027d49227f06b419b5b7b908b82e1d7c141d` | `702403e822f0ad784618cba08552f155d10c77ac` | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` (same bytes as audited) |
+
+- The three audited patches apply clean on `d65260fb`: trees `2889b999b214`, `58f3756d63c1`, `52c6c985426d` (the lanes
+  lead's; the first two reproduced here, S1b's before the new test was added).
+- S1b outside that one test file is byte-identical to the audited S1b (both diffs hash `ed0066ec93a41530`).
+- **S1b's row:** changes combineStudentAccounts' dry-run answer and plan digest, and one lazy admin screen; the owner's
+  Q76 condition.
+- **SWITCH-ON CONDITION, in S1b's row (before `studentGoals` goes on in any district; not before landing).** A browser
+  tab opened before S1b keeps the old dialog, and could confirm a plan whose digest includes words without drawing the
+  sentence. That is impossible while the switch is off, since no words can exist. So the switch goes on only after the
+  site carrying S1b has been out long enough for old tabs to be gone, and the admin page is reloaded before the first
+  combine.
+
+**Ran on these heads:** lint 0 on each; `ledger:switches --base <parent>` exit 0 on each, none gone, none unboxed (ON THE
+BASE notes 152, 156, 175: main's unfiled rows, plus the accepted parent rows, 4 and 23); the platform files the stack
+touches (goals, account merge, ledger, gate, request coverage) 91, 96 and 96 passed, 0 failed; the account-merge emulator
+suite 14 of 14 on S1b's code.
+**NOT re-run on `d65260fb`:** the full platform suite, the builds and first load, and the other emulator suites. By the
+ruling, a test-only commit does not repeat them. The full runs are on `09b0271d` (section 23:33 UTC); the lanes lead's own
+full run on S1b at `d65260fb` is in progress.
+
+**Order:** the lanes lead rules that S1 lands before solver-support slice 0, which is recut on it by the other lane (both
+edit `districtFeatureGate.mjs`). Nothing for this lane to do. S2 does not start.
+
 ## 2026-12-21 23:33 UTC: THE FINAL RECUT on `main` `09b0271d` (#862 merged): S1, S1b (with the Q76 sentence), S1c
 
 **Main.** `09b0271d9281757a3d7f59d4f1fd5f1f524a7c13`, tree `b1eb76fef63e` (checked). #862 merged at 20:32 UTC. The
