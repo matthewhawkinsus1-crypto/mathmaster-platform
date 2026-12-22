@@ -38,17 +38,19 @@ workflow is ever asked about.
 written for, a pull request closed or merged with a long run still going, and the day the queue
 has to be cleared by hand.
 
-**The fix (in the patch).**
+**The fix (in the patch, second cut).** The owner's ruling on Q228, 22 December: no repository
+setting is changed, so the `pull_request_target` trigger is removed.
 
-- A closed pull request's runs are found by its own branch and head commit, read from GitHub,
-  among runs that list no pull request. A run that lists another pull request's number is never
-  taken, so two pull requests on one commit stay apart (the fault #740's review found).
-- The workflow also runs on a push to main (a merge is one, and nothing blocks it) and cancels
-  the leftover runs of the pull request that push merged. It runs no test.
-- `pull_request_target` stays, for a pull request closed without merging. It works only once
-  the owner allows the event for this one file. Until then each closed pull request still shows
-  one failed "CI queue" run. **Owner's choice:** allow it (Settings → Actions, the event
-  policy, `.github/workflows/ci-queue.yml` only), or ask for the trigger to be removed.
+- The workflow runs on every push to main (a merge is one, and nothing blocks it) and by hand. It
+  runs no test.
+- On each push it sweeps the runs closed pull requests left behind: unfinished runs that list no
+  pull request, on a branch of this repository whose pull requests into main are all closed, at
+  a closed pull request's head commit. A branch with an open pull request is left alone, and a
+  run that lists any pull request is never taken, so two pull requests on one commit stay apart
+  (the fault #740's review found).
+- **Not covered:** a pull request closed without merging keeps its runs until the next push to
+  main, or until someone clears it by hand with its number. A timed sweep would bound that wait
+  with no setting; it is not in the patch (`slice-patches/ci-repair-queue.md` has the options).
 
 ## 2. CI did not stop; it was full
 
@@ -112,8 +114,8 @@ What would cut minutes, each the owner's decision and none in the patch:
 
 | File | Change |
 | --- | --- |
-| `.github/workflows/ci-queue.yml` | Also on a push to main; `pull-requests: read` |
-| `scripts/lib/ciQueue.mjs`, `scripts/ci-cancel-pr-runs.mjs` | A closed pull request's runs by branch and commit; `--merged-in <commit>` |
+| `.github/workflows/ci-queue.yml` | On a push to main and by hand only; `pull_request_target` removed; `pull-requests: read` |
+| `scripts/lib/ciQueue.mjs`, `scripts/ci-cancel-pr-runs.mjs` | A closed pull request's runs by branch and commit; `--closed`, the sweep |
 | `scripts/lib/ciQueueHealth.mjs`, `scripts/ci-queue-health.mjs` | New: stuck, or only full |
 | `tests/platform/ciPlan.test.mjs`, `ciWorkflow.test.mjs`, `ciQueueHealth.test.mjs` | The cases above; each new assertion was seen to fail with its behaviour broken |
 | `docs/ci.md`, `AGENTS.md` | The pool is 40; how the queue clears; "Is it stuck, or only full?" |
