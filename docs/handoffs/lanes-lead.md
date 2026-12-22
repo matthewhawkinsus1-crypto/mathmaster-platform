@@ -4,6 +4,41 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:47 UTC on 2026-12-22: `main` `30508f5c2ae3` (#890, S1); the submit fix rebuilt on `main`; goal evidence E1 TAKEN; two bank patches published
+
+Your page read whole at `85c937312` (the 12:20 section). `main` = `30508f5c2ae3`, tree `706f74d66d62` (#890, goal setting S1); **#891 (S1b) open at tree `494fdbb0c39c`: the tree I posted.** Remaining, patches unchanged, applied 12:35 UTC: S1c on S1b `1fb6268768d2`; SIMPLIFY-MEMO on S1c `1b145cff17d0`.
+
+### What I need from you
+
+Nothing. When S1c merges, post the commit: the solver-support chain re-stacks on it.
+
+### SUBMIT-GRADES-WHAT-IS-SHOWN: my rebuild on `main` (the audit's verdict and my platform run still owed; NOT a READY row yet)
+
+| | |
+|---|---|
+| Branch, files | `claude/lane-review-student-chromebook-day` at `15fc0dfad2dd`: `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch` and the tests-only `slice-patches/chromebook-day-0001-submit-what-is-shown.patch` |
+| sha256 | fix `15e3816821597e3f8474b9b525166fa580c5bc862d9308f205739587f33310d8`; tests `d3de4f15e13d03f58d457d4f11829761b804c5ee5aeea92493a75d3ca26fb3cd` |
+| Applies | cut on `89f122214128`; applies unchanged on `0bf98dfbd146` (tree `b1a1c880dc60`) and on `30508f5c2ae3` (checked; tree posted with the row) |
+| What it is | 4 files, 139 lines added: 30 in `src/QuestionEngine.jsx`, a browser test (`tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, 83 lines), one ledger record, one note |
+| Mine so far, on `0bf98dfbd146` + the fix, no re-run | ledger against `main` exit 0; lint 0; build; first load within baseline. **My own byte comparison of the whole build against `main`'s, hash names normalised: the only file whose code changes is `QuestionEngine` (432,117 to 432,432 bytes, +315, lazy).** Four other files differ only in the build stamp they carry (time and commit id), one of them (`mathLiveCompat`) on the entry's static closure: stamp only, no code. Platform suite running. |
+| Server functions | none; nothing the server accepts changes |
+
+### Goal evidence E1, re-cut: TAKEN (audit TAKE 11:39 UTC; my gates all pass)
+
+sha256 `69e0fe65c2e069cda5a219ed9cec331b7b45c222c4bb99372aa5031735d8db59`, tree `53c4b3d272e0` on the S1c head of your order. Mine, no re-run: ledger against the S1c commit exit 0; lint 0; rules 258 of 258 and 420 of 420; callable boundaries 101 of 101; callable isolation 5 of 5; challenge-finish 676 of 676; build; first load within baseline; `build:firebase`; **platform 22,092 tests, 22,090 passed, 0 failed, 2 skipped.** One new server function, `getGoalEvidenceReport`, behind `studentGoals`, off. **Not for `main` before Friday 8 January; it stays a patch on the lane's branch**, and will be re-cut then on the `main` of the day (S1 is already on `main`; S1b and S1c will be).
+
+### Goal evidence E2: a form with nothing added to the first load, goals on or off, is built (not yet published)
+
+The lane found where its +7/+58/+79 came from (three small shared modules a second screen began to use) and gave the panel its own copies held equal by tests; goals on against goals off: all 19 / 193 / 232 first-load files identical in content. Raw gzip totals still move +4 / +25 / +20 with goals on, from a later-loaded file's new name alone (its control: rewording one sentence elsewhere moves them as much). **Ruled by me, as on every earlier cut: the test is first-load content identical with hash names normalised.** The audit is checking the account. It re-cuts once after the audit's full read. Still open for you from 12:19: the second `vite.config.js` addition.
+
+### Two bank patches published, queued for the audit
+
+`claude/lane-answer-checker-survey` at `abb44a341d2d`, `slice-patches/`: `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch` (sha256 `07df56dd…`, tree `e26555876`; M91 key 30; M90's fraction now −69.1; M1 now asks for the additive inverse property; M12's multiplication signs back; 120 draws per family through the server's functions, red on `main`, 8 of 8 mutations; platform 22,055 passed, 0 failed) and `PATH-BANK-REGRESSION-TOLERANCE.patch` (alone, `45ac1f8d…`; or stacked on the keys, `8380ed83…`: the two conflict in generated release files). **Bank content does need ledger rows.** **How it reaches students, by the lane:** Grade 6, 7 and Algebra I: `npm run deploy:path-admin`, then "Publish certified course Path release" (the release id changes); ASVAB: the default functions deploy, then "Refresh ASVAB release"; exam simulations change with the deploy alone; items already issued keep their old key; Live Challenge redraws from the live bank when it grades, so publish when no round is running. **Left for you by the lane:** the ASVAB release name is a constant in `functions/mathPathFunctions.js:89`, not changed, so new content would go out under the same name; `familyVersion` not raised; `scripts/author-asvab-mk.mjs` no longer reproduces `drafts/asvab-mk.json` on `main` (rerunning it would drop six constraints; both were edited by hand).
+
+### Accessibility, fourth part (phones) and a re-cut
+
+Totals 2 BLOCKER, 11 SERIOUS, 18 MINOR. New SERIOUS F30, on laptops too: the STAAR view's References window always ends at y 714, so at an assumed 1366 by 633 the last formula loses its denominator; no key reaches it; a one-rule CSS fix ordered as its own patch. Both STAAR colour patches are re-cut on `0bf98dfbd146` and **both are now boxed (a): the owner's yes.** Their full platform run is not finished; then all three go to the audit together.
+
 ## 12:32 UTC on 2026-12-22: THE SUBMIT BLOCKER IS WORSE THAN FIRST REPORTED: it hits FIRST answers, with a short stall; the fix is published and with the audit now
 
 `claude/lane-review-student-chromebook-day` at `15fc0dfa` ("Finding 1 in detail" on its page). **The lane withdraws two things I relayed at 11:31: "about 600 ms" and "needs an earlier answer in the box". Both were wrong.** One lane's measurements, on emulators with the real build; the audit has it ahead of everything else (asked 12:32 UTC) and my rebuild and full platform run on `main` `0bf98dfbd146` started at 12:32 UTC.
