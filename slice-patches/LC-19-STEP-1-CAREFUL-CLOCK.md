@@ -34,6 +34,10 @@ These are estimates. No class has been timed. **A game gets longer:** ten Algebr
 - **LIVE-CHALLENGE-LEVEL-NOT-ASKED:** the clock reads the version that was issued, so a DOK 3 version gets its 90 seconds. With both, 813 such draws all did. The code applies in either order. Both add the same new record file, `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json`: the second to merge keeps both lists of entries.
 - **Sound (#899):** in the base.
 
+## On today's main (3c11bfcef)
+
+Main moved by five merges after this was cut. All the code still applies. One **record file** conflicts, `docs/plans/switch-ledger/functions/functionsCommon.js.json`, because main now has a list there too. Keep both lists in key order, then run `node scripts/switch-ledger.mjs --write-pending --prune`; the check then passes. Tried with both steps: ledger exit 0, and all 1,942 Live Challenge and ledger tests pass. The full suite was not run there.
+
 ## What ran, on this commit
 
 - **Full platform suite:** 22,115 tests, 22,113 pass, 0 fail, 2 skipped. **Lint:** exit 0.

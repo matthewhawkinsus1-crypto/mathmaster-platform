@@ -41,14 +41,14 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | Step | Patch | State |
 |---|---|---|
 | 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | cut on main `32a5b9bb4`; full suite clean; with audit ten |
-| 2, the guessing repair (LC-4) | on top of step 1 | built; full suite and planted faults running |
+| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | cut; full suite clean; with audit ten |
 | 3, a pace in place of "Time per round" | none | not started; not asked for yet |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
 
 ## Next
-- Finish step 2's gates, cut its patch, send it to audit ten. Then answer the audits.
+- Answer audit ten on both steps. Step 3 waits for the integrator's word.
 
 ## How to resume
 `git fetch origin claude/lane-live-challenge-game-design && git checkout claude/lane-live-challenge-game-design`. Read the page, then this one. To work on a step: check out its base, `git am` the patches in order, and build from there.
