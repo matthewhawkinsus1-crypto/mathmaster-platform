@@ -144,12 +144,40 @@ Raised only; nothing here is being fixed. "Finding" means a row in the tables ab
 
 ## Patches asked for by the lead
 
-Cut on main `0bf98df`, each its own file, not applied. **Both change what today's teachers see and need the owner's yes.**
+Each is its own file, not applied. Both change what today's teachers see. Exit codes are real; "first load" is compressed bytes with the file-name hashes held still.
 
-- `slice-patches/assign-to-class-dead-end.patch` (finding 2). **Do not use the file as it stands.** The first version (`629bbb7`) and the second (`8c2a434`) each made platform tests fail. A third is being checked and will replace it.
-- `slice-patches/open-administration-for-a-teacher.patch` (finding 3).
+### `slice-patches/assign-to-class-dead-end.patch` (finding 2), third version
 
-Each carries its ledger boxes and notes, and a new journey in `tests/browser/teacherWorkflow/journeys.mjs`.
+- sha256 `3d6f623687d81e8169fb41864bd56db9a3dc1eac38433b217c4f4235cfd314c4`. **Needs the owner's yes.** 4 hunks, all box a, one product file. No hunk is without a test.
+- Tree on `c874fbe1d`: `36e587c9c688a17053873b64423c2c2f91854151`. There: journeys 0 (26 of 26 in one run), build 0, budget 0, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0. Journey L red under both mutations.
+- Tree on `d542afea7`: `0700617bfad1de9c87c2f377b40f9cc6b06c6435`. There: ledger 0, lint 0, build 0, budget 0, build:firebase 0, six related test files 0 (79 of 79). The full suite and the journeys were not run again on this main.
+- First load: 0 bytes added on all three paths.
+- Do not use the first version (`629bbb7`) or the second (`8c2a434`): each made platform tests fail. No test was changed to pass.
+
+### `slice-patches/open-administration-for-a-teacher.patch` (finding 3)
+
+- sha256 `29ddb4d635283979bb978df07364ad0133f5a505022db524af328a0c7f7ed382`. The lead's audit says take it; the lead reports the owner's yes to the words (Q166), and to the added bytes only if no form adds none. The file stays as the record of what was audited.
+- It is not to be merged as it stands: it will be cut again after the integrator's slice "1c".
+- My one run of all journeys was not green (two timeouts, then green alone). The lead's audit had 26 of 26 in one run.
+- A form that adds nothing exists, below.
+
+**Forms measured on `d542afea7`, compressed bytes added to the teacher's first load (sign-in and the student's Home: 0 in every form):**
+
+| Form | Total | By file |
+|---|---|---|
+| A. As audited | +28 | TeacherHome +27, TeacherWorkspace +1 |
+| B. `TeacherWorkspace.jsx` untouched, `TeacherHome.jsx` tests `isRootAdmin` | +30 | TeacherHome +30 |
+| C. B, with one line shortened elsewhere | +33 | TeacherHome +33 |
+| D. One inline condition in `TeacherWorkspace.jsx` | +35 | TeacherHome +30, TeacherWorkspace +5 |
+| **F. The alert's own words changed, no conditional sentence** | **-16** | TeacherWorkspace +5, needsAttention -21 |
+
+Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no button. **Its words are not the ones the owner said yes to**, and everyone reads them, the administrator too (who keeps the button):
+
+- No classes. Now: "Until one exists, every screen is guessing from class period labels." Form F: "Only an administrator can create one."
+- Students on no roster. Now: "so MathMaster cannot tell which one they belong to." Form F: "so an administrator must choose which one they belong to."
+- Student page: "Your administrator manages class membership", as audited.
+
+Checked for form F: journey M 0 at both sizes, with its one wording check changed to the new words; the platform tests that name the queue or its actions 0 (288 tests). Not run: the full suite, the ledger, all journeys.
 
 ## Tests-only patch
 
