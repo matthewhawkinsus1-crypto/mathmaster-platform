@@ -858,6 +858,20 @@ runner across a real midnight.
   limit to the wait; the workflow comment names it.
 - Lint: exit 0. `ledger:switches`: clean.
 
+### The comment correction (the integrator's yes of 08:19)
+
+Audit four took MIDNIGHT-WAIT-STEP-LIMIT (row 9f05ddee2) with nothing owed. The comment it names is corrected in
+its own patch, `slice-patches/MIDNIGHT-WAIT-COMMENT.patch`:
+
+- sha256 `c205742f99756320c953477cad6ff5c9561fd9df494577926677601e3768e473`;
+- one comment line in `tests/integration/dolExtraTimeServer.test.mjs`: "at most about 25 minutes, just after
+  midnight" becomes "at most 34 minutes, begun 10 before midnight (10 + 24)". No code, timing or assertion;
+- after MIDNIGHT-WAIT-STEP-LIMIT on main `d9b7ad8b57e4`, tree `7afced414b7838259c12812fe4cb1947c234cb0e`; alone,
+  tree `de55cf0ebe8d2c888b07b6b20a155b3ba6a52fdd`.
+
+The suite itself passes 8 of 8 on the emulator, and the related platform tests 10 of 10. The ledger is clean and
+needs no record (nothing under `src/` or `functions/`).
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
