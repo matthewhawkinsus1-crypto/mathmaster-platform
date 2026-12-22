@@ -1483,7 +1483,7 @@ export default function TeacherWorkspace({
           )}
 
 
-          {teacherTab === 'classes' && (
+          {teacherTab === 'classes' && !nv?.view && (
             <div>
               <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />

@@ -99,6 +99,15 @@ const JOURNEYS = [
     await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
     await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
   }],
+  ['settings', 'Class settings: one list, and a row opens the screen that holds the setting', async (page, done) => {
+    await place(page, 'setup');
+    await tab(page, 'Class settings');
+    await page.getByText('Late Pass settings').waitFor({ timeout: WAIT });
+    if (await page.getByText('Class & Bell Schedule Settings').count()) throw new Error('the classic Schedule is drawn under the list');
+    await done('settings');
+    await page.getByRole('button', { name: /^Late Pass settings: open/ }).click();
+    await page.getByRole('heading', { name: /Points & passes/ }).first().waitFor({ timeout: WAIT });
+  }],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

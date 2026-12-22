@@ -43,3 +43,11 @@ as they are where a function only passed its arguments on, the two Late Pass
 panels Points & passes draws fetched by the new view's own screens file, and
 the name in the top bar's menu worked out there from `user`. No module gained
 an export or moved to another file of the first load.
+
+## Patch 3: Setup → Class settings
+
+Re-cut from the earlier phase 6 branch, with two changes: a district without
+the gradebook sync or a learning platform is not shown their settings, and a
+row that needs one class hands that class on as it opens the screen. The list
+reads and saves nothing. One condition in `TeacherWorkspace.jsx` is new: the
+classic Schedule stands aside for this view of the new view.
