@@ -21,7 +21,7 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
 | 2 | LOGGER-MESSAGE-KEY | `b3a2fc33ef4c` | `e62c26ef9d96` | **TAKE WITH CHANGES** | Re-cut on current main, both sides' ledger entries kept; update the district jobs suite (below) |
 | 3 | WEEKLY-PATH-FAILS-LOUD | `e98b04f40dac` | `6dd97ad61e5c` | **TAKE WITH CHANGES** | Re-cut; update the district jobs suite; two test gaps (below) |
 | 4 | CLASSROOM-TOKEN-REVOKED | `de8610e9a28e` | `6aa9087df254` | **TAKE WITH CHANGES** | Re-cut; the two Classroom stubs (below) |
-| 5 | RUNBOOKS | `457e0cb22b3d` | `60219e76dd4f` | **TAKE WITH CHANGES** | Three changes to `restore-one-student.md` (below) |
+| 5 | RUNBOOKS | `457e0cb22b3d` | `60219e76dd4f` | **TAKE WITH CHANGES** | Four changes to `restore-one-student.md` (below) |
 | 6 | DESIGNS | `9d8b134ef916` | `3ef5887497c3` | **TAKE** | Nothing. Options only; its three questions are the owner's |
 
 ### What I read and found
@@ -38,7 +38,8 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
   1. The script saves the student's record into `functions/`, inside a clone of a public repository. `.gitignore` does not cover it, and `firebase.json` would package it with a functions deploy. Save it outside the clone.
   2. The page should say what is not restored: the assignment's entries in `sectionRecoveryByAssignment`, `dolGradesByAssignment`, `classworkGradesByAssignment` and `teacherGradeOverridesByAssignment`, and the separate Recovery draft (`…-recovery`). In my run none of these came back.
   3. Say that the student should close the assignment on every device first. Not run: whether an open device writes over the restore.
-  - `rollback.md` gives the same raw rules command the release tool prints. AGENTS.md says never to use it alone, and the page does say "only together with the website".
+  4. Write the grade record and its `responseDetail` in one batch, as the app does. The script writes them one after the other, so a stop between them leaves a grade without its answers. (Raised by audit four; I confirmed it by reading both.)
+  - `rollback.md` gives the same raw rules command the release tool prints. AGENTS.md says never to use it alone, and the page does say "only together with the website". It should also say this is the one exception to that rule (audit four's point).
 - **6.** Documents only.
 
 ### The district jobs suite goes red
