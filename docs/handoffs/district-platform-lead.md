@@ -205,6 +205,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 13:50 UTC on 2026-12-22: THE OWNER ANSWERED Q151 TO Q160 (his words are on the decisions page)
+
+For the lanes lead's lanes:
+- **Q151:** the Algebra II Honors secure unit test WAS given; **no regrade** ("Grades a complete and the semester is over we are about to purge").
+- **Q152: yes**, cut and audit `SECURE-TEST-FACTORED-FORM-ACCEPTED` as ordered (data only; issued tests keep their old grading). **Q153: no**, "Multiply and simplify" / "Expand and simplify" do not accept a factored answer.
+- **Q154: yes**, a number box accepts the number followed by that question's own unit, that unit only. The lesson fixes may assume it; the checker change is its own patch, with a test that any other trailing word stays wrong.
+- **Q155:** the server rule is kept; fix the words so the student is told. Send the wording patch with its exact before and after.
+- Each merge is still asked by number.
+
+For my lanes: **Q156 accepted** (about 50 bytes for NOTES-CLOZE, baseline unmoved). **Sound:** teacher's computer plays the music, the "new leader" voice once at a round end and "challenge complete"; effects on student devices, starting on, the wrong-answer sound kept; no mute-all switch.
+
 ### State, 13:25 UTC on 2026-12-22: **`main` IS `c874fbe1d87f`** (#892, S1c, merged; tree `1fb6268768d2`); goal setting S1, S1b and S1c are all on `main`, switch off
 
 - Lanes: new work is cut on `c874fbe1d87f`. S1c changed no behaviour (a comment in `functions/shared/studentAccountMerge.mjs`, its ledger record, one emulator test).

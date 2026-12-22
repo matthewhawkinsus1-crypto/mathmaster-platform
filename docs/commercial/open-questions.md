@@ -12,12 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q151 | Lanes lead (content review, two lanes agree) | Has the Algebra II Honors secure unit test been given to students? It marks a correct factored answer wrong in 210 of 210 versions of three question families. | Only you know. If it has, a regrade is your decision. | Whether a regrade question follows. |
-| Q152 | Lanes lead | Apply the secure-test repair: list the factored form as accepted on `rationalize_binomial` and `rationalize_ratio`, data only, no grader change? | Yes. In a trial 858 right spellings became right and none of 1,170 wrong answers did. Tests already issued keep their old grading. | The repair patch's merge, asked by number. |
-| Q153 | Lanes lead | Should "Multiply and simplify" and "Expand and simplify" also accept a factored answer? | No. The prompt asks for the multiplied-out form; the rule stops a question being typed back as its own answer. | The same repair's scope. |
-| Q154 | Lanes lead (content review, row 12) | About 124 number boxes mark "375 dollars" wrong where the question names the unit. Accept a number followed by that question's own unit? | Yes, that unit only, nothing else. | The lesson fixes. |
-| Q155 | Lanes lead (Chromebook-day review) | An answer typed before the bell gets no grade if Wi-Fi was down at the bell, and the student is not told. Keep the server rule and fix the words, or change the rule? | Keep the rule for now; fix the words so the student is told. | The wording patch. |
-| Q156 | Integrator (design lane) | The notes slice adds about 50 bytes (0.05 KB) to the first load as downloaded, with its switch off; the form that adds none breaks a repository test. Accept? The baseline does not move. | Yes. You accepted 0.1 KB once, for the start-up logging fix. | NOTES-CLOZE being opened as a held draft. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
