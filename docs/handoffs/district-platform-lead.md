@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 14:15 UTC on 2026-12-22: THE OWNER WANTS ENHANCEMENTS BUILT NOW; four build lanes opened (his words are on the decisions page)
+
+| Lane | Session | Branch | Work |
+|---|---|---|---|
+| Student view frame | `session_01CM3eFkJmUHu2kvjR8HPnSv` | `claude/lane-student-view-frame` | slice 1c, then 2a, 2b, 2c; owns the frame files |
+| Student view screens | `session_01CM3eFiUxqAocezD8fXqejJ` | `claude/lane-student-view-screens` | slice 3 (Assignments), slice 4 (Home) |
+| Student view question frame | `session_01CM3eFme56eN8kB2gRupfHg` | `claude/lane-student-view-question-frame` | slice 5 with the tools sheet; a try-it page |
+| Teacher view standard | `session_01CM3eFkBPDAZEEcDqZTkrVN` | `claude/lane-teacher-view-standard` | parity page; phase 6 re-cut; section 12 items; extension re-cut; default flip cut and held |
+
+- All on `main` `c874fbe1d87f`, behind `NEW_STUDENT_VIEW` (off) or inside the opt-in teacher view; gated patches go to audit six.
+- **For the lanes lead:** these four hold the new student view (`src/platform/student/nextView`, `src/app/student`) and the new teacher view (`src/components/teacher/next`). Your SUBMIT fix in `src/QuestionEngine.jsx` is told to the question-frame lane as not to be touched. Every review lane so far drove TODAY's screens (the switch is off and no harness turned it on); a second pass through the new view is ordered when its screens exist.
+
 ### State, 14:05 UTC on 2026-12-22: #893 open as a HELD DRAFT (FIRST-REVIEW-READ, browser option; audit four: take)
 
 - Head `a99629cd9399`, tree `1eb4c6961e35` on `main` `c874fbe1d87f`; ledger clean; Q162 for its merge.
