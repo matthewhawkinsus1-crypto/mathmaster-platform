@@ -1,0 +1,52 @@
+factor | polynomialWorkshop/factorQuadratic | errors 0 warnings 0 
+   kept: {"type":"polynomialWorkshop","mode":"factorQuadratic"}
+   right answer -> wrong [["factor-pair",false]]
+   sample answer -> RIGHT [["factor-pair",true]]
+log | exponentialLogBridge/equivalentForms | errors 0 warnings 0 
+   kept: {"type":"exponentialLogBridge","mode":"equivalentForms"}
+   right answer -> wrong [["logarithm",false],["power",false]]
+   sample answer -> RIGHT [["logarithm",true],["power",true]]
+parabola | parabolaGeometryLab/features | errors 0 warnings 0 
+   kept: {"type":"parabolaGeometryLab","mode":"features"}
+   right answer -> wrong [["focus-x",false],["focus-y",false],["directrix",false],["latus-rectum",false]]
+   sample answer -> RIGHT [["focus-x",true],["focus-y",true],["directrix",true],["latus-rectum",true]]
+complex | complexPlaneLab/features | errors 0 warnings 0 
+   kept: {"type":"complexPlaneLab","mode":"features"}
+   right answer -> wrong [["magnitude",false],["conjugate-real",false],["conjugate-imaginary",false]]
+   sample answer -> RIGHT [["magnitude",true],["conjugate-real",true],["conjugate-imaginary",true]]
+sequence | sequenceExplorer/analyze | errors 0 warnings 0 
+   kept: {"type":"sequenceExplorer","mode":"analyze","sequence":{"kind":"arithmetic","firstTerm":7,"d":4}}
+   right answer -> wrong [["kind",true],["change",false],["term",false]]
+   sample answer -> RIGHT [["kind",true],["change",true],["term",true]]
+sequence2 | sequenceExplorer/analyze | errors 0 warnings 0 
+   kept: {"type":"sequenceExplorer","mode":"analyze","targetN":10}
+   right answer -> wrong [["kind",true],["change",false],["term",false]]
+   sample answer -> -
+inverse | inverseCompositionLab/inverse | errors 0 warnings 0 
+   kept: {"type":"inverseCompositionLab","mode":"inverse","f":null}
+   right answer -> -
+   sample answer -> -
+matrix | systemsWorkspace/matrix | errors 0 warnings 0 
+   kept: {"type":"systemsWorkspace","mode":"matrix"}
+   right answer -> wrong [["classification",true],["solution",false]]
+   sample answer -> RIGHT [["classification",true],["solution",true]]
+inequalities | systemsWorkspace/inequalities | errors 0 warnings 0 
+   kept: {"type":"systemsWorkspace","mode":"inequalities"}
+   right answer -> -
+   sample answer -> -
+ray | intervalNumberLine | errors 0 warnings 0 
+   kept: {"type":"intervalNumberLine","intervals":[{"min":null,"max":4,"minInclusive":false,"maxInclusive":true}],"ask":["graph"]}
+   right answer -> wrong [["graph",false]]
+   sample answer -> RIGHT [["graph",true]]
+balance | stepAlgebra | errors 0 warnings 0 
+   kept: {"type":"stepAlgebra","solveFor":null}
+   right answer -> -
+   sample answer -> -
+pair | orderedPair | errors 0 warnings 0 
+   kept: {"type":"orderedPair","answer":[6,1]}
+   right answer -> -
+   sample answer -> -
+fraction | fraction | errors 0 warnings 0 
+   kept: {"type":"fraction"}
+   right answer -> -
+   sample answer -> -

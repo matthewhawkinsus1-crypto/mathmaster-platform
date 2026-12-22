@@ -1,0 +1,51 @@
+contextInterpretation/- (m3t2l1-cw-8) silent: point [now contextInterpretation], responseMode [now contextInterpretation], quantityChoices [now contextInterpretation], quantities [now contextInterpretation], quantities.x [now contextInterpretation], quantities.y [now contextInterpretation]
+dataModelingLab/lineFit (dol3-review-q11) silent: predictionX [now dataModelingLab/lineFit], predictionTolerance [now dataModelingLab/lineFit]
+expressionMeaning/- (m3l3-cw-2) silent: none
+functionGraph/- (undefined) silent: function.m [now functionGraph], function.b [now functionGraph], table [now functionGraph], table.rows [now functionGraph], answerModel [now functionGraph], answerModel.domain [now functionGraph], answerModel.range [now functionGraph], answerModel.continuity [now functionGraph]
+graphAnalysis/- (undefined) silent: function.m [now graphAnalysis], function.b [now graphAnalysis], function.domain [now graphAnalysis]
+graphing2/pointSlope (l3-pr-6) silent: none
+graphing2/slopeIntercept (dol5-review-q05) silent: none
+graphing2/standardForm (m3t2l1-cw-3) silent: constructionPolicy [now graphing2/standardForm], constructionPolicy.requiredAnchor [now graphing2/standardForm]
+graphing2/verticalHorizontal (l3-cw-8) silent: none
+intervalNumberLine/- (m3l3-cw-5) silent: inequality [now intervalNumberLine], min [now intervalNumberLine], max [now intervalNumberLine], step [now intervalNumberLine], autoViewport [now intervalNumberLine]
+inverseCompositionLab/composition (undefined) silent: f [now inverseCompositionLab/composition], f.m [now inverseCompositionLab/composition], f.b [now inverseCompositionLab/composition], g [now inverseCompositionLab/composition], g.b [now inverseCompositionLab/composition], x [now inverseCompositionLab/composition]
+inverseCompositionLab/inverse (undefined) silent: function [now inverseCompositionLab/inverse], function.m [now inverseCompositionLab/inverse], function.b [now inverseCompositionLab/inverse], x [now inverseCompositionLab/inverse]
+linearTableWorkbench/constantRate (dol3-review-q05) silent: requiredComparisons [now linearTableWorkbench/constantRate]
+linearTableWorkbench/deriveEquation (dol3-review-q03) silent: mode [now linearTableWorkbench/constantRate], requiredComparisons [now linearTableWorkbench/deriveEquation]
+matrixLab/completeSystem (l3m-pr-9) silent: none
+matrixLab/equation (l3m-cw-7) silent: none
+matrixLab/locate (l3m-cw-1) silent: matrices.A [now matrixLab/locate], matrix [now matrixLab/locate], askDimensions [now matrixLab/locate], targets [now matrixLab/locate]
+matrixLab/operate (l3m-wu-2) silent: matrices.Nov [now matrixLab/operate], matrices.Dec [now matrixLab/operate], operation [now matrixLab/operate], left [now matrixLab/operate], right [now matrixLab/operate], resultName [now matrixLab/operate]
+matrixLab/solve (dol2r-cw-9) silent: showEquations [now matrixLab/solve]
+openSortBoard/- (dol3-review-q10) silent: minGroups [now openSortBoard], maxGroups [now openSortBoard]
+openSortBoard/controlled (a2r1-cw-2) silent: requireRationale [now openSortBoard/controlled]
+polynomialWorkshop/addSubtract (opp-cw-3) silent: none
+polynomialWorkshop/division (rfh-cw-5) silent: none
+polynomialWorkshop/factorQuadratic (fp-wu-3) silent: none
+polynomialWorkshop/factorZero (rf-p-3) silent: mode [now polynomialWorkshop/factorQuadratic]
+polynomialWorkshop/longDivision (dp-cw-3) silent: none
+polynomialWorkshop/multiplyArea (undefined) silent: none
+polynomialWorkshop/synthetic (rf-cw-1) silent: polynomial.ask [now polynomialWorkshop/synthetic]
+polynomialWorkshop/syntheticDivision (dp-cw-8) silent: none
+relationMapping/- (undefined) silent: none
+relationshipModel/- (undefined) silent: quantities [now relationshipModel], correctIndependentId [now relationshipModel], correctDependentId [now relationshipModel], answerModel [now relationshipModel], answerModel.domain [now relationshipModel], answerModel.continuity [now relationshipModel]
+representationBridge/linearMultipleRepresentations (dol3-review-q04) silent: interactionMode [now representationBridge/linearMultipleRepresentations], feedbackTiming [now representationBridge/linearMultipleRepresentations]
+responseFormats/inlineChoice (dol5-staar-q04) silent: none
+responseFormats/matchTable (dol5-staar-q05) silent: partialCredit [now responseFormats/matchTable], rowHeader [now responseFormats/matchTable]
+responseFormats/multiselect (dol5-staar-q02) silent: none
+responseFormats/tileBoxes (dol5-staar-q01) silent: none
+sequenceExplorer/fullBridge (dol3-review-q13) silent: sequence [now sequenceExplorer/fullBridge], sequence.kind [now sequenceExplorer/fullBridge], sequence.first [now sequenceExplorer/fullBridge], sequence.difference [now sequenceExplorer/fullBridge], displayCount [now sequenceExplorer/fullBridge]
+signSolutionAnalyzer/radicalCheck (sr-p-7) silent: signChart.mode [now signSolutionAnalyzer/polynomial]
+signSolutionAnalyzer/radicalSolve (sr-cw-1) silent: radicalEquation.variable [now signSolutionAnalyzer/radicalSolve], radicalEquation.outside [now signSolutionAnalyzer/radicalSolve]
+stepAlgebra/- (m3l1-cw-3) silent: equation [now stepAlgebra]
+stepAlgebra/rigorous (m3l1-wu-1) silent: none
+systemsWorkspace/algebraic (dol5-honors-q10) silent: method [now systemsWorkspace/algebraic], requireVerification [now systemsWorkspace/algebraic]
+systemsWorkspace/inequalities (m3t2l4-cw-6) silent: sourceConstraints [now systemsWorkspace/inequalities], studentBuild [now systemsWorkspace/inequalities], studentBuild.rewrite [now systemsWorkspace/inequalities], studentBuild.boundary [now systemsWorkspace/inequalities], studentBuild.lineStyle [now systemsWorkspace/inequalities], studentBuild.shading [now systemsWorkspace/inequalities], reasoning [now systemsWorkspace/inequalities], reasoning.testPoint [now systemsWorkspace/inequalities], reasoning.classifyRegion [now systemsWorkspace/inequalities], reasoning.vertices [now systemsWorkspace/inequalities], testPoint [now systemsWorkspace/inequalities], testPoint.x [now systemsWorkspace/inequalities], testPoint.y [now systemsWorkspace/inequalities]
+systemsWorkspace/linear (dol5-review-q12) silent: interaction [now systemsWorkspace/linear]
+table/- (l2-cw-9) silent: none
+transformationsLab/describe (dol2r-cw-4) silent: transformation [now transformationsLab/identify], transformation.mode [now transformationsLab/identify], function.a [now transformationsLab/describe], function.b [now transformationsLab/describe], function.h [now transformationsLab/describe], function.k [now transformationsLab/describe]
+transformationsLab/identify (dol2r-pr-3) silent: function.a [now transformationsLab/identify], function.h [now transformationsLab/identify], function.k [now transformationsLab/identify]
+transformationsLab/match (dol2r-pr-4) silent: target.a [now transformationsLab/match], target.b [now transformationsLab/match], target.h [now transformationsLab/match], target.k [now transformationsLab/match], initial [now transformationsLab/match], initial.a [now transformationsLab/match], initial.b [now transformationsLab/match], initial.h [now transformationsLab/match], initial.k [now transformationsLab/match]
+transformationsLab/plotTransform (l2-cw-1) silent: transformation [now transformationsLab/identify], transformation.mode [now transformationsLab/identify], function.a [now transformationsLab/plotTransform], function.h [now transformationsLab/plotTransform], function.k [now transformationsLab/plotTransform]
+transformationsLab/pointMap (l2-pr-10) silent: transformation [now transformationsLab/identify], transformation.mode [now transformationsLab/identify], transformation.showTransformedGraph [now transformationsLab/pointMap], function.a [now transformationsLab/pointMap], function.h [now transformationsLab/pointMap], function.k [now transformationsLab/pointMap]
+{"caught":106,"warned":1,"silent":119} tools and modes 50

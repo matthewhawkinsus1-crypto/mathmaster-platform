@@ -29,6 +29,7 @@
 2. **Graph snapping (row 43) is SHOWN in a browser** and is now BLOCKER. It keeps its number.
 3. **My Math Path banks:** all 3,337 question families read. The keys are nearly all right, but some are wrong in every version, and the checker has the same faults as in the lessons.
 4. **"Who is hit today"** is a new column in the table.
+5. **A question graded as the tool's built-in sample** (rows D1 to D11): true on main and open for any new lesson. No question reviewed here has it. The section is just above "Findings".
 
 ### What I would fix first
 
@@ -38,6 +39,73 @@
 4. **Row 8** (radical or exponent): add "as a radical" or "with a rational exponent" to 14 questions.
 5. **Row 65**: a hint on the unit review teaches a false rule, a − b for a² − b.
 6. **Row 54** and **row 55**: feedback that tells a student something false about their own answer.
+
+## A question graded as the tool's built-in sample (added 2026-12-22 15:45 UTC)
+
+**Asked by the lanes lead:** reproduce or refute the finding on `claude/lane-built-in-ai-audit` (at `2a1b28e55`), then check the reviewed content for it. All of this was run on main `d542afea7b2f`, which holds the same lessons and banks this page reviewed.
+
+**Answer: it is true, and wider than reported. No question I reviewed has it.**
+
+- **Confirmed.** When a question's numbers sit under a name the tool does not read, the student sees the tool's own sample under the teacher's prompt. The sample is what gets graded. Import and Pre-Flight give no error and no warning.
+- **Confirmed: 19 of the 93 student actions pass with no data at all.** Import refuses 26 and Pre-Flight blocks 48. I ran that lane's script for this count.
+- **Wider:** an action outside the 19 can do it too (row D9), and so can one wrong name inside a good field (rows D5, D8 and D9).
+- **The lessons, the secure tests and the Path banks: 0 questions show or grade a sample.**
+
+### What goes wrong, shown with my own questions
+
+I wrote new questions with other numbers and other wrong names than the audit lane used (`misnamed_probe.mjs`). Each went through the real import, Pre-Flight and grader. I opened rows D1 to D9 and D11 in the real question screen (`misnamed_browser.mjs`). In the eight rows where I graded both answers (D1 to D6, D8 and D9), the right answer is marked wrong and the sample's answer right.
+
+**Who is hit today:** nobody in the content reviewed here. It is open for any new lesson, pasted or written by the AI, and on an exit ticket it would cost the grade.
+
+| # | Severity | Prompt the student reads | Name used, and not read | What the tool shows | Right answer | Sample's answer |
+|---|---|---|---|---|---|---|
+| D1 | BLOCKER, SHOWN | Factor x² + 9x + 20 | `quadratic` | P(x) = x² − 5x + 6 | 4, 5 → **wrong** | −2, −3 → **right** |
+| D2 | BLOCKER, SHOWN | Rewrite 3⁴ = 81 as a logarithm | `exponential.power` | 2³ = 8 and log₂(8) | 4, 81 → **wrong** | 3, 8 → **right** |
+| D3 | BLOCKER, SHOWN | Focus, directrix and focal width of y = ¼(x − 3)² + 2 | `vertex`, `focalLength` | Vertex (1, −1), p = 2 | (3, 3), y = 1, 4 → **wrong** | (1, 1), y = −3, 8 → **right** |
+| D4 | BLOCKER, SHOWN | Modulus and conjugate of 5 + 12i | `complexNumber` | z = 3 − 4i | 13, 5 − 12i → **wrong** | 5, 3 + 4i → **right** |
+| D5 | BLOCKER, SHOWN | 7, 11, 15, 19, …: the change and the 10th term | inside `sequence`: `firstTerm`, `d`; and `n` | 1, 2, 3, 4, 5, 6, 7, and it asks for a₈ | 4, 43 → **wrong** | 1, 8 → **right** |
+| D6 | BLOCKER, SHOWN | Row reduce x + y = 5, x − y = 1 | `augmentedMatrix` | 2 1 7 / 1 −1 2 | (3, 2) → **wrong** | (3, 1) → **right** |
+| D7 | BLOCKER, screen SHOWN, not graded | Inverse of f(x) = 5x − 10 | `functionRule` | f(x) = 2x + 3 | not run | not run |
+| D8 | BLOCKER, SHOWN (no screen opened) | Read a, h and k for g(x) = 2\|x − 3\| + 1 | inside `function`: `horizontalShift`, `verticalShift` | The names are dropped, so h and k are 0 | 2, 3, 1 → **wrong** | 2, 0, 0 → **right** |
+| D9 | BLOCKER, SHOWN | Graph x ≤ 4 on a number line. **Not one of the 19** | inside `intervals`: `maxInclusive: true` | An empty number line, so nothing looks wrong | Closed circle at 4 → **wrong** | Open circle at 4 → **right** |
+| D10 | BLOCKER, screen SHOWN, not graded | Graph y > x − 4 and y < −x + 2 | `constraints` | y ≥ x + 1 and y ≤ −0.5x + 6 | not run | not run |
+| D11 | BLOCKER, SHOWN | What is ⅓ + ¼? | `fraction` | A **random** sum, a new one for each student: 4/5 + 2/5, 6/8 + 1/2 | 7/12 → **wrong** | not run |
+
+**D9 is the one to worry about.** The other screens show different numbers, so a teacher who previews the question can see the fault. The number line shows nothing until the student is marked wrong. The number line reads `minClosed` and `maxClosed`; other parts of the platform read `minInclusive` and `maxInclusive`, so an author can easily mix them.
+
+**One tool already fails safely.** "Solve 4x + 7 = 31" with a wrong name shows "This question could not be loaded … your grade is not affected". That is the behavior to copy. A teacher still gets no warning before assigning it.
+
+**How wide it is.** I took one real lesson question for each of 50 tools and modes and misnamed one data field at a time (`rename_sweep.mjs`). Of 226 such mistakes, 106 were caught, 1 gave a warning, and **119 passed silently and changed the question**. Some of the 119 only change a display setting or a tolerance. I did not grade each one. The list is in `data/rename-sweep.out.txt`.
+
+### The content already reviewed
+
+| Content | Checked | Tool questions missing data their tool replaces with a sample | Questions with data under a name the tool does not read |
+|---|---|---|---|
+| 57 lessons | 1,729 questions, 6 versions of each one whose numbers vary | **0** | **2**, harmless (below) |
+| Secure tests | All stored versions on both tests | **0**: they use plain answer boxes, no tools | 0 |
+| Path banks | 3,573 versions, 3 draws each (the one inactive question included) | **0** | **1**, already known (below) |
+
+The three questions, by id:
+
+| Question | Data not read | What the student sees and is graded on |
+|---|---|---|
+| `m3t2l4-wu-1` in T2_L4_Graphing_Inequalities_in_Two_Variables, and `m3t2l4h-wu-1` in its Honors twin. Both are warm-ups | `minInclusive: false`, `maxInclusive: false` | **Graded correctly today.** The question is always x < a, and the tool's default is an open circle, which is right. If someone changes it to x ≤ a and writes `maxInclusive: true`, it becomes row D9. **MINOR.** Proposed: rename to `minClosed` and `maxClosed` |
+| `mm_A_3C_v2_multi-feature-intercepts`, version 1, in the Algebra I Path bank | Six answer boxes, the error diagnosis among them | The graph tool shows, and the six boxes do not. The student is graded on the graph and slope only. The numbers are the right ones, not a sample. This is row M130, still SERIOUS |
+
+**Three independent ways, so that a miss in one is caught by another**
+
+1. For each tool I read in its grader which fields have a built-in replacement, then tested every question for them (`sample_fallback.mjs`).
+2. I graded each tool question through a recorder that notes every field the grader touches, at any depth, and compared that with what the author wrote (`unread_data.mjs`, `fields_missing.mjs`). What was left over is display settings, labels, and the three questions above.
+3. I opened all 698 tool questions in the lessons in the browser and searched the screen for the samples' text (`tool_screens.mjs`). Two matched, and both are meant: `q_classwork-2_2_5` in L3_Inverse_Linear_Functions and in L4_Operations_on_Functions_Composition really are about f(x) = 2x + 3.
+
+**About the table.** The audit page lists tools, modes and actions, but not the field names each tool reads. I took those from the graders. They are listed at the top of `sample_fallback.mjs`, and the lane that repairs this can use them.
+
+**Not checked**
+
+- Lessons already assigned in production, and anything a teacher has pasted or edited. No one can say from the repository whether a live lesson has this fault.
+- Path screens in a browser. For Path, ways 1 and 2 only.
+- Way 3 opened one version of each question, and covered the types that have a tool grader. The 1,031 other questions (answer boxes, figure matching, graph choices, function characteristics, tables) have no sample that I found in their code.
+- `writeGraphStory` and an ordered pair with no answer at all: they pass with no data, but I did not look at how they are graded.
 
 ## Findings
 
@@ -1000,6 +1068,10 @@ node scratch/review-content-quality/pathcheck.mjs < scratch/review-content-quali
 node scratch/review-content-quality/path_tools.mjs                            # regression two-point line; ungraded boxes
 python3 scratch/review-content-quality/secure_keys.py                         # every stored test version solved again (needs numpy)
 node scratch/review-content-quality/secure_probe2.mjs                         # factored numerators on the unit test
+node scratch/review-content-quality/sample_fallback.mjs 6                    # does any question miss data a tool replaces with a sample
+node scratch/review-content-quality/unread_data.mjs                           # data no grader reads
+node scratch/review-content-quality/misnamed_probe.mjs                        # rows D1 to D11 (screens: misnamed_browser.mjs, misnamed_grade.mjs)
+node scratch/review-content-quality/rename_sweep.mjs                          # one wrong name at a time
 node scratch/review-content-quality/snap_browser.mjs                          # graph snapping, needs the Vite dev server (see the file)
 ```
 

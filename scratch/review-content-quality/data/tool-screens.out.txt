@@ -1,0 +1,6 @@
+part 0: lessons 56, tool questions 698, seen here 137, sample text 0, problems 0
+part 1: lessons 56, tool questions 698, seen here 186, sample text 0, problems 0
+part 2: lessons 56, tool questions 698, seen here 205, sample text 1, problems 0
+   algebra2-honors-module1/L3_Inverse_Linear_Functions.json:q_classwork-2_2_5 inverseCompositionLab [f(x) = 2x + 3 ] YOUR TASK Use the inverse workspace to undo f(x)=2x+3 and observe how the graphs of f and f⁻¹ reflect across y=x. ⤢ Open Work View
+part 3: lessons 56, tool questions 698, seen here 170, sample text 1, problems 0
+   algebra2-honors-module1/L4_Operations_on_Functions_Composition.json:q_classwork-2_2_5 inverseCompositionLab [f(x) = 2x + 3 ] YOUR TASK Follow the value through both function machines and compare the two composition orders for f(x)=2x+3 and g(x)=x−4. ⤢ Ope
