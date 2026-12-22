@@ -1,0 +1,302 @@
+{
+ "schemaVersion": 5,
+ "assignment": {
+  "title": "New Tools Tour",
+  "courseId": "algebra2",
+  "folder": "Algebra II",
+  "instructionalPurpose": "lesson",
+  "gradingPurpose": "classwork"
+ },
+ "toolPolicy": {
+  "calculator": "none"
+ },
+ "variantPolicy": {
+  "mode": "shared"
+ },
+ "sections": [
+  {
+   "id": "classwork",
+   "role": "classwork",
+   "title": "Classwork",
+   "questions": [
+    {
+     "questionId": "tour-grab-1",
+     "standard": "A2.6C",
+     "alignments": [
+      {
+       "framework": "teks",
+       "code": "A2.6C",
+       "role": "primary"
+      }
+     ],
+     "prompt": "Match the target graph of a transformed absolute value function.",
+     "studentActions": [
+      "analyzeTransformations"
+     ],
+     "transformation": {
+      "mode": "match"
+     },
+     "family": "absolute",
+     "target": {
+      "a": 0.5,
+      "h": 3,
+      "k": -2
+     },
+     "initial": {
+      "a": 1,
+      "h": 0,
+      "k": 0
+     },
+     "graphBounds": {
+      "xMin": -8,
+      "xMax": 8,
+      "yMin": -8,
+      "yMax": 8
+     },
+     "dok": 2,
+     "difficultyBand": 2
+    },
+    {
+     "questionId": "sop-01",
+     "studentActions": [
+      "placeTransformedFigure"
+     ],
+     "standard": "G.3A",
+     "prompt": "Reflect triangle ABC over the y-axis. Place A′, B′ and C′.",
+     "dok": 1,
+     "difficultyBand": 1,
+     "shape": {
+      "vertices": [
+       {
+        "name": "A",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "name": "B",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "name": "C",
+        "x": 2,
+        "y": 5
+       }
+      ]
+     },
+     "moves": [
+      {
+       "type": "reflect",
+       "line": "y-axis"
+      }
+     ],
+     "questionWeight": 1
+    },
+    {
+     "questionId": "sop-04",
+     "studentActions": [
+      "writeTransformationRule"
+     ],
+     "standard": "G.3A",
+     "prompt": "Triangle ABC is translated 4 units left and 6 units down. Write the rule for the image of any point (x, y).",
+     "dok": 2,
+     "difficultyBand": 2,
+     "shape": {
+      "vertices": [
+       {
+        "name": "A",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "name": "B",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "name": "C",
+        "x": 2,
+        "y": 5
+       }
+      ]
+     },
+     "moves": [
+      {
+       "type": "translate",
+       "dx": -4,
+       "dy": -6
+      }
+     ],
+     "questionWeight": 1
+    },
+    {
+     "questionId": "sop-07",
+     "studentActions": [
+      "nameTransformations"
+     ],
+     "standard": "G.3C",
+     "prompt": "Name one move, or two in a row, that take triangle ABC onto its image.",
+     "dok": 2,
+     "difficultyBand": 3,
+     "shape": {
+      "vertices": [
+       {
+        "name": "A",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "name": "B",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "name": "C",
+        "x": 2,
+        "y": 5
+       }
+      ]
+     },
+     "moves": [
+      {
+       "type": "reflect",
+       "line": "x-axis"
+      },
+      {
+       "type": "translate",
+       "dx": -7,
+       "dy": 0
+      }
+     ],
+     "questionWeight": 1
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "role": "practice",
+   "title": "Practice",
+   "questions": [
+    {
+     "questionId": "tour-grab-2",
+     "standard": "A2.6C",
+     "alignments": [
+      {
+       "framework": "teks",
+       "code": "A2.6C",
+       "role": "primary"
+      }
+     ],
+     "prompt": "Below is the graph of y=|x|. Translate it to make the graph of y=|x+2|−4.",
+     "studentActions": [
+      "analyzeTransformations"
+     ],
+     "transformation": {
+      "mode": "match"
+     },
+     "family": "absolute",
+     "target": {
+      "a": 1,
+      "h": -2,
+      "k": -4
+     },
+     "initial": {
+      "a": 1,
+      "h": 0,
+      "k": 0
+     },
+     "graphBounds": {
+      "xMin": -8,
+      "xMax": 8,
+      "yMin": -8,
+      "yMax": 8
+     },
+     "dok": 2,
+     "difficultyBand": 2
+    },
+    {
+     "questionId": "sop-03",
+     "studentActions": [
+      "placeTransformedFigure"
+     ],
+     "standard": "G.3B",
+     "prompt": "Reflect parallelogram PQRS over the x-axis, then translate it 6 units right. Place P″, Q″, R″ and S″.",
+     "dok": 2,
+     "difficultyBand": 3,
+     "shape": {
+      "vertices": [
+       {
+        "name": "P",
+        "x": -5,
+        "y": 1
+       },
+       {
+        "name": "Q",
+        "x": -2,
+        "y": 1
+       },
+       {
+        "name": "R",
+        "x": -1,
+        "y": 4
+       },
+       {
+        "name": "S",
+        "x": -4,
+        "y": 4
+       }
+      ]
+     },
+     "moves": [
+      {
+       "type": "reflect",
+       "line": "x-axis"
+      },
+      {
+       "type": "translate",
+       "dx": 6,
+       "dy": 0
+      }
+     ],
+     "questionWeight": 1
+    },
+    {
+     "questionId": "sop-08",
+     "studentActions": [
+      "writeTransformationRule"
+     ],
+     "standard": "G.3A",
+     "prompt": "Triangle ABC is reflected over the line y = x. Write the rule for the image of any point (x, y).",
+     "dok": 2,
+     "difficultyBand": 2,
+     "shape": {
+      "vertices": [
+       {
+        "name": "A",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "name": "B",
+        "x": 5,
+        "y": 1
+       },
+       {
+        "name": "C",
+        "x": 2,
+        "y": 5
+       }
+      ]
+     },
+     "moves": [
+      {
+       "type": "reflect",
+       "line": "y=x"
+      }
+     ],
+     "questionWeight": 1
+    }
+   ]
+  }
+ ]
+}
