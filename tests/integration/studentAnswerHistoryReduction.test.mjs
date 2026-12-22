@@ -16,8 +16,10 @@
  * carries a district no other file uses, and each reduction it runs walks that
  * district only (`walkDistrict`, the scoped job walk's own filter), so every
  * count stays exact and no other file's record is touched. The scheduled job
- * (the first test) runs as shipped, unscoped, on the real clock: it reduces
- * every ended year's records in the collection. It runs under a year table
+ * (the first test) runs as shipped on the real clock: since release R6
+ * (scopeJobWalks on) its pass is scoped to the current district, so it reduces
+ * every ended year's records of that district; before R6 it was unscoped.
+ * It runs under a year table
  * of this process only (each file is its own process under node --test)
  * whose one year, 2001-02, no other file writes and which ended long ago: so
  * on any day it reduces this file's record of that year and nothing of
@@ -34,6 +36,7 @@ const require = createRequire(import.meta.url);
 const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
 const history = await import('../../functions/shared/studentAnswerHistory.mjs');
 const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../functions/shared/districtProfileData.mjs');
 // Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
 // stamping would refuse to write over, so stamping is named off for the whole file (its own process).
 let restoreTenancy;
@@ -70,7 +73,11 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
   const restore = history.standInSchoolYearEndsForTest(JOB_YEAR_ENDS);
   const jobRecord = HISTORY.doc('ahreduce-job-year');
   try {
-    await jobRecord.set(record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
+    // R6 (scopeJobWalks on as shipped): the job's pass asks only for the current district's records, so the one
+    // record the job is to reduce carries the current district, not this file's own. Its year, 2001-02, is still
+    // written by no other file, so the count stays exact; this file's other records keep this file's district and
+    // the job, scoped, does not reach them.
+    await jobRecord.set({ ...record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }), district: CURRENT_DISTRICT_ID });
     const before = await snapshot();
     await fns.reduceStudentAnswerHistory.run({});
     const after = await snapshot();

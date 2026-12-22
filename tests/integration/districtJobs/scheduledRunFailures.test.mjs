@@ -13,6 +13,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -27,6 +29,8 @@ const records = functionsRequire('./lib/scheduledRunRecord.js');
 const { getFirestore } = functionsRequire('firebase-admin/firestore');
 const db = getFirestore();
 
+/** Each job walks its own district's records (scopeJobWalks), so every seeded item carries the district. */
+const OURS = Object.freeze({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
 /** The id of the one item that fails. */
 const BOOM = 'boom';
 const past = () => new Date(Date.now() - 10 * 60 * 1000);
@@ -78,7 +82,7 @@ after(async () => {
 test('closeOverdueLiveChallengeRounds: a room that fails is counted', async () => {
   const sweep = await import('../../../functions/shared/liveChallengeServerSweep.mjs');
   await db.collection(sweep.SWEEP_SETTINGS_COLLECTION).doc(sweep.SWEEP_SETTINGS_FLAG).set({ enabled: true });
-  await db.collection('liveChallengePrivate').doc(BOOM).set({ serverSweepDueAt: past() });
+  await db.collection('liveChallengePrivate').doc(BOOM).set({ serverSweepDueAt: past(), ...OURS });
   await breakTheItem();
   const record = await recordOf('closeOverdueLiveChallengeRounds');
   assert.deepEqual([record.outcome, record.counts.examined, record.counts.failed], ['partial', 1, 1]);
@@ -86,7 +90,7 @@ test('closeOverdueLiveChallengeRounds: a room that fails is counted', async () =
 
 test('finishAccessMoves: a move that fails is counted, and still waiting', async () => {
   const accessMoves = functionsRequire('./lib/accessMoves.js');
-  await db.collection(accessMoves.ACCESS_MOVES_COLLECTION).doc(BOOM).set({ nextAtMs: 1 });
+  await db.collection(accessMoves.ACCESS_MOVES_COLLECTION).doc(BOOM).set({ nextAtMs: 1, ...OURS });
   await breakTheItem();
   const record = await recordOf('finishAccessMoves');
   assert.deepEqual([record.outcome, record.counts.failed, record.counts.waiting], ['partial', 1, 1]);
@@ -94,7 +98,7 @@ test('finishAccessMoves: a move that fails is counted, and still waiting', async
 
 test('finalizeStudentResponseCheckpoints: a Recovery that fails to turn in is counted', async () => {
   const { RECOVERY_TURN_IN_OPEN } = await import('../../../functions/shared/sectionRecoveryTurnIn.mjs');
-  await db.collection('studentResponseCheckpoints').doc(BOOM).set({ status: RECOVERY_TURN_IN_OPEN, candidateFinalizeAt: past() });
+  await db.collection('studentResponseCheckpoints').doc(BOOM).set({ status: RECOVERY_TURN_IN_OPEN, candidateFinalizeAt: past(), ...OURS });
   await breakTheItem();
   const record = await recordOf('finalizeStudentResponseCheckpoints');
   assert.deepEqual([record.outcome, record.counts.failed], ['partial', 1]);
@@ -102,7 +106,7 @@ test('finalizeStudentResponseCheckpoints: a Recovery that fails to turn in is co
 
 test('retryLiveChallengeAchievementJobs: an award job that fails is counted', async () => {
   const points = await import('../../../functions/shared/liveChallengeClassPoints.mjs');
-  await db.collection(points.JOBS_COLLECTION).doc(BOOM).set({ status: 'pending', awards: [] });
+  await db.collection(points.JOBS_COLLECTION).doc(BOOM).set({ status: 'pending', awards: [], ...OURS });
   await breakTheItem();
   const record = await recordOf('retryLiveChallengeAchievementJobs');
   assert.deepEqual([record.outcome, record.counts.failed], ['partial', 1]);
@@ -113,6 +117,7 @@ test('retryLiveChallengeAchievementJobs: a finalization effect only marked "fail
     effectsPending: true,
     finalizedAtMs: past().getTime(),
     effects: { report: 'done', classMemory: 'done', invites: 'done', warmupCredit: 'done', evidence: 'done', rewards: 'done' },
+    ...OURS,
   });
   standIn(Object.getPrototypeOf(db), 'recursiveDelete', () => async () => { throw new Error('made to fail'); });
   const record = await recordOf('retryLiveChallengeAchievementJobs');
