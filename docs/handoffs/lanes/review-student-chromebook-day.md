@@ -169,6 +169,14 @@ yet saved, and Next pressed within tens of milliseconds of time running out. `ma
 later, after its wait, and the server may by then refuse it. A page that is held up makes the moment longer. Keys not yet
 reported when time runs out are lost with and without the fix: that is finding 19.
 
+**The wider browser test**, `tests/browser/secureExamNavigation.mjs`, run on `d542afea` and on the patch (`236aa5918fce`):
+the same on both, 562 passed and 2 failed, exit 1. The two are one tool error at two sizes: the script resizes a window that
+is in full screen, which this Chromium refuses, and that journey stops there. Run from a scratch copy that leaves full screen
+first, the journey finishes, 72 passed and 2 failed (one at each size), again the same on both: leaving full screen is itself
+counted as leaving the Test, which the script then reads as a stray count. The audit's 33 failures were not the patch's:
+with `node_modules` as a link out of the checkout this machine also got "403 (Forbidden)" for files, and with a real copy got
+none.
+
 ### Finding 23 in detail
 
 Measured at 1366 by 768 on `main` `d542afea`, one student given each support in turn.
