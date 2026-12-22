@@ -1,3 +1,87 @@
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 0000000..7f94c0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"3291e480544921a1","at":"+3666","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the 'no-result' answer is returned through counted(), which writes one liveChallenge.finalRepair log line (room id, step, role, outcome) and returns the same answer unchanged; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"4514352485730ead","at":"+3655","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the 'not-finished' answer is returned through counted(): one log line, the same answer; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"626481349573364d","at":"+3687","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): closing bracket of counted(await db.runTransaction(...)): the transaction's answer is logged once and returned unchanged; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"6aefb5ba9de8fd8a","at":"+3636,14","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): in ensureLiveChallengeFinalStandings, after the sign-in, ownership and invite checks: a call with repairStep 'read' writes one log line and returns { counted: true } before the room is read, writing nothing to Firestore; counted() defined for the answers below; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"9532d9d8495efa13","at":"+3669","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the repair transaction's answer is returned through counted(): one log line, the same answer; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"a9e7b53a1bf1ba47","at":"+3664","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the 'existing' answer (the server already held the final) is returned through counted(): one log line, the same answer; from a student this is the lost delivery being counted; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeFinalRepairCount.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeFinalRepairCount.mjs.json
+new file mode 100644
+index 0000000..69ec584
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeFinalRepairCount.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"22787f8b76a46d90","at":"+1,48 (added)","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): new, loaded only by ensureLiveChallengeFinalStandings: builds the log line from a fixed vocabulary (room id cut at 128 characters, step, role, outcome or applied); no student, class, name, score or place; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/ci-repair-final-repair-count.md b/docs/plans/switch-ledger/notes/ci-repair-final-repair-count.md
+new file mode 100644
+index 0000000..64b000d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/ci-repair-final-repair-count.md
+@@ -0,0 +1,31 @@
++# Counting final-standings repairs (lane ci-repair)
++
++Slice `slice-patches/final-repair-count.patch`, on main `3c11bfcef`. Owner's yes of 2026-12-22 to Q229
++("Accept 925 and 227-230", relayed by the integrator). Design: `docs/handoffs/lanes/ci-repair.md`, section 5.
++
++All twelve hunks are box **(a)**, owner-approved. No box says "approved, and not visible", so this is the
++nearest: **nothing a student or teacher sees changes.** It is not (c), because today's district does get
++something new: log lines, and one small extra call from a screen that needed the repair's read.
++
++**What changes with every switch off.**
++
++- `ensureLiveChallengeFinalStandings` writes one `liveChallenge.finalRepair` line to the Functions log each
++  time it answers (room id, step, role, outcome). Its answers are the same objects as before.
++- A student screen that ran the repair's one server read then calls the same function once more with
++  `repairStep: "read"` and whether the read was applied. That call passes the same sign-in and invite checks,
++  logs one line, returns `{ counted: true }` before the room is read, and writes nothing to Firestore.
++- A failed report is dropped. The final is handed to the screen before the report is made.
++- A read that fails is now reported as "not applied"; the screen is left as it was, as before.
++
++**What is in a line.** Room id (already in `liveChallenge.serverFinish` and `liveChallenge.serverClose`), cut
++at 128 characters; step; role; outcome or applied. No student id, class id, name, score or place.
++
++**The tests that pin it.** `tests/platform/liveChallengeFinalStandingsRepair.test.mjs` (the report is made
++once, after the final is shown, never on a normal finish or after the screen is left, and its failure is
++dropped) and `tests/platform/liveChallengeFinalRepairCount.test.mjs` (the line's fields and nothing else; the
++early return sits after the checks and before the room is read). Both launch certifications pass with it on
++the Firestore emulator.
++
++**First load.** No first-load file changes in content; the lazy Live Challenge student chunk grows by 69
++bytes gzip. First-load files that point at it get new hashed names (audit eleven's exact count: sign-in +5
++bytes gzip, student -21, teacher -38, all from renamed files compressing differently).
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea..5283b13 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"4189190d4804b29a","at":"+1243,2","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the student screen hands the repair a report: after the repair's one server read it calls ensureLiveChallengeFinalStandings once more with repairStep 'read' and whether the read was applied; a failed call is dropped; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json
+index c172353..6b7dfe6 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"2c9913d63fbd44ec","at":"+1,107 (added)","box":"d","what":"a fix: new, loaded only by LiveChallengeStudent.jsx (a lazy chunk; the first load is byte for byte main's apart from hashed names): the two-step repair, each step at most once per room, nothing when the room's final arrives; tests/platform/liveChallengeFinalStandingsRepair.test.mjs"}
++{"key":"2c9913d63fbd44ec","at":"+1,107 (added)","box":"d","what":"a fix: new, loaded only by LiveChallengeStudent.jsx (a lazy chunk; the first load is byte for byte main's apart from hashed names): the two-step repair, each step at most once per room, nothing when the room's final arrives; tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
++{"key":"521b9daf474a84b1","at":"+44","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): the repair takes an optional report parameter; without it nothing changes; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"67beedcb6cc25d05","at":"+90,6","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): after the repair's one read the final is handed to the screen first, as before and under the same condition, then the report is made once and its failure dropped; nothing is reported after the screen is left; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"82d818cd05e8230f","at":"+26,6","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): comment only: how the repair's steps are counted; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"},
++{"key":"c2dc16be1225ee66","at":"+88","box":"a","what":"owner-approved change (owner's yes to Q229, 22 December 2026, relayed by the integrator; nothing visible to a student or teacher): a failed read now counts as a read that was not applied (reported with applied false) instead of ending silently; the screen is left as it was either way; tests/platform/liveChallengeFinalStandingsRepair.test.mjs, tests/platform/liveChallengeFinalRepairCount.test.mjs"}
+ ]
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
 index 1f4b0a7..af165b0 100644
 --- a/functions/liveChallengeFunctions.js

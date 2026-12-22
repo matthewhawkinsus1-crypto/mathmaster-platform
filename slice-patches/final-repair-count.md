@@ -1,15 +1,19 @@
-# final-repair-count.patch
+# final-repair-count.patch (second cut)
 
 From lane `claude/lane-ci-repair`, 22 December 2026, for Q229 (owner's yes relayed by the
 integrator). The design note is section 5 of `docs/handoffs/lanes/ci-repair.md`. Nothing here is
 applied to main or deployed.
 
+This cut replaces the first (sha256 `01591f3b…`, tree `15c22da0f…`) after audit eleven's one
+change: the switch-ledger records were missing. The code and tests are byte for byte the first
+cut's; this cut adds the twelve records and the lane's ledger notes.
+
 | | |
 | --- | --- |
 | Base commit | `3c11bfcefb1f3108f362378d71496c258b475c64` (main, the merge of #917) |
 | Base tree | `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b` |
-| Tree after | `15c22da0faff8056a9bd9554b8a359ac7788cc80` |
-| sha256 of the patch | `01591f3b2e02bd0924aba4e186d308ea3e11d2b944584262d9430d3129b4c872` |
+| Tree after | `13287d9736d15b1f6a5ed2640417bee81cd4f82a` |
+| sha256 of the patch | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` |
 
 Apply and check:
 
@@ -17,7 +21,7 @@ Apply and check:
 sha256sum slice-patches/final-repair-count.patch
 git checkout 3c11bfcefb1f3108f362378d71496c258b475c64
 git apply --index slice-patches/final-repair-count.patch
-git write-tree          # 15c22da0faff8056a9bd9554b8a359ac7788cc80
+git write-tree          # 13287d9736d15b1f6a5ed2640417bee81cd4f82a
 ```
 
 It changes a Cloud Function (`ensureLiveChallengeFinalStandings`), so it does nothing in real
@@ -49,7 +53,7 @@ the same sign-in and assignment checks, and it returns before the room is read.
 
 For a student nothing visible changes. A failed report is dropped and the screen is unaffected.
 
-## Files (7; 258 lines added, 7 removed)
+## Files (12; 306 lines added, 8 removed)
 
 - `src/platform/liveChallenge/challengeFinalRepair.js`: optional `report`, called once after the read.
 - `src/components/liveChallenge/LiveChallengeStudent.jsx`: wires `report` (2 lines).
@@ -57,12 +61,16 @@ For a student nothing visible changes. A failed report is dropped and the screen
 - `functions/liveChallengeFunctions.js`: logs "asked" with its outcome; accepts the "read" report.
 - `tests/integration/support/liveChallengeSimStudent.mjs`: the simulated student sends the same report.
 - `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, `tests/platform/liveChallengeFinalRepairCount.test.mjs` (new).
+- Switch ledger: four record files under `docs/plans/switch-ledger/` (twelve hunks, all box (a): owner-approved, Q229; nothing visible changes, and the notes say why it is not (c)) and `docs/plans/switch-ledger/notes/ci-repair-final-repair-count.md`.
 
 ## First-load bytes
 
 Measured with `npm run budget:exact -- --report`, built with and without the patch:
 
-- **First load: 0 bytes added.** Sign-in 133.7 KB and student home 691.0 KB gzip, the same both
+- **First load: no file changes in content.** Audit eleven's exact count, which is the one to
+  quote: sign-in +5 bytes gzip, student -21, teacher -38, all from renamed files compressing
+  differently; the lazy chunk +69 bytes gzip. My own rounded figures follow.
+- By my measure, nothing added: Sign-in 133.7 KB and student home 691.0 KB gzip, the same both
   ways; teacher home 802.1 and 802.0 KB (build noise, not this patch).
 - The change lands in the lazy `LiveChallengeStudent` chunk, loaded when a challenge opens:
   115.11 to 115.31 kB raw, 35.65 to 35.71 kB gzip (+0.20 kB raw, +0.06 kB gzip).
@@ -76,12 +84,14 @@ Measured with `npm run budget:exact -- --report`, built with and without the pat
 
 | Check | Result |
 | --- | --- |
-| Patch applies to a pristine base | yes; tree `15c22da0f…` |
-| `npm run lint` | passed |
-| `npm run test:platform` | 22,114 tests: 22,110 pass, 3 skipped, 1 fail. The failure is `testsAffected` "over past pull requests…", which fails the same on the untouched base here (shallow clone); not this patch. |
-| Tool tests (`tests/tools/*.test.mjs`) | 2,029 tests, none failed (1 skipped) |
-| `npm run test:line-graph-launch:emulator` | 4 of 4 passed, against the Firestore emulator |
-| `npm run test:live-challenge-launch:emulator` | 11 of 11 passed; its output shows the two real lines, `step: "asked"`, `outcome: "existing"` then `step: "read"`, `applied: true`, for the final the harness withholds |
+| Patch applies to a pristine base | yes; tree `13287d973…` |
+| `npm run lint` | passed (both cuts) |
+| `node scripts/switch-ledger.mjs --base 3c11bfcef --head HEAD` | second cut: exit 0, 12 hunks, all boxed |
+| Ledger and repair tests (`switchLedger*`, `liveChallengeFinal*`) | second cut: 36 of 36 |
+| `npm run test:platform` | first cut (not re-run on the second, which adds only records and notes): 22,114 tests: 22,110 pass, 3 skipped, 1 fail. The failure is `testsAffected` "over past pull requests…", which fails the same on the untouched base here (shallow clone); not this patch. |
+| Tool tests (`tests/tools/*.test.mjs`), first cut | 2,029 tests, none failed (1 skipped) |
+| `npm run test:line-graph-launch:emulator`, first cut | 4 of 4 passed, against the Firestore emulator |
+| `npm run test:live-challenge-launch:emulator`, first cut | 11 of 11 passed; its output shows the two real lines, `step: "asked"`, `outcome: "existing"` then `step: "read"`, `applied: true`, for the final the harness withholds |
 | Mutations | 7 changes to the patched code, each turned at least one test red |
 
 Not run: rules tests (no rule changes), browser workflows, a deployed function. The log line has

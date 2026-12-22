@@ -259,7 +259,8 @@ player's own document, which is per-student, so they were not used.
 
 **First-load bytes.** The screen's change is in `challengeFinalRepair.js` and the two lines that
 wire it in `LiveChallengeStudent.jsx`. Measured by building with and without the patch
-(`npm run budget:exact`): first load 0 bytes added; the lazy challenge chunk grows 0.06 kB gzip.
+(`npm run budget:exact`): no first-load file changes in content; the lazy challenge chunk grows 69 bytes gzip.
+Audit eleven's exact first-load count: sign-in +5 bytes gzip, student -21, teacher -38, from renamed files.
 `slice-patches/final-repair-count.md` has the figures and one caveat about renamed files.
 
 **What changes for a student.** Nothing visible. A screen that needed the read makes one more
@@ -275,3 +276,6 @@ certifications exercise it against the emulator in CI.
 has the tree after, the sha256 and the checks. Both launch certifications pass with it on the
 Firestore emulator, and the Live Challenge one prints the two new lines for the final it
 withholds. It counts nothing in real classes until Functions are deployed.
+
+**Second cut.** Audit eleven asked for one change: the switch-ledger records. The second cut adds
+them (twelve hunks, box (a), Q229) and the ledger notes; code and tests are unchanged.
