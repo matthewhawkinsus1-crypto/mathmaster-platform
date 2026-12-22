@@ -11,7 +11,7 @@ Every number below is this lane's own unless it says otherwise. Product code and
 | --- | --- | --- |
 | SV-0 a secure Test takes the frame away | `52fde61b8780` | **TAKE** |
 | TV-1 no navigation over a practice test | `6a615e9457ff` | **TAKE**, right after SV-0, with the owner's yes |
-| T-1 secure navigation check | `8ae4454d87a8` | Read: nothing loosened. Runs under way |
+| T-1 secure navigation check | `8ae4454d87a8` | **TAKE** (a test only) |
 | SV-3-1, 3-2, 3-3, 3-4 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725`, `3780581b15c4` | **TAKE**, the four together, with 1c |
 | SV-4-1, 4-2, 4-2b Home | `615ba8089487`, `d0ad905ecb47`, `13806370ef96` | **TAKE**, after SV-3, with 1c |
 | 05-A question frame | `6148989e9753`; for the landing order `83cf6c717284` | **TAKE**, with 05-C, 1c and 05-D |
@@ -50,7 +50,9 @@ Each time a student left, nothing was asked, no integrity event was recorded and
 - Full platform suite on the two together: 22,093 tests, 22,091 pass, 0 fail, 2 skipped. Both also apply on the newer main, `32a5b9bb4`, ledger exit 0; nothing else was rerun there.
 - TV-1 is seen by today's students, so it needs the owner's yes. The lane says it was given (Q189).
 
-**This check is now part of every student view gate.**
+**T-1, the older check of moving inside a secure Test** (`secureExamNavigation.mjs`). Tree `27fb767f80d0` matches. On main it stops early, twice: 562 pass, 2 fail, because this Chromium refuses to resize a full-screen window. With T-1, 610 pass, 0 fail, and every check main passes is still there. The old focus fault put back in the app: 2 red. No platform suite was run for it.
+
+**The check of leaving a secure Test is now part of every student view gate.**
 - SV-3 and SV-4 do not mount the frame and add no way out of a Test.
 - 1c, 05-A and 05-C change the frame or sit in it. The thirteen-patch stack below, with TV-1, passes 192 of 192. A new cut needs it again.
 
