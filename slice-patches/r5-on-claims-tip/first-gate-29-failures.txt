@@ -1,0 +1,45 @@
+# R5's first gate on the new stack: the 29 platform failures, by file. 'refusal in the output' = the case's failure
+# output holds the claim's own refusal ("This account is not assigned to a district." / permission-denied).
+
+tests/platform/assignmentAiMetering.test.mjs: 10
+  line 43: authorAssignmentWithAI: reserved, then settled to the provider's usage, one ledger line with the district and  | refusal in the output: yes
+  line 43: repairAssignmentQuestionWithAI: reserved, then settled to the provider's usage, one ledger line with the distr | refusal in the output: yes
+  line 58: authorAssignmentWithAI: the platform's kill switch is read first: paused refuses with nothing sent, unreadable | refusal in the output: yes
+  line 58: repairAssignmentQuestionWithAI: the platform's kill switch is read first: paused refuses with nothing sent, un | refusal in the output: yes
+  line 69: authorAssignmentWithAI: a district with a budget is held to it, with nothing sent; one with no budget document | refusal in the output: yes
+  line 69: repairAssignmentQuestionWithAI: a district with a budget is held to it, with nothing sent; one with no budget  | refusal in the output: yes
+  line 84: authorAssignmentWithAI: a provider failure settles what it cost (nothing), leaves nothing held, and the failur | refusal in the output: yes
+  line 84: repairAssignmentQuestionWithAI: a provider failure settles what it cost (nothing), leaves nothing held, and th | refusal in the output: yes
+  line 116: an audit write that fails after the provider has answered does not turn the spend into nothing: it is settled  | refusal in the output: yes
+  line 125: a settle that throws is tried once more; if both fail the reservation stays held, the log names it, and the te | refusal in the output: yes
+
+tests/platform/lessonDraftFunction.test.mjs: 12
+  line 108: a draft: the PDF is read, names are taken out, the model is asked once, keys the engine can check are checked, | refusal in the output: yes
+  line 140: a key the engine finds wrong goes back to the model with the exact failure, and a corrected answer is checked; | refusal in the output: yes
+  line 158: an answer that is not the required shape is asked for again; one that stays unusable fails the draft and settl | refusal in the output: yes
+  line 177: a model that fails settles what it cost (nothing), marks the import failed with a code and no text, and leaves | refusal in the output: yes
+  line 192: a file the limits refuse is refused before any money is reserved or any model is asked, and the import says wh | refusal in the output: yes
+  line 209: the size is asked before the file is read, and a missing upload is said plainly | refusal in the output: yes
+  line 220: the budget is reserved first: one that does not fit, or cannot be read, or a kill switch that cannot be read,  | refusal in the output: yes
+  line 241: whose import it is: another teacher's, another district's, a missing and a discarded one all answer not-found, | refusal in the output: yes
+  line 258: an import is drafted once: already drafted or being drafted is refused, and two calls at once cannot both reac | refusal in the output: yes
+  line 272: a draft whose process died is not stuck: a claim older than the function can run is taken again, and the money | refusal in the output: yes
+  line 289: a teacher drafts at most twenty a week, counted before the file is read; the oldest week-old draft no longer c | refusal in the output: yes
+  line 334: no student record, name, grade or accommodation can reach the model: a draft touches only the import, the spen | refusal in the output: yes
+
+tests/platform/lessonImportFunctions.test.mjs: 7
+  line 105: startLessonImport: a teacher gets one signed URL for one object under the district and the import id, and the  | refusal in the output: yes
+  line 127: startLessonImport: who is calling is checked first, then the district switch (with nothing read), then the kil | refusal in the output: yes
+  line 137: the kill switch: absent allows; false pauses; one that cannot be read, or is not true or false, refuses as una | refusal in the output: yes
+  line 161: startLessonImport: a request that is not what it should be is refused before anything is read; a teacher holds | refusal in the output: yes
+  line 180: discardLessonImport: the owner deletes the file and the content; another teacher's, another district's and a m | refusal in the output: yes
+  line 208: discardLessonImport: a file that cannot be deleted leaves the import as it was, so the teacher can try again;  | refusal in the output: yes
+  line 242: purgeExpiredLessonImports is a scheduled job that runs whatever the district's switch says | refusal in the output: NO
+
+# The one case with no refusal in its output (lessonImportFunctions.test.mjs line 242, the scheduled purge) is a
+# knock-on inside its file, not the claim and not the product: run alone on the same code, claimRequired on as
+# shipped, it passes and the job logs {"district":"tx-desoto","purged":1,"failed":0}
+#   node --test --test-name-pattern="purgeExpiredLessonImports is a scheduled job" tests/platform/lessonImportFunctions.test.mjs
+# In the whole file it runs after cases that failed part-way and left their stand-ins in place.
+# With claimRequired stood in off by name in the three files (R5's own rule for a proof whose callers carry no
+# district label), all three files pass, every assertion as it was.

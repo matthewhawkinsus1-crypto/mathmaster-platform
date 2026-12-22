@@ -8,6 +8,7 @@ b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/res
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
 870c59e29b3e073342adb4a25d9653d9070e18aac5ca2e6ee737145943479ec3  ./r5-measurement/claimRequiredStaffRecord.test.mjs
 1e52d6c3cc3fdbc860f8ad995dda8e052fb736757c28076391b122d83fc5596c  ./r5-measurement/result.txt
+5718eec929c7d73d5224b6a2af8a574b454db9873e522d62c93fd13590d8edd9  ./r5-on-claims-tip/first-gate-29-failures.txt
 babf587968f2fd4beb2dbd7fbfcbcfe09c26bcad56da2bfef1983e6e965c2fd9  ./r5-pre/R5-PRE.patch
 64d661f023d6cbf6ff5c28a290765506de4fe3fae27c04f2d4c21af3beed4ae8  ./r5-pre/README.md
 92b9d37cbad498a7d3f9752475807c7de523538ba914b74803057faed832d28f  ./r5-pre/as-shipped-on-stack.txt
