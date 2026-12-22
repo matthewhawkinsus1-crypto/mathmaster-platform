@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 01:20 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 01:50 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,7 @@ Last refreshed: 01:20 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q130 | **ACTION, open a pull request: the Final Standings guard** (your Q110). Fourth audit TAKE, nothing owed; the integrator's run on `332df10951d5`: ledger 0, lint 0, platform 21,980 passed, 0 failed. It applies unchanged on today's `main`. In 45 launch runs the fault it repairs never appeared, so it has not been exercised by a natural case. Merging is a separate question. | Yes. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
