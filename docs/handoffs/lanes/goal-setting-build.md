@@ -11,6 +11,23 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 01:16 UTC: the evidence page design corrected after the audit read it
+
+The audit read `docs/plans/2026-12-22-teacher-goal-evidence-page.md` at `a08c6a62`: sound in shape. Every change the lanes
+lead ruled (01:15 UTC) is in the text:
+- **A.** "Class work on this skill", never "I" about an assignment (its record names classes, not the teacher).
+- **B.** The results say what the rule does: "moved up, but not all the way to their goal" is only for a goal aimed at
+  Mastered; a goal ended by a combine has a stated place.
+- **C.** "As an administrator", with the limits listed: root can make themself a class's teacher (logged), PIN resets, and
+  levels already readable by administrators.
+- **D.** A copy without students groups skills chosen by fewer than 3; the browser's own Print obeys the same choice.
+- **The rest:** the strict check that already exists; a class with no teacher, a co-teacher and an unknown district
+  refused; no totals past 500 goals (so no new index; the alternative index is named) and 200 assignments as the bound;
+  question 3 completed; the typed-words collection never read; the notes box warning; the retired account's goals gone.
+
+The next section down (the first cut of the design) is replaced by this where they differ. No code. The re-cut
+after the filing still waits for the lanes lead's word.
+
 ## 2026-12-22 01:12 UTC: DESIGN for the owner: the teacher's goal evidence page (`docs/plans/2026-12-22-teacher-goal-evidence-page.md`)
 
 **The owner's answers (Q125 to Q129, 22 December):** no administrator sees goals unless the teacher shares them; the goals
