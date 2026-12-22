@@ -4,7 +4,7 @@ Newest first.
 
 ## 2026-12-22: the claim (step 1). Nothing is cut yet
 
-- **State:** 14 rows claimed, 1 row returned as a question. Waiting for the lanes lead's answer.
+- **State:** 14 rows of the walk and 4 from the lanes lead's page claimed, 1 row returned as a question. Waiting for the lanes lead's answer.
 - **The list:** `docs/handoffs/lanes/polish-walk.md` is on `claude/lane-polish-walk`, not on `claude/lane-polish-walk-two`. Row numbers below are its "No." column.
 - **Main read:** `3c11bfcef`.
 - **How each screen was reached:** the real app on the made-up school of `tests/browser/teacherWorkflow` (in-memory stand-ins, no Firebase), signed in as its teacher, today's teacher view, 1366 by 768, through the side menu. Not opened: the new teacher view, a phone, dark mode.
@@ -44,6 +44,21 @@ Newest first.
 
 Rows 147, 150 and 151 are Secure Exams. They are claimed because no other lane was given them.
 
+### Added from the lanes lead's page (gather of 21:44 UTC)
+
+Rows on these screens found by other lanes, on `docs/handoffs/lanes/polish-from-lanes-lead.md`. Read there, not reproduced by this lane unless it says so.
+
+| Found by | What | Kind | File |
+| --- | --- | --- | --- |
+| goal setting build | "0% TEKS + DOK metadata coverage" (seen here too) | words | `src/TexasStandardsDashboard.jsx` 375 |
+| teacher first hour P4 | A response's history shows a computer's time | behaviour | `src/components/teacher/StudentResponseInspector.jsx` 53 |
+| teacher first hour P11 | "No finalized canonical grade" on Grade Export | words | `src/platform/gradeTransfer/gradeTransferModel.js` 324. The same words in `functions/shared/teamsMakeupRules.mjs` 83 are the server's and are left alone |
+| accessibility P36 | Analytics rows centred under left-aligned headings | looks | `src/components/analytics/DistrictAnalyticsView.jsx` |
+
+**Not claimed, teacher first hour P19:** "67%R is not explained, not even on hover". On main the R has a hover note ("Includes a completed Practice-based Recovery…", `gradebookTabView.jsx`), read in the code. A screen without a mouse still gets nothing.
+
+Already in the claim under the walk's numbers: teacher first hour P3 (42), P5's rigor label and P12 (9), P14 (4 and 169), P23 (154); Recovery turn-in's question cards (42) and column headings (9); goal setting's grey buttons and registry words (4). Accessibility P17's eight "Details" buttons: `A11Y-D-GRADEBOOK` rewrites that same button, so it is left to that lane.
+
 ### Row 37 is a question, not a polish fix
 
 TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: with all classes, TEKS & Mastery shows levels and Analytics shows 0 evidence points and all 28 students at baseline. From reading the code, the likely cause is that decision 69 let TEKS & Mastery alone read today's lessons from their sections; Analytics still reads the older flat list. That cause is not proven by a run.
@@ -81,10 +96,19 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 
 ## Verdicts and rulings received
 
-None yet.
+- **2026-12-22, about 21:46 UTC, the lanes lead, passing on a standing instruction from the owner:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." One table shape; made-up school only; newest rows at the top; push at each new row. Rows on the lead's own page that are on these screens may be claimed with the walk's rows. A new row outside the claim is raised, not fixed, until the lead adds it.
 
-## Polish notes (raised only)
+## Polish notes
 
-- On TEKS & Mastery, headings and paragraphs are centred while tables and buttons start at the left.
-- The student profile's "This week" notes are written to the student ("Review, after how your recent work on this went") on a page only the teacher reads.
-- TEKS & Mastery shows a teacher "0% TEKS + DOK metadata coverage" under the tabs.
+Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's teacher view at 1366 by 768.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Secure Exams, from the side menu, a Test with nobody assigned | A large blue button "Open secure Test sessions for this class" above "Who is assigned · 0" | no | teacher | `src/components/teacher/TestCycleControls.jsx` | the teacher workflow school with `innerScreens=1` |
+| Secure Exams, from the side menu | "My Course Tests" starts at the left; "College & Career Simulations" below it is centred | no | teacher | `src/components/assessment/TeacherSecureExamDashboard.jsx` | the same |
+| Grades, a class, a lesson, Details for a student: the integrity box | Its labels, lists and tick box are centred one under another, with no shared edge | yes | teacher | `src/components/teacher/AssignmentGradeOverrideControls.jsx` | the teacher workflow school |
+| Grades, a class, a lesson, scrolled down | The side menu's panel stops part of the way down and leaves a tall white column beside the table | no | teacher | not looked for | the same |
+| Students, a student's name, "This week" | Notes written to the student ("This supports what you are learning right now.") on a panel only the teacher reads | yes | teacher | `src/platform/path/recommendationV2.js` 61 | the same |
+| Students, a student's name, "This week" | "Difficulty and depth: core expectation at stable band" | yes | teacher | `src/components/teacher/StudentLearningProfileView.jsx` | the same |
+| TEKS & Mastery, from the side menu | Headings and paragraphs are centred; tables and buttons start at the left | no | teacher | `src/TexasStandardsDashboard.jsx` | the same |
+| TEKS & Mastery, the line under the tabs | "0% TEKS + DOK metadata coverage" | yes | teacher | `src/TexasStandardsDashboard.jsx` 375 | the same |
