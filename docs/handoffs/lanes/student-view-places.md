@@ -206,7 +206,7 @@ slowed four times: the student performance suite's own Chromebook and phone sett
 - "Complete" is when "Second chances" is on screen. Today's Home draws in two steps, the first useful one early. The new Home draws
   its frame and nearly all of itself in one step.
 - Two builds of the same code differed by up to about 350 ms between medians of five runs, so the 178 ms is within the noise. The
-  first-assignment difference is not: eight of nine new runs were later than today's median by more than 450 ms.
+  first-assignment difference is not: all nine new runs were later than today's median by more than 450 ms.
 - With 5 Mbps and 60 ms added (this lane's setting), five Chromebook runs: first assignment 5,802 against 6,189 ms; complete 6,429
   and 6,429. Three phone runs: 5,718 against 6,361; 6,272 against 6,641.
 - **Fetching the frame and Home at the very start does not help.** Tried, as a build only: 2,939 ms against 2,884. So the time is not
