@@ -27,9 +27,9 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` (the part for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` (the part for this patch) | `b333dfd00091b4cb05b80f2af1840d430e011e7b` | `475bcbb8e3c0569570458d1746c36d78d6981b8df1252d7eeb0f88b01b07ce95` | 3 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `4c3c5d0abfce21ef273d459bbd846696c7515683` | `d55a0de41da6fde164d7517b43d9b72581cc7f7e581a65928993af2d2a59b27d` | 4 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` and `ebe544735` (the parts for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` and `ebe544735` (the parts for this patch) | `30587978ce71e7e9d645e1eec5468bcde4df502f` | `02b957093413abcb96892493d19d3aeaf6c0c0a94c7afe9b8f763be3cca13053` | 3 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `30afe02a4036841e725b58d30338083fa812fb51` | `5391e9cb8f6277e5d714af3ff8dbb3422fdedd82c6863358ffe88d68d8c8651e` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -119,7 +119,15 @@ All four pass on the final tree.
 
 These are written for the off state and pass. When the owner turns the switch on, they will need Plane Space added to a fixture or a count, the same as for any new tool: the `toolDraftSyncContract` and `enterContractSurvey` fixtures; the count of 26 tools in `accessibilityCertificationContract` and `studentFocusNotObscured`; the gates that read `toolRegistry.js` as text (`toolDraftPersistenceContract`, `serverGradingCoverageGate`, `drawnQuestionKind`); the example in `assignmentKeySplitCoverageGate`; `SERVER_GRADING_COVERAGE.md`; and `SWITCH_DEFINES` and `TOOL_DRAFT_SWITCHED_SCENES` in `tests/platform/helpers/toolDraftRender.mjs`.
 
-## What the full suite found on patch 2, and the fix
+## The lesson patch and the built app
+
+The lesson file is bundled into the app, so any change to it changes the built files. The content fixes lane's lesson patch alone changes 450 of the 783 built files against main (one data chunk, and the names of the files that point to it). With that patch in place, adding PLANE-SPACE-7-LESSON changes none: the switch-off build of (patches 1 to 6 + the content lane's patch) and of (the same + patch 7) are the same in all 783 files. The `planeSpace` blocks are dropped when the lesson is read with the switch off, before anything is bundled. So patch 7's gate compares its off build against the content lane's tree, not against main; patches 1 to 6 are compared against main.
+
+## What the full suite found, and the fixes
+
+A fourth fault came from a full run on the final tree: the move log put a label on a bare paragraph, which a screen reader does not read (`rolelessLabels.test.mjs`). The log is now a named group (patch 3).
+
+### On patch 2
 
 The first full run on patch 2's tree failed 3 of 22,117 tests. All three were real, and none was loosened:
 

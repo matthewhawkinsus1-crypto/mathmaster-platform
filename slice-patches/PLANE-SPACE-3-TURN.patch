@@ -1,4 +1,4 @@
-From 0fbb231e927d93a5a2f3a78efa3bba79cb85bc84 Mon Sep 17 00:00:00 2001
+From 57c89cb02cb7ad129fe7506a4e4b129fe81ad3f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:06:11 +0000
 Subject: [PATCH 1/3] PLANE-SPACE-3-TURN: Turn the planes, replayed and checked
@@ -862,7 +862,7 @@ index 12e4b5038..cc42eebe8 100644
 +.mm-plane-space .ps-note { margin: 4px 0; }
 diff --git a/src/tools/planeSpace/planeSpaceControls.jsx b/src/tools/planeSpace/planeSpaceControls.jsx
 new file mode 100644
-index 000000000..c3d338cd6
+index 000000000..18cb12acf
 --- /dev/null
 +++ b/src/tools/planeSpace/planeSpaceControls.jsx
 @@ -0,0 +1,123 @@
@@ -984,7 +984,7 @@ index 000000000..c3d338cd6
 +
 +/** The moves so far, in order. */
 +export const MoveLog = ({ moves }) => (
-+  <p className="ps-log" data-plane-space-log="" tabIndex={moves.length > 6 ? 0 : undefined} aria-label={`Your moves: ${moves.length} of ${TURN_LIMITS.moves}`}>
++  <p className="ps-log" data-plane-space-log="" role="group" tabIndex={moves.length > 6 ? 0 : undefined} aria-label={`Your moves: ${moves.length} of ${TURN_LIMITS.moves}`}>
 +    <strong>Moves ({moves.length} of {TURN_LIMITS.moves}): </strong>
 +    {moves.length ? moves.map((move, index) => <span key={`${index}-${moveText(move)}`} data-plane-space-move={index + 1}>{index + 1}. {moveText(move)}{index < moves.length - 1 ? '; ' : ''}</span>) : 'none yet.'}
 +  </p>
@@ -1523,7 +1523,7 @@ index 000000000..3e20327e9
 2.43.0
 
 
-From a07c50f4268b2dabd07e78c1a1f8958b409238fc Mon Sep 17 00:00:00 2001
+From 25b0ff9a1489dec8cbb341f1d04adc41e664626c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:06:26 +0000
 Subject: [PATCH 2/3] PLANE-SPACE-3-TURN: switch-ledger records and the lane's
@@ -1678,16 +1678,17 @@ index 0529bf28e..1e4818c24 100644
 2.43.0
 
 
-From b0acfb6fcd8f9a47bb206e14c382c81b3ad2f7a7 Mon Sep 17 00:00:00 2001
+From bf5ad2d268e158aa54684b30c5c758f680f5aee8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:38:05 +0000
+Date: Tue, 22 Dec 2026 23:34:32 +0000
 Subject: [PATCH 3/3] PLANE-SPACE-3-TURN: ledger records keyed against the
  patch it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
  .../switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json   | 5 ++---
- 1 file changed, 2 insertions(+), 3 deletions(-)
+ .../src/tools/planeSpace/planeSpaceControls.jsx.json         | 2 +-
+ 2 files changed, 3 insertions(+), 4 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
 index 506237836..cfb124335 100644
@@ -1722,6 +1723,15 @@ index 506237836..cfb124335 100644
  {"key":"a162867b8710034a","at":"+1","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import React, { useEffect, useRef, useState } from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"a23abc1bb6d5e58b","at":"+257,5","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -              <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Your planes meet the way the task as Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"b148cd14b3f8b8fd","at":"+94","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const turning = mode === 'turn'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
+index 0abeb8904..f2e4df05c 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f8e371cb79b529dc","at":"+1,123 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"be5f88e86f1becd2","at":"+1,123 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 -- 
 2.43.0
 

@@ -1,4 +1,4 @@
-From 2f159dd611b3f3d53034a3d6ab1c97c50b72d1dd Mon Sep 17 00:00:00 2001
+From 9f7fdfdfbef15d63d787db892de267a8f95d99b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:15:16 +0000
 Subject: [PATCH 1/4] PLANE-SPACE-4-FIT: fits 1366x768 with the app's bars;
@@ -664,7 +664,7 @@ index b69456cab..cbae4034e 100644
 2.43.0
 
 
-From ed17dec01fb8295fad048421e4a0be1cdfac35db Mon Sep 17 00:00:00 2001
+From 4a47e44d76a098f43fa4b9848302623a7fec3eda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:12 +0000
 Subject: [PATCH 2/4] PLANE-SPACE-4-FIT: one lint warning in the fit check
@@ -691,7 +691,7 @@ index f16f3f19c..6719fa88e 100644
 2.43.0
 
 
-From 79e51260199bb7d6f5b4b97c6dd5be6e8021d528 Mon Sep 17 00:00:00 2001
+From c8ff83d8b43471b79ba305d98f79467935b64bbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:13 +0000
 Subject: [PATCH 3/4] PLANE-SPACE-4-FIT: switch-ledger records and the lane's
@@ -821,9 +821,9 @@ index 000000000..b1c338ebc
 2.43.0
 
 
-From 9f73572b7251022a354f69485f870df2c3a8639f Mon Sep 17 00:00:00 2001
+From 9230053df5883679033ee0d2e4730569b504a555 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:38:08 +0000
+Date: Tue, 22 Dec 2026 23:34:35 +0000
 Subject: [PATCH 4/4] PLANE-SPACE-4-FIT: ledger records keyed against the patch
  it lands on
 

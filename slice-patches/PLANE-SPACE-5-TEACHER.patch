@@ -1,4 +1,4 @@
-From bb220a7e2a3614c35d4450469dc634caeac48f65 Mon Sep 17 00:00:00 2001
+From c372b5be5d56f484185d31fd71e918f45bff02ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
 Subject: [PATCH 1/9] PLANE-SPACE-5-TEACHER: review before assigning, and View
@@ -825,7 +825,7 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From 5f54993d6cf35a97dd51311c77ddfdd054ece5b4 Mon Sep 17 00:00:00 2001
+From 61bb5d5df10109d3967b01738afcef9d7ec3c6dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
 Subject: [PATCH 2/9] PLANE-SPACE-5-TEACHER: switch-ledger records and the
@@ -984,7 +984,7 @@ index c757463f7..3115b0917 100644
 2.43.0
 
 
-From 0d1c373eb00df93094df23b7670a1fcd8f99cc1d Mon Sep 17 00:00:00 2001
+From 9b0d0f82cc5878c832ce5750567c9df402441caf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
 Subject: [PATCH 3/9] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
@@ -1050,7 +1050,7 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From a6d7934a3c076fb40fdc4283f024cd1aa3a223f7 Mon Sep 17 00:00:00 2001
+From 0bf34febb6b2ba5786c52972473a725d9dc66a8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
 Subject: [PATCH 4/9] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
@@ -1188,7 +1188,7 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From 54f977c3f7faf063b250fe16ebc1edf7a35b4a73 Mon Sep 17 00:00:00 2001
+From eff83701dabde34f97142864c1ccba63ab057c37 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:36:50 +0000
 Subject: [PATCH 5/9] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
@@ -1415,7 +1415,7 @@ index 000000000..90f5c1c3f
 2.43.0
 
 
-From 73affe42adb02e35c1a1a84298fdd5e8dab71334 Mon Sep 17 00:00:00 2001
+From 560713d29ba1ab36c3d4aeb03ed2cf5f3f32eb3c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:43:08 +0000
 Subject: [PATCH 6/9] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
@@ -1622,7 +1622,7 @@ index 802da6873..64bc2fa9e 100644
 2.43.0
 
 
-From 37df5d3951f7657d96f5a7176cb00896d9137d14 Mon Sep 17 00:00:00 2001
+From 9ab2bacf20f3ff0b13b5a59906323c9c87c9e80c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:28:05 +0000
 Subject: [PATCH 7/9] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
@@ -1743,9 +1743,9 @@ index 64bc2fa9e..001b68724 100644
 2.43.0
 
 
-From 4c0ecf2d4a6e9a6fb260e9054a97ae9e7ff6a4b2 Mon Sep 17 00:00:00 2001
+From d1e54ace5a74c5de1ccd28446130bfedd902e53f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:28:12 +0000
+Date: Tue, 22 Dec 2026 23:34:36 +0000
 Subject: [PATCH 8/9] PLANE-SPACE-5-TEACHER: one Undo (the work bar's), the
  canvas listed for contrast themes, and the draft sweep opens the tool
 
@@ -1779,9 +1779,9 @@ index 3d647dce2..9ad640c19 100644
 2.43.0
 
 
-From 4af5cf418e65646ec9389d145464aa73369772a4 Mon Sep 17 00:00:00 2001
+From b2d92d12a958ba41b0cfcff8332df933692fe44b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:28:14 +0000
+Date: Tue, 22 Dec 2026 23:34:38 +0000
 Subject: [PATCH 9/9] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
