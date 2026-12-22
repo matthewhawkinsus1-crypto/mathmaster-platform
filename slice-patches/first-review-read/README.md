@@ -1,12 +1,21 @@
 # FIRST-REVIEW-READ: a teacher's first review note on an assignment is refused
 
-Two options, each one patch on `main` d9b7ad8b57e4 (both also apply on 73f7c5aeb7). Nothing here is applied to a branch.
+Two options, each one patch on `main` d9b7ad8b57e4 (both also apply on 0bf98dfbd146). Nothing here is applied to a branch.
 
-**Gates: still running when this page was written; not to be taken yet.**
+**Gates, 22 December 2026:**
+
+| | Ledger, lint | Rules suite | Build | Platform and tools |
+|---|---|---|---|---|
+| rules option | clean | 442 of 442 | passes | 24,060: 24,058 pass, 2 skipped, 0 fail |
+| browser option, before its inventory row (below) | clean | **438 of 439** | passes | 24,058: 24,056 pass, 2 skipped, 0 fail |
+| browser option, as in the patch | clean | 439 of 439 | not repeated | only the test files that touch the changed files: 41 of 41 |
+| on #880 | lint clean, ledger not run | 441 of 441 | not run | not run |
+
+**What the gate found in the browser option.** It adds one new list, a teacher's own review of one assignment, and the first version had not added it to the district list inventory, so "src/ has no list query on a district-checked collection that the inventory does not hold" was red. The patch now carries row 44 of the inventory, a seeded record for it, and its row in the plan. Nothing in `src/` changed after the full gate, so the build and the whole platform suite were not repeated. With the row in, the suite measures that the enforced draft accepts the list as the app sends it, without a district filter, and that nobody of another district gets the record by it. Its one existing exception, a teacher's own sign-in carrying another district's claim, still holds.
 
 | Patch | Tree after it | sha256 |
 |---|---|---|
-| `option-browser.patch` | `24bc8da674513786c441f0e953509c494f5e63d5` | `bc6d7ba62a808cc75e9e1291bed3a62aded26bb1caf28ba417e6fc793bf5df4b` |
+| `option-browser.patch` | `5e63ded20797bb8883594efdf8c2b9c4c94c26a9` | `306214a926ae7a546087ecc8238502a6efae72974310623b58acb0a31007efbb` |
 | `option-rules.patch` (rules in force, and the district draft) | `9144fea8c53ebdb2088e876995aa8788aaaa7a5f` | `632dea466194f5029e6424d51eadbfe7f3c5a30a34d4e19ae161b69d19866c2d` |
 | `on-880-promoted-rules.patch`, on #880's head 7f193d5c404e | `627d242c6ba51b82a868d362c2cec99ad2b41109` | `427ce19141553f49ab07548b44b679bacfadae47baed1a168a22b71d3b3e6da6` |
 
