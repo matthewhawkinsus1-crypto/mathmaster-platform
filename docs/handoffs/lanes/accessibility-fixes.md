@@ -5,8 +5,8 @@ Branch `claude/lane-accessibility-fixes`, base `main` `d542afea7b2f`. The access
 
 ## Duplicate check, before any fix (22 December 2026)
 
-The review's own probes, run on `d542afea7b2f`: all seven still fail (F1, F2, F3, F4, F5, F8, F21). The rest were checked by
-reading the code at the place the review names. **Nothing in the list has been fixed on `main`.** The view branches were read
+The review's own probes, run on `d542afea7b2f`: all seven still fail (F1, F2, F3, F4, F5, F8, F21). For the rest,
+`src/` differs from the reviewed commit in six files, none at a line the review names. **Nothing in the list has been fixed on `main`.** The view branches were read
 at `student-view-frame` `b199454be`, `-screens` `d73d6f775`, `-question-frame` `e3c67fb75`, `teacher-view-standard` `78350547c`.
 
 ### Already has a patch, waiting for the owner or an audit: not mine
