@@ -2,6 +2,14 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-22, night: the parent login is designed (section 8)
+
+- **Asked by:** the owner's yes to Q236. Design only; building waits for his approval of the design (PA17).
+- **Done:** section 8 of the design page: what a parent sees, sign-in, the district's list, changes such as a move or a court order, safety, how it sits on district separation, the integrator's list, the data map, slices L1 to L6 and tests. Sections 1 to 7 keep their numbers.
+- **Estimate:** 30 to 42 build days, up from 25 to 35, because the two-district rehearsal and Spanish are now counted.
+- **Read from:** `main` at `870b3d781`.
+- **Not run:** no tests, build, emulator, browser or email trial.
+
 ## 2026-12-22, later: sections 6 and 7 rewritten for the parent-login research
 
 - **Read whole:** `docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`.
@@ -34,11 +42,13 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Verdicts and rulings received
 
+**2026-12-22, about 23:42 UTC, the lanes lead, relaying Q236.** Checked against `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2` at `2b3c6356bcf5`. The owner, about 23:24 UTC: "Merge 926,927,928. Accept 236-243 and lc21-23". Recorded there: "**Q236**: a view-only parent login is designed now, alongside district separation; design only, building waits for his approval of the design." The lead adds: keep PA10 to PA12 as open questions.
+
 **2026-12-22, about 22:45 UTC, the lanes lead, relaying the owner's answers.** Checked against `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`. The owner, about 22:20 UTC: "Accept 231-235", to "Accept my recommendations on Q231 to Q235?". For this lane:
 
 - **Q231:** the legal research on §26.006(e); "if the answer is yes, parent logins move to the front". Done; it says plan as if covered, medium confidence.
 - **Q232:** the goal box sentence above, before goals are switched on.
-- **Q236, open with the owner:** whether parent logins move up now.
+- **Q236, open with the owner at that time:** whether parent logins move up now. (Answered yes, above.)
 - **This lane:** change sections 6 and 7 to fit the research; build nothing on parent logins; keep security matters out of every pushed page.
 
 **2026-12-22, about 21:43 UTC, the lanes lead** (on commit `16cace768`):
@@ -52,9 +62,11 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-In section 7 of the design, each with a recommendation. **Q236** is with the owner. Still open: PA1 to PA6, PA8 and PA9, with PA1 and PA8 changed, and new PA10 to PA12. PA7 became Q231. The wording half of PA5 is settled by Q232.
+In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design.
 
 ## Needed from the integrator, only if PA9 is a yes
+
+(For the login, only if PA17 is a yes: the list by file is in section 8.)
 
 By file: `functions/shared/districtFeatures.mjs`, `src/platform/district/districtProfile.js`, and the student page under `src/components/teacher/next/`. Also a ruling on the switch: `districtProfile.js` is in the teacher's first load, so an "off" switch there adds bytes. No file has been touched.
 
