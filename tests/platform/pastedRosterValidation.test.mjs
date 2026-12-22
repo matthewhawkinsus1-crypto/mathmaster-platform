@@ -134,3 +134,8 @@ test('a name already on the roster under another ID: the row stays ready and say
   assert.equal(rows[3].warning, undefined, 'a combined record is not a second student');
   assert.equal(rows[4].warning, undefined, 'both parts must match');
 });
+
+test('spacing inside a name does not hide a namesake', () => {
+  const students = [{ studentId: '1500100', sisStudentId: '1500100', firstName: 'Mary Ann', lastName: 'Lee' }];
+  assert.match(previewOf('1500900\tMary  Ann\tLee', students)[0].warning, /\(ID 1500100\)/);
+});
