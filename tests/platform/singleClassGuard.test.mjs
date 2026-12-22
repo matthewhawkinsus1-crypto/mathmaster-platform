@@ -161,7 +161,6 @@ const PINNED_FILES = Object.freeze([
   'src/components/teacher/TeacherAssignmentPdfDialog.jsx',
   'src/components/teacher/next/FamiliesFailureNotices.jsx',
   'src/components/teacher/next/NewTeacherHome.jsx',
-  'src/components/teacher/next/PointsAndPasses.jsx',
   'src/components/teacher/next/TeacherTopBar.jsx',
   'src/components/teacher/next/ToReview.jsx',
   'src/livePresence.js',

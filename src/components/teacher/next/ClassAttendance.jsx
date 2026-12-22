@@ -23,6 +23,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
 import { DAY_MARK, DAY_MARKS, dayCounts, dayMarkOf, storedMarkFor } from '../../../platform/teacher/nextView/attendanceModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import ChooseClass from './ChooseClass.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -176,7 +177,7 @@ export default function ClassAttendance({
         </section>
       )}
 
-      {!classRecord ? <p className="tn-empty">Choose a class in the top bar to see its marks.</p> : (
+      {!classRecord ? <ChooseClass classes={classes} onSelectClass={nv.setActiveClass}>Choose a class to see its marks.</ChooseClass> : (
         <section aria-labelledby="tn-att-day" className="tn-needs">
           <div className="tn-att__day">
             <h3 id="tn-att-day" className="tn-needs__title">{isToday ? 'Today, ' : ''}{dayWords(dateKey)}</h3>

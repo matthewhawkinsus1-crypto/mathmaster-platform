@@ -16,12 +16,13 @@ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
 import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
 import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import ChooseClass from './ChooseClass.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 export default function GradebookGrid({
   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
-  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null,
+  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, classes = [], onSelectClass = null,
 }) {
   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
   // The marking period shown: the one the teacher chose here, else the current one. Not
@@ -59,7 +60,7 @@ export default function GradebookGrid({
     return (
       <div className="tn-home">
         <h2 className="tn-home__title">Class grid</h2>
-        <p className="tn-empty">The grid shows one class. Choose a class in the top bar.</p>
+        <ChooseClass classes={classes} onSelectClass={onSelectClass}>The grid shows one class. Choose a class.</ChooseClass>
       </div>
     );
   }

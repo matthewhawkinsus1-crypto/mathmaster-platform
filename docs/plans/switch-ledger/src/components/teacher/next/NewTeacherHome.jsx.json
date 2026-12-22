@@ -1,4 +1,5 @@
 [
+{"key":"191d43010215f1f8","at":"+161,2","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
 {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
 {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
@@ -6,6 +7,7 @@
 {"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
 {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
 {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"837aa6ef1b9c93e1","at":"+204,9","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
 {"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
 {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"9e5630a972d6d92c","at":"+347","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},

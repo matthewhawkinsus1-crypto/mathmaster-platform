@@ -214,7 +214,7 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
       title: `${unplaced} student${unplaced === 1 ? ' is' : 's are'} not on any class roster`,
       studentId: null,
       studentIds: unplacedIds,
-      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'An administrator can give them a class'} and they will appear again`,
+      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again`,
       // Only a root administrator has Administration; for anyone else the button would do nothing.
       ...(isRootAdmin ? { action: 'Administration', target: { administration: true } } : { action: 'Open Students', target: { tab: 'students', allClasses: true } }),
     });

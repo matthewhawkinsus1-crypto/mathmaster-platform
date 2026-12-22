@@ -82,6 +82,31 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['firstHour', 'First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true }).click();
+    await page.locator('.tn-grid__head').first().waitFor({ timeout: WAIT });
+    if (!/Algebra II — Period 3/.test(await page.locator('.tn-class__select').evaluate((select) => select.selectedOptions[0].textContent))) throw new Error('the top bar kept another class');
+    const cut = await page.locator('.tn-grid__head').evaluateAll((heads) => heads.filter((head) => head.scrollHeight > head.clientHeight + 1).map((head) => head.textContent));
+    if (cut.length) throw new Error(`cut: ${cut.join('; ')}`);
+    await done('first-grid');
+    await page.locator('.tn-class__select').selectOption({ label: 'All classes' });
+    await place(page, 'class');
+    await tab(page, 'Attendance');
+    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra I — Period 5', exact: true }).click();
+    await page.locator('.tn-att__row').first().waitFor({ timeout: WAIT });
+    await place(page, 'home');
+    const note = page.getByRole('note').filter({ hasText: 'is in session, so Home shows it' });
+    await note.waitFor({ timeout: WAIT });
+    if (!/The class at the top is Algebra I — Period 5/.test(await note.innerText())) throw new Error(await note.innerText());
+    await done('first-elsewhere');
+    await page.emulateMedia({ media: 'print' });
+    for (const menu of ['.tn-rail', '.tn-top']) if (await page.locator(menu).isVisible()) throw new Error(`${menu} is printed`);
+    await page.emulateMedia({ media: null });
+    await note.getByRole('button', { name: 'Open Algebra I — Period 5' }).click();
+    await note.waitFor({ state: 'detached', timeout: WAIT });
+  }, BASE.replace('&p3Over=1', '')],
   ['homeFetch', 'Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection', async (page, done) => {
     const asked = [];
     page.on('request', (request) => { if (/\/src\/TeacherHome\.jsx/.test(request.url())) asked.push(request.url()); });
@@ -109,7 +134,7 @@ const JOURNEYS = [
   ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
     await place(page, 'class');
     await tab(page, 'Attendance');
-    await page.getByText('Choose a class in the top bar to see its marks.').waitFor({ timeout: WAIT });
+    await page.getByText('Choose a class to see its marks.').waitFor({ timeout: WAIT });
     const back = page.locator('.tn-needs__row', { hasText: 'missed the last class day' });
     await back.waitFor({ timeout: WAIT });
     await chooseClass(page, 'c-alg2-p3');
@@ -167,6 +192,8 @@ const JOURNEYS = [
     const mean = rows.reduce((sum, height) => sum + height, 0) / rows.length;
     if (mean > (phone ? 115 : 84)) throw new Error(`a row is ${Math.round(mean)} px high on average`);
     await settleForAudit(page);
+    // The class's live statuses arrive after the lesson: until then every student is listed as not started.
+    if (!phone) await page.waitForFunction(() => document.documentElement.scrollHeight / window.innerHeight <= 2, null, { timeout: WAIT }).catch(() => {});
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
     await done('strip');
@@ -336,6 +363,8 @@ const runOne = async ([id, says, run, address = BASE], viewport, scheme) => {
   const unimplemented = watchUnimplementedCallables(page);
   const done = async (name) => {
     await settleForAudit(page);
+    // A message still fading in is measured at the colour it ends on.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((entry) => Number.isFinite(entry.effect?.getComputedTiming().endTime)).map((entry) => entry.finished)));
     if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) findings.push(`${at}: ${name} scrolls sideways`);
     const audit = await auditAccessibility(page, { name, viewport: String(viewport.width) });
 Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: axe ${entry.ruleId}: ${entry.help} ${JSON.stringify(entry.examples.slice(0, 2).map((node) => node.html))}`));

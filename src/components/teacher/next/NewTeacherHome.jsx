@@ -158,6 +158,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     );
   }
 
+  const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
+  const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
   const lessons = current
     ? projectClassLessons({
@@ -199,7 +201,15 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           ))}
         </nav>
       ) : (
-        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
+        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>{hasClass ? 'No classes meet today.' : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
+      )}
+
+      {/* Home follows the bell, so it can run another class than the one chosen at the top: said, with the way to that one. */}
+      {elsewhere && (
+        <p className="tn-elsewhere" role="note">
+          <span><strong>{current.name}</strong> is in session, so Home shows it. The class at the top is {elsewhere.name || elsewhere.period}.</span>
+          <button type="button" className="tw-link" onClick={() => onOpenTab('classesWorkspace', { classId: elsewhere.classId, classPeriod: elsewhere.period || null })}>Open {elsewhere.name || elsewhere.period}</button>
+        </p>
       )}
 
       {current && roomModel && (

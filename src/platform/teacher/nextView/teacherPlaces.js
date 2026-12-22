@@ -220,6 +220,9 @@ export const orderClassesForChooser = (classes = []) => {
   };
 };
 
+/** One class of the list, as the chosen class the workspace keeps. */
+export const classChoice = (entry) => ({ classId: entry.classId, classPeriod: entry.period || null });
+
 /**
  * The class a screen that answers for one class only (Weekly Path, Pacing:
  * app/screenScopes.js `allowAllClasses: false`) opens on when none is chosen:
@@ -236,5 +239,5 @@ export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
   if (activeClassId || !ONE_CLASS_TABS.includes(tabId)) return null;
   const ordered = orderClassesForChooser(classes);
   const first = ordered.classes[0] || ordered.testClasses[0] || null;
-  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
+  return first ? classChoice(first) : null;
 };

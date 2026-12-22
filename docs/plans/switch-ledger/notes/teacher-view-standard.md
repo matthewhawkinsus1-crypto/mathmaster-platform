@@ -145,3 +145,15 @@ once the device is back online. For every teacher on the classic view the same
 screens are drawn from the same code: the integrity review rows moved into
 `studentSupportSignals.js` and the attendance panel is handed its button style,
 which keeps the first loads no larger.
+
+## Patch 16: a teacher's first clicks
+
+From the polish walks (rows 3, 6, 14, 46, 47 and 72 of the first list). With
+"All classes" chosen, Class grid, Attendance and Points & passes offer the
+classes on the page, one way everywhere, and choosing one chooses it in the top
+bar. Home follows the bell; when the class in session is not the one chosen at
+the top it says so, with a link to the chosen one. Class grid headings show the
+whole title (five lines at most). A screen still on its way says "Opening…"
+after half a second instead of staying blank. Printing leaves out the menu, the
+top bar and the skip link. A teacher with no class is told to ask the
+administrator, not "No classes meet today".

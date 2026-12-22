@@ -115,7 +115,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
   const screen = newViewScreenFor(teacherTab, view);
   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p role="status" className="tn-opening">Opening…</p>}>
       {screen === 'home' && w.home && (
         <NewTeacherHome
           homeProps={w.home}
@@ -151,6 +151,8 @@ export default function NewViewScreens({ w, part = null, given = null }) {
           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
           onOpenStudent={w.setProfileDrawerStudentId}
           onOpenTeams={() => selectTeacherTab('gradeTransfer')}
+          classes={classes}
+          onSelectClass={setActiveClass}
         />
       )}
 
