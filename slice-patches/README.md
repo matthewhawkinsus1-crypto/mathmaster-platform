@@ -1,6 +1,6 @@
 # Built-in AI: the patches
 
-From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `53cb8403c`, and give the tree `e1ca0c98b0ec`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
+From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `4d3a1e29f`, and give the tree `afa4dd45cde9`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges and is released? |
 | --- | --- | --- | --- |
@@ -33,23 +33,25 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 
 | | HONORS-BUILDER-OFF | PROVIDER-MOVE | LESSON-LINKS | INSTRUCTION-ALARMS |
 | --- | --- | --- | --- | --- |
-| Tree after applying | `e2ea58bd20e1` | `36785ce273c6` | `7d2c0d54e11c`; after PROVIDER-MOVE `794d563893b3` | `ebfc310082c6`; after all three `c843aae2faff` |
+| Tree after applying | `e2ea58bd20e1` | `9f787ff40a03` | `21ba309ce8f3`; after PROVIDER-MOVE `10315440dd09` | `ebfc310082c6`; after all three `a2e055effd22` |
 | Switch ledger | 0 | 0 | 0 | 0 |
 | Lint | 0 | 0 | 0 | 0 |
 | Build | 0 | 0 | 0 | no product file changed |
 | First load | within the baseline, no bytes added | the same | the same | the same |
-| Its own faults, planted one at a time | 8 of 8 fail a test | 16 of 16 | 10 of 10 | 11 of 11 |
+| Its own faults, planted one at a time | 8 of 8 fail a test | 27 of 27 | 18 of 18 | 11 of 11 |
 | `npm run test:platform` | 22,085 pass, 0 fail, 2 skipped | not finished | not finished | not finished |
 
-**TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `53cb8403c`: not finished.
+**TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `4d3a1e29f`: not finished.
+
+**All five together on `4d3a1e29f`:** ledger 0; full run not finished. The 140 test files that name a changed file were run first: 1,530 tests, one failure, since fixed (below).
 
 sha256:
 
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
 3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
-8164a218e8219921dc6417c28d1b7644d160a5611b745eaf7ee8837164a4ece4  LESSON-LINKS.patch
-559b4b92ab507eefbbfabc5c81784383f7982ebca68d1a8e12e66749baff742b  PROVIDER-MOVE.patch
+ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.patch
+6cc0052b5b6584feff6491d37e51969acd79ee9aedef87d3fad62936d4dc4336  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 ```
 
@@ -57,9 +59,16 @@ sha256:
 
 - HONORS-BUILDER-OFF against `main`: three files differ, none in the first load. `LessonPreflightModal` 169,214 to 169,626; `assignmentAiService` 3,531 to 3,546; `honorsExtensionRecipes` 104,765 to 104,787.
 - PROVIDER-MOVE against HONORS-BUILDER-OFF: the same, file for file. It changes the server only.
-- LESSON-LINKS against HONORS-BUILDER-OFF: one file, `LessonPreflightModal`, 169,626 to 173,198. The screen's code is in the file and is not drawn. That file loads when a teacher opens Pre-Flight.
+- LESSON-LINKS against HONORS-BUILDER-OFF: one file, `LessonPreflightModal`, 169,626 to 173,686. The screen's code is in the file and is not drawn. That file loads when a teacher opens Pre-Flight.
 
-**Looked at in a browser,** with a made-up lesson, at 1366 x 768 and 390 x 844. HONORS-BUILDER-OFF: the words show, no button is left, nothing is cut off. LESSON-LINKS with its switch on: the lesson cannot be created until the link is answered. On the laptop, Remove was pressed and Create came back; on the phone the panel was looked at and not pressed.
+**Looked at in a browser,** with a made-up lesson, at 1366 x 768 and 390 x 844. HONORS-BUILDER-OFF: the words show, no button is left, nothing is cut off. LESSON-LINKS with its switch on: the lesson cannot be created until the link is answered. On the laptop, Remove was pressed and Create came back; on the phone the panel was looked at and not pressed. The same again for a link in an added Honors question, which was put in by hand for the look: "Remove the added Honors question" freed Save.
+
+## After audit ten's first reading (22 December)
+
+- **LESSON-LINKS:** a link in the Honors question an AI adds is now asked about. That question is kept beside the lesson, so the check had missed it. "Remove the added Honors question" takes the whole question out. An e-mail address is no longer listed as a web link. Eleven more endings are known (33 now). A very long text is read in about a millisecond. Four places the check reads now have tests.
+- **PROVIDER-MOVE:** a test for each of the seven faults it found. Extra headers and tracing can no longer come from the server's environment. The two suggested Honors tests are in this patch, so HONORS-BUILDER-OFF is unchanged.
+- **PROVIDER-MOVE failed three older tests, which this lane found by running more of the suite.** Two read the source for the Google key and the word "gemini". One asks every script to load the repository's safety guard first, and the key-test script did not. The code was changed. The tests were not.
+- **Left as it is:** the amount held for a request counts two characters to a token, which can be too little for text that is not in English. The real cost is still what is charged.
 
 ## Not done, not known
 
@@ -67,4 +76,5 @@ sha256:
 - What a lesson costs is an estimate until that test counts the tokens.
 - Whether a whole lesson is written within the 280 seconds MathMaster waits.
 - **One slip in a test, put right.** A first version of the lesson-draft test did not stand in for today's provider, so it tried to open a connection to it, with a made-up key and a made-up lesson. This machine cannot look that address up, so nothing left it. The test now stands in for both, and TEST-NETWORK-GUARD refuses any such connection from now on: every process of the full suite, and any test that uses the Cloud Functions harness. A single test file run by hand without that harness is not covered.
+- **One more slip.** While looking at LESSON-LINKS, this lane twice opened MathMaster's own sign-in page by mistake, without the stand-in data. That page carries the live project's settings. Nobody signed in, and the page's code reads no record before a sign-in.
 - The database and browser suites that need an emulator were not run here.

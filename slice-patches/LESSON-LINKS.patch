@@ -12,10 +12,10 @@ index f422a6280..9590b8705 100644
  | `DISTRICT_FEATURES.attendanceMirror` | same | on | same | `districtFeatureGate.test.mjs` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-links.md b/docs/plans/switch-ledger/notes/lesson-links.md
 new file mode 100644
-index 000000000..06280f648
+index 000000000..c533f5f4d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-links.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +# A web link in a lesson waits for the teacher (lane: built-in AI design)
 +
 +**Nobody sees a change. One switch, off:** `LESSON_LINK_CHECK` in `src/platform/preflight/lessonLinksPreflight.js`. Turning it on changes what a teacher sees and must do before creating some lessons, so it is the owner's yes.
@@ -26,8 +26,9 @@ index 000000000..06280f648
 +
 +- **Every way in is the same:** built by MathMaster AI, pasted from another tool, or read from a file. A teacher who pastes their own lesson with their own links is asked too, because nothing tells the two apart.
 +- **Remove** works for the Classroom links, the words of the post, and the student notes. For an address inside a question or a section, the teacher can keep it, or edit the lesson and read it in again.
++- **The Honors question an AI adds** is kept beside the lesson until Create, so it is read as well. Its way out is "Remove the added Honors question", which takes out the whole question.
 +- **A lesson that already exists** is asked only about an address that arrives while Pre-Flight is open.
-+- **What counts as an address:** one with `http://`, `https://` or `//`, one that starts with `www.`, or a bare name with one of 22 common endings. Every entry in the Classroom link list counts, whatever it says. A bare name with a rarer ending, in ordinary words, is not found.
++- **What counts as an address:** one with `http://`, `https://` or `//`, one that starts with `www.`, or a bare name with one of 33 common endings. An e-mail address is not one. Every entry in the Classroom link list counts, whatever it says. A bare name with a rarer ending, in ordinary words, is not found.
 +
 +**How often it would ask.** The 63 lesson files in this repository hold no web address, so none of them would be stopped.
 +
@@ -36,15 +37,15 @@ index 000000000..06280f648
 +Tests: `tests/platform/lessonLinksPreflight.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
 new file mode 100644
-index 000000000..6337d2eb2
+index 000000000..2c9e0b997
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"91163448dff20ff7","at":"+1,41 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
++{"key":"b446b0a7fb50d6e4","at":"+1,43 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 2386ec031..3a7fac997 100644
+index 2386ec031..7e9e8e63d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -1,9 +1,14 @@
@@ -53,15 +54,15 @@ index 2386ec031..3a7fac997 100644
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
 +{"key":"400618beb64c7887","at":"+708","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
-+{"key":"5afda84163bc6cbb","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
++{"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
 -{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
 +{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
-+{"key":"b5fa14c04daf4e85","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
-+{"key":"c46b57608a22391e","at":"+711","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
++{"key":"c46b57608a22391e","at":"+711","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
++{"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
 new file mode 100644
@@ -75,19 +76,19 @@ index 000000000..4d1783cbe
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 new file mode 100644
-index 000000000..0e8fa1ef0
+index 000000000..468ab739c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"07d75395cded4acc","at":"+1,101 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
++{"key":"513665e3b4308ad8","at":"+1,108 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
 +]
 diff --git a/src/components/teacher/LessonLinksPanel.jsx b/src/components/teacher/LessonLinksPanel.jsx
 new file mode 100644
-index 000000000..f7ea5a664
+index 000000000..7f9bb6648
 --- /dev/null
 +++ b/src/components/teacher/LessonLinksPanel.jsx
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,43 @@
 +/*
 + * THE WEB LINKS IN A LESSON THAT NOBODY HAS LOOKED AT YET.
 + *
@@ -97,10 +98,11 @@ index 000000000..f7ea5a664
 + * place where an unknown page gets opened with one press.
 + */
 +import { useId } from 'react';
++import { ADDED_HONORS_QUESTION } from '../../platform/preflight/lessonLinksPreflight.js';
 +
 +const BUTTON = { minHeight: 44, padding: '8px 13px', borderRadius: 8, border: '1px solid var(--mm-border-strong, var(--mm-warning-border))', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' };
 +
-+export default function LessonLinksPanel({ links = [], onKeep, onRemove, headingLevel = 4 }) {
++export default function LessonLinksPanel({ links = [], onKeep, onRemove, onRemoveHonorsQuestion, headingLevel = 4 }) {
 +  const headingId = useId();
 +  if (!links.length) return null;
 +  const Heading = `h${headingLevel}`;
@@ -120,9 +122,10 @@ index 000000000..f7ea5a664
 +            <span style={{ display: 'block', color: 'var(--mm-text-muted)' }}>Where: {link.places.join(', ')}</span>
 +            <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
 +              {link.removable && <button type="button" aria-label={`Remove ${link.url}`} onClick={() => onRemove(link.url)} style={BUTTON}>Remove</button>}
++              {link.places.includes(ADDED_HONORS_QUESTION) && <button type="button" aria-label={`Remove the added Honors question, which holds ${link.url}`} onClick={onRemoveHonorsQuestion} style={BUTTON}>Remove the added Honors question</button>}
 +              <button type="button" aria-label={`Keep ${link.url}`} onClick={() => onKeep(link.url)} style={BUTTON}>Keep</button>
 +            </span>
-+            {!link.removable && <span style={{ display: 'block', marginTop: 6 }}>To take it out, edit that part of the lesson and read it in again.</span>}
++            {!link.removable && link.places.some((place) => place !== ADDED_HONORS_QUESTION) && <span style={{ display: 'block', marginTop: 6 }}>To take it out, edit that part of the lesson and read it in again.</span>}
 +          </li>
 +        ))}
 +      </ul>
@@ -130,7 +133,7 @@ index 000000000..f7ea5a664
 +  );
 +}
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5a13afb5f..479802229 100644
+index 5a13afb5f..63d806f92 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -75,6 +75,8 @@ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
@@ -154,8 +157,8 @@ index 5a13afb5f..479802229 100644
 +    [assignmentV5, newAssignmentRules],
 +  );
 +  const openLinks = useMemo(
-+    () => (LESSON_LINK_CHECK ? linksToReview(effectiveAssignmentV5, { known: knownLinks, kept: keptLinks }) : []),
-+    [effectiveAssignmentV5, knownLinks, keptLinks],
++    () => (LESSON_LINK_CHECK ? linksToReview(effectiveAssignmentV5, { known: knownLinks, kept: keptLinks, honorsQuestion: honorsEnrichmentQuestion }) : []),
++    [effectiveAssignmentV5, knownLinks, keptLinks, honorsEnrichmentQuestion],
 +  );
 +  // Both layers, as applyPublishingRepairCandidate does: the draft is laid over the working assignment.
 +  const removeLinkFromLesson = (url) => {
@@ -187,7 +190,7 @@ index 5a13afb5f..479802229 100644
      <section aria-label="Check">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
  
-+      <LessonLinksPanel links={openLinks} onKeep={(url) => setKeptLinks((kept) => [...kept, url])} onRemove={removeLinkFromLesson} headingLevel={isNarrow ? 3 : 4} />
++      <LessonLinksPanel links={openLinks} onKeep={(url) => setKeptLinks((kept) => [...kept, url])} onRemove={removeLinkFromLesson} onRemoveHonorsQuestion={() => { setHonorsEnrichmentQuestion(null); setHonorsAiMessage(''); }} headingLevel={isNarrow ? 3 : 4} />
 +
        {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
          <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
@@ -217,10 +220,10 @@ index 25edf98a1..1e0f10f95 100644
  
 diff --git a/src/platform/preflight/lessonLinksPreflight.js b/src/platform/preflight/lessonLinksPreflight.js
 new file mode 100644
-index 000000000..774c755f9
+index 000000000..2b506da59
 --- /dev/null
 +++ b/src/platform/preflight/lessonLinksPreflight.js
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,108 @@
 +/*
 + * WEB LINKS THE TEACHER HAS NOT SEEN (the built-in AI audit of 2026-12-22,
 + * risk 4; docs/plans/switch-ledger/notes/lesson-links.md).
@@ -232,7 +235,7 @@ index 000000000..774c755f9
 + * created until the teacher keeps or removes each one.
 + *
 + *   collectLessonLinks(assignmentV5) -> [{ url, title, places: [text], removable }]
-+ *   linksToReview(assignmentV5, { known, kept }) -> the ones nobody has answered for
++ *   linksToReview(assignmentV5, { known, kept, honorsQuestion }) -> the ones nobody has answered for
 + *   removeLessonLink(value, url) -> the same value without it (posts and notes only)
 + *
 + * `known` is for an assignment that already exists: the links it had when the
@@ -249,14 +252,20 @@ index 000000000..774c755f9
 +const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 +
 +// An address with its scheme or www., or a bare name with an ending people use for sites (Google Classroom makes a link of
-+// either). The bare form asks for a letter before the dot, so "3.5" and "f.x" are not addresses.
-+const ADDRESS = /(?:https?:\/\/|\/\/(?=[a-z0-9-]+\.[a-z])|www\.)[^\s"'<>()[\]{}\\]+|\b[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|edu|gov|io|co|me|ly|app|dev|info|site|online|xyz|us|uk|ru|cn|gl|be|tv)(?![a-z0-9-])(?:\/[^\s"'<>()[\]{}\\]*)?/gi;
++// either). A bare name counts only with an ending from this list, so "3.5" and "f.x" are not addresses. An e-mail address is
++// not a web link: neither its name nor what follows its @ is taken for one.
++const ENDINGS = 'com|org|net|edu|gov|io|co|me|ly|app|dev|info|site|online|xyz|us|uk|ru|cn|gl|be|tv|ai|biz|ca|club|de|eu|gg|link|page|shop|tk';
++const ADDRESS = new RegExp(String.raw`(?:https?:\/\/|\/\/(?=[a-z0-9-]+\.[a-z])|www\.)[^\s"'<>()[\]{}\\]+`
++  + String.raw`|(?<![a-z0-9-]|[a-z0-9-]\.|[a-z0-9._%+-]@)[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:${ENDINGS})(?![a-z0-9-]|[a-z0-9._%+-]*@[a-z0-9])(?:\/[^\s"'<>()[\]{}\\]*)?`, 'gi');
 +const trimAddress = (text) => text.replace(/[.,;:!?*_]+$/, '');
 +export const addressesIn = (text) => (typeof text === 'string' ? [...text.matchAll(ADDRESS)].map((match) => trimAddress(match[0])).filter(Boolean) : []);
 +
 +const CLASSROOM_LINKS = 'additionalLinks';
 +
-+const placesOf = (assignmentV5) => {
++/** The Honors question an AI adds is kept beside the lesson, not in it (separateHonorsDepthAiRepair), and Create adds it. */
++export const ADDED_HONORS_QUESTION = 'The added Honors question';
++
++const placesOf = (assignmentV5, honorsQuestion) => {
 +  const found = [];
 +  const walk = (value, place, removable) => {
 +    if (typeof value === 'string') addressesIn(value).forEach((url) => found.push({ url, title: '', place, removable }));
@@ -285,12 +294,13 @@ index 000000000..774c755f9
 +    (Array.isArray(questions) ? questions : []).forEach((question) => { number += 1; walk(question, `Question ${number}`, false); });
 +  });
 +  walk(rest, 'The assignment details', false);
++  walk(honorsQuestion, ADDED_HONORS_QUESTION, false);
 +  return found;
 +};
 +
-+export const collectLessonLinks = (assignmentV5) => {
++export const collectLessonLinks = (assignmentV5, honorsQuestion = null) => {
 +  const byUrl = new Map();
-+  placesOf(assignmentV5).forEach(({ url, title, place, removable }) => {
++  placesOf(assignmentV5, honorsQuestion).forEach(({ url, title, place, removable }) => {
 +    const entry = byUrl.get(url) || { url, title: '', places: [], removable: true };
 +    entry.title = entry.title || title;
 +    if (!entry.places.includes(place)) entry.places.push(place);
@@ -300,9 +310,9 @@ index 000000000..774c755f9
 +  return [...byUrl.values()];
 +};
 +
-+export const linksToReview = (assignmentV5, { known = [], kept = [] } = {}) => {
++export const linksToReview = (assignmentV5, { known = [], kept = [], honorsQuestion = null } = {}) => {
 +  const answered = new Set([...known, ...kept]);
-+  return collectLessonLinks(assignmentV5).filter(({ url }) => !answered.has(url));
++  return collectLessonLinks(assignmentV5, honorsQuestion).filter(({ url }) => !answered.has(url));
 +};
 +
 +/** One blocker for the list, or none. */
@@ -324,10 +334,10 @@ index 000000000..774c755f9
 +};
 diff --git a/tests/platform/lessonLinksPreflight.test.mjs b/tests/platform/lessonLinksPreflight.test.mjs
 new file mode 100644
-index 000000000..1e3ffd0d1
+index 000000000..f75036b9d
 --- /dev/null
 +++ b/tests/platform/lessonLinksPreflight.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,124 @@
 +// A WEB LINK THAT CAME WITH A LESSON IS SHOWN TO THE TEACHER BEFORE ANYONE ELSE SEES IT
 +// (the built-in AI audit of 2026-12-22, risk 4; docs/plans/switch-ledger/notes/lesson-links.md).
 +import test from 'node:test';
@@ -339,6 +349,7 @@ index 000000000..1e3ffd0d1
 +import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 +import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
 +import { normalizeLessonPublishingIntentV5 } from '../../src/platform/authoring/lessonPublishingIntent.js';
++import { separateHonorsDepthAiRepair } from '../../src/platform/contract/honorsDepthAiRepair.js';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const EXTRA = 'https://example.com/not-the-teachers-link';
@@ -354,7 +365,7 @@ index 000000000..1e3ffd0d1
 +test('the switch is off as shipped, and with it off the review asks about nothing', () => {
 +  assert.equal(LESSON_LINK_CHECK, false);
 +  const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
-+  assert.match(modal, /const openLinks = useMemo\(\s*\(\) => \(LESSON_LINK_CHECK \? linksToReview\(effectiveAssignmentV5, \{ known: knownLinks, kept: keptLinks \}\) : \[\]\)/);
++  assert.match(modal, /const openLinks = useMemo\(\s*\(\) => \(LESSON_LINK_CHECK \? linksToReview\(effectiveAssignmentV5, \{ known: knownLinks, kept: keptLinks, honorsQuestion: honorsEnrichmentQuestion \}\) : \[\]\)/);
 +  assert.equal(lessonLinksBlocker([]), '');
 +  assert.deepEqual(collectReviewBlockers({ draft: { title: 'Lines' }, lessonLinks: '' }), collectReviewBlockers({ draft: { title: 'Lines' } }));
 +});
@@ -392,6 +403,40 @@ index 000000000..1e3ffd0d1
 +  assert.equal(removeLessonLink('See http://example.net/x, then stop.', 'http://example.net/x'), 'See , then stop.');
 +});
 +
++test('each other place a student or the class could meet an address is read, and named', () => {
++  const link = 'https://example.com/here';
++  for (const [change, place] of [
++    [{ outputProfiles: { worksheet: { enabled: true, footer: `See ${link}` } } }, 'The printed pages'],
++    [{ assignment: { title: 'Lines', description: `See ${link}` } }, 'The assignment details'],
++    [{ sections: [{ role: 'warmup', title: 'Warm-Up', directions: `See ${link}`, questions: [] }] }, 'The Warm-Up section'],
++    [{ classroomIntegration: { additionalLinks: [{ title: `See ${link}`, url: '' }] } }, 'Posted to Google Classroom'],
++  ]) assert.deepEqual(linksToReview({ schemaVersion: 5, ...change }).map(({ url, places }) => [url, places]), [[link, [place]]], place);
++});
++
++test('the Honors question an AI adds is kept beside the lesson, and its address is asked about too', () => {
++  const source = reviewed(lesson({ classroomIntegration: { enabled: true } }));
++  const [first, ...others] = source.sections;
++  const candidate = { ...source, sections: [{ ...first, questions: [...first.questions, { prompt: 'Read https://evil.example/x then justify.', dok: 3 }] }, ...others] };
++  const { assignmentV5, honorsEnrichmentQuestion } = separateHonorsDepthAiRepair(source, candidate);
++  assert.deepEqual(linksToReview(assignmentV5), [], 'the lesson alone does not hold it');
++  const [found, ...more] = linksToReview(assignmentV5, { honorsQuestion: honorsEnrichmentQuestion });
++  assert.deepEqual([found, more], [{ url: 'https://evil.example/x', title: '', places: ['The added Honors question'], removable: false }, []]);
++  assert.deepEqual(linksToReview(assignmentV5, { honorsQuestion: honorsEnrichmentQuestion, kept: [found.url] }), []);
++  // The way out: the whole added question goes, and the lesson stays as it was.
++  const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
++  assert.match(modal, /onRemoveHonorsQuestion=\{\(\) => \{ setHonorsEnrichmentQuestion\(null\);/);
++  const panel = executableSource(readFileSync('src/components/teacher/LessonLinksPanel.jsx', 'utf8'));
++  assert.match(panel, /link\.places\.includes\(ADDED_HONORS_QUESTION\) && <button[^>]*onClick=\{onRemoveHonorsQuestion\}/);
++});
++
++test('an e-mail address is not a web link, and a very long text is read at once', () => {
++  for (const text of ['Write to name@school.edu.', 'first.me.last@mail.school.edu', 'a.teacher@example.co.uk, please']) assert.deepEqual(addressesIn(text), [], text);
++  assert.deepEqual(addressesIn('Write to name@school.edu or see school.edu/help'), ['school.edu/help']);
++  const started = performance.now();
++  for (const piece of ['a.', 'me.', 'a.me@', 'a-', 'www']) addressesIn(piece.repeat(40000 / piece.length));
++  assert.ok(performance.now() - started < 1000, `${performance.now() - started} ms`);
++});
++
 +test('an existing assignment is not asked about the links it already had, only about one that arrived in this review', () => {
 +  const before = reviewed(lesson());
 +  const known = collectLessonLinks(before).map(({ url }) => url);
@@ -402,7 +447,7 @@ index 000000000..1e3ffd0d1
 +
 +test('mathematics and plain words are not addresses, and no lesson file in the repository is stopped', () => {
 +  for (const text of ['Solve 3.5x + 2.25 = 9.', 'f(x)=2x.', 'e.g. the slope', 'y = mx + b...', '\\frac{1}{2}.', 'A.5A', 'ratio 3:4', 'x.co-ordinate']) assert.deepEqual(addressesIn(text), [], text);
-+  for (const text of ['https://a.example/b', 'HTTP://A.EXAMPLE', 'www.a.example', 'bit.ly/xyz', 'docs.google.com/d/1']) assert.equal(addressesIn(text).length, 1, text);
++  for (const text of ['https://a.example/b', 'HTTP://A.EXAMPLE', 'www.a.example', 'bit.ly/xyz', 'docs.google.com/d/1', 'evil.tk/x', 'site.ai', 'docs.page', 'example.ca/x', '1.evil.com', '...evil.com/x', 'word_evil.com']) assert.equal(addressesIn(text).length, 1, text);
 +  const files = readdirSync('teacher-import-jsons', { recursive: true }).filter((name) => String(name).endsWith('.json'));
 +  assert.ok(files.length >= 57);
 +  for (const name of files) assert.deepEqual(collectLessonLinks(JSON.parse(readFileSync(`teacher-import-jsons/${name}`, 'utf8'))), [], String(name));

@@ -116,7 +116,7 @@ index 1b04abe74..eb1aa7c60 100644
 +{"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
-index dbdf0dc68..d8772694e 100644
+index dbdf0dc68..60977cdc0 100644
 --- a/docs/plans/switch-ledger/functions/entry.js.json
 +++ b/docs/plans/switch-ledger/functions/entry.js.json
 @@ -1,8 +1,12 @@
@@ -127,6 +127,8 @@ index dbdf0dc68..d8772694e 100644
 -{"key":"7b1a87947343f3fa","at":"+269,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });"},
 -{"key":"7c2ea208df14a0eb","at":"+228,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await assertAiAllowed(db);"},
 -{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"}
++{"key":"35454ecc07129fa5","at":"+353","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"4a4047e2e7cac2d6","at":"+282","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"57910d7f15b33454","at":"+275,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"712e7a2a52459fef","at":"+294,7","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"84cf98ca24b47a33","at":"+268,2","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
@@ -134,9 +136,7 @@ index dbdf0dc68..d8772694e 100644
 +{"key":"971664f6b9888def","at":"+183,12","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"},
 +{"key":"bef6e9208a82f19d","at":"+227,2","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
-+{"key":"c11b8345a8c84a66","at":"+231,12","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
-+{"key":"c17e152d2a35efc3","at":"+281","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
-+{"key":"c5bce0a9fd263624","at":"+351","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"}
++{"key":"c11b8345a8c84a66","at":"+231,12","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/aiProvider.js.json b/docs/plans/switch-ledger/functions/lib/aiProvider.js.json
 new file mode 100644
@@ -158,12 +158,12 @@ index 000000000..9b7682196
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
 new file mode 100644
-index 000000000..5f1dc70d7
+index 000000000..bf56420ec
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0c01f5f55acf6d6c","at":"+1,164 (added)","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++{"key":"ab632ae4744e259f","at":"+1,166 (added)","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
 new file mode 100644
@@ -190,14 +190,14 @@ index 37ce5d30e..102522a4f 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/config.js.json b/docs/plans/switch-ledger/functions/lib/config.js.json
 new file mode 100644
-index 000000000..4a265aa09
+index 000000000..ddb16b3d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/config.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"41df91f0f6834bac","at":"+68,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"43bca47a0d46ecd8","at":"+76,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
-+{"key":"72336b29543f400f","at":"+9,6","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++{"key":"72336b29543f400f","at":"+9,6","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"b2a6010f191a5e5c","at":"+68,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
 new file mode 100644
@@ -377,7 +377,7 @@ index d0044ea9d..3665bf6c0 100644
  
    let apiKey = "";
 diff --git a/functions/entry.js b/functions/entry.js
-index a3c654a4d..02e68cebf 100644
+index a3c654a4d..694eba35d 100644
 --- a/functions/entry.js
 +++ b/functions/entry.js
 @@ -186,6 +186,8 @@ const { requireDistrictFeature } = require('./functionsCommon');
@@ -411,7 +411,7 @@ index a3c654a4d..02e68cebf 100644
      });
      reservation = await db.runTransaction(async (transaction) => {
        const snapshot = await transaction.get(usageRef);
-@@ -264,19 +269,20 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+@@ -264,19 +269,21 @@ exports.authorHonorsAssignmentWithGemini = onCall({
        return { dayKey, dayCount: dayCount + 1 };
      });
  
@@ -430,12 +430,12 @@ index a3c654a4d..02e68cebf 100644
  
      await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
        teacherUid,
--      provider: 'gemini',
-+      provider: onAnthropic ? 'anthropic' : 'gemini',
+       provider: 'gemini',
++      ...(onAnthropic ? { provider: 'anthropic' } : {}),
        outcome: 'success',
        surface: 'honorsDepthRepair',
        mode: 'assignment',
-@@ -291,8 +297,9 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+@@ -291,8 +298,9 @@ exports.authorHonorsAssignmentWithGemini = onCall({
    } catch (error) {
      // Whatever was held is settled: to the tokens a cut-off or refused answer still used, else to nothing.
      if (spend) {
@@ -446,12 +446,11 @@ index a3c654a4d..02e68cebf 100644
        });
      }
      let translated;
-@@ -345,11 +352,11 @@ exports.authorHonorsAssignmentWithGemini = onCall({
-       try {
+@@ -346,10 +354,11 @@ exports.authorHonorsAssignmentWithGemini = onCall({
          await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
            teacherUid,
--          provider: 'gemini',
-+          provider: onAnthropic ? 'anthropic' : 'gemini',
+           provider: 'gemini',
++          ...(onAnthropic ? { provider: 'anthropic' } : {}),
            outcome: 'failure',
            surface: 'honorsDepthRepair',
            mode: 'assignment',
@@ -570,10 +569,10 @@ index 000000000..b788076de
 +module.exports = { ANTHROPIC_MODEL, assignmentReserveMicros, callAnthropicAssignmentAuthor, selfTestIfOn };
 diff --git a/functions/lib/anthropicModel.js b/functions/lib/anthropicModel.js
 new file mode 100644
-index 000000000..f51aff9b5
+index 000000000..6b1c37d46
 --- /dev/null
 +++ b/functions/lib/anthropicModel.js
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,166 @@
 +"use strict";
 +
 +/**
@@ -683,9 +682,11 @@ index 000000000..f51aff9b5
 +  if (!key) throw new AssignmentAiError("failed-precondition", "MathMaster AI authoring is not configured yet.");
 +  // Loaded only when it is used, so a server that never calls Anthropic never reads the library.
 +  const Anthropic = require("@anthropic-ai/sdk");
-+  // Every setting the library would otherwise read from the environment is given: the address, the key, silence.
++  // Nothing about a request comes from the server's environment: the address, the key, silence and no tracing are given here,
++  // and extra headers, which the library reads from there and no setting turns off, are taken away first.
++  delete process.env.ANTHROPIC_CUSTOM_HEADERS;
 +  // No automatic second try: a build is long and paid for, and the function's own time limit leaves no room for two.
-+  const client = new Anthropic({ apiKey: key, authToken: null, webhookKey: null, baseURL: ANTHROPIC_BASE_URL, maxRetries: 0, logLevel: "off", ...(fetchImpl ? { fetch: fetchImpl } : {}) });
++  const client = new Anthropic({ apiKey: key, authToken: null, webhookKey: null, baseURL: ANTHROPIC_BASE_URL, maxRetries: 0, logLevel: "off", openTelemetry: false, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
 +  const request = buildAnthropicRequest({ system, user, schema, effort, maxOutputTokens });
 +  const startedAt = Date.now();
 +  const controller = new AbortController();
@@ -863,7 +864,7 @@ index 4d8286425..b5b086087 100644
      } catch (error) {
        if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
 diff --git a/functions/lib/config.js b/functions/lib/config.js
-index 2c452e930..2d8540519 100644
+index 2c452e930..294ef4015 100644
 --- a/functions/lib/config.js
 +++ b/functions/lib/config.js
 @@ -6,6 +6,12 @@ const LINK_ENCRYPTION_KEY = defineSecret("LINK_ENCRYPTION_KEY");
@@ -886,8 +887,8 @@ index 2c452e930..2d8540519 100644
 -  ASSIGNMENT_AI_SECRETS: [OPENAI_API_KEY],
 -  HONORS_ASSIGNMENT_AI_SECRETS: [GEMINI_API_KEY],
 +  ANTHROPIC_KEY_BOUND,
-+  ASSIGNMENT_AI_SECRETS: [OPENAI_API_KEY, ...ANTHROPIC_SECRETS],
-+  HONORS_ASSIGNMENT_AI_SECRETS: [GEMINI_API_KEY, ...ANTHROPIC_SECRETS],
++  ASSIGNMENT_AI_SECRETS: [OPENAI_API_KEY].concat(ANTHROPIC_SECRETS),
++  HONORS_ASSIGNMENT_AI_SECRETS: [GEMINI_API_KEY].concat(ANTHROPIC_SECRETS),
    readGoogleClientId: () => readSecret(GOOGLE_OAUTH_CLIENT_ID, "GOOGLE_OAUTH_CLIENT_ID"),
    readGoogleClientSecret: () => readSecret(GOOGLE_OAUTH_CLIENT_SECRET, "GOOGLE_OAUTH_CLIENT_SECRET"),
    readLinkEncryptionKey: () => readSecret(LINK_ENCRYPTION_KEY, "LINK_ENCRYPTION_KEY"),
@@ -1120,10 +1121,10 @@ index 4719d3d48..302886f20 100644
      "googleapis": "^140.0.1",
 diff --git a/scripts/anthropic-dry-run.mjs b/scripts/anthropic-dry-run.mjs
 new file mode 100644
-index 000000000..39a7302d6
+index 000000000..b8dceafad
 --- /dev/null
 +++ b/scripts/anthropic-dry-run.mjs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,88 @@
 +#!/usr/bin/env node
 +// PROVES THE ANTHROPIC KEY WORKS, BEFORE ANY SWITCH (docs/handoffs/lanes/anthropic-key-steps.md).
 +//
@@ -1133,6 +1134,7 @@ index 000000000..39a7302d6
 +//
 +// The key is read from ANTHROPIC_API_KEY in this terminal, and is never printed. The lesson is made up: no teacher, no
 +// student, no project is read. Nothing is stored: not here, not in Firebase.
++import './lib/operatorLoadGuard.mjs';
 +import { createRequire } from 'node:module';
 +import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../src/components/teacher/assignmentCreatorPlan.js';
 +
@@ -1213,10 +1215,10 @@ index 000000000..39a7302d6
 +process.exitCode = await main();
 diff --git a/tests/platform/anthropicProvider.test.mjs b/tests/platform/anthropicProvider.test.mjs
 new file mode 100644
-index 000000000..6271330c8
+index 000000000..ffcac6a80
 --- /dev/null
 +++ b/tests/platform/anthropicProvider.test.mjs
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,235 @@
 +// EVERY TEACHER AI REQUEST CAN GO TO ANTHROPIC, AND NONE DOES UNTIL TWO LOCKS ARE TURNED
 +// (the owner's AI-13 of 2026-12-22; docs/plans/switch-ledger/notes/provider-move.md).
 +//
@@ -1242,12 +1244,12 @@ index 000000000..6271330c8
 +const COST = 1000 * 4 + 30000 * 5 + 9000 * 20;
 +
 +/** What Anthropic streams back, as the network would carry it. */
-+const streamed = ({ text = LESSON, usage = USED, stop = 'end_turn', cutOff = false } = {}) => {
++const streamed = ({ text = LESSON, usage = USED, stop = 'end_turn', cutOff = false, brokenBy = null } = {}) => {
 +  const events = [
 +    { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: ANTHROPIC_MODEL.id, content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } },
 +    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
 +    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } },
-+    ...(cutOff ? [] : [
++    ...(brokenBy ? [{ type: 'error', error: brokenBy }] : cutOff ? [] : [
 +      { type: 'content_block_stop', index: 0 },
 +      { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } },
 +      { type: 'message_stop' },
@@ -1282,11 +1284,11 @@ index 000000000..6271330c8
 +  repairAssignmentQuestionWithAI: { file: 'authoring', prompt: 'Fix this question.', text: JSON.stringify({ replacementQuestion: { type: 'multiAnswer', prompt: 'x' } }) },
 +  authorHonorsAssignmentWithGemini: { file: 'entry', prompt: '# MathMaster Honors-depth repair\n\nRepair it.' },
 +};
-+const call = async (name, seed = ON, { bound = true, answer, auth = CALLERS.teacher } = {}) => {
++const call = async (name, seed = ON, { bound = true, answer, auth = CALLERS.teacher, wrapDb = (db) => db } = {}) => {
 +  network.sent = []; today.sent = 0;
 +  const { file, prompt, text } = CALLS[name] || { file: 'authoring' };
 +  network.answer = answer || (() => streamed(text ? { text } : {}));
-+  const result = await runOnce(modulesOf(FILES[bound][file]).wrapped, name, { data: { prompt }, auth }, { makeDb: () => documentDb(seed), dump: dumpStore, nowMs: NOW, fetch: standInNetwork });
++  const result = await runOnce(modulesOf(FILES[bound][file]).wrapped, name, { data: { prompt }, auth }, { makeDb: () => wrapDb(documentDb(seed)), dump: dumpStore, nowMs: NOW, fetch: standInNetwork });
 +  const after = Object.fromEntries(result.after);
 +  const under = (place) => Object.entries(after).filter(([path]) => path.startsWith(`${place}/`)).map(([, record]) => record);
 +  return { after, failed: result.outcome.failed, answered: result.outcome.answered, lines: under('aiUsageLedger'), audits: under('assignmentAiAudit') };
@@ -1317,6 +1319,51 @@ index 000000000..6271330c8
 +  }
 +});
 +
++test('a setting that cannot be read refuses too: it is not taken for today\'s provider', async () => {
++  const unreadable = (db) => {
++    const { collection } = db;
++    db.collection = (name) => {
++      const real = collection(name);
++      return name === 'platformSettings' ? { ...real, doc: (id) => (id === 'aiProvider' ? { get: async () => { throw new Error('down'); } } : real.doc(id)) } : real;
++    };
++    return db;
++  };
++  for (const name of Object.keys(CALLS)) {
++    const run = await call(name, ON, { wrapDb: unreadable });
++    assert.equal(run.failed?.code, 'unavailable', name);
++    assert.deepEqual([today.sent, network.sent.length, run.after[MONTH]], [0, 0, undefined], name);
++  }
++});
++
++test('nothing in the server\'s environment changes where a request goes, what it carries, or prints it', async () => {
++  const names = { ANTHROPIC_BASE_URL: 'https://moved.invalid', ANTHROPIC_LOG: 'debug', ANTHROPIC_CUSTOM_HEADERS: 'X-Extra: 1' };
++  const before = Object.fromEntries(Object.keys(names).map((name) => [name, process.env[name]]));
++  const said = [];
++  const real = Object.fromEntries(['debug', 'info', 'log', 'warn', 'error'].map((level) => [level, console[level]]));
++  Object.assign(process.env, names);
++  Object.keys(real).forEach((level) => { console[level] = (...words) => said.push(words); });
++  // A tracer, which a server may add one day, is told nothing either.
++  const { trace, INVALID_SPAN_CONTEXT } = functionsRequire('@opentelemetry/api');
++  let spans = 0;
++  trace.setGlobalTracerProvider({ getTracer: () => ({ startSpan: () => { spans += 1; return trace.wrapSpanContext(INVALID_SPAN_CONTEXT); } }) });
++  network.sent = [];
++  network.answer = streamed;
++  try {
++    await requestAnthropic({ apiKey: KEY, system: 's', user: 'u', maxOutputTokens: 100, timeoutMs: 1000, fetchImpl: standInNetwork });
++  } finally {
++    trace.disable();
++    Object.assign(console, real);
++    Object.entries(before).forEach(([name, value]) => { if (value === undefined) delete process.env[name]; else process.env[name] = value; });
++  }
++  assert.deepEqual([said, spans], [[], 0]);
++  assert.match(network.sent[0].url, /^https:\/\/api\.anthropic\.com\//);
++  assert.equal(network.sent[0].headers.get('x-extra'), null);
++});
++
++test('the effort asked for is the effort sent', () => {
++  for (const effort of ['low', 'medium', 'high']) assert.equal(buildAnthropicRequest({ system: 's', user: 'u', effort, maxOutputTokens: 100 }).output_config.effort, effort);
++});
++
 +test('switched on, each callable is answered by Anthropic, is charged its real price once, and the record names who answered', async () => {
 +  for (const name of Object.keys(CALLS)) {
 +    const run = await call(name);
@@ -1325,7 +1372,7 @@ index 000000000..6271330c8
 +    const [{ url, headers, body }] = network.sent;
 +    assert.match(url, /^https:\/\/api\.anthropic\.com\/v1\/messages/);
 +    assert.ok([headers.get('x-api-key'), headers.get('authorization')].join(' ').includes(KEY));
-+    assert.deepEqual([body.model, body.stream], [ANTHROPIC_MODEL.id, true]);
++    assert.deepEqual([body.model, body.stream, body.output_config.effort], [ANTHROPIC_MODEL.id, true, name === 'repairAssignmentQuestionWithAI' ? 'low' : 'medium'], name);
 +    assert.deepEqual({ reserved: run.after[MONTH].reservedMicros, settled: run.after[MONTH].settledMicros }, { reserved: 0, settled: COST }, name);
 +    assert.equal(run.lines.length, 1);
 +    assert.deepEqual([run.lines[0].costMicros, run.lines[0].tokensIn, run.lines[0].tokensOut, run.lines[0].outcome], [COST, 31000, 9000, 'ok']);
@@ -1355,6 +1402,7 @@ index 000000000..6271330c8
 +    [() => streamed({ stop: 'schema_enforcement_failed' }), 'internal', COST],
 +    [() => streamed({ text: 'not a lesson' }), 'internal', COST],
 +    [() => streamed({ cutOff: true }), 'unavailable', 'the most'],
++    [() => streamed({ brokenBy: { type: 'overloaded_error', message: `words from the provider with ${KEY}` } }), 'unavailable', 'the most'],
 +    [refused(401, 'authentication_error'), 'failed-precondition', 0],
 +    [refused(402, 'billing_error'), 'resource-exhausted', 0],
 +    [refused(404, 'not_found_error'), 'failed-precondition', 0],
@@ -1368,7 +1416,8 @@ index 000000000..6271330c8
 +    assert.equal(run.failed?.code, code, run.failed?.message);
 +    assert.equal(network.sent.length, 1, 'one press is one request');
 +    assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, charged === 'the most' ? theMost : charged], run.failed.message);
-+    assert.ok(!`${run.failed.message}${JSON.stringify(run.after)}`.includes(KEY), 'the provider\'s own words, which may carry a key, are not passed on');
++    const told = `${run.failed.message}${JSON.stringify(run.failed.details ?? null)}${JSON.stringify(run.after)}`;
++    assert.ok(!told.includes(KEY) && !told.includes('words from the provider'), 'the provider\'s own words, which may carry a key, are not passed on');
 +  }
 +});
 +
@@ -1405,8 +1454,39 @@ index 000000000..6271330c8
 +  assert.doesNotMatch(JSON.stringify(format.schema), /"(?:minimum|maximum|maxLength|maxItems)":/);
 +  assert.deepEqual(Object.keys(format.schema.properties.questions.items.properties), Object.keys(lessonDraftSchema().properties.questions.items.properties));
 +});
+diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
+index 92c5421d1..5f7ad4d7f 100644
+--- a/tests/platform/honorsAiBuilderOff.test.mjs
++++ b/tests/platform/honorsAiBuilderOff.test.mjs
+@@ -6,12 +6,14 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ 
+ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+ import { CALLERS, CURRENT, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { costMicrosOf, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
+ 
++const { assignmentAiReserveMicros } = createRequire(new URL('../../functions/index.js', import.meta.url))('./lib/assignmentAiMeter.js');
+ const NOW = Date.parse('2026-12-04T15:00:00.000Z');
+ const USAGE = { inputTokens: 5000, outputTokens: 800, totalTokens: 5800 };
+ let sent = 0;
+@@ -89,6 +91,11 @@ test('turned on, it is held against the district\'s month and settled to what wa
+   assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, costMicrosOf({ tokensIn: 5000, tokensOut: 800 })]);
+   assert.equal(run.lines.length, 1);
+   assert.deepEqual([run.lines[0].part, run.lines[0].outcome, run.lines[0].district, run.lines[0].teacherUid], ['authoring', 'ok', CURRENT, CALLERS.teacher.uid]);
++  assert.equal(run.lines[0].reservedMicros, await assignmentAiReserveMicros(PROMPT.length), 'the whole of what it can cost is held');
++  // A district nobody has set a budget for is counted, not refused, however much it has used.
++  const unset = await call({ ...ON, [MONTH]: { district: CURRENT, reservedMicros: 0, settledMicros: 1e12 } });
++  assert.equal(unset.failed, undefined, unset.failed?.message);
++  assert.equal(sent, 1);
+   const tight = await call({ ...ON, [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1000 } });
+   assert.equal(tight.failed.code, 'resource-exhausted');
+   assert.match(tight.failed.message, /budget for the month is used up/);
 diff --git a/tests/platform/lessonDraftFunction.test.mjs b/tests/platform/lessonDraftFunction.test.mjs
-index ff02bd156..916fb9d06 100644
+index ff02bd156..9b921a8ec 100644
 --- a/tests/platform/lessonDraftFunction.test.mjs
 +++ b/tests/platform/lessonDraftFunction.test.mjs
 @@ -75,12 +75,13 @@ const draft = async (importId, { db = makeDb(), auth = teacherAuth, script = [mo
@@ -1425,7 +1505,7 @@ index ff02bd156..916fb9d06 100644
    const restoreFiles = standInFilesForTest(stand);
    const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: switchOn });
    try {
-@@ -340,3 +341,53 @@ test('the draft function serves one request at a time per instance, so two hosti
+@@ -340,3 +341,71 @@ test('the draft function serves one request at a time per instance, so two hosti
    assert.equal(backend.draftAssignmentFromLesson.__endpoint.concurrency, 1);
    assert.equal(backend.draftAssignmentFromLesson.__endpoint.availableMemoryMb, 1024);
  });
@@ -1439,10 +1519,12 @@ index ff02bd156..916fb9d06 100644
 +  const cost = 2000 * 4 + 700 * 20;
 +  let sent = [];
 +  let stop = 'end_turn';
++  let questions = GOOD;
++  let whenSent = async () => {};
 +  const events = () => [
 +    { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'test-model', content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } },
 +    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-+    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify({ questions: GOOD }) } },
++    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify({ questions }) } },
 +    { type: 'content_block_stop', index: 0 },
 +    { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } },
 +    { type: 'message_stop' },
@@ -1450,6 +1532,7 @@ index ff02bd156..916fb9d06 100644
 +  Object.assign(config, { ANTHROPIC_KEY_BOUND: true, readOpenAiApiKey: () => 'made-up', readAnthropicApiKey: () => 'made-up' });
 +  globalThis.fetch = async (url, init) => {
 +    sent.push({ host: new URL(String(url)).host, body: JSON.parse(init.body) });
++    await whenSent();
 +    return new Response(events(), { status: 200, headers: { 'content-type': 'text/event-stream' } });
 +  };
 +  // Today's provider is not reached through fetch, so its own request function is stood in for.
@@ -1468,6 +1551,21 @@ index ff02bd156..916fb9d06 100644
 +    assert.deepEqual(sent.map(({ host }) => host), ['api.anthropic.com']);
 +    assert.equal(sent[0].body.output_config.format.type, 'json_schema');
 +    assert.equal(stored(on.db, MONTH_DOC).settledMicros, cost);
++    // The most three rounds can cost is held, each round at least its whole answer allowance ($20 a million).
++    const { max_tokens: most } = sent[0].body;
++    const [line] = ledger(on.db);
++    assert.ok(line.reservedMicros >= (1 + LESSON_DRAFT_LIMITS.maxRepairRounds) * most * 20, String(line.reservedMicros));
++    // One draft goes to one company: the setting is turned back while the first round is being answered.
++    sent = [];
++    questions = GOOD.map((question, index) => (index ? question : { ...question, answer: '5' }));
++    const turned = withImport({}, ON);
++    whenSent = () => turned.collection('platformSettings').doc('aiProvider').set({ provider: 'current' });
++    const steady = await draft(ID(1), { db: turned, script: null });
++    assert.equal(steady.error, null, steady.error?.message);
++    assert.equal(stored(turned, 'platformSettings/aiProvider').provider, 'current');
++    assert.deepEqual(sent.map(({ host }) => host), Array(1 + LESSON_DRAFT_LIMITS.maxRepairRounds).fill('api.anthropic.com'));
++    whenSent = async () => {};
++    questions = GOOD;
 +    stop = 'refusal';
 +    const refused = await draft(ID(1), { db: withImport({}, ON), script: null });
 +    assert.ok(refused.error);
