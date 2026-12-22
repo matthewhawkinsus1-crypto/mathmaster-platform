@@ -8,7 +8,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 4 | Home | Audit seven: **take**, after slice 3. `SV-4-2b-estimate.patch` adds "estimate" to the projected TEAMS grade (the integrator's ruling). Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | Taken by the integrator, to land with 2b. Cut again on the new `05-A`; full suite not run yet on this cut, then the audit. Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
 | 4, Home on demand | Switch on: only the Home that is drawn is loaded; first load 697,452, under by 12,175 | Patch cut, last in the stack. Full suite: 4 failures, none from it (2 from the old `05-A`, 2 from slice 6). Final cut and rerun wait for the new `05-A`. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
-| 4, first draw | Home and its frame in the first draw: the first assignment about 0.5 to 0.75 s sooner, still up to 0.2 s later than today's | Working, not gated: `SV-4-2c-first-draw.patch`. Replaces the later-loading patch agreed before. Recommended to land last, with Home on demand; cut again there. Notes: `slice-patches/SV-4-2c-first-draw-delivery.md` |
+| 4, Home on demand and the first draw | One patch, last in the stack: `SV-4-3-home-on-demand.patch`, on slice 6 (tree `dcca3f4f`). Today's Home leaves the download, and the new Home and its frame come in the first draw | Working: gates and timing running |
 
 ## Settled by the integrator (22 December)
 
