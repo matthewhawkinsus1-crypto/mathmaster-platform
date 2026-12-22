@@ -189,6 +189,20 @@ Eight pieces would finish every standard above except two, and those two need on
 
 **Before any of these reach a class,** the platform must recognise the new codes. Today it knows Geometry and Precalculus as planned courses with no standards in them. That is a small piece, behind the same switch, and it can go with A.
 
+### Every piece has two uses
+
+You asked for Live Challenge modes where students compute and click, with little typing and no multiple choice. So each piece below is planned for both: a graded question in a lesson, and a short round in a Live Challenge.
+
+What every round shares:
+
+- The student acts on the picture: places a point, clicks an angle, marks a part. No list of answers.
+- Trackpad or keyboard. The school's Chromebooks have no touch screens.
+- The server marks each item in one call, with the tolerance stated.
+- A generator makes the items, in easy, standard and challenge bands, with a time for each.
+- The picture can be read from the back of a room on a projector.
+
+The times are my estimates and need a trial with students. Live Challenge rounds run from 15 to 120 seconds today, so most of these would be a set of items in one round, as in Graph the Line. Another lane owns the game itself: scoring, timers and how modes are organized.
+
 ### A. Shapes on the plane
 
 > *Triangle ABC is drawn on a grid. "Reflect triangle ABC over the y-axis, then move it down 3. Place A″, B″ and C″."*
@@ -203,6 +217,23 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **Keyboard.** Tab to the grid, arrow keys to move, Enter to place, and Undo. The menus are ordinary menus. The grid and the controls sit side by side at 1366 x 768.
 - **Limits.** Turns are 90°, 180° or 270°, so points stay on the grid. Mirror lines are the axes, y = x, y = −x, and any vertical or horizontal line.
 
+#### As a Live Challenge round
+
+- *The item:* a triangle and one instruction, "Reflect over the y-axis". The student clicks where A′ goes, then B′, then C′. A harder band gives two moves, or shows both triangles and asks the student to click two points of the mirror line, or the center of the turn.
+- *Guessing:* a 17 by 17 grid has 289 places for each corner, so one lucky corner is 1 in 289.
+- *Time:* about 8 seconds for one corner, 20 for a triangle, 30 for two moves.
+- *Marked by:* exact grid points, no tolerance.
+
+#### The smallest way to assign it
+
+Shapes on the plane is written, but nobody can assign it yet. The smallest route is the one every assignment already uses: the assignment text that the teacher's AI writes and the teacher imports.
+
+1. The importer accepts a "shapes on the plane" question and keeps its fields.
+2. The instructions given to the teacher's AI describe the four kinds, with one example each.
+3. Pre-Flight stops a question that cannot be marked, such as a corner that lands off the grid, and says why in plain words.
+
+It is a small piece behind the same switch, and the calculator technique questions did the same. My Math Path and tests need one more thing: today the browser is told the moves, so the answer can be worked out from the page. A version that sends only the picture and the wording comes with it. Until both are done, a visitor should not be shown the tool.
+
 ### B. Proof builder
 
 > *"Given: AB = CB, and BD bisects angle ABC. Prove: triangle ABD is congruent to triangle CBD."*
@@ -213,6 +244,13 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **Keyboard.** Menus and buttons only.
 - **Needs from you.** The list of reasons your course uses, in your words, and a check of each proof.
 
+#### As a Live Challenge round
+
+- *The item:* a finished proof with its lines shuffled. The student clicks them into order; any order the mathematics allows is right. Or: a step is lit, and the student clicks the earlier lines it depends on.
+- *Guessing:* five lines have 120 orders, of which a few are right. Two lines out of six are 1 in 15, so that kind should ask for two steps.
+- *Time:* about 45 seconds to order five lines, 15 to click what a step depends on.
+- *Marked by:* the stored links between steps, exactly.
+
 ### C. More drawings
 
 > *Two triangles side by side with matching marks. Two parallel lines and a transversal with angles 1 to 8. A triangle with its altitude. A circle with a chord and a tangent. A cone, cut by a plane.*
@@ -220,6 +258,13 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **How it is marked.** Nothing new: the answer is still typed or chosen.
 - **Keyboard.** Nothing to operate. Each drawing needs a written description for a screen reader.
 - **It also improves** G.8B, G.11B, G.11C, G.11D and G.12A, which suit today but describe their shape in words.
+
+#### As a Live Challenge round
+
+- *The item:* two triangles. "Click the parts that must match for SAS." The student clicks sides and angles on the drawing, and each gets a mark. Or: "Click every angle equal to angle 3."
+- *Guessing:* each triangle has six parts. Three pairs chosen from both is far under 1 in 100. "Every angle equal to angle 3", from seven others, is 1 in 127.
+- *Time:* about 15 seconds.
+- *Marked by:* the exact set of parts. The parts need a click area of at least 40 pixels, and the Tab key reaches each one.
 
 ### E. Reading trig, logs and sums
 
@@ -230,6 +275,13 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.
 - **Risk.** This touches the answer checker every course uses. It would be a new way of checking that a question asks for by name, so no existing question changes.
 
+#### As a Live Challenge round
+
+- *The item:* the weakest fit, because this piece is about typed answers. Tiles instead of typing: "Build something equal to tan x · cos x with one function." The student clicks tiles (sin, cos, x, 2, ÷, brackets) into a line.
+- *Guessing:* three tiles from eight can be laid 336 ways.
+- *Time:* about 30 seconds.
+- *Marked by:* the new checker, exactly. Any equal line of tiles in the form asked is right.
+
 ### F. Unit circle and waves
 
 > *A circle with a point on it. "Turn to 5π/6." The student presses the arrow key and the point moves 15° at a time. Beside it, the height of the point draws a sine wave.*
@@ -238,12 +290,26 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **Piecewise and step graphs** use the same screen, with open and closed ends.
 - **Keyboard.** Arrow keys for the angle, and for placing points on an axis marked in π.
 
+#### As a Live Challenge round
+
+- *The item:* "Click 5π/6 on the circle." Or: "Click every angle where sin θ = ½." Or: click a midline point, then the next peak, to draw y = 2 sin x + 1.
+- *Guessing:* 24 marked angles, so one click is 1 in 24, which is too easy to guess on its own. Asking for both solutions is 1 in 276. A wave is under 1 in 1,000.
+- *Time:* about 6 seconds for one angle, 12 for both solutions, 25 for a wave.
+- *Marked by:* the exact angle or point. A click snaps to the nearest marked place.
+
 ### G. Arrows, polar and moving points
 
 > *"Draw u + v." The student places the tip of each arrow, end to end. Or: a round grid, "Plot (2, π/3)". Or: a table of t, x and y, "Plot the path and show its direction."*
 
 - **How it is marked.** *Arrows:* length and direction from tail to tip must match; the arrow may start anywhere unless the question says where. *Polar:* compared by place, so (2, π/3) and (−2, 4π/3) are the same point. *Paths:* each point for its value of t, then the direction.
 - **Keyboard.** As in A. On the round grid, left and right turn, and up and down move in and out.
+
+#### As a Live Challenge round
+
+- *The item:* two arrows are drawn. "Click where the tip of u + v lands." Or: "Click (2, 2π/3)" on the round grid.
+- *Guessing:* 1 in 289 on the square grid. The round grid with 24 directions and 5 rings is 1 in 120.
+- *Time:* about 10 seconds.
+- *Marked by:* the exact place, no tolerance.
 
 ### D. Compass and straightedge
 
@@ -253,12 +319,26 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - **Keyboard.** Tab moves between the named points and Enter picks one, so nothing has to be dragged.
 - **Why it is late.** Handling every crossing of circles and lines is the largest job here.
 
+#### As a Live Challenge round
+
+- *The item:* one construction with the first moves done. "Finish the bisector." The student clicks a center, a point for the width, and the two crossings to join.
+- *Guessing:* four clicks among about eight named points is 1 in some hundreds.
+- *Time:* about 40 seconds. Better as a slow round than a fast one.
+- *Marked by:* the finished line, exactly.
+
 ### H. Conics
 
 > *"P is a point where the distances to the two foci add to 10. Place two more points like it. What is the equation?"*
 
 - **How it is marked.** Distances to the foci must add (ellipse) or differ (hyperbola) by the stated amount, within 0.02. The equation is read in any equal form; the checker does this today.
 - **Keyboard.** As in A.
+
+#### As a Live Challenge round
+
+- *The item:* two foci, and "the distances add to 10". The student clicks the four points where the ellipse crosses its axes. Most other points of an ellipse are not on the grid, so the round asks only for these.
+- *Guessing:* four right points out of 289, so even one lucky click is 1 in 72, and all four is out of reach.
+- *Time:* about 25 seconds.
+- *Marked by:* the exact grid points.
 
 ### What the answer checker cannot do today
 

@@ -7,11 +7,12 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - 2026-12-22, Part 1 done: TEA's own files for Chapter 111 Subchapters C and D stored under `docs/reference/teks/`; 49 Geometry and 57 Precalculus expectations copied out by script and compared with Cornell's copy (space by space).
 - 2026-12-22, Parts 2 and 3 done: a verdict for all 42 Geometry and 50 Precalculus content expectations, and eight pieces ranked A, B, C, E, F, G, D, H. Verdicts are about the screens; no question carries a Geometry or Precalculus code.
 - 2026-12-22, answered through the integrator: piece A goes first, then the proof builder, then drawings. Calculus is AP Calculus AB first, with BC marked so nothing blocks it.
-- **Piece A, Shapes on the plane:** written and committed locally on `d542afea7b2f`, switch `NEW_COURSES` off. Grade 8's 8.10C can use it; the grades 6 to 8 tools lane has been told. Its full suite is running; the patch is pushed when it passes.
-- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): written, no switch. Its full suite runs after piece A's. For audit six.
+- **Piece A, Shapes on the plane:** `slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.patch`, with audit eight. Switch `NEW_COURSES`, off. Next for it: a way to assign it, and a version that keeps the answer off the page (My Math Path, tests). Grade 8's 8.10C waits for those.
+- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): written, no switch, full suite running. For audit ten.
+- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): ruled by the integrator, written on top of the one above, full suite next. For audit ten.
+- **Live Challenge:** each piece on the owner's page now says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page ready, `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. Not built; it waits for the integrator's ruling.
 - **AP Calculus AB:** a first look by unit is on the owner's page. The College Board's site is closed to this environment, so the document itself has not been read, and no standard is entered.
-- **Asked, not answered:** the ruling on `2sin(x)` marked right for `sin(2x)` (below), and which audit lane takes the screens (seven or eight).
 
 ## Facts that differ from the brief
 
@@ -28,6 +29,6 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - In an ordinary answer box, `(5,∞)∪(-∞,3)` is refused for `(-∞,3)∪(5,∞)`. Number Line and Intervals accepts both.
 - A key of `60°` refuses `60` and `60 degrees`.
 - `numericTolerance` does not apply when the key is written with π: 50.27 is refused for 16π at a tolerance of 0.05.
-- **A wrong answer marked right, on main:** the polynomial reader takes plain `sin(x)` as s·i·n·x, so a typed `2sin(x)` is right for `sin(2x)`, `2log(x)` for `log(2x)`, and `six n` for `sin(x)`. Raised to the integrator; not touched.
+- **A wrong answer marked right, on main:** the polynomial reader takes plain `sin(x)` as s·i·n·x, so a typed `2sin(x)` is right for `sin(2x)`, `2log(x)` for `log(2x)`, and `six n` for `sin(x)`. Ruled a fix; see GRADER-READER-KNOWS-FUNCTIONS.
 - `θ` typed as a character and the answer box's `\theta` do not match, and neither do `30°` and `30\degree`, with or without a function around them.
 - `\cos x\sin x` is refused for `sin(x)cos(x)`: factors written side by side are not reordered. `\sqrt{y+x}` is refused for `sqrt(x+y)`: terms under a root are not reordered.

@@ -72,9 +72,9 @@ Each kind of answer is turned into something whose equality can be decided with 
 - **Browser and server** give the same mark for every case.
 - **Nothing else moves:** every key in the committed banks gets the mark it gets today.
 
-## A bug on main that this does not fix
+## The bug beside it
 
-The ordinary checker reads typed `sin(x)` as s·i·n·x. So a typed `2sin(x)` is marked **right** for `sin(2x)`, and `2log(x)` for `log(2x)`. Questions that use the new checking would not have this. Older ones keep it until it is ruled on, because fixing it turns some marks from right to wrong.
+The ordinary checker reads typed `sin(x)` as s·i·n·x, so a typed `2sin(x)` is marked **right** for `sin(2x)`. The integrator ruled that it be fixed on its own, for every question: see GRADER-READER-KNOWS-FUNCTIONS. This design does not depend on it.
 
 ## Order of building
 
