@@ -52,28 +52,26 @@
 
 **Near neighbours, no overlap found.** `claude/lane-grades-6-8-tools` has pushed nothing yet and does not fix old questions. `claude/lane-grades-6-8-review` changed only the two grade 7 questions now on `main` (#860). WRITING-STANDARD measures lesson texts and changes none. The bank patches held by the answer-checker lane touch the same seed files in other families; only the release identity conflicts, and it is rebuilt.
 
-## Needs a go-ahead
+## Passed on, or waiting on an agreement
 
-Checker or tool code, by file, from the re-run:
+**Checker code: passed to the lead as findings.** [`docs/plans/content-fixes-checker-findings.md`](../../plans/content-fixes-checker-findings.md) lists every question marked wrongly because of the grader's code. Each has the key, the answer, the proof and the line. Rows 5, 9, 11, 13, 29, 33, 39, 52, 78, and M7 to M11, M16, M29, M46, M48 to M50, M82, M84.
 
-| Rows | File | What would change |
+**Tool code: this lane fixes it, once three lanes agree file by file.** Asked on 22 December: tool-sample-never-graded, grades-6-8-tools and new-courses-geometry-precalc-calculus.
+
+| Row | File | What would change |
 |---|---|---|
-| 5, 52, M7, M16, M46 | `functions/shared/linearInequalityEquivalence.mjs`, `answerEquivalence.mjs`, `answerFormRules.mjs`, `functions/lib/mathPath.js` | a "solved form" rule: the letter alone on one side |
-| 7 | `functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs` | the student's own point is required, and must be a solution |
 | 26 | `src/tools/linearTableWorkbench/LinearTableWorkbench.jsx` | the panel names the two rows in x order |
-| 29 | `functions/shared/simplifiedPolynomialForm.mjs` | one pair of brackets round the whole answer |
-| 33 | `functions/shared/simplestRadicalFormEquivalence.mjs` | a fraction in brackets in front of a root |
-| 11 | `functions/shared/answerEquivalence.mjs` | a thousands comma inside an equation |
+| 7 | `functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs` | the student's own point is required, and must be a solution |
 | 43 | `src/tools/shared/CoordinatePlane.jsx`, `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | separate snapping for x and y |
-| M8 to M11, M29, M48 to M50, M82 | `functions/lib/mathPath.js` | unfinished or copied work in a Path box |
-| 9 (`a2r2-p-7`, `a2r2-dol-3`, `rx-p-10`) | `functions/shared/simplestRadicalFormEquivalence.mjs` | the conjugate box |
-| 13 (six labels, with `m3t2l1-dol-2`, `m3t2l1h-dol-2`) | `functions/shared/questionFamiliesSystemsGraphing.mjs:186` | the generated labels |
-| 48 (`m3l3-dol-2`, `m3l3-pr-6`, `m3l3h-pr-4`, `m3l3h-dol-2`) | the `inequalities.contextModel` family | the wording of the story |
-| 68 | `src/platform/supports/families/functionFeatures.js:1758` | the back-up step says a graph never reaches its asymptote |
-| 78 | the equation box of `m3t2l2-cw-19` and `m3t2l2-pr-10` | `x = 2` is taken where the substituted equation is asked for |
-| M84 and `mm_A_5B_v2_context-capacity` | `functions/lib/mathPath.js` | the solved box takes the unsolved inequality |
+
+**Words written by code, not in a question.** Raised; nobody has been asked to change them yet.
+
+| Row | File | The words |
+|---|---|---|
+| 13 | `functions/shared/questionFamiliesSystemsGraphing.mjs:186` | the label "y-intercept of y = 2x + 4" does not say to write a number |
+| 48 | the `inequalities.contextModel` family | the story in `m3l3-dol-2`, `m3l3-pr-6`, `m3l3h-pr-4`, `m3l3h-dol-2` |
+| 68 | `src/platform/supports/families/functionFeatures.js:1758` | "Does a graph ever reach its asymptote?" says it never does |
 | found on the way | `functions/shared/pathToolContracts.mjs`, about line 560 | "reflect both plotted points" |
-| found on the way | `functions/lib/mathPath.js` | `8/2` taken in a whole-number box; `.5` refused in a Path equation; other forms taken in a point-slope box (`mm_A_2B_v2_point-slope-form`); a test point on an included boundary (`mm_A2_3G`); one tolerance for both x and y in a graph estimate |
 
 ## Not fixed, and why
 
