@@ -1,0 +1,10 @@
+diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+index 8fa475db2..1d7a53388 100644
+--- a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
++++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+@@ -54,4 +54,4 @@ const walk = (node, found) => {
+ 
+ **2. Refresh them.** Nothing does it by itself. For each assignment listed, the teacher repairs that one question: **Apply Corrected Question** in the question review, with the same question and only these changes. `familyVersion` becomes 3 in both. In the first, `generator.derived.answer` becomes `u`, `generator.derived.d_forgotFinalStep` becomes `gap*u`, and the constraint `abs(gap*w-(u-w))>4` becomes `abs(gap*w-u)>4`. In the second, `generator.derived.frac` becomes `a*d+1`.
+ 
+-If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.
++If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. After a repair on an assignment students had already worked on, the search still lists the old question. That is expected: it is kept, retired, for the record. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.

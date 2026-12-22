@@ -15,6 +15,9 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 16:57 UTC: PATH-BANK-KEYS-WRONG-EVERY-VERSION is frozen: the audit's TAKE is confirmed on the final cut** (sha256 `a2b9b75d…fdf70af`). The audit also ran the release note's search: it found both old copies, neither new one and neither corrected one, and it writes nothing.
+  - `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch` adds the one sentence the audit asked for. Documents only; ledger exit 0 against its parent and against main. Everything else stacks on it, with no file changed.
+
 - **2026-12-22 16:56 UTC: the stack is recut in the lead's order**, on main `53cb8403c`: keys, PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (new, two labels), LIVE-CHALLENGE-LEVEL-NOT-ASKED; and keys, labels, SIMILAR-PROBLEM, regression. Ledger exit 0 on each. Their full suites are running or waiting; the unit patch's too.
   - **New finding, nothing changed:** when a question gives each box its own options, the server never shuffles them. In all 984 such boxes the right one is always in the same place, and in 551 it is first.
 

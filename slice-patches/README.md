@@ -12,7 +12,8 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
-| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91), with `familyVersion` raised. **READY FOR AUDIT, every gate finished** | main `d542afea7` | `de32fc9e8` | `267bfd64a`; `6db1d38cf` on `53cb8403c` | `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af` |
+| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91), with `familyVersion` raised. **FROZEN: the audit's TAKE, confirmed on this cut, 22 December.** Every gate finished | main `d542afea7` | `de32fc9e8` | `267bfd64a`; `6db1d38cf` on `53cb8403c` | `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af` |
+| `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch`: one sentence in the keys patch's release note, as the audit asked; documents only. Goes straight after the keys patch | main `53cb8403c` + keys (tree `6db1d38cf`) | `a0e772852` | `a9e557d23` | `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27` |
 | `PATH-BANK-REGRESSION-TOLERANCE.patch`: the old cut, alone on main | **SUPERSEDED** by the cut below. Do not take | | | |
 | `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`: four regression families refuse the line through two points (M47). **NOT READY, full suite to run** | main `53cb8403c` + keys + labels + SIMILAR-PROBLEM (tree `410b6a298`) | `37ed8329b` | `d24b44225` | `2b15011eee235979a80704b98d023b1eb617af76adb9125f04668650ea47a14c` |
 | `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848; open as pull request #852 (head `b7edad65c`, this tree) | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
@@ -107,6 +108,19 @@ One product file, `functions/shared/fieldUnits.mjs`, with the integrator's writt
 - **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 5 tests, through the lesson matcher and the server's grading. On main 3 of 5 are red; the other two are what must stay wrong. Nine mutations, all caught.
 - **Ledger** on `53cb8403c`: exit 0, 10 hunks, all box (a). The answer-acceptance audit passes.
 - 0 tool questions touched.
+
+## The stack after the keys patch, in order
+
+Each patch on main `53cb8403c`, on top of the one before. The sentence patch changes one document, so no file below it changed; only the trees did.
+
+| Order | Patch | Tree with everything before it |
+| --- | --- | --- |
+| 1 | Keys (frozen) | `6db1d38cf` |
+| 2 | Release note sentence | `a9e557d23` |
+| 3 | Domain and range labels | `3d5ef83af` |
+| 4 | Live Challenge | `d488e3341` |
+| 4, the other branch from 3 | SIMILAR-PROBLEM | `bc6c48057` |
+| 5, on SIMILAR-PROBLEM | Regression tolerance | `5f8a38dff` |
 
 ## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
 
