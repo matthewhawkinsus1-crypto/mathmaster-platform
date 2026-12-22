@@ -224,15 +224,17 @@ It can also show two triangles and ask "which moves take the first onto the seco
 - *Time:* about 8 seconds for one corner, 20 for a triangle, 30 for two moves.
 - *Marked by:* exact grid points, no tolerance.
 
-#### The smallest way to assign it
+#### How a teacher assigns it
 
-Shapes on the plane is written, but nobody can assign it yet. The smallest route is the one every assignment already uses: the assignment text that the teacher's AI writes and the teacher imports.
+Written, behind the same switch, which is off. It is the route every assignment already uses: the text that the teacher's AI writes and the teacher imports.
 
-1. The importer accepts a "shapes on the plane" question and keeps its fields.
-2. The instructions given to the teacher's AI describe the four kinds, with one example each.
-3. Pre-Flight stops a question that cannot be marked, such as a corner that lands off the grid, and says why in plain words.
+1. The importer accepts the three kinds of question: place the image, name the moves, write the rule.
+2. The instructions given to the teacher's AI describe them, with an example of every move.
+3. Pre-Flight stops a question that cannot be marked, such as a corner that lands off the grid, and says why. It also stops the tool on a DOL, a quiz or a test.
 
-It is a small piece behind the same switch, and the calculator technique questions did the same. My Math Path and tests need one more thing: today the browser is told the moves, so the answer can be worked out from the page. A version that sends only the picture and the wording comes with it. Until both are done, a visitor should not be shown the tool.
+There is an example set of ten questions, which needs a teacher's review before a class sees it.
+
+**Still to come:** today the browser is told the moves, so a student who looks inside the page could work out the answer. A version that sends only the picture and the wording comes next. My Math Path and tests wait for it. Until then, a visitor should not be shown the tool.
 
 ### B. Proof builder
 
@@ -372,36 +374,36 @@ You have answered the first two: A goes first, and calculus is AP Calculus AB.
 
 This is the College Board's copyrighted framework. The numbers below are theirs. The descriptions are mine, in short, and are not their text.
 
-**How sure this is.** The College Board's site is closed to this environment, so I read its pages only through web search results, not the document itself. Unit weights, the BC-only marks and the topics of Units 2, 3, 4, 5 and 7 came back clearly. For Units 1, 6 and 8 some topics came back only in part, and those rows need a check against the document before any standard is entered in the platform.
+**How sure this is: not verified.** The College Board's site is closed to this environment. Everything here comes from web search summaries of its pages, not from the document. Every line that rests on one is marked **unverified**. Nothing will be built on those lines, and no standard entered, until someone checks them against the document. The integrator is asking you to allow the site or supply the document.
 
 ### The course
 
-AB has eight units. BC has the same eight, six extra topics inside them, and two more units.
+*Unverified:* AB has eight units. BC has the same eight, six extra topics inside them, and two more units.
 
-| Unit | Share of the multiple-choice section (AB) | What it asks, by topic number | BC adds |
-|---|---|---|---|
-| **1. Limits and continuity** | 10–15% | 1.1–1.9: what a limit is; finding one from a graph, a table or algebra; squeezing. 1.10–1.13: breaks in a graph, and filling them. 1.14–1.16: limits at infinity, asymptotes, and the Intermediate Value Theorem | none |
-| **2. What a derivative is** | 10–15% | 2.1–2.4: average and instant rates, the definition, estimating, where one exists. 2.5–2.10: the power, sum, product and quotient rules; sine, cosine, e^x, ln x and the other trig functions | none |
-| **3. Derivatives of combined functions** | 5–10% | 3.1–3.4: the chain rule, implicit equations, inverses, inverse trig. 3.5–3.6: choosing a rule, and second and higher derivatives | none |
-| **4. Derivatives in context** | 10–15% | 4.1–4.3: meaning in a situation, motion on a line, other rates. 4.4–4.5: related rates. 4.6: estimating with the tangent line. 4.7: L'Hospital's Rule | none |
-| **5. Derivatives and graphs** | 15–20% | 5.1–5.2: Mean and Extreme Value Theorems. 5.3–5.7: rising, falling, highest, lowest, bending. 5.8–5.9: matching f, f′ and f″. 5.10–5.12: best-value problems, and curves given by an equation | none |
-| **6. Integrals** | 15–20% | 6.1–6.5: adding up change, Riemann sums, behavior of an area function. 6.6–6.10: rules for integrals, the Fundamental Theorem, antiderivatives, substitution, long division and completing the square. 6.14: choosing a method | 6.11, 6.12, 6.13 |
-| **7. Differential equations** | 5–10% | 7.1–7.2: writing one, and checking a solution. 7.3–7.4: slope fields. 7.6–7.8: separating variables, starting values, exponential growth | 7.5, 7.9 |
-| **8. Using integrals** | 10–15% | 8.1–8.3: average value, motion, totals in context. 8.4–8.6: area between curves. 8.7–8.12: volumes by slices, discs and washers | 8.13 |
+| Unit | Share of the multiple-choice section (AB) | What it asks, by topic number | BC adds | Checked against the document |
+|---|---|---|---|---|
+| **1. Limits and continuity** | 10–15% | 1.1–1.9: what a limit is; finding one from a graph, a table or algebra; squeezing. 1.10–1.13: breaks in a graph, and filling them. 1.14–1.16: limits at infinity, asymptotes, and the Intermediate Value Theorem | none | unverified |
+| **2. What a derivative is** | 10–15% | 2.1–2.4: average and instant rates, the definition, estimating, where one exists. 2.5–2.10: the power, sum, product and quotient rules; sine, cosine, e^x, ln x and the other trig functions | none | unverified |
+| **3. Derivatives of combined functions** | 5–10% | 3.1–3.4: the chain rule, implicit equations, inverses, inverse trig. 3.5–3.6: choosing a rule, and second and higher derivatives | none | unverified |
+| **4. Derivatives in context** | 10–15% | 4.1–4.3: meaning in a situation, motion on a line, other rates. 4.4–4.5: related rates. 4.6: estimating with the tangent line. 4.7: L'Hospital's Rule | none | unverified |
+| **5. Derivatives and graphs** | 15–20% | 5.1–5.2: Mean and Extreme Value Theorems. 5.3–5.7: rising, falling, highest, lowest, bending. 5.8–5.9: matching f, f′ and f″. 5.10–5.12: best-value problems, and curves given by an equation | none | unverified |
+| **6. Integrals** | 15–20% | 6.1–6.5: adding up change, Riemann sums, behavior of an area function. 6.6–6.10: rules for integrals, the Fundamental Theorem, antiderivatives, substitution, long division and completing the square. 6.14: choosing a method | 6.11, 6.12, 6.13 | unverified |
+| **7. Differential equations** | 5–10% | 7.1–7.2: writing one, and checking a solution. 7.3–7.4: slope fields. 7.6–7.8: separating variables, starting values, exponential growth | 7.5, 7.9 | unverified |
+| **8. Using integrals** | 10–15% | 8.1–8.3: average value, motion, totals in context. 8.4–8.6: area between curves. 8.7–8.12: volumes by slices, discs and washers | 8.13 | unverified |
 
-Units 9 and 10 are BC only.
+*Unverified:* Units 9 and 10 are BC only.
 
-**So that BC is never blocked:** the list keeps the College Board's own numbers, including the gaps at 6.11 to 6.13, 7.5, 7.9 and 8.13. Each topic is marked AB or BC only. Adding BC later adds rows and renumbers nothing.
+**So that BC is never blocked** (the numbers are unverified): the list keeps the College Board's own numbers, including the gaps at 6.11 to 6.13, 7.5, 7.9 and 8.13. Each topic is marked AB or BC only. Adding BC later adds rows and renumbers nothing.
 
 ### The exam
 
-- **From May 2027 the multiple-choice section changes:** 29 questions in 62 minutes without a calculator, then 13 in 38 minutes with one. It was 30 in 60 and 15 in 45.
-- The written section is 2 questions in 30 minutes with a graphing calculator, then 4 in 60 minutes without.
-- **Explaining counts.** Justifying an answer is 10–20% of the multiple choice and 35–60% of the written part. The platform cannot mark a free written explanation.
+- *Unverified:* **From May 2027 the multiple-choice section changes:** 29 questions in 62 minutes without a calculator, then 13 in 38 minutes with one. It was 30 in 60 and 15 in 45.
+- *Unverified:* The written section is 2 questions in 30 minutes with a graphing calculator, then 4 in 60 minutes without.
+- *Unverified:* **Explaining counts.** Justifying an answer is 10–20% of the multiple choice and 35–60% of the written part. The platform cannot mark a free written explanation.
 
 ### What the platform would need
 
-This is a first look, by unit. The topic-by-topic verdicts, like those for Geometry and Precalculus, wait for the document.
+This is a first look, by unit. The unit numbers are unverified. The topic-by-topic verdicts, like those for Geometry and Precalculus, wait for the document.
 
 | Need | Units | Where it comes from |
 |---|---|---|

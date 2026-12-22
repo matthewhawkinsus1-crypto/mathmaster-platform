@@ -7,12 +7,16 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - 2026-12-22, Part 1 done: TEA's own files for Chapter 111 Subchapters C and D stored under `docs/reference/teks/`; 49 Geometry and 57 Precalculus expectations copied out by script and compared with Cornell's copy (space by space).
 - 2026-12-22, Parts 2 and 3 done: a verdict for all 42 Geometry and 50 Precalculus content expectations, and eight pieces ranked A, B, C, E, F, G, D, H. Verdicts are about the screens; no question carries a Geometry or Precalculus code.
 - 2026-12-22, answered through the integrator: piece A goes first, then the proof builder, then drawings. Calculus is AP Calculus AB first, with BC marked so nothing blocks it.
-- **Piece A, Shapes on the plane:** `slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.patch`, with audit eight. Switch `NEW_COURSES`, off. Next for it: a way to assign it, and a version that keeps the answer off the page (My Math Path, tests). Grade 8's 8.10C waits for those.
-- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): written, no switch, full suite running. For audit ten.
-- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): ruled by the integrator, written on top of the one above, full suite next. For audit ten.
-- **Live Challenge:** each piece on the owner's page now says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
-- **Reading trig, logs and sums:** design page ready, `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. Not built; it waits for the integrator's ruling.
-- **AP Calculus AB:** a first look by unit is on the owner's page. The College Board's site is closed to this environment, so the document itself has not been read, and no standard is entered.
+- **Piece A, Shapes on the plane.** Switch `NEW_COURSES`, off. Two patches:
+  - **The tool, and assigning it** (`GEOMETRY-A-SHAPES-ON-THE-PLANE`). The first cut is on hold. This lane found that its questions kept the polygon in `figure`, a field every question already uses, so Pre-Flight refused them and nobody could have assigned one. The second cut renames the field, takes audit eight's three changes, and adds the import route and an example set of ten. Its full suite is running. It goes to audit eight (screen) and audit ten (grader).
+  - **Standards, the answer kept on the server, and made items** (`GEOMETRY-A2-ISSUED-AND-STANDARDS`), on top of it. Written; full suite next. The 106 Geometry and Precalculus standards are known while the switch is on. My Math Path and secure tests can issue the tool without its moves where the moves are the answer. A generator makes items in three tiers with expected seconds, for the Live Challenge lane to use; the seconds are estimates, not measurements.
+- **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
+- **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): with audit ten, which says take it once its own full suite is clean.
+- **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): written on top of the one above, full suite running. For audit ten. The owner's yes is asked at the merge.
+- **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
+- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. Its five questions are with the owner (Q190). Nothing that changes how a stored question is graded goes to audit before the answer.
+- **AP Calculus AB:** a first look by unit, every line marked unverified, and nothing will be built on it. The integrator is asking the owner to allow the College Board's site or supply the document.
+- **Next:** the proof builder, then drawings.
 
 ## Facts that differ from the brief
 
@@ -24,6 +28,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Polish notes (raised only, nothing changed)
 
+- Shapes on the plane cannot be done without sight: a screen reader hears the vertex letters but not where they are (audit eight).
+- Audit ten raised, still refused as on main: `\ln\frac32`, `\sin 30^\circ`, `(\sin x,\cos x)`, `x\ln x`.
 - None of the 32 SAT and 56 TSIA2 geometry-area questions draws a figure; every one describes its shape in words. A commercial product would draw them. The figure drawer (`src/platform/figures/questionFigure.js`) already exists.
 - The math answer box writes `\sin x`; a key typed as `sin(x)` refuses it, so a right answer is marked wrong. The opt-in `equivalentExpression` mode does not help: it refuses `\sin(x)` even against itself (it reads polynomials and simple quotients only).
 - In an ordinary answer box, `(5,∞)∪(-∞,3)` is refused for `(-∞,3)∪(5,∞)`. Number Line and Intervals accepts both.
