@@ -26,6 +26,14 @@ and decide which of these it is:**
   for the field.
 - **Optional**, **Look only**, **Not data**, **Words**. Leaving it out changes no answer.
 
+**All of these are about a field that is left out.** A number that is written
+and cannot be read (`"1/2"`, `"abc"`, a typeset `"−3"`) is refused in every
+field that is marked or drawn from, an agreed value or not: 0 or 1 would stand
+in for a number the author did write. `"0.5"` is read. The Matrix Lab and
+synthetic division read `"1/2"` as a fraction, so they keep it. A
+family no engine knows (`"parabola"`, `"absoluteValue"`) is refused too. A window or a
+step on the axes is not checked: nothing is marked by it.
+
 `none` in the second column means that the tool's code gives no value where it
 reads the field. Fields that only deliver a question (`variants`, `workflow`
 and the like) are not listed.
@@ -146,7 +154,7 @@ and the like) are not listed.
 | `matrix.b1` | `matrix.b1 ?? 0` | Refused. |
 | `matrix.b2` | `matrix.b2 ?? 0` | Refused. |
 | `matrix.b3` | none | Refused when another number of the third row or column is given. |
-| `matrix.rows` | none | Another name for the entries `a11` to `b3`, read with it. |
+| `matrix.rows` | none | Refused. |
 | `method` | `question?.method \|\| ''` | Agreed: the student chooses the method. |
 | `modeling` | `question.modeling \|\| null` | Agreed: left out, this part is not asked for. |
 | `reasoning` | `legacyAllOn \|\| Boolean(question.reasoning?.classifyRegion)` | Agreed: left out, this part is not asked for. |
@@ -394,7 +402,6 @@ and the like) are not listed.
 | `mismatchSetId` | none | No default. Its own import check asks for it, and with nothing there no answer can be right. |
 | `mixedSet` | none | No default. Its own import check asks for it, and with nothing there no answer can be right. |
 | `rows` | none | Refused. |
-| `rows[].cells` | none | Look only: a label, a window, a step or a color. Nothing is marked by it. |
 | `sets` | none | Refused. |
 | `sets[].context` | `set?.context \|\| ''` | No default: the card shows a dash. |
 | `sets[].equation` | `target?.equation \|\| '—'` | No default: the card shows a dash. |
@@ -835,8 +842,10 @@ and the like) are not listed.
 | `functionSpec.b` | `spec.base ?? spec.b ?? 2` | Another name for `functionSpec.k` for a line, or `functionSpec.base`, read with it. |
 | `functionSpec.base` | `spec.base ?? spec.b ?? 2` | Refused when the function is an exponential or a logarithm, and `b` is not given either. |
 | `functionSpec.domain` | `spec.domain \|\| spec.restrictedDomain \|\| {}` | Optional: the whole domain. |
+| `functionSpec.expression` | none | Refused when the type is `expression`: nothing would be drawn. |
 | `functionSpec.h` | `spec.h ?? 0` | Refused when a parabola is written with `b` or `c`; else agreed: 0. |
 | `functionSpec.k` | `spec.k ?? 0` | Refused when a line is written with `intercept`, or a parabola with `b` or `c`; else agreed: 0. |
 | `functionSpec.m` | `spec.m ?? spec.a ?? 1` | Another name for `functionSpec.a`, for a line, read with it. |
 | `functionSpec.restrictedDomain` | `spec.domain \|\| spec.restrictedDomain \|\| {}` | Another name for `functionSpec.domain`, read with it. |
 | `functionSpec.type` | none | Refused when nothing says the family: nothing would be drawn. |
+| `functionSpec.variable` | none | Agreed: x. |

@@ -81,7 +81,8 @@ export const toolFieldReads = async () => {
     for (const type of ['functionGraph', 'graphAnalysis', 'functionInvestigation', 'graphStory']) {
       const question = { type, prompt: 'P', questionId: 'q', functionSpec: { type: 'exponential', a: 1, base: 3, h: 0, k: 1 }, analysisRequests: [{ id: 'y', kind: 'point', feature: 'yIntercept', label: 'y' }] };
       const { evaluateGraphFunction } = await renderer.load('/functions/shared/toolMath/graphWorkspace/functionGraphUtils.mjs');
-      for (const less of [question, ...incomplete(question)]) {
+      const written = { ...question, functionSpec: { type: 'expression', expression: 'x^2+1', variable: 'x', referencePoints: [[0, 1], [1, 2]] } };
+      for (const less of [question, ...incomplete(question), written, ...incomplete(written)]) {
         const reads = await readsOf(less, quietly((watched) => { evaluateGraphFunction(watched.functionSpec, 2); gradeServerResponse({ question: watched, response: { kind: 'structured', parts: [{ id: 'y', response: '1' }], answer: '1' } }); }));
         keep(type, new Map([...reads].filter(([field]) => field.startsWith('functionSpec'))));
       }

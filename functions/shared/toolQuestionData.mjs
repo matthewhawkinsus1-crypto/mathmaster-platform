@@ -26,7 +26,8 @@
  *
  * NOT A GAP, deliberately:
  *
- *   - a convention, where leaving a number out has one agreed meaning: a = 1,
+ *   - a convention, where LEAVING A NUMBER OUT has one agreed meaning (one
+ *     written so that it cannot be read, "1/2" or "abc", is always a gap): a = 1,
  *     h = 0, k = 0, b = 1 and multiplicity 1 in the tools that read them so
  *     (`{ type: 'quadratic' }` IS y = x²), a leading coefficient of 1, an
  *     equation of a radical with nothing outside it, x² = 4py for a parabola
@@ -66,7 +67,8 @@ export const refusesToolSamples = (settings) => settings?.[REFUSE_TOOL_SAMPLES_S
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const given = (value) => value !== undefined && value !== null && value !== '';
-const number = (value) => given(value) && typeof value !== 'boolean' && typeof value !== 'object' && Number.isFinite(Number(value));
+// A blank string is no number, though Number(' ') is 0.
+const number = (value) => given(value) && String(value).trim() !== '' && typeof value !== 'boolean' && typeof value !== 'object' && Number.isFinite(Number(value));
 
 const missing = (field) => ({ field, problem: 'missing' });
 const unreadable = (field) => ({ field, problem: 'unreadable' });
@@ -74,10 +76,10 @@ const unreadable = (field) => ({ field, problem: 'unreadable' });
 // --- one field ---------------------------------------------------------------
 const needNumber = (value, field) => (number(value) ? [] : [given(value) ? unreadable(field) : missing(field)]);
 const needList = (value, field) => (Array.isArray(value) && value.length ? [] : [given(value) && !Array.isArray(value) ? unreadable(field) : missing(field)]);
-// A list of numbers: an empty place in it would be read as 0.
+// A list of numbers: an empty place, or one that is not a number, would be read as 0.
 const needEntries = (value, field) => {
   const none = needList(value, field);
-  return none.length ? none : value.flatMap((entry, index) => (Array.isArray(entry) ? needEntries(entry, `${field}[${index}]`) : needGiven(entry, `${field}[${index}]`)));
+  return none.length ? none : value.flatMap((entry, index) => (Array.isArray(entry) ? needEntries(entry, `${field}[${index}]`) : needNumber(entry, `${field}[${index}]`)));
 };
 const needGiven = (value, field) => (given(value) ? [] : [missing(field)]);
 const needNumbers = (source, names, prefix) => (isObject(source)
@@ -172,7 +174,8 @@ const transformation = (name) => (question) => {
   const family = question.family || question.function?.type || (FAMILIES.has(question.type) ? question.type : undefined);
   const drawn = FAMILIES.has(spec?.type) ? spec.type : family;
   if (!isObject(spec)) return [...needFamily(family, 'family'), ...needObject(spec, field)];
-  return [...needFamily(family, 'family'), ...(hasBase(drawn) ? needNumber(spec.base, `${field}.base`) : []), ...writtenElsewhere(spec, drawn, field, ['b'])];
+  // A type of its own that this lab does not know is marked as the question's family.
+  return [...needFamily(family, 'family'), ...(given(spec.type) && family !== spec.type ? needFamily(spec.type, `${field}.type`) : []), ...(hasBase(drawn) ? needNumber(spec.base, `${field}.base`) : []), ...writtenElsewhere(spec, drawn, field, ['b'])];
 };
 const transformed = transformation('function');
 const twoSequences = (question) => [
@@ -182,12 +185,19 @@ const twoSequences = (question) => [
 ];
 const oneSequence = (question) => needSequence(question.sequence, 'sequence', 'arithmetic', question.kind);
 const asksForTerm = (question) => Array.isArray(question.studentActions) && question.studentActions.includes('findSequenceTerm');
-const matrixGaps = (question) => {
-  const { matrix } = question;
-  if (Array.isArray(matrix)) return needEntries(matrix, 'matrix');
-  if (!isObject(matrix) || question.mode === 'matrix3') return needGiven(matrix, 'matrix');
-  if (Array.isArray(matrix.rows)) return [];
-  const names = Object.keys(matrix).some((name) => /^(a\d3|a3\d|b3)$/.test(name))
+/*
+ * An augmented matrix is read from its named entries (a11 … b2, or b3), or
+ * from `rows`, three of them with four numbers each. A bare grid, or two rows,
+ * is read by nothing: x = 0, y = 0 would be the tool's own system.
+ */
+const matrixGaps = ({ matrix, mode }) => {
+  if (!isObject(matrix)) return needObject(matrix, 'matrix');
+  if (matrix.rows !== undefined) {
+    const rows = Array.isArray(matrix.rows) ? matrix.rows.map((row) => (Array.isArray(row) ? row : row?.cells)) : [];
+    if (rows.length !== 3 || rows.some((row) => !Array.isArray(row) || row.length < 4)) return [unreadable('matrix.rows')];
+    return rows.flatMap((row, index) => needEntries(row.slice(0, 4), `matrix.rows[${index}]`));
+  }
+  const names = mode === 'matrix3' || Object.keys(matrix).some((name) => /^(a\d3|a3\d|b3)$/.test(name))
     ? ['a11', 'a12', 'a13', 'b1', 'a21', 'a22', 'a23', 'b2', 'a31', 'a32', 'a33', 'b3']
     : ['a11', 'a12', 'b1', 'a21', 'a22', 'b2'];
   return needNumbers(matrix, names, 'matrix');
@@ -386,10 +396,17 @@ export const TOOL_DATA_ROWS = Object.freeze(Object.fromEntries(Object.entries(RO
 // The graph questions that are not registry tools have no example, but their
 // engine draws nothing without a family and gives a missing base the same 2.
 // It also takes `b` for the base, as in a·b^x.
+// A name it does not know ("absoluteValue", "parabola") draws nothing either,
+// and every feature asked for "does not exist".
 const GRAPH_QUESTIONS = new Set(['functionGraph', 'graphAnalysis', 'functionInvestigation', 'graphStory']);
+/** The names evaluateGraphFunction takes, and those evaluateStaticGraphFunction takes. */
+export const GRAPH_QUESTION_FAMILIES = new Set([...FAMILIES, 'line', 'expression']);
+export const PICTURE_FAMILIES = new Set([...[...FAMILIES].filter((name) => name !== 'linear'), 'line', 'reciprocal']);
+const needName = (names, value, field) => (names.has(value) ? [] : [given(value) ? unreadable(field) : missing(field)]);
 const graphQuestionGaps = ({ functionSpec: spec }) => (isObject(spec)
   ? [
-    ...needGiven(spec.type, 'functionSpec.type'),
+    ...needName(GRAPH_QUESTION_FAMILIES, spec.type, 'functionSpec.type'),
+    ...(spec.type === 'expression' ? needGiven(spec.expression, 'functionSpec.expression') : []),
     ...(hasBase(spec.type) ? needNumber(spec.base ?? spec.b, 'functionSpec.base') : []),
     // This engine reads a line's m and b; a parabola's b and c it does not.
     ...(['linear', 'line'].includes(spec.type) && given(spec.m) ? [] : writtenElsewhere(spec, spec.type === 'line' ? 'linear' : spec.type, 'functionSpec', ['m', ...(spec.type === 'quadratic' ? [] : ['b'])])),
@@ -404,6 +421,7 @@ const pictureGaps = (graph, field) => (Array.isArray(graph?.functions) ? graph.f
   if (!isObject(spec)) return [];
   const at = `${field}.functions[${index}]`;
   const type = spec.type || spec.kind;
+  if (type && !PICTURE_FAMILIES.has(type)) return [unreadable(`${at}.type`)];
   if (hasBase(type)) return needNumber(spec.base, `${at}.base`);
   if ((type && type !== 'line') || given(spec.m)) return [];
   if (!type && !given(spec.b)) return [missing(`${at}.type`)];
@@ -413,6 +431,76 @@ const picturesGaps = (question) => [
   ...pictureGaps(question.graph, 'graph'),
   ...(Array.isArray(question.graphs) ? question.graphs.flatMap((entry, index) => pictureGaps(entry?.graph, `graphs[${index}].graph`)) : []),
 ];
+
+/*
+ * EVERY NUMBER A TOOL READS THAT MAY BE LEFT OUT. Left out, it has its agreed
+ * value; written and not readable ("1/2", "abc", a typeset "−3", or null, the
+ * way a stored question keeps one that was not a number), it is a gap: the
+ * agreed value, or 0, would stand in for a number the author did write.
+ * `[]` is every place of a list. A number a tool cannot do without is in its
+ * row above; one its own import check and grader both refuse is in neither
+ * (docs/architecture/TOOL_QUESTION_FIELDS.md says which).
+ */
+const each = (holders, names) => holders.flatMap((holder) => names.map((name) => `${holder}.${name}`));
+const FUNCTION_NUMBERS = ['a', 'b', 'c', 'h', 'k', 'm', 'slope', 'intercept', 'inputScale'];
+const EDGES = ['domain.min', 'domain.max'];
+const NUMBERS = {
+  dataModelingLab: ['predictionX', ...['correlation', 'slope', 'intercept', 'prediction', 'exponentialA', 'exponentialBase', 'quadraticA', 'quadraticB', 'quadraticC', 'squareRootA', 'squareRootH', 'squareRootK'].map((name) => `${name}Tolerance`)],
+  inverseCompositionLab: [...each(['f', 'g'], FUNCTION_NUMBERS), 'x'],
+  functionOperationsLab: [...each(['f', 'g'], FUNCTION_NUMBERS), 'x'],
+  parabolaGeometryLab: ['offset', 'point[]', 'point.x', 'point.y'],
+  polynomialWorkshop: ['leadingCoefficient', 'roots[].multiplicity', 'targetRoot', 'targetValue', 'numeratorRoots[]', 'denominatorRoots[]'],
+  'polynomialWorkshop synthetic': ['divisor[]'],
+  signSolutionAnalyzer: [
+    ...['factors', 'numeratorFactors', 'denominatorFactors'].map((name) => `${name}[].multiplicity`),
+    ...each(['radicalEquation'], ['coefficient', 'index', 'outside', 'tolerance', 'radicand.m', 'radicand.b', 'rhs.m', 'rhs.b']),
+    'candidates[]',
+  ],
+  sequenceExplorer: ['targetN'],
+  exponentialLogBridge: [...each(['function', 'exponential'], ['a', 'h', 'k']), 'a', 'h', 'k', 'x', 'y', 'inverseSeedX'],
+  transformationsLab: [...each(['function', 'target', 'initial'], FUNCTION_NUMBERS), 'parentPoint[]', 'sourcePoints[][]', 'sourcePoints[].x', 'sourcePoints[].y'],
+  representationMatch: [...each(['sets[].graphSpec', 'function'], FUNCTION_NUMBERS), 'rows[][]', 'rows[].cells[]', 'tolerance'],
+  functionInvestigation2: each(['function', 'left', 'right'], FUNCTION_NUMBERS),
+  graphing2: ['tolerance'],
+  regressionCalculator: ['sourceData', 'points'].flatMap((name) => [`${name}[][]`, `${name}[].x`, `${name}[].y`]),
+  relationMapping: ['pairs[][]', 'pairs[].x', 'pairs[].y'],
+  linearTableWorkbench: ['rows[].x', 'rows[].y'],
+  representationBridge: ['source.m', 'source.b', 'tolerance'],
+  // Its other mode reads "1/2" itself, and refuses what it cannot read.
+  'representationBridge linear': ['source.rows[][]', 'source.rows[].x', 'source.rows[].y'],
+  stepAlgebra2: each(['standard'], ['A', 'B', 'C']),
+  openSortBoard: ['minGroups', 'maxGroups', 'rationaleMinLength'],
+};
+const GRAPH_NUMBERS = each(['functionSpec'], FUNCTION_NUMBERS);
+const PICTURE_NUMBERS = each(['graph.functions[]', 'graphs[].graph.functions[]'], FUNCTION_NUMBERS);
+// The end of an interval or a domain may be missing or infinite.
+const ENDS = {
+  inverseCompositionLab: each(['f', 'g'], EDGES),
+  intervalNumberLine: each(['intervals[]'], ['min', 'max', 'from', 'to', 'lower', 'upper']),
+};
+const isEnd = (value) => value === null || /^[-+−]?(inf|infinity|∞)$/i.test(String(value).trim());
+
+/** Every value at `path` that is written there, with its own place. */
+const written = (value, path, at = '') => {
+  if (value === undefined) return [];
+  if (!path) return [[value, at]];
+  const [step] = path.match(/^(\[\]|[^.[]+)/);
+  const rest = path.slice(step.length).replace(/^\./, '');
+  if (step === '[]') return Array.isArray(value) ? value.flatMap((entry, index) => written(entry, rest, `${at}[${index}]`)) : [];
+  return isObject(value) ? written(value[step], rest, at ? `${at}.${step}` : step) : [];
+};
+const unreadNumbers = (question, paths, allowed = () => false) => paths
+  .flatMap((path) => written(question, path))
+  .flatMap(([value, field]) => (allowed(value) ? [] : needNumber(value, field)));
+
+/** A condition on the function to build, whose number no built function could ever match. */
+const constraintGaps = (constraints) => (Array.isArray(constraints) ? constraints : []).flatMap((constraint, index) => {
+  const at = `constraints[${index}]`;
+  const { kind, value, point, tolerance } = isObject(constraint) ? constraint : {};
+  const numbers = kind === 'yIntercept' || kind === 'xIntercept' ? (Array.isArray(value) ? value : [value]).map((entry) => [entry, `${at}.value`])
+    : kind === 'passesThrough' || kind === 'vertex' ? [given(point) ? 'point' : 'value'].flatMap((name) => (given(constraint[name]) ? pair(constraint[name]) : []).map((entry) => [entry, `${at}.${name}`])) : [];
+  return [...numbers, [tolerance, `${at}.tolerance`]].flatMap(([entry, field]) => (entry === undefined ? [] : needNumber(entry, field)));
+});
 
 const toolAndMode = (question) => {
   if (!isObject(question)) return null;
@@ -430,7 +518,14 @@ export const toolDataGaps = (question) => {
   const at = toolAndMode(question);
   const row = at ? TOOL_DATA_ROWS[at.tool][at.mode] : GRAPH_QUESTIONS.has(question.toolId || question.type) && graphQuestionGaps;
   try {
-    return [...(row ? row(question) : []), ...picturesGaps(question)];
+    const found = [
+      ...(row ? row(question) : []),
+      ...picturesGaps(question),
+      ...unreadNumbers(question, [...(at ? [...(NUMBERS[at.tool] || []), ...(NUMBERS[`${at.tool} ${at.mode}`] || [])] : row ? GRAPH_NUMBERS : []), ...PICTURE_NUMBERS]),
+      ...unreadNumbers(question, (at && ENDS[at.tool]) || [], isEnd),
+      ...(at?.tool === 'constraintFunctionBuilder' ? constraintGaps(question.constraints) : []),
+    ];
+    return found.filter(({ field }, index) => found.findIndex((gap) => gap.field === field) === index);
   } catch {
     // A shape no tool reads. Its own grader says 'invalid-question'.
     return [];

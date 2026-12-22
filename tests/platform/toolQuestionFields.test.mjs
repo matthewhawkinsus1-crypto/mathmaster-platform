@@ -29,7 +29,7 @@ for (const line of readFileSync(new URL('../../docs/architecture/TOOL_QUESTION_F
   }
 }
 const rowsSaying = (start) => [...TABLE].flatMap(([tool, fields]) => [...fields].filter(([, says]) => says.startsWith(start)).map(([field]) => `${tool}: ${field}`));
-const withoutPlace = (path) => path.replace(/\[?\.?\b\d+\]?(?=\.|$)/g, '[]').replace(/\.\[\]/g, '[]');
+const withoutPlace = (path) => path.replace(/\[\d+\]/g, '[]').replace(/\.\d+(?=\.|$)/g, '[]');
 const gapsOf = (question) => toolDataGaps({ prompt: 'P', questionId: 'q', ...question }).map(({ field }) => withoutPlace(field));
 
 let reads;
@@ -119,6 +119,7 @@ const CASES = [
     [GRAPHS, 'functionSpec.h', { type, functionSpec: STANDARD }],
     [GRAPHS, 'functionSpec.base', { type, functionSpec: NO_BASE }],
     [GRAPHS, 'functionSpec.type', { type, functionSpec: { a: 2, h: 1, k: 3 } }],
+    [GRAPHS, 'functionSpec.expression', { type, functionSpec: { type: 'expression', variable: 'x' } }],
   ]),
   [PICTURE, 'base', picture({ type: 'logarithmic', a: 2 }), 'graph.functions[].base'],
   [PICTURE, 'm', picture({ type: 'line', a: 2, k: 1 }), 'graph.functions[].m'],
@@ -161,6 +162,7 @@ test("a transformation takes its family from the question or its function, in ev
     assert.deepEqual(asks({ [field]: { a: 2, h: 1, k: 3 } }), ['family'], `${mode}: no family is drawn as a parabola`);
     // The parent graph is never drawn from these two.
     assert.deepEqual(asks({ target: { family: 'exponential', ...spec } }).includes('family'), true, `${mode}: target.family`);
+    assert.deepEqual(asks({ target: { type: 'exponential', ...spec } }).includes('family'), true, `${mode}: target.type`);
     assert.deepEqual(asks({ transformation: { family: 'exponential', [field]: spec } }).sort(), ['family', field].sort(), `${mode}: a transformation block`);
   }
 });
@@ -188,4 +190,130 @@ test('every row that leaves a field to the tool\'s own import check is asked for
     }
   }
   assert.deepEqual(rowsSaying('No default. Its own import check').filter((field) => !asked.has(field)), []);
+});
+
+/* ------------------------------- a number that is written and cannot be read */
+
+const NOT_NUMBERS = ['1/2', '−3', 'abc', ' '];
+/** These read a fraction or a typeset minus, and mark by it. */
+const OWN_READER = { 'matrixLab: matrices': ['1/2', '−3'], 'polynomialWorkshop: candidateRoot': ['1/2', '−3'] };
+const completeQuestions = async () => [
+  ...Object.entries(MUST_HAVE).flatMap(([type, modes]) => Object.entries(modes).map(([mode, [data]]) => ({ type, toolId: type, mode, prompt: 'P', questionId: 'q', ...data }))),
+  ...(await reading()).scenes,
+  ...GRAPH_TYPES.map((type) => ({ type, functionSpec: PLAIN })),
+  ...[{ type: 'line', m: 2, b: 1 }, { type: 'quadratic', a: 1, b: -4, c: 3 }, { type: 'exponential', a: 2, base: 3, h: 1, k: 4 }].map(picture),
+].filter((question) => !gapsOf(question).length);
+const placesIn = (value, holds, at = []) => (value && typeof value === 'object'
+  ? Object.entries(value).flatMap(([name, inner]) => placesIn(inner, holds, [...at, name])) : holds(value) ? [at] : []);
+const writing = (question, path, value) => {
+  const copy = structuredClone(question);
+  path.slice(0, -1).reduce((inner, name) => inner[name], copy)[path.at(-1)] = value;
+  return copy;
+};
+const rowOf = (type, place) => (GRAPH_TYPES.includes(type) ? TABLE.get(GRAPHS) : TABLE.get(type))?.get(place) || '';
+
+test('every number of every complete question, written so that it cannot be read, is refused', async () => {
+  const refusedBy = { gap: 0, itsOwnCheck: 0 };
+  for (const question of await completeQuestions()) {
+    const before = TABLE.has(question.type) ? validateToolQuestion(question).errors : [];
+    for (const path of placesIn(question, (value) => typeof value === 'number')) {
+      const place = withoutPlace(path.join('.'));
+      // Windows, steps and starting positions: nothing is marked by them.
+      if (/^Look only/.test(rowOf(question.type, place)) || /^(\w*[gG]raph(Bounds)?|bounds|initial)\.[xy]M(in|ax)$/.test(place)) continue;
+      assert.deepEqual(gapsOf(writing(question, path, String(path.reduce((inner, name) => inner[name], question)))), [], `${question.type}: ${place} as a number in quotes`);
+      for (const text of NOT_NUMBERS) {
+        if (Object.entries(OWN_READER).some(([start, reads]) => `${question.type}: ${place}`.startsWith(start) && reads.includes(text))) continue;
+        const spoiled = writing(question, path, text);
+        const named = toolDataGaps({ prompt: 'P', questionId: 'q', ...spoiled }).some(({ field, problem }) => withoutPlace(field) === place || (problem === 'unreadable' && place.startsWith(withoutPlace(field))));
+        if (named) { refusedBy.gap += 1; continue; }
+        const own = TABLE.has(question.type) && validateToolQuestion(spoiled).errors.some((error) => !before.includes(error));
+        assert.ok(own, `${question.type} ${question.mode}: ${place} written ${JSON.stringify(text)}`);
+        refusedBy.itsOwnCheck += 1;
+      }
+    }
+  }
+  assert.ok(refusedBy.gap > 900, `${refusedBy.gap} gaps, ${refusedBy.itsOwnCheck} refused by the tool's own check`);
+});
+
+test('so is every number with an agreed value, in the questions that leave it out', async () => {
+  const NUMERIC = /^(Agreed: (-?\d|how close)|Refused when .*else agreed: \d|The tool's pick.*(x = |more than x|worked out from x|to the side|whole number past))/;
+  const OWN = new Set(['linearTableWorkbench: requiredComparisons', 'representationBridge: requiredComparisons', 'radicalWorkshop: coefficient', 'radicalWorkshop: power']);
+  const complete = await completeQuestions();
+  let judged = 0;
+  for (const [tool, fields] of TABLE) {
+    for (const [field, says] of fields) {
+      if (!NUMERIC.test(says) || OWN.has(`${tool}: ${field}`)) continue;
+      const path = `${tool === PICTURE ? 'graph.functions[].' : ''}${field}`.replaceAll('[]', '.0').split('.');
+      const homes = complete.filter((question) => (tool === PICTURE ? question.graph?.functions : (tool === GRAPHS ? GRAPH_TYPES.includes(question.type) : question.type === tool))
+        && path.slice(0, -1).every((_, index) => path.slice(0, index + 1).reduce((inner, name) => inner?.[name], question)));
+      assert.ok(homes.length, `no complete question has a place for ${tool}: ${field}`);
+      for (const question of homes) {
+        judged += 1;
+        for (const value of [...NOT_NUMBERS, null]) assert.ok(gapsOf(writing(question, path, value)).includes(withoutPlace(path.join('.'))), `${tool} ${question.mode}: ${field} written ${JSON.stringify(value)}`);
+      }
+    }
+  }
+  assert.ok(judged > 100, `${judged} judged`);
+});
+
+test('an end of an interval or a domain may be infinite, and a grid nothing reads is refused', () => {
+  const interval = (min, max) => gapsOf({ type: 'intervalNumberLine', intervals: [{ min, max }] });
+  for (const [min, max] of [[null, 3], ['-inf', 3], [2, 'inf'], [2, null], [undefined, 3]]) assert.deepEqual(interval(min, max), [], `${min}, ${max}`);
+  assert.deepEqual(interval('1/2', 3), ['intervals[].min']);
+  assert.deepEqual(interval(2, 'abc'), ['intervals[].max']);
+  const inverse = (domain) => gapsOf({ type: 'inverseCompositionLab', mode: 'restriction', f: { type: 'quadratic', a: 1, h: 2, k: 3, domain } });
+  assert.deepEqual(inverse({ min: 2, max: null }), []);
+  assert.deepEqual(inverse({ min: '1/2' }), ['f.domain.min']);
+
+  const grid = (matrixWritten, mode = 'matrix') => gapsOf({ type: 'systemsWorkspace', mode, matrix: matrixWritten });
+  const rows = [[1, 1, 1, 6], [0, 1, 1, 5], [0, 0, 1, 3]];
+  assert.deepEqual(grid({ rows }), []);
+  assert.deepEqual(grid({ rows: rows.map((cells) => ({ cells })) }, 'matrix3'), [], 'as it is stored');
+  assert.deepEqual(grid(rows), ['matrix']);
+  assert.deepEqual(grid([[2, 1, 7], [1, -1, 2]]), ['matrix']);
+  assert.deepEqual(grid({ rows: [[2, 1, 7], [1, -1, 2]] }), ['matrix.rows']);
+  assert.deepEqual(grid({ rows: [[1, 1, 1, 6], [0, 1, null, 5], [0, 0, 1, 3]] }), ['matrix.rows[][]']);
+});
+
+test('a condition no built function could match is refused, and one in words is not', () => {
+  const build = (constraint) => gapsOf({ type: 'constraintFunctionBuilder', constraints: [{ id: 'c', ...constraint }] });
+  for (const text of [...NOT_NUMBERS, null]) {
+    for (const kind of ['yIntercept', 'xIntercept']) assert.deepEqual(build({ kind, value: text }), ['constraints[].value'], `${kind} ${text}`);
+    assert.deepEqual(build({ kind: 'xIntercept', value: [2, text] }), ['constraints[].value']);
+    for (const kind of ['passesThrough', 'vertex']) {
+      assert.deepEqual(build({ kind, point: [2, text] }), ['constraints[].point']);
+      assert.deepEqual(build({ kind, value: { x: text, y: 3 } }), ['constraints[].value']);
+    }
+    assert.deepEqual(build({ kind: 'yIntercept', value: 4, tolerance: text }), ['constraints[].tolerance']);
+  }
+  for (const sound of [{ kind: 'yIntercept', value: 4 }, { kind: 'xIntercept', value: ['-2', 2] }, { kind: 'vertex', point: [2, 3] }, { kind: 'passesThrough', value: { x: 1, y: 2 } },
+    { kind: 'family', value: 'quadratic' }, { kind: 'vertexQuadrant', value: 'IV' }, { kind: 'isFunction', value: true }]) assert.deepEqual(build(sound), [], JSON.stringify(sound));
+});
+
+test('a graph is drawn from a family its engine knows, and any other name is refused', async () => {
+  const { evaluateGraphFunction } = await import('../../functions/shared/toolMath/graphWorkspace/functionGraphUtils.mjs');
+  const { evaluateStaticGraphFunction } = await import('../../src/graphSpecUtils.js');
+  const NAMES = ['line', 'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot', 'squareRoot', 'exponential', 'logarithmic', 'rational', 'reciprocal', 'expression',
+    'absoluteValue', 'absolute value', 'logarithm', 'parabola', 'sine', 'Linear', 'constant', 'polynomial', 'piecewise', 'sqrt'];
+  const NUMBERS = { a: 2, h: 0, k: 1, base: 3, expression: 'x+1' };
+  const draws = (engine, type) => [-3, 0.5, 2, 5].some((x) => Number.isFinite(engine({ type, ...NUMBERS, ...(type === 'line' ? { m: 2, b: 1 } : {}) }, x)));
+  for (const type of NAMES) {
+    const spec = { type, ...NUMBERS, ...(type === 'line' ? { m: 2, b: 1 } : {}) };
+    for (const question of GRAPH_TYPES) assert.deepEqual(gapsOf({ type: question, functionSpec: spec }), draws(evaluateGraphFunction, type) ? [] : ['functionSpec.type'], `${question} ${type}`);
+    const seen = draws(evaluateStaticGraphFunction, type);
+    assert.deepEqual(gapsOf(picture(spec)), seen ? [] : ['graph.functions[].type'], `picture ${type}`);
+    assert.deepEqual(gapsOf({ type: 'graphScenarioMatch', graphs: [{ graph: { functions: [spec] } }] }), seen ? [] : ['graphs[].graph.functions[].type'], `one of several pictures ${type}`);
+  }
+  const { type, ...untyped } = { type: 'quadratic', ...NUMBERS };
+  assert.deepEqual(gapsOf(picture({ kind: type, ...untyped })), [], 'kind is the older word');
+  assert.deepEqual(gapsOf({ type: 'functionGraph', functionSpec: { type: 'expression' } }), ['functionSpec.expression']);
+});
+
+test('a transformation whose own type is not a family is refused, not marked as the question\'s family', () => {
+  const spec = { a: 1, h: 2, k: 3 };
+  for (const type of ['parabola', 'line', 'absoluteValue']) {
+    assert.deepEqual(gapsOf({ type: 'transformationsLab', mode: 'match', function: { type: 'quadratic' }, target: { type, ...spec } }), ['target.type'], type);
+    assert.deepEqual(gapsOf({ type: 'transformationsLab', mode: 'identify', family: 'quadratic', function: { type, ...spec } }), ['function.type'], type);
+  }
+  assert.deepEqual(gapsOf({ type: 'transformationsLab', mode: 'match', family: 'quadratic', target: { type: 'quadratic', ...spec } }), []);
 });

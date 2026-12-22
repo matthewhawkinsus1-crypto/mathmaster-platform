@@ -42,7 +42,7 @@ export const MUST_HAVE = {
     linearQuadratic: [{ linearQuadratic: { line: { m: 1, b: 2 }, quadratic: { a: 1, b: 0, c: -4 } } },
       ['linearQuadratic', ...named('linearQuadratic.line', { m: 1, b: 2 }), ...named('linearQuadratic.quadratic', { a: 1, b: 0, c: 1 })]],
     matrix: [{ matrix: matrix2 }, named('matrix', matrix2)],
-    matrix3: [{ matrix: [[1, 1, 1, 6], [0, 1, 1, 5], [0, 0, 1, 3]] }, ['matrix']],
+    matrix3: [{ matrix: { rows: [[1, 1, 1, 6], [0, 1, 1, 5], [0, 0, 1, 3]] } }, ['matrix', 'matrix.rows']],
     algebraic: [{ equations: ['x + y = 5', 'x - y = 1'], method: 'elimination', studentActions: ['solveSystem'] }, ['equations']],
   },
   parabolaGeometryLab: {
@@ -96,7 +96,7 @@ export const MUST_HAVE = {
     findMismatch: [{ sets, targetId: 'a' }, ['sets', 'sets.0.graphSpec.type', 'sets.1.graphSpec.type']],
     graphMatch: [{ sets, targetId: 'a' }, ['sets', ...[0, 1].flatMap((index) => ['graphSpec', 'graphSpec.type'].map((name) => `sets.${index}.${name}`))]],
     linearConnections: [{ sets, task: 'group' }, ['sets', 'sets.0.graphSpec.type', 'sets.1.graphSpec.type']],
-    tableAudit: [{ function: power, rows: [{ x: 0, y: 2 }, { x: 1, y: 4 }] }, ['function', 'function.type', 'function.base', 'rows']],
+    tableAudit: [{ function: power, rows: [[0, 2], [1, 4], [2, 9]] }, ['function', 'function.type', 'function.base', 'rows']],
   },
   functionInvestigation2: {
     features: investigated, domainRange: investigated, intercepts: investigated, behavior: investigated,

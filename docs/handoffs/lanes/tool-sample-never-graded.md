@@ -1,6 +1,6 @@
 # Lane: a tool's own example is never a student's question (TOOL-SAMPLE-NEVER-GRADED)
 
-Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `4d3a1e29f`. Nothing here is deployed. No stored data was read or changed.
+Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `3c11bfcef`. Nothing here is deployed. No stored data was read or changed.
 
 ## The fault
 
@@ -29,6 +29,9 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 
 - **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own, or draw a picture with none (a sign chart whose factors are bare numbers had no critical points).
 - **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
+- **A number that is written and cannot be read is a gap, agreed value or not.** `a: "1/2"` was read as "left out", so the line had slope 1; `[1, "1/2"]` was drawn as (x). The same for `"abc"`, a typeset minus, a blank, and the `null` import stored for one. Every number of every complete question is tested this way. `"0.5"` is read. The Matrix Lab and synthetic division read `"1/2"` themselves, so they keep it. Axis windows and slider limits are not checked: no answer is marked by them.
+- **A family no engine knows is a gap.** `absoluteValue` or `parabola` on a graph question, or in a drawn picture, drew nothing, and the right vertex was marked wrong. A Transformations target with such a type was marked as the question's own family.
+- **A matrix written as a bare grid is a gap.** `[[2, 1, 7], [1, -1, 2]]` was accepted and read by nothing, so the student got the tool's own system. Named entries, or three `rows` of four, are read.
 - **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
 - **A family, a base, a relation and a sequence's kind have no convention.** Left out, the engines put in a line (or a parabola, in the Transformations Lab), base 2, >= and arithmetic. Each is a gap, on the graph questions and in drawn pictures too. `type: 'geometric'` in a sequence is read by nothing, so it is a gap as well.
 - **Half an inequality is a gap.** A missing `m`, `b`, `A`, `B` or `C` was read as 0, a region nobody wrote. So is a test point with one coordinate, a zero with no `root`, and a graph card with no graph, which was drawn as y = x.
@@ -39,16 +42,16 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 
 ## The table of fields
 
-[docs/architecture/TOOL_QUESTION_FIELDS.md](../../architecture/TOOL_QUESTION_FIELDS.md) has 666 rows over 29 sections: the 27 tools, the four graph questions together, and a drawn picture. Each row is a field a tool asks for and may not find, the value it uses then, and what the platform does.
+[docs/architecture/TOOL_QUESTION_FIELDS.md](../../architecture/TOOL_QUESTION_FIELDS.md) has 667 rows over 29 sections: the 27 tools, the four graph questions together, and a drawn picture. Each row is a field a tool asks for and may not find, the value it uses then, and what the platform does.
 
 It was recorded, not remembered. The real tools, graders and solution reviews ran on complete questions with each field taken out in turn, and every field asked for and absent was written down. `toolQuestionFields.test.mjs` records them again and fails on a field with no row. It also tests the rows: what each "Refused" says, both ways, and that each "its own import check asks for it" is true.
 
 | Decision | Rows |
 | --- | --- |
-| Refused | 143 |
-| Refused in the case the row names | 52 |
-| Agreed meaning, or a part that is or is not asked for | 148 |
-| Another name for a field with its own row | 61 |
+| Refused | 144 |
+| Refused in the case the row names | 53 |
+| Agreed meaning, or a part that is or is not asked for | 149 |
+| Another name for a field with its own row | 60 |
 | No default; its own import check, the grader or Pre-Flight stops it | 71 |
 | The tool's pick inside the author's numbers, or worked out from them | 21 |
 | Labels, windows, optional parts, ids and words | 170 |
