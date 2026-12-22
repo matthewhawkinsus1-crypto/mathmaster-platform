@@ -1,0 +1,3022 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
+new file mode 100644
+index 000000000..bf0b1b1a1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
+@@ -0,0 +1,97 @@
++[
++{"key":"01ad2101fd93d5f3","at":"+60861,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"0232f4d1967a8135","at":"+63559,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"05218b3889213ce4","at":"+63229,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"067f835f5f8345df","at":"+63503,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"116ee08609378dda","at":"+63727,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"12225d995c92f28e","at":"+63815,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"15fb1c3058d8b8da","at":"+62473,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"183876afc7fbd43d","at":"+61245,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"19039703ebeb64ea","at":"+62725,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"1ae3f7156af2a6af","at":"+61423,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"1f8dc8691922c264","at":"+63285,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"21da281d0fd1da0e","at":"+64599,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"22f4c4ce472456a9","at":"+66203,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"24afa08f9d91a168","at":"+62435,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"26e44067042d1444","at":"+63927,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"27da66dfb1896e26","at":"+62135,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"2a4bc3b79e5480a8","at":"+64779,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"35ed10444038c23d","at":"+61959,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3c625f0d5c2d75f6","at":"+61567,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3f7dcb1a42da462d","at":"+60509,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3feb5a8530838245","at":"+60653,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4133e03ea4a1f8c9","at":"+66135,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"425f86f12116c65c","at":"+62359,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"44736fb69fce9585","at":"+62285,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"46ce0e2e1a590c97","at":"+64039,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4ad3156217e790a1","at":"+62781,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4e572c4813c42d94","at":"+62191,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4fc824a85d53c819","at":"+60271,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"529383dda406a545","at":"+63871,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5326b25e7a4f61b7","at":"+62669,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"553ddc074ff63fb2","at":"+60038","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"553ddc074ff63fb2#2","at":"+64652","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"59ff4734e131fdf1","at":"+61903,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5d52cd29fbe61790","at":"+64431,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5e0ebd8da73b7493","at":"+62323,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5f4571867bbfe0bf","at":"+61099,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"66199f4ddd068f74","at":"+64543,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"693c27955c659055","at":"+61511,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"6a4929f411d7b2f8","at":"+63465,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"6a96620009826920","at":"+61679,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"6e4c84ce03f8f926","at":"+60597,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"73d1407070ca18ad","at":"+63117,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"74c15dbf0c99bb94","at":"+61791,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"7696725bb38d1bd5","at":"+62949,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"7cb5195e29e75f4b","at":"+62247,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"80112e47729c3cec","at":"+62581,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8a2bdbb7e447b8ec","at":"+63341,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8a308d256ece0465","at":"+64263,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8bf34d9f6967ee03","at":"+64711,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8d01e952c8c175ea","at":"+61735,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8f27ba6c8f5dfb4a","at":"+63173,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"914258159a2dc59a","at":"+63671,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9228899d66f5e8a5","at":"+60359,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"981cb272ca9d53f6","at":"+61137,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9bd5f89a380530fc","at":"+63005,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9eae9cdec1bc5144","at":"+60453,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"a477f64390eb6477","at":"+60163,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"a5280d87d7a70526","at":"+61029,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"a7d36d4fc8d7595f","at":"+61353,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"a88c6ae495d958b5","at":"+65639,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ad4890fe425311cd","at":"+60741,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ae94ed877656a5bc","at":"+64935,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"afdde0d5efd1a450","at":"+64151,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b0ac43a8b1f5ef93","at":"+65415,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b14f2841280a2df3","at":"+63429,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b3a57e666a34668b","at":"+60973,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b3cbf0e2bb66a97f","at":"+64487,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"bed1ab86dae31c1a","at":"+62397,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"befe4593c258f9a3","at":"+60415,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c0accb38651809bf","at":"+65551,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c1c8d2288d202791","at":"+60233,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c23714de0c0243e0","at":"+65023,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c2aa5080e2ac75f5","at":"+65483,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c3a5c7a88b12dcfd","at":"+64675,5","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c63f77176ef422ee","at":"+61847,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c92c44a0f9b07965","at":"+61207,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c94c63efd398a77f","at":"+64319,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"cab8f649215652a3","at":"+63983,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ccd29a71f49cd7ac","at":"+62543,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d17aa79a50f6a2f6","at":"+62837,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d53adcf2f5d6ae0d","at":"+63615,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d5dd36a1ff25bc93","at":"+64847,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d67fa2b325798028","at":"+64095,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"dd2767a4f790e922","at":"+60917,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"de15ad88e6e6e4b8","at":"+62893,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"de5a97ca2733ede9","at":"+61623,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"e3a2adba7b1f101e","at":"+63061,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"e7e3fa5649e0b592","at":"+65199,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ea4b099ac8321ea0","at":"+65727,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ebcfb2f6b374b88d","at":"+65111,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ef0d7411fbaf4f0e","at":"+61315,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f27dd9035f7185d0","at":"+62015,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f345cd494858a140","at":"+64375,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f365070a9ff05e51","at":"+64207,25","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f5078bf951df381c","at":"+60125,7","box":"d","what":"A fix that needs the owner to change the ruling of 2026-11-19 for this Test: data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key, with or without a denominator, and move to familyVersion 2. No prompt, key or solution changes."}
++]
+diff --git a/docs/plans/switch-ledger/notes/secure-test-factored-form.md b/docs/plans/switch-ledger/notes/secure-test-factored-form.md
+new file mode 100644
+index 000000000..ada716f84
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-factored-form.md
+@@ -0,0 +1,15 @@
++# Secure unit test: the boxes of SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator
++
++**This patch needs the owner to change his ruling of 19 November for this Test.** Without that, take SECURE-TEST-FACTORED-FORM-ACCEPTED.patch instead. The two are alternatives, never both.
++
++Data only: no grader or other product code changes. Every hunk is in `functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json`, written by `scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs`, and is box **(d), a fix**.
++
++**What was wrong.** "Rationalize the denominator and simplify 9/(√3 − 1)." The conjugate gives 9(√3 + 1)/(3 − 1) = 9(1 + √3)/2. That has no radical below and nothing left to cancel, but the Test took only (9 + 9√3)/2 and marked it wrong.
++
++**What changes.** All 92 versions with something to take out list the factored spellings beside the key: 78 in `a2h_pr_rationalize_binomial` and 14 in `a2h_pr_rationalize_ratio`. In 79 of them at least one was marked wrong before: 52 with a denominator, and 27 without one, such as 2(1 + √3) and −(3 + 2√2). Those 27 are what the ruling refuses. No prompt, key, hint or solution changes.
++
++**The owner's ruling, word for word** (19 November 2026; `functions/shared/simplestRadicalFormEquivalence.mjs`, lines 49 to 52): "a unit fraction in front of a bracket is the bracket over its denominator: ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3) and −(1 − √3)/2. A whole number in front of a bracket is a product still to multiply out: −4(2 + √3) is the question retyped".
++
++**The lone minus.** The ruling's own sentences do not name −1 with no denominator. The code written from it does: lines 725 to 726 say "without a fraction (−(2 + √3)) the bracket is still to be multiplied out", and `tests/platform/simplestRadicalFormEquivalence.test.mjs`, line 227, pins −(1 − √3) as refused. So −(3 + 2√2) falls under the ruling, while −(3 + √5)/2 does not and is already marked right.
++
++An item already issued keeps the grading it was issued with. Held by `tests/platform/secureTestFactoredQuotient.test.mjs`, through the server's own issue and grading path.
+diff --git a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
+index d418f18c1..0eaefa402 100644
+--- a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
++++ b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
+@@ -60035,7 +60035,7 @@
+     {
+       "id": "a2h_pr_rationalize_binomial",
+       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_rationalize_binomial",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "courseId": "algebra2",
+       "active": true,
+       "validated": true,
+@@ -60122,7 +60122,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "3+3sqrt(2)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(1+sqrt(2))",
++                "3(sqrt(2)+1)",
++                "-3(-1-sqrt(2))",
++                "-3(-sqrt(2)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60154,7 +60160,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "8+8sqrt(2)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "8(1+sqrt(2))",
++                "8(sqrt(2)+1)",
++                "-8(-1-sqrt(2))",
++                "-8(-sqrt(2)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60218,7 +60230,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "2+2sqrt(3)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "2(1+sqrt(3))",
++                "2(sqrt(3)+1)",
++                "-2(-1-sqrt(3))",
++                "-2(-sqrt(3)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60250,7 +60268,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(9+9sqrt(3))/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(1+sqrt(3)))/2",
++                "9(1+sqrt(3))/2",
++                "9/2(1+sqrt(3))",
++                "(9/2)(1+sqrt(3))",
++                "(9(sqrt(3)+1))/2",
++                "9(sqrt(3)+1)/2",
++                "9/2(sqrt(3)+1)",
++                "(9/2)(sqrt(3)+1)",
++                "(-9(-1-sqrt(3)))/2",
++                "-9(-1-sqrt(3))/2",
++                "-9/2(-1-sqrt(3))",
++                "(-9/2)(-1-sqrt(3))",
++                "-(9(-1-sqrt(3)))/2",
++                "(-9)/2(-1-sqrt(3))",
++                "-(9/2)(-1-sqrt(3))",
++                "(-9(-sqrt(3)-1))/2",
++                "-9(-sqrt(3)-1)/2",
++                "-9/2(-sqrt(3)-1)",
++                "(-9/2)(-sqrt(3)-1)",
++                "-(9(-sqrt(3)-1))/2",
++                "(-9)/2(-sqrt(3)-1)",
++                "-(9/2)(-sqrt(3)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60314,7 +60356,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(3sqrt(5)-3)/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-1+sqrt(5)))/2",
++                "3(-1+sqrt(5))/2",
++                "3/2(-1+sqrt(5))",
++                "(3/2)(-1+sqrt(5))",
++                "(3(sqrt(5)-1))/2",
++                "3(sqrt(5)-1)/2",
++                "3/2(sqrt(5)-1)",
++                "(3/2)(sqrt(5)-1)",
++                "(-3(1-sqrt(5)))/2",
++                "-3(1-sqrt(5))/2",
++                "-3/2(1-sqrt(5))",
++                "(-3/2)(1-sqrt(5))",
++                "-(3(1-sqrt(5)))/2",
++                "(-3)/2(1-sqrt(5))",
++                "-(3/2)(1-sqrt(5))",
++                "(-3(-sqrt(5)+1))/2",
++                "-3(-sqrt(5)+1)/2",
++                "-3/2(-sqrt(5)+1)",
++                "(-3/2)(-sqrt(5)+1)",
++                "-(3(-sqrt(5)+1))/2",
++                "(-3)/2(-sqrt(5)+1)",
++                "-(3/2)(-sqrt(5)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60346,7 +60412,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "3sqrt(5)-3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(-1+sqrt(5))",
++                "3(sqrt(5)-1)",
++                "-3(1-sqrt(5))",
++                "-3(-sqrt(5)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60378,7 +60450,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(3sqrt(6)-3)/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-1+sqrt(6)))/5",
++                "3(-1+sqrt(6))/5",
++                "3/5(-1+sqrt(6))",
++                "(3/5)(-1+sqrt(6))",
++                "(3(sqrt(6)-1))/5",
++                "3(sqrt(6)-1)/5",
++                "3/5(sqrt(6)-1)",
++                "(3/5)(sqrt(6)-1)",
++                "(-3(1-sqrt(6)))/5",
++                "-3(1-sqrt(6))/5",
++                "-3/5(1-sqrt(6))",
++                "(-3/5)(1-sqrt(6))",
++                "-(3(1-sqrt(6)))/5",
++                "(-3)/5(1-sqrt(6))",
++                "-(3/5)(1-sqrt(6))",
++                "(-3(-sqrt(6)+1))/5",
++                "-3(-sqrt(6)+1)/5",
++                "-3/5(-sqrt(6)+1)",
++                "(-3/5)(-sqrt(6)+1)",
++                "-(3(-sqrt(6)+1))/5",
++                "(-3)/5(-sqrt(6)+1)",
++                "-(3/5)(-sqrt(6)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60410,7 +60506,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8sqrt(6)-8)/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(8(-1+sqrt(6)))/5",
++                "8(-1+sqrt(6))/5",
++                "8/5(-1+sqrt(6))",
++                "(8/5)(-1+sqrt(6))",
++                "(8(sqrt(6)-1))/5",
++                "8(sqrt(6)-1)/5",
++                "8/5(sqrt(6)-1)",
++                "(8/5)(sqrt(6)-1)",
++                "(-8(1-sqrt(6)))/5",
++                "-8(1-sqrt(6))/5",
++                "-8/5(1-sqrt(6))",
++                "(-8/5)(1-sqrt(6))",
++                "-(8(1-sqrt(6)))/5",
++                "(-8)/5(1-sqrt(6))",
++                "-(8/5)(1-sqrt(6))",
++                "(-8(-sqrt(6)+1))/5",
++                "-8(-sqrt(6)+1)/5",
++                "-8/5(-sqrt(6)+1)",
++                "(-8/5)(-sqrt(6)+1)",
++                "-(8(-sqrt(6)+1))/5",
++                "(-8)/5(-sqrt(6)+1)",
++                "-(8/5)(-sqrt(6)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60474,7 +60594,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(2sqrt(7)-2)/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-1+sqrt(7)))/3",
++                "2(-1+sqrt(7))/3",
++                "2/3(-1+sqrt(7))",
++                "(2/3)(-1+sqrt(7))",
++                "(2(sqrt(7)-1))/3",
++                "2(sqrt(7)-1)/3",
++                "2/3(sqrt(7)-1)",
++                "(2/3)(sqrt(7)-1)",
++                "(-2(1-sqrt(7)))/3",
++                "-2(1-sqrt(7))/3",
++                "-2/3(1-sqrt(7))",
++                "(-2/3)(1-sqrt(7))",
++                "-(2(1-sqrt(7)))/3",
++                "(-2)/3(1-sqrt(7))",
++                "-(2/3)(1-sqrt(7))",
++                "(-2(-sqrt(7)+1))/3",
++                "-2(-sqrt(7)+1)/3",
++                "-2/3(-sqrt(7)+1)",
++                "(-2/3)(-sqrt(7)+1)",
++                "-(2(-sqrt(7)+1))/3",
++                "(-2)/3(-sqrt(7)+1)",
++                "-(2/3)(-sqrt(7)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60506,7 +60650,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(4+4sqrt(7))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(1+sqrt(7)))/3",
++                "4(1+sqrt(7))/3",
++                "4/3(1+sqrt(7))",
++                "(4/3)(1+sqrt(7))",
++                "(4(sqrt(7)+1))/3",
++                "4(sqrt(7)+1)/3",
++                "4/3(sqrt(7)+1)",
++                "(4/3)(sqrt(7)+1)",
++                "(-4(-1-sqrt(7)))/3",
++                "-4(-1-sqrt(7))/3",
++                "-4/3(-1-sqrt(7))",
++                "(-4/3)(-1-sqrt(7))",
++                "-(4(-1-sqrt(7)))/3",
++                "(-4)/3(-1-sqrt(7))",
++                "-(4/3)(-1-sqrt(7))",
++                "(-4(-sqrt(7)-1))/3",
++                "-4(-sqrt(7)-1)/3",
++                "-4/3(-sqrt(7)-1)",
++                "(-4/3)(-sqrt(7)-1)",
++                "-(4(-sqrt(7)-1))/3",
++                "(-4)/3(-sqrt(7)-1)",
++                "-(4/3)(-sqrt(7)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60570,7 +60738,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(4+4sqrt(10))/9",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(1+sqrt(10)))/9",
++                "4(1+sqrt(10))/9",
++                "4/9(1+sqrt(10))",
++                "(4/9)(1+sqrt(10))",
++                "(4(sqrt(10)+1))/9",
++                "4(sqrt(10)+1)/9",
++                "4/9(sqrt(10)+1)",
++                "(4/9)(sqrt(10)+1)",
++                "(-4(-1-sqrt(10)))/9",
++                "-4(-1-sqrt(10))/9",
++                "-4/9(-1-sqrt(10))",
++                "(-4/9)(-1-sqrt(10))",
++                "-(4(-1-sqrt(10)))/9",
++                "(-4)/9(-1-sqrt(10))",
++                "-(4/9)(-1-sqrt(10))",
++                "(-4(-sqrt(10)-1))/9",
++                "-4(-sqrt(10)-1)/9",
++                "-4/9(-sqrt(10)-1)",
++                "(-4/9)(-sqrt(10)-1)",
++                "-(4(-sqrt(10)-1))/9",
++                "(-4)/9(-sqrt(10)-1)",
++                "-(4/9)(-sqrt(10)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60666,7 +60858,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(3+3sqrt(11))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(1+sqrt(11)))/5",
++                "3(1+sqrt(11))/5",
++                "3/5(1+sqrt(11))",
++                "(3/5)(1+sqrt(11))",
++                "(3(sqrt(11)+1))/5",
++                "3(sqrt(11)+1)/5",
++                "3/5(sqrt(11)+1)",
++                "(3/5)(sqrt(11)+1)",
++                "(-3(-1-sqrt(11)))/5",
++                "-3(-1-sqrt(11))/5",
++                "-3/5(-1-sqrt(11))",
++                "(-3/5)(-1-sqrt(11))",
++                "-(3(-1-sqrt(11)))/5",
++                "(-3)/5(-1-sqrt(11))",
++                "-(3/5)(-1-sqrt(11))",
++                "(-3(-sqrt(11)-1))/5",
++                "-3(-sqrt(11)-1)/5",
++                "-3/5(-sqrt(11)-1)",
++                "(-3/5)(-sqrt(11)-1)",
++                "-(3(-sqrt(11)-1))/5",
++                "(-3)/5(-sqrt(11)-1)",
++                "-(3/5)(-sqrt(11)-1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60698,7 +60914,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(6sqrt(11)-6)/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(6(-1+sqrt(11)))/5",
++                "6(-1+sqrt(11))/5",
++                "6/5(-1+sqrt(11))",
++                "(6/5)(-1+sqrt(11))",
++                "(6(sqrt(11)-1))/5",
++                "6(sqrt(11)-1)/5",
++                "6/5(sqrt(11)-1)",
++                "(6/5)(sqrt(11)-1)",
++                "(-6(1-sqrt(11)))/5",
++                "-6(1-sqrt(11))/5",
++                "-6/5(1-sqrt(11))",
++                "(-6/5)(1-sqrt(11))",
++                "-(6(1-sqrt(11)))/5",
++                "(-6)/5(1-sqrt(11))",
++                "-(6/5)(1-sqrt(11))",
++                "(-6(-sqrt(11)+1))/5",
++                "-6(-sqrt(11)+1)/5",
++                "-6/5(-sqrt(11)+1)",
++                "(-6/5)(-sqrt(11)+1)",
++                "-(6(-sqrt(11)+1))/5",
++                "(-6)/5(-sqrt(11)+1)",
++                "-(6/5)(-sqrt(11)+1)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60730,7 +60970,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(6-3sqrt(2))/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(2-sqrt(2)))/2",
++                "3(2-sqrt(2))/2",
++                "3/2(2-sqrt(2))",
++                "(3/2)(2-sqrt(2))",
++                "(3(-sqrt(2)+2))/2",
++                "3(-sqrt(2)+2)/2",
++                "3/2(-sqrt(2)+2)",
++                "(3/2)(-sqrt(2)+2)",
++                "(-3(-2+sqrt(2)))/2",
++                "-3(-2+sqrt(2))/2",
++                "-3/2(-2+sqrt(2))",
++                "(-3/2)(-2+sqrt(2))",
++                "-(3(-2+sqrt(2)))/2",
++                "(-3)/2(-2+sqrt(2))",
++                "-(3/2)(-2+sqrt(2))",
++                "(-3(sqrt(2)-2))/2",
++                "-3(sqrt(2)-2)/2",
++                "-3/2(sqrt(2)-2)",
++                "(-3/2)(sqrt(2)-2)",
++                "-(3(sqrt(2)-2))/2",
++                "(-3)/2(sqrt(2)-2)",
++                "-(3/2)(sqrt(2)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60762,7 +61026,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "8-4sqrt(2)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "4(2-sqrt(2))",
++                "4(-sqrt(2)+2)",
++                "-4(-2+sqrt(2))",
++                "-4(sqrt(2)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60826,7 +61096,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "8-4sqrt(3)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "4(2-sqrt(3))",
++                "4(-sqrt(3)+2)",
++                "-4(-2+sqrt(3))",
++                "-4(sqrt(3)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60858,7 +61134,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "18-9sqrt(3)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "9(2-sqrt(3))",
++                "9(-sqrt(3)+2)",
++                "-9(-2+sqrt(3))",
++                "-9(sqrt(3)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60922,7 +61204,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "8+4sqrt(5)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "4(2+sqrt(5))",
++                "4(sqrt(5)+2)",
++                "-4(-2-sqrt(5))",
++                "-4(-sqrt(5)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -60954,7 +61242,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "18+9sqrt(5)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "9(2+sqrt(5))",
++                "9(sqrt(5)+2)",
++                "-9(-2-sqrt(5))",
++                "-9(-sqrt(5)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61018,7 +61312,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "6+3sqrt(6)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(2+sqrt(6))",
++                "3(sqrt(6)+2)",
++                "-3(-2-sqrt(6))",
++                "-3(-sqrt(6)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61050,7 +61350,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "12+6sqrt(6)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "6(2+sqrt(6))",
++                "6(sqrt(6)+2)",
++                "-6(-2-sqrt(6))",
++                "-6(-sqrt(6)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61114,7 +61420,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8sqrt(7)-16)/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(8(-2+sqrt(7)))/3",
++                "8(-2+sqrt(7))/3",
++                "8/3(-2+sqrt(7))",
++                "(8/3)(-2+sqrt(7))",
++                "(8(sqrt(7)-2))/3",
++                "8(sqrt(7)-2)/3",
++                "8/3(sqrt(7)-2)",
++                "(8/3)(sqrt(7)-2)",
++                "(-8(2-sqrt(7)))/3",
++                "-8(2-sqrt(7))/3",
++                "-8/3(2-sqrt(7))",
++                "(-8/3)(2-sqrt(7))",
++                "-(8(2-sqrt(7)))/3",
++                "(-8)/3(2-sqrt(7))",
++                "-(8/3)(2-sqrt(7))",
++                "(-8(-sqrt(7)+2))/3",
++                "-8(-sqrt(7)+2)/3",
++                "-8/3(-sqrt(7)+2)",
++                "(-8/3)(-sqrt(7)+2)",
++                "-(8(-sqrt(7)+2))/3",
++                "(-8)/3(-sqrt(7)+2)",
++                "-(8/3)(-sqrt(7)+2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61178,7 +61508,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(2sqrt(10)-4)/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-2+sqrt(10)))/3",
++                "2(-2+sqrt(10))/3",
++                "2/3(-2+sqrt(10))",
++                "(2/3)(-2+sqrt(10))",
++                "(2(sqrt(10)-2))/3",
++                "2(sqrt(10)-2)/3",
++                "2/3(sqrt(10)-2)",
++                "(2/3)(sqrt(10)-2)",
++                "(-2(2-sqrt(10)))/3",
++                "-2(2-sqrt(10))/3",
++                "-2/3(2-sqrt(10))",
++                "(-2/3)(2-sqrt(10))",
++                "-(2(2-sqrt(10)))/3",
++                "(-2)/3(2-sqrt(10))",
++                "-(2/3)(2-sqrt(10))",
++                "(-2(-sqrt(10)+2))/3",
++                "-2(-sqrt(10)+2)/3",
++                "-2/3(-sqrt(10)+2)",
++                "(-2/3)(-sqrt(10)+2)",
++                "-(2(-sqrt(10)+2))/3",
++                "(-2)/3(-sqrt(10)+2)",
++                "-(2/3)(-sqrt(10)+2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61210,7 +61564,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(3sqrt(10)-6)/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-2+sqrt(10)))/2",
++                "3(-2+sqrt(10))/2",
++                "3/2(-2+sqrt(10))",
++                "(3/2)(-2+sqrt(10))",
++                "(3(sqrt(10)-2))/2",
++                "3(sqrt(10)-2)/2",
++                "3/2(sqrt(10)-2)",
++                "(3/2)(sqrt(10)-2)",
++                "(-3(2-sqrt(10)))/2",
++                "-3(2-sqrt(10))/2",
++                "-3/2(2-sqrt(10))",
++                "(-3/2)(2-sqrt(10))",
++                "-(3(2-sqrt(10)))/2",
++                "(-3)/2(2-sqrt(10))",
++                "-(3/2)(2-sqrt(10))",
++                "(-3(-sqrt(10)+2))/2",
++                "-3(-sqrt(10)+2)/2",
++                "-3/2(-sqrt(10)+2)",
++                "(-3/2)(-sqrt(10)+2)",
++                "-(3(-sqrt(10)+2))/2",
++                "(-3)/2(-sqrt(10)+2)",
++                "-(3/2)(-sqrt(10)+2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61242,7 +61620,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(2sqrt(11)-4)/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-2+sqrt(11)))/7",
++                "2(-2+sqrt(11))/7",
++                "2/7(-2+sqrt(11))",
++                "(2/7)(-2+sqrt(11))",
++                "(2(sqrt(11)-2))/7",
++                "2(sqrt(11)-2)/7",
++                "2/7(sqrt(11)-2)",
++                "(2/7)(sqrt(11)-2)",
++                "(-2(2-sqrt(11)))/7",
++                "-2(2-sqrt(11))/7",
++                "-2/7(2-sqrt(11))",
++                "(-2/7)(2-sqrt(11))",
++                "-(2(2-sqrt(11)))/7",
++                "(-2)/7(2-sqrt(11))",
++                "-(2/7)(2-sqrt(11))",
++                "(-2(-sqrt(11)+2))/7",
++                "-2(-sqrt(11)+2)/7",
++                "-2/7(-sqrt(11)+2)",
++                "(-2/7)(-sqrt(11)+2)",
++                "-(2(-sqrt(11)+2))/7",
++                "(-2)/7(-sqrt(11)+2)",
++                "-(2/7)(-sqrt(11)+2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61274,7 +61676,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8+4sqrt(11))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(2+sqrt(11)))/7",
++                "4(2+sqrt(11))/7",
++                "4/7(2+sqrt(11))",
++                "(4/7)(2+sqrt(11))",
++                "(4(sqrt(11)+2))/7",
++                "4(sqrt(11)+2)/7",
++                "4/7(sqrt(11)+2)",
++                "(4/7)(sqrt(11)+2)",
++                "(-4(-2-sqrt(11)))/7",
++                "-4(-2-sqrt(11))/7",
++                "-4/7(-2-sqrt(11))",
++                "(-4/7)(-2-sqrt(11))",
++                "-(4(-2-sqrt(11)))/7",
++                "(-4)/7(-2-sqrt(11))",
++                "-(4/7)(-2-sqrt(11))",
++                "(-4(-sqrt(11)-2))/7",
++                "-4(-sqrt(11)-2)/7",
++                "-4/7(-sqrt(11)-2)",
++                "(-4/7)(-sqrt(11)-2)",
++                "-(4(-sqrt(11)-2))/7",
++                "(-4)/7(-sqrt(11)-2)",
++                "-(4/7)(-sqrt(11)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61306,7 +61732,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(18+9sqrt(11))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(2+sqrt(11)))/7",
++                "9(2+sqrt(11))/7",
++                "9/7(2+sqrt(11))",
++                "(9/7)(2+sqrt(11))",
++                "(9(sqrt(11)+2))/7",
++                "9(sqrt(11)+2)/7",
++                "9/7(sqrt(11)+2)",
++                "(9/7)(sqrt(11)+2)",
++                "(-9(-2-sqrt(11)))/7",
++                "-9(-2-sqrt(11))/7",
++                "-9/7(-2-sqrt(11))",
++                "(-9/7)(-2-sqrt(11))",
++                "-(9(-2-sqrt(11)))/7",
++                "(-9)/7(-2-sqrt(11))",
++                "-(9/7)(-2-sqrt(11))",
++                "(-9(-sqrt(11)-2))/7",
++                "-9(-sqrt(11)-2)/7",
++                "-9/7(-sqrt(11)-2)",
++                "(-9/7)(-sqrt(11)-2)",
++                "-(9(-sqrt(11)-2))/7",
++                "(-9)/7(-sqrt(11)-2)",
++                "-(9/7)(-sqrt(11)-2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61338,7 +61788,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-6-2sqrt(2))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-3-sqrt(2)))/7",
++                "2(-3-sqrt(2))/7",
++                "2/7(-3-sqrt(2))",
++                "(2/7)(-3-sqrt(2))",
++                "(2(-sqrt(2)-3))/7",
++                "2(-sqrt(2)-3)/7",
++                "2/7(-sqrt(2)-3)",
++                "(2/7)(-sqrt(2)-3)",
++                "(-2(3+sqrt(2)))/7",
++                "-2(3+sqrt(2))/7",
++                "-2/7(3+sqrt(2))",
++                "(-2/7)(3+sqrt(2))",
++                "-(2(3+sqrt(2)))/7",
++                "(-2)/7(3+sqrt(2))",
++                "-(2/7)(3+sqrt(2))",
++                "(-2(sqrt(2)+3))/7",
++                "-2(sqrt(2)+3)/7",
++                "-2/7(sqrt(2)+3)",
++                "(-2/7)(sqrt(2)+3)",
++                "-(2(sqrt(2)+3))/7",
++                "(-2)/7(sqrt(2)+3)",
++                "-(2/7)(sqrt(2)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61370,7 +61844,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-18-6sqrt(2))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(6(-3-sqrt(2)))/7",
++                "6(-3-sqrt(2))/7",
++                "6/7(-3-sqrt(2))",
++                "(6/7)(-3-sqrt(2))",
++                "(6(-sqrt(2)-3))/7",
++                "6(-sqrt(2)-3)/7",
++                "6/7(-sqrt(2)-3)",
++                "(6/7)(-sqrt(2)-3)",
++                "(-6(3+sqrt(2)))/7",
++                "-6(3+sqrt(2))/7",
++                "-6/7(3+sqrt(2))",
++                "(-6/7)(3+sqrt(2))",
++                "-(6(3+sqrt(2)))/7",
++                "(-6)/7(3+sqrt(2))",
++                "-(6/7)(3+sqrt(2))",
++                "(-6(sqrt(2)+3))/7",
++                "-6(sqrt(2)+3)/7",
++                "-6/7(sqrt(2)+3)",
++                "(-6/7)(sqrt(2)+3)",
++                "-(6(sqrt(2)+3))/7",
++                "(-6)/7(sqrt(2)+3)",
++                "-(6/7)(sqrt(2)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61402,7 +61900,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-36-12sqrt(2))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(12(-3-sqrt(2)))/7",
++                "12(-3-sqrt(2))/7",
++                "12/7(-3-sqrt(2))",
++                "(12/7)(-3-sqrt(2))",
++                "(12(-sqrt(2)-3))/7",
++                "12(-sqrt(2)-3)/7",
++                "12/7(-sqrt(2)-3)",
++                "(12/7)(-sqrt(2)-3)",
++                "(-12(3+sqrt(2)))/7",
++                "-12(3+sqrt(2))/7",
++                "-12/7(3+sqrt(2))",
++                "(-12/7)(3+sqrt(2))",
++                "-(12(3+sqrt(2)))/7",
++                "(-12)/7(3+sqrt(2))",
++                "-(12/7)(3+sqrt(2))",
++                "(-12(sqrt(2)+3))/7",
++                "-12(sqrt(2)+3)/7",
++                "-12/7(sqrt(2)+3)",
++                "(-12/7)(sqrt(2)+3)",
++                "-(12(sqrt(2)+3))/7",
++                "(-12)/7(sqrt(2)+3)",
++                "-(12/7)(sqrt(2)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61434,7 +61956,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-3-sqrt(3))/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-3-sqrt(3)))/2",
++                "(-3-sqrt(3))/2",
++                "1/2(-3-sqrt(3))",
++                "(1/2)(-3-sqrt(3))",
++                "((-sqrt(3)-3))/2",
++                "(-sqrt(3)-3)/2",
++                "1/2(-sqrt(3)-3)",
++                "(1/2)(-sqrt(3)-3)",
++                "(-(3+sqrt(3)))/2",
++                "-(3+sqrt(3))/2",
++                "-1/2(3+sqrt(3))",
++                "(-1/2)(3+sqrt(3))",
++                "-((3+sqrt(3)))/2",
++                "(-1)/2(3+sqrt(3))",
++                "-(1/2)(3+sqrt(3))",
++                "(-(sqrt(3)+3))/2",
++                "-(sqrt(3)+3)/2",
++                "-1/2(sqrt(3)+3)",
++                "(-1/2)(sqrt(3)+3)",
++                "-((sqrt(3)+3))/2",
++                "(-1)/2(sqrt(3)+3)",
++                "-(1/2)(sqrt(3)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61466,7 +62012,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(12-4sqrt(3))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(3-sqrt(3)))/3",
++                "4(3-sqrt(3))/3",
++                "4/3(3-sqrt(3))",
++                "(4/3)(3-sqrt(3))",
++                "(4(-sqrt(3)+3))/3",
++                "4(-sqrt(3)+3)/3",
++                "4/3(-sqrt(3)+3)",
++                "(4/3)(-sqrt(3)+3)",
++                "(-4(-3+sqrt(3)))/3",
++                "-4(-3+sqrt(3))/3",
++                "-4/3(-3+sqrt(3))",
++                "(-4/3)(-3+sqrt(3))",
++                "-(4(-3+sqrt(3)))/3",
++                "(-4)/3(-3+sqrt(3))",
++                "-(4/3)(-3+sqrt(3))",
++                "(-4(sqrt(3)-3))/3",
++                "-4(sqrt(3)-3)/3",
++                "-4/3(sqrt(3)-3)",
++                "(-4/3)(sqrt(3)-3)",
++                "-(4(sqrt(3)-3))/3",
++                "(-4)/3(sqrt(3)-3)",
++                "-(4/3)(sqrt(3)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61562,7 +62132,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(27-9sqrt(5))/4",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(3-sqrt(5)))/4",
++                "9(3-sqrt(5))/4",
++                "9/4(3-sqrt(5))",
++                "(9/4)(3-sqrt(5))",
++                "(9(-sqrt(5)+3))/4",
++                "9(-sqrt(5)+3)/4",
++                "9/4(-sqrt(5)+3)",
++                "(9/4)(-sqrt(5)+3)",
++                "(-9(-3+sqrt(5)))/4",
++                "-9(-3+sqrt(5))/4",
++                "-9/4(-3+sqrt(5))",
++                "(-9/4)(-3+sqrt(5))",
++                "-(9(-3+sqrt(5)))/4",
++                "(-9)/4(-3+sqrt(5))",
++                "-(9/4)(-3+sqrt(5))",
++                "(-9(sqrt(5)-3))/4",
++                "-9(sqrt(5)-3)/4",
++                "-9/4(sqrt(5)-3)",
++                "(-9/4)(sqrt(5)-3)",
++                "-(9(sqrt(5)-3))/4",
++                "(-9)/4(sqrt(5)-3)",
++                "-(9/4)(sqrt(5)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61594,7 +62188,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(6-2sqrt(6))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(3-sqrt(6)))/3",
++                "2(3-sqrt(6))/3",
++                "2/3(3-sqrt(6))",
++                "(2/3)(3-sqrt(6))",
++                "(2(-sqrt(6)+3))/3",
++                "2(-sqrt(6)+3)/3",
++                "2/3(-sqrt(6)+3)",
++                "(2/3)(-sqrt(6)+3)",
++                "(-2(-3+sqrt(6)))/3",
++                "-2(-3+sqrt(6))/3",
++                "-2/3(-3+sqrt(6))",
++                "(-2/3)(-3+sqrt(6))",
++                "-(2(-3+sqrt(6)))/3",
++                "(-2)/3(-3+sqrt(6))",
++                "-(2/3)(-3+sqrt(6))",
++                "(-2(sqrt(6)-3))/3",
++                "-2(sqrt(6)-3)/3",
++                "-2/3(sqrt(6)-3)",
++                "(-2/3)(sqrt(6)-3)",
++                "-(2(sqrt(6)-3))/3",
++                "(-2)/3(sqrt(6)-3)",
++                "-(2/3)(sqrt(6)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61626,7 +62244,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "6-2sqrt(6)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "2(3-sqrt(6))",
++                "2(-sqrt(6)+3)",
++                "-2(-3+sqrt(6))",
++                "-2(sqrt(6)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61658,7 +62282,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-9-3sqrt(6)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(-3-sqrt(6))",
++                "3(-sqrt(6)-3)",
++                "-3(3+sqrt(6))",
++                "-3(sqrt(6)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61690,7 +62320,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-3-sqrt(7)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(3+sqrt(7))",
++                "-(sqrt(7)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61722,7 +62356,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-9-3sqrt(7)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(-3-sqrt(7))",
++                "3(-sqrt(7)-3)",
++                "-3(3+sqrt(7))",
++                "-3(sqrt(7)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61754,7 +62394,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-18-6sqrt(7)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "6(-3-sqrt(7))",
++                "6(-sqrt(7)-3)",
++                "-6(3+sqrt(7))",
++                "-6(sqrt(7)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61786,7 +62432,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "9+3sqrt(10)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "3(3+sqrt(10))",
++                "3(sqrt(10)+3)",
++                "-3(-3-sqrt(10))",
++                "-3(-sqrt(10)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61818,7 +62470,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "24+8sqrt(10)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "8(3+sqrt(10))",
++                "8(sqrt(10)+3)",
++                "-8(-3-sqrt(10))",
++                "-8(-sqrt(10)-3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61882,7 +62540,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "2sqrt(11)-6",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "2(-3+sqrt(11))",
++                "2(sqrt(11)-3)",
++                "-2(3-sqrt(11))",
++                "-2(-sqrt(11)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61914,7 +62578,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(9sqrt(11)-27)/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(-3+sqrt(11)))/2",
++                "9(-3+sqrt(11))/2",
++                "9/2(-3+sqrt(11))",
++                "(9/2)(-3+sqrt(11))",
++                "(9(sqrt(11)-3))/2",
++                "9(sqrt(11)-3)/2",
++                "9/2(sqrt(11)-3)",
++                "(9/2)(sqrt(11)-3)",
++                "(-9(3-sqrt(11)))/2",
++                "-9(3-sqrt(11))/2",
++                "-9/2(3-sqrt(11))",
++                "(-9/2)(3-sqrt(11))",
++                "-(9(3-sqrt(11)))/2",
++                "(-9)/2(3-sqrt(11))",
++                "-(9/2)(3-sqrt(11))",
++                "(-9(-sqrt(11)+3))/2",
++                "-9(-sqrt(11)+3)/2",
++                "-9/2(-sqrt(11)+3)",
++                "(-9/2)(-sqrt(11)+3)",
++                "-(9(-sqrt(11)+3))/2",
++                "(-9)/2(-sqrt(11)+3)",
++                "-(9/2)(-sqrt(11)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -61978,7 +62666,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(12-3sqrt(2))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(4-sqrt(2)))/7",
++                "3(4-sqrt(2))/7",
++                "3/7(4-sqrt(2))",
++                "(3/7)(4-sqrt(2))",
++                "(3(-sqrt(2)+4))/7",
++                "3(-sqrt(2)+4)/7",
++                "3/7(-sqrt(2)+4)",
++                "(3/7)(-sqrt(2)+4)",
++                "(-3(-4+sqrt(2)))/7",
++                "-3(-4+sqrt(2))/7",
++                "-3/7(-4+sqrt(2))",
++                "(-3/7)(-4+sqrt(2))",
++                "-(3(-4+sqrt(2)))/7",
++                "(-3)/7(-4+sqrt(2))",
++                "-(3/7)(-4+sqrt(2))",
++                "(-3(sqrt(2)-4))/7",
++                "-3(sqrt(2)-4)/7",
++                "-3/7(sqrt(2)-4)",
++                "(-3/7)(sqrt(2)-4)",
++                "-(3(sqrt(2)-4))/7",
++                "(-3)/7(sqrt(2)-4)",
++                "-(3/7)(sqrt(2)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62010,7 +62722,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(24-6sqrt(2))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(6(4-sqrt(2)))/7",
++                "6(4-sqrt(2))/7",
++                "6/7(4-sqrt(2))",
++                "(6/7)(4-sqrt(2))",
++                "(6(-sqrt(2)+4))/7",
++                "6(-sqrt(2)+4)/7",
++                "6/7(-sqrt(2)+4)",
++                "(6/7)(-sqrt(2)+4)",
++                "(-6(-4+sqrt(2)))/7",
++                "-6(-4+sqrt(2))/7",
++                "-6/7(-4+sqrt(2))",
++                "(-6/7)(-4+sqrt(2))",
++                "-(6(-4+sqrt(2)))/7",
++                "(-6)/7(-4+sqrt(2))",
++                "-(6/7)(-4+sqrt(2))",
++                "(-6(sqrt(2)-4))/7",
++                "-6(sqrt(2)-4)/7",
++                "-6/7(sqrt(2)-4)",
++                "(-6/7)(sqrt(2)-4)",
++                "-(6(sqrt(2)-4))/7",
++                "(-6)/7(sqrt(2)-4)",
++                "-(6/7)(sqrt(2)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62042,7 +62778,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-8-2sqrt(3))/13",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-4-sqrt(3)))/13",
++                "2(-4-sqrt(3))/13",
++                "2/13(-4-sqrt(3))",
++                "(2/13)(-4-sqrt(3))",
++                "(2(-sqrt(3)-4))/13",
++                "2(-sqrt(3)-4)/13",
++                "2/13(-sqrt(3)-4)",
++                "(2/13)(-sqrt(3)-4)",
++                "(-2(4+sqrt(3)))/13",
++                "-2(4+sqrt(3))/13",
++                "-2/13(4+sqrt(3))",
++                "(-2/13)(4+sqrt(3))",
++                "-(2(4+sqrt(3)))/13",
++                "(-2)/13(4+sqrt(3))",
++                "-(2/13)(4+sqrt(3))",
++                "(-2(sqrt(3)+4))/13",
++                "-2(sqrt(3)+4)/13",
++                "-2/13(sqrt(3)+4)",
++                "(-2/13)(sqrt(3)+4)",
++                "-(2(sqrt(3)+4))/13",
++                "(-2)/13(sqrt(3)+4)",
++                "-(2/13)(sqrt(3)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62074,7 +62834,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-24-6sqrt(3))/13",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(6(-4-sqrt(3)))/13",
++                "6(-4-sqrt(3))/13",
++                "6/13(-4-sqrt(3))",
++                "(6/13)(-4-sqrt(3))",
++                "(6(-sqrt(3)-4))/13",
++                "6(-sqrt(3)-4)/13",
++                "6/13(-sqrt(3)-4)",
++                "(6/13)(-sqrt(3)-4)",
++                "(-6(4+sqrt(3)))/13",
++                "-6(4+sqrt(3))/13",
++                "-6/13(4+sqrt(3))",
++                "(-6/13)(4+sqrt(3))",
++                "-(6(4+sqrt(3)))/13",
++                "(-6)/13(4+sqrt(3))",
++                "-(6/13)(4+sqrt(3))",
++                "(-6(sqrt(3)+4))/13",
++                "-6(sqrt(3)+4)/13",
++                "-6/13(sqrt(3)+4)",
++                "(-6/13)(sqrt(3)+4)",
++                "-(6(sqrt(3)+4))/13",
++                "(-6)/13(sqrt(3)+4)",
++                "-(6/13)(sqrt(3)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62106,7 +62890,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-48-12sqrt(3))/13",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(12(-4-sqrt(3)))/13",
++                "12(-4-sqrt(3))/13",
++                "12/13(-4-sqrt(3))",
++                "(12/13)(-4-sqrt(3))",
++                "(12(-sqrt(3)-4))/13",
++                "12(-sqrt(3)-4)/13",
++                "12/13(-sqrt(3)-4)",
++                "(12/13)(-sqrt(3)-4)",
++                "(-12(4+sqrt(3)))/13",
++                "-12(4+sqrt(3))/13",
++                "-12/13(4+sqrt(3))",
++                "(-12/13)(4+sqrt(3))",
++                "-(12(4+sqrt(3)))/13",
++                "(-12)/13(4+sqrt(3))",
++                "-(12/13)(4+sqrt(3))",
++                "(-12(sqrt(3)+4))/13",
++                "-12(sqrt(3)+4)/13",
++                "-12/13(sqrt(3)+4)",
++                "(-12/13)(sqrt(3)+4)",
++                "-(12(sqrt(3)+4))/13",
++                "(-12)/13(sqrt(3)+4)",
++                "-(12/13)(sqrt(3)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62138,7 +62946,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-12-3sqrt(5))/11",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-4-sqrt(5)))/11",
++                "3(-4-sqrt(5))/11",
++                "3/11(-4-sqrt(5))",
++                "(3/11)(-4-sqrt(5))",
++                "(3(-sqrt(5)-4))/11",
++                "3(-sqrt(5)-4)/11",
++                "3/11(-sqrt(5)-4)",
++                "(3/11)(-sqrt(5)-4)",
++                "(-3(4+sqrt(5)))/11",
++                "-3(4+sqrt(5))/11",
++                "-3/11(4+sqrt(5))",
++                "(-3/11)(4+sqrt(5))",
++                "-(3(4+sqrt(5)))/11",
++                "(-3)/11(4+sqrt(5))",
++                "-(3/11)(4+sqrt(5))",
++                "(-3(sqrt(5)+4))/11",
++                "-3(sqrt(5)+4)/11",
++                "-3/11(sqrt(5)+4)",
++                "(-3/11)(sqrt(5)+4)",
++                "-(3(sqrt(5)+4))/11",
++                "(-3)/11(sqrt(5)+4)",
++                "-(3/11)(sqrt(5)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62170,7 +63002,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-32-8sqrt(5))/11",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(8(-4-sqrt(5)))/11",
++                "8(-4-sqrt(5))/11",
++                "8/11(-4-sqrt(5))",
++                "(8/11)(-4-sqrt(5))",
++                "(8(-sqrt(5)-4))/11",
++                "8(-sqrt(5)-4)/11",
++                "8/11(-sqrt(5)-4)",
++                "(8/11)(-sqrt(5)-4)",
++                "(-8(4+sqrt(5)))/11",
++                "-8(4+sqrt(5))/11",
++                "-8/11(4+sqrt(5))",
++                "(-8/11)(4+sqrt(5))",
++                "-(8(4+sqrt(5)))/11",
++                "(-8)/11(4+sqrt(5))",
++                "-(8/11)(4+sqrt(5))",
++                "(-8(sqrt(5)+4))/11",
++                "-8(sqrt(5)+4)/11",
++                "-8/11(sqrt(5)+4)",
++                "(-8/11)(sqrt(5)+4)",
++                "-(8(sqrt(5)+4))/11",
++                "(-8)/11(sqrt(5)+4)",
++                "-(8/11)(sqrt(5)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62202,7 +63058,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-4-sqrt(6))/10",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-4-sqrt(6)))/10",
++                "(-4-sqrt(6))/10",
++                "1/10(-4-sqrt(6))",
++                "(1/10)(-4-sqrt(6))",
++                "((-sqrt(6)-4))/10",
++                "(-sqrt(6)-4)/10",
++                "1/10(-sqrt(6)-4)",
++                "(1/10)(-sqrt(6)-4)",
++                "(-(4+sqrt(6)))/10",
++                "-(4+sqrt(6))/10",
++                "-1/10(4+sqrt(6))",
++                "(-1/10)(4+sqrt(6))",
++                "-((4+sqrt(6)))/10",
++                "(-1)/10(4+sqrt(6))",
++                "-(1/10)(4+sqrt(6))",
++                "(-(sqrt(6)+4))/10",
++                "-(sqrt(6)+4)/10",
++                "-1/10(sqrt(6)+4)",
++                "(-1/10)(sqrt(6)+4)",
++                "-((sqrt(6)+4))/10",
++                "(-1)/10(sqrt(6)+4)",
++                "-(1/10)(sqrt(6)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62234,7 +63114,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8-2sqrt(6))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(4-sqrt(6)))/5",
++                "2(4-sqrt(6))/5",
++                "2/5(4-sqrt(6))",
++                "(2/5)(4-sqrt(6))",
++                "(2(-sqrt(6)+4))/5",
++                "2(-sqrt(6)+4)/5",
++                "2/5(-sqrt(6)+4)",
++                "(2/5)(-sqrt(6)+4)",
++                "(-2(-4+sqrt(6)))/5",
++                "-2(-4+sqrt(6))/5",
++                "-2/5(-4+sqrt(6))",
++                "(-2/5)(-4+sqrt(6))",
++                "-(2(-4+sqrt(6)))/5",
++                "(-2)/5(-4+sqrt(6))",
++                "-(2/5)(-4+sqrt(6))",
++                "(-2(sqrt(6)-4))/5",
++                "-2(sqrt(6)-4)/5",
++                "-2/5(sqrt(6)-4)",
++                "(-2/5)(sqrt(6)-4)",
++                "-(2(sqrt(6)-4))/5",
++                "(-2)/5(sqrt(6)-4)",
++                "-(2/5)(sqrt(6)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62266,7 +63170,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(36-9sqrt(6))/10",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(4-sqrt(6)))/10",
++                "9(4-sqrt(6))/10",
++                "9/10(4-sqrt(6))",
++                "(9/10)(4-sqrt(6))",
++                "(9(-sqrt(6)+4))/10",
++                "9(-sqrt(6)+4)/10",
++                "9/10(-sqrt(6)+4)",
++                "(9/10)(-sqrt(6)+4)",
++                "(-9(-4+sqrt(6)))/10",
++                "-9(-4+sqrt(6))/10",
++                "-9/10(-4+sqrt(6))",
++                "(-9/10)(-4+sqrt(6))",
++                "-(9(-4+sqrt(6)))/10",
++                "(-9)/10(-4+sqrt(6))",
++                "-(9/10)(-4+sqrt(6))",
++                "(-9(sqrt(6)-4))/10",
++                "-9(sqrt(6)-4)/10",
++                "-9/10(sqrt(6)-4)",
++                "(-9/10)(sqrt(6)-4)",
++                "-(9(sqrt(6)-4))/10",
++                "(-9)/10(sqrt(6)-4)",
++                "-(9/10)(sqrt(6)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62298,7 +63226,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8-2sqrt(7))/9",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(4-sqrt(7)))/9",
++                "2(4-sqrt(7))/9",
++                "2/9(4-sqrt(7))",
++                "(2/9)(4-sqrt(7))",
++                "(2(-sqrt(7)+4))/9",
++                "2(-sqrt(7)+4)/9",
++                "2/9(-sqrt(7)+4)",
++                "(2/9)(-sqrt(7)+4)",
++                "(-2(-4+sqrt(7)))/9",
++                "-2(-4+sqrt(7))/9",
++                "-2/9(-4+sqrt(7))",
++                "(-2/9)(-4+sqrt(7))",
++                "-(2(-4+sqrt(7)))/9",
++                "(-2)/9(-4+sqrt(7))",
++                "-(2/9)(-4+sqrt(7))",
++                "(-2(sqrt(7)-4))/9",
++                "-2(sqrt(7)-4)/9",
++                "-2/9(sqrt(7)-4)",
++                "(-2/9)(sqrt(7)-4)",
++                "-(2(sqrt(7)-4))/9",
++                "(-2)/9(sqrt(7)-4)",
++                "-(2/9)(sqrt(7)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62330,7 +63282,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(8-2sqrt(7))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(4-sqrt(7)))/3",
++                "2(4-sqrt(7))/3",
++                "2/3(4-sqrt(7))",
++                "(2/3)(4-sqrt(7))",
++                "(2(-sqrt(7)+4))/3",
++                "2(-sqrt(7)+4)/3",
++                "2/3(-sqrt(7)+4)",
++                "(2/3)(-sqrt(7)+4)",
++                "(-2(-4+sqrt(7)))/3",
++                "-2(-4+sqrt(7))/3",
++                "-2/3(-4+sqrt(7))",
++                "(-2/3)(-4+sqrt(7))",
++                "-(2(-4+sqrt(7)))/3",
++                "(-2)/3(-4+sqrt(7))",
++                "-(2/3)(-4+sqrt(7))",
++                "(-2(sqrt(7)-4))/3",
++                "-2(sqrt(7)-4)/3",
++                "-2/3(sqrt(7)-4)",
++                "(-2/3)(sqrt(7)-4)",
++                "-(2(sqrt(7)-4))/3",
++                "(-2)/3(sqrt(7)-4)",
++                "-(2/3)(sqrt(7)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62362,7 +63338,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(16-4sqrt(7))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(4-sqrt(7)))/3",
++                "4(4-sqrt(7))/3",
++                "4/3(4-sqrt(7))",
++                "(4/3)(4-sqrt(7))",
++                "(4(-sqrt(7)+4))/3",
++                "4(-sqrt(7)+4)/3",
++                "4/3(-sqrt(7)+4)",
++                "(4/3)(-sqrt(7)+4)",
++                "(-4(-4+sqrt(7)))/3",
++                "-4(-4+sqrt(7))/3",
++                "-4/3(-4+sqrt(7))",
++                "(-4/3)(-4+sqrt(7))",
++                "-(4(-4+sqrt(7)))/3",
++                "(-4)/3(-4+sqrt(7))",
++                "-(4/3)(-4+sqrt(7))",
++                "(-4(sqrt(7)-4))/3",
++                "-4(sqrt(7)-4)/3",
++                "-4/3(sqrt(7)-4)",
++                "(-4/3)(sqrt(7)-4)",
++                "-(4(sqrt(7)-4))/3",
++                "(-4)/3(sqrt(7)-4)",
++                "-(4/3)(sqrt(7)-4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62426,7 +63426,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-4-sqrt(10)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(4+sqrt(10))",
++                "-(sqrt(10)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62458,7 +63462,13 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-8-2sqrt(10)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "2(-4-sqrt(10))",
++                "2(-sqrt(10)-4)",
++                "-2(4+sqrt(10))",
++                "-2(sqrt(10)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62490,7 +63500,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-12-3sqrt(11))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-4-sqrt(11)))/5",
++                "3(-4-sqrt(11))/5",
++                "3/5(-4-sqrt(11))",
++                "(3/5)(-4-sqrt(11))",
++                "(3(-sqrt(11)-4))/5",
++                "3(-sqrt(11)-4)/5",
++                "3/5(-sqrt(11)-4)",
++                "(3/5)(-sqrt(11)-4)",
++                "(-3(4+sqrt(11)))/5",
++                "-3(4+sqrt(11))/5",
++                "-3/5(4+sqrt(11))",
++                "(-3/5)(4+sqrt(11))",
++                "-(3(4+sqrt(11)))/5",
++                "(-3)/5(4+sqrt(11))",
++                "-(3/5)(4+sqrt(11))",
++                "(-3(sqrt(11)+4))/5",
++                "-3(sqrt(11)+4)/5",
++                "-3/5(sqrt(11)+4)",
++                "(-3/5)(sqrt(11)+4)",
++                "-(3(sqrt(11)+4))/5",
++                "(-3)/5(sqrt(11)+4)",
++                "-(3/5)(sqrt(11)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62522,7 +63556,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-32-8sqrt(11))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(8(-4-sqrt(11)))/5",
++                "8(-4-sqrt(11))/5",
++                "8/5(-4-sqrt(11))",
++                "(8/5)(-4-sqrt(11))",
++                "(8(-sqrt(11)-4))/5",
++                "8(-sqrt(11)-4)/5",
++                "8/5(-sqrt(11)-4)",
++                "(8/5)(-sqrt(11)-4)",
++                "(-8(4+sqrt(11)))/5",
++                "-8(4+sqrt(11))/5",
++                "-8/5(4+sqrt(11))",
++                "(-8/5)(4+sqrt(11))",
++                "-(8(4+sqrt(11)))/5",
++                "(-8)/5(4+sqrt(11))",
++                "-(8/5)(4+sqrt(11))",
++                "(-8(sqrt(11)+4))/5",
++                "-8(sqrt(11)+4)/5",
++                "-8/5(sqrt(11)+4)",
++                "(-8/5)(sqrt(11)+4)",
++                "-(8(sqrt(11)+4))/5",
++                "(-8)/5(sqrt(11)+4)",
++                "-(8/5)(sqrt(11)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62554,7 +63612,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-5-sqrt(2))/23",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-5-sqrt(2)))/23",
++                "(-5-sqrt(2))/23",
++                "1/23(-5-sqrt(2))",
++                "(1/23)(-5-sqrt(2))",
++                "((-sqrt(2)-5))/23",
++                "(-sqrt(2)-5)/23",
++                "1/23(-sqrt(2)-5)",
++                "(1/23)(-sqrt(2)-5)",
++                "(-(5+sqrt(2)))/23",
++                "-(5+sqrt(2))/23",
++                "-1/23(5+sqrt(2))",
++                "(-1/23)(5+sqrt(2))",
++                "-((5+sqrt(2)))/23",
++                "(-1)/23(5+sqrt(2))",
++                "-(1/23)(5+sqrt(2))",
++                "(-(sqrt(2)+5))/23",
++                "-(sqrt(2)+5)/23",
++                "-1/23(sqrt(2)+5)",
++                "(-1/23)(sqrt(2)+5)",
++                "-((sqrt(2)+5))/23",
++                "(-1)/23(sqrt(2)+5)",
++                "-(1/23)(sqrt(2)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62586,7 +63668,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-20-4sqrt(2))/23",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(-5-sqrt(2)))/23",
++                "4(-5-sqrt(2))/23",
++                "4/23(-5-sqrt(2))",
++                "(4/23)(-5-sqrt(2))",
++                "(4(-sqrt(2)-5))/23",
++                "4(-sqrt(2)-5)/23",
++                "4/23(-sqrt(2)-5)",
++                "(4/23)(-sqrt(2)-5)",
++                "(-4(5+sqrt(2)))/23",
++                "-4(5+sqrt(2))/23",
++                "-4/23(5+sqrt(2))",
++                "(-4/23)(5+sqrt(2))",
++                "-(4(5+sqrt(2)))/23",
++                "(-4)/23(5+sqrt(2))",
++                "-(4/23)(5+sqrt(2))",
++                "(-4(sqrt(2)+5))/23",
++                "-4(sqrt(2)+5)/23",
++                "-4/23(sqrt(2)+5)",
++                "(-4/23)(sqrt(2)+5)",
++                "-(4(sqrt(2)+5))/23",
++                "(-4)/23(sqrt(2)+5)",
++                "-(4/23)(sqrt(2)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62618,7 +63724,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(45-9sqrt(2))/23",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(9(5-sqrt(2)))/23",
++                "9(5-sqrt(2))/23",
++                "9/23(5-sqrt(2))",
++                "(9/23)(5-sqrt(2))",
++                "(9(-sqrt(2)+5))/23",
++                "9(-sqrt(2)+5)/23",
++                "9/23(-sqrt(2)+5)",
++                "(9/23)(-sqrt(2)+5)",
++                "(-9(-5+sqrt(2)))/23",
++                "-9(-5+sqrt(2))/23",
++                "-9/23(-5+sqrt(2))",
++                "(-9/23)(-5+sqrt(2))",
++                "-(9(-5+sqrt(2)))/23",
++                "(-9)/23(-5+sqrt(2))",
++                "-(9/23)(-5+sqrt(2))",
++                "(-9(sqrt(2)-5))/23",
++                "-9(sqrt(2)-5)/23",
++                "-9/23(sqrt(2)-5)",
++                "(-9/23)(sqrt(2)-5)",
++                "-(9(sqrt(2)-5))/23",
++                "(-9)/23(sqrt(2)-5)",
++                "-(9/23)(sqrt(2)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62682,7 +63812,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(15-3sqrt(3))/11",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(5-sqrt(3)))/11",
++                "3(5-sqrt(3))/11",
++                "3/11(5-sqrt(3))",
++                "(3/11)(5-sqrt(3))",
++                "(3(-sqrt(3)+5))/11",
++                "3(-sqrt(3)+5)/11",
++                "3/11(-sqrt(3)+5)",
++                "(3/11)(-sqrt(3)+5)",
++                "(-3(-5+sqrt(3)))/11",
++                "-3(-5+sqrt(3))/11",
++                "-3/11(-5+sqrt(3))",
++                "(-3/11)(-5+sqrt(3))",
++                "-(3(-5+sqrt(3)))/11",
++                "(-3)/11(-5+sqrt(3))",
++                "-(3/11)(-5+sqrt(3))",
++                "(-3(sqrt(3)-5))/11",
++                "-3(sqrt(3)-5)/11",
++                "-3/11(sqrt(3)-5)",
++                "(-3/11)(sqrt(3)-5)",
++                "-(3(sqrt(3)-5))/11",
++                "(-3)/11(sqrt(3)-5)",
++                "-(3/11)(sqrt(3)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62714,7 +63868,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(30-6sqrt(3))/11",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(6(5-sqrt(3)))/11",
++                "6(5-sqrt(3))/11",
++                "6/11(5-sqrt(3))",
++                "(6/11)(5-sqrt(3))",
++                "(6(-sqrt(3)+5))/11",
++                "6(-sqrt(3)+5)/11",
++                "6/11(-sqrt(3)+5)",
++                "(6/11)(-sqrt(3)+5)",
++                "(-6(-5+sqrt(3)))/11",
++                "-6(-5+sqrt(3))/11",
++                "-6/11(-5+sqrt(3))",
++                "(-6/11)(-5+sqrt(3))",
++                "-(6(-5+sqrt(3)))/11",
++                "(-6)/11(-5+sqrt(3))",
++                "-(6/11)(-5+sqrt(3))",
++                "(-6(sqrt(3)-5))/11",
++                "-6(sqrt(3)-5)/11",
++                "-6/11(sqrt(3)-5)",
++                "(-6/11)(sqrt(3)-5)",
++                "-(6(sqrt(3)-5))/11",
++                "(-6)/11(sqrt(3)-5)",
++                "-(6/11)(sqrt(3)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62746,7 +63924,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(15-3sqrt(5))/20",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(5-sqrt(5)))/20",
++                "3(5-sqrt(5))/20",
++                "3/20(5-sqrt(5))",
++                "(3/20)(5-sqrt(5))",
++                "(3(-sqrt(5)+5))/20",
++                "3(-sqrt(5)+5)/20",
++                "3/20(-sqrt(5)+5)",
++                "(3/20)(-sqrt(5)+5)",
++                "(-3(-5+sqrt(5)))/20",
++                "-3(-5+sqrt(5))/20",
++                "-3/20(-5+sqrt(5))",
++                "(-3/20)(-5+sqrt(5))",
++                "-(3(-5+sqrt(5)))/20",
++                "(-3)/20(-5+sqrt(5))",
++                "-(3/20)(-5+sqrt(5))",
++                "(-3(sqrt(5)-5))/20",
++                "-3(sqrt(5)-5)/20",
++                "-3/20(sqrt(5)-5)",
++                "(-3/20)(sqrt(5)-5)",
++                "-(3(sqrt(5)-5))/20",
++                "(-3)/20(sqrt(5)-5)",
++                "-(3/20)(sqrt(5)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62778,7 +63980,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(10-2sqrt(5))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(5-sqrt(5)))/5",
++                "2(5-sqrt(5))/5",
++                "2/5(5-sqrt(5))",
++                "(2/5)(5-sqrt(5))",
++                "(2(-sqrt(5)+5))/5",
++                "2(-sqrt(5)+5)/5",
++                "2/5(-sqrt(5)+5)",
++                "(2/5)(-sqrt(5)+5)",
++                "(-2(-5+sqrt(5)))/5",
++                "-2(-5+sqrt(5))/5",
++                "-2/5(-5+sqrt(5))",
++                "(-2/5)(-5+sqrt(5))",
++                "-(2(-5+sqrt(5)))/5",
++                "(-2)/5(-5+sqrt(5))",
++                "-(2/5)(-5+sqrt(5))",
++                "(-2(sqrt(5)-5))/5",
++                "-2(sqrt(5)-5)/5",
++                "-2/5(sqrt(5)-5)",
++                "(-2/5)(sqrt(5)-5)",
++                "-(2(sqrt(5)-5))/5",
++                "(-2)/5(sqrt(5)-5)",
++                "-(2/5)(sqrt(5)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62810,7 +64036,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-15-3sqrt(5))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-5-sqrt(5)))/5",
++                "3(-5-sqrt(5))/5",
++                "3/5(-5-sqrt(5))",
++                "(3/5)(-5-sqrt(5))",
++                "(3(-sqrt(5)-5))/5",
++                "3(-sqrt(5)-5)/5",
++                "3/5(-sqrt(5)-5)",
++                "(3/5)(-sqrt(5)-5)",
++                "(-3(5+sqrt(5)))/5",
++                "-3(5+sqrt(5))/5",
++                "-3/5(5+sqrt(5))",
++                "(-3/5)(5+sqrt(5))",
++                "-(3(5+sqrt(5)))/5",
++                "(-3)/5(5+sqrt(5))",
++                "-(3/5)(5+sqrt(5))",
++                "(-3(sqrt(5)+5))/5",
++                "-3(sqrt(5)+5)/5",
++                "-3/5(sqrt(5)+5)",
++                "(-3/5)(sqrt(5)+5)",
++                "-(3(sqrt(5)+5))/5",
++                "(-3)/5(sqrt(5)+5)",
++                "-(3/5)(sqrt(5)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62842,7 +64092,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-15-3sqrt(6))/19",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(-5-sqrt(6)))/19",
++                "3(-5-sqrt(6))/19",
++                "3/19(-5-sqrt(6))",
++                "(3/19)(-5-sqrt(6))",
++                "(3(-sqrt(6)-5))/19",
++                "3(-sqrt(6)-5)/19",
++                "3/19(-sqrt(6)-5)",
++                "(3/19)(-sqrt(6)-5)",
++                "(-3(5+sqrt(6)))/19",
++                "-3(5+sqrt(6))/19",
++                "-3/19(5+sqrt(6))",
++                "(-3/19)(5+sqrt(6))",
++                "-(3(5+sqrt(6)))/19",
++                "(-3)/19(5+sqrt(6))",
++                "-(3/19)(5+sqrt(6))",
++                "(-3(sqrt(6)+5))/19",
++                "-3(sqrt(6)+5)/19",
++                "-3/19(sqrt(6)+5)",
++                "(-3/19)(sqrt(6)+5)",
++                "-(3(sqrt(6)+5))/19",
++                "(-3)/19(sqrt(6)+5)",
++                "-(3/19)(sqrt(6)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62874,7 +64148,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-40-8sqrt(6))/19",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(8(-5-sqrt(6)))/19",
++                "8(-5-sqrt(6))/19",
++                "8/19(-5-sqrt(6))",
++                "(8/19)(-5-sqrt(6))",
++                "(8(-sqrt(6)-5))/19",
++                "8(-sqrt(6)-5)/19",
++                "8/19(-sqrt(6)-5)",
++                "(8/19)(-sqrt(6)-5)",
++                "(-8(5+sqrt(6)))/19",
++                "-8(5+sqrt(6))/19",
++                "-8/19(5+sqrt(6))",
++                "(-8/19)(5+sqrt(6))",
++                "-(8(5+sqrt(6)))/19",
++                "(-8)/19(5+sqrt(6))",
++                "-(8/19)(5+sqrt(6))",
++                "(-8(sqrt(6)+5))/19",
++                "-8(sqrt(6)+5)/19",
++                "-8/19(sqrt(6)+5)",
++                "(-8/19)(sqrt(6)+5)",
++                "-(8(sqrt(6)+5))/19",
++                "(-8)/19(sqrt(6)+5)",
++                "-(8/19)(sqrt(6)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62906,7 +64204,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-5-sqrt(7))/18",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-5-sqrt(7)))/18",
++                "(-5-sqrt(7))/18",
++                "1/18(-5-sqrt(7))",
++                "(1/18)(-5-sqrt(7))",
++                "((-sqrt(7)-5))/18",
++                "(-sqrt(7)-5)/18",
++                "1/18(-sqrt(7)-5)",
++                "(1/18)(-sqrt(7)-5)",
++                "(-(5+sqrt(7)))/18",
++                "-(5+sqrt(7))/18",
++                "-1/18(5+sqrt(7))",
++                "(-1/18)(5+sqrt(7))",
++                "-((5+sqrt(7)))/18",
++                "(-1)/18(5+sqrt(7))",
++                "-(1/18)(5+sqrt(7))",
++                "(-(sqrt(7)+5))/18",
++                "-(sqrt(7)+5)/18",
++                "-1/18(sqrt(7)+5)",
++                "(-1/18)(sqrt(7)+5)",
++                "-((sqrt(7)+5))/18",
++                "(-1)/18(sqrt(7)+5)",
++                "-(1/18)(sqrt(7)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62938,7 +64260,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-10-2sqrt(7))/9",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(-5-sqrt(7)))/9",
++                "2(-5-sqrt(7))/9",
++                "2/9(-5-sqrt(7))",
++                "(2/9)(-5-sqrt(7))",
++                "(2(-sqrt(7)-5))/9",
++                "2(-sqrt(7)-5)/9",
++                "2/9(-sqrt(7)-5)",
++                "(2/9)(-sqrt(7)-5)",
++                "(-2(5+sqrt(7)))/9",
++                "-2(5+sqrt(7))/9",
++                "-2/9(5+sqrt(7))",
++                "(-2/9)(5+sqrt(7))",
++                "-(2(5+sqrt(7)))/9",
++                "(-2)/9(5+sqrt(7))",
++                "-(2/9)(5+sqrt(7))",
++                "(-2(sqrt(7)+5))/9",
++                "-2(sqrt(7)+5)/9",
++                "-2/9(sqrt(7)+5)",
++                "(-2/9)(sqrt(7)+5)",
++                "-(2(sqrt(7)+5))/9",
++                "(-2)/9(sqrt(7)+5)",
++                "-(2/9)(sqrt(7)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -62970,7 +64316,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-5-sqrt(7))/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-5-sqrt(7)))/2",
++                "(-5-sqrt(7))/2",
++                "1/2(-5-sqrt(7))",
++                "(1/2)(-5-sqrt(7))",
++                "((-sqrt(7)-5))/2",
++                "(-sqrt(7)-5)/2",
++                "1/2(-sqrt(7)-5)",
++                "(1/2)(-sqrt(7)-5)",
++                "(-(5+sqrt(7)))/2",
++                "-(5+sqrt(7))/2",
++                "-1/2(5+sqrt(7))",
++                "(-1/2)(5+sqrt(7))",
++                "-((5+sqrt(7)))/2",
++                "(-1)/2(5+sqrt(7))",
++                "-(1/2)(5+sqrt(7))",
++                "(-(sqrt(7)+5))/2",
++                "-(sqrt(7)+5)/2",
++                "-1/2(sqrt(7)+5)",
++                "(-1/2)(sqrt(7)+5)",
++                "-((sqrt(7)+5))/2",
++                "(-1)/2(sqrt(7)+5)",
++                "-(1/2)(sqrt(7)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63002,7 +64372,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(10-2sqrt(10))/15",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(5-sqrt(10)))/15",
++                "2(5-sqrt(10))/15",
++                "2/15(5-sqrt(10))",
++                "(2/15)(5-sqrt(10))",
++                "(2(-sqrt(10)+5))/15",
++                "2(-sqrt(10)+5)/15",
++                "2/15(-sqrt(10)+5)",
++                "(2/15)(-sqrt(10)+5)",
++                "(-2(-5+sqrt(10)))/15",
++                "-2(-5+sqrt(10))/15",
++                "-2/15(-5+sqrt(10))",
++                "(-2/15)(-5+sqrt(10))",
++                "-(2(-5+sqrt(10)))/15",
++                "(-2)/15(-5+sqrt(10))",
++                "-(2/15)(-5+sqrt(10))",
++                "(-2(sqrt(10)-5))/15",
++                "-2(sqrt(10)-5)/15",
++                "-2/15(sqrt(10)-5)",
++                "(-2/15)(sqrt(10)-5)",
++                "-(2(sqrt(10)-5))/15",
++                "(-2)/15(sqrt(10)-5)",
++                "-(2/15)(sqrt(10)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63034,7 +64428,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(10-2sqrt(10))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(2(5-sqrt(10)))/5",
++                "2(5-sqrt(10))/5",
++                "2/5(5-sqrt(10))",
++                "(2/5)(5-sqrt(10))",
++                "(2(-sqrt(10)+5))/5",
++                "2(-sqrt(10)+5)/5",
++                "2/5(-sqrt(10)+5)",
++                "(2/5)(-sqrt(10)+5)",
++                "(-2(-5+sqrt(10)))/5",
++                "-2(-5+sqrt(10))/5",
++                "-2/5(-5+sqrt(10))",
++                "(-2/5)(-5+sqrt(10))",
++                "-(2(-5+sqrt(10)))/5",
++                "(-2)/5(-5+sqrt(10))",
++                "-(2/5)(-5+sqrt(10))",
++                "(-2(sqrt(10)-5))/5",
++                "-2(sqrt(10)-5)/5",
++                "-2/5(sqrt(10)-5)",
++                "(-2/5)(sqrt(10)-5)",
++                "-(2(sqrt(10)-5))/5",
++                "(-2)/5(sqrt(10)-5)",
++                "-(2/5)(sqrt(10)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63066,7 +64484,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(20-4sqrt(10))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(5-sqrt(10)))/5",
++                "4(5-sqrt(10))/5",
++                "4/5(5-sqrt(10))",
++                "(4/5)(5-sqrt(10))",
++                "(4(-sqrt(10)+5))/5",
++                "4(-sqrt(10)+5)/5",
++                "4/5(-sqrt(10)+5)",
++                "(4/5)(-sqrt(10)+5)",
++                "(-4(-5+sqrt(10)))/5",
++                "-4(-5+sqrt(10))/5",
++                "-4/5(-5+sqrt(10))",
++                "(-4/5)(-5+sqrt(10))",
++                "-(4(-5+sqrt(10)))/5",
++                "(-4)/5(-5+sqrt(10))",
++                "-(4/5)(-5+sqrt(10))",
++                "(-4(sqrt(10)-5))/5",
++                "-4(sqrt(10)-5)/5",
++                "-4/5(sqrt(10)-5)",
++                "(-4/5)(sqrt(10)-5)",
++                "-(4(sqrt(10)-5))/5",
++                "(-4)/5(sqrt(10)-5)",
++                "-(4/5)(sqrt(10)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63098,7 +64540,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(15-3sqrt(11))/14",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(3(5-sqrt(11)))/14",
++                "3(5-sqrt(11))/14",
++                "3/14(5-sqrt(11))",
++                "(3/14)(5-sqrt(11))",
++                "(3(-sqrt(11)+5))/14",
++                "3(-sqrt(11)+5)/14",
++                "3/14(-sqrt(11)+5)",
++                "(3/14)(-sqrt(11)+5)",
++                "(-3(-5+sqrt(11)))/14",
++                "-3(-5+sqrt(11))/14",
++                "-3/14(-5+sqrt(11))",
++                "(-3/14)(-5+sqrt(11))",
++                "-(3(-5+sqrt(11)))/14",
++                "(-3)/14(-5+sqrt(11))",
++                "-(3/14)(-5+sqrt(11))",
++                "(-3(sqrt(11)-5))/14",
++                "-3(sqrt(11)-5)/14",
++                "-3/14(sqrt(11)-5)",
++                "(-3/14)(sqrt(11)-5)",
++                "-(3(sqrt(11)-5))/14",
++                "(-3)/14(sqrt(11)-5)",
++                "-(3/14)(sqrt(11)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63130,7 +64596,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(20-4sqrt(11))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "(4(5-sqrt(11)))/7",
++                "4(5-sqrt(11))/7",
++                "4/7(5-sqrt(11))",
++                "(4/7)(5-sqrt(11))",
++                "(4(-sqrt(11)+5))/7",
++                "4(-sqrt(11)+5)/7",
++                "4/7(-sqrt(11)+5)",
++                "(4/7)(-sqrt(11)+5)",
++                "(-4(-5+sqrt(11)))/7",
++                "-4(-5+sqrt(11))/7",
++                "-4/7(-5+sqrt(11))",
++                "(-4/7)(-5+sqrt(11))",
++                "-(4(-5+sqrt(11)))/7",
++                "(-4)/7(-5+sqrt(11))",
++                "-(4/7)(-5+sqrt(11))",
++                "(-4(sqrt(11)-5))/7",
++                "-4(sqrt(11)-5)/7",
++                "-4/7(sqrt(11)-5)",
++                "(-4/7)(sqrt(11)-5)",
++                "-(4(sqrt(11)-5))/7",
++                "(-4)/7(sqrt(11)-5)",
++                "-(4/7)(sqrt(11)-5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63159,7 +64649,7 @@
+     {
+       "id": "a2h_pr_rationalize_ratio",
+       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_rationalize_ratio",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "courseId": "algebra2",
+       "active": true,
+       "validated": true,
+@@ -63182,7 +64672,11 @@
+           "label": "Simplest form",
+           "inputProfile": "expression",
+           "expected": "-3-2sqrt(2)",
+-          "equivalence": "simplestRadicalForm"
++          "equivalence": "simplestRadicalForm",
++          "accepted": [
++            "-(3+2sqrt(2))",
++            "-(2sqrt(2)+3)"
++          ]
+         }
+       ],
+       "supportHints": [
+@@ -63214,7 +64708,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-3-2sqrt(2)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(3+2sqrt(2))",
++                "-(2sqrt(2)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63278,7 +64776,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-2-sqrt(3)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(2+sqrt(3))",
++                "-(sqrt(3)+2)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63342,7 +64844,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-3-sqrt(5))/2",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-3-sqrt(5)))/2",
++                "(-3-sqrt(5))/2",
++                "1/2(-3-sqrt(5))",
++                "(1/2)(-3-sqrt(5))",
++                "((-sqrt(5)-3))/2",
++                "(-sqrt(5)-3)/2",
++                "1/2(-sqrt(5)-3)",
++                "(1/2)(-sqrt(5)-3)",
++                "(-(3+sqrt(5)))/2",
++                "-(3+sqrt(5))/2",
++                "-1/2(3+sqrt(5))",
++                "(-1/2)(3+sqrt(5))",
++                "-((3+sqrt(5)))/2",
++                "(-1)/2(3+sqrt(5))",
++                "-(1/2)(3+sqrt(5))",
++                "(-(sqrt(5)+3))/2",
++                "-(sqrt(5)+3)/2",
++                "-1/2(sqrt(5)+3)",
++                "(-1/2)(sqrt(5)+3)",
++                "-((sqrt(5)+3))/2",
++                "(-1)/2(sqrt(5)+3)",
++                "-(1/2)(sqrt(5)+3)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63406,7 +64932,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-7-2sqrt(6))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-7-2sqrt(6)))/5",
++                "(-7-2sqrt(6))/5",
++                "1/5(-7-2sqrt(6))",
++                "(1/5)(-7-2sqrt(6))",
++                "((-2sqrt(6)-7))/5",
++                "(-2sqrt(6)-7)/5",
++                "1/5(-2sqrt(6)-7)",
++                "(1/5)(-2sqrt(6)-7)",
++                "(-(7+2sqrt(6)))/5",
++                "-(7+2sqrt(6))/5",
++                "-1/5(7+2sqrt(6))",
++                "(-1/5)(7+2sqrt(6))",
++                "-((7+2sqrt(6)))/5",
++                "(-1)/5(7+2sqrt(6))",
++                "-(1/5)(7+2sqrt(6))",
++                "(-(2sqrt(6)+7))/5",
++                "-(2sqrt(6)+7)/5",
++                "-1/5(2sqrt(6)+7)",
++                "(-1/5)(2sqrt(6)+7)",
++                "-((2sqrt(6)+7))/5",
++                "(-1)/5(2sqrt(6)+7)",
++                "-(1/5)(2sqrt(6)+7)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63470,7 +65020,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-4-sqrt(7))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-4-sqrt(7)))/3",
++                "(-4-sqrt(7))/3",
++                "1/3(-4-sqrt(7))",
++                "(1/3)(-4-sqrt(7))",
++                "((-sqrt(7)-4))/3",
++                "(-sqrt(7)-4)/3",
++                "1/3(-sqrt(7)-4)",
++                "(1/3)(-sqrt(7)-4)",
++                "(-(4+sqrt(7)))/3",
++                "-(4+sqrt(7))/3",
++                "-1/3(4+sqrt(7))",
++                "(-1/3)(4+sqrt(7))",
++                "-((4+sqrt(7)))/3",
++                "(-1)/3(4+sqrt(7))",
++                "-(1/3)(4+sqrt(7))",
++                "(-(sqrt(7)+4))/3",
++                "-(sqrt(7)+4)/3",
++                "-1/3(sqrt(7)+4)",
++                "(-1/3)(sqrt(7)+4)",
++                "-((sqrt(7)+4))/3",
++                "(-1)/3(sqrt(7)+4)",
++                "-(1/3)(sqrt(7)+4)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63534,7 +65108,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-11-2sqrt(10))/9",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-11-2sqrt(10)))/9",
++                "(-11-2sqrt(10))/9",
++                "1/9(-11-2sqrt(10))",
++                "(1/9)(-11-2sqrt(10))",
++                "((-2sqrt(10)-11))/9",
++                "(-2sqrt(10)-11)/9",
++                "1/9(-2sqrt(10)-11)",
++                "(1/9)(-2sqrt(10)-11)",
++                "(-(11+2sqrt(10)))/9",
++                "-(11+2sqrt(10))/9",
++                "-1/9(11+2sqrt(10))",
++                "(-1/9)(11+2sqrt(10))",
++                "-((11+2sqrt(10)))/9",
++                "(-1)/9(11+2sqrt(10))",
++                "-(1/9)(11+2sqrt(10))",
++                "(-(2sqrt(10)+11))/9",
++                "-(2sqrt(10)+11)/9",
++                "-1/9(2sqrt(10)+11)",
++                "(-1/9)(2sqrt(10)+11)",
++                "-((2sqrt(10)+11))/9",
++                "(-1)/9(2sqrt(10)+11)",
++                "-(1/9)(2sqrt(10)+11)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63598,7 +65196,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-6-sqrt(11))/5",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-6-sqrt(11)))/5",
++                "(-6-sqrt(11))/5",
++                "1/5(-6-sqrt(11))",
++                "(1/5)(-6-sqrt(11))",
++                "((-sqrt(11)-6))/5",
++                "(-sqrt(11)-6)/5",
++                "1/5(-sqrt(11)-6)",
++                "(1/5)(-sqrt(11)-6)",
++                "(-(6+sqrt(11)))/5",
++                "-(6+sqrt(11))/5",
++                "-1/5(6+sqrt(11))",
++                "(-1/5)(6+sqrt(11))",
++                "-((6+sqrt(11)))/5",
++                "(-1)/5(6+sqrt(11))",
++                "-(1/5)(6+sqrt(11))",
++                "(-(sqrt(11)+6))/5",
++                "-(sqrt(11)+6)/5",
++                "-1/5(sqrt(11)+6)",
++                "(-1/5)(sqrt(11)+6)",
++                "-((sqrt(11)+6))/5",
++                "(-1)/5(sqrt(11)+6)",
++                "-(1/5)(sqrt(11)+6)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63790,7 +65412,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-9-4sqrt(5)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(9+4sqrt(5))",
++                "-(4sqrt(5)+9)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63854,7 +65480,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-5-2sqrt(6)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(5+2sqrt(6))",
++                "-(2sqrt(6)+5)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63918,7 +65548,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-11-4sqrt(7))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-11-4sqrt(7)))/3",
++                "(-11-4sqrt(7))/3",
++                "1/3(-11-4sqrt(7))",
++                "(1/3)(-11-4sqrt(7))",
++                "((-4sqrt(7)-11))/3",
++                "(-4sqrt(7)-11)/3",
++                "1/3(-4sqrt(7)-11)",
++                "(1/3)(-4sqrt(7)-11)",
++                "(-(11+4sqrt(7)))/3",
++                "-(11+4sqrt(7))/3",
++                "-1/3(11+4sqrt(7))",
++                "(-1/3)(11+4sqrt(7))",
++                "-((11+4sqrt(7)))/3",
++                "(-1)/3(11+4sqrt(7))",
++                "-(1/3)(11+4sqrt(7))",
++                "(-(4sqrt(7)+11))/3",
++                "-(4sqrt(7)+11)/3",
++                "-1/3(4sqrt(7)+11)",
++                "(-1/3)(4sqrt(7)+11)",
++                "-((4sqrt(7)+11))/3",
++                "(-1)/3(4sqrt(7)+11)",
++                "-(1/3)(4sqrt(7)+11)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -63982,7 +65636,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-7-2sqrt(10))/3",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-7-2sqrt(10)))/3",
++                "(-7-2sqrt(10))/3",
++                "1/3(-7-2sqrt(10))",
++                "(1/3)(-7-2sqrt(10))",
++                "((-2sqrt(10)-7))/3",
++                "(-2sqrt(10)-7)/3",
++                "1/3(-2sqrt(10)-7)",
++                "(1/3)(-2sqrt(10)-7)",
++                "(-(7+2sqrt(10)))/3",
++                "-(7+2sqrt(10))/3",
++                "-1/3(7+2sqrt(10))",
++                "(-1/3)(7+2sqrt(10))",
++                "-((7+2sqrt(10)))/3",
++                "(-1)/3(7+2sqrt(10))",
++                "-(1/3)(7+2sqrt(10))",
++                "(-(2sqrt(10)+7))/3",
++                "-(2sqrt(10)+7)/3",
++                "-1/3(2sqrt(10)+7)",
++                "(-1/3)(2sqrt(10)+7)",
++                "-((2sqrt(10)+7))/3",
++                "(-1)/3(2sqrt(10)+7)",
++                "-(1/3)(2sqrt(10)+7)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -64046,7 +65724,31 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "(-15-4sqrt(11))/7",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "((-15-4sqrt(11)))/7",
++                "(-15-4sqrt(11))/7",
++                "1/7(-15-4sqrt(11))",
++                "(1/7)(-15-4sqrt(11))",
++                "((-4sqrt(11)-15))/7",
++                "(-4sqrt(11)-15)/7",
++                "1/7(-4sqrt(11)-15)",
++                "(1/7)(-4sqrt(11)-15)",
++                "(-(15+4sqrt(11)))/7",
++                "-(15+4sqrt(11))/7",
++                "-1/7(15+4sqrt(11))",
++                "(-1/7)(15+4sqrt(11))",
++                "-((15+4sqrt(11)))/7",
++                "(-1)/7(15+4sqrt(11))",
++                "-(1/7)(15+4sqrt(11))",
++                "(-(4sqrt(11)+15))/7",
++                "-(4sqrt(11)+15)/7",
++                "-1/7(4sqrt(11)+15)",
++                "(-1/7)(4sqrt(11)+15)",
++                "-((4sqrt(11)+15))/7",
++                "(-1)/7(4sqrt(11)+15)",
++                "-(1/7)(4sqrt(11)+15)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -64430,7 +66132,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-19-6sqrt(10)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(19+6sqrt(10))",
++                "-(6sqrt(10)+19)"
++              ]
+             }
+           ],
+           "supportHints": [
+@@ -64494,7 +66200,11 @@
+               "label": "Simplest form",
+               "inputProfile": "expression",
+               "expected": "-10-3sqrt(11)",
+-              "equivalence": "simplestRadicalForm"
++              "equivalence": "simplestRadicalForm",
++              "accepted": [
++                "-(10+3sqrt(11))",
++                "-(3sqrt(11)+10)"
++              ]
+             }
+           ],
+           "supportHints": [
+diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
+index a5c240f45..1062677ba 100644
+--- a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
++++ b/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
+@@ -186,7 +186,7 @@ export const version = ({ prompt, fields, hints, feedback, misconceptions = [],
+  * its base (the platform merges a version over the base), and every version is
+  * kept distinct.
+  */
+-export const family = ({ id, standard, secondary = [], label, dok = 2, band = 3, versions, limit = 96 }) => {
++export const family = ({ id, familyVersion = 1, standard, secondary = [], label, dok = 2, band = 3, versions, limit = 96 }) => {
+   const seen = new Set();
+   const distinct = versions.filter((entry) => {
+     if (seen.has(entry.prompt)) return false;
+@@ -201,7 +201,7 @@ export const family = ({ id, standard, secondary = [], label, dok = 2, band = 3,
+   return {
+     id,
+     familyId: `mathmaster:a2h-polynomials-radicals-test:${id}`,
+-    familyVersion: 1,
++    familyVersion,
+     courseId: 'algebra2',
+     active: true,
+     validated: true,
+diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
+index 969ce6d99..c97bba355 100644
+--- a/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
++++ b/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
+@@ -67,6 +67,50 @@ const surdQuotient = (P, Q, b, D) => {
+   };
+ };
+ 
++/**
++ * The same quotient with its common factor taken out: 9(1 + √3)/2 for
++ * (9 + 9√3)/2, and −(3 + 2√2) for −3 − 2√2. It is as finished as the key, and
++ * multiplying by the conjugate arrives at it first. Both orders of the bracket,
++ * the factor with either sign (−9(1 − √3)/2 is what 9/(1 + √3) gives), and the
++ * places a student may write the denominator. Only the WHOLE common factor:
++ * 3(3 + 3√3)/2 is not finished, and is not listed.
++ *
++ * WITH OR WITHOUT A DENOMINATOR. The owner's ruling of 2026-11-19 says "a whole
++ * number in front of a bracket is a product still to multiply out"
++ * (functions/shared/simplestRadicalFormEquivalence.mjs, lines 51-52). Listing
++ * 2(1 + √3) and −(3 + 2√2) needs the owner to change it for this Test.
++ *
++ * Empty when the terms share no factor and the first is not negative.
++ */
++const factoredSpellings = ({ p, q, d }, b) => {
++  const common = gcd(p, q);
++  if (common === 1 && !(p < 0 && q < 0)) return [];
++  const spellings = [];
++  for (const k of [common, -common]) {
++    const inside = [[p / k, ''], [q / k, 'R']];
++    for (const list of [inside, [...inside].reverse()]) {
++      const bracket = `(${terms(list, 'key').replace('R', `sqrt(${b})`)})`;
++      const size = Math.abs(k) === 1 ? '' : String(Math.abs(k));
++      const sign = k < 0 ? '-' : '';
++      if (d === 1) {
++        if (k !== 1) spellings.push(`${sign}${size}${bracket}`);
++      } else {
++        // One fraction, with a minus on its top or before it; then the number
++        // as a fraction before the bracket, as the editor and as a keyboard write it.
++        spellings.push(`(${sign}${size}${bracket})/${d}`, `${sign}${size}${bracket}/${d}`);
++        spellings.push(`${sign}${size || 1}/${d}${bracket}`, `(${sign}${size || 1}/${d})${bracket}`);
++        if (k < 0) spellings.push(`-(${size}${bracket})/${d}`, `(-${size || 1})/${d}${bracket}`, `-(${size || 1}/${d})${bracket}`);
++      }
++    }
++  }
++  return [...new Set(spellings)];
++};
++/** A simplest-form box that also lists the factored spellings of its answer. */
++const quotientField = (result, b) => {
++  const accepted = factoredSpellings(result.parts, b);
++  return { ...simplestField('answer', 'Simplest form', result.key), ...(accepted.length ? { accepted } : {}) };
++};
++
+ /* ------------------------------------------- T7 · Simplify radicals with letters */
+ 
+ const sqrtWithAbsoluteValue = () => {
+@@ -158,7 +202,7 @@ const rationalizeBinomial = () => {
+     const product = flip ? b - a * a : a * a - b;
+     versions.push(version({
+       prompt: `Rationalize the denominator and simplify: $\\dfrac{${c}}{${denominatorTex}}$`,
+-      fields: [simplestField('answer', 'Simplest form', result.key)],
++      fields: [quotientField(result, b)],
+       hints: [
+         'Multiply the numerator and the denominator by the conjugate of the denominator: the same two terms with the opposite sign between them.',
+         'The denominator becomes a difference of squares, so the radical disappears.',
+@@ -173,7 +217,7 @@ const rationalizeBinomial = () => {
+       ], result.plain, 'Multiplying by √b alone, which leaves a radical in the denominator, or not reducing the final fraction.'],
+     }));
+   }
+-  return family({ id: 'a2h_pr_rationalize_binomial', standard: 'A2.7G', label: 'Rationalize a binomial denominator', versions });
++  return family({ id: 'a2h_pr_rationalize_binomial', familyVersion: 2, standard: 'A2.7G', label: 'Rationalize a binomial denominator', versions });
+ };
+ 
+ const rationalizeRatio = () => {
+@@ -187,7 +231,7 @@ const rationalizeRatio = () => {
+     const topPlain = s > 0 ? `${a} + √${b}` : `${a} − √${b}`;
+     versions.push(version({
+       prompt: `Rationalize the denominator and simplify: $\\dfrac{${top}}{${bottom}}$`,
+-      fields: [simplestField('answer', 'Simplest form', result.key)],
++      fields: [quotientField(result, b)],
+       hints: [
+         'Multiply the numerator and the denominator by the conjugate of the denominator.',
+         'The numerator becomes the square of a binomial: square the first term, double the product, square the last term.',
+@@ -202,7 +246,7 @@ const rationalizeRatio = () => {
+       ], result.plain, 'Squaring the numerator as a² + b, without the middle term 2a√b.'],
+     }));
+   }
+-  return family({ id: 'a2h_pr_rationalize_ratio', standard: 'A2.7G', label: 'Rationalize a quotient of conjugates', versions, limit: 96 });
++  return family({ id: 'a2h_pr_rationalize_ratio', familyVersion: 2, standard: 'A2.7G', label: 'Rationalize a quotient of conjugates', versions, limit: 96 });
+ };
+ 
+ const cubeRootDenominator = () => {
+diff --git a/tests/platform/secureTestFactoredQuotient.test.mjs b/tests/platform/secureTestFactoredQuotient.test.mjs
+new file mode 100644
+index 000000000..a8f6a9da0
+--- /dev/null
++++ b/tests/platform/secureTestFactoredQuotient.test.mjs
+@@ -0,0 +1,210 @@
++/*
++ * "Rationalize the denominator and simplify" on the Algebra II Honors unit test.
++ *
++ * 9/(√3 − 1) is 9(1 + √3)/2 as soon as the conjugate is multiplied through, and
++ * that is as finished as (9 + 9√3)/2: no radical below, nothing left to cancel.
++ * The secure Test marked it wrong. Both families that rationalize a binomial
++ * denominator now list the factored spellings beside each key, with or without
++ * a denominator.
++ *
++ * Every version goes through the server's own path: buildIssuePlan, then
++ * storableItem, then gradeIssuedItem. What each answer is comes from the numbers
++ * in the PROMPT, worked again here, never from the bank's own list.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const secureItems = require('../../functions/lib/secureItems.js');
++
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json', import.meta.url), 'utf8')).documents;
++const familyOf = (id) => bank.find((document) => document.id === id);
++const versionsOf = (family) => family.variants.map((variant) => ({ ...family, variants: undefined, ...variant }));
++
++const issue = async (question) => {
++  const plan = await mathPath.buildIssuePlan(question);
++  assert.equal(plan.issuable, true, `${question.prompt}: ${plan.reason}`);
++  return secureItems.storableItem({ ...question, privateGrading: plan.privateGrading, ...(plan.toolPayload || {}) });
++};
++const isRight = async (item, typed) => (await secureItems.gradeIssuedItem(item, { responses: { answer: typed } })).isCorrect === true;
++
++const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
++const NUMBER = '(-?\\d*)';
++const ROOT = '\\\\sqrt\\{(\\d+)\\}';
++const coefficient = (text) => (text === '' ? 1 : text === '-' ? -1 : Number(text));
++
++/** The prompt's answer as (p + q√r)/d in lowest terms, d > 0. */
++const WORK = {
++  a2h_pr_rationalize_binomial(prompt) {
++    const sum = new RegExp(`\\\\dfrac\\{(\\d+)\\}\\{(\\d+) \\+ ${ROOT}\\}`).exec(prompt);
++    const difference = new RegExp(`\\\\dfrac\\{(\\d+)\\}\\{${ROOT} - (\\d+)\\}`).exec(prompt);
++    if (sum) {
++      const [c, a, r] = sum.slice(1).map(Number); // c(a − √r)/(a² − r)
++      return [c * a, -c, r, a * a - r];
++    }
++    const [c, r, a] = difference.slice(1).map(Number); // c(√r + a)/(r − a²)
++    return [c * a, c, r, r - a * a];
++  },
++  a2h_pr_rationalize_ratio(prompt) {
++    const [, a, sign, r] = new RegExp(`\\\\dfrac\\{(\\d+) ([+-]) ${ROOT}\\}`).exec(prompt);
++    const n = Number(a); // (a ± √r)²/(a² − r)
++    return [n * n + Number(r), (sign === '+' ? 2 : -2) * n, Number(r), n * n - r];
++  },
++  a2h_pr_multiply_radicals(prompt) {
++    const [, a, b, r, c, sign] = new RegExp(`\\((\\d+) \\+ ${NUMBER}${ROOT}\\)\\((\\d+) ([+-]) \\\\sqrt`).exec(prompt);
++    const [A, B, C, s] = [Number(a), coefficient(b), Number(c), sign === '+' ? 1 : -1];
++    return [A * C + s * B * r, A * s + B * C, Number(r), 1];
++  },
++  a2h_pr_square_radical_binomial(prompt) {
++    const [, a, m, sign, n] = new RegExp(`\\(${NUMBER}${ROOT} ([+-]) ${ROOT}\\)`).exec(prompt);
++    let [out, inside] = [1, m * n];
++    for (let f = 2; f * f <= inside; f += 1) while (inside % (f * f) === 0) { inside /= f * f; out *= f; }
++    return [coefficient(a) ** 2 * m + Number(n), 2 * coefficient(a) * (sign === '+' ? 1 : -1) * out, inside, 1];
++  },
++};
++const answerTo = (id, prompt) => {
++  const [p, q, r, d] = WORK[id](prompt);
++  const g = gcd(gcd(p, q), d) * (d < 0 ? -1 : 1);
++  return { p: p / g, q: q / g, r, d: d / g };
++};
++
++const EDITOR = { root: (r) => `\\sqrt{${r}}`, group: (text) => `\\left(${text}\\right)` };
++const KEYBOARD = { root: (r) => `√${r}`, group: (text) => `(${text})` };
++const sum = (p, q, r, write, rootFirst = false) => {
++  const root = (lead) => `${q < 0 ? '-' : lead}${Math.abs(q) === 1 ? '' : Math.abs(q)}${write.root(r)}`;
++  return rootFirst ? `${root('')}${p < 0 ? '-' : '+'}${Math.abs(p)}` : `${p}${root('+')}`;
++};
++
++/** Every way to write k(…)/d that a student would call the same answer. */
++const factored = ({ p, q, r, d }, k) => {
++  const sign = k < 0 ? '-' : '';
++  const size = Math.abs(k) === 1 ? '' : Math.abs(k);
++  return [false, true].flatMap((rootFirst) => {
++    const [inEditor, onKeyboard] = [EDITOR, KEYBOARD].map((write) => write.group(sum(p / k, q / k, r, write, rootFirst)));
++    if (d === 1) return [`${sign}${size}${inEditor}`, `${sign}${size}${onKeyboard}`];
++    return [
++      `\\frac{${sign}${size}${inEditor}}{${d}}`,
++      `${sign}\\frac{${size}${inEditor}}{${d}}`,
++      `${sign}\\frac{${size || 1}}{${d}}${inEditor}`,
++      `\\frac{${sign}${size || 1}}{${d}}${inEditor}`,
++      `${sign}${size}\\frac{${sum(p / k, q / k, r, EDITOR, rootFirst)}}{${d}}`,
++      `${sign}${size}${onKeyboard}/${d}`,
++      `(${sign}${size}${onKeyboard})/${d}`,
++      `${sign}${size || 1}/${d}${onKeyboard}`,
++    ];
++  });
++};
++/*
++ * "A whole number in front of a bracket is a product still to multiply out"
++ * (the owner, 2026-11-19: functions/shared/simplestRadicalFormEquivalence.mjs,
++ * lines 51-52). An answer with no denominator, 2(1 + √3), is that product, and
++ * so is −(3 + 2√2): the same file says of −(2 + √3) that "the bracket is still
++ * to be multiplied out" (lines 725-726). THIS PATCH TAKES THEM ALL THE SAME ON
++ * THIS TEST, so it needs the owner to change that ruling first.
++ */
++const TAKES_NO_DENOMINATOR = true;
++/** The families whose data lists spellings, and so moved to familyVersion 2. */
++const LISTING = ['a2h_pr_rationalize_binomial', 'a2h_pr_rationalize_ratio'];
++const EXPECTED = {
++  a2h_pr_rationalize_binomial: { over: { versions: 57, spellings: 1824 }, whole: { versions: 21, spellings: 160 } },
++  a2h_pr_rationalize_ratio: { over: { versions: 8, spellings: 256 }, whole: { versions: 6, spellings: 24 } },
++};
++/** The common factor, or null when the answer has nothing to take out. */
++const commonFactor = ({ p, q }) => {
++  const g = gcd(p, q);
++  return g > 1 ? g : p < 0 && q < 0 ? -1 : null;
++};
++
++for (const id of Object.keys(EXPECTED)) {
++  test(`${id}: the factored answer is right over a denominator, and ${TAKES_NO_DENOMINATOR ? 'right' : 'still refused'} without one`, async () => {
++    const seen = { over: { versions: 0, spellings: 0 }, whole: { versions: 0, spellings: 0 } };
++    const misjudged = [];
++    for (const question of versionsOf(familyOf(id))) {
++      const answer = answerTo(id, question.prompt);
++      const k = commonFactor(answer);
++      const item = await issue(question);
++      assert.equal(await isRight(item, question.responseFields[0].expected), true, `${question.prompt}: the key`);
++      if (k === null) {
++        assert.equal(question.responseFields[0].accepted, undefined, `${question.prompt}: nothing to factor, nothing listed`);
++        continue;
++      }
++      const kind = answer.d === 1 ? 'whole' : 'over';
++      const expected = kind === 'over' || TAKES_NO_DENOMINATOR;
++      assert.equal(Boolean(question.responseFields[0].accepted), expected && LISTING.includes(id), `${question.prompt}: listed`);
++      seen[kind].versions += 1;
++      const spellings = [...factored(answer, k), ...factored(answer, -k)].filter((typed) => !/^(\\left)?\(/.test(typed) || answer.d !== 1);
++      for (const typed of spellings) {
++        seen[kind].spellings += 1;
++        if ((await isRight(item, typed)) !== expected) misjudged.push(`${question.prompt}: ${typed}`);
++      }
++    }
++    assert.deepEqual(misjudged.slice(0, 5), [], `${misjudged.length} answers misjudged`);
++    assert.deepEqual(seen, EXPECTED[id]);
++  });
++}
++
++test('wrong and unfinished answers stay wrong in all four families that multiply radicals out', async () => {
++  let tried = 0;
++  const accepted = [];
++  for (const id of Object.keys(WORK)) {
++    for (const question of versionsOf(familyOf(id))) {
++      const answer = answerTo(id, question.prompt);
++      const k = commonFactor(answer);
++      if (k === null) continue;
++      const { p, q, r, d } = answer;
++      const bracket = (scale = k) => EDITOR.group(sum(p / scale, q / scale, r, EDITOR));
++      const over = (top, bottom) => (bottom === 1 ? `${top}` : `\\frac{${top}}{${bottom}}`);
++      const front = k === -1 ? '-' : k;
++      const wrong = [
++        /\$(.+)\$/.exec(question.prompt)[1].replace(/\\dfrac/g, '\\frac'), // the question typed back
++        over(bracket(), d), // the factor lost
++        over(`${front}${bracket()}`, d + 1), // the wrong denominator
++        `${over(`${front}${bracket()}`, d)}+1`,
++        over(`${2 * k}${bracket()}`, d), // twice the answer
++        over(`${front}${EDITOR.group(sum(p / k, -q / k, r, EDITOR))}`, d), // the sign of the root
++      ];
++      if (d !== 1) {
++        wrong.push(`${front}${bracket()}`); // the denominator lost
++        wrong.push(`\\frac{${2 * k}${bracket()}}{${2 * d}}`); // not in lowest terms
++        wrong.push(`\\frac{${front === '-' ? -1 : front}}{${d}${bracket()}}`); // the bracket below the line
++      }
++      // Part of the common factor taken out is not finished.
++      for (let part = 2; part < Math.abs(k); part += 1) if (k % part === 0) wrong.push(over(`${part}${bracket(part)}`, d));
++      // The two families still waiting for a ruling list nothing: only the multiplied-out form is right there.
++      if (!EXPECTED[id]) wrong.push(`${front}${bracket()}`);
++      const item = await issue(question);
++      for (const typed of wrong) {
++        tried += 1;
++        if (await isRight(item, typed)) accepted.push(`${id} ${question.prompt}: ${typed}`);
++      }
++    }
++  }
++  assert.deepEqual(accepted.slice(0, 5), [], `${accepted.length} wrong answers accepted`);
++  assert.equal(tried, 1888);
++});
++
++test('an item issued before the change keeps the grading it was issued with', async () => {
++  const question = versionsOf(familyOf('a2h_pr_rationalize_binomial')).find((entry) => entry.prompt.includes('\\dfrac{9}{\\sqrt{3} - 1}'));
++  const typed = '\\frac{9\\left(1+\\sqrt{3}\\right)}{2}';
++  const before = await issue({ ...question, familyVersion: 1, responseFields: question.responseFields.map(({ accepted: _accepted, ...field }) => field) });
++  assert.equal(await isRight(before, typed), false);
++  assert.equal(await isRight(await issue(question), typed), true);
++});
++
++test('only the families whose grading changed moved to version 2, and no student is sent the list', () => {
++  const lists = (family) => family.variants.some((variant) => variant.responseFields.some((field) => field.accepted));
++  for (const family of bank) {
++    assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
++    // a2h_pr_build_polynomial listed another arrangement of its answer before this change.
++    if (family.id !== 'a2h_pr_build_polynomial') assert.equal(lists(family), LISTING.includes(family.id), family.id);
++  }
++  for (const id of Object.keys(EXPECTED)) {
++    for (const question of versionsOf(familyOf(id))) {
++      const sent = mathPath.buildSanitizedQuestion({ ...question, activityRole: 'test' }, { questionInstanceId: 'one', attemptsAllowed: 1, attemptsUsed: 0 });
++      assert.doesNotMatch(JSON.stringify(sent), /"(?:accepted|expected)"/, question.prompt);
++    }
++  }
++});

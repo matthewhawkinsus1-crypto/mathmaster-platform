@@ -6,7 +6,8 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2; data only, two families | main `0bf98dfbd`; also applies cleanly on `30508f5c2` | `cc7169015` | `be7fb43f1` | `cc013af74f9a567391774528cbe5fea6a850274436254404a13fbc3a41574dcd` |
+| `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: **the default.** The unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `06b23de1f` on `30508f5c2`; `7ed58d343` on `dd63511ff` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
+| `SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`: the alternative; **needs the owner to change his ruling of 19 November for this Test** | main `0bf98dfbd` | `418d531f4` | `a799fcfcd`; `000555c18` on `30508f5c2`; `183f15123` on `dd63511ff` | `8830f613e4d22fcdd3ef3835efd7d3c3b64b4508bdf6f022f0c193b2f032a962` |
 | `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91) | main `89f122214`; also cut-tested on `0bf98dfbd` | `320df9406` | `e26555876`; `2bd93d463` on `0bf98dfbd` | `07df56ddaff1608ca9cbabc1d6008e3ccc9751b3e9b619cb117fc4eac8c5745c` |
 | `PATH-BANK-REGRESSION-TOLERANCE.patch`: four regression families refuse the line through two points (M47); alone on main | main `89f122214`; also cut-tested on `0bf98dfbd` | `7343b660f` | `fd6ec95db`; `0898f86f4` on `0bf98dfbd` | `45ac1f8d403fbbead763ce99e3d294587cbace38ee2038c53dcb78389fa44746` |
 | `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`: the same, **to take if the keys patch lands first** | the keys patch's head `320df9406` (tree `e26555876`) | `b642885fd` | `e81f51db7`; `80e9121f5` on `0bf98dfbd` + keys | `8380ed830c3e53ff6aacaf9649f15256d80bda266faa65a23af40a0839ade447` |
@@ -23,38 +24,44 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `SERVER-KEY-FORM-CHECK.stacked.patch`: **the server-key check, ledger records re-keyed for the stacked view; the row to take** (stacked ledger exit 0) | the shape guard's head `f87bf1c19` (tree `9242f6f9c`) | `b6e7dd877` | `0970d5e0b` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
 | `SERVER-KEY-FORM-CHECK.patch` (the integrator's ruling, 18:03 UTC): the four callables refuse a new or changed key outside its form; audit TAKE 20:09 UTC. **Recut 21 Dec: the same file applies unchanged on the recut pair `f87bf1c19` (on main), head `7be81acd8`, tree `e605796c3`** | the pair's head `5deed0ef9` (tree `f03d3b0f1`) | `a298cded7` | `954eb6075` | `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99` |
 
-## SECURE-TEST-FACTORED-FORM-ACCEPTED.patch (ordered 2026-12-22 11:57 UTC)
+## SECURE-TEST-FACTORED-FORM-ACCEPTED, two cuts (the lanes lead's ruling, 2026-12-22 13:04 UTC)
 
-Data only. `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs` writes the lists, `kit.mjs` lets a family state its version, and the builder rewrote the seed. The teacher import file does not change. The shared rule in `simplestRadicalFormEquivalence.mjs` is not touched.
+Take one or the other, never both. They replace the single file published at `da1dbd167`, which listed all 92 versions under the default name.
 
-| Family | Versions | With a factored form (now right) | Of those, no denominator |
-| --- | --- | --- | --- |
-| `a2h_pr_rationalize_binomial` | 96 | 78 | 21 |
-| `a2h_pr_rationalize_ratio` | 84 | 14 | 6 |
+Both are data only: `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs` writes the lists, `kit.mjs` lets a family state its version, and the builder rewrote the seed. The teacher import file and the shared rule do not change.
 
-- **Accepted beside the key:** the whole common factor in front, or a lone minus. The bracket may be in either order, and the denominator under everything, under the number, or after the bracket.
-- **Beyond the order's wording:** the factor may have either sign, because 9/(1 + √3) leads straight to -9(1 - √3)/2.
-- **One point for the owner's word.** On 19 November the owner ruled that a whole number in front of a bracket "is a product still to multiply out" (the note at the top of `simplestRadicalFormEquivalence.mjs`). The 21 + 6 versions with no denominator are like that: 2(1 + √3), or -(3 + 2√2). The order says "each version", so they are included. If the ruling should hold here, those 27 lists come out; the other 65 have a denominator.
-- **Not listed:** a product sign typed before the bracket, 9/2 · (1 + √3). It is still marked wrong.
+**The owner's ruling, word for word** (19 November 2026; `functions/shared/simplestRadicalFormEquivalence.mjs`, lines 49 to 52): "a unit fraction in front of a bracket is the bracket over its denominator: ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3) and −(1 − √3)/2. A whole number in front of a bracket is a product still to multiply out: −4(2 + √3) is the question retyped".
 
-**Test.** `tests/platform/secureTestFactoredQuotient.test.mjs` goes through `buildIssuePlan`, `storableItem` and `gradeIssuedItem`, and works each answer out from the numbers in the prompt.
+**The lone minus.** The ruling's own sentences do not name −1 with no denominator. The code written from it does: lines 725 to 726 say "without a fraction (−(2 + √3)) the bracket is still to be multiplied out", and `tests/platform/simplestRadicalFormEquivalence.test.mjs`, line 227, pins −(1 − √3) as refused. So −(3 + 2√2) falls under the ruling, while −(3 + √5)/2 does not and is already marked right.
 
-- 2,264 factored spellings, all right (1,984 + 280).
-- 1,888 wrong or unfinished answers, all still wrong. They cover the five kinds in the earlier 1,170, and add the wrong sign, a lost denominator, a fraction not reduced, and only part of the factor taken out. `multiply_radicals` and `square_radical_binomial` are included and still refuse the factored form.
-- On main's seed: 4 of 5 red. The fifth is the wrong-answer check, which must hold on both. Seven mutations of the lists, all caught.
+| | Default | With no denominator |
+| --- | --- | --- |
+| Families that change (to `familyVersion` 2) | `rationalize_binomial` | `rationalize_binomial`, `rationalize_ratio` |
+| Versions that list spellings | 57 | 92 |
+| Versions where a right answer was marked wrong, now fixed | **52** | **79** (52, and 27 with no denominator) |
+| Factored spellings tried that become right | **1,664** | **1,848** |
+| Spellings that were right already, still right | 416 | 416 |
+| Spellings with no denominator, still refused (pinned by the test) | 184, in 27 versions | none |
+| Wrong or unfinished answers, all still wrong | 1,888 | 1,888 |
+
+- **Correction.** I first reported 92 versions as marked wrong. In 13 of them only a minus comes out over a denominator, such as -(3 + √5)/2, and main already marks that right: 5 in `rationalize_binomial` and all 8 of `rationalize_ratio`'s versions with a denominator. So the default leaves `rationalize_ratio` alone; listing it would raise its version for nothing.
+- **Accepted:** the whole common factor in front, with either sign, because 9/(1 + √3) leads straight to -9(1 - √3)/2. The bracket may be in either order, and the denominator under everything, under the number, or after the bracket.
+- **Still marked wrong in both:** a product sign typed before the bracket, 9/2 · (1 + √3).
+
+**Test.** `tests/platform/secureTestFactoredQuotient.test.mjs` goes through `buildIssuePlan`, `storableItem` and `gradeIssuedItem`, and works each answer out from the numbers in the prompt. The two cuts carry the same test with two settings changed. Default: 3 of 5 red on main's seed, and the other two hold on both by design; 7 of 7 mutations caught, one of them listing the versions with no denominator.
 
 **Versions, pins and release**
 
-- Both families move to `familyVersion` 2. No test pins the seed's hash. The pinned count of 2,909 versions, in `algebra2HonorsPolynomialsRadicalsTest.test.mjs`, does not change.
-- **To issue the new versions:** deploy the functions. There is no Path release to publish and no assignment to import again. The server uses a copy in the live `pathQuestionBank` first if there is one, so check with `node scripts/report-live-path-bank-drift.mjs` that these two ids are not there. I have not read production.
+- No test pins the seed's hash. The pinned count of 2,909 versions, in `algebra2HonorsPolynomialsRadicalsTest.test.mjs`, does not change.
+- **To issue the new versions:** deploy the functions. There is no Path release to publish and no assignment to import again. The server uses a copy in the live `pathQuestionBank` first if there is one, so check with `node scripts/report-live-path-bank-drift.mjs` that these ids are not there. I have not read production.
 - **Items already issued keep their old grading.** The test shows it. Marks already given do not change. In a Test that is part way through, questions not yet issued use the new lists.
 - No student is sent the list; the test checks it.
 
-**Gates.** `node scripts/switch-ledger.mjs --base 0bf98dfbd`: **exit 0** (95 hunks, all box (d)). Lint, build, first-load budget and the family-version check: exit 0. Emulator suites, one at a time: test-cycle certification 41 of 41, secure exam navigation 26 of 26, auto-finalize 11 of 11, secure item storage 2 of 2. No built file changes except the build stamp. No function is added, removed or renamed. The full platform suite was still running when this was published; the status file will carry the result.
+**Gates.** `node scripts/switch-ledger.mjs --base 0bf98dfbd`: **exit 0** on each (default 58 hunks, the other 95, all box (d)). No function is added, removed or renamed. Lint, build, first load, the four emulator suites and the full platform suite were still running on these two heads when this was published; the status file will carry the results.
 
-## The three December 22 patches on main `30508f5c2`
+## The December 22 patches together
 
-All apply unchanged there. Trees: keys `c990f9764`; regression alone `9b8be1f04`; keys then stacked regression `0d9831339`; secure test alone `d54f6e99f`; all three `6d251121a`. With all three on: ledger exit 0, `release:path:verify` exit 0, family-version check passes, and the three new test files pass (13 of 13).
+Keys, then stacked regression, then the default secure-test cut apply unchanged: tree `4a7a4b749` on main `30508f5c2`, `6cdcd3e69` on `dd63511ff`. Trees on `30508f5c2`: keys `c990f9764`; regression alone `9b8be1f04`; keys then stacked regression `0d9831339`.
 
 ## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
 

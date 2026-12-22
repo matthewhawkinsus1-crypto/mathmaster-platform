@@ -7,6 +7,12 @@
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 13:13 UTC: the secure-test patch is now two files, as the lead ruled.** They replace the one at `da1dbd167`.
+  - `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` is the default: only answers over a denominator. It fixes 52 versions; the 27 with no denominator stay refused, and a test pins that.
+  - `SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch` fixes all 79 and needs the owner to change the ruling of 19 November for this Test.
+  - Correction: the 92 in the entry below counted 13 versions that main already marks right.
+  - Ledger exit 0 on both. The other gates are still running; results to follow here.
+
 - **2026-12-22 13:01 UTC: `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` is ready for audit.** Data only, on main `0bf98dfbd`; details in `slice-patches/README.md`.
   - The unit test now takes 9(1 + √3)/2 beside (9 + 9√3)/2: 92 versions in two families. 2,264 factored spellings right, 1,888 wrong answers still wrong. Ledger exit 0; four emulator suites pass; the full platform suite is still running.
   - For the owner: 27 of the 92 versions have no denominator, such as 2(1 + √3). The ruling of 19 November calls that a product still to multiply out.

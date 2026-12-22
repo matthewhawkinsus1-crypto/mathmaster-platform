@@ -1,127 +1,92 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
 new file mode 100644
-index 000000000..136824ba0
+index 000000000..003aaca3b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json.json
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,60 @@
 +[
-+{"key":"01ad2101fd93d5f3","at":"+60861,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"0232f4d1967a8135","at":"+63559,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"05218b3889213ce4","at":"+63229,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"067f835f5f8345df","at":"+63503,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"116ee08609378dda","at":"+63727,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"12225d995c92f28e","at":"+63815,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"15fb1c3058d8b8da","at":"+62473,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"183876afc7fbd43d","at":"+61245,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"19039703ebeb64ea","at":"+62725,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"1ae3f7156af2a6af","at":"+61423,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"1f8dc8691922c264","at":"+63285,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"21da281d0fd1da0e","at":"+64599,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"22f4c4ce472456a9","at":"+66203,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"24afa08f9d91a168","at":"+62435,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"26e44067042d1444","at":"+63927,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"27da66dfb1896e26","at":"+62135,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"2a4bc3b79e5480a8","at":"+64779,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"35ed10444038c23d","at":"+61959,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"3c625f0d5c2d75f6","at":"+61567,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"3f7dcb1a42da462d","at":"+60509,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"3feb5a8530838245","at":"+60653,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"4133e03ea4a1f8c9","at":"+66135,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"425f86f12116c65c","at":"+62359,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"44736fb69fce9585","at":"+62285,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"46ce0e2e1a590c97","at":"+64039,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"4ad3156217e790a1","at":"+62781,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"4e572c4813c42d94","at":"+62191,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"4fc824a85d53c819","at":"+60271,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"529383dda406a545","at":"+63871,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"5326b25e7a4f61b7","at":"+62669,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"553ddc074ff63fb2","at":"+60038","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"553ddc074ff63fb2#2","at":"+64652","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"59ff4734e131fdf1","at":"+61903,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"5d52cd29fbe61790","at":"+64431,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"5e0ebd8da73b7493","at":"+62323,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"5f4571867bbfe0bf","at":"+61099,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"66199f4ddd068f74","at":"+64543,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"693c27955c659055","at":"+61511,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"6a4929f411d7b2f8","at":"+63465,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"6a96620009826920","at":"+61679,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"6e4c84ce03f8f926","at":"+60597,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"73d1407070ca18ad","at":"+63117,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"74c15dbf0c99bb94","at":"+61791,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"7696725bb38d1bd5","at":"+62949,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"7cb5195e29e75f4b","at":"+62247,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"80112e47729c3cec","at":"+62581,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"8a2bdbb7e447b8ec","at":"+63341,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"8a308d256ece0465","at":"+64263,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"8bf34d9f6967ee03","at":"+64711,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"8d01e952c8c175ea","at":"+61735,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"8f27ba6c8f5dfb4a","at":"+63173,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"914258159a2dc59a","at":"+63671,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"9228899d66f5e8a5","at":"+60359,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"981cb272ca9d53f6","at":"+61137,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"9bd5f89a380530fc","at":"+63005,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"9eae9cdec1bc5144","at":"+60453,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"a477f64390eb6477","at":"+60163,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"a5280d87d7a70526","at":"+61029,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"a7d36d4fc8d7595f","at":"+61353,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"a88c6ae495d958b5","at":"+65639,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ad4890fe425311cd","at":"+60741,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ae94ed877656a5bc","at":"+64935,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"afdde0d5efd1a450","at":"+64151,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"b0ac43a8b1f5ef93","at":"+65415,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"b14f2841280a2df3","at":"+63429,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"b3a57e666a34668b","at":"+60973,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"b3cbf0e2bb66a97f","at":"+64487,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"bed1ab86dae31c1a","at":"+62397,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"befe4593c258f9a3","at":"+60415,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c0accb38651809bf","at":"+65551,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c1c8d2288d202791","at":"+60233,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c23714de0c0243e0","at":"+65023,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c2aa5080e2ac75f5","at":"+65483,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c3a5c7a88b12dcfd","at":"+64675,5","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c63f77176ef422ee","at":"+61847,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c92c44a0f9b07965","at":"+61207,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"c94c63efd398a77f","at":"+64319,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"cab8f649215652a3","at":"+63983,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ccd29a71f49cd7ac","at":"+62543,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"d17aa79a50f6a2f6","at":"+62837,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"d53adcf2f5d6ae0d","at":"+63615,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"d5dd36a1ff25bc93","at":"+64847,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"d67fa2b325798028","at":"+64095,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"dd2767a4f790e922","at":"+60917,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"de15ad88e6e6e4b8","at":"+62893,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"de5a97ca2733ede9","at":"+61623,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"e3a2adba7b1f101e","at":"+63061,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"e7e3fa5649e0b592","at":"+65199,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ea4b099ac8321ea0","at":"+65727,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ebcfb2f6b374b88d","at":"+65111,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"ef0d7411fbaf4f0e","at":"+61315,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"f27dd9035f7185d0","at":"+62015,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"f345cd494858a140","at":"+64375,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"f365070a9ff05e51","at":"+64207,25","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."},
-+{"key":"f5078bf951df381c","at":"+60125,7","box":"d","what":"A fix (the integrator, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The two families that rationalize a binomial denominator list the factored spellings of each key as accepted answers, and move to familyVersion 2. No prompt, key or solution changes."}
++{"key":"01ad2101fd93d5f3","at":"+60837,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"0232f4d1967a8135","at":"+63437,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"05218b3889213ce4","at":"+63117,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"067f835f5f8345df","at":"+63381,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"116ee08609378dda","at":"+63605,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"12225d995c92f28e","at":"+63693,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"19039703ebeb64ea","at":"+62613,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"1ae3f7156af2a6af","at":"+61357,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"1f8dc8691922c264","at":"+63173,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"21da281d0fd1da0e","at":"+64477,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"26e44067042d1444","at":"+63805,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"27da66dfb1896e26","at":"+62069,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"35ed10444038c23d","at":"+61893,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3c625f0d5c2d75f6","at":"+61501,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3f7dcb1a42da462d","at":"+60485,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"3feb5a8530838245","at":"+60629,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"46ce0e2e1a590c97","at":"+63917,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4ad3156217e790a1","at":"+62669,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4e572c4813c42d94","at":"+62125,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"4fc824a85d53c819","at":"+60253,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"529383dda406a545","at":"+63749,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5326b25e7a4f61b7","at":"+62557,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"553ddc074ff63fb2","at":"+60038","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"59ff4734e131fdf1","at":"+61837,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"5d52cd29fbe61790","at":"+64309,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"66199f4ddd068f74","at":"+64421,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"693c27955c659055","at":"+61445,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"6a96620009826920","at":"+61613,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"6e4c84ce03f8f926","at":"+60573,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"73d1407070ca18ad","at":"+63005,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"74c15dbf0c99bb94","at":"+61725,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"7696725bb38d1bd5","at":"+62837,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"80112e47729c3cec","at":"+62469,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8a2bdbb7e447b8ec","at":"+63229,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8a308d256ece0465","at":"+64141,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8d01e952c8c175ea","at":"+61669,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"8f27ba6c8f5dfb4a","at":"+63061,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"914258159a2dc59a","at":"+63549,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9228899d66f5e8a5","at":"+60341,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9bd5f89a380530fc","at":"+62893,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"9eae9cdec1bc5144","at":"+60429,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"ad4890fe425311cd","at":"+60717,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"afdde0d5efd1a450","at":"+64029,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b3a57e666a34668b","at":"+60949,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"b3cbf0e2bb66a97f","at":"+64365,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c63f77176ef422ee","at":"+61781,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"c94c63efd398a77f","at":"+64197,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"cab8f649215652a3","at":"+63861,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d17aa79a50f6a2f6","at":"+62725,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d53adcf2f5d6ae0d","at":"+63493,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"d67fa2b325798028","at":"+63973,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"dd2767a4f790e922","at":"+60893,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"de15ad88e6e6e4b8","at":"+62781,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"de5a97ca2733ede9","at":"+61557,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"e3a2adba7b1f101e","at":"+62949,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f27dd9035f7185d0","at":"+61949,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f345cd494858a140","at":"+64253,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."},
++{"key":"f365070a9ff05e51","at":"+64085,25","box":"d","what":"A fix (the integrator and the lanes lead, 2026-12-22): data only, the secure bank written by scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs. The family that rationalizes a binomial denominator lists the factored spellings of each key that has a denominator, and moves to familyVersion 2. No prompt, key or solution changes."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/secure-test-factored-form.md b/docs/plans/switch-ledger/notes/secure-test-factored-form.md
 new file mode 100644
-index 000000000..2873414c5
+index 000000000..7a9e8d555
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/secure-test-factored-form.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +# Secure unit test: the boxes of SECURE-TEST-FACTORED-FORM-ACCEPTED
 +
 +Data only: no grader or other product code changes. Every hunk is in `functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json`, written by `scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs`, and is box **(d), a fix**.
 +
-+**What was wrong.** "Rationalize the denominator and simplify 9/(√3 − 1)." The conjugate gives 9(√3 + 1)/(3 − 1) = 9(1 + √3)/2. That has no radical below and nothing left to cancel, but the Test took only (9 + 9√3)/2 and marked it wrong. The same for −(3 + 2√2) where the key is −3 − 2√2.
++**What was wrong.** "Rationalize the denominator and simplify 9/(√3 − 1)." The conjugate gives 9(√3 + 1)/(3 − 1) = 9(1 + √3)/2. That has no radical below and nothing left to cancel, but the Test took only (9 + 9√3)/2 and marked it wrong.
 +
-+**What changes.** In `a2h_pr_rationalize_binomial` (78 of its 96 versions) and `a2h_pr_rationalize_ratio` (14 versions), the answer box lists the factored spellings beside the key. The other versions have no common factor and list nothing. No prompt, key, hint or solution changes.
++**What changes.** `a2h_pr_rationalize_binomial`, only where the answer has a denominator: 57 of its 96 versions list the factored spellings beside the key. In 52 of them at least one was marked wrong before; in the other 5 only a minus comes out, which was right already. No prompt, key, hint or solution changes.
 +
-+**What stays wrong.** The question typed back, the wrong denominator, a fraction not in lowest terms, and only part of the common factor taken out, such as 3(3 + 3√3)/2.
++**What does not change.** 27 versions whose answer has no denominator, such as 2(1 + √3), are still refused: 21 in this family and 6 in `a2h_pr_rationalize_ratio`. A test pins it. `a2h_pr_rationalize_ratio` needs no list: its 8 versions with a denominator only have a minus to take out, and that is already right.
 +
-+**Not changed, waiting for the owner:** multiplying radicals, squaring a radical binomial, and the four division families. An item already issued keeps the grading it was issued with.
++**The owner's ruling, word for word** (19 November 2026; `functions/shared/simplestRadicalFormEquivalence.mjs`, lines 49 to 52): "a unit fraction in front of a bracket is the bracket over its denominator: ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3) and −(1 − √3)/2. A whole number in front of a bracket is a product still to multiply out: −4(2 + √3) is the question retyped".
 +
-+Held by `tests/platform/secureTestFactoredQuotient.test.mjs`, through the server's own issue and grading path.
++**The lone minus.** The ruling's own sentences do not name −1 with no denominator. The code written from it does: lines 725 to 726 say "without a fraction (−(2 + √3)) the bracket is still to be multiplied out", and `tests/platform/simplestRadicalFormEquivalence.test.mjs`, line 227, pins −(1 − √3) as refused. So −(3 + 2√2) falls under the ruling, while −(3 + √5)/2 does not and is already marked right.
++
++An item already issued keeps the grading it was issued with. Held by `tests/platform/secureTestFactoredQuotient.test.mjs`, through the server's own issue and grading path.
 diff --git a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
-index d418f18c1..0eaefa402 100644
+index d418f18c1..ae02d42f6 100644
 --- a/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
 +++ b/functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json
 @@ -60035,7 +60035,7 @@
@@ -133,52 +98,7 @@ index d418f18c1..0eaefa402 100644
        "courseId": "algebra2",
        "active": true,
        "validated": true,
-@@ -60122,7 +60122,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "3+3sqrt(2)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(1+sqrt(2))",
-+                "3(sqrt(2)+1)",
-+                "-3(-1-sqrt(2))",
-+                "-3(-sqrt(2)-1)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60154,7 +60160,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "8+8sqrt(2)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "8(1+sqrt(2))",
-+                "8(sqrt(2)+1)",
-+                "-8(-1-sqrt(2))",
-+                "-8(-sqrt(2)-1)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60218,7 +60230,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "2+2sqrt(3)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "2(1+sqrt(3))",
-+                "2(sqrt(3)+1)",
-+                "-2(-1-sqrt(3))",
-+                "-2(-sqrt(3)-1)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60250,7 +60268,31 @@
+@@ -60250,7 +60250,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(9+9sqrt(3))/2",
@@ -211,7 +131,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60314,7 +60356,31 @@
+@@ -60314,7 +60338,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(3sqrt(5)-3)/2",
@@ -244,22 +164,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60346,7 +60412,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "3sqrt(5)-3",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(-1+sqrt(5))",
-+                "3(sqrt(5)-1)",
-+                "-3(1-sqrt(5))",
-+                "-3(-sqrt(5)+1)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60378,7 +60450,31 @@
+@@ -60378,7 +60426,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(3sqrt(6)-3)/5",
@@ -292,7 +197,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60410,7 +60506,31 @@
+@@ -60410,7 +60482,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8sqrt(6)-8)/5",
@@ -325,7 +230,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60474,7 +60594,31 @@
+@@ -60474,7 +60570,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(2sqrt(7)-2)/3",
@@ -358,7 +263,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60506,7 +60650,31 @@
+@@ -60506,7 +60626,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(4+4sqrt(7))/3",
@@ -391,7 +296,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60570,7 +60738,31 @@
+@@ -60570,7 +60714,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(4+4sqrt(10))/9",
@@ -424,7 +329,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60666,7 +60858,31 @@
+@@ -60666,7 +60834,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(3+3sqrt(11))/5",
@@ -457,7 +362,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60698,7 +60914,31 @@
+@@ -60698,7 +60890,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(6sqrt(11)-6)/5",
@@ -490,7 +395,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60730,7 +60970,31 @@
+@@ -60730,7 +60946,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(6-3sqrt(2))/2",
@@ -523,112 +428,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -60762,7 +61026,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "8-4sqrt(2)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "4(2-sqrt(2))",
-+                "4(-sqrt(2)+2)",
-+                "-4(-2+sqrt(2))",
-+                "-4(sqrt(2)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60826,7 +61096,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "8-4sqrt(3)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "4(2-sqrt(3))",
-+                "4(-sqrt(3)+2)",
-+                "-4(-2+sqrt(3))",
-+                "-4(sqrt(3)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60858,7 +61134,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "18-9sqrt(3)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "9(2-sqrt(3))",
-+                "9(-sqrt(3)+2)",
-+                "-9(-2+sqrt(3))",
-+                "-9(sqrt(3)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60922,7 +61204,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "8+4sqrt(5)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "4(2+sqrt(5))",
-+                "4(sqrt(5)+2)",
-+                "-4(-2-sqrt(5))",
-+                "-4(-sqrt(5)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -60954,7 +61242,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "18+9sqrt(5)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "9(2+sqrt(5))",
-+                "9(sqrt(5)+2)",
-+                "-9(-2-sqrt(5))",
-+                "-9(-sqrt(5)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61018,7 +61312,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "6+3sqrt(6)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(2+sqrt(6))",
-+                "3(sqrt(6)+2)",
-+                "-3(-2-sqrt(6))",
-+                "-3(-sqrt(6)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61050,7 +61350,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "12+6sqrt(6)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "6(2+sqrt(6))",
-+                "6(sqrt(6)+2)",
-+                "-6(-2-sqrt(6))",
-+                "-6(-sqrt(6)-2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61114,7 +61420,31 @@
+@@ -61114,7 +61354,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8sqrt(7)-16)/3",
@@ -661,7 +461,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61178,7 +61508,31 @@
+@@ -61178,7 +61442,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(2sqrt(10)-4)/3",
@@ -694,7 +494,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61210,7 +61564,31 @@
+@@ -61210,7 +61498,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(3sqrt(10)-6)/2",
@@ -727,7 +527,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61242,7 +61620,31 @@
+@@ -61242,7 +61554,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(2sqrt(11)-4)/7",
@@ -760,7 +560,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61274,7 +61676,31 @@
+@@ -61274,7 +61610,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8+4sqrt(11))/7",
@@ -793,7 +593,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61306,7 +61732,31 @@
+@@ -61306,7 +61666,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(18+9sqrt(11))/7",
@@ -826,7 +626,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61338,7 +61788,31 @@
+@@ -61338,7 +61722,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-6-2sqrt(2))/7",
@@ -859,7 +659,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61370,7 +61844,31 @@
+@@ -61370,7 +61778,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-18-6sqrt(2))/7",
@@ -892,7 +692,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61402,7 +61900,31 @@
+@@ -61402,7 +61834,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-36-12sqrt(2))/7",
@@ -925,7 +725,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61434,7 +61956,31 @@
+@@ -61434,7 +61890,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-3-sqrt(3))/2",
@@ -958,7 +758,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61466,7 +62012,31 @@
+@@ -61466,7 +61946,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(12-4sqrt(3))/3",
@@ -991,7 +791,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61562,7 +62132,31 @@
+@@ -61562,7 +62066,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(27-9sqrt(5))/4",
@@ -1024,7 +824,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61594,7 +62188,31 @@
+@@ -61594,7 +62122,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(6-2sqrt(6))/3",
@@ -1057,125 +857,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61626,7 +62244,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "6-2sqrt(6)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "2(3-sqrt(6))",
-+                "2(-sqrt(6)+3)",
-+                "-2(-3+sqrt(6))",
-+                "-2(sqrt(6)-3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61658,7 +62282,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-9-3sqrt(6)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(-3-sqrt(6))",
-+                "3(-sqrt(6)-3)",
-+                "-3(3+sqrt(6))",
-+                "-3(sqrt(6)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61690,7 +62320,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-3-sqrt(7)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(3+sqrt(7))",
-+                "-(sqrt(7)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61722,7 +62356,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-9-3sqrt(7)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(-3-sqrt(7))",
-+                "3(-sqrt(7)-3)",
-+                "-3(3+sqrt(7))",
-+                "-3(sqrt(7)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61754,7 +62394,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-18-6sqrt(7)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "6(-3-sqrt(7))",
-+                "6(-sqrt(7)-3)",
-+                "-6(3+sqrt(7))",
-+                "-6(sqrt(7)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61786,7 +62432,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "9+3sqrt(10)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "3(3+sqrt(10))",
-+                "3(sqrt(10)+3)",
-+                "-3(-3-sqrt(10))",
-+                "-3(-sqrt(10)-3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61818,7 +62470,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "24+8sqrt(10)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "8(3+sqrt(10))",
-+                "8(sqrt(10)+3)",
-+                "-8(-3-sqrt(10))",
-+                "-8(-sqrt(10)-3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61882,7 +62540,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "2sqrt(11)-6",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "2(-3+sqrt(11))",
-+                "2(sqrt(11)-3)",
-+                "-2(3-sqrt(11))",
-+                "-2(-sqrt(11)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -61914,7 +62578,31 @@
+@@ -61914,7 +62466,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(9sqrt(11)-27)/2",
@@ -1208,7 +890,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -61978,7 +62666,31 @@
+@@ -61978,7 +62554,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(12-3sqrt(2))/7",
@@ -1241,7 +923,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62010,7 +62722,31 @@
+@@ -62010,7 +62610,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(24-6sqrt(2))/7",
@@ -1274,7 +956,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62042,7 +62778,31 @@
+@@ -62042,7 +62666,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-8-2sqrt(3))/13",
@@ -1307,7 +989,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62074,7 +62834,31 @@
+@@ -62074,7 +62722,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-24-6sqrt(3))/13",
@@ -1340,7 +1022,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62106,7 +62890,31 @@
+@@ -62106,7 +62778,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-48-12sqrt(3))/13",
@@ -1373,7 +1055,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62138,7 +62946,31 @@
+@@ -62138,7 +62834,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-12-3sqrt(5))/11",
@@ -1406,7 +1088,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62170,7 +63002,31 @@
+@@ -62170,7 +62890,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-32-8sqrt(5))/11",
@@ -1439,7 +1121,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62202,7 +63058,31 @@
+@@ -62202,7 +62946,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-4-sqrt(6))/10",
@@ -1472,7 +1154,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62234,7 +63114,31 @@
+@@ -62234,7 +63002,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8-2sqrt(6))/5",
@@ -1505,7 +1187,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62266,7 +63170,31 @@
+@@ -62266,7 +63058,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(36-9sqrt(6))/10",
@@ -1538,7 +1220,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62298,7 +63226,31 @@
+@@ -62298,7 +63114,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8-2sqrt(7))/9",
@@ -1571,7 +1253,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62330,7 +63282,31 @@
+@@ -62330,7 +63170,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(8-2sqrt(7))/3",
@@ -1604,7 +1286,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62362,7 +63338,31 @@
+@@ -62362,7 +63226,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(16-4sqrt(7))/3",
@@ -1637,35 +1319,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62426,7 +63426,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-4-sqrt(10)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(4+sqrt(10))",
-+                "-(sqrt(10)+4)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -62458,7 +63462,13 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-8-2sqrt(10)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "2(-4-sqrt(10))",
-+                "2(-sqrt(10)-4)",
-+                "-2(4+sqrt(10))",
-+                "-2(sqrt(10)+4)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -62490,7 +63500,31 @@
+@@ -62490,7 +63378,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-12-3sqrt(11))/5",
@@ -1698,7 +1352,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62522,7 +63556,31 @@
+@@ -62522,7 +63434,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-32-8sqrt(11))/5",
@@ -1731,7 +1385,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62554,7 +63612,31 @@
+@@ -62554,7 +63490,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-5-sqrt(2))/23",
@@ -1764,7 +1418,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62586,7 +63668,31 @@
+@@ -62586,7 +63546,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-20-4sqrt(2))/23",
@@ -1797,7 +1451,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62618,7 +63724,31 @@
+@@ -62618,7 +63602,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(45-9sqrt(2))/23",
@@ -1830,7 +1484,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62682,7 +63812,31 @@
+@@ -62682,7 +63690,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(15-3sqrt(3))/11",
@@ -1863,7 +1517,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62714,7 +63868,31 @@
+@@ -62714,7 +63746,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(30-6sqrt(3))/11",
@@ -1896,7 +1550,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62746,7 +63924,31 @@
+@@ -62746,7 +63802,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(15-3sqrt(5))/20",
@@ -1929,7 +1583,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62778,7 +63980,31 @@
+@@ -62778,7 +63858,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(10-2sqrt(5))/5",
@@ -1962,7 +1616,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62810,7 +64036,31 @@
+@@ -62810,7 +63914,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-15-3sqrt(5))/5",
@@ -1995,7 +1649,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62842,7 +64092,31 @@
+@@ -62842,7 +63970,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-15-3sqrt(6))/19",
@@ -2028,7 +1682,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62874,7 +64148,31 @@
+@@ -62874,7 +64026,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-40-8sqrt(6))/19",
@@ -2061,7 +1715,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62906,7 +64204,31 @@
+@@ -62906,7 +64082,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-5-sqrt(7))/18",
@@ -2094,7 +1748,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62938,7 +64260,31 @@
+@@ -62938,7 +64138,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-10-2sqrt(7))/9",
@@ -2127,7 +1781,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -62970,7 +64316,31 @@
+@@ -62970,7 +64194,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(-5-sqrt(7))/2",
@@ -2160,7 +1814,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63002,7 +64372,31 @@
+@@ -63002,7 +64250,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(10-2sqrt(10))/15",
@@ -2193,7 +1847,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63034,7 +64428,31 @@
+@@ -63034,7 +64306,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(10-2sqrt(10))/5",
@@ -2226,7 +1880,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63066,7 +64484,31 @@
+@@ -63066,7 +64362,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(20-4sqrt(10))/5",
@@ -2259,7 +1913,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63098,7 +64540,31 @@
+@@ -63098,7 +64418,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(15-3sqrt(11))/14",
@@ -2292,7 +1946,7 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63130,7 +64596,31 @@
+@@ -63130,7 +64474,31 @@
                "label": "Simplest form",
                "inputProfile": "expression",
                "expected": "(20-4sqrt(11))/7",
@@ -2325,370 +1979,6 @@ index d418f18c1..0eaefa402 100644
              }
            ],
            "supportHints": [
-@@ -63159,7 +64649,7 @@
-     {
-       "id": "a2h_pr_rationalize_ratio",
-       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_rationalize_ratio",
--      "familyVersion": 1,
-+      "familyVersion": 2,
-       "courseId": "algebra2",
-       "active": true,
-       "validated": true,
-@@ -63182,7 +64672,11 @@
-           "label": "Simplest form",
-           "inputProfile": "expression",
-           "expected": "-3-2sqrt(2)",
--          "equivalence": "simplestRadicalForm"
-+          "equivalence": "simplestRadicalForm",
-+          "accepted": [
-+            "-(3+2sqrt(2))",
-+            "-(2sqrt(2)+3)"
-+          ]
-         }
-       ],
-       "supportHints": [
-@@ -63214,7 +64708,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-3-2sqrt(2)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(3+2sqrt(2))",
-+                "-(2sqrt(2)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63278,7 +64776,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-2-sqrt(3)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(2+sqrt(3))",
-+                "-(sqrt(3)+2)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63342,7 +64844,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-3-sqrt(5))/2",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-3-sqrt(5)))/2",
-+                "(-3-sqrt(5))/2",
-+                "1/2(-3-sqrt(5))",
-+                "(1/2)(-3-sqrt(5))",
-+                "((-sqrt(5)-3))/2",
-+                "(-sqrt(5)-3)/2",
-+                "1/2(-sqrt(5)-3)",
-+                "(1/2)(-sqrt(5)-3)",
-+                "(-(3+sqrt(5)))/2",
-+                "-(3+sqrt(5))/2",
-+                "-1/2(3+sqrt(5))",
-+                "(-1/2)(3+sqrt(5))",
-+                "-((3+sqrt(5)))/2",
-+                "(-1)/2(3+sqrt(5))",
-+                "-(1/2)(3+sqrt(5))",
-+                "(-(sqrt(5)+3))/2",
-+                "-(sqrt(5)+3)/2",
-+                "-1/2(sqrt(5)+3)",
-+                "(-1/2)(sqrt(5)+3)",
-+                "-((sqrt(5)+3))/2",
-+                "(-1)/2(sqrt(5)+3)",
-+                "-(1/2)(sqrt(5)+3)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63406,7 +64932,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-7-2sqrt(6))/5",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-7-2sqrt(6)))/5",
-+                "(-7-2sqrt(6))/5",
-+                "1/5(-7-2sqrt(6))",
-+                "(1/5)(-7-2sqrt(6))",
-+                "((-2sqrt(6)-7))/5",
-+                "(-2sqrt(6)-7)/5",
-+                "1/5(-2sqrt(6)-7)",
-+                "(1/5)(-2sqrt(6)-7)",
-+                "(-(7+2sqrt(6)))/5",
-+                "-(7+2sqrt(6))/5",
-+                "-1/5(7+2sqrt(6))",
-+                "(-1/5)(7+2sqrt(6))",
-+                "-((7+2sqrt(6)))/5",
-+                "(-1)/5(7+2sqrt(6))",
-+                "-(1/5)(7+2sqrt(6))",
-+                "(-(2sqrt(6)+7))/5",
-+                "-(2sqrt(6)+7)/5",
-+                "-1/5(2sqrt(6)+7)",
-+                "(-1/5)(2sqrt(6)+7)",
-+                "-((2sqrt(6)+7))/5",
-+                "(-1)/5(2sqrt(6)+7)",
-+                "-(1/5)(2sqrt(6)+7)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63470,7 +65020,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-4-sqrt(7))/3",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-4-sqrt(7)))/3",
-+                "(-4-sqrt(7))/3",
-+                "1/3(-4-sqrt(7))",
-+                "(1/3)(-4-sqrt(7))",
-+                "((-sqrt(7)-4))/3",
-+                "(-sqrt(7)-4)/3",
-+                "1/3(-sqrt(7)-4)",
-+                "(1/3)(-sqrt(7)-4)",
-+                "(-(4+sqrt(7)))/3",
-+                "-(4+sqrt(7))/3",
-+                "-1/3(4+sqrt(7))",
-+                "(-1/3)(4+sqrt(7))",
-+                "-((4+sqrt(7)))/3",
-+                "(-1)/3(4+sqrt(7))",
-+                "-(1/3)(4+sqrt(7))",
-+                "(-(sqrt(7)+4))/3",
-+                "-(sqrt(7)+4)/3",
-+                "-1/3(sqrt(7)+4)",
-+                "(-1/3)(sqrt(7)+4)",
-+                "-((sqrt(7)+4))/3",
-+                "(-1)/3(sqrt(7)+4)",
-+                "-(1/3)(sqrt(7)+4)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63534,7 +65108,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-11-2sqrt(10))/9",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-11-2sqrt(10)))/9",
-+                "(-11-2sqrt(10))/9",
-+                "1/9(-11-2sqrt(10))",
-+                "(1/9)(-11-2sqrt(10))",
-+                "((-2sqrt(10)-11))/9",
-+                "(-2sqrt(10)-11)/9",
-+                "1/9(-2sqrt(10)-11)",
-+                "(1/9)(-2sqrt(10)-11)",
-+                "(-(11+2sqrt(10)))/9",
-+                "-(11+2sqrt(10))/9",
-+                "-1/9(11+2sqrt(10))",
-+                "(-1/9)(11+2sqrt(10))",
-+                "-((11+2sqrt(10)))/9",
-+                "(-1)/9(11+2sqrt(10))",
-+                "-(1/9)(11+2sqrt(10))",
-+                "(-(2sqrt(10)+11))/9",
-+                "-(2sqrt(10)+11)/9",
-+                "-1/9(2sqrt(10)+11)",
-+                "(-1/9)(2sqrt(10)+11)",
-+                "-((2sqrt(10)+11))/9",
-+                "(-1)/9(2sqrt(10)+11)",
-+                "-(1/9)(2sqrt(10)+11)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63598,7 +65196,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-6-sqrt(11))/5",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-6-sqrt(11)))/5",
-+                "(-6-sqrt(11))/5",
-+                "1/5(-6-sqrt(11))",
-+                "(1/5)(-6-sqrt(11))",
-+                "((-sqrt(11)-6))/5",
-+                "(-sqrt(11)-6)/5",
-+                "1/5(-sqrt(11)-6)",
-+                "(1/5)(-sqrt(11)-6)",
-+                "(-(6+sqrt(11)))/5",
-+                "-(6+sqrt(11))/5",
-+                "-1/5(6+sqrt(11))",
-+                "(-1/5)(6+sqrt(11))",
-+                "-((6+sqrt(11)))/5",
-+                "(-1)/5(6+sqrt(11))",
-+                "-(1/5)(6+sqrt(11))",
-+                "(-(sqrt(11)+6))/5",
-+                "-(sqrt(11)+6)/5",
-+                "-1/5(sqrt(11)+6)",
-+                "(-1/5)(sqrt(11)+6)",
-+                "-((sqrt(11)+6))/5",
-+                "(-1)/5(sqrt(11)+6)",
-+                "-(1/5)(sqrt(11)+6)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63790,7 +65412,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-9-4sqrt(5)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(9+4sqrt(5))",
-+                "-(4sqrt(5)+9)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63854,7 +65480,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-5-2sqrt(6)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(5+2sqrt(6))",
-+                "-(2sqrt(6)+5)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63918,7 +65548,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-11-4sqrt(7))/3",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-11-4sqrt(7)))/3",
-+                "(-11-4sqrt(7))/3",
-+                "1/3(-11-4sqrt(7))",
-+                "(1/3)(-11-4sqrt(7))",
-+                "((-4sqrt(7)-11))/3",
-+                "(-4sqrt(7)-11)/3",
-+                "1/3(-4sqrt(7)-11)",
-+                "(1/3)(-4sqrt(7)-11)",
-+                "(-(11+4sqrt(7)))/3",
-+                "-(11+4sqrt(7))/3",
-+                "-1/3(11+4sqrt(7))",
-+                "(-1/3)(11+4sqrt(7))",
-+                "-((11+4sqrt(7)))/3",
-+                "(-1)/3(11+4sqrt(7))",
-+                "-(1/3)(11+4sqrt(7))",
-+                "(-(4sqrt(7)+11))/3",
-+                "-(4sqrt(7)+11)/3",
-+                "-1/3(4sqrt(7)+11)",
-+                "(-1/3)(4sqrt(7)+11)",
-+                "-((4sqrt(7)+11))/3",
-+                "(-1)/3(4sqrt(7)+11)",
-+                "-(1/3)(4sqrt(7)+11)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -63982,7 +65636,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-7-2sqrt(10))/3",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-7-2sqrt(10)))/3",
-+                "(-7-2sqrt(10))/3",
-+                "1/3(-7-2sqrt(10))",
-+                "(1/3)(-7-2sqrt(10))",
-+                "((-2sqrt(10)-7))/3",
-+                "(-2sqrt(10)-7)/3",
-+                "1/3(-2sqrt(10)-7)",
-+                "(1/3)(-2sqrt(10)-7)",
-+                "(-(7+2sqrt(10)))/3",
-+                "-(7+2sqrt(10))/3",
-+                "-1/3(7+2sqrt(10))",
-+                "(-1/3)(7+2sqrt(10))",
-+                "-((7+2sqrt(10)))/3",
-+                "(-1)/3(7+2sqrt(10))",
-+                "-(1/3)(7+2sqrt(10))",
-+                "(-(2sqrt(10)+7))/3",
-+                "-(2sqrt(10)+7)/3",
-+                "-1/3(2sqrt(10)+7)",
-+                "(-1/3)(2sqrt(10)+7)",
-+                "-((2sqrt(10)+7))/3",
-+                "(-1)/3(2sqrt(10)+7)",
-+                "-(1/3)(2sqrt(10)+7)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -64046,7 +65724,31 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "(-15-4sqrt(11))/7",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "((-15-4sqrt(11)))/7",
-+                "(-15-4sqrt(11))/7",
-+                "1/7(-15-4sqrt(11))",
-+                "(1/7)(-15-4sqrt(11))",
-+                "((-4sqrt(11)-15))/7",
-+                "(-4sqrt(11)-15)/7",
-+                "1/7(-4sqrt(11)-15)",
-+                "(1/7)(-4sqrt(11)-15)",
-+                "(-(15+4sqrt(11)))/7",
-+                "-(15+4sqrt(11))/7",
-+                "-1/7(15+4sqrt(11))",
-+                "(-1/7)(15+4sqrt(11))",
-+                "-((15+4sqrt(11)))/7",
-+                "(-1)/7(15+4sqrt(11))",
-+                "-(1/7)(15+4sqrt(11))",
-+                "(-(4sqrt(11)+15))/7",
-+                "-(4sqrt(11)+15)/7",
-+                "-1/7(4sqrt(11)+15)",
-+                "(-1/7)(4sqrt(11)+15)",
-+                "-((4sqrt(11)+15))/7",
-+                "(-1)/7(4sqrt(11)+15)",
-+                "-(1/7)(4sqrt(11)+15)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -64430,7 +66132,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-19-6sqrt(10)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(19+6sqrt(10))",
-+                "-(6sqrt(10)+19)"
-+              ]
-             }
-           ],
-           "supportHints": [
-@@ -64494,7 +66200,11 @@
-               "label": "Simplest form",
-               "inputProfile": "expression",
-               "expected": "-10-3sqrt(11)",
--              "equivalence": "simplestRadicalForm"
-+              "equivalence": "simplestRadicalForm",
-+              "accepted": [
-+                "-(10+3sqrt(11))",
-+                "-(3sqrt(11)+10)"
-+              ]
-             }
-           ],
-           "supportHints": [
 diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
 index a5c240f45..1062677ba 100644
 --- a/scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs
@@ -2712,24 +2002,32 @@ index a5c240f45..1062677ba 100644
      active: true,
      validated: true,
 diff --git a/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs b/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
-index 969ce6d99..ffeb42666 100644
+index 969ce6d99..6301e1faa 100644
 --- a/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
 +++ b/scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs
-@@ -67,6 +67,45 @@ const surdQuotient = (P, Q, b, D) => {
+@@ -67,6 +67,49 @@ const surdQuotient = (P, Q, b, D) => {
    };
  };
  
 +/**
 + * The same quotient with its common factor taken out: 9(1 + √3)/2 for
-+ * (9 + 9√3)/2, and −(3 + 2√2) for −3 − 2√2. It is as finished as the key, and
-+ * multiplying by the conjugate arrives at it first. Both orders of the bracket,
-+ * the factor with either sign (−9(1 − √3)/2 is what 9/(1 + √3) gives), and the
-+ * places a student may write the denominator. Only the WHOLE common factor:
-+ * 3(3 + 3√3)/2 is not finished, and is not listed.
++ * (9 + 9√3)/2. It is as finished as the key, and multiplying by the conjugate
++ * arrives at it first. Both orders of the bracket, the factor with either sign
++ * (−9(1 − √3)/2 is what 9/(1 + √3) gives), and the places a student may write
++ * the denominator. Only the WHOLE common factor: 3(3 + 3√3)/2 is not finished,
++ * and is not listed.
 + *
-+ * Empty when the terms share no factor and the first is not negative.
++ * ONLY OVER A DENOMINATOR. "A whole number in front of a bracket is a product
++ * still to multiply out" (the owner, 2026-11-19:
++ * functions/shared/simplestRadicalFormEquivalence.mjs, lines 51-52), so
++ * 2(1 + √3) and −(3 + 2√2) are not listed and stay refused.
++ *
++ * Empty when there is no denominator, or no common factor to take out. The
++ * other rationalizing family (a quotient of conjugates) needs no list: over a
++ * denominator it only ever has a lone minus, which the shared rule already takes.
 + */
 +const factoredSpellings = ({ p, q, d }, b) => {
++  if (d === 1) return [];
 +  const common = gcd(p, q);
 +  if (common === 1 && !(p < 0 && q < 0)) return [];
 +  const spellings = [];
@@ -2739,15 +2037,11 @@ index 969ce6d99..ffeb42666 100644
 +      const bracket = `(${terms(list, 'key').replace('R', `sqrt(${b})`)})`;
 +      const size = Math.abs(k) === 1 ? '' : String(Math.abs(k));
 +      const sign = k < 0 ? '-' : '';
-+      if (d === 1) {
-+        if (k !== 1) spellings.push(`${sign}${size}${bracket}`);
-+      } else {
-+        // One fraction, with a minus on its top or before it; then the number
-+        // as a fraction before the bracket, as the editor and as a keyboard write it.
-+        spellings.push(`(${sign}${size}${bracket})/${d}`, `${sign}${size}${bracket}/${d}`);
-+        spellings.push(`${sign}${size || 1}/${d}${bracket}`, `(${sign}${size || 1}/${d})${bracket}`);
-+        if (k < 0) spellings.push(`-(${size}${bracket})/${d}`, `(-${size || 1})/${d}${bracket}`, `-(${size || 1}/${d})${bracket}`);
-+      }
++      // One fraction, with a minus on its top or before it; then the number
++      // as a fraction before the bracket, as the editor and as a keyboard write it.
++      spellings.push(`(${sign}${size}${bracket})/${d}`, `${sign}${size}${bracket}/${d}`);
++      spellings.push(`${sign}${size || 1}/${d}${bracket}`, `(${sign}${size || 1}/${d})${bracket}`);
++      if (k < 0) spellings.push(`-(${size}${bracket})/${d}`, `(-${size || 1})/${d}${bracket}`, `-(${size || 1}/${d})${bracket}`);
 +    }
 +  }
 +  return [...new Set(spellings)];
@@ -2761,7 +2055,7 @@ index 969ce6d99..ffeb42666 100644
  /* ------------------------------------------- T7 · Simplify radicals with letters */
  
  const sqrtWithAbsoluteValue = () => {
-@@ -158,7 +197,7 @@ const rationalizeBinomial = () => {
+@@ -158,7 +201,7 @@ const rationalizeBinomial = () => {
      const product = flip ? b - a * a : a * a - b;
      versions.push(version({
        prompt: `Rationalize the denominator and simplify: $\\dfrac{${c}}{${denominatorTex}}$`,
@@ -2770,7 +2064,7 @@ index 969ce6d99..ffeb42666 100644
        hints: [
          'Multiply the numerator and the denominator by the conjugate of the denominator: the same two terms with the opposite sign between them.',
          'The denominator becomes a difference of squares, so the radical disappears.',
-@@ -173,7 +212,7 @@ const rationalizeBinomial = () => {
+@@ -173,7 +216,7 @@ const rationalizeBinomial = () => {
        ], result.plain, 'Multiplying by √b alone, which leaves a radical in the denominator, or not reducing the final fraction.'],
      }));
    }
@@ -2779,37 +2073,22 @@ index 969ce6d99..ffeb42666 100644
  };
  
  const rationalizeRatio = () => {
-@@ -187,7 +226,7 @@ const rationalizeRatio = () => {
-     const topPlain = s > 0 ? `${a} + √${b}` : `${a} − √${b}`;
-     versions.push(version({
-       prompt: `Rationalize the denominator and simplify: $\\dfrac{${top}}{${bottom}}$`,
--      fields: [simplestField('answer', 'Simplest form', result.key)],
-+      fields: [quotientField(result, b)],
-       hints: [
-         'Multiply the numerator and the denominator by the conjugate of the denominator.',
-         'The numerator becomes the square of a binomial: square the first term, double the product, square the last term.',
-@@ -202,7 +241,7 @@ const rationalizeRatio = () => {
-       ], result.plain, 'Squaring the numerator as a² + b, without the middle term 2a√b.'],
-     }));
-   }
--  return family({ id: 'a2h_pr_rationalize_ratio', standard: 'A2.7G', label: 'Rationalize a quotient of conjugates', versions, limit: 96 });
-+  return family({ id: 'a2h_pr_rationalize_ratio', familyVersion: 2, standard: 'A2.7G', label: 'Rationalize a quotient of conjugates', versions, limit: 96 });
- };
- 
- const cubeRootDenominator = () => {
 diff --git a/tests/platform/secureTestFactoredQuotient.test.mjs b/tests/platform/secureTestFactoredQuotient.test.mjs
 new file mode 100644
-index 000000000..159d07957
+index 000000000..add4a81f3
 --- /dev/null
 +++ b/tests/platform/secureTestFactoredQuotient.test.mjs
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,211 @@
 +/*
 + * "Rationalize the denominator and simplify" on the Algebra II Honors unit test.
 + *
 + * 9/(√3 − 1) is 9(1 + √3)/2 as soon as the conjugate is multiplied through, and
 + * that is as finished as (9 + 9√3)/2: no radical below, nothing left to cancel.
-+ * The secure Test marked it wrong. The two families that rationalize a binomial
-+ * denominator now list the factored spellings beside each key.
++ * The secure Test marked it wrong. a2h_pr_rationalize_binomial now lists the
++ * factored spellings beside each key that has a denominator (see
++ * TAKES_NO_DENOMINATOR for the others). a2h_pr_rationalize_ratio is held here
++ * too: over a denominator it only ever has a lone minus, −(3 + √5)/2, which
++ * the shared rule already takes.
 + *
 + * Every version goes through the server's own path: buildIssuePlan, then
 + * storableItem, then gradeIssuedItem. What each answer is comes from the numbers
@@ -2901,9 +2180,19 @@ index 000000000..159d07957
 +    ];
 +  });
 +};
++/*
++ * "A whole number in front of a bracket is a product still to multiply out"
++ * (the owner, 2026-11-19: functions/shared/simplestRadicalFormEquivalence.mjs,
++ * lines 51-52). An answer with no denominator, 2(1 + √3), is that product, and
++ * so is −(3 + 2√2): the same file says of −(2 + √3) that "the bracket is still
++ * to be multiplied out" (lines 725-726).
++ */
++const TAKES_NO_DENOMINATOR = false;
++/** The families whose data lists spellings, and so moved to familyVersion 2. */
++const LISTING = ['a2h_pr_rationalize_binomial'];
 +const EXPECTED = {
-+  a2h_pr_rationalize_binomial: { versions: 78, spellings: 1984 },
-+  a2h_pr_rationalize_ratio: { versions: 14, spellings: 280 },
++  a2h_pr_rationalize_binomial: { over: { versions: 57, spellings: 1824 }, whole: { versions: 21, spellings: 160 } },
++  a2h_pr_rationalize_ratio: { over: { versions: 8, spellings: 256 }, whole: { versions: 6, spellings: 24 } },
 +};
 +/** The common factor, or null when the answer has nothing to take out. */
 +const commonFactor = ({ p, q }) => {
@@ -2912,9 +2201,9 @@ index 000000000..159d07957
 +};
 +
 +for (const id of Object.keys(EXPECTED)) {
-+  test(`${id}: the factored answer is right in every version that has one`, async () => {
-+    const seen = { versions: 0, spellings: 0 };
-+    const refused = [];
++  test(`${id}: the factored answer is right over a denominator, and ${TAKES_NO_DENOMINATOR ? 'right' : 'still refused'} without one`, async () => {
++    const seen = { over: { versions: 0, spellings: 0 }, whole: { versions: 0, spellings: 0 } };
++    const misjudged = [];
 +    for (const question of versionsOf(familyOf(id))) {
 +      const answer = answerTo(id, question.prompt);
 +      const k = commonFactor(answer);
@@ -2924,14 +2213,17 @@ index 000000000..159d07957
 +        assert.equal(question.responseFields[0].accepted, undefined, `${question.prompt}: nothing to factor, nothing listed`);
 +        continue;
 +      }
-+      seen.versions += 1;
++      const kind = answer.d === 1 ? 'whole' : 'over';
++      const expected = kind === 'over' || TAKES_NO_DENOMINATOR;
++      assert.equal(Boolean(question.responseFields[0].accepted), expected && LISTING.includes(id), `${question.prompt}: listed`);
++      seen[kind].versions += 1;
 +      const spellings = [...factored(answer, k), ...factored(answer, -k)].filter((typed) => !/^(\\left)?\(/.test(typed) || answer.d !== 1);
 +      for (const typed of spellings) {
-+        seen.spellings += 1;
-+        if (!(await isRight(item, typed))) refused.push(`${question.prompt}: ${typed}`);
++        seen[kind].spellings += 1;
++        if ((await isRight(item, typed)) !== expected) misjudged.push(`${question.prompt}: ${typed}`);
 +      }
 +    }
-+    assert.deepEqual(refused.slice(0, 5), [], `${refused.length} right answers refused`);
++    assert.deepEqual(misjudged.slice(0, 5), [], `${misjudged.length} answers misjudged`);
 +    assert.deepEqual(seen, EXPECTED[id]);
 +  });
 +}
@@ -2984,12 +2276,12 @@ index 000000000..159d07957
 +  assert.equal(await isRight(await issue(question), typed), true);
 +});
 +
-+test('only the two families whose grading changed moved to version 2, and no student is sent the list', () => {
++test('only the families whose grading changed moved to version 2, and no student is sent the list', () => {
 +  const lists = (family) => family.variants.some((variant) => variant.responseFields.some((field) => field.accepted));
 +  for (const family of bank) {
-+    assert.equal(family.familyVersion, EXPECTED[family.id] ? 2 : 1, family.id);
++    assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
 +    // a2h_pr_build_polynomial listed another arrangement of its answer before this change.
-+    if (family.id !== 'a2h_pr_build_polynomial') assert.equal(lists(family), Boolean(EXPECTED[family.id]), family.id);
++    if (family.id !== 'a2h_pr_build_polynomial') assert.equal(lists(family), LISTING.includes(family.id), family.id);
 +  }
 +  for (const id of Object.keys(EXPECTED)) {
 +    for (const question of versionsOf(familyOf(id))) {
