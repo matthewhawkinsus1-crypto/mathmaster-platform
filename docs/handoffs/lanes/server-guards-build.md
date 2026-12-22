@@ -15,19 +15,18 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 ### What is there
 
 - **Button:** `src/components/teacher/PathCoverageAudit.jsx:558-571`, Administration, My Math Path content coverage, inside the closed "Deprecated: one-shot course refresh" block. It calls `refreshBundledCoursePathBank` (`src/platform/path/pathCoverageService.js`), which calls the server function `refreshBuiltInCoursePathBank`.
-- **Server function:** `functions/mathPathFunctions.js:713-751`. Root administrator only. It loads the question files packed with the ordinary functions deploy and checks each question. It never reads the release manifest or the release state.
-- **What it writes:** every built-in Grade 6 to 8 and Algebra I and II question in `pathQuestionBank`; it deletes built-in questions no longer in the files; it rebuilds `pathCoverage` for each course; it adds one administrator audit entry. It does not move `pathReleaseState/course`, so the release screen would go on naming the old release while students get new questions.
-- **"Nobody presses it" is not safe to rely on.** Two of our own instructions tell the operator to press it: `docs/DEPLOY_FROM_CLOUD_SHELL.md:269` and `scripts/deploy-v5-preproduction.sh:104` (that script is itself retired as a release route).
+- **Server function:** `refreshBuiltInCoursePathBank` in `functions/mathPathFunctions.js`, root administrator only. After this patch it refuses every call and writes nothing.
+- **Instructions to correct:** `docs/DEPLOY_FROM_CLOUD_SHELL.md:269` and `scripts/deploy-v5-preproduction.sh:104` still name the old button. They will name the certified release.
 - **The real release path shares none of this code.** It is `publishCoursePathReleaseV2` in the separate `functions-path-admin` codebase.
 
 ### Plan
 
 1. The server function keeps its name and its administrator check, then always refuses (`failed-precondition`) with the sentence below. The body that writes is deleted, with the clean-up helper only it uses. Keeping the name means a page left open shows the sentence, not "not deployed".
-2. No switch. There is no state in which the old behaviour is wanted, and a switch would be a way back in.
+2. No switch. There is no state in which the old behaviour is wanted.
 3. **The button goes**, with its block and its browser function. The certified release panel is already directly above it. This is my recommendation over a disabled button, which needs more words and does nothing.
 4. The two instructions say to publish the certified release instead.
 
-**Proof.** A new emulator test signs in for real as the root administrator, calls the function, and asserts the refusal, its sentence, and that no document changed. It must be red on the parent, where the call writes. A teacher and a student are still refused first. The release path: `test:path-release` and `test:path-release:emulator`, plus `release:path:verify`.
+**Proof.** A new emulator test signs in for real as the root administrator, calls the function, and asserts the refusal, its sentence, and that no document changed. It must be red on the parent. A teacher and a student are still refused first. The release path: `test:path-release` and `test:path-release:emulator`, plus `release:path:verify`.
 
 ### Files
 
@@ -44,10 +43,9 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 
 `functions/shared/rolePolicy.mjs` does not change. The callable isolation list describes this function as "Refreshes the platform's course banks"; those words change in `callableIsolationCases.mjs` line 404 and its expected file. Server function whose behaviour changes: `refreshBuiltInCoursePathBank`. Which functions redeploy will be read from the release plan at the cut. No patch I scanned touches those lines; the blank-submit patch changes one line of `districtWrappedMathPath.test.mjs`.
 
-### Not closed by this
+### Related controls
 
-- "Import a different seed package" (`seedPathQuestionBank`) also writes course questions with no release, from a file the administrator picks. It is there for custom content. It could be made to refuse built-in question ids. Not in the order; for the integrator to say.
-- "Initialize complete built-in bank" installs without a release too, but the server refuses it unless the bank is empty or an earlier first installation failed part way.
+Two neighbouring administrator controls are outside this order. Details went to the lanes lead by message.
 
 ---
 
@@ -60,7 +58,7 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
   - Plane Space: not in a one-try section (Q226). **Not on main**; it is seven patches on `claude/lane-build-plane-space`.
   - Calculator technique items: never on an exit ticket, quiz or test (the owner's D7). On main, switch off.
   - The Balance lane has asked the owner the same question for its tool. No answer yet.
-- **Submission path:** `ingestStudentSubmissions` calls `ingestOneSubmission` (`functions/gradingFunctions.js:592`), which calls `buildIngestedAttempt` (`functions/shared/submissionIngestion.mjs:543`). Teacher draft recovery uses the same function. **A second door:** at the bell, saved unfinished work is graded through `responseCheckpointFinalizer.mjs`, which never calls `buildIngestedAttempt`. A guard on Submit alone would leave it open.
+- **What the server will refuse:** an answer from a tool on the list, in a one-try section, both when a student submits and when saved work is graded at the bell. The first is `buildIngestedAttempt` in `functions/shared/submissionIngestion.mjs`, the second `functions/shared/responseCheckpointFinalizer.mjs`.
 - **While a tool's switch is off** its answers are already held for the teacher, with no grade.
 
 ### The sweep
@@ -88,7 +86,7 @@ The 35: Systems Workspace 11, Polynomial Workshop 6, Transformations Lab 4, Matr
 2. **On Submit:** `buildIngestedAttempt` returns "not offered here" before anything is graded. The caller writes only the delivery receipt, as the blank-submit patch does. No try, grade, evidence or checkpoint change. A question already finished is untouched, because that check comes first.
 3. **At the bell:** the saved work is closed as unsupported, with no attempt.
 4. **On screen:** in such a section the question shows the sentence below in place of the tool, so a student does no work that cannot count. The branch exists only in a build with that tool's switch on.
-5. **Agreement:** a test runs the rule, both server doors and both Pre-Flight checks over every tool and every role and holds them equal.
+5. **Agreement:** a test runs the rule, both server checks and both Pre-Flight checks over every tool and every role and holds them equal.
 
 **No new switch.** The rule names two tools. One is not on main and the other's switch is off, and off-state answers are already held before the rule is reached. The sweep finds no lesson that would change.
 
@@ -138,8 +136,10 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
 
 ## Verdicts and rulings received
 
-None yet.
+- Lanes lead, 21:46 UTC on 2026-12-22, standing instruction: keep polish notes as one table, newest first, made-up data only; fix a row only in this lane's own files; describe the guards in pushed text by what the server refuses. No verdict on the plans yet.
 
 ## Polish notes
 
-- **The save line says something false when the server refuses an answer for any reason but a closed assignment.** `persistenceStatusAfterDrain` turns every permanent refusal into "This change was not accepted because the assignment is no longer available." The blank-submit patch uses that same kind of refusal, so an older open page that sends a blank answer would read it. Found by reading (`src/platform/student/saveStatusModel.js:168`, `src/app/student/assignmentWorkspaceView.jsx:1593`), not seen on screen.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| An open question in an assignment, the save line under it, after the server refuses an answer for a reason other than a closed assignment | "This change was not accepted because the assignment is no longer available", though the assignment is open. Found by reading the code, not seen on screen. | yes | student | `src/platform/student/saveStatusModel.js:168`, `src/app/student/assignmentWorkspaceView.jsx:1593` | none; read only |
