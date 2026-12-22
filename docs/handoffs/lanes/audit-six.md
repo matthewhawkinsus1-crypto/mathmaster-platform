@@ -85,7 +85,7 @@ Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a b
 - **2 changes nothing for a student until a Path release is published.** Student sessions read the published bank in the database, and I found no Path question in the built site.
   One other door, not on the lane's page: after an ordinary functions deploy, "Refresh course Path bank" (admin page, under Deprecated) installs the new questions without a release. Do not press it.
 - **Planted faults, four, all red:** a wrong key in 8.10C, a graph limit of 0.6, the old regression limit in DOL 3, and `b>=420` accepted. The new tests: 56 of 56 and 61 of 61; without the patches 54 and 61 of them fail.
-- **Browser drivers:** every question renders (508 questions, no finding) and math entry pass. Still running: the two that type every Path key.
+- **Browser drivers:** every question renders (508 questions, no finding) and math entry pass. The two that type Path keys into the math editor are red on main and with the patches, on the same entries: one key of 80 (`|x|`), and the same six spellings of 1,083 drawn keys, all in the Algebra II honors radicals test. The patches cause none of them. (The first also types unfilled templates as if they were answers; I left those out.)
 
 **There before these patches, for the content lane:**
 - `mm_A2_7F_v2_quotient-restriction-error-full-repair`, version 2, asks for every restriction of a quotient it never shows. No student can answer it.
