@@ -12,6 +12,8 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q193 | Integrator | Merge #915 (ten teacher guides with pictures, switched off; no teacher sees one until all ten carry the owner's date) when green, then open and merge TG-B2 (the "?" panel and search, also off) the same way? | Yes. | The guides' switch-on, which waits for the owner's check of all ten. |
+| Q194 | Integrator | Q178 again, with what was found: in a secure Test, "Notes" holds only the three steps for using the answer tool (mouse, keyboard or typing), never lesson notes. Instead of hiding it, rename the button "How to use this tool" in a Test and add no teacher setting? | Yes. Hiding it would take the tool's directions, keyboard directions included, from every student. | The secure Test screen. |
 | Q192 | Integrator | Merge #901 to #914 (the teacher boundaries and the rules-reads fixes, fourteen audited patches), each when green, in order from #901? Merging deploys nothing: #902, #905, #906 and #914 each need a rules deploy later and #901 must be released before #902's rules. | Yes to all fourteen merges. Each release and rules deploy is asked separately. | A teacher seeing only their own classes; four rules changes; the district release order. |
 | Q188 | Integrator, from the lanes lead | Which Algebra II lesson should be first in the real demo district's Library, which starts empty? | The owner's choice; none recommended. | The demo district's first lesson. |
 
