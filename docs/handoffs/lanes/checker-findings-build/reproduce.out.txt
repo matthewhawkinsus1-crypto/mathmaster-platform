@@ -1,0 +1,36 @@
+# right answers marked wrong
+OK 9 | a2r2-dol-3.simplified | key (25+5√11)/14 -> right | 5(5+√11)/14 -> wrong
+OK 9 | rx-p-10.second | key (25√3-30)/39 -> right | 5(5√3-6)/39 -> wrong
+OK 11 | m3t2l2-cw-12.fees | key 7x + 5y = 2768 -> right | 7x+5y=2,768 -> wrong
+OK 13 | m3t2l1-dol-2.b1 | key 4 -> right | (0,4) -> wrong
+OK 29 | dp-pr-8.other | key 3x+5 -> right | (3x+5) -> wrong
+OK 33 | a2r2-cw-4.simplified | key (y^4√x)/x^4 -> right | (y^4/x^4)√x -> wrong
+# wrong or unfinished answers marked right
+OK 5 | m3l3-dol-2.solution | key m>175 -> right | 6000-16m<3200 -> right
+OK 5 | m3l3h-cw-13.r1 | key m<80 -> right | 4800-20m>3200 -> right
+OK 52 | m3t2l5-cw-15.c2 | key y < -3x + 10 -> right | 10-3x>y -> right
+OK M7 | mm_gen_6_6_10A_solve-inequality | keys right 40/40 | x+2>-8 (key x > -10) -> {"right":40} of 40
+OK M16 | mm_gen_7_7_11A_solve-at-least | keys right 40/40 | 3x+0>=-9 (key x>=-3) -> {"right":40} of 40
+OK M16 | mm_gen_7_7_11A_solve-at-most | keys right 40/40 | 2x-6<=-4 (key x<=1) -> {"right":40} of 40
+OK M46 | mm_A_5B_v2_distribute-inequality | keys right 40/40 | 2(x-3)<=8 (key x<=7) -> {"right":40} of 40
+OK M8 | mm_gen_6_6_2E_fraction-to-quotient | keys right 36/36 | 42/3 (key 14) -> {"right":36} of 36
+OK M8 | mm_gen_6_6_3D_divide-integers | keys right 40/40 | 10/-5 (key -2) -> {"right":40} of 40
+OK M8 | mm_gen_6_6_3E_decimal-division | keys right 38/38 | 4.4/4 (key 1.1) -> {"right":38} of 38
+OK M9 | mm_gen_6_6_4G_fraction-to-decimal | keys right 31/31 | 35/100 (key 0.35) -> {"right":31} of 31
+OK M9 | mm_gen_6_6_4E_ratio-to-decimal | keys right 35/35 | 31/100 (key 0.31) -> {"right":35} of 35
+OK M9 | mm_gen_6_6_4E_percent-to-decimal | keys right 33/33 | 58/100 (key 0.58) -> {"right":33} of 33
+OK M9 | mm_gen_6_6_5C_equal-part-count | keys right 34/34 | 33/100 (key 0.33) -> {"right":34} of 34
+OK M10 | mm_gen_6_6_4B_unit-rate | keys right 32/32 | 18/6 (key 3) -> {"right":32} of 32
+OK M11 | mm_gen_6_6_4E_percent-to-fraction | keys right 31/31 | 34/50 (key 68/100) -> {"right":11} of 11
+OK M29 | mm_gen_8_8_2C_to-standard | keys right 26/26 | 7*10^4 (key 70000) -> {"right":26} of 26
+OK M48 | mm_A_10A_v2_add-quadratics | keys right 40/40 | 5x^2+8x-9+1x^2-5x+2 (key 6x^2+ 3x- 7) -> {"right":40} of 40
+OK M49 | mm_A_10A_v2_subtract-quadratics | keys right 40/40 | 8x^2-3x+2-1x^2-4x+1 (key 7x^2- 7x+ 3) -> {"right":40} of 40
+OK M49 | mm_A_10B_v2_binomial-product | keys right 38/38 | x^2-1x-2x+2 (key x^2- 3x+ 2) -> {"right":38} of 38
+OK M50 | mm_A_11B_v2_add-rational-exponents | keys right 61/61 | x^(4/4) (key x^1) -> {"right":21} of 21
+OK M82 | mm_A2_5C_v2_numeric-log-to-exp.rewrite | keys right 21/21 | 64=64 (key 4^3=64) -> {"right":21} of 21
+OK M82 | mm_A2_5C_v2_numeric-log-to-exp.rewrite | keys right 21/21 | 64^1=64 (key 4^3=64) -> {"right":16} of 16
+OK M84 | mm_A2_6I_v2_combined-work-solve.cleared | keys right 15/15 | x=15 (key 10*x+30*10=30*x) -> {"right":15} of 15
+OK 78 | m3t2l2-cw-19.setEqual | key 2x + 1 = -x + 7 -> right | x=2 -> right
+OK found | mm_A_2B_v2_point-slope-form.equation | keys right 40/40 | y+5=3x-9 (key y+ 5=3(x- 3)) -> {"right":40} of 40
+OK 39 | fph-cw-6.factored | key (x-1)(x^2+4x+7) -> right | (x-1)((x+1)^2+2(x+1)+4) -> right
+every line is as the findings page says

@@ -1,0 +1,200 @@
+typed boxes lesson 2061, path 1762, secure 63
+
+1 comma: boxes 25 | right today 0 | fixed 18 m3l3-wu-1.function m3t2l2-cw-12.fees m3t2l2-cw-15.sales m3t2l2-pr-5.second m3t2l2-dol-2.second m3t2l2h-cw-12.fees m3t2l2h-cw-15.sales m3t2l2h-pr-6.second m3t2l2h-dol-2.second dol2r-wu-4.money a2r2-cw-8.radicand rx-cw-6.product mm_A_2H_v2_two-constraints-model-choice.answer mm_A_2I_v2_ticket-context-to-system.revenue mm_A2_5B_v2_decay-explicit-and-recursive.explicit mm_A2_5B_v2_decay-explicit-and-recursive.initial mm_A2_5C_v2_common-natural-log-pair.common mm_A2_5E_v2_common-log-valid-candidate.exponential-check | still refused 7
+     lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-3.point (420,1600) | (420,1,600) orderedpair
+     lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-2.point (420,1600) | (420,1,600) orderedpair
+     lesson|T1_L1-2_Properties_of_Integer_Exponents|m4t1l1-pr-7.fraction 1/20736 | 1/20,736 simplestRadicalForm
+     lesson|T1_L1-2_Properties_of_Integer_Exponents_Honors|m4t1l1h-pr-7.fraction 1/14641 | 1/14,641 simplestRadicalForm
+     lesson|L3_Rational_Exponents|a2r3-p-15.radical root(5)(1331) | root(5)(1,331) simplestRadicalForm
+     path|algebra2|mm_A2_5C_v2_numeric-exp-to-log.rewrite log_8(4096)=4 | log_8(4,096)=4 equation
+     secure|algebra2|a2h_pr_evaluate_rational_exponent.answer 1/1000 | 1/1,000 number
+
+2 solved inequality boxes 71 questions 51 lesson 37, path 34, secure 0
+     key: right -> right 71 191
+     swapped: right -> right 71 191
+     fraction: right -> right 71 191
+     fractionEditor: right -> right 71 191
+     decimalZero: right -> right 69 182
+     bracket: right -> right 71 191
+     plus: right -> right 56 118
+     latex: right -> right 71 191
+     sum: right -> wrong 35 89
+     doubled: right -> wrong 71 191
+     moved: right -> wrong 71 191
+     negated: right -> wrong 71 191
+     oneX: right -> right 71 191
+     sum: right -> right 38 102
+       lesson|Algebra1_DOL5_Review|dol5-review-q26.weeks | x > 4 | Jordan has saved more when… | Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria start
+       lesson|Algebra1_DOL5_Review_Honors|dol5-review-q26.weeks | x > 4 | Jordan has saved more when… | Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria start
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-4.ineq | b<=420 | An inequality for the number of boxes, b, in this region | Analyze the part of the graph that lies BELOW the horizontal line y = 1600, up to and including the point where they meet.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-6.ineq | b>420 | An inequality for the number of boxes, b, in this region | Now analyze the part of the graph that lies ABOVE the horizontal line y = 1600, NOT including the point where they meet.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-8.a | b>=240 | How many boxes would Elijah have to sell to earn at least $925? | Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-8.b | b<540 | How many boxes would Elijah have to sell to earn less than $2,050? | Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-15.r1 | m<80 | h(m) > 3200 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-15.r2 | m<=160 | h(m) ≥ 1600 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-15.r3 | m>200 | h(m) < 800 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-15.r4 | m>=40 | h(m) ≤ 4000 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-pr-5.solution | c>=46.25 | Solve the inequality for c. | Model, solve, interpret. Each club member starts with a $15 credit and earns $4 for every candle sold. A member’s goal is at least
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-pr-6.solution | m>31.25 | Solve the inequality for m. | Model, solve, interpret. A water tank holds 800 gallons and drains at 16 gallons per minute. Let m be the number of minutes the ta
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-pr-11.fix | x<-5 | The correct solution | Error analysis. Malik solved −3x + 4 > 19: Step 1: −3x > 15 Step 2: x > −5
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-dol-2.solution | g<=2.5 | Solve the inequality for g. | Model, solve, interpret. A phone plan costs $40 each month plus $8 for each gigabyte of data. Tasha can spend no more than $60 thi
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-5.a | b>=240 | How many boxes would Elijah have to sell to earn at least $925? | Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-5.b | b<540 | How many boxes would Elijah have to sell to earn less than $2,050? | Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-6.more | b > 20 | An inequality for the numbers of items b for which candles earn MORE than popcorn | Honors — Two fundraisers. The troop could sell scented candles instead: each candle earns $5, with no starting credit, so candle s
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-13.r1 | m<80 | h(m) > 3200 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-13.r2 | m<=160 | h(m) ≥ 1600 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-13.r3 | m>200 | h(m) < 800 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-13.r4 | m>=40 | h(m) ≤ 4000 means… | Each statement about the troop’s elevation h(m) = 4800 − 20m matches an inequality about the minutes m. Solve each one for m (igno
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-4.solution | m>8.75 | Solve the inequality for m. | Model, solve, interpret. A water tank holds 800 gallons and drains at 40 gallons per minute. Let m be the number of minutes the ta
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-5.solution | g<=26 | Solve the inequality for g. | Model, solve, interpret. A phone plan costs $25 each month plus $2.50 for each gigabyte of data. Tasha can spend no more than $90 
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-10.three | x >= 4 | If a = 3, the solution set | A parameter. In a(x − 2) ≥ 6, the letter a stands for a nonzero number. Use the structure of the inequality, and explain each answ
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-11.when | m > 2 | The solution set of the inequality for “Gym A costs less” | Model and compare. Gym A charges a $30 joining fee plus $25 per month. Gym B charges $40 per month with no fee. Model each total c
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-12.sol | x <= 8 | The solution set of the perimeter inequality | Geometry model. A rectangle has a length of (2x + 3) cm and a width of x cm. Its perimeter can be at most 54 cm. Model the perimet
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-13.fix | x > -3/2 | The correct solution set | Error analysis. Jordan solved −(1/2)(4x − 6) < 2x + 9: Step 1: −2x + 3 < 2x + 9 Step 2: −4x < 6 Step 3: x < −3/2 Find the error, e
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-14.less | h > 10 | The solution set of “the tablet has less charge than the phone” | Two batteries. A tablet starts at 100% charge and loses 6% per hour. A phone starts at 80% and loses 4% per hour. Model each charg
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-pr-15.sol | x < -5 | The solution set | Exam-style. Which value of x is in the solution set of 3(x − 2) > 5x + 4? Solve the inequality to decide.
+       lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-dol-2.solution | c>=58.75 | Solve the inequality for c. | Model, solve, interpret. Each club member starts with a $15 credit and earns $4 for every candle sold. A member’s goal is at least
+       lesson|T2_L1_Solving_Systems_by_Graphing_Honors|m3t2l1h-pr-10.cheaper | x > 100 | The miles x for which Company A costs less than Company B | Use the car-rental models y = 0.25x + 40 (Company A) and y = 0.4x + 25 (Company B) to make a decision, and justify it with an ineq
+       lesson|T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-p-6.a | x < 3 | Graph a | Vertical and horizontal boundaries. Write an inequality for graphs a and b.
+       lesson|T2_L4_Graphing_Inequalities_in_Two_Variables|m3t2l4-p-6.b | y >= -2 | Graph b | Vertical and horizontal boundaries. Write an inequality for graphs a and b.
+       lesson|T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-6.a | x < 3 | Graph a | Vertical and horizontal boundaries. Write an inequality for graphs a and b.
+       lesson|T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-6.b | y >= -2 | Graph b | Vertical and horizontal boundaries. Write an inequality for graphs a and b.
+       lesson|T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-14.k | k < 2 | Values of k | Honors extension — a parameter. For which values of k is the point (2, 3) a solution of y > kx − 1? Then decide what happens when 
+       lesson|T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-p-11.k | k <= 3 | Values of k that give solutions | Honors extension — a parameter. For which values of k does the system y ≥ 2x + k and y ≤ 2x + 3 have solutions? Then describe the 
+       path|grade6|mm_gen_6_6_9A_at-least-inequality.answer | x>=15 | Answer | A student must read at least $15$ pages. Write an inequality for pages $x$.
+       path|grade6|mm_gen_6_6_9A_at-most-inequality.answer | x<=95 | Answer | A container can hold at most $95$ liters. Write an inequality for volume $x$.
+       path|grade6|mm_gen_6_6_10A_solve-inequality.answer | x > 9 | Answer | Solve $x+10>19$.
+       path|grade7|mm_gen_7_7_11A_solve-at-least.answer | x>=-5 | Answer | Solve $8x+20\ge-20$.
+       path|grade7|mm_gen_7_7_11A_solve-at-most.answer | x<=-5 | Answer | Solve $8x-15\le-55$.
+       path|algebra1|mm_A_5B_v2_distribute-inequality.answer | x<=-11 | Solution inequality | Solve $3(x+ 5) \le -18$. Write the solution as an inequality.
+       path|algebra1|mm_A_5B_v2_variables-both-sides.answer | x>=-1 | Final solution inequality | Solve $0x- 3\le 3x+ 0$. After collecting variable terms, the coefficient of x is negative, so continue through the inequality reve
+       path|algebra1|mm_A_5B_v2_context-capacity.solution | h<=4 | Solved inequality | A service charges a fixed fee of 5 dollars plus 11 dollars per hour. A customer can spend at most 49 dollars. Let $h$ be the numbe
+       path|algebra1|mm_A_5B_v2_error-negative-division.answer | x>=3 | Correct solution inequality | A student solves $-2x \le -6$ and writes $x\le 3$. The student divided by a negative number but did not reverse the inequality. Co
+       path|algebra1|mm_A_5B_v2_error-negative-division.solution | x>=2 | Correct solution | A student solves $-2x\le-4$ and writes $x\le2$. Diagnose the direction error, write the correct solution, then use x=4 to verify w
+       path|algebra1|mm_A_6A_v2_downward-range-error.answer | y<=-7 | Correct range inequality | For $g(x)=-5(x+4)^2- 7$, a student writes $y\ge -7$ because the vertex y-value is -7. Correct the range inequality.
+       path|algebra1|mm_A_6A_v2_translate-inequality-to-range.inequality | y>=-6 | Range inequality | An upward-opening quadratic has vertex $(1,-6)$. Student A writes $y\ge-6$. Student B writes $y>-6$. Decide which statement matche
+       path|algebra2|mm_A2_3E_v2_budget-minimum-system.min-x | x>=3 | Minimum-x inequality | A club buys $x$ items costing 4 dollars each and $y$ items costing 4 dollars each. It may spend at most 71 dollars, must buy at le
+       path|algebra2|mm_A2_3E_v2_budget-minimum-system.min-y | y>=1 | Minimum-y inequality | A club buys $x$ items costing 4 dollars each and $y$ items costing 4 dollars each. It may spend at most 71 dollars, must buy at le
+       path|algebra2|mm_A2_3E_v2_two-resource-capacities.nonnegative-x | x>=0 | Nonnegativity for x | A shop makes products x and y. One x uses 2 labor units and 1 material unit; one y uses 1 labor unit and 3 material units. The sho
+       path|algebra2|mm_A2_3E_v2_two-resource-capacities.nonnegative-y | y>=0 | Nonnegativity for y | A shop makes products x and y. One x uses 2 labor units and 1 material unit; one y uses 1 labor unit and 3 material units. The sho
+       path|algebra2|mm_A2_3E_v2_two-resource-capacities.nonneg-x | x>=0 | x nonnegativity | A shop makes products x and y. Product x uses 2 labor, 1 material, and 3 machine units; product y uses 1 labor, 3 material, and 2 
+       path|algebra2|mm_A2_3E_v2_two-resource-capacities.nonneg-y | y>=0 | y nonnegativity | A shop makes products x and y. Product x uses 2 labor, 1 material, and 3 machine units; product y uses 1 labor, 3 material, and 2 
+       path|algebra2|mm_A2_3E_v2_region-description-system.vertical | x>=-2 | Vertical-boundary inequality | A feasible region is described by ALL of these graph features: on or to the right of the vertical line $x=-2$, on or below $y=-2x-
+       path|algebra2|mm_A2_3E_v2_region-description-system.horizontal | y>-4 | Horizontal-boundary inequality | A feasible region is described by ALL of these graph features: on or to the right of the vertical line $x=-2$, on or below $y=-2x-
+       path|algebra2|mm_A2_3E_v2_strict-boundary-error-repair.ineq3 | x>=0 | Correct constraint 3 | A feasible region must be on or above $y=-3x- 2$, strictly below $y=-1x- 1$, and have $x\ge0$. A student writes the proposed syste
+       path|algebra2|mm_A2_3E_v2_strict-boundary-error-repair.ineq2 | y<4 | Correct second inequality | A region must be ON OR ABOVE $y=-2x- 1$ and STRICTLY BELOW $y=4$. A student writes $y>-2x- 1$ and $y\le4$. Diagnose BOTH boundary-
+       path|algebra2|mm_A2_4D_v2_negative-maximum-range.range | y<=-5 | Range as an inequality | Starting from standard form, transform $f(x)=-3x^2- 6x- 8$ to vertex form. Use the transformed form to identify the vertex, openin
+       path|algebra2|mm_A2_6C_v2_combined-effects.range | y<=-5 | Range | Analyze $g(x)=-3|4(x-(4))|- 5$ relative to $y=|x|$. Determine the scale factors, opening, vertex, range, and effective arm-slope m
+       path|algebra2|mm_A2_6F_v2_strict-or-two-rays.left-case | x<-2 | Left outside inequality | Solve $|2x-(1)|>5$. Write the two outside inequalities and the final union. The boundary points are half-unit values, so keep the 
+       path|algebra2|mm_A2_6F_v2_strict-or-two-rays.right-case | x>3 | Right outside inequality | Solve $|2x-(1)|>5$. Write the two outside inequalities and the final union. The boundary points are half-unit values, so keep the 
+       path|algebra2|mm_A2_6F_v2_and-or-error-repair.left-case | x<-8 | Left branch | A student solves $|x-(-4)|>4$ as the BETWEEN interval $-8<x<0$. Diagnose the AND/OR reasoning error, write the correct two outside
+       path|algebra2|mm_A2_6F_v2_and-or-error-repair.right-case | x>0 | Right branch | A student solves $|x-(-4)|>4$ as the BETWEEN interval $-8<x<0$. Diagnose the AND/OR reasoning error, write the correct two outside
+       path|algebra2|mm_A2_6H_v2_round-trip-current-equation.restriction | v>2 | Physical restriction on v | A boat travels 70 miles upstream and 70 miles downstream in a total of 3 hours. The current is 2 mph. Let v be the boat's speed in
+       path|algebra2|mm_A2_6K_v2_two-vertical-asymptotes-domain.domain-left | x<-1 | Domain region 1 | For $g(x)=\frac{6}{(x-(-1))(x-(7))}$, use the denominator factors to determine both vertical asymptotes and represent the domain i
+       path|algebra2|mm_A2_6K_v2_two-vertical-asymptotes-domain.domain-right | x>7 | Domain region 3 | For $g(x)=\frac{6}{(x-(-1))(x-(7))}$, use the denominator factors to determine both vertical asymptotes and represent the domain i
+       path|algebra2|mm_A2_6K_v2_squared-denominator-positive-range.range-inequality | y>1 | Range — inequality | For $p(x)=\frac{8}{(x-(0))^2}+ 1$ with 8>0, determine the asymptotic domain restriction and the one-sided range. Represent both do
+       path|algebra2|mm_A2_6K_v2_squared-denominator-negative-range.range-inequality | y<4 | Range — inequality | For $r(x)=\frac{-3}{(x-(-6))^2}+ 4$, use the formula and the asymptotic-behavior table to determine the domain and one-sided range
+       path|algebra2|mm_A2_6K_v2_notation-error-full-repair.range-inequality | y>0 | Correct range — inequality | A student analyzes $s(x)=\frac{2}{x^2}$ and writes domain $[0,\infty)$ and range $(-\infty,0)\cup(0,\infty)$. Diagnose both mistak
+
+7 y alone keyed two-letter inequality 44 26 lesson 34, path 10, secure 0
+  asks for y alone: 6
+     lesson|T2_L4_Graphing_Inequalities_in_Two_Variables_Honors|m3t2l4h-p-16.slopeIntercept y < 3/4x - 3 | With y alone
+     lesson|T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-15.c1 y > -3x + 12 | System c, first inequality with y alone
+     lesson|T2_L5_Systems_of_Linear_Inequalities|m3t2l5-cw-15.c2 y < -3x + 10 | System c, second inequality with y alone
+     lesson|T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-15.c1 y > -3x + 12 | System c, first inequality with y alone
+     lesson|T2_L5_Systems_of_Linear_Inequalities_Honors|m3t2l5h-cw-15.c2 y < -3x + 10 | System c, second inequality with y alone
+     path|algebra1|mm_A_2H_v2_table-boundary-to-inequality.answer y<=2x+ 4 | Inequality
+     path|algebra1|mm_A_2H_v2_table-boundary-to-inequality.answer y<=2x- 6 | Inequality
+     path|algebra1|mm_A_2H_v2_table-boundary-to-inequality.answer y<=-3x+ 5 | Inequality
+
+3 point-slope keys 3 3 lesson 0, path 3, secure 0
+     distributed: true -> false 3 9 mm_A_2B_v2_point-slope-form.equation mm_A_2B_v2_standard-form-from-point-slope.point-slope mm_A_2B_v2_error-point-slope-sign.equation
+     otherPoint: true -> true 3 9 mm_A_2B_v2_point-slope-form.equation mm_A_2B_v2_standard-form-from-point-slope.point-slope mm_A_2B_v2_error-point-slope-sign.equation
+     decimal: true -> true 3 9 mm_A_2B_v2_point-slope-form.equation mm_A_2B_v2_standard-form-from-point-slope.point-slope mm_A_2B_v2_error-point-slope-sign.equation
+     swapped: true -> true 3 9 mm_A_2B_v2_point-slope-form.equation mm_A_2B_v2_standard-form-from-point-slope.point-slope mm_A_2B_v2_error-point-slope-sign.equation
+     slopeIntercept: false -> false 3 9 mm_A_2B_v2_point-slope-form.equation mm_A_2B_v2_standard-form-from-point-slope.point-slope mm_A_2B_v2_error-point-slope-sign.equation
+       path|algebra1|mm_A_2B_v2_point-slope-form.equation y- 1=4(x- 1) | Point-slope equation | A line has slope $4$ and passes through $(1,1)$. Write its equation in point-slope form using the given point.
+       path|algebra1|mm_A_2B_v2_standard-form-from-point-slope.point-slope y-(-4)=-1*(x-(2)) | Point-slope equation | A line has slope -1 and passes through $(2,-4)$. Write the line first in point-slope form using the given poin
+       path|algebra1|mm_A_2B_v2_error-point-slope-sign.equation y- 8=-5(x- 4) | Correct point-slope equation | A student says that a line with slope $-5$ through $(4,8)$ can be written as $y+ 8=-5(x+ 4)$. The student used
+
+4 number boxes lesson 1014, path 1129, secure 24 | intercept in label (or short label and prompt) 68 lesson 46, path 21, secure 1
+       12 y-intercept
+       2 The y-intercept means the pool starts with ___ gallons.
+       2 The x-intercept means the pool is empty after ___ minutes.
+       4 Its y-intercept, b
+       2 The y-intercept (the value of the function at #)
+       2 y-intercept (the value of h when m = #)
+       2 x-intercept (the value of m when h = #)
+       4 y-intercept of y = #x − #
+       6 y-intercept of #x − #y = −#
+       2 y-intercept of y = x + #
+       3 y-intercept of #x − #y = #
+       4 y-intercept of y = #x + #
+       3 y-intercept of y = −x − #
+       3 y-intercept of #x + #y = −#
+       1 The y-intercept of #x − #y = # (the value of y when x = #)
+       2 y-intercept of #x + #y = #
+       2 y-intercept of y = −#x + #
+       2 y-intercept of y = −#x − #
+       1 y-intercept: f(#) =
+       1 The y-intercept b of line t (use your slope and the point (#, #))
+       1 Boundary y-intercept
+       1 Final y-intercept
+       1 Intercept after multiplying f by #
+       1 Final y-intercept of g
+       1 y-intercept value
+
+5 whole-number keys lesson 827, path 1055, secure 21 exam banks 164 | decimal keys lesson 84, path 72, secure 3
+  decimal key and the word decimal: 7
+      lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities|m3l3-cw-18.boundary 0.5 | The boundary value of the solution, as a decimal | Aaliyah and Ava each solved −4(x − 6) < 22. Aaliyah: −4x + 24 < 22 → −4x < −2 → x > 1/2 Ava: x − 6 > −5.5 → x > 0.5
+      lesson|T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors|m3l3h-cw-16.boundary 0.5 | The boundary value of the solution, as a decimal | Aaliyah and Ava each solved −4(x − 6) < 22. Aaliyah: −4x + 24 < 22 → −4x < −2 → x > 1/2 Ava: x − 6 > −5.5 → x > 0.5
+      path|grade6|mm_gen_6_6_3E_decimal-product.answer 7.7 | Answer | A quantity $11$ is scaled by the decimal factor $0.7$. What product results? Use the size of the factor to check whether the produ
+      path|grade6|mm_gen_6_6_4E_percent-to-decimal.answer 0.96 | Answer | Write $96\%$ as a decimal.
+      path|grade6|mm_gen_6_6_4E_ratio-to-decimal.answer 0.26 | Answer | A model has $26$ shaded parts out of 100 equal parts. Write the shaded portion as a decimal.
+      path|grade6|mm_gen_6_6_4G_fraction-to-decimal.answer 0.89 | Answer | Write $89/100$ as a decimal.
+      path|grade6|mm_gen_6_6_5C_equal-part-count.answer 0.31 | Answer | A 100-square model has $31$ shaded squares. Write the shaded part as a decimal.
+  whole key, a division printed: 163 lesson 106, path 56, secure 1
+  keys that are themselves unfinished: mm_gen_6_6_2C_greatest-rational.answer mm_gen_7_7_3A_mixed-operation.answer mm_gen_8_8_11B_mad-symmetric.answer mm_gen_8_8_11B_context-mad.answer mm_gen_8_8_11B_table-deviation.answer
+
+6 Path simplify/expand expression boxes 57 lesson 0, path 57, secure 0 | take key+x-x 39
+      path|algebra1|mm_A_7B_v2_factor-from-zeros.factor1 x-(-2) | reader says product | A monic quadratic in $x$ has zeros -2 and 2. Write the two linear factors, then determine the consta
+      path|algebra1|mm_A_7B_v2_factor-from-zeros.factor2 x-(2) | reader says null | A monic quadratic in $x$ has zeros -2 and 2. Write the two linear factors, then determine the consta
+      path|algebra1|mm_A_10A_v2_add-quadratics.answer 9x^2+ 1x+ 1 | reader says unitCoefficient | Add the polynomials and write the complete simplified result: $(4x^2- 1x+ 1)+(5x^2+ 2x+ 0)$.
+      path|algebra1|mm_A_10A_v2_subtract-quadratics.answer 4x^2- 3x+ 3 | reader says null | Subtract and simplify completely: $(5x^2- 1x+ 1)-(1x^2+ 2x- 2)$.
+      path|algebra1|mm_A_10A_v2_perimeter-polynomials.answer 16x+ 26 | reader says null | A rectangular garden has length $3x+ 4$ meters and width $5x+ 9$ meters. Write a simplified polynomi
+      path|algebra1|mm_A_10A_v2_reverse-missing-polynomial.answer 6*x^2+(3)*x+(6) | reader says null | Two sections of a garden contribute polynomial border lengths $P(x)=4x^2+3x+1$ and $Q(x)=2x^2+5$. Ad
+      path|algebra1|mm_A_10B_v2_binomial-product.answer x^2- 13x+ 40 | reader says null | Multiply and write the complete expanded polynomial: $(x- 8)(x- 5)$.
+      path|algebra1|mm_A_10B_v2_monomial-times-quadratic.answer 6x^3+ 12x^2+ 14x | reader says null | Multiply and simplify completely: $2x(3x^2+ 6x+ 7)$.
+      path|algebra1|mm_A_10B_v2_area-binomial-product.answer x^2+19x+90 | reader says null | A rectangle has side lengths $x+10$ and $x+9$ units. Write a complete expanded polynomial for its ar
+      path|algebra1|mm_A_10B_v2_linear-times-quadratic.answer -3*x^3+(-17)*x^2+(3)*x+(-18) | reader says product | Multiply $(1x+6)(-3x^2+1x-3)$ and write the complete degree-3 product in descending powers. Record a
+      path|algebra1|mm_A_10C_v2_reverse-quotient-structure.answer 3*x+(-5) | reader says product | A production run has total cost $12x^2-20x$ dollars for 4x identical items. Divide to write the cost
+      path|algebra1|mm_A_10D_v2_distribute-monomial.answer 25x^3- 15x^2- 10x | reader says null | Use the distributive property to rewrite $5x(5x^2- 3x- 2)$ as a fully expanded polynomial.
+      path|algebra1|mm_A_10D_v2_area-distribute.answer 24x^2+ 72x | reader says null | A rectangle has width $6x$ and length $4x+ 12$. Use distribution to write its area as a fully expand
+      path|algebra1|mm_A_10D_v2_error-missed-term.answer 18x^3+ 36x^2+ 54x | reader says null | A student rewrites $6x(3x^2+ 6x+ 9)$ as $18x^3+ 36x^2+ 9$. Correct the student's rewrite by giving t
+      path|algebra1|mm_A_11B_v2_add-rational-exponents.answer x^2 | reader says null | A student simplifies $x^(3/4)\cdot x^(5/4)$ by averaging the two exponents and writes $x^{(3+5)/(24)
+      path|algebra1|mm_A_11B_v2_error-power-of-power-rational.answer x^4 | reader says null | A student simplifies $(x^(4/3))^3$ by ADDING the exponents and writes $x^(4/3+3)$. Correct the stude
+      path|algebra2|mm_A2_2D_v2_linear-two-way-proof.fog x | reader says null | Use composition in BOTH directions to determine whether $f(x)=-5x+ 1$ and $g(x)=\frac{x-(1)}{-5}$ ar
+      path|algebra2|mm_A2_2D_v2_linear-two-way-proof.gof x | reader says null | Use composition in BOTH directions to determine whether $f(x)=-5x+ 1$ and $g(x)=\frac{x-(1)}{-5}$ ar
+      path|algebra2|mm_A2_2D_v2_right-quadratic-root-composition.fog x | reader says null | Let $f(x)=(x-(0))^2- 5$ and $g(x)=\sqrt{x-(-5)}+0$. Use composition and the needed domain restrictio
+      path|algebra2|mm_A2_2D_v2_right-quadratic-root-composition.gof x | reader says null | Let $f(x)=(x-(0))^2- 5$ and $g(x)=\sqrt{x-(-5)}+0$. Use composition and the needed domain restrictio
+      path|algebra2|mm_A2_2D_v2_left-quadratic-root-composition.fog x | reader says null | Let $f(x)=(x-(4))^2- 4$ and $g(x)=4-\sqrt{x-(-4)}$. Use both compositions and the necessary domain r
+      path|algebra2|mm_A2_2D_v2_left-quadratic-root-composition.gof x | reader says null | Let $f(x)=(x-(4))^2- 4$ and $g(x)=4-\sqrt{x-(-4)}$. Use both compositions and the necessary domain r
+      path|algebra2|mm_A2_7B_v2_add-sparse-quartic.answer 4*x^4+(1)*x^3+(4)*x^2+(2)*x+(1) | reader says unitCoefficient | Add $(4x^4+(3)x^2+(0))+(1x^3+(1)x^2+(2)x+(1))$. Use the alignment table, combine like powers, and wr
+      path|algebra2|mm_A2_7B_v2_subtract-sparse-quartic.answer -4*x^4+(-2)*x^3+(0)*x^2+(0)*x+(4) | reader says product | Subtract $(-1x^4+(0)x^2+(5)x+(-2))$ from $(-5x^4+(-2)x^3+(5)x+(2))$. Distribute the subtraction to e
+      path|algebra2|mm_A2_7B_v2_multiply-quadratics-combine.answer 1*x^4+(-6)*x^3+(6)*x^2+(9)*x+(-10) | reader says product | Multiply $(1x^2+(-3)x+(-5))(1x^2+(-3)x+(2))$. Distribute every term, combine like powers, and write 
+      path|algebra2|mm_A2_7B_v2_multiply-cubic-quadratic-degree5.answer 3*x^5+(-1)*x^4+(2)*x^3+(-12)*x^2+(4)*x+(-8) | reader says product | Multiply the sparse cubic $(1x^3+(-4))$ by the quadratic $(3x^2+(-1)x+(2))$. Show the coefficients o
+      path|algebra2|mm_A2_7B_v2_subtraction-sign-error-full-repair.answer -6*x^3+(2)*x^2+(0)*x+(2) | reader says zeroTerm | A student subtracts $Q(x)$ from $P(x)$ but changes the sign of only the first term of $Q$. Diagnose 
+      path|algebra2|mm_A2_7F_v2_sum-rational-degree-variants.combined-numerator -7*x+(-47) | reader says product | Add $\frac{-7}{x-(1)}+\frac{-5}{(x-(1))(x-(-6))}$. Use the mixed degree-1/degree-2 LCD, combine the 
+      path|algebra2|mm_A2_7F_v2_sum-rational-degree-variants.answer (-7*x+(-47))/((x-(1))*(x-(-6))) | reader says grouping | Add $\frac{-7}{x-(1)}+\frac{-5}{(x-(1))(x-(-6))}$. Use the mixed degree-1/degree-2 LCD, combine the 
+      path|algebra2|mm_A2_7F_v2_difference-rational-degree-variants.combined-numerator 5*x+(-13) | reader says product | Simplify $\frac{5}{x-(5)}-\frac{3}{(x-(5))(x-(2))}$. Use the mixed-degree LCD, distribute the subtra
+      path|algebra2|mm_A2_7F_v2_difference-rational-degree-variants.answer (5*x+(-13))/((x-(5))*(x-(2))) | reader says grouping | Simplify $\frac{5}{x-(5)}-\frac{3}{(x-(5))(x-(2))}$. Use the mixed-degree LCD, distribute the subtra
+      path|algebra2|mm_A2_7F_v2_product-rational-degree-variants.cancelled-factor x-(5) | reader says null | Multiply $\frac{x-(-5)}{x-(5)}\cdot\frac{(x-(5))(x-(-8))}{(x-(-1))(x-(2))}$. Simplify by factor canc
+      path|algebra2|mm_A2_7F_v2_product-rational-degree-variants.answer ((x-(-5))*(x-(-8)))/((x-(-1))*(x-(2))) | reader says grouping | Multiply $\frac{x-(-5)}{x-(5)}\cdot\frac{(x-(5))(x-(-8))}{(x-(-1))(x-(2))}$. Simplify by factor canc
+      path|algebra2|mm_A2_7F_v2_product-rational-degree-variants.cancelled-factor-1 x-(8) | reader says null | Multiply $\frac{(x-(8))(x-(3))}{(x-(7))(x-(-6))}\cdot\frac{(x-(7))(x-(5))}{(x-(8))(x-(-7))}$. Cancel
+      path|algebra2|mm_A2_7F_v2_product-rational-degree-variants.cancelled-factor-2 x-(7) | reader says null | Multiply $\frac{(x-(8))(x-(3))}{(x-(7))(x-(-6))}\cdot\frac{(x-(7))(x-(5))}{(x-(8))(x-(-7))}$. Cancel
+      path|algebra2|mm_A2_7F_v2_quotient-rational-degree-variants.reciprocal-product ((x-(-7))*(x-(-2)))/((x-(1))*(x-(-3))) | reader says grouping | Divide $\frac{x-(-7)}{x-(1)}\div\frac{x-(-3)}{x-(-2)}$. Rewrite using the reciprocal, simplify fully
+      path|algebra2|mm_A2_7F_v2_quotient-rational-degree-variants.answer ((x-(-8))*(x-(4))*(x-(-1)))/((x-(2))*(x-(-3))*(x-(-2))) | reader says grouping | Divide $\frac{x-(-8)}{x-(2)}\div\frac{(x-(-3))(x-(-2))}{(x-(4))(x-(-1))}$. Multiply by the reciproca
+      path|algebra2|mm_A2_7F_v2_quotient-restriction-error-full-repair.answer ((x-(1))*(x-(5)))/((x-(7))*(x-(-8))) | reader says grouping | A student correctly simplifies the quotient of two rational expressions but lists only the zeros of 
+      path|algebra2|mm_A2_7G_v2_radical-quotient-variable-powers.answer 6*x^2 | reader says null | Assume x>0. Rewrite and simplify $\frac{\sqrt{36x^5}}{\sqrt{x^1}}$ to an equivalent form with no rad
+
+8 radical keys over a number 60 lesson 55, path 0, secure 5 | denominator left as a difference is right today 32 lesson 29, path 0, secure 3 m4t1l1-pr-7.fraction 1/25 takes 1/(29-4) m4t1l1-pr-7.fraction m4t1l1-pr-8.simplified m4t1l1h-pr-7.fraction m4t1l1h-pr-8.simplified m4t1l1h-prh-2.simplified m4t1l4-cw-6.a m4t1l4-cw-6.b m4t1l4-pr-4.simplified m4t1l4-dol-3.simplified m4t1l4h-cw-6.a m4t1l4h-cw-6.b m4t1l4h-pr-4.simplified m4t1l4h-dol-3.simplified a2r2-cw-11.second a2r2-p-6.simplified a2r2-p-7.simplified a2r2-dol-3.simplified rx-p-10.first rx-p-10.second rx-p-11.simplified
