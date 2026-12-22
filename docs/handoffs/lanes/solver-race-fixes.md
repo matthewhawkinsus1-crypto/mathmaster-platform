@@ -176,3 +176,23 @@
 - `npm ci` at the root AND in `functions/` (the suite needs `functions/node_modules`).
 - A1's proofs: `node --test tests/platform/solverRaceLatexArithmeticCounts.test.mjs tests/platform/solverRace.test.mjs`; the differential procedure is in `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 - A later slice's patch is `git format-patch` of its own commits only (not the lane's status or slice-patches commits), applied with `git am` on A1's head.
+
+## Polish notes
+
+The owner's standing instruction, relayed by the lanes lead at 15:12 UTC on 22 Dec: raise only, fix nothing. These rows come from what this lane had already seen; no new pass was made.
+
+- **Where they were seen.** Rows 1 to 7 come from this lane's 20 Dec screenshots of a no-solution absolute-value round at 1366 × 768, on the test page `tests/browser/liveChallengeAutoSubmit.html` (real workspace, issued payload), not in a signed-in class. They have not been looked at again on main `d542afea7b2f`; only the wording in rows 2 and 6 was confirmed there, in the source.
+- **Rows 8 to 10** come from the planner, measured over many seeds before SOLVER-RACE-DEPTH and still described in its notes. They were not watched in a live class.
+
+| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- | --- |
+| 1 | Student, absolute-value round, laptop 1366 × 768: Other operations, Reverse absolute value, Two branches (OR), type both sides, Check split | The refusal message opens under the floating Undo / Scratchpad / Calculator bar. Only "That sp…" and "…before" show until the student scrolls | The one message that matters is hidden, so the press looks as if it did nothing | Students on small laptops |
+| 2 | The same refusal, on `\|x + 5\| = -8/3` | "That split is not equivalent to the original absolute-value relation. Reconsider the bound and relation symbols before choosing your next step." | It never says why (an absolute value cannot be negative), and the wording is a developer's, not a teacher's. Every absolute-value lesson shares it | Students in any absolute-value question |
+| 3 | Student, any move in the same workspace | The workspace changes width between moves: about 845 px, then 925, then 1,085, then 630 at the end. The buttons move sideways each time. The test page's own container may play a part | Controls that shift under the pointer feel unstable, in a timed race above all | Students on a laptop or desktop |
+| 4 | Student, the row above the board | "Open Work View" sits about 10 px higher than Simplify, Other operations and Start over | A plain misalignment in the most used row | Every student in the relation workspace |
+| 5 | Student, after subtracting 3 and dividing by 3 in `3\|x + 5\| + 3 = -5` | The right side is drawn as `(-(5) - (3))/3` | Brackets no textbook or teacher would write; harder to read at speed | Students who do not press Simplify |
+| 6 | Student, after each correct move, and in the split box | "Balanced operation applied exactly where you placed it. Nothing was simplified automatically."; "Cancellation complete. Only the pair you chose was removed; the rest of the expression was left intact."; "The platform will not create the positive/negative pair for you." | Long notes about how the software behaves, in large type, repeated every move | Every student in the relation workspace |
+| 7 | Student, the moment a round is right | Three confirmations at once: a large tilted "CORRECT" stamp across the buttons and text, "No-solution conclusion accepted." beneath it, and a "Correct" bar | The stamp makes the words under it hard to read, and the three compete | Students finishing a round |
+| 8 | Teacher, Live Challenge setup: Solver Race, an absolute-value focus, Challenge | One Challenge question, then Advanced ones for the rest of the race. A Mixed Challenge race does the same in its absolute-value rounds. This lane saw nothing on the setup screen that says so | The race does not deliver the level chosen, and the teacher is not told | Teachers choosing Challenge, and their classes |
+| 9 | Student, a 20-round Foundation absolute-value race | About 18% of rounds repeat an equation already dealt, sometimes several in a row | Repeats look like a fault; repeated equations were the owner's original report | Classes running long absolute-value races |
+| 10 | Teacher, Live Challenge setup: "Mixed Solver Race" for an Algebra I class | The last 4 of 10 rounds (8 of 20) are Algebra II. A small grey line under the picker says so, but no choice keeps a mixed race to Algebra I | A default that ends on content the class has not been taught | Algebra I teachers and students |
