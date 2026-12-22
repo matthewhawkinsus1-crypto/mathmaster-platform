@@ -1,0 +1,361 @@
+From e5a02cfb60ff1428b0ab2e393d9701d1b611d6a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:09:30 +0000
+Subject: [PATCH] New teacher view: Home says who needs a check, and why (patch
+ 9)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            | 10 +++++++++
+ .../teacher/NeedsAttentionQueue.jsx.json      |  8 +++++++
+ .../teacher/next/NewTeacherHome.jsx.json      | 10 ++++++---
+ .../teacher/next/teacherNext.css.json         |  2 +-
+ .../teacher/nextView/homeModel.js.json        |  6 ++++-
+ .../teacher/NeedsAttentionQueue.jsx           | 13 ++++++-----
+ .../teacher/next/NewTeacherHome.jsx           | 22 ++++++++++++++++---
+ src/components/teacher/next/teacherNext.css   |  5 +++++
+ src/platform/teacher/nextView/homeModel.js    | 17 +++++++++-----
+ .../browser/teacherWorkflow/fakeFunctions.js  |  6 +++--
+ .../newTeacherViewParityJourneys.mjs          | 20 +++++++++++++++++
+ tests/platform/newTeacherView.test.mjs        |  7 +++++-
+ 12 files changed, 104 insertions(+), 22 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index ecbcae4ec..ce6afd17c 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -91,3 +91,13 @@ export holds a grade with (`recoveryHoldFor`). Nothing new is read and nothing
+ is saved. "Open work" is the queue's own hand-off to the gradebook, where the
+ decision is made. Tests: `newTeacherViewGrading.test.mjs` and the journey
+ `held`.
++
++## Patch 9: Home says who needs a check, and why
++
++"See who" opens the classic Home's own list (`NeedsAttentionQueue.jsx`) under
++its line. It used to open the Students screen, which gives no reasons. Names stay behind a
++press: Home is often on the projector. The count is of students, not alerts,
++and the students on no roster, who have their own line, are not counted twice.
++The classic list loses an unused option and two needless steps, to pay for its
++export; it draws the same. Tests: `newTeacherView.test.mjs` and the journey
++`attention`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+new file mode 100644
+index 000000000..bab00e346
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0331496f0eee4175","at":"+13","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"d3ab3a183dd0e843","at":"+266","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 312896565..55a6fffc2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"170c36af570b6a10","at":"+38","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"18edebcfd762161b","at":"+92","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+-{"key":"4d1638597f5a9b9d","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+-{"key":"5b0926d692ff75dc","at":"+54,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+-{"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"}
++{"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index f8c936fe8..885dcb0ad 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"09362900ffa9423c","at":"+302,107","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The look of the lines"},
++{"key":"2ac33c9cb6663057","at":"+302,112","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The list goes under its line"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index 6567124d7..f076b7661 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -2,6 +2,10 @@
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+-{"key":"deb3f99d94ac1eca","at":"+203,16","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"}
++{"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"f5bb64c3141ca4f8","at":"+206,18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"fdf5cee9b50cd939","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"}
+ ]
+diff --git a/src/components/teacher/NeedsAttentionQueue.jsx b/src/components/teacher/NeedsAttentionQueue.jsx
+index 6c2b6c806..9c287c994 100644
+--- a/src/components/teacher/NeedsAttentionQueue.jsx
++++ b/src/components/teacher/NeedsAttentionQueue.jsx
+@@ -10,7 +10,7 @@ import { STUDENT_NAME_UNAVAILABLE, studentIdLabel } from '../../platform/student
+ // name on file is shown with the id beside it — labelled as an id.
+ const studentAlertLabel = (studentName, studentId) => (
+   studentName === STUDENT_NAME_UNAVAILABLE && studentId
+-    ? `${studentName} · ${studentIdLabel(String(studentId))}`
++    ? `${studentName} · ${studentIdLabel(studentId)}`
+     : studentName
+ );
+ 
+@@ -69,6 +69,9 @@ const filterButton = (active) => ({
+   cursor: 'pointer',
+ });
+ 
++// Rows drawn before "Show all".
++const MAX_VISIBLE = 6;
++
+ export default function NeedsAttentionQueue({
+   queue = [],
+   onOpenStudent = null,
+@@ -77,7 +80,6 @@ export default function NeedsAttentionQueue({
+   // the place where they decide.
+   onOpenWeeklyPath = null,
+   onOpenAdministration = null,
+-  maxVisible = 6,
+   // False while weekly completion has not been read for the selected class.
+   // Silence about completion is honest; implying there is nothing to report is
+   // not, so the panel says which half of the queue it is missing.
+@@ -99,7 +101,7 @@ export default function NeedsAttentionQueue({
+     () => filterQueue(queue, { kind, urgency, search }),
+     [queue, kind, urgency, search],
+   );
+-  const visible = expanded ? filtered : filtered.slice(0, maxVisible);
++  const visible = expanded ? filtered : filtered.slice(0, MAX_VISIBLE);
+ 
+   if (!queue.length) {
+     return (
+@@ -137,8 +139,7 @@ export default function NeedsAttentionQueue({
+   };
+ 
+   const primaryFor = (alert) => {
+-    const proposals = actionsForAlert({ alert, classId: alert.classId });
+-    for (const proposal of proposals) {
++    for (const proposal of actionsForAlert({ alert, classId: alert.classId })) {
+       const run = runnerFor(alert, proposal);
+       if (run) return { label: proposal.label, run };
+     }
+@@ -262,7 +263,7 @@ export default function NeedsAttentionQueue({
+         })}
+       </ul>
+ 
+-      {filtered.length > maxVisible && (
++      {filtered.length > MAX_VISIBLE && (
+         <button
+           type="button"
+           onClick={() => setExpanded((current) => !current)}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index b4e005299..77d488d59 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -28,13 +28,14 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
+ import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
+ import {
+-  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
++  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+ } from '../../../platform/teacher/nextView/homeModel.js';
+ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import useTeamsSyncStates from './useTeamsSyncStates.js';
+ import useWaitingRead from './useWaitingRead.js';
++import NeedsAttentionQueue from '../NeedsAttentionQueue.jsx';
+ import useRetestFollowUps from './useRetestFollowUps.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+@@ -52,7 +53,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+-    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration,
++    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+   } = homeProps;
+@@ -88,6 +89,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // The questions panel below holds the live list; it tells the Grading card how many wait, once the
+   // server has confirmed the count (a first answer from the device's cache is not one).
+   const [reported, setQuestions] = useState(null);
++  const [attentionOpen, setAttentionOpen] = useState(false);
+   const questions = waiting.questions(reported);
+   // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
+   const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
+@@ -115,6 +117,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ 
+   const follow = (target) => {
+     if (!target) return;
++    if (target.attention) { setAttentionOpen((open) => !open); return; }
+     if (target.administration) { if (onOpenAdministration) onOpenAdministration(); return; }
+     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
+     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
+@@ -300,7 +303,20 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+                 {row.studentIds && <span>: {row.studentIds.slice(0, NEEDS_YOU_SHOWN).map(nameOf).join('; ')}{row.studentIds.length > NEEDS_YOU_SHOWN ? ` and ${row.studentIds.length - NEEDS_YOU_SHOWN} more` : ''}</span>}
+                 {row.detail && <span className="tw-muted"> · {row.detail}</span>}
+               </span>
+-              <button type="button" className="tw-btn tw-btn--sm" onClick={() => follow(row.target)}>{row.action}</button>
++              <button type="button" className="tw-btn tw-btn--sm" aria-expanded={row.target.attention ? attentionOpen : undefined} onClick={() => follow(row.target)}>{row.target.attention && attentionOpen ? 'Hide' : row.action}</button>
++              {/* The classic Home's own list: each student by name, why, and what to do. */}
++              {row.target.attention && attentionOpen && (
++                <div className="tn-needs__more">
++                  <NeedsAttentionQueue
++                    queue={attentionRows(needsAttention)}
++                    completionCoverage={needsAttentionCompletionCoverage}
++                    academicCoverage={needsAttentionAcademicCoverage}
++                    onOpenStudent={onOpenStudent}
++                    onOpenWeeklyPath={onOpenWeeklyPath}
++                    onOpenAdministration={onOpenAdministration}
++                  />
++                </div>
++              )}
+             </li>
+           ))}
+         </ul>
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 110552476..29eeeb02c 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -406,3 +406,8 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i
+   .tn-routes__line::after { grid-column: 3; grid-row: 1; }
+   .tn-filters input[type='search'] { min-height: 44px; width: 100%; }
+ }
++
++/* Home → Needs you → "See who": the classic list, under its line. */
++.tn-needs__row:has(> .tn-needs__more) { flex-wrap: wrap; }
++.tn-needs__more { flex: 1 1 100%; min-width: 0; margin-top: 6px; }
++.tn-needs__more > section { margin-bottom: 0; }
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index b5c6ec33d..d74703db2 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -160,6 +160,9 @@ export const NEEDS_YOU_KIND = Object.freeze({
+   INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
+ });
+ 
++/** The alerts Home counts and lists: the students on no roster have a line of their own there. */
++export const attentionRows = (queue) => list(queue).filter((alert) => alert.rule !== 'unplaceableStudents');
++
+ /*
+  * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
+  * waitingSources): every event that opens or closes a review or a follow-up,
+@@ -216,16 +219,20 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+     });
+   }
+ 
+-  const attention = list(needsAttention);
++  // The students on no roster have their own line above.
++  const attention = attentionRows(needsAttention);
+   if (attention.length) {
++    // Students, not alerts: one alert can name several students, two can name the same one, and one about the platform names none.
++    const about = new Set(attention.flatMap((alert) => (alert.students?.length ? alert.students : [alert]).map((entry) => entry.studentId)).filter(Boolean)).size;
+     rows.push({
+       key: 'attention',
+       kind: NEEDS_YOU_KIND.ATTENTION,
+-      title: `${attention.length} student${attention.length === 1 ? '' : 's'} to check on`,
++      title: about ? `${about} student${about === 1 ? '' : 's'} to check on` : 'Something to check',
+       studentId: null,
+-      detail: 'Falling behind, missing work or a weekly goal at risk',
+-      action: 'See who',
+-      target: { tab: 'students' },
++      detail: about ? 'Falling behind, missing work or a weekly goal at risk' : 'About the platform, not a student',
++      // Names and reasons stay behind a press: Home is often on the projector.
++      action: about ? 'See who' : 'See what',
++      target: { attention: true },
+     });
+   }
+   return rows;
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index c1431ea22..0bbb3efce 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
+ };
+ // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
+ harness.failNextPersists = harness.failNextPersists || 0;
+-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
++harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
++// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
++harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
+ harness.calls = [];
+ harness.unimplementedCalls = [];
+ // The signed-in teacher is a teacher of record, not the root administrator.
+@@ -1329,7 +1331,7 @@ const handlers = {
+   },
+   getTeacherWeeklyPathCompletions: () => {
+     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
+-    return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
++    return { byStudentId: {}, goalsByStudentId: {}, truncated: harness.weeklyPathCut };
+   },
+   // A class's weekly Path auto-publish setting (functions/index.js
+   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 375afc858..b2adcdc1f 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -203,6 +203,26 @@ const JOURNEYS = [
+     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
+     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
+   }, AT_SCALE],
++  // The made-up school's one alert here is about the platform; the rows that name students are the classic list's own.
++  ['attention', 'Home: what needs a check opens under its line, with the reason, and closes again', async (page, done) => {
++    await chooseClass(page, 'c-alg1-p1');
++    const row = page.locator('.tn-needs__row', { hasText: 'to check' });
++    await row.waitFor({ timeout: WAIT });
++    const list = row.locator('.tn-needs__more');
++    if (await list.count()) throw new Error('the reasons are drawn before they are asked for');
++    const button = row.getByRole('button', { name: 'See what' });
++    await button.click();
++    await list.getByRole('heading', { name: 'Needs your attention' }).waitFor({ timeout: WAIT });
++    if (await list.locator('li').count() !== 1 || !(await list.locator('li p').innerText()).trim()) throw new Error('no reason is given');
++    const [line, below] = [await row.locator('.tn-needs__what').boundingBox(), await list.boundingBox()];
++    if (below.y < line.y + line.height || below.width < line.width) throw new Error('the list is beside its line, not under it');
++    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw new Error('scrolls sideways');
++    await done('attention');
++    const hide = row.getByRole('button', { name: 'Hide' });
++    if (await hide.getAttribute('aria-expanded') !== 'true') throw new Error('not said to be open');
++    await hide.click();
++    await list.waitFor({ state: 'detached', timeout: WAIT });
++  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=cut&p3Over=1')],
+   ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
+     await place(page, 'grading');
+     await tab(page, 'To review');
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 1d7c58a0b..7709ebc8d 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -207,7 +207,7 @@ test('Needs you lists what a person must act on, each with where one click goes'
+     { id: 'e3', kind: SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP, stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN, studentId: '3', classId: 'c3', createdAt: '2026-12-08T11:00:00Z' },
+     { id: 'e4', kind: SUPPORT_EVENT_KIND.RESOLVED, stage: SUPPORT_EVENT_STAGE.RESOLVED, studentId: '3', resolvesEventId: 'e3', createdAt: '2026-12-08T12:00:00Z' },
+   ];
+-  const rows = buildNeedsYou({ supportEvents: events, needsAttention: [{}, {}], students: [student('1', 'c3'), student('2', 'c3')], classes: CLASSES });
++  const rows = buildNeedsYou({ supportEvents: events, needsAttention: [{ studentId: '1' }, { studentId: '2' }], students: [student('1', 'c3'), student('2', 'c3')], classes: CLASSES });
+   const integrity = rows.find((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY);
+   assert.deepEqual(integrity.target, { assignmentId: 'a1', classId: 'c3', studentId: '1' }, 'straight to that student\'s work on that assignment');
+   assert.match(integrity.detail, /Lesson 3/);
+@@ -215,6 +215,11 @@ test('Needs you lists what a person must act on, each with where one click goes'
+   assert.deepEqual(family.map((row) => row.studentId), ['2'], 'a follow-up already resolved is not listed');
+   assert.equal(family[0].target.tab, 'parentContacts');
+   assert.equal(rows.find((row) => row.kind === NEEDS_YOU_KIND.ATTENTION).title, '2 students to check on');
++  // Alerts are not students: a class alert names several, two alerts can be about one, a platform alert about none.
++  const attentionRow = (needsAttention) => buildNeedsYou({ needsAttention }).find((row) => row.kind === NEEDS_YOU_KIND.ATTENTION);
++  assert.equal(attentionRow([{ studentId: null, students: [{ studentId: '1' }, { studentId: '2' }, { studentId: '3' }] }, { studentId: '3' }, { studentId: '3' }, { studentId: null }]).title, '3 students to check on');
++  assert.deepEqual([attentionRow([{ studentId: null }]).title, attentionRow([{ studentId: null }]).action], ['Something to check', 'See what']);
++  assert.equal(attentionRow([{ rule: 'unplaceableStudents', studentId: null }]), undefined, 'the students on no roster have their own line');
+   assert.deepEqual(buildNeedsYou(), []);
+ 
+   const day = { inSession: [], next: { classId: 'c5', classPeriod: 'Period 5', name: 'Algebra I — Period 5' } };
+-- 
+2.43.0
+

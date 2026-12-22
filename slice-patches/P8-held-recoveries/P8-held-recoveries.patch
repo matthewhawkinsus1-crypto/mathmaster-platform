@@ -1,0 +1,247 @@
+From d809bef53dac545c0637c7f89cf60d972e8c8930 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:02:18 +0000
+Subject: [PATCH] New teacher view: To review lists Recoveries held for the
+ teacher (patch 8)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 +++++
+ .../components/teacher/next/ToReview.jsx.json |  7 ++--
+ .../teacher/nextView/toReviewModel.js.json    |  4 ++-
+ src/components/teacher/next/ToReview.jsx      | 29 ++++++++++++++-
+ .../teacher/nextView/toReviewModel.js         | 35 +++++++++++++++++++
+ .../newTeacherViewParityJourneys.mjs          | 13 +++++++
+ tests/platform/newTeacherViewGrading.test.mjs | 17 ++++++++-
+ 7 files changed, 108 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 59d1f307f..ecbcae4ec 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -83,3 +83,11 @@ sync tabs no longer say "Loading your classes' grades…": they list no lesson.
+ The list is still built in the background there, because the sync's tools are
+ drawn from it. In Grade Export (no view) nothing is read and nothing changes.
+ Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
++
++## Patch 8: Grading → To review lists held Recoveries
++
++From the students' own records, once they are here, by the rule the grade
++export holds a grade with (`recoveryHoldFor`). Nothing new is read and nothing
++is saved. "Open work" is the queue's own hand-off to the gradebook, where the
++decision is made. Tests: `newTeacherViewGrading.test.mjs` and the journey
++`held`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index d1803e125..129fc7e41 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -2,13 +2,16 @@
+ {"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"50bf50e2ee4da4d6","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"51f6506c3d6e4dab","at":"+38,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"5cf5b722eafd0998","at":"+200,5","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"6bc7f977139f0f80","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"83a6abe4e394775b","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"acd90ea18b3bdfb6","at":"+217","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+-{"key":"cb6653ba94cbb5cf","at":"+35,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"cbd79b9124efecc7","at":"+220,24","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+-{"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"}
++{"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"e1a6858b6a7a540e","at":"+150,20","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
++{"key":"e5d5df27aa779bcb","at":"+83,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
++{"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+index 61573c378..4f6b22509 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6aba2973ca9f6f9a","at":"+136,11","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the completed actions To review lists"}
++{"key":"1936adc319e365a2","at":"+71,34","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which held Recoveries wait for the teacher"},
++{"key":"6aba2973ca9f6f9a","at":"+136,11","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the completed actions To review lists"},
++{"key":"c7228bc39e6a7929","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which held Recoveries wait for the teacher"}
+ ]
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 89624b047..8bbdf08b7 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -9,6 +9,9 @@
+  *                       assignment, where the consequence form is (closed
+  *                       until asked for). "Close review" is the classic
+  *                       button: the same event Student Support records.
++ *   Held Recoveries     submitted Recoveries MathMaster could not grade: the
++ *                       grade waits, here and in TEAMS, until the teacher
++ *                       decides. Listed once the full records are here.
+  *   Questions           what students left outside class ("Ask my teacher"):
+  *                       the same panel as Home, with the same rule (a count
+  *                       only while a class is in session).
+@@ -32,7 +35,7 @@ import { classIdsForTeacher, studentsInClass } from '../../../../functions/share
+ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
+ import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
+ import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
+-import { actionQueue, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
++import { actionQueue, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+ import useClassSessionSummaries from './useClassSessionSummaries.js';
+ import useWaitingRead from './useWaitingRead.js';
+ import '../teacherWorkspace.css';
+@@ -77,6 +80,10 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+     () => (classRecord ? studentsInClass({ students: allStudents, classes, classId: classRecord.classId, classPeriod: classRecord.period || null }) : []),
+     [classRecord, allStudents, classes],
+   );
++  const held = useMemo(
++    () => (actionItemsLoading ? [] : heldRecoveries({ students: allStudents, assignments, classes, classId: activeClassId })),
++    [actionItemsLoading, allStudents, assignments, classes, activeClassId],
++  );
+   const identityIndex = useMemo(() => buildStudentIdentityIndex(allStudents), [allStudents]);
+ 
+   const closeReview = async (row) => {
+@@ -140,6 +147,26 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+         </ul>
+       </section>
+ 
++      {(held.length > 0 || actionItemsLoading) && (
++        <section aria-labelledby="tn-review-held" className="tn-needs">
++          <h3 id="tn-review-held" className="tn-needs__title">Held Recoveries {!actionItemsLoading && <span className="tw-muted">({held.length})</span>}</h3>
++          {actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
++          {held.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>The Recovery is done, but MathMaster could not grade a question in it. The first grade stands, and is not sent, until you decide.</p>}
++          <ul className="tn-needs__list">
++            {held.map((row) => (
++              <li key={row.key} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <button type="button" className="tw-link" onClick={() => onOpenStudent && onOpenStudent(row.studentId)}><strong>{nameOf(row.studentId)}</strong></button>
++                  <span> · {row.assignmentTitle} · {row.work}</span>
++                  <span className="tw-muted">{row.className ? ` · ${row.className}` : ''}</span>
++                </span>
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onOpenStudentWork(row.classId, row.assignmentId, row.studentId)}>Open work</button>
++              </li>
++            ))}
++          </ul>
++        </section>
++      )}
++
+       <section aria-labelledby="tn-review-questions" className="tn-needs">
+         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
+         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
+diff --git a/src/platform/teacher/nextView/toReviewModel.js b/src/platform/teacher/nextView/toReviewModel.js
+index d7c838b07..768efa228 100644
+--- a/src/platform/teacher/nextView/toReviewModel.js
++++ b/src/platform/teacher/nextView/toReviewModel.js
+@@ -15,6 +15,7 @@
+  */
+ import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
+ import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
++import { recoveryHoldFor } from '../../grading/canonicalGradeProjection.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -67,6 +68,40 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
+     .filter((row) => !classId || row.classId === classId);
+ };
+ 
++const HELD_WORK = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
++
++/**
++ * Every Recovery held for the teacher: submitted, and MathMaster could not
++ * grade it well enough to score. The rule is the grade export's own
++ * (recoveryHoldFor), so a row here is a grade TEAMS is waiting for. One the
++ * teacher answered with a replacement question waits for the student, and is
++ * not listed. Needs the students' full records.
++ */
++export const heldRecoveries = ({ students = [], assignments = [], classes = [], classId = null } = {}) => {
++  const classOf = classByStudentId({ students, classes });
++  const assignmentById = new Map(list(assignments).map((assignment) => [assignment.id, assignment]));
++  return list(students).flatMap((student) => {
++    const classRecord = classOf.get(student?.id) || null;
++    const studentClassId = classRecord?.classId || text(student?.classId) || null;
++    if (classId && studentClassId !== classId) return [];
++    return Object.keys(student?.sectionRecoveryByAssignment || {}).flatMap((assignmentId) => {
++      const assignment = assignmentById.get(assignmentId);
++      const records = student.sectionRecoveryByAssignment[assignmentId];
++      const sections = (assignment ? recoveryHoldFor({ student, assignment })?.sections || [] : [])
++        .filter((section) => records[section]?.hold?.resolution?.action !== 'issueReplacement');
++      return sections.length ? [{
++        key: `${student.id}|${assignmentId}`,
++        studentId: student.id,
++        assignmentId,
++        assignmentTitle: assignment.title || 'Assignment',
++        classId: studentClassId,
++        className: classRecord?.name || '',
++        work: sections.map((section) => HELD_WORK[section]).join(' and '),
++      }] : [];
++    });
++  });
++};
++
+ /*
+  * WHERE THE REVIEWS ARE READ FROM: the waiting reads (./waitingReads.js),
+  * which ask the server for every event that opens or closes a review, of any
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 00d5e0d2e..375afc858 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
+ import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
++import { RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -202,6 +203,18 @@ const JOURNEYS = [
+     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
+     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
+   }, AT_SCALE],
++  ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'To review');
++    const section = page.locator('section[aria-labelledby="tn-review-held"]');
++    const row = section.locator('li', { hasText: RECOVERY_ASSIGNMENT_TITLE });
++    await row.first().waitFor({ timeout: 60_000 });
++    if (await row.count() !== 1 || !/\(1\)/.test(await section.locator('h3').innerText()) || !/DOL/.test(await row.innerText())) throw new Error(await section.innerText());
++    await done('held');
++    await row.getByRole('button', { name: 'Open work' }).click();
++    await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
++    await done('held-open');
++  }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+   ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
+     const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+     const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index df21d3ea4..b1141e7f0 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -16,7 +16,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+-import { actionQueue, classByStudentId, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
++import { actionQueue, classByStudentId, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
+ import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
+ import { WAITING_EVENT_KINDS, readWaiting } from '../../src/platform/teacher/nextView/waitingReads.js';
+ import { waitingSources } from '../../src/platform/teacher/nextView/waitingModel.js';
+@@ -503,3 +503,18 @@ test('parity: Home says who is on no class roster, and offers Administration onl
+   assert.equal(rowFor({ students: students.slice(0, 2) }).title, '1 student is not on any class roster');
+   assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
+ });
++
++test('held Recoveries: the ones waiting for the teacher, by class, and none the teacher already decided', () => {
++  const hold = (more = {}) => ({ status: 'held', hold: { reason: 'needs-review', ...more } });
++  const classes = [{ classId: 'c1', name: 'Algebra I', period: '1st Period' }, { classId: 'c2', name: 'Algebra II', period: '2nd Period' }];
++  const assignments = [{ id: 'a1', title: 'Lines' }, { id: 'a2', title: 'Roots' }];
++  const students = [
++    { id: 's1', classId: 'c1', sectionRecoveryByAssignment: { a1: { warmup: hold(), dol: hold() }, a2: { dol: { status: 'completed', rawScore: 90 } } } },
++    { id: 's2', classId: 'c2', sectionRecoveryByAssignment: { a2: { dol: hold() }, gone: { dol: hold() } } },
++    { id: 's3', classId: 'c1', sectionRecoveryByAssignment: { a1: { dol: hold({ resolution: { action: 'issueReplacement' } }) } } },
++  ];
++  const rows = heldRecoveries({ students, assignments, classes });
++  assert.deepEqual(rows.map((row) => [row.studentId, row.assignmentTitle, row.work, row.className]), [['s1', 'Lines', 'Warm-Up and DOL', 'Algebra I'], ['s2', 'Roots', 'DOL', 'Algebra II']]);
++  assert.deepEqual(heldRecoveries({ students, assignments, classes, classId: 'c2' }).map((row) => [row.studentId, row.classId]), [['s2', 'c2']]);
++  assert.deepEqual(heldRecoveries({ students: [{ id: 's9', classId: 'c1' }], assignments, classes }), [], 'a roster summary has no records to read');
++});
+-- 
+2.43.0
+

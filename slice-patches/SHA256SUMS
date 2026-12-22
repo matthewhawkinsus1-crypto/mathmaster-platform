@@ -1,4 +1,4 @@
-4967fa9c45f306332460979ef4e72f96f58e7bcb89168bb430a4677670ffd380  HELD-default-flip/HELD-default-flip.patch
+cb0bf96e036aede35a95249bed05e053cc151e0ebe26fcfb74882b995b4ae12d  HELD-default-flip/HELD-default-flip.patch
 2c9b3127d91c3e94a5765818793aa6e4126f10bf538455ed6edec0a07a32ce53  P1-parity/P1-parity.patch
 985579f57ff210ab60a3e0d17a505dedef4747b82deec507c8384fbdad572fad  P2-attendance/P2-attendance.patch
 2a1d9598e716af025a12e58a35d04f024401fa14635189e338850a56d98f8b91  P3-class-settings/P3-class-settings.patch
@@ -6,4 +6,6 @@
 67065f9c32b29feb33ee31bcdddbc462a7e33ed6028b91456a81a5520fffaccf  P5-phone/P5-phone.patch
 720f5599dbef2e7d2b989eef79f5f379bb8c0f76b9ada7b1b8d060c9b7389f65  P6-routes/P6-routes.patch
 18b28be85371eee1aad076e63b29edeaffc689cccbdb16710112204d17459cbb  P7-files/P7-files.patch
+cf16d3cd6a75823937a7c9fee6270bdf678b4fb9d1fe0cb2c8b6209f536badfa  P8-held-recoveries/P8-held-recoveries.patch
+9ebf810a838ac0a4321e95edc4b7cb10a5a5bfa3fecfdd1640cab831ab6bd6a0  P9-who-and-why/P9-who-and-why.patch
 4cc822a9ca435eb28a5135e44650976912bffba1042fb97709ddc314e95fcc9c  X1-extension-names/X1-extension-names.patch
