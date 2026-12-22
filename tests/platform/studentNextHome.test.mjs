@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
-import { ASSIGNMENTS, CLASS_ID, NOW, buildScreens, inHours } from './fixtures/studentTodayScreens.mjs';
+import { ASSIGNMENTS, CLASS_ID, NOW, STUDENT_ID, buildScreens, inHours } from './fixtures/studentTodayScreens.mjs';
 import { resolveNextAction } from '../../src/studentDashboardModel.js';
 import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
 import { openLatePassWindows } from '../../src/platform/rewards/latePassCandidates.js';
@@ -167,6 +167,23 @@ test('the live bar is on the phone\'s Home only, and only while something is liv
     await press(buttonNamed(other[0], 'Start Warm-Up: Linear Functions'));
     assert.deepEqual(calls, [['start', 'past-due', 1]]);
   });
+});
+
+test('Home reads the student\'s own Late Pass uses once, never the class\'s policy, and shares the TEAMS answer already asked for', async () => {
+  const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
+  let calls = 0;
+  const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
+  await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => { calls += 1; return answer; } }) });
+  const asked = [];
+  const latePass = { assignments: ASSIGNMENTS, loadUses: async () => { asked.push('uses'); return [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]; }, loadPolicy: async () => { asked.push('policy'); return null; } };
+  await drawn({ next: { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } } }, async ({ container, calls: pressed, press }) => {
+    assert.deepEqual(asked, ['uses']);
+    assert.match(container.textContent, /76Projected · TEAMS/);
+    assert.equal(calls, 1, 'Home made no second call');
+    await press(find(container, 'data-next-way', 'latePass')[0]);
+    assert.deepEqual(pressed, [['open', 'past-due']]);
+  });
+  store.resetMyTeamsGrades();
 });
 
 test('a student who sees no countdowns sees none on Home', async () => {

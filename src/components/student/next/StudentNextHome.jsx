@@ -45,7 +45,7 @@ export default function StudentNextHome({
   const hideCountdowns = supportPresentation.hideCountdowns === true;
   const hidden = next?.gradesHidden === true;
   const nowValue = dashboard?.nowValue;
-  const latePass = useStudentNextLatePass(next, nowValue);
+  const latePass = useStudentNextLatePass(next, nowValue, { usesOnly: true });
   const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const updatesRef = useRef(null);
