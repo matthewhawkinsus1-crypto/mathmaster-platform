@@ -16,8 +16,7 @@ import { rosterMembershipOf } from '../../../platform/student/rosterMembership.j
  */
 const NONE = Object.freeze([]);
 
-// `usesOnly`: Home shows open windows and offers no pass, so it does not read the class's policy.
-export default function useStudentNextLatePass(next, nowValue, { usesOnly = false } = {}) {
+export default function useStudentNextLatePass(next, nowValue) {
   const latePass = next?.latePass || null;
   const student = next?.student || null;
   const [read, setRead] = useState({ owner: null, uses: NONE, policy: null });
@@ -32,8 +31,8 @@ export default function useStudentNextLatePass(next, nowValue, { usesOnly = fals
     if (!owner) return;
     const keep = (change) => { if (live.current === owner) setRead((held) => ({ ...(held.owner === owner ? held : { uses: NONE, policy: null }), owner, ...change })); };
     latest.current?.loadUses?.().then((uses) => keep({ uses: Array.isArray(uses) ? uses : NONE }), () => {});
-    if (!usesOnly) latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
-  }, [owner, usesOnly]);
+    latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
+  }, [owner]);
   useEffect(() => { live.current = owner; refresh(); return () => { live.current = null; }; }, [owner, refresh]);
 
   // The next student on a shared Chromebook never sees the last one's.

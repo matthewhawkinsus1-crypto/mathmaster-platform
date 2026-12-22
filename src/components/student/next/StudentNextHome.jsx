@@ -10,7 +10,6 @@ import BuildStamp from '../BuildStamp.jsx';
 import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
 import DOLCountdown from '../DOLCountdown.jsx';
 import HiddenGradeMask from '../HiddenGradeMask.jsx';
-import useStudentNextLatePass from './useStudentNextLatePass.js';
 import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
 
 /*
@@ -18,8 +17,9 @@ import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
  * slice 4): "what now, and how am I doing?"
  *
  * Drawn only inside the new view's frame, from the same props today's Home
- * takes, plus `next`: App's Grade Center, ways to raise, Late Pass, weekly
- * Path and student. Everything it says is decided in studentNextHome.js.
+ * takes, plus `next`: App's Grade Center, ways to raise, weekly Path and
+ * student. Everything it says is decided in studentNextHome.js. It makes no
+ * read of its own: an open Late Pass is on Assignments, which reads for it.
  *
  * The laptop has two columns; a tablet has one, the side cards after the
  * list. A phone is a glance: the grade, what is due next, one row each for
@@ -45,7 +45,6 @@ export default function StudentNextHome({
   const hideCountdowns = supportPresentation.hideCountdowns === true;
   const hidden = next?.gradesHidden === true;
   const nowValue = dashboard?.nowValue;
-  const latePass = useStudentNextLatePass(next, nowValue, { usesOnly: true });
   const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const updatesRef = useRef(null);
@@ -55,11 +54,11 @@ export default function StudentNextHome({
   const others = otherLiveWork(dashboard, nextAction);
   const toDo = buildNextAssignments({
     dashboard, gradeCenter: next?.gradeCenter || null, gradingPeriodSettings: next?.gradingPeriodSettings || null,
-    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows: latePass.windows, hideCountdowns,
+    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, hideCountdowns,
   }).tabs.find((tab) => tab.id === NEXT_TAB.TO_DO).entries;
   const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
   const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
-  const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
+  const ways = nextHomeWays({ ways: next?.ways || [] });
   const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
   const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
 
