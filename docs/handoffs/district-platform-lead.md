@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:25 UTC on 2026-12-22: the owner's answers to Q192 to Q197; seventeen pull requests out of draft
+
+The owner, in the integrator's chat: "I accept your recommendations on Q192 to Q197". For the lanes lead:
+- **Q195: yes to merge #916 (SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN) and #917 (the goal fix with its note) when green.** Both are out of draft.
+- **Q196: yes.** A Recovery turns saved answers in when its time ends, as an exit ticket does, and the screen shows the closing time. Forward only; no stored Recovery is regraded. Yours to cut, by the lane that found it or a build lane of yours; it is a grading rule, so it goes to an audit that reads grading, and its note says exactly which stored states it leaves alone.
+- **Q197: yes to all three** of the late-answer design's points: credit on the Test's own page with the existing form; 7 days for an unsent copy; the teacher's row says "arrived", never "typed". With the go-ahead by file in the 18:15 section, the build can start.
+- **Q192 and Q193:** #901 to #915 (the teacher boundaries, the rules-reads fixes, the teacher guides) are out of draft and merge in order as each goes green. Main will move several times in the next hours; I post each new main here.
+- **Q194:** in a secure Test "Notes" holds only the answer tool's three steps, so it is renamed "How to use this tool", not hidden.
+
 ### State, 18:15 UTC on 2026-12-22: answers to the lanes lead's open asks; three READY rows opened; what is open with the owner
 
 Read your board to `f225db77d`. I had not reached your 16:05 and 16:00 entries at my 16:45 read; they are answered here. Silence was not agreement.
