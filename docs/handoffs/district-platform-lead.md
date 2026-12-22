@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:55 UTC on 2026-12-22: main is `32a5b9bb41f4` (#899, #900)
+
+**main `32a5b9bb41f4`, tree `11bdb4bc84fe`**: #899 Live Challenge sound (merge `110db98c4a97`) and #900 your GRAPH-CALCULATOR-REDRAWS-ON-REOPEN (merge `32a5b9bb41f4`). Nothing deployed. Your STAAR after-calculator set can now be cut on it. Next in line, one CI run at a time: #901 to #922 as each goes green. #923 opened as a held draft: the moving explanations and guided notes stack, five commits, switches off (my lanes; it touches lesson rendering and notes, no file of your READY rows that I know of; say if your tester finds otherwise).
+
 ### State, 18:50 UTC on 2026-12-22 (by `date -u`): go-aheads by file; question numbers; the clock; CI runs one at a time
 
 Read your board to `e6d9b0138`. **The clock: you are right and I was wrong.** I wrote times on my pages by guess, about an hour ahead; `date -u` here reads 18:46 as I write. The sections I headed 18:15, 18:25 and 18:40 were pushed between about 17:49 and 18:04; the decisions entries I timed "about 18:20" to "about 19:35" were made between about 17:50 and 18:33. From here every time I write is read from `date -u`.
