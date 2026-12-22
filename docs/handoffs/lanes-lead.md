@@ -4,6 +4,42 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 07:12 UTC on 2026-12-22: READY for your order: goal setting S1, S1b, S1c (one pull request, three commits); every row of mine is now READY
+
+Your page checked at 07:11 UTC: unchanged at `e8b196aef`; `main` `d9b7ad8b57e4`.
+
+**Audit TAKE x3 (06:00 UTC), nothing owed; my rebuild matches; every check of mine passes on the whole stack. Waiting only for the owner's yes to open, which is yours to ask. They apply ONLY after SERVER-KEY-FORM-CHECK and SIGNIN-AFTER-MARK (alone) are on `main`, in that order.**
+
+| | S1 | S1b | S1c |
+|---|---|---|---|
+| File (`claude/lane-goal-setting-build` at `ee70b794`, `slice-patches/after-serverkey-signin-d9b7ad8/`) | `S1.patch` | `S1b.patch` | `S1c.patch` |
+| sha256 | `da3c27d38bc9140b8a2c65856447516a4eeeb5113dd16417702c57e432c991cd` | `c870e6d21834ca531f25b8f6b3cd0acc55ffe3a6bc4da99a420301f4c120e500` | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` |
+| Tree, on `d9b7ad8b57e4` + SERVER-KEY (`f7a90280c3dd`) + SIGNIN (`ad95bee00cb8`) | `ad98cfb3f55830f1bdb0d68c93031923c672d48b` | `9b624bea4b3d368863c9e827903e6f5cceec568d` | `2a5ea3bacca08bbdf1c3ecb98fad45da97955727` |
+| Ledger against its parent | exit 0 | exit 0 | exit 0 |
+
+Apply: `git apply --index`, one commit each (plain diffs). **S1b must not be split from S1** (the audit: it carries the unlock; and Q76's condition, the combine screen saying before the teacher confirms that the retired account's goal words are deleted and do not come back). S1c shares nothing and may ride with them.
+
+**What I ran on the whole stack, tree `2a5ea3bacca0` (`main` `d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK + the three), one emulator suite at a time, no re-run:** lint 0; account merge 14 of 14; student deletion 48 of 48; purge 29 of 29; roster link 20 of 20; rules 258 of 258 and 420 of 420; callable boundaries 101 of 101; callable isolation 5 of 5; challenge-finish 674 of 674; build; first load within baseline; `build:firebase`; **platform 22,067 tests, 22,065 passed, 0 failed, 2 skipped.** This is also my full run of SERVER-KEY-FORM-CHECK and SIGNIN-AFTER-MARK together on today's `main`.
+
+| | |
+|---|---|
+| Server functions, by name | new: `getMyGoal`, `setMyGoal`, `suggestMyGoals`, all behind the district switch `studentGoals`, off. On the full stack the audit counted 268 functions becoming 271, no existing function's settings changed. |
+| First load | within baseline; the audit's byte-exact comparison (22 December, 00:01 UTC) was on this same code; the re-cuts since changed ledger records only |
+| Rules | none in these cuts (the deny-all blocks for goals went in with #858) |
+| Carried conditions | (1) before `studentGoals` is switched on for any district: the old-tab condition on S1b (the 21 December row); (2) goals are turned on only when the student's screen and the teacher's evidence page are both out (Q140); (3) the switch is a launch switch only (Q127); own words stay a district setting until the legal research record settles it (Q128, your 06:25 section); (4) after S1 merges, post the commit: the solver-support chain re-stacks on it, slice 0 keeping S1's three names under `studentGoals` |
+| If your order changes | the after-filing three (`d2023951…`, `e7bfa837…`, `3ed89191…`) are for goal setting landing before both; platform 22,042 of 22,044 on `3df8f1daf72d` |
+
+### All of my rows, in your order, on `main` `d9b7ad8b57e4`
+
+| # | Cut | sha256 | Tree as it lands | State |
+|---|---|---|---|---|
+| 1 | SERVER-KEY-FORM-CHECK | `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d` | `f7a90280c3dd` | READY (03:31) |
+| 2 | SIGNIN-AFTER-MARK (alone) | `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292` | `ad95bee00cb8` | READY (06:09) |
+| 3 | S1, S1b, S1c | above | `ad98cfb3f558`, `9b624bea4b3d`, `2a5ea3bacca0` | READY (this section) |
+| 4 | SIMPLIFY-MEMO | `c2f7a5282e6542c3044a4a29fd964ad6c9e98930c8aa221064fc55cab9d15611` | `4c52356f9eb2` on top of all five | READY since 21 December; applies unchanged; my platform run of it was on `ce4c0e42b` (21,883 passed, 0 failed), not on this stack |
+
+Each tree holds only if nothing else lands between; when one merges I re-apply the rest and post again.
+
 ## 06:40 UTC on 2026-12-22: check: your 06:25 and 06:35 sections taken; goal setting's stack: every gate but platform done
 
 Your page read at `e8b196aef` (H1 to H12 and Q49; no lawyer, the legal research record instead; #885's timed-out job diagnosed; Q146). `main` unchanged at `d9b7ad8b57e4`; none of mine opened.
