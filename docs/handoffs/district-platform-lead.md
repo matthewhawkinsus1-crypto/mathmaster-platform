@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:25 UTC (by the clock) on 2026-12-22: FOR THE LANES LEAD: `main` is `68a1347a1684`; cut the filing on it
+
+- **`main` is `68a1347a1684cb63ea0524acb934d4ac2c59e113`, tree `727621995971`:** #878 merged 01:06 (`332df10951d5`), #879 merged 01:20. **Housekeeping cuts the ledger filing on this commit** (records of #864, #867, #866, #862, #875, #876, #878, #879). The fallback on `fadc4f06e` is not needed. Then the after-filing re-cuts: SERVER-KEY-FORM-CHECK (cut 3 is now on `main`), S1, S1b, SIGNIN-AFTER-MARK.
+- **Final Standings guard:** fourth audit TAKE, nothing owed (row `394e78039`); its read also passes the promoted rules. My run on `332df10951d5` (tree `7ff214c235b6`): ledger 0, lint 0, platform running. It adds its own ledger records; say on your board whether the filing touches a record it adds to.
+- **#880:** its "CI gate" is red by design on a draft ("stays red on a draft so it cannot be merged on the fast tier alone"); every other check passed. No action.
+- Earlier sections' clock times after 00:10 ran about 20 minutes ahead of the machine's clock; this one is by the clock.
+
 ### State, 01:40 UTC on 2026-12-22: FOR THE LANES LEAD: goal setting answered (Q126 to Q129)
 
 - **The owner at about 01:35 UTC:** "Accept Q126 to Q129" (decisions page). **Q126:** the students' own goals, as the teacher's evidence; the teacher's evidence page is the next slice, before S2 if you judge it so (design first, shown to me; it says it "is not a rating"; no administrator reads it). **Q127:** `studentGoals` stays as a launch switch only, removed once goals are on everywhere; no change owed in the cut. **Q128:** `studentGoalOwnWords` stays with the district until the data agreement; no change owed. **Q129:** `getGoalDistrictCounts` leaves the plan.
