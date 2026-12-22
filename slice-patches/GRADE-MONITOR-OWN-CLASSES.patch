@@ -2,35 +2,15 @@ touches firestore.rules: NO. Cloud Functions only (functions deploy).
 
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 new file mode 100644
-index 000000000..93322bd73
+index 000000000..fd325c238
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,6 @@
 +[
-+ {
-+  "key": "31bae81ddced4318",
-+  "at": "+3051,8",
-+  "box": "d",
-+  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
-+ },
-+ {
-+  "key": "5e96f9b349ecf6f1",
-+  "at": "+3002,22",
-+  "box": "d",
-+  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
-+ },
-+ {
-+  "key": "75aca5a1bc390077",
-+  "at": "+3047",
-+  "box": "d",
-+  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
-+ },
-+ {
-+  "key": "fcd50f2fa9e574df",
-+  "at": "+3049",
-+  "box": "d",
-+  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
-+ }
++{"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
 +]
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
 index af0d75a12..a5ca5fced 100644

@@ -2,7 +2,7 @@
 
 For findings 1 and 2 of `review-teacher-boundaries.md` and finding 1 of `review-teacher-first-hour.md`. Four separate changes, five patches in
 `slice-patches/`. 1c is cut on main `d542afea7b2f`, because #894 added a ledger file it also adds (it keeps both sets of entries); the others are
-cut on main `dc3ce3280282`. All apply together on `d542afea7b2f`. Nothing is merged or
+cut on main `dc3ce3280282`. All apply together on `53cb8403cfd7`. Nothing is merged or
 deployed, and no real project was read or written. The tests that showed the faults are turned around inside each patch.
 
 | | Patch | Rules deploy? | What it does | What people see |
@@ -62,11 +62,12 @@ So names, scores, grades, release and passing score stay closed after a re-point
 - It does not give the Test back to its real teacher: the class list no longer names their class. Only 1a prevents that.
 - A Test nobody has started has no records, so its class list still decides.
 - Record of creation (`createdBy`) is not usable: no assignment carries one that a browser cannot write.
+- After a class is handed over, the teacher's remaining class must have work on the Test. If that class has not begun, or last year's Test is used again after its old class went to a colleague, the teacher is refused until one of their students begins or the administrator opens it.
 - It can still refuse wrongly, and the administrator can then open the Test: when no record names a class (only Tests from before this change) and the student who came first has since moved to another teacher.
 
 Three cases audit six asked about, each now a test:
 
-- **A record made before the student began** (Review waived, extra time, fewer items) named no class, so that student's moving away cost the teacher the Test. The server now writes the student's class on a record when it first makes it (`openedInClassId`), and a record that names a class speaks before one that does not.
+- **A record made before the student began** (Review waived, extra time, fewer items) named no class, so that student's moving away cost the teacher the Test. The server now writes the student's class on a record when it first makes it (`openedInClassId`), and a record that names a class speaks before one that does not. A record made before this change is never given a class later: its student may have moved since, and the first cut then named the colleague's class on it.
 - **A Test for two of a teacher's classes, the first then handed to a colleague and taken off the list.** The remaining teacher keeps it if the server's own log of class changes (`adminAuditLog`) says they taught the first class when that work began, **and** a student of a class they still have has work on it. The colleague who now has the first class does not get it unless its class is on the list. A class changed by some other way than the class screen has no such log entry; then the administrator opens the Test.
 - **A Test whose class list was emptied** could be archived by any teacher. Its records are now asked there too.
 
@@ -125,23 +126,23 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 
 ## Checks
 
-**All four together, as now cut, on main `d542afea7b2f`:** STILL RUNNING. Until the results are recorded here, these patches are not gated.
+**All four together, as now cut, on main `53cb8403cfd7`:** STILL RUNNING. Until the results are recorded here, these patches are not gated.
 
 - **1c:** the existing teacher journeys pass at both widths, and first load is within its baseline. Browser journeys C1 to C12 pass, as two teachers and the administrator (in-memory teacher screens; the first-hour lane's real-emulator rig was not rerun). Each new part was undone on purpose and caught, the new view's list and the shared period included. Not opened in a browser: the refusal message of "Review / Edit Setup". Giving the Library's controls the short list was **not** caught: the save works the classes out again from the full list, so nothing goes wrong.
 - **1a, whole rules suite:** 446 on main's rules, 454 on the draft rules, no failures. Two tests added afterwards (a live correction of 180 students at once; the ten shared lessons) pass on both: that file is 28 of 28.
 - **1a, tests:** another teacher of the school, the second class's teacher, the older `admin` label, a district administrator at home and elsewhere, root, an unverified address, create versus update, removing the last class, six and more classes. Fourteen mutations of the condition were each caught, before the last two tests were added.
 - **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
-- **1b:** its own twelve tests pass; eight mutations of the changed parts were each caught, after six of the first version.
+- **1b:** its own fourteen tests pass; the mutations of the changed parts were each caught.
 - **2:** the first version asked for students by class and turned the platform suite's one-class guard red (`singleClassGuard.test.mjs`; audit six found it). It now reads, by id, the students on the teacher's own rows, and the guard passes unraised. Its own five tests pass, five mutations were each caught, and callable boundaries are 80, no failures. Two older test files gave their students no class; they now do.
 - **Ledger** clean on each and on all four together. **Lint** clean on 1b, 2 and 1c.
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
 |---|---|---|
-| `TEACHER-SEES-OWN-CLASSES` | `5d1428ab17656051b3a586bafb0ec6b6a63f8fbb9603d832e736921df9d1141e` | `0c27c9226205ef4a5a5d124f3e916c6d6a8798ac` (on `d542afea7b2f`) |
+| `TEACHER-SEES-OWN-CLASSES` | `e035f6088c4ccc639fc55fe41b8c6d40c9b7f9b6aac6f8d54b1bb916c1ff4301` | `6d29df0122674f37d45d47102ab40c54be96e26d` (on `d542afea7b2f`) |
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
-| `TEST-CYCLE-RECORDS-OWNER` | `ad55e31871d39a2277d2c86c2e20d51c2a57e9338a067ae644429d3e5841e1ed` | `8656941c98e1e5325e39089e0fcda7aef0b16c25` |
-| `GRADE-MONITOR-OWN-CLASSES` | `6b196bcde9cd0ce75752f8dc83dc857554b07b6518a121ad878e01e02b53674c` | `fdf4173556171fd5aa279d05ad8da517a5d1d634` |
+| `TEST-CYCLE-RECORDS-OWNER` | `f54d410ec80751c45e1c6eea2d79d5af302c64b2c1740d0d95909b967f12e1c4` | `11d99815df4683f67cc5c2e1c43881f7484c513c` |
+| `GRADE-MONITOR-OWN-CLASSES` | `459468269ab0bdea7bb123841f2ddafcd187330f39594a9b4ffb06ac8ed6a9ee` | `87f8bc2617683f3be7a2791893742999417441da` |
 
 ## Polish notes
 
