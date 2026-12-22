@@ -1,11 +1,16 @@
 // Live Challenge V6 host-side audio.
 // One director owns teacher/projector audio. Student components never import it.
+// The host is SILENT: sound comes from students' own devices
+// (liveChallengePlayerSound.js), never from the teacher's screen or projector.
 
 export const LIVE_CHALLENGE_AUDIO_MANIFEST_URL = '/audio/live-challenge/v6/live-challenge-audio-manifest-v6.json';
 export const LIVE_CHALLENGE_AUDIO_ROOT = '/audio/live-challenge/v6/';
 export const NEW_LEADER_HOLD_MS = 2000;
 export const AUDIO_CROSSFADE_MS = 650;
 export const AUDIO_MIX_STORAGE_KEY = 'mathmaster.liveChallenge.audio.v6';
+// Off by the owner's word (22 December 2026): the teacher's host and projector
+// views play no music, announcer or effects, and show no audio controls.
+export const LIVE_CHALLENGE_HOST_SOUND = false;
 
 const DEFAULT_MIX = Object.freeze({ music: 0.24, announcer: 0.82, effects: 0.62, muted: false });
 const FALLBACK_MANIFEST = Object.freeze({
@@ -103,7 +108,8 @@ export const MAX_LIVE_SOUNDS = 8;
 const audioUrl = (relative) => `${LIVE_CHALLENGE_AUDIO_ROOT}${String(relative || '').replace(/^\/+/, '')}`;
 
 export class LiveChallengeAudioDirector {
-  constructor({ storage = null, AudioClass = null, fetchImpl = null, now = () => Date.now() } = {}) {
+  constructor({ storage = null, AudioClass = null, fetchImpl = null, now = () => Date.now(), hostSound = LIVE_CHALLENGE_HOST_SOUND } = {}) {
+    this.hostSound = hostSound === true;
     try { this.storage = storage || globalThis?.localStorage || null; } catch { this.storage = null; }
     this.AudioClass = AudioClass || globalThis?.Audio || null;
     this.fetchImpl = fetchImpl || globalThis?.fetch?.bind(globalThis) || null;
@@ -192,7 +198,7 @@ export class LiveChallengeAudioDirector {
    * never be released: every snapshot of a game used to add a few.
    */
   #makeAudio(relative, volume, loop = false) {
-    if (!this.AudioClass || !relative || !this.primed || this.mix.muted) return null;
+    if (!this.hostSound || !this.AudioClass || !relative || !this.primed || this.mix.muted) return null;
     try {
       const audio = new this.AudioClass(audioUrl(relative));
       audio.preload = 'auto'; audio.loop = loop; audio.volume = clamp01(volume, 1);

@@ -22,7 +22,7 @@ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
 import { solverRaceFocusCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
 import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
-import { LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
+import { LIVE_CHALLENGE_HOST_SOUND, LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
 import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import {
   EXTENDED_TIME_HOST_HINT,
@@ -1428,7 +1428,7 @@ export default function LiveChallengeTeacher({
             </>
           )}
         </section>
-        <AudioMixer director={audioDirectorRef.current} mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
+        {LIVE_CHALLENGE_HOST_SOUND && <AudioMixer director={audioDirectorRef.current} mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />}
         {message && <div role="alert" style={{ padding: 12, borderRadius: 9, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>{message}</div>}
         {consoleAnnouncer}
       </div>
@@ -1454,8 +1454,8 @@ export default function LiveChallengeTeacher({
       error={message}
       audioReady={audioReady}
       audioMuted={audioMix.muted}
-      onToggleMute={() => updateAudioMix({ muted: !audioMix.muted })}
-      onEnableAudio={enableAudio}
+      onToggleMute={LIVE_CHALLENGE_HOST_SOUND ? () => updateAudioMix({ muted: !audioMix.muted }) : undefined}
+      onEnableAudio={LIVE_CHALLENGE_HOST_SOUND ? enableAudio : undefined}
       onStart={startFromProjector}
       onAdvance={() => control('advance', advanceLiveChallenge)}
       onPlayAgain={playAgain}
@@ -1621,12 +1621,14 @@ export default function LiveChallengeTeacher({
         </section>
       )}
 
-      <details style={{ ...panel, padding: 12 }}>
-        <summary style={{ cursor: 'pointer', fontWeight: 900 }}>Game audio{audioMix.muted ? ' · muted' : audioReady ? ' · on' : ' · off'}</summary>
-        <div style={{ marginTop: 10 }}>
-          <AudioMixer mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
-        </div>
-      </details>
+      {LIVE_CHALLENGE_HOST_SOUND && (
+        <details style={{ ...panel, padding: 12 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 900 }}>Game audio{audioMix.muted ? ' · muted' : audioReady ? ' · on' : ' · off'}</summary>
+          <div style={{ marginTop: 10 }}>
+            <AudioMixer mix={audioMix} onMixChange={updateAudioMix} onEnable={enableAudio} audioReady={audioReady} />
+          </div>
+        </details>
+      )}
       {confirmDialog}
     </div>
   );

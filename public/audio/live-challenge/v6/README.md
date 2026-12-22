@@ -20,6 +20,11 @@ Then load:
 
 `public/audio/live-challenge/v6/live-challenge-audio-manifest-v6.json`
 
+## What the app does (since 22 December 2026)
+- The teacher's screen and projector play nothing.
+- A student's device plays the 3 · 2 · 1, GO, and right/wrong for that student's own answers, with its own Sound on/off button.
+- The lines about teacher/projector playback below are the pack's original suggestions, not current behaviour.
+
 ## Recommended behavior
 - Play music and announcements from the teacher/projector only.
 - Use Dark Arena Human as the selected default announcer.

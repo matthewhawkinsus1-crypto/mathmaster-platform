@@ -579,6 +579,9 @@ export default function LineGraphRound({
   persist = true,
   practice = false,
   onPracticeAgain = null,
+  // Told each new verdict on this device's own answer (its sound). A
+  // teacher's practice passes none.
+  onFeedback = null,
   timeMultiplier = 1,
 }) {
   const roomId = room.roomId;
@@ -899,6 +902,11 @@ export default function LineGraphRound({
   }, [playing, question?.itemType, question?.questionIndex]);
 
   const feedback = session?.feedback || null;
+  const onFeedbackRef = useRef(onFeedback);
+  onFeedbackRef.current = onFeedback;
+  useEffect(() => {
+    if (feedback) onFeedbackRef.current?.(feedback.kind);
+  }, [feedback?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const feedbackQuestion = feedback ? session.questions[feedback.questionIndex] : null;
   // A message belongs to its item: it shows through that item's flash or
   // shown answer, and clears when the next item appears.
