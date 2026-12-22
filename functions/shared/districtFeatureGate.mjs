@@ -82,7 +82,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
-  studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals']),
+  // And its teacher's evidence report on them (E1), which reads only.
+  studentGoals: Object.freeze(['getGoalEvidenceReport', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']),
 });
 
 /**

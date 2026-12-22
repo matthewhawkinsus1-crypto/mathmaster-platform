@@ -125,6 +125,7 @@ const clauseText = (text, index) => {
 const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
 const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/lib/goalEvidenceStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
 ];
 
 const checkGradeQueries = (queries, sharedFilter, exempted) => {
