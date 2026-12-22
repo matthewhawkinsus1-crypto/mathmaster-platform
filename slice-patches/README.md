@@ -32,7 +32,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `eec82e1a90473559c8b6399db7a61fd37417892c` | **running, not finished** |
 | NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `7fcdc88dd5476203cf043b4aabe3a3544a8439c4` | **running, not finished** |
 | PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `9ce75c67b3d6bf0a683b17285ab9d12f454a010f` | **running, not finished** |
-| TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | **running, not finished** |
+| TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
 
@@ -96,6 +96,7 @@ For the lane that drafts the solver changes. This is what MOVING-EQUATIONS and M
 
 ## Worth knowing
 
+- **A small gap in WRITING-STANDARD, found by audit six and left for the next re-cut:** an author's new long text passes if it takes the place of a listed platform text of the same question and kind that was at least as long. Matching on who wrote the text should close it.
 - **The words that fill the notes travel with the lesson**, so a student who reads the page's code can find them. They are ungraded.
 - The tips have no Spanish, as before. Each changed hint has, except one that quotes the lesson's own two labels, as before.
 - Read aloud and Translate were checked by tests, not by a Spanish speaker. The 683 new Spanish lines are mine and need one to read them.

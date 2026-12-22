@@ -1,0 +1,176 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:50:34 +0000
+Subject: [PATCH] Tips: today's "Guided Notes" is called "Tips" on the screens
+
+A visible change with no switch, for the owner's own yes. The tips card in the
+Notes pop-up, Pre-Flight's section and the sign-in page say Tips. The code,
+the saved setting and the lesson files keep their names.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ docs/plans/switch-ledger/notes/tips-rename.md     |  5 +++++
+ .../src/GuidedClassworkCoach.jsx.json             |  6 ++++++
+ docs/plans/switch-ledger/src/LoginScreen.jsx.json |  3 +++
+ .../teacher/LessonPreflightModal.jsx.json         |  6 ++++++
+ src/GuidedClassworkCoach.jsx                      | 15 +++++++++------
+ src/LoginScreen.jsx                               |  2 +-
+ src/components/teacher/LessonPreflightModal.jsx   |  8 ++++----
+ .../referenceInformationHierarchy.test.mjs        |  7 ++++++-
+ 8 files changed, 40 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/tips-rename.md
+ create mode 100644 docs/plans/switch-ledger/src/GuidedClassworkCoach.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/LoginScreen.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/tips-rename.md b/docs/plans/switch-ledger/notes/tips-rename.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b68517c56e93be5ccd0cfb674f15df2895cea90d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/tips-rename.md
+@@ -0,0 +1,5 @@
++# "Guided Notes" is called "Tips" (lane: moving explanations and guided notes)
++
++Box **a**, a visible change with no switch. Asked as question 9 of `docs/plans/2026-12-22-guided-notes-design.md`; the owner accepted the design's recommendations on 22 December 2026. It has no decision number yet, and it waits for the owner's own yes to merge.
++
++Words only: the tips card in the Notes pop-up, the two lines and the choices in Pre-Flight, and one word on the sign-in page. The code, the saved setting (`guidedNotesBySection`) and the lesson files keep their names, so nothing stored changes. The Notes button keeps its name: it also holds the reference cards.
+diff --git a/docs/plans/switch-ledger/src/GuidedClassworkCoach.jsx.json b/docs/plans/switch-ledger/src/GuidedClassworkCoach.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffe542f27cf27eeeb2ebe710c206c2ac3c2307d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/GuidedClassworkCoach.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"86373f2df1564dfc","at":"+46,2","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -    ? '✓ Guided Notes complete'"},
++{"key":"d997b5f3c696ff51","at":"+7,4","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): - * GUIDED NOTES, IN THE NOTES POP-UP (owner decision 2026-12-02)."},
++{"key":"e82a610146afb886","at":"+66","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <SupportedTextActions text={[currentStep.title && `${currentStep.title}${/[.?!:]$/.test(currentStep.title) ? '' : '.'}`, currentS"},
++{"key":"fa319d69dee9ad3e","at":"+74,2","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -              <button type=\"button\" disabled={disabled || safeIndex === 0} onClick={() => setManualStepIndex(Math.max(0, safeIndex - 1))} s"}
++]
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee23adfba2346073ab73dbf350b325b57de8f92c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c6bf7711d19291ef345abfe6d1a6e3eb5098c46
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
++{"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
++{"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
++{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
++]
+diff --git a/src/GuidedClassworkCoach.jsx b/src/GuidedClassworkCoach.jsx
+index 83d4453ee906372771caf52c2372ae29456ca56f..bb3121466349ff8cc477e327290e6ab316835184 100644
+--- a/src/GuidedClassworkCoach.jsx
++++ b/src/GuidedClassworkCoach.jsx
+@@ -4,7 +4,10 @@ import { resolveGuidedNotes } from './guidedNotes';
+ import { SupportedTextActions } from './platform/supports/SupportedText.jsx';
+ 
+ /*
+- * GUIDED NOTES, IN THE NOTES POP-UP (owner decision 2026-12-02).
++ * TIPS, IN THE NOTES POP-UP (owner decision 2026-12-02).
++ *
++ * On the screens these are "Tips"; the code, the saved settings and the lesson
++ * files keep the name guidedNotes, so nothing stored changes.
+  *
+  * This used to be a bar in the page above the work ("Need help? Guided
+  * Notes"), folded until pressed. It is now drawn only where the student has
+@@ -40,8 +43,8 @@ export default function GuidedClassworkCoach({
+ 
+   const synchronized = synchronizedIndex >= 0;
+   const headerLabel = workflowComplete
+-    ? '✓ Guided Notes complete'
+-    : `Guided Notes · Step ${safeIndex + 1} of ${steps.length}`;
++    ? '✓ Tips complete'
++    : `Tips · Step ${safeIndex + 1} of ${steps.length}`;
+ 
+   return (
+     <aside
+@@ -60,7 +63,7 @@ export default function GuidedClassworkCoach({
+ 
+       <div style={{ padding: '12px 14px 13px' }}>
+           <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>{currentStep.instruction}</p>
+-          <SupportedTextActions text={[currentStep.title && `${currentStep.title}${/[.?!:]$/.test(currentStep.title) ? '' : '.'}`, currentStep.instruction].filter(Boolean).join(' ')} readAloud={readAloud} translation={translation} label="the note" onEvidence={onSupportEvidence} />
++          <SupportedTextActions text={[currentStep.title && `${currentStep.title}${/[.?!:]$/.test(currentStep.title) ? '' : '.'}`, currentStep.instruction].filter(Boolean).join(' ')} readAloud={readAloud} translation={translation} label="the tip" onEvidence={onSupportEvidence} />
+           {synchronized ? (
+             <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+               <span style={{ padding: '4px 8px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>Follows your current math step</span>
+@@ -68,8 +71,8 @@ export default function GuidedClassworkCoach({
+             </div>
+           ) : steps.length > 1 ? (
+             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '11px' }}>
+-              <button type="button" disabled={disabled || safeIndex === 0} onClick={() => setManualStepIndex(Math.max(0, safeIndex - 1))} style={{ padding: '7px 11px', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Previous note</button>
+-              <button type="button" disabled={disabled || safeIndex >= steps.length - 1} onClick={() => setManualStepIndex(Math.min(steps.length - 1, safeIndex + 1))} style={{ padding: '7px 11px', border: 'none', borderRadius: '8px', background: safeIndex >= steps.length - 1 ? '#dadce0' : '#1a73e8', color: '#fff', fontWeight: 'bold' }}>{safeIndex >= steps.length - 1 ? 'All guidance viewed' : 'Next note'}</button>
++              <button type="button" disabled={disabled || safeIndex === 0} onClick={() => setManualStepIndex(Math.max(0, safeIndex - 1))} style={{ padding: '7px 11px', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Previous tip</button>
++              <button type="button" disabled={disabled || safeIndex >= steps.length - 1} onClick={() => setManualStepIndex(Math.min(steps.length - 1, safeIndex + 1))} style={{ padding: '7px 11px', border: 'none', borderRadius: '8px', background: safeIndex >= steps.length - 1 ? '#dadce0' : '#1a73e8', color: '#fff', fontWeight: 'bold' }}>{safeIndex >= steps.length - 1 ? 'All tips viewed' : 'Next tip'}</button>
+             </div>
+           ) : null}
+       </div>
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 972fbc82b99f90c4a4f00bf8fbf6f1170cd5ad28..7f158ae8e8132831de981e8a69a851dd20833169 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -421,7 +421,7 @@ export default function LoginScreen({ launchAssignment }) {
+           <h1 className="mm-login__headline">Sign in and pick up exactly where you left off.</h1>
+           <p className="mm-login__subhead">
+             {/* The page's one spelling of "(DOL)" (studentWords.js, D9). */}
+-            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever
++            Algebra practice, tips, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever
+             device is in front of you.
+           </p>
+         </div>
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index a25113911321035c5f29117d00b452addd37c1b0..c2364232e9f6867c9c7b52030986bc571ada7683 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1794,17 +1794,17 @@ export const LessonPreflightModal = ({
+ 
+       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
+         <fieldset style={fieldsetStyle}>
+-          <legend style={legendStyle}>Guided Notes by section</legend>
++          <legend style={legendStyle}>Tips by section</legend>
+           <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+-            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise builds tool/workflow-aware guidance. Authored only hides the panel unless the assignment includes meaningful notes. Off removes the panel entirely.
++            Tips should teach the mathematics, not narrate the interface. Automatic uses authored tips when present and otherwise builds tool/workflow-aware tips. Authored only hides the panel unless the assignment includes meaningful tips. Off removes the panel entirely.
+           </p>
+           <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 12 }}>
+             {activityRoles.filter((role) => ['classwork', 'practice'].includes(role)).map((role) => (
+               <label key={role} style={labelStyle}>
+-                {humanRole(role)} Guided Notes
++                {humanRole(role)} Tips
+                 <select value={guidedNotesMode(role)} onChange={(event) => setGuidedNotesMode(role, event.target.value)} style={inputStyle}>
+                   <option value="automatic">Automatic — authored or MathMaster-derived</option>
+-                  <option value="authoredOnly">Only when meaningful notes are authored</option>
++                  <option value="authoredOnly">Only when meaningful tips are authored</option>
+                   <option value="off">Off</option>
+                 </select>
+               </label>
+diff --git a/tests/platform/referenceInformationHierarchy.test.mjs b/tests/platform/referenceInformationHierarchy.test.mjs
+index dd907158fdb77e782dd63d7986879cb2c106cacc..d5aa5563ace43e63477f1e97aae3acfab4fa6a79 100644
+--- a/tests/platform/referenceInformationHierarchy.test.mjs
++++ b/tests/platform/referenceInformationHierarchy.test.mjs
+@@ -111,7 +111,12 @@ test('Guided Notes are optional help: off the page until the student opens Notes
+   // and the Notes button is offered only where there is something to show.
+   const coach = await read('src/GuidedClassworkCoach.jsx');
+   assert.doesNotMatch(coach, /guided-collapsed|aria-expanded/);
+-  assert.match(coach, /Guided Notes · Step/);
++  assert.match(coach, /Tips · Step/);
++  // "Tips" on every screen; the code and the saved settings keep guidedNotes.
++  for (const file of ['../../src/GuidedClassworkCoach.jsx', '../../src/components/teacher/LessonPreflightModal.jsx', '../../src/LoginScreen.jsx']) {
++    const shown = (await readFile(new URL(file, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++    assert.doesNotMatch(shown, /guided notes/i, file);
++  }
+   const engine = await read('src/QuestionEngine.jsx');
+   assert.match(engine, /const \[notesOpen, setNotesOpen\] = useState\(false\);/, 'closed until asked for');
+   // Something to show: a card of the lesson's (unless none of them has a built-in card), or a note for this question.
+-- 
+2.43.0
+
