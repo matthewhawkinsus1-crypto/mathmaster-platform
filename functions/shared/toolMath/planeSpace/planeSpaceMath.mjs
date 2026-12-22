@@ -441,6 +441,85 @@ export const tidyDivisor = (row) => {
   return (lead < 0 ? -1 : 1) * (divisor || 1);
 };
 
+/* ------------------------------------------------------------ a known route */
+
+const PIVOT_ORDERS = /* @__PURE__ */ Object.freeze([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]);
+
+/** One way through, clearing the letters in the order given. Returns the moves, or null when a move was refused or it ran long. */
+const routeByOrder = (system, order, cap) => {
+  let rows = copyPlanes(system);
+  const moves = [];
+  const play = (move) => {
+    const step = applyMove(rows, move);
+    if (!step.ok || moves.length >= cap) return false;
+    rows = step.rows;
+    moves.push(move);
+    return true;
+  };
+  // target becomes target + k·source, in steps no larger than the multiplier limit.
+  const addTimes = (target, source, k) => {
+    let left = k;
+    while (left !== 0) {
+      const step = Math.sign(left) * Math.min(Math.abs(left), TURN_LIMITS.multiplier);
+      if (!play({ type: 'add', target, source, k: step })) return false;
+      left -= step;
+    }
+    return true;
+  };
+  const tidy = (row) => {
+    const divisor = tidyDivisor(rows[row]);
+    return divisor === 1 || play({ type: 'divide', target: row, k: divisor });
+  };
+  const free = [0, 1, 2];
+  const pivots = [];
+  // Down: for each letter, subtract equations from each other until one of the free equations holds it alone among them.
+  for (const letter of order) {
+    for (;;) {
+      const holding = free.filter((row) => rows[row][letter] !== 0);
+      if (!holding.length) return null;
+      if (holding.length === 1) break;
+      const pivot = holding.reduce((best, row) => (Math.abs(rows[row][letter]) < Math.abs(rows[best][letter]) ? row : best));
+      for (const row of holding) {
+        if (row === pivot) continue;
+        // The nearest whole number of times the pivot goes into this entry.
+        const times = Math.round(rows[row][letter] / rows[pivot][letter]);
+        if (!addTimes(row, pivot, -times)) return null;
+      }
+    }
+    const pivot = free.find((row) => rows[row][letter] !== 0);
+    if (!tidy(pivot)) return null;
+    free.splice(free.indexOf(pivot), 1);
+    pivots.push([pivot, letter]);
+  }
+  // Back up: the last equation holds one letter; clear that letter from the others, and so on.
+  for (let at = pivots.length - 1; at >= 0; at -= 1) {
+    const [pivot, letter] = pivots[at];
+    if (!tidy(pivot) || rows[pivot][letter] !== 1) return null;
+    for (const row of [0, 1, 2]) {
+      if (row !== pivot && rows[row][letter] !== 0 && !addTimes(row, pivot, -rows[row][letter])) return null;
+    }
+  }
+  return isSolvedForm(rows) ? moves : null;
+};
+
+/**
+ * A list of legal moves that takes a turn system to its solved form, or null
+ * when none was found within the move limit. It is the shortest of six plain
+ * routes (one for each order of clearing x, y and z), not the shortest there
+ * is. Pre-Flight uses it so that no system is given unless a way to finish it
+ * inside the limit is known. A null is not proof that there is no way.
+ */
+export const findTurnRoute = (system, cap = TURN_LIMITS.moves) => {
+  if (!isPlaneTriple(system)) return null;
+  if (isSolvedForm(system)) return [];
+  let best = null;
+  for (const order of PIVOT_ORDERS) {
+    const route = routeByOrder(system, order, best ? best.length - 1 : cap);
+    if (route && (!best || route.length < best.length)) best = route;
+  }
+  return best;
+};
+
 /* -------------------------------------------------------------- authoring */
 
 /** Why a Plane Space question cannot be given to a student, as a list of sentences (empty when it can). */
@@ -469,5 +548,6 @@ export const planeSpaceQuestionProblems = (question = {}) => {
   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
   else if (point.some((coordinate) => Math.abs(coordinate.numerator) > PLANE_SPACE_BOX)) problems.push(`planeSpace system's solution must be inside the picture (each of x, y, z from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}).`);
   if (isSolvedForm(system)) problems.push('planeSpace system is already solved: the student would have nothing to turn.');
+  if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in ${TURN_LIMITS.moves} moves by any route the tool knows. Use a system with smaller numbers.`);
   return problems;
 };
