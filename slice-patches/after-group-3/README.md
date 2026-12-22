@@ -24,6 +24,13 @@ Both change three lines of `src/app/teacher/TeacherWorkspace.jsx`, and two ledge
 
 Rehearsed: main `870b3d781` with #926 (`f22aa60c6`) merged, then merged into #928's branch (`14ba2d47c`). Git stops at these three files and no other; with them in place the tree is `e0815b3d8f705522858d17ecae5bbfb0dacb8d90`. If a head or main moves, the tree changes.
 
+**Do not put the three files in whole once main has moved.** They carry only #926 and group 1, so they would silently undo any other pull request that changed the same files: #901 (a teacher sees only their own classes) would lose 18 lines, and #925, #923 and #921 change `TeacherWorkspace.jsx` too. Instead, merging main into #928's branch:
+
+1. `TeacherWorkspace.jsx`: take main's version, then `git apply` `TeacherWorkspace.jsx.over-926.diff`, which is exactly group 1's change to it. Tried with each of those four merged first, one at a time: it applies, and nothing of theirs is lost.
+2. The two ledger files: these ones only if main's copies are still #926's (blobs `f2ee2abb9779` and `314c65f97fc4`); otherwise they are cut again.
+
+Each file's `.over-926.diff` and `.over-928.diff` show it against both parents.
+
 | File | sha256 |
 | --- | --- |
 | `src/app/teacher/TeacherWorkspace.jsx` | `b656dd9450afb90d34f02e8235d55d1d217787de3212076ce1434b956802b935` |

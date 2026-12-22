@@ -1,0 +1,89 @@
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..f2200ba394a66eda3d589602e30fe764530d7aac 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -41,6 +41,7 @@ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
++import { useScreenOpening } from './useScreenOpening.js';
+ import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
+@@ -302,6 +303,8 @@ export default function TeacherWorkspace({
+   // AppErrorBoundary ("MathMaster was just updated"), as a teacher screen's
+   // chunk that cannot load does.
+   const [authoringKitError, setAuthoringKitError] = useState(null);
++  // A screen chosen in the navigation opens beside it (./useScreenOpening.js).
++  const { opening, openingWords, openScreen } = useScreenOpening();
+   // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
+   // the authoring code, while the browser is idle once the workspace has drawn.
+   useEffect(() => prefetchTeacherPanels(), []);
+@@ -642,6 +645,8 @@ export default function TeacherWorkspace({
+       setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
+     }
+   };
++  // The same, beside the navigation while the screen's code arrives.
++  const openTeacherTab = (...chosen) => openScreen(() => selectTeacherTab(...chosen));
+   // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
+   // filter, which a new scope sets (as opening it from the navigation does).
+   const selectClassInTopBar = (classContext) => {
+@@ -739,7 +744,7 @@ export default function TeacherWorkspace({
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+-    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
++    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
+     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+@@ -829,7 +834,7 @@ export default function TeacherWorkspace({
+         onClose={() => setQuickSearchOpen(false)}
+         findScreens={newView.on}
+         onSelect={(result) => {
+-          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId, result.payload.view || null); return; }
++          if (result.kind === 'screen') { openTeacherTab(result.payload.tabId, result.payload.view || null); return; }
+           if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
+           if (result.kind === 'class') {
+             setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
+@@ -982,12 +987,12 @@ export default function TeacherWorkspace({
+ 
+       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+         {newView.on ? (
+-          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
++          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={openTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
+         <TeacherSidebar
+           activeTab={teacherTab}
+           actionCount={teacherActionOpenCount}
+-          onSelectTab={(tab) => {
++          onSelectTab={(tab) => openScreen(() => {
+             setTeacherTab(tab);
+             // The Gradebook inherits the workspace class rather than starting
+             // blank. Clearing it here was the last place a tab change threw
+@@ -1012,7 +1017,7 @@ export default function TeacherWorkspace({
+             }
+             // Full academic records are loaded by the tab-scoped subscription
+             // only on screens that actually need them.
+-          }}
++          })}
+           collapsed={sidebarCollapsed}
+           onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
+         />
+@@ -1022,7 +1027,7 @@ export default function TeacherWorkspace({
+             <TeacherTopBar
+               activeTab={teacherTab}
+               activeView={nv.view}
+-              onSelectTab={selectTeacherTab}
++              onSelectTab={openTeacherTab}
+               classes={classes}
+               activeClassId={activeClass.classId}
+               onSelectClass={selectClassInTopBar}
+@@ -1122,6 +1127,7 @@ export default function TeacherWorkspace({
+             />
+           </Suspense>
+         )}
++        <p role="status" className={opening ? 'tw-opening' : 'mm-visually-hidden'}>{openingWords}</p>
+         <div className="mm-dashboard-content" style={{ padding: '30px' }}>
+           {/*
+             CLASS FIRST, THEN FEATURE.
