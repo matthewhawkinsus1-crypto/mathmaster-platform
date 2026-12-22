@@ -1,0 +1,468 @@
+From 4ed93b95a41d1d26c2a68e2f12b77a636d227777 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:47:26 +0000
+Subject: [PATCH 1/2] PLANE-SPACE-6-SERVER: the real grading function on the
+ emulator, and the blank rule
+
+tests/integration/planeSpaceServerGrading.test.mjs drives the real
+ingestStudentSubmissions callable on the Firestore emulator with the
+switch on, against an assignment stored the way a lesson is: a build is
+marked from the twelve numbers, a turn by replaying the moves on the
+server's own copy of the system, a verdict or a system sent by the
+browser is ignored, and an illegal move is refused.
+planeSpaceServerHeldWhileOff.test.mjs: as it ships, the same right
+answers are held for the teacher and never recorded right.
+
+The declaration now says what a blank answer is, in the shape the
+blank-submit rule reads: Build it, the planes exactly as they opened;
+Turn the planes, no moves.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../serverGrading/declarations/planeSpace.mjs |  31 ++++
+ .../planeSpaceServerGrading.test.mjs          | 149 ++++++++++++++++++
+ .../planeSpaceServerHeldWhileOff.test.mjs     |  62 ++++++++
+ .../integration/support/planeSpaceFixture.mjs |  29 ++++
+ tests/tools/planeSpaceBlank.test.mjs          |  79 ++++++++++
+ 5 files changed, 350 insertions(+)
+ create mode 100644 tests/integration/planeSpaceServerGrading.test.mjs
+ create mode 100644 tests/integration/planeSpaceServerHeldWhileOff.test.mjs
+ create mode 100644 tests/integration/support/planeSpaceFixture.mjs
+ create mode 100644 tests/tools/planeSpaceBlank.test.mjs
+
+diff --git a/functions/shared/serverGrading/declarations/planeSpace.mjs b/functions/shared/serverGrading/declarations/planeSpace.mjs
+index 8012d602a..679ea5e8c 100644
+--- a/functions/shared/serverGrading/declarations/planeSpace.mjs
++++ b/functions/shared/serverGrading/declarations/planeSpace.mjs
+@@ -21,6 +21,36 @@ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
+ 
+ export const resolvePlaneSpaceMode = (question) => (question?.mode === 'turn' ? 'turn' : 'build');
+ 
++/*
++ * WHAT A BLANK PLANE SPACE ANSWER IS (the blank-submit rule, blankWork.mjs,
++ * which reads `blank` from a declaration once that lane's patch is on main;
++ * until then the key is carried and not read).
++ *
++ *   build   the three planes exactly as the question opened them. The screen
++ *           puts those twelve numbers there, so still holding all of them is
++ *           no answer. One number changed is an answer.
++ *   turn    no moves. The work is `{ moves: [] }`, an empty list, which the
++ *           rule already counts as nothing entered; one move is an answer.
++ *
++ * The opening planes are read here in a few lines, without the tool's
++ * arithmetic (this file stays light): the question's own, named A, B, C or
++ * listed, else the three stacked floors the tool opens on. Held equal to
++ * planeSpaceMath.mjs `buildStartOf` by tests/tools/planeSpaceBlank.test.mjs.
++ */
++const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++const isBuildable = (plane) => Array.isArray(plane) && plane.length === 4 && plane.every(Number.isInteger)
++  && plane.slice(0, 3).every((value) => Math.abs(value) <= 3) && plane.slice(0, 3).some((value) => value !== 0) && Math.abs(plane[3]) <= 15;
++const openingPlanes = (question = {}) => {
++  const given = question.startPlanes;
++  const listed = Array.isArray(given) ? given
++    : (given && typeof given === 'object' && Object.keys(given).length === 3 ? ['A', 'B', 'C'].map((name) => given[name]) : null);
++  return listed && listed.length === 3 && listed.every(isBuildable) ? listed.map((plane) => plane.slice(0, 4)) : FLOORS.map((plane) => plane.slice());
++};
++export const planeSpaceBlankRule = () => ({
++  ignore: [],
++  opening: (question, mode) => (mode === 'turn' ? null : { planes: openingPlanes(question) }),
++});
++
+ /*
+  * Built on first use, not at import: a build with the switch off never calls
+  * this, so the minifier drops it whole.
+@@ -31,6 +61,7 @@ export const planeSpaceDeclaration = () => {
+     built = declareTool({
+       // Work shape v1: build { planes: [[a, b, c, d] x 3] }; turn { moves: [{ type, target, source, k }] }.
+       contractVersion: 1,
++      blank: planeSpaceBlankRule(),
+       defaultMode: 'build',
+       resolveMode: resolvePlaneSpaceMode,
+       modes: {
+diff --git a/tests/integration/planeSpaceServerGrading.test.mjs b/tests/integration/planeSpaceServerGrading.test.mjs
+new file mode 100644
+index 000000000..94042b397
+--- /dev/null
++++ b/tests/integration/planeSpaceServerGrading.test.mjs
+@@ -0,0 +1,149 @@
++/*
++ * PLANE SPACE THROUGH THE REAL GRADING FUNCTION, ON THE FIRESTORE EMULATOR.
++ *
++ * HOW TO RUN (also runs with the other tests/integration suites):
++ *
++ *   npx firebase emulators:exec --only firestore --project mathmaster-plane-space \
++ *     --config tests/browser/emulator/firebase.json \
++ *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/planeSpaceServerGrading.test.mjs tests/integration/planeSpaceServerHeldWhileOff.test.mjs"
++ *
++ * tests/tools/planeSpace*Grading.test.mjs hold the grader as a function. This
++ * drives the REAL `ingestStudentSubmissions` callable, with the Plane Space
++ * switch on, against an assignment stored in the emulator the way a teacher's
++ * lesson is stored. So it proves, end to end:
++ *
++ *   - Firestore accepts the stored question (its planes are named A, B, C;
++ *     the database holds no list inside a list);
++ *   - the server marks a build from the twelve whole numbers, and a turn by
++ *     replaying the moves on ITS copy of the system, read from the stored
++ *     assignment and not from the request;
++ *   - a verdict or a system the browser sends is ignored;
++ *   - a move that is not legal is refused and the answer is not right;
++ *   - untouched planes and an empty list of moves are not an answer.
++ *
++ * The switch is turned on for this process only, before the functions load.
++ * What the server does with the switch off is planeSpaceServerHeldWhileOff.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-plane-space-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++globalThis.__PLANE_SPACE__ = true;
++
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { PLANE_SPACE_ASSIGNMENT_ID: ASSIGNMENT_ID, planeSpaceAssignment, BUILD_START, TURN_SYSTEM } = await import('./support/planeSpaceFixture.mjs');
++
++const QUESTIONS = planeSpaceAssignment(CLASS_ID).sections[0].questions;
++const responseFor = (questionIndex, work) => buildToolResponse({ question: QUESTIONS[questionIndex], toolId: 'planeSpace', mode: QUESTIONS[questionIndex].mode, contractVersion: 1, work });
++const submit = async (studentId, questionIndex, work, { attempts = 0, tamper = (response) => response } = {}) => {
++  const envelope = {
++    ...submissionEnvelope({ actionId: `${studentId}-ps${questionIndex}-${attempts}-${Math.random().toString(36).slice(2, 8)}`, questionIndex, assignmentId: ASSIGNMENT_ID, previousTotalAttempts: attempts, response: tamper(responseFor(questionIndex, work)) }),
++    questionId: QUESTIONS[questionIndex].questionId,
++  };
++  const [receipt] = await ingest(studentId, [envelope]);
++  const grade = await readGradeDoc(studentId);
++  return { receipt, record: grade?.gradesByAssignment?.[ASSIGNMENT_ID]?.[String(questionIndex)] || {} };
++};
++let counter = 0;
++/** Marked by the server, and marked not right: the try was taken and recorded as an attempt. */
++const assertMarkedWrong = ({ receipt, record }, label = '') => {
++  assert.equal(receipt.disposition, 'accepted', `${label} ${JSON.stringify(receipt)}`);
++  assert.equal(record.status, 'attempted', `${label} ${JSON.stringify(record)}`);
++  assert.ok(Number(record.totalAttempts) >= 1, `${label} a try was used`);
++};
++const student = async () => {
++  counter += 1;
++  const studentId = `canonpersist-planes-${counter}`;
++  await seedRosteredStudent(studentId);
++  return studentId;
++};
++
++before(async () => {
++  await seedFixture();
++  // Stored exactly as it is authored: if Firestore refused the shape, this write would throw.
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(planeSpaceAssignment(CLASS_ID));
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++const add = (target, source, k) => ({ type: 'add', target, source, k });
++const divide = (target, k) => ({ type: 'divide', target, k });
++const scale = (target, k) => ({ type: 'scale', target, k });
++// 2x+3y−z=9, 3x−2y+2z=−3, x+4y+3z=6: eight moves to x = 1, y = 2, z = −1.
++const EIGHT = [add(0, 2, -2), add(1, 2, -3), divide(1, -7), add(0, 1, 7), divide(0, 9), add(1, 0, -2), add(2, 0, -4), add(2, 1, -3)];
++
++test('the stored assignment reads back with its planes named, and holds no answer', async () => {
++  const stored = (await db.collection('assignments').doc(ASSIGNMENT_ID).get()).data();
++  const [build, turn] = stored.sections[0].questions;
++  assert.deepEqual(build.startPlanes, BUILD_START);
++  assert.deepEqual(turn.system, TURN_SYSTEM);
++  assert.doesNotMatch(JSON.stringify(stored), /"(answer|answers|acceptedAnswers|expected|solution|key)"/);
++});
++
++test('Build it: three planes that meet in one point are marked right by the server', async () => {
++  const studentId = await student();
++  const { receipt, record } = await submit(studentId, 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] });
++  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++  assert.equal(record.status, 'correct', JSON.stringify(record));
++});
++
++test('Build it: a quite different build is right too, and one that shares a line is not', async () => {
++  const other = await submit(await student(), 0, { planes: [[1, 1, 1, 6], [1, -1, 0, 0], [0, 1, -1, 2]] });
++  assert.equal(other.record.status, 'correct');
++  const line = await submit(await student(), 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]] });
++  assertMarkedWrong(line, 'shared line');
++  assert.equal(line.record.totalAttempts, 1, 'the wrong build used a try');
++});
++
++test('Build it: a verdict sent by the browser is ignored', async () => {
++  const forged = await submit(await student(), 0, { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [1, 1, 0, 3]], isCorrect: true, score: 1 }, {
++    tamper: (response) => ({ ...response, isCorrect: true, score: 1, parts: [{ id: 'one-point', isCorrect: true, credit: 1 }] }),
++  });
++  assertMarkedWrong(forged, 'forged verdict');
++});
++
++test('Turn the planes: eight legal moves that leave x, y and z alone are marked right', async () => {
++  const { receipt, record } = await submit(await student(), 1, { moves: EIGHT });
++  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++  assert.equal(record.status, 'correct', JSON.stringify(record));
++});
++
++test('Turn the planes: the server replays on its own system, whatever the browser says the system is', async () => {
++  // One move that would "solve" a made-up, already nearly solved system, sent with that system attached.
++  const made = { A: [1, 0, 0, 1], B: [0, 1, 0, 2], C: [0, 0, 2, 6] };
++  const cheat = await submit(await student(), 1, { moves: [divide(2, 2)], system: made, question: { system: made } }, {
++    tamper: (response) => ({ ...response, question: { mode: 'turn', system: made }, system: made }),
++  });
++  assertMarkedWrong(cheat, 'made-up system');
++});
++
++test('Turn the planes: a move that is not legal is refused, and the answer is not right even if the rest would finish', async () => {
++  const withZero = await submit(await student(), 1, { moves: [...EIGHT.slice(0, 2), scale(0, 0), ...EIGHT.slice(2)] });
++  assertMarkedWrong(withZero, 'times zero');
++  const early = await submit(await student(), 1, { moves: EIGHT.slice(0, 5) });
++  assertMarkedWrong(early, 'stopped early');
++});
++
++test('untouched planes and an empty list of moves are not right', async () => {
++  const untouched = await submit(await student(), 0, { planes: [BUILD_START.A, BUILD_START.B, BUILD_START.C] });
++  assert.notEqual(untouched.record.status, 'correct', JSON.stringify(untouched));
++  console.log('untouched planes:', JSON.stringify({ receipt: untouched.receipt, status: untouched.record.status ?? null }));
++  const noMoves = await submit(await student(), 1, { moves: [] });
++  assert.notEqual(noMoves.record.status, 'correct', JSON.stringify(noMoves));
++  console.log('no moves:', JSON.stringify({ receipt: noMoves.receipt, status: noMoves.record.status ?? null }));
++});
++
++test('a wrong try can be followed by a right one, and the right one stands', async () => {
++  const studentId = await student();
++  const first = await submit(studentId, 1, { moves: EIGHT.slice(0, 3) });
++  assertMarkedWrong(first, 'first try');
++  const second = await submit(studentId, 1, { moves: EIGHT }, { attempts: Number(first.record.totalAttempts) || 1 });
++  assert.equal(second.record.status, 'correct', JSON.stringify(second.record));
++});
+diff --git a/tests/integration/planeSpaceServerHeldWhileOff.test.mjs b/tests/integration/planeSpaceServerHeldWhileOff.test.mjs
+new file mode 100644
+index 000000000..04ac218b0
+--- /dev/null
++++ b/tests/integration/planeSpaceServerHeldWhileOff.test.mjs
+@@ -0,0 +1,62 @@
++/*
++ * PLANE SPACE WITH THE SWITCH OFF, THROUGH THE REAL GRADING FUNCTION.
++ * (How to run: see planeSpaceServerGrading.test.mjs.)
++ *
++ * As it ships. If a Plane Space question ever reached a student while the
++ * switch is off, the server does not mark it by any other rule and never
++ * records it right: the submission is held for the teacher
++ * ('plane-space-off', functions/shared/submissionIngestion.mjs). The same
++ * stored assignment and the same right answers as the switch-on suite.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-plane-space-off-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++
++const { PLANE_SPACE } = await import('../../functions/shared/learningDesignSwitches.mjs');
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { PLANE_SPACE_ASSIGNMENT_ID: ASSIGNMENT_ID, planeSpaceAssignment } = await import('./support/planeSpaceFixture.mjs');
++
++const QUESTIONS = planeSpaceAssignment(CLASS_ID).sections[0].questions;
++const STUDENT = 'canonpersist-planes-off-1';
++
++before(async () => {
++  await seedFixture();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(planeSpaceAssignment(CLASS_ID));
++  await seedRosteredStudent(STUDENT);
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++test('the switch ships off', () => {
++  assert.equal(PLANE_SPACE, false);
++  assert.equal(globalThis.__PLANE_SPACE__, undefined);
++});
++
++const RIGHT = [
++  { planes: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]] },
++  { moves: [['add', 0, 2, -2], ['add', 1, 2, -3], ['divide', 1, null, -7], ['add', 0, 1, 7], ['divide', 0, null, 9], ['add', 1, 0, -2], ['add', 2, 0, -4], ['add', 2, 1, -3]].map(([type, target, source, k]) => (source === null ? { type, target, k } : { type, target, source, k })) },
++];
++
++for (const questionIndex of [0, 1]) {
++  test(`with the switch off, a right answer to the ${QUESTIONS[questionIndex].mode} question is held for the teacher and never recorded right`, async () => {
++    const envelope = {
++      ...submissionEnvelope({ actionId: `${STUDENT}-off-${questionIndex}`, questionIndex, assignmentId: ASSIGNMENT_ID, response: buildToolResponse({ question: QUESTIONS[questionIndex], toolId: 'planeSpace', mode: QUESTIONS[questionIndex].mode, contractVersion: 1, work: RIGHT[questionIndex] }) }),
++      questionId: QUESTIONS[questionIndex].questionId,
++      // A browser claiming it was right changes nothing.
++      record: { totalAttempts: 1, attemptCount: 1, status: 'correct', isCorrect: true },
++    };
++    const [receipt] = await ingest(STUDENT, [envelope]);
++    const record = (await readGradeDoc(STUDENT))?.gradesByAssignment?.[ASSIGNMENT_ID]?.[String(questionIndex)] || {};
++    console.log(`off, ${QUESTIONS[questionIndex].mode}:`, JSON.stringify({ receipt, record }).slice(0, 700));
++    assert.notEqual(record.status, 'correct');
++    assert.match(JSON.stringify({ receipt, record }), /plane-space-off/);
++  });
++}
+diff --git a/tests/integration/support/planeSpaceFixture.mjs b/tests/integration/support/planeSpaceFixture.mjs
+new file mode 100644
+index 000000000..76934bcd0
+--- /dev/null
++++ b/tests/integration/support/planeSpaceFixture.mjs
+@@ -0,0 +1,29 @@
++/*
++ * One stored assignment with a Build it and a Turn the planes question, for
++ * the Plane Space emulator suites (planeSpaceServerGrading.test.mjs with the
++ * switch on, planeSpaceServerHeldWhileOff.test.mjs with it off). Made-up
++ * content; the class id is the harness's own.
++ */
++export const PLANE_SPACE_ASSIGNMENT_ID = 'canonpersist-plane-space';
++// As a stored question holds them: named, because Firestore holds no list inside a list.
++export const BUILD_START = Object.freeze({ A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] });
++export const TURN_SYSTEM = Object.freeze({ A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] });
++
++export const planeSpaceAssignment = (classId) => ({
++  title: 'Plane Space on the emulator',
++  assignedClassIds: [classId],
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++  schemaVersion: 5,
++  sections: [{
++    id: 'canonpersist-plane-space-classwork',
++    role: 'classwork',
++    title: 'Classwork',
++    questions: [
++      { questionId: 'canonpersist-planes-build', id: 'canonpersist-planes-build', type: 'planeSpace', toolId: 'planeSpace', mode: 'build', goal: 'onePoint', activityRole: 'classwork', prompt: 'Tilt the planes until all three meet in exactly one point.', startPlanes: { A: [...BUILD_START.A], B: [...BUILD_START.B], C: [...BUILD_START.C] } },
++      { questionId: 'canonpersist-planes-turn', id: 'canonpersist-planes-turn', type: 'planeSpace', toolId: 'planeSpace', mode: 'turn', activityRole: 'classwork', prompt: 'Turn the planes until x, y and z each stand alone.', system: { A: [...TURN_SYSTEM.A], B: [...TURN_SYSTEM.B], C: [...TURN_SYSTEM.C] } },
++    ],
++  }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++});
+diff --git a/tests/tools/planeSpaceBlank.test.mjs b/tests/tools/planeSpaceBlank.test.mjs
+new file mode 100644
+index 000000000..1a05915ce
+--- /dev/null
++++ b/tests/tools/planeSpaceBlank.test.mjs
+@@ -0,0 +1,79 @@
++/*
++ * WHAT A BLANK PLANE SPACE ANSWER IS.
++ * (functions/shared/serverGrading/declarations/planeSpace.mjs `blank`.)
++ *
++ * Build it: the three planes exactly as the question opened them. Turn the
++ * planes: no moves. The declaration carries the rule in the shape the
++ * blank-submit lane's blankWork.mjs reads ({ ignore, opening }); that module
++ * is not on main at this base, so its one function this depends on is
++ * restated below, word for word in behaviour, and the rule is held against it.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { planeSpaceBlankRule, planeSpaceDeclaration } = await import('../../functions/shared/serverGrading/declarations/planeSpace.mjs');
++const { buildStartOf } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++
++// blankWork.mjs `workIsBlank`, as the blank-submit lane wrote it.
++const holdsAnswer = (value, ignored, opening) => {
++  if (Array.isArray(value)) return value.some((entry, index) => holdsAnswer(entry, ignored, opening?.[index]));
++  if (value && typeof value === 'object') return Object.entries(value).some(([key, entry]) => !ignored.has(key) && holdsAnswer(entry, ignored, opening?.[key]));
++  if (opening !== undefined && opening !== null && String(value ?? '').trim() === String(opening).trim()) return false;
++  if (typeof value === 'string') return value.trim() !== '';
++  if (typeof value === 'number') return Number.isFinite(value);
++  return value === true;
++};
++const workIsBlank = ({ rule, question = {}, mode = null, work }) => {
++  if (work === null || work === undefined) return true;
++  if (typeof work !== 'object' || Array.isArray(work)) return false;
++  return !holdsAnswer(work, new Set(rule.ignore), rule.opening?.(question, mode, work) || {});
++};
++
++const rule = planeSpaceBlankRule();
++const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++const BUILD = { mode: 'build', goal: 'onePoint', startPlanes: { A: [1, 0, 1, 2], B: [0, 1, 0, 0], C: [0, 0, 1, 3] } };
++const TURN = { mode: 'turn', system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] } };
++
++test('the declaration carries the rule in the shape the blank-submit rule reads', () => {
++  assert.deepEqual(rule.ignore, []);
++  assert.equal(typeof rule.opening, 'function');
++  // declareTool at this base does not read `blank`; the declaration still builds, with both modes.
++  assert.deepEqual(Object.keys(planeSpaceDeclaration().modes), ['build', 'turn']);
++});
++
++test('the opening planes are the ones the tool opens on, however the question writes them', () => {
++  const questions = [
++    BUILD,
++    { mode: 'build', startPlanes: [[1, 0, 1, 2], [0, 1, 0, 0], [0, 0, 1, 3]] },
++    { mode: 'build' },
++    { mode: 'build', startPlanes: 'nonsense' },
++    { mode: 'build', startPlanes: { A: [9, 0, 0, 1], B: [0, 1, 0, 0], C: [0, 0, 1, 3] } },
++    { mode: 'build', startPlanes: { A: [0, 0, 0, 1], B: [0, 1, 0, 0], C: [0, 0, 1, 3] } },
++    { mode: 'build', startPlanes: { A: [1, 0, 0, 16], B: [0, 1, 0, 0], C: [0, 0, 1, 3] } },
++    { mode: 'build', startPlanes: [[1, 0, 0, 1], [0, 1, 0, 0]] },
++    {},
++  ];
++  for (const question of questions) assert.deepEqual(rule.opening(question, 'build').planes, buildStartOf(question), JSON.stringify(question));
++  assert.equal(rule.opening(TURN, 'turn'), null);
++});
++
++test('Build it: the planes as they opened are blank; one number changed is an answer', () => {
++  const blank = (question, planes) => workIsBlank({ rule, question, mode: 'build', work: { planes } });
++  assert.equal(blank(BUILD, [[1, 0, 1, 2], [0, 1, 0, 0], [0, 0, 1, 3]]), true);
++  assert.equal(blank(BUILD, [[1, 0, 1, 2], [0, 1, 0, 0], [0, 0, 1, 4]]), false);
++  assert.equal(blank(BUILD, [[1, 0, 1, 2], [0, 1, 0, 1], [0, 0, 1, 3]]), false);
++  assert.equal(blank({ mode: 'build' }, FLOORS), true);
++  assert.equal(blank({ mode: 'build' }, [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]), false);
++  // The same planes in another order are a change the student made.
++  assert.equal(blank({ mode: 'build' }, [FLOORS[1], FLOORS[0], FLOORS[2]]), false);
++  assert.equal(workIsBlank({ rule, question: BUILD, mode: 'build', work: null }), true);
++  assert.equal(workIsBlank({ rule, question: BUILD, mode: 'build', work: {} }), true);
++});
++
++test('Turn the planes: no moves is blank; one move is an answer, legal or not', () => {
++  const blank = (moves) => workIsBlank({ rule, question: TURN, mode: 'turn', work: { moves } });
++  assert.equal(blank([]), true);
++  assert.equal(blank([{ type: 'add', target: 1, source: 0, k: -2 }]), false);
++  assert.equal(blank([{ type: 'scale', target: 0, k: 0 }]), false);
++  assert.equal(workIsBlank({ rule, question: TURN, mode: 'turn', work: null }), true);
++});
+-- 
+2.43.0
+
+
+From 73d75c1fd69385ed0ab1c1367c8b8edc577c3292 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:47:42 +0000
+Subject: [PATCH 2/2] PLANE-SPACE-6-SERVER: switch-ledger records and the
+ lane's notes
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/serverGrading/declarations/planeSpace.mjs.json   | 4 +++-
+ docs/plans/switch-ledger/notes/build-plane-space.md         | 6 ++++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+index c7a54e4d5..900e817a6 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"abf5f9dcf9e71cb8","at":"+1,43 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"294c0c24e24a878f","at":"+64","box":"b","what":"PLANE-SPACE-6-SERVER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. This hunk: +      blank: planeSpaceBlankRule(), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"abf5f9dcf9e71cb8","at":"+1,43 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e2f7c5256c5b84d2","at":"+24,30","box":"b","what":"PLANE-SPACE-6-SERVER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. This hunk: +const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]]; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index cef2815c3..637d440ea 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -51,3 +51,9 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
+ - `planeSpaceMath.mjs` reads a question's planes named A, B, C (the form Firestore can store) as well as listed; `PlaneSpace.jsx` and its CSS gain the teacher's note; the loader's sample question uses the named form. All behind the switched loader.
+ - Off is proved two ways: `tests/platform/planeSpaceTeacherSideOff.test.mjs` (a lesson with the block compiles, stores and passes Pre-Flight exactly as the same lesson without it), and the two-build comparison (783 files, no difference from main).
+ - Recorded against PLANE-SPACE-4-FIT's last commit.
++
++## PLANE-SPACE-6-SERVER: the blank rule on the declaration
++
++- `functions/shared/serverGrading/declarations/planeSpace.mjs` gains the `blank` rule and the few lines that read a question's opening planes. The declaration is still built on first use and called only inside the switched registration, so an off build drops all of it. Checked again by the two-build comparison.
++- The rest of the patch is tests (the emulator suites and `tests/tools/planeSpaceBlank.test.mjs`).
++- Recorded against PLANE-SPACE-5-TEACHER's tree. The lesson commits that sit between them on the branch change no file under `src/` or `functions/`.
+-- 
+2.43.0
+

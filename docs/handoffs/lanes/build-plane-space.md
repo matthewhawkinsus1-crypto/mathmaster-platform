@@ -18,15 +18,16 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 ## The patches
 
 
-| Patch | Applies onto | Last commit on the branch | Tree after | sha256 of the file | Commits | Full platform suite on that tree |
+| Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
-| `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` | `44bf2ffac3cc1dec7b088f35ef34fd4c67df63e7` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | not run yet |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` (`44bf2ffac3cc`) | `c23c7e35273332576005bb2d75d872945b1c72d8` | `759a6b7b08844056306cff9c38cda65683e100f9` | `4d8992aab572d67fefe8591ec0f70c0c54583bba680c541bfe323bc5362b875b` | 3 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` (`c23c7e352733`) | `e16b6aee60127c50f9d87a48e78382a3b7056177` | `c486077da8f794a530622f881471ec7cdf927b6b` | `87732ed492aa0fbe60af17a8ed09d5231f3ea37aa7d2bd24ec2346dd5085c3fa` | 2 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` (`e16b6aee6012`) | `eee58c04d94d5cbb2881e4520a20611387a4be62` | `511fc23b76fcc9c8681ded07ce6d6d2dbff5797f` | `f94f27a7e0a46aec00ab2d0c25bf101a3e6a92ed058c912483889a7acea1d272` | 3 | not run yet |
-| `PLANE-SPACE-5-TEACHER.patch` | `PLANE-SPACE-4-FIT` (`eee58c04d94d`) | `daba40ced2868b48daeae63e8667cba09be86dcc` | `5f6308fc732a1a93bba09895a6a5f7be3267dea3` | `a37e5df0a2ffff5f4dd304a9ee0f3d2d25e84c245b167af06b7f5fdef3e23ad2` | 2 | not run yet |
+| `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` | `759a6b7b08844056306cff9c38cda65683e100f9` | `4d8992aab572d67fefe8591ec0f70c0c54583bba680c541bfe323bc5362b875b` | 3 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `c486077da8f794a530622f881471ec7cdf927b6b` | `87732ed492aa0fbe60af17a8ed09d5231f3ea37aa7d2bd24ec2346dd5085c3fa` | 2 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `511fc23b76fcc9c8681ded07ce6d6d2dbff5797f` | `f94f27a7e0a46aec00ab2d0c25bf101a3e6a92ed058c912483889a7acea1d272` | 3 | not run yet |
+| `PLANE-SPACE-5-TEACHER.patch` | `PLANE-SPACE-4-FIT` | `eee58c04d..daba40ced` | `5f6308fc732a1a93bba09895a6a5f7be3267dea3` | `a37e5df0a2ffff5f4dd304a9ee0f3d2d25e84c245b167af06b7f5fdef3e23ad2` | 2 | not run yet |
+| `PLANE-SPACE-6-SERVER.patch` | `PLANE-SPACE-5-TEACHER` | `62513438b..73d75c1fd` | `b655d53229175d4cec532c8aa370f25bbeb081d9` | `f1c33935204d7f7b07eb21292edc3092e900b87411d0eb214dea54ab7bdf3103` | 2 | not run yet |
 
-Patches 1 to 5 are the tool. Patch 6 is the lesson and can be left out: the tool lands without it.
+Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, is provisional, and can be left out: the tool lands without it.
 
 ## How the switch keeps it off
 
@@ -41,34 +42,50 @@ With the switch on (measured on a build made for the purpose, never shipped): th
 No file of today's planes tool (the Systems Workspace's 3D model) is touched, and nothing in `CoordinatePlane.jsx` or the Transformations Lab.
 
 - Patch 1, one switched line or block each: `functions/shared/learningDesignSwitches.mjs`, `vite.config.js`, `src/tools/toolCatalog.js`, `toolRegistry.js`, `toolCapabilities.js`, `toolSchemas.js`, `toolStatePersistence.js`, `workViewInventory.js`, `src/platform/mobile/mobileToolProfiles.js`, `src/dev/MathToolsLab.jsx`, `functions/shared/questionValue.mjs`, `functions/shared/serverGrading/gradingManifest.mjs`, `functions/shared/serverGrading/toolGraders.mjs`, `functions/shared/submissionIngestion.mjs`, and a row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`.
-- Patch 5, one switched line or block each: `src/platform/contract/authoringIntentV5Core.js` (two places), `src/platform/preflight/assignmentV5PreflightModel.js`, `functions/shared/responseInspectorView.mjs`.
-- Patch 6: `docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json`.
+- Patch 5, agreed by the integrator, one switched line or block each (line numbers as on the branch's tip):
+  - `src/platform/contract/authoringIntentV5Core.js`: line 28 (the import); lines 1205 to 1209 (a question with a `planeSpace` block goes to the tool); lines 2461 to 2466 (the block is compiled to the tool's question).
+  - `src/platform/preflight/assignmentV5PreflightModel.js`: lines 35 and 36 (two imports); lines 321 to 323 (the Plane Space check joins Pre-Flight).
+  - `functions/shared/responseInspectorView.mjs`: lines 37 and 38 (two imports); lines 574 to 577 (View Student Work reads the work as equations and moves).
+- Patch 7: `docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json`.
 
 Everything else is a new file.
 
 ## What the lesson patch does
 
+It is provisional: cut on main, and to be cut again on the content fixes lane's tree when the integrator names it.
+
 Of the lesson's four multiple-choice plane questions:
 
 - Classwork 1 carries a `planeSpace` block for Build it (three stacked planes to bring to exactly one point).
 - Practice 4 carries one for Turn the planes, on the system the question always had. Its one solution is (1, 2, −1), inside the picture. A student can finish it in eight moves.
-- Classwork 3 and the exit ticket's second question stay as written reflection. The right option is now third on one and second on the other.
+- Classwork 3 and the exit ticket's second question stay as written reflection. This patch does not touch them: moving their right option off first place is the content fixes lane's change.
 
-The blocks are read only while the switch is on. With it off the lesson compiles to exactly what it did before, apart from the order of those two option lists.
+The blocks are read only while the switch is on. With it off the lesson compiles to exactly what it did before.
 
 Three things to know:
 
 1. **Turning the switch on does not change lessons already saved.** A lesson imported while the switch is off is stored with the multiple-choice questions. After the switch is turned on, the lesson has to be imported again for the two questions to become Plane Space. Assignments already given to a class stay as they are.
-2. **While the switch is off, classwork 1 and practice 4 are still multiple choice with the right option first.** The decision named only the two that stay. Moving the right option on these two as well is a two-line change if wanted.
+2. **While the switch is off, classwork 1 and practice 4 are still multiple choice.** Where their right option sits is whatever the content fixes lane leaves.
 3. **A stored question names its planes A, B and C** (`{ "A": [2, 3, -1, 9], "B": [...], "C": [...] }`), because the database cannot hold a list inside a list. Pre-Flight refuses planes written as a list of lists and says why.
+
+## The grading function, and a blank answer
+
+Patch 6 runs the real `ingestStudentSubmissions` function on the Firestore emulator, against an assignment stored the way a lesson is.
+
+- Switch on: a build that meets in one point is recorded correct, and so is a quite different one; a build that shares a line is recorded as a wrong try. Eight legal moves that leave x, y and z alone are recorded correct. A verdict sent by the browser is ignored. A made-up system sent by the browser is ignored: the server replays on the stored one. A move that is not legal, or stopping early, is a wrong try. A wrong try followed by a right one ends correct.
+- Switch off, as it ships: the same right answers are held for the teacher (`needs-review`, reason `plane-space-off`) and nothing is recorded.
+
+**What a blank Plane Space answer is.** Build it: the three planes exactly as the question opened them. Turn the planes: no moves. The tool's declaration carries this as `blank: { ignore: [], opening }` in the shape the blank-submit lane's `blankWork.mjs` reads. That module is not on main at this base, so nothing reads the key yet. It was tried against that lane's own module: opening planes blank, one number changed not blank, no moves blank, one move not blank.
+
+Until that lane's patch lands, the screen stops a blank Submit ("Nothing has been moved yet") but the server does not: an untouched build or an empty list of moves sent straight to the server is marked wrong and uses a try. The emulator test shows this.
 
 ## How each patch was checked
 
-For every patch, on a clean checkout of its last commit: lint; all of `tests/tools`; the full platform suite; the off build compared with main's; the first-load budget, off and on; the Firebase hosting build; the functions manifest against main; the writing check; the theme-colour audit; the switch ledger. The exact output is at the end of this page.
+For every patch, on a clean checkout of the tree it leaves: lint; all of `tests/tools`; the full platform suite; the off build compared with main's; the first-load budget, off and on; the Firebase hosting build; the functions manifest against main; the writing check; the theme-colour audit; the switch ledger; and from patch 6 on, the emulator suites. The exact output is at the end of this page.
 
 The switch ledger: each patch's records are keyed against the patch before it, which is the tree it lands on. Checked with `node scripts/switch-ledger.mjs --base <patch before> --head <this patch>`; every hunk has a box.
 
-Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (79 tests by patch 6). For the lesson, the tests were run against the lesson as it was and six failed.
+Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (88 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
 
 In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item mounted through the app's own question engine):
 
@@ -84,7 +101,7 @@ All four pass on the final tree.
 - **A real Chromebook.** Everything was run in desktop Chromium at 1366 by 768.
 - **A screen reader.** The names, roles, the live region and the picture's text alternative were checked as the browser exposes them. Nobody listened to it with ChromeVox, NVDA or VoiceOver.
 - **The real signed-in app.** The browser checks mount the question through the app's question engine, with a copy of the assignment screen's bars built from the app's own class names. They do not sign in, load an assignment from the database, or call a deployed function.
-- **The grading function as deployed.** The grader was run as the shared module the server calls. It was not run through the Functions emulator.
+- **The grading function as deployed.** The real function was run in the test process against the Firestore emulator (patch 6). It was not deployed, and not called over the network from a browser.
 - **The teacher's screens in a browser.** Pre-Flight and View Student Work were tested as the data those screens draw. The screens themselves were not opened with a Plane Space item.
 - **Firestore rules tests** (`npm run test:rules`). Not run. No rules file is changed.
 - **Printing** a Plane Space question, a phone or a touch screen, and any browser other than Chromium.
@@ -135,7 +152,11 @@ The gates for this patch have not finished yet. This page is updated when they d
 
 The gates for this patch have not finished yet. This page is updated when they do.
 
-### PLANE-SPACE-6-LESSON
+### PLANE-SPACE-6-SERVER
+
+The gates for this patch have not finished yet. This page is updated when they do.
+
+### PLANE-SPACE-7-LESSON
 
 The gates for this patch have not finished yet. This page is updated when they do.
 
