@@ -9,13 +9,13 @@ Eight patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merg
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
 | MOVING-BACK | the patch above | the same switch, off | No. Back stops Play; CI runs the moving checks. |
 | NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
+| NOTES-TESTS | the patch above | nothing | No. Three more tests for the notes, asked for by audit six. |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
-| NOTES-TESTS | NOTES-CLOZE, or the patch above | nothing | No. Three more tests for the notes, asked for by audit six. |
 | TIPS-RENAME | `main`, alone | **no switch** | **Merged** on 22 December (#894). |
 
 Order: top to bottom. MOVING-BACK answers audit six and must be in before `MOVING_EXPLANATIONS` is turned on: without it, Back pressed while an example plays is undone two seconds later. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way.
 
-The mastery patches (`claude/lane-mastered-needs-right`) touch the same lines of `vite.config.js`, the switch table and `learningDesignSwitches.mjs.json`. Whichever lands second is cut again, keeping both sides.
+The mastery patches (`claude/lane-mastered-needs-right`) touch the same lines of `vite.config.js`, the switch table and `learningDesignSwitches.mjs.json`. The integrator ruled that these patches land first and that lane cuts again.
 
 Raised by audit six, optional, not done: no test notices if a graph step shows its "Why" twice.
 
@@ -74,8 +74,8 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | ledger 0, lint 0, build 0, first load 0, suite 0: 22050 pass, 0 fail, 2 skipped |
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | **running, not finished** |
 | NOTES-CLOZE | `73ce11fe029572c7da78a32ee97c862850f9413e61007c032c60ddec7addf107` | `2ee0c2ef683974472c23076ec2a1ab85a7d3fa66` | **running, not finished** |
-| PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `3ec99e4f0940d4be3429c92dc8749a73d23d4d4d` | **running, not finished** |
-| NOTES-TESTS | `f02c6e685aba20c0c10641cc8b4ffb84b034c4b00ec390261209e3993fac65c1` | `c00981bc811a35f4b613ca9db6d8d801c88a93a3` | **running, not finished** |
+| NOTES-TESTS | `f02c6e685aba20c0c10641cc8b4ffb84b034c4b00ec390261209e3993fac65c1` | `8a52a674329148d5ea1c1140c662d04a27d3fa10` | **running, not finished** |
+| PLATFORM-WORDS | `60b7e5f1a66ed491029125d30a67f0e85f6de9b278d20f542c8834a611826377` | `c00981bc811a35f4b613ca9db6d8d801c88a93a3` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
