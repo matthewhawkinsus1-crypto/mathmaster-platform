@@ -25,8 +25,18 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | 6 | `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` | `70db2bdd62dea7844e1e9149750d0a575492625b` | exit 0 | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
 | 7 | `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` | `55bf6d29ca5471a225a22a9eaacff4e4fb231a43` | exit 0 | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
 
-**Gates on the final tree there:** started 16:07 UTC; results below when done. (The run on `d542afea`, started 15:13, was stopped at 16:02 when the target moved. Until then: lint, manifest, build, budget, first load, platform 22,188 pass and 0 fail, rules and boundaries all exit 0; isolation and challenge-finish did not run to the end.)
-<!-- 53CB-GATES -->
+**Gates on the final tree there** (16:07 to 17:04 UTC, one at a time, each command's own exit code): **every one exit 0**, table below. (The run on `d542afea`, started 15:13, was stopped at 16:02 when the target moved. Until then: lint, manifest, build, budget, first load, platform 22,188 pass and 0 fail, rules and boundaries all exit 0; isolation and challenge-finish did not run to the end.)
+
+| Gate on `53cb8403` + the seven | Result |
+| --- | --- |
+| lint; build; first-load budget | exit 0 each; budget within baseline |
+| functions manifest | exit 0; 280 = 280, every definition identical |
+| first load vs `53cb8403` | exit 0; raw +0 on all three pages, 0 files differ with hashes normalised; gzip −8 / −37 / −44 |
+| platform suite | exit 0; 22,191 tests, 22,188 pass, 0 fail, 3 skipped |
+| rules | exit 0; 439 of 439 |
+| callable boundaries | exit 0; 101 of 101 |
+| callable isolation | exit 0; 5 of 5 |
+| challenge-finish | exit 0; 682 of 682 |
 
 ## For the student-view-places lane
 
@@ -42,7 +52,7 @@ For the integrator's lane `claude/lane-student-view-places`. **Slice 5 is PARKED
 5. **The seeded question:** the harness's fixture has none the solver accepts. The driver `solverSupportNewStudentView.mjs` puts one in through `window.__mmHarnessStore`: a `multiAnswer` item, standard A.5A, "What value of w makes the equation 3(w + 3) = 2(w − 8) true?", one number box, and `toolPolicy.solverSupport: true` on the lesson.
 6. **The viewer must be a student** (`&as=student&studentId=910003&studentView=new`). A teacher's preview never draws the new view, and it gives the question no course, so the solver is refused there.
 
-**What the draft driver showed on `53cb8403` + the seven + slice 5:** the button, Start, one move, Close and Submit work and can be reached in Classwork and Practice on a phone and a laptop, and on the phone for the student with every accommodation. No button with the setting or the district off. The DOL case is not proven yet: its seeding is being fixed.
+**What the draft driver showed on `53cb8403` + the seven + slice 5:** the button, Start, one move, Close and Submit work and can be reached in Classwork and Practice on a phone and a laptop, and on the phone for the student with every accommodation. No button with the setting off, with the district off, or on an open, unanswered DOL. Driver exit 0, 8 of 8 cases. (An earlier pass of the DOL case was hollow: that DOL was already finished, and a finished question never shows the button. The driver now clears the work and asserts that the question is open.) It does not show the attempt recorded as supported: the harness's server passes no district switch.
 
 **What slice 5's source does not have yet:** the plan's later rulings. It still offers the button only where the prompt itself holds an equation (11 built-in questions, not the plan's 16), and it has neither of the two kept rules (`promptHoldsInequality`, `promptUsesCarriedGraph`); those come with the 16.
 
@@ -92,6 +102,9 @@ Raise only; nothing here is fixed by this lane. Seen in the harness on `d542afea
 | A question on a phone in the new view (`?studentView=new`, 390x844) | Two bars stacked at the bottom, tools and Submit over the places bar, about 124 px, with the navy bar and the task pinned above | A little over half the screen is left for the work | Every phone student, once the new view is on |
 | A number answer box (any question) | The placeholder "-7" sits in the box in large type, under a line that already says "For example -7" | It can be taken for an answer already typed | Every student |
 | Pre-Flight, "Tips by section" | "Tips should teach the mathematics, not narrate the interface… tool/workflow-aware tips" | It reads as a note to the builders, not help for a teacher | Every teacher creating an assignment with Classwork or Practice |
+| A DOL question on a phone (new view, 390x844) | "Show progress" drops onto a row of its own under the back and next buttons | A lone button on an empty row looks like a layout slip, and it takes space from the question | Phone students, where the section's name is long |
+| A question on a phone, when a reminder appears ("Warm-Up is active — start now"), with accommodations on | The reminder covers the question's text | The student cannot read the task until they close it | Phone students while a timed section is open |
+| The end of a one-question DOL | "You completed all 1 Exit ticket (DOL) question." | The sentence is built for many questions | Every student with a one-question DOL |
 | Ours, not opened: "Solve it step by step" under the answer box (slice 5) | A grey button with the browser's own bevel, beside the platform's rounded blue ones; the equation box has a bevelled edge too | It looks unstyled | Students, once the solver is on |
 | Ours, not opened: the solver's panel just after it opens (slice 5) | Phone: the equation box is at the bottom edge and Start is below it. Laptop: the tools bar covers part of the row with Start | The next step is hidden at the moment it is needed | Students, once the solver is on |
 | Ours, not opened: Pre-Flight, "Tools for this assignment" (slice 4) | One checkbox followed by a paragraph of five sentences | Too much to read for one switch | Teachers, once the solver is on |
@@ -1076,6 +1089,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 17:08 UTC: DELIVERED on main `53cb8403`: every gate exit 0 on the seven patches; the draft new-student-view check passes 8 of 8 with slice 5's parked source. HOLDING for the audit of cut 4's delta and the integrator's word on slice 5.
 - 2026-12-22 16:07 UTC: the seven patches apply unchanged on `53cb8403`; full gates running there since 16:07. The section "For the student-view-places lane" is written. The owner's priority for the break: what a visiting coordinator or teacher meets first. Next: gate results, the draft driver's DOL case, one report to the lead.
 - 2026-12-22 15:42 UTC: the audit confirmed the re-stack on `c874fbe1`; the pin's fourth name (E1) recorded. Gates on `d542afea` still running.
 - 2026-12-22 15:13 UTC: cut 4 re-cut for `d542afea` and published (first section); full gates running there. Next: write the results in that section, report to the lead; then the tests-only draft of the new-student-view check.

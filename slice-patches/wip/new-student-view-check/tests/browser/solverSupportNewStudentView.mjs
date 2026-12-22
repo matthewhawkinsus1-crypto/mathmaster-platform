@@ -58,7 +58,7 @@ const open = async ({ device, student = '910003', section = 'classwork', setting
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&questions=real&studentView=new&district=${district}`, { timeout: 180000 });
   await page.getByText('Log Out').first().waitFor({ state: 'attached', timeout: 180000 });
-  const seeded = await page.evaluate(({ lesson, role, on }) => {
+  const seeded = await page.evaluate(({ lesson, role, on, id }) => {
     const store = window.__mmHarnessStore;
     const stored = store.get(lesson);
     // Only the section under test is left, so the lesson opens on it.
@@ -72,8 +72,15 @@ const open = async ({ device, student = '910003', section = 'classwork', setting
     }));
     // The DOL opens only near the end of class: with no class window it is open now.
     store.update(lesson, { sections, dol: { enabled: false }, toolPolicy: { ...stored.toolPolicy, ...(on ? { solverSupport: true } : {}) } });
+    // Nobody has worked it: a finished question never shows the button, so it would prove nothing.
+    const grades = `grades/${id}`;
+    const record = store.get(grades);
+    if (record) {
+      const { [lesson.split('/')[1]]: _worked, ...rest } = record.gradesByAssignment || {};
+      store.set(grades, { ...record, gradesByAssignment: rest });
+    }
     return sections.length;
-  }, { lesson: LESSON, role: section, on: setting });
+  }, { lesson: LESSON, role: section, on: setting, id: student });
   assert.equal(seeded, 1, `the lesson has one ${section} section`);
   await page.waitForTimeout(800);
   // Home offers no Start for a lesson that is only a DOL: it is opened by its own address.
@@ -136,6 +143,7 @@ for (const [name, options] of [['the setting off', { setting: false }], ['the di
   await page.waitForTimeout(1500);
   if (options.section === 'dol') assert.match(await page.locator('body').innerText(), /\bDOL\b|exit ticket/i, `${name}: the DOL question is open`);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `none-${name.replaceAll(' ', '-')}.png`) });
+  assert.match(await page.locator('.mathmaster-bar-submit').first().innerText(), /1 of \d|only try/, `${name}: the question is open and unanswered`);
   assert.equal(await button(page).count(), 0, `${name}: no button`);
   await close();
   console.log(`✓ no button: ${name}`);
