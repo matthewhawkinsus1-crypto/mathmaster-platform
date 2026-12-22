@@ -189,3 +189,19 @@ There are no task queues.
 ## Not checked
 
 The live console (alerts, backups, indexes, logs, quotas); how many classes and students the live district has; Google API latency; the browser app run by hand; `closeOverdueLiveChallengeRounds` and the TEAMS extension in depth; `functions-path-admin`; the security policy drafts.
+
+## Known gap found while fixing the weekly job
+
+With `stampNewWrites` on and `scopeJobWalks` off, the weekly job's pass for one
+district keeps another district's run record stamped with its own district. The
+other pass is then refused that record. Since WEEKLY-PATH-FAILS-LOUD the job ends
+as a failure there; before it, it logged the refusal and reported success. The
+district jobs suite pins this as today's behaviour, not as wanted behaviour.
+
+**Can the rollout pass through that state?** Through the switch settings, yes:
+`docs/plans/2026-12-14-january-switch-order.md` turns `stampNewWrites` on in the
+break (F 22) and `scopeJobWalks` on at step 4a. The wrong stamp needs a second
+district's records, which that plan writes only at step 8. So it is harmless as
+long as step 4a is done before step 8. The plan's table was read; nothing was run
+against a project, and whether anything refuses a step 8 taken before 4a was not
+checked.

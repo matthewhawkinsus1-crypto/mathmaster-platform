@@ -1,8 +1,8 @@
-From 1014ace866bc952eaaba3de956b6302c55cdea32 Mon Sep 17 00:00:00 2001
+From ea78ccf3439ec3c5545c301b83f9f5ac30747b8a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:10:52 +0000
-Subject: [PATCH] Runbooks: restore one student, roll back a release, and the
- incident steps
+Subject: [PATCH 1/3] Runbooks: restore one student, roll back a release, and
+ the incident steps
 
 Each step is marked RUN or NOT RUN. The restore copy-back was run on the
 emulator; nothing has been run against a real project.
@@ -297,6 +297,128 @@ index 000000000..054c5dbf4
 +
 +Do steps 1 to 3 once on a quiet evening, rolling back one small release and
 +forward again, and write the date and the time it took here.
+-- 
+2.43.0
+
+
+From a0cd34556229285e12ae37e36bde1bd20b092ca0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:43:55 +0000
+Subject: [PATCH 2/3] Restore runbook: keep the record outside the clone; say
+ what is not restored
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/runbooks/restore-one-student.md | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/docs/runbooks/restore-one-student.md b/docs/runbooks/restore-one-student.md
+index 04fdda8bd..ac1417a8a 100644
+--- a/docs/runbooks/restore-one-student.md
++++ b/docs/runbooks/restore-one-student.md
+@@ -42,6 +42,8 @@ Save this as `functions/restore-one.cjs` (do not commit it):
+ ```js
+ // node restore-one.cjs PROJECT_ID SCRATCH_DB STUDENT_ID ASSIGNMENT_ID [--write]
+ const fs = require("node:fs");
++const os = require("node:os");
++const path = require("node:path");
+ const { initializeApp } = require("firebase-admin/app");
+ const { getFirestore, FieldPath } = require("firebase-admin/firestore");
+ 
+@@ -64,7 +66,8 @@ const read = async (db) => ({
+   whole.forEach((path, index) => console.log(path, "then:", Boolean(before.documents[index]), "now:", Boolean(now.documents[index])));
+   if (mode !== "--write") return console.log("Nothing written. Add --write to restore.");
+   if (!before.grade) throw new Error("The copy holds no record for this assignment; nothing written.");
+-  const saved = `before-restore-${studentId}-${assignmentId}-${Date.now()}.json`;
++  // Outside the clone: a student record must never sit where it could be committed or deployed.
++  const saved = path.join(os.homedir(), `before-restore-${studentId}-${assignmentId}-${Date.now()}.json`);
+   fs.writeFileSync(saved, JSON.stringify(now, null, 2));
+   await live.doc(gradePath).update(new FieldPath("gradesByAssignment", assignmentId), before.grade);
+   for (let index = 0; index < whole.length; index += 1) {
+@@ -95,11 +98,18 @@ holds what was there (for reading, not for loading back). Writing the grade
+ record runs the grade triggers, so a linked Google Classroom column is updated
+ (NOT RUN). Then open the assignment in the teacher view and check it (NOT RUN).
+ 
++**Not restored.** The grade record's other entries for this assignment are left
++as they are now: `sectionRecoveryByAssignment`, `dolGradesByAssignment`,
++`classworkGradesByAssignment`, `teacherGradeOverridesByAssignment` and
++`supportUsageByAssignment`. So is the Recovery draft,
++`studentWorkspaceDrafts/STUDENT_ID__ASSIGNMENT_ID-recovery`. If one of those is
++what was lost, this script does not bring it back.
++
+ ## 6. Delete the copy and the files (NOT RUN)
+ 
+ ```bash
+ gcloud firestore databases delete --database=restore-scratch
+-rm functions/restore-one.cjs functions/before-restore-*.json
++rm functions/restore-one.cjs ~/before-restore-*.json
+ ```
+ 
+ Both the copy and the files hold student records. Note the date, the student ID
+-- 
+2.43.0
+
+
+From 58cfa9419c82f3deb275a04d4578f743ba79b93e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:02:38 +0000
+Subject: [PATCH 3/3] Restore runbook: one batch, close the assignment first;
+ name the rollback's rules command as the exception
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/runbooks/restore-one-student.md | 15 +++++++++++----
+ docs/runbooks/rollback.md            |  4 ++++
+ 2 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/docs/runbooks/restore-one-student.md b/docs/runbooks/restore-one-student.md
+index ac1417a8a..4066fe8c7 100644
+--- a/docs/runbooks/restore-one-student.md
++++ b/docs/runbooks/restore-one-student.md
+@@ -69,10 +69,13 @@ const read = async (db) => ({
+   // Outside the clone: a student record must never sit where it could be committed or deployed.
+   const saved = path.join(os.homedir(), `before-restore-${studentId}-${assignmentId}-${Date.now()}.json`);
+   fs.writeFileSync(saved, JSON.stringify(now, null, 2));
+-  await live.doc(gradePath).update(new FieldPath("gradesByAssignment", assignmentId), before.grade);
+-  for (let index = 0; index < whole.length; index += 1) {
+-    if (before.documents[index]) await live.doc(whole[index]).set(before.documents[index]);
+-  }
++  // One batch, as functions/lib/gradeDetailStore.js writes: a stop partway would leave a grade without its answers.
++  const batch = live.batch();
++  batch.update(live.doc(gradePath), new FieldPath("gradesByAssignment", assignmentId), before.grade);
++  whole.forEach((target, index) => {
++    if (before.documents[index]) batch.set(live.doc(target), before.documents[index]);
++  });
++  await batch.commit();
+   console.log("Restored. What was there is in", saved);
+ })().catch((error) => { console.error(error.message); process.exitCode = 1; });
+ ```
+@@ -88,6 +91,10 @@ If "then" is not better than "now", pick an earlier time and go back to step 2
+ 
+ ## 5. Restore (RUN on the emulator)
+ 
++First ask the student to close this assignment on every device, and keep it
++closed until you have checked the result: an open page can save its own copy
++over what you restore (NOT RUN).
++
+ ```bash
+ (cd functions && node restore-one.cjs PROJECT_ID restore-scratch STUDENT_ID ASSIGNMENT_ID --write)
+ ```
+diff --git a/docs/runbooks/rollback.md b/docs/runbooks/rollback.md
+index 054c5dbf4..cf7166da4 100644
+--- a/docs/runbooks/rollback.md
++++ b/docs/runbooks/rollback.md
+@@ -49,6 +49,10 @@ A function the bad release added keeps running. Delete it only if it must stop:
+ 
+ Only together with the website: a newer client may need what newer rules allow.
+ 
++AGENTS.md says never to deploy rules by a raw `firebase deploy` command. A
++rollback is the one exception: this is the command the release tool's own
++rollback printout (`rollbackSteps`) gives.
++
+ ```bash
+ git checkout GOOD_SHA -- firestore.rules
+ npx firebase deploy --only firestore:rules --project PROJECT_ID
 -- 
 2.43.0
 

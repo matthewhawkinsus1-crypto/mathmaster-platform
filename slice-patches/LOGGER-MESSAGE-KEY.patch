@@ -1,7 +1,7 @@
-From 3af7d550e616750b15df2033ad68707e6d124485 Mon Sep 17 00:00:00 2001
+From 60721234c90f954a0d2493d61e9439b31a8b6670 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:04:18 +0000
-Subject: [PATCH 1/3] Server logs keep the failure reason: no `message` field
+Subject: [PATCH 1/5] Server logs keep the failure reason: no `message` field
  beside a logger's text
 
 firebase-functions sets `message` from a call's text, so a `message` field in
@@ -33,10 +33,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
  create mode 100644 tests/platform/loggerMessageKey.test.mjs
 
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index f587d4ed2..f278cb19b 100644
+index bbca8c969..d87409155 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
-@@ -1050,7 +1050,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+@@ -1051,7 +1051,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
        studentId,
        classId: membership.classId,
        code: error?.code || null,
@@ -45,7 +45,7 @@ index f587d4ed2..f278cb19b 100644
        stack: error?.stack || null,
      });
      throw new HttpsError(
-@@ -1644,7 +1644,7 @@ function translateStudentControlsError(error) {
+@@ -1645,7 +1645,7 @@ function translateStudentControlsError(error) {
      return new HttpsError(code, error.message, error.detail || undefined);
    }
    if (error instanceof HttpsError) return error;
@@ -54,7 +54,7 @@ index f587d4ed2..f278cb19b 100644
    return new HttpsError("internal", "That change could not be saved. Nothing was changed; try again.");
  }
  
-@@ -3354,7 +3354,7 @@ async function inviteStudentToClassLiveChallengeSafely(db, studentId) {
+@@ -3371,7 +3371,7 @@ async function inviteStudentToClassLiveChallengeSafely(db, studentId) {
      if (outcome.invited) logger.info("liveChallenge.lateInvite", { roomId: outcome.roomId, status: outcome.status });
      return outcome;
    } catch (error) {
@@ -63,7 +63,7 @@ index f587d4ed2..f278cb19b 100644
      return { invited: false, reason: "failed" };
    }
  }
-@@ -3389,7 +3389,7 @@ async function inviteStudentsToClassLiveChallengeSafely(db, moved) {
+@@ -3406,7 +3406,7 @@ async function inviteStudentsToClassLiveChallengeSafely(db, moved) {
      if (summary.invited || summary.notReached) logger.info("liveChallenge.bulkLateInvite", summary);
      return summary;
    } catch (error) {
@@ -72,7 +72,7 @@ index f587d4ed2..f278cb19b 100644
      return { considered: 0, invited: 0, notReached: 0, failed: true };
    }
  }
-@@ -4058,7 +4058,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+@@ -4091,7 +4091,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
      });
    } catch (error) {
      if (error instanceof HttpsError) throw error;
@@ -81,7 +81,7 @@ index f587d4ed2..f278cb19b 100644
      throw new HttpsError("internal", "The two accounts could not be combined, and nothing was changed. The server logged the exact cause.");
    }
  
-@@ -4068,7 +4068,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+@@ -4101,7 +4101,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
    try {
      afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef });
    } catch (error) {
@@ -91,10 +91,10 @@ index f587d4ed2..f278cb19b 100644
    }
    return {
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index 165a8b318..389b413ba 100644
+index e1c3c7d33..682ddd3dc 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
-@@ -171,7 +171,7 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
+@@ -188,7 +188,7 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
      // is waiting on. Record it and let the original failure surface.
      logger.warn("Could not refund an Assignment AI usage reservation", {
        teacherUid,
@@ -103,7 +103,7 @@ index 165a8b318..389b413ba 100644
      });
    }
  }
-@@ -188,7 +188,7 @@ async function recordAssignmentAiFailure(db, entry) {
+@@ -205,7 +205,7 @@ async function recordAssignmentAiFailure(db, entry) {
      }));
    } catch (error) {
      logger.warn("Could not write an Assignment AI failure audit record", {
@@ -112,7 +112,7 @@ index 165a8b318..389b413ba 100644
      });
    }
  }
-@@ -205,7 +205,7 @@ function translateAssignmentAiError(error, context = {}) {
+@@ -222,7 +222,7 @@ function translateAssignmentAiError(error, context = {}) {
        classified: true,
        code: error.code || null,
        httpStatus: error.status || null,
@@ -121,7 +121,7 @@ index 165a8b318..389b413ba 100644
        diagnostics: error.details || null,
      });
      return new HttpsError(
-@@ -219,7 +219,7 @@ function translateAssignmentAiError(error, context = {}) {
+@@ -236,7 +236,7 @@ function translateAssignmentAiError(error, context = {}) {
      ...context,
      classified: false,
      name: error?.name || null,
@@ -130,7 +130,7 @@ index 165a8b318..389b413ba 100644
    });
    if (/OPENAI_API_KEY\s+is not configured/i.test(rawMessage)) {
      return new HttpsError(
-@@ -274,7 +274,7 @@ async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome
+@@ -291,7 +291,7 @@ async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome
        return;
      } catch (error) {
        if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
@@ -139,7 +139,7 @@ index 165a8b318..389b413ba 100644
      }
    }
  }
-@@ -717,7 +717,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
+@@ -739,7 +739,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
        targetAssignmentId,
        uid: request.auth?.uid || null,
        code: error?.code || null,
@@ -148,7 +148,7 @@ index 165a8b318..389b413ba 100644
        stack: String(error?.stack || "").slice(0, 4000),
      });
      throw new HttpsError(
-@@ -1115,7 +1115,7 @@ exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecove
+@@ -1137,7 +1137,7 @@ exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecove
      logger.error("Recovery V2 preview failed", {
        assignmentId,
        uid: request.auth?.uid || null,
@@ -157,7 +157,7 @@ index 165a8b318..389b413ba 100644
        stack: String(error?.stack || "").slice(0, 4000),
      });
      throw new HttpsError("unavailable", "MathMaster could not prepare this Recovery preview. Nothing was changed.", { reason: "recovery-upgrade-preview-failed" });
-@@ -1219,7 +1219,7 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
+@@ -1241,7 +1241,7 @@ exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecovery
      logger.error("Recovery V2 commit failed", {
        assignmentId,
        uid: request.auth?.uid || null,
@@ -166,7 +166,7 @@ index 165a8b318..389b413ba 100644
      });
      throw new HttpsError("failed-precondition", error.message || "MathMaster refused the Recovery upgrade. Nothing was changed.");
    }
-@@ -1344,7 +1344,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
+@@ -1366,7 +1366,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
        assignmentId,
        uid: request.auth?.uid || null,
        code: error?.code || null,
@@ -175,7 +175,7 @@ index 165a8b318..389b413ba 100644
        stack: String(error?.stack || "").slice(0, 4000),
      });
      throw new HttpsError(
-@@ -1820,7 +1820,7 @@ exports.assignmentAiSelfTest = onCall({
+@@ -1859,7 +1859,7 @@ exports.assignmentAiSelfTest = onCall({
      apiKey = readOpenAiApiKey();
    } catch (error) {
      logger.error("Assignment AI self-test could not read the provider credential", {
@@ -184,7 +184,7 @@ index 165a8b318..389b413ba 100644
      });
      return {
        ok: false,
-@@ -1848,7 +1848,7 @@ exports.assignmentAiSelfTest = onCall({
+@@ -1887,7 +1887,7 @@ exports.assignmentAiSelfTest = onCall({
        requestedModel,
        code,
        httpStatus: error?.status || null,
@@ -708,10 +708,10 @@ index 1f4b0a748..271cc8847 100644
      }
    }
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index c92e1df97..d28bd1895 100644
+index 98a1423f1..6e8a8608e 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
-@@ -152,7 +152,7 @@ async function withPathCallableDiagnostics(operation, handler) {
+@@ -154,7 +154,7 @@ async function withPathCallableDiagnostics(operation, handler) {
      const diagnosticId = pathDiagnosticId(operation);
      logger.error("Unexpected My Math Path callable failure", {
        operation, diagnosticId,
@@ -720,7 +720,7 @@ index c92e1df97..d28bd1895 100644
        stack: error?.stack || null,
      });
      throw new HttpsError(
-@@ -1953,7 +1953,7 @@ exports.publishWeeklyPathGrades = onSchedule({
+@@ -2065,7 +2065,7 @@ exports.publishWeeklyPathGrades = onSchedule({
      } catch (error) {
        // One broken class must not stop the rest from being graded.
        logger.error("Weekly Path grade publishing failed for one class", {
@@ -729,7 +729,7 @@ index c92e1df97..d28bd1895 100644
        });
      }
    }
-@@ -2826,7 +2826,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+@@ -2938,7 +2938,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
          sessionId,
          activeDisplayCode,
          bankQuestionId: tentativeQuestion.id,
@@ -738,7 +738,7 @@ index c92e1df97..d28bd1895 100644
        });
        remainingCandidates = remainingCandidates.filter((candidate) => candidate.id !== tentativeQuestion.id);
      }
-@@ -3351,7 +3351,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+@@ -3463,7 +3463,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
        questionNumber: nextSummary.completedQuestions,
        skillCode: activeSkillCode,
        closedAt: now,
@@ -747,7 +747,7 @@ index c92e1df97..d28bd1895 100644
      });
      transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
      answerHistoryInput = {
-@@ -3629,7 +3629,7 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
+@@ -3741,7 +3741,7 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
            now: Date.now(),
          });
        } catch (error) {
@@ -756,7 +756,7 @@ index c92e1df97..d28bd1895 100644
        }
        // Whole, not merged: the pruned weeks map replaces the old one.
        if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument, { stored: historySnapshot }));
-@@ -3681,7 +3681,7 @@ exports.hydrateAssignmentCcmr = onCall({
+@@ -3793,7 +3793,7 @@ exports.hydrateAssignmentCcmr = onCall({
    } catch (error) {
      logger.error("Assignment CCMR bank hydration failed", {
        teacherUid,
@@ -1031,15 +1031,15 @@ index 000000000..cdd5eadc4
 2.43.0
 
 
-From 10e0f35a6145354fd684550e758c4e309e14def7 Mon Sep 17 00:00:00 2001
+From 5331ea23c74111add045577ca9851e5d72e10145 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:04:24 +0000
-Subject: [PATCH 2/3] Switch ledger: the logger field renames are a fix
+Subject: [PATCH 2/5] Switch ledger: the logger field renames are a fix
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
 ---
- .../functions/accountsFunctions.js.json       |  38 ++++++
- .../functions/authoringFunctions.js.json      |  68 ++++++++++
+ .../functions/accountsFunctions.js.json       |   8 +-
+ .../functions/authoringFunctions.js.json      |  13 +-
  .../functions/classroomFunctions.js.json      |  26 ++++
  .../functions/classroomSectionEntry.js.json   |  26 ++++
  .../switch-ledger/functions/entry.js.json     |   8 ++
@@ -1052,13 +1052,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
  .../lib/studentAnswerHistoryStore.js.json     |  14 ++
  .../functions/lib/weeklyPathSync.js.json      |  20 +++
  .../functions/liveChallengeFunctions.js.json  | 122 ++++++++++++++++++
- .../functions/mathPathFunctions.js.json       |  38 ++++++
+ .../functions/mathPathFunctions.js.json       |   8 +-
  .../functions/shared/latePassBonus.mjs.json   |  70 ++++++++--
  .../functions/testCycleFunctions.js.json      |  32 +++++
  .../switch-ledger/notes/review-operations.md  |   9 ++
- 18 files changed, 587 insertions(+), 10 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
- create mode 100644 docs/plans/switch-ledger/functions/authoringFunctions.js.json
+ 18 files changed, 469 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/classroomFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
  create mode 100644 docs/plans/switch-ledger/functions/entry.js.json
@@ -1071,128 +1069,48 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
  create mode 100644 docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/weeklyPathSync.js.json
  create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
- create mode 100644 docs/plans/switch-ledger/functions/mathPathFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/testCycleFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/notes/review-operations.md
 
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-new file mode 100644
-index 000000000..7d4dcb5a5
---- /dev/null
+index 580dcf819..24eb030d9 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -0,0 +1,38 @@
-+[
-+  {
-+    "key": "215eb3e0f009c723",
-+    "at": "+1042",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "48a03a83ecc66cb3",
-+    "at": "+4037",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "9378f6ca7d0ad6b2",
-+    "at": "+1627",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "a4c51750fe66c8bb",
-+    "at": "+3327",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "bdea0e75a0ba1796",
-+    "at": "+3362",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "e2115383d5b99f9a",
-+    "at": "+4027",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  }
-+]
+@@ -13,5 +13,11 @@
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
+-{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
++{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
++{"key":"215eb3e0f009c723","at":"+1042","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"48a03a83ecc66cb3","at":"+4037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9378f6ca7d0ad6b2","at":"+1627","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a4c51750fe66c8bb","at":"+3327","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"bdea0e75a0ba1796","at":"+3362","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e2115383d5b99f9a","at":"+4027","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-new file mode 100644
-index 000000000..772a61216
---- /dev/null
+index ab11e0443..afb30934d 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -0,0 +1,68 @@
-+[
-+  {
-+    "key": "195f40a935290c88",
-+    "at": "+714",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "195f40a935290c88#2",
-+    "at": "+1111",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "195f40a935290c88#3",
-+    "at": "+1214",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "195f40a935290c88#4",
-+    "at": "+1339",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "1d040501e63ef0b3",
-+    "at": "+218",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "65d77d5cc99b86a4",
-+    "at": "+171",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "65d77d5cc99b86a4#2",
-+    "at": "+187",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "65d77d5cc99b86a4#3",
-+    "at": "+1813",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "9b28fba92a5e567e",
-+    "at": "+273",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "c4a3785daf476044",
-+    "at": "+1841",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "deb3c496e3616690",
-+    "at": "+204",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  }
-+]
+@@ -5,5 +5,16 @@
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"195f40a935290c88","at":"+714","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#2","at":"+1111","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#3","at":"+1214","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"195f40a935290c88#4","at":"+1339","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"1d040501e63ef0b3","at":"+218","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4","at":"+171","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4#2","at":"+187","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"65d77d5cc99b86a4#3","at":"+1813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9b28fba92a5e567e","at":"+273","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"c4a3785daf476044","at":"+1841","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"deb3c496e3616690","at":"+204","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 new file mode 100644
 index 000000000..9ba7982f6
@@ -1608,49 +1526,22 @@ index 000000000..676bc2719
 +  }
 +]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-new file mode 100644
-index 000000000..a792841c0
---- /dev/null
+index a021a3743..ba7d38848 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -0,0 +1,38 @@
-+[
-+  {
-+    "key": "074e63a109450edc",
-+    "at": "+1943",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "3e4f2b3fd0ab9b2e",
-+    "at": "+3337",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "a3beeed24b9a2124",
-+    "at": "+153",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "a3beeed24b9a2124#2",
-+    "at": "+3664",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "a4dd3e3179a1be11",
-+    "at": "+2813",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  },
-+  {
-+    "key": "bb5cba7cc6b4ea24",
-+    "at": "+3613",
-+    "box": "d",
-+    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
-+  }
-+]
+@@ -3,5 +3,11 @@
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
 index e4bc10f4e..f576b50b5 100644
 --- a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
@@ -1785,16 +1676,14 @@ index 000000000..2c502033b
 2.43.0
 
 
-From f2dffd1bc8d4fa614716ab947046eb325235d40d Mon Sep 17 00:00:00 2001
+From 633552d09f1ac26b5fa28f19fb7b17665c39b085 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:04:38 +0000
-Subject: [PATCH 3/3] Switch ledger: the records as the tool writes them;
+Subject: [PATCH 3/5] Switch ledger: the records as the tool writes them;
  main's own entries left as they were
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
 ---
- .../functions/accountsFunctions.js.json       |  42 +-----
- .../functions/authoringFunctions.js.json      |  77 ++--------
  .../functions/classroomFunctions.js.json      |  28 +---
  .../functions/classroomSectionEntry.js.json   |  28 +---
  .../switch-ledger/functions/entry.js.json     |   7 +-
@@ -1807,144 +1696,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
  .../lib/studentAnswerHistoryStore.js.json     |  14 +-
  .../functions/lib/weeklyPathSync.js.json      |  21 +--
  .../functions/liveChallengeFunctions.js.json  | 140 +++---------------
- .../functions/mathPathFunctions.js.json       |  42 +-----
  .../functions/shared/latePassBonus.mjs.json   |  70 ++-------
  .../functions/testCycleFunctions.js.json      |  35 +----
- 17 files changed, 91 insertions(+), 546 deletions(-)
+ 14 files changed, 68 insertions(+), 408 deletions(-)
 
-diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 7d4dcb5a5..23a491cd1 100644
---- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-+++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -1,38 +1,8 @@
- [
--  {
--    "key": "215eb3e0f009c723",
--    "at": "+1042",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "48a03a83ecc66cb3",
--    "at": "+4037",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "9378f6ca7d0ad6b2",
--    "at": "+1627",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "a4c51750fe66c8bb",
--    "at": "+3327",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "bdea0e75a0ba1796",
--    "at": "+3362",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "e2115383d5b99f9a",
--    "at": "+4027",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  }
-+{"key":"215eb3e0f009c723","at":"+1042","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"48a03a83ecc66cb3","at":"+4037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"9378f6ca7d0ad6b2","at":"+1627","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"a4c51750fe66c8bb","at":"+3327","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"bdea0e75a0ba1796","at":"+3362","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"e2115383d5b99f9a","at":"+4027","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
- ]
-diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 772a61216..894175bd3 100644
---- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-+++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -1,68 +1,13 @@
- [
--  {
--    "key": "195f40a935290c88",
--    "at": "+714",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "195f40a935290c88#2",
--    "at": "+1111",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "195f40a935290c88#3",
--    "at": "+1214",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "195f40a935290c88#4",
--    "at": "+1339",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "1d040501e63ef0b3",
--    "at": "+218",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "65d77d5cc99b86a4",
--    "at": "+171",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "65d77d5cc99b86a4#2",
--    "at": "+187",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "65d77d5cc99b86a4#3",
--    "at": "+1813",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "9b28fba92a5e567e",
--    "at": "+273",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "c4a3785daf476044",
--    "at": "+1841",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "deb3c496e3616690",
--    "at": "+204",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  }
-+{"key":"195f40a935290c88","at":"+714","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"195f40a935290c88#2","at":"+1111","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"195f40a935290c88#3","at":"+1214","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"195f40a935290c88#4","at":"+1339","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"1d040501e63ef0b3","at":"+218","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"65d77d5cc99b86a4","at":"+171","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"65d77d5cc99b86a4#2","at":"+187","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"65d77d5cc99b86a4#3","at":"+1813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"9b28fba92a5e567e","at":"+273","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"c4a3785daf476044","at":"+1841","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"deb3c496e3616690","at":"+204","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
- ]
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 index 9ba7982f6..760d2e112 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
@@ -2400,55 +2155,6 @@ index 676bc2719..d55be1343 100644
 +{"key":"e55a0d39b32a1d5c","at":"+1245","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
 +{"key":"f847a230ea31c4ad","at":"+2602","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
  ]
-diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index a792841c0..239250044 100644
---- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-+++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,38 +1,8 @@
- [
--  {
--    "key": "074e63a109450edc",
--    "at": "+1943",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "3e4f2b3fd0ab9b2e",
--    "at": "+3337",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "a3beeed24b9a2124",
--    "at": "+153",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "a3beeed24b9a2124#2",
--    "at": "+3664",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "a4dd3e3179a1be11",
--    "at": "+2813",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  },
--  {
--    "key": "bb5cba7cc6b4ea24",
--    "at": "+3613",
--    "box": "d",
--    "what": "Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."
--  }
-+{"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
- ]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
 index f576b50b5..e4bc10f4e 100644
 --- a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
@@ -2567,6 +2273,140 @@ index f7f8eb35b..f545efb62 100644
 +{"key":"79834e2fe80a760a","at":"+1224","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
 +{"key":"8ce0ecb781665fc5","at":"+1217","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
 +{"key":"ee8e36c33db83ed5","at":"+5678","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+-- 
+2.43.0
+
+
+From 83bcd309094266f77e9cb45669e6969ca19a1843 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:43:54 +0000
+Subject: [PATCH 4/5] District jobs suite: the refused-list log line carries
+ `error`
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ tests/integration/districtJobs/districtJobs.test.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index dec12984f..4d831360e 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -781,7 +781,7 @@ test('the current district\'s record missing while B\'s is active: every listed
+     assert.equal(run.outcome, `failed: ${missing}`, `${name}: the run fails`);
+     assert.deepEqual(run.passes, [], `${name}: no pass ran, not even B's`);
+     assert.deepEqual(run.listing, [LISTING], `${name}: the records were read once`);
+-    assert.deepEqual(run.logged, [[`${name}: the list of districts could not be read; nothing was done.`, { name, message: missing }]], `${name}: logged`);
++    assert.deepEqual(run.logged, [[`${name}: the list of districts could not be read; nothing was done.`, { name, error: missing }]], `${name}: logged`);
+   }
+ });
+ 
+-- 
+2.43.0
+
+
+From cbfac039179e97d35ed1833791acd62bce29cbde Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:46:23 +0000
+Subject: [PATCH 5/5] Switch ledger: keep merged records in key order
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../functions/accountsFunctions.js.json          | 14 +++++++-------
+ .../functions/authoringFunctions.js.json         | 16 ++++++++--------
+ .../functions/mathPathFunctions.js.json          | 10 +++++-----
+ 3 files changed, 20 insertions(+), 20 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 24eb030d9..3bce52058 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,22 +2,22 @@
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
++{"key":"215eb3e0f009c723","at":"+1042","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"48a03a83ecc66cb3","at":"+4037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+-{"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+-{"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+-{"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
+-{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
+-{"key":"215eb3e0f009c723","at":"+1042","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"48a03a83ecc66cb3","at":"+4037","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"9378f6ca7d0ad6b2","at":"+1627","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"a4c51750fe66c8bb","at":"+3327","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"bdea0e75a0ba1796","at":"+3362","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"e2115383d5b99f9a","at":"+4027","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
++{"key":"e2115383d5b99f9a","at":"+4027","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
++{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index afb30934d..09699645a 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,20 +1,20 @@
+ [
+-{"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"195f40a935290c88","at":"+714","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"195f40a935290c88#2","at":"+1111","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"195f40a935290c88#3","at":"+1214","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"195f40a935290c88#4","at":"+1339","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"1d040501e63ef0b3","at":"+218","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"65d77d5cc99b86a4","at":"+171","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"65d77d5cc99b86a4#2","at":"+187","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"65d77d5cc99b86a4#3","at":"+1813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"9b28fba92a5e567e","at":"+273","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"c4a3785daf476044","at":"+1841","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"deb3c496e3616690","at":"+204","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
++{"key":"deb3c496e3616690","at":"+204","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index ba7d38848..8fdb8fa4d 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,13 +1,13 @@
+ [
++{"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
++{"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
  ]
 -- 
 2.43.0

@@ -1,7 +1,7 @@
-From 1497bcf6bef189caf53ef370f15908d02183312e Mon Sep 17 00:00:00 2001
+From f3d055a397212406923d004af94db5681b00b94a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:06:43 +0000
-Subject: [PATCH 1/2] Weekly Path grades: the Monday job fails when a class
+Subject: [PATCH 1/5] Weekly Path grades: the Monday job fails when a class
  fails
 
 Each class still has its turn. The run then ends as a failure and logs one
@@ -93,10 +93,10 @@ index fe870a35d..e09be7b06 100644
 +  SKIP, syncWeeklyPathClassWeek, nextPublishedByStudentId, classRunFailure, failIfAnyClassFailed,
 +};
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index d28bd1895..0a8619ef1 100644
+index 6e8a8608e..5c9c56dbf 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
-@@ -1938,6 +1938,7 @@ exports.publishWeeklyPathGrades = onSchedule({
+@@ -2050,6 +2050,7 @@ exports.publishWeeklyPathGrades = onSchedule({
    const now = Date.now();
    logger.info("Weekly Path grade publishing starting", { weekKey: await closedWeeklyPathWeekKey(now), classes: enabledClasses.size });
  
@@ -104,7 +104,7 @@ index d28bd1895..0a8619ef1 100644
    for (const classDoc of enabledClasses.docs) {
      const classId = classDoc.id;
      let weekKey = null;
-@@ -1950,13 +1951,18 @@ exports.publishWeeklyPathGrades = onSchedule({
+@@ -2062,13 +2063,18 @@ exports.publishWeeklyPathGrades = onSchedule({
          classId, weekKey, ok: report.ok, published: report.published || 0, skipped: report.skipped || 0,
          reason: report.reason || null,
        });
@@ -192,10 +192,10 @@ index 254d659e9..a1aed1444 100644
 2.43.0
 
 
-From 3d440c6729cece113db7623c646982464084a285 Mon Sep 17 00:00:00 2001
+From bdb21fab3bc78da119d34345455d4b02857c0096 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:06:56 +0000
-Subject: [PATCH 2/2] Switch ledger: the weekly job's failure is a fix
+Subject: [PATCH 2/5] Switch ledger: the weekly job's failure is a fix
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
 ---
@@ -216,22 +216,257 @@ index 83276108d..754e2b65c 100644
  {"key":"7b78418fbc4ba961","at":"+178","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index 239250044..fe9166b17 100644
+index 8fdb8fa4d..1d780667c 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,8 +1,12 @@
+@@ -9,5 +9,9 @@
+ {"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
+ ]
+-- 
+2.43.0
+
+
+From 28401e548d570d96e1a5c86a442f8f7176b9ec37 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:43:54 +0000
+Subject: [PATCH 3/5] Weekly Path job: the district jobs suite, and the two
+ cases that had no test
+
+The suite's Classroom now gives the week's course post an id, so its pins
+include the run record the job writes. With stamps on and the walk unscoped
+they also show the job refused a record kept stamped with the other district,
+and failing. A test each for a report that fails without throwing and for a
+grade written but not returned.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ tests/integration/districtJobs/clockDates.mjs |  9 ++++++++
+ .../districtJobs/districtJobs.test.mjs        | 17 ++++++++------
+ .../districtJobs/offPathShapes.mjs            | 12 ++++++++--
+ .../weeklyPathClassroomSyncRuns.test.mjs      | 23 +++++++++++++++++++
+ 4 files changed, 52 insertions(+), 9 deletions(-)
+
+diff --git a/tests/integration/districtJobs/clockDates.mjs b/tests/integration/districtJobs/clockDates.mjs
+index 2fdafce11..04d0be36b 100644
+--- a/tests/integration/districtJobs/clockDates.mjs
++++ b/tests/integration/districtJobs/clockDates.mjs
+@@ -59,3 +59,12 @@ export const datesAsDistances = (query, nowMs) => {
+       (whole, head, dateKey) => `${head}<${rule.from}${distance(bases[rule.from], dateKey)}>`,
+     ), text);
+ };
++
++/**
++ * A written record's path with a clock-computed week as its distance: the
++ * Weekly Path job's run record is named for the class and the closed week.
++ */
++export const datedPathAsDistance = (where, nowMs) => String(where).replace(
++  /^(weeklyPathClassroomSyncs\/.+__)(\d{4}-\d{2}-\d{2})$/,
++  (whole, head, dateKey) => `${head}<weekStart${distance(clockBases(nowMs).weekStart, dateKey)}>`,
++);
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index 4d831360e..fa9a61448 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -50,7 +50,7 @@ import { districtRecordFromProfile } from '../../../functions/shared/districtRec
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+ import { OFF_PATH } from './offPathShapes.mjs';
+-import { CLOCK_DATE_FIELDS, datesAsDistances } from './clockDates.mjs';
++import { CLOCK_DATE_FIELDS, datedPathAsDistance, datesAsDistances } from './clockDates.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
+@@ -81,7 +81,8 @@ const classroomPath = functionsRequire.resolve('./lib/classroom.js');
+ const realClassroom = functionsRequire('./lib/classroom.js');
+ const classroomStub = new Proxy(realClassroom, {
+   get: (target, key) => (typeof target[key] === 'function'
+-    ? async () => { network.push(`classroom.${String(key)}`); return {}; }
++    // A working Classroom: the week's course post has an id (the Weekly Path job fails a class without one).
++    ? async () => { network.push(`classroom.${String(key)}`); return key === 'findCourseWorkByPublicationMarker' ? { id: 'stub-coursework' } : {}; }
+     : target[key]),
+ });
+ const classroomModule = new Module(classroomPath);
+@@ -396,7 +397,7 @@ const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null
+     runQueries = null;
+     failIn = null;
+   }
+-  return { nowMs, outcome, passes: passes.map((entry) => ({ ...entry })), listing, network: [...network], logged };
++  return { nowMs, outcome, passes: passes.map((entry) => ({ ...entry, changed: entry.changed?.map((change) => ({ ...change, where: datedPathAsDistance(change.where, nowMs) })) })), listing, network: [...network], logged };
+ };
+ 
+ const sum = (table, field) => Object.values(table || {}).reduce((total, entry) => total + (Number(entry?.[field]) || 0), 0);
+@@ -593,12 +594,14 @@ const MEASURED = {
+   // (none here), in the same loop over every enabled class that already reads the rest.
+   publishWeeklyPathGrades: {
+     shipped: [
+-      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+-      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
++      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: [], network: 4, error: null },
++      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['changed weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: [], network: 4, error: null },
+     ],
++    // With stamps on and the walk unscoped, B's pass keeps A's class's run record stamped B; A's pass is then
++    // refused that record by the stamp, and the job ends as a failure (it used to log it and report success).
+     twoDistricts: [
+-      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+-      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
++      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: ['weeklyPathClassroomSyncs/{p}-class__<weekStart-7> (of A, stamped B)'], network: 4, error: null },
++      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig','weeklyPathClassroomSyncs'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: 'publishWeeklyPathGrades: 2 of 2 class(es) failed.' },
+     ],
+   },
+ };
+diff --git a/tests/integration/districtJobs/offPathShapes.mjs b/tests/integration/districtJobs/offPathShapes.mjs
+index 2409a54c2..2474f95f0 100644
+--- a/tests/integration/districtJobs/offPathShapes.mjs
++++ b/tests/integration/districtJobs/offPathShapes.mjs
+@@ -397,6 +397,8 @@ export const OFF_PATH = Object.freeze({
+   // Decision 65 (F1): each pass also reads each class's goal for the week it publishes, as it stood when the
+   // week opened (the class record, the shared weekly goal settings, weeklyPathClassWeekGoals by class id and
+   // period); re-pinned on purpose. No write changed.
++  // The suite's Classroom now gives the week's course post an id (a class without one fails the job), so each
++  // pass keeps its run record for both districts' classes: the first creates them, the second writes them again.
+   publishWeeklyPathGrades: [
+     {
+       pass: "B",
+@@ -437,7 +439,10 @@ export const OFF_PATH = Object.freeze({
+         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL <weekStart-7>",
+         "weeklyPathClassroomConfig where enabled EQUAL true",
+       ],
+-      writes: [],
++      writes: [
++        "created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>",
++        "created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>",
++      ],
+     },
+     {
+       pass: "A",
+@@ -478,7 +483,10 @@ export const OFF_PATH = Object.freeze({
+         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL <weekStart-7>",
+         "weeklyPathClassroomConfig where enabled EQUAL true",
+       ],
+-      writes: [],
++      writes: [
++        "changed weeklyPathClassroomSyncs/{p}-class__<weekStart-7>",
++        "changed weeklyPathClassroomSyncs/{p}-class__<weekStart-7>",
++      ],
+     },
+   ],
+ });
+diff --git a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+index a1aed1444..005cb56c6 100644
+--- a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
++++ b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+@@ -164,6 +164,28 @@ test('the Monday job fails when a class fails, after publishing the classes that
+   }
+ });
+ 
++test('the Monday job fails for a class whose run ends without an error thrown but delivers nothing', async () => {
++  // c0's Classroom answers, but gives the week's course post no id: a refused report, not an exception.
++  const seed = await twoClasses((config) => ({
++    'classes/c0': { name: 'Period 0', period: '0', teacherOfRecord: TEACHER, course: 'algebra1' },
++    'weeklyPathClassroomConfig/c0': { ...config, classId: 'c0' },
++    'classroomCourseMappings/m0': { classId: 'c0', courseId: 'course-0', teacherUid: 'no-id-teacher' },
++  }));
++  const noId = (path = []) => new Proxy(function stub() {}, {
++    get: (target, key) => (key === 'then' ? undefined : noId([...path, String(key)])),
++    apply: () => Promise.resolve({ data: {} }),
++  });
++  const load = MATH_PATH.load;
++  MATH_PATH.load = { standIns: { './lib/classroom': (real) => ({ ...real, getClassroomClient: async (teacherUid) => (teacherUid === 'no-id-teacher' ? noId() : google()) }) } };
++  try {
++    const ran = await mondayJob(seed);
++    assert.equal(ran.outcome.failed?.message, 'publishWeeklyPathGrades: 1 of 2 class(es) failed.');
++    assert.match(JSON.stringify(ran.logged), /classroom_did_not_return_a_coursework_id/);
++  } finally {
++    MATH_PATH.load = load;
++  }
++});
++
+ test('a class that is not linked to Classroom does not fail the Monday job', async () => {
+   const seed = await twoClasses((config) => ({ 'weeklyPathClassroomConfig/c2': { ...config, classId: 'c2' } }));
+   const ran = await mondayJob(seed);
+@@ -177,4 +199,5 @@ test('which reports count as a failed class', async () => {
+   assert.equal(classRunFailure({ ok: false, reason: 'class_is_not_linked_to_a_google_classroom_course' }), null);
+   assert.equal(classRunFailure({ ok: false, reason: 'weekly_completion_data_was_truncated' }), 'weekly_completion_data_was_truncated');
+   assert.equal(classRunFailure({ ok: true, results: [{ published: false, reason: 'classroom_rejected_the_grade_write' }] }), '1 student grade(s) not delivered');
++  assert.equal(classRunFailure({ ok: true, results: [{ published: false, reason: 'classroom_took_the_grade_but_not_the_return' }] }), '1 student grade(s) not delivered');
+ });
+-- 
+2.43.0
+
+
+From f735dfd727eefe127c249e0e25e2d55023966aa8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:02:37 +0000
+Subject: [PATCH 4/5] District jobs suite: label the stamped run record as a
+ known gap
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ tests/integration/districtJobs/districtJobs.test.mjs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index fa9a61448..59845c7d4 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -597,8 +597,9 @@ const MEASURED = {
+       { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: [], network: 4, error: null },
+       { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['changed weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: [], network: 4, error: null },
+     ],
+-    // With stamps on and the walk unscoped, B's pass keeps A's class's run record stamped B; A's pass is then
+-    // refused that record by the stamp, and the job ends as a failure (it used to log it and report success).
++    // KNOWN GAP, pinned as today's behaviour and not as wanted behaviour: with stamps on and the walk
++    // unscoped (scopeJobWalks off), B's pass keeps A's class's run record stamped B; A's pass is then refused
++    // that record by the stamp, and the job ends as a failure (it used to log it and report success).
+     twoDistricts: [
+       { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: ['created weeklyPathClassroomSyncs/{p}-class__<weekStart-7>'], stampedWrong: ['weeklyPathClassroomSyncs/{p}-class__<weekStart-7> (of A, stamped B)'], network: 4, error: null },
+       { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig','weeklyPathClassroomSyncs'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: 'publishWeeklyPathGrades: 2 of 2 class(es) failed.' },
+-- 
+2.43.0
+
+
+From 94b6b310c21958783a5b90ee7b13111349366a4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:46:24 +0000
+Subject: [PATCH 5/5] Switch ledger: keep merged records in key order
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../plans/switch-ledger/functions/mathPathFunctions.js.json | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 1d780667c..adcf653aa 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,8 +1,11 @@
  [
  {"key":"074e63a109450edc","at":"+1943","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
 +{"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
  {"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
 +{"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
 +{"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
  {"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
- {"key":"a4dd3e3179a1be11","at":"+2813","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
--{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
-+{"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
-+{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
+@@ -10,8 +13,5 @@
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+-{"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+-{"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
  ]
 -- 
 2.43.0

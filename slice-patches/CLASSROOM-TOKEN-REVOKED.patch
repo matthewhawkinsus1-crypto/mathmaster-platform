@@ -1,7 +1,7 @@
-From ce4003a42ebbf8666c92f9f5bc96ff5b1dfca3f5 Mon Sep 17 00:00:00 2001
+From e90de995f3f3ae4e22d50ca0807dbaf4cb49141a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:09:01 +0000
-Subject: [PATCH 1/2] A revoked Google token no longer reads "connected"
+Subject: [PATCH 1/6] A revoked Google token no longer reads "connected"
 
 When a grade push or the Weekly Path sync is refused with invalid_grant, the
 teacher's connection is marked reconnect_required.
@@ -103,10 +103,10 @@ index a1a602d10..e9c205635 100644
    getDriveClient,
    listCourses,
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 0a8619ef1..aba67c987 100644
+index 5c9c56dbf..c6b84fa25 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
-@@ -1813,6 +1813,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+@@ -1925,6 +1925,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
      findSubmission: (args) => classroomLib().findSubmissionForStudent(classroom, args),
      patchGrade: (args) => classroomLib().patchGrade(classroom, args),
      returnSubmission: (args) => classroomLib().returnSubmission(classroom, args),
@@ -177,7 +177,7 @@ index 000000000..03fcb7025
 +  });
 +}
 diff --git a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
-index a1aed1444..e7e1f1e05 100644
+index 005cb56c6..c006e352f 100644
 --- a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
 +++ b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
 @@ -40,6 +40,11 @@ const google = (path = []) => new Proxy(function stub() {}, {
@@ -215,18 +215,18 @@ index a1aed1444..e7e1f1e05 100644
 2.43.0
 
 
-From 5838da7dc5fe103735602a9a2d80266322d50199 Mon Sep 17 00:00:00 2001
+From af967bceead00af679df852f1f016118a15426dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:09:04 +0000
-Subject: [PATCH 2/2] Switch ledger: marking a revoked connection is a fix
+Subject: [PATCH 2/6] Switch ledger: marking a revoked connection is a fix
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
 ---
  docs/plans/switch-ledger/functions/classroomFunctions.js.json | 1 +
  .../switch-ledger/functions/classroomSectionEntry.js.json     | 1 +
  docs/plans/switch-ledger/functions/lib/classroom.js.json      | 4 ++++
- docs/plans/switch-ledger/functions/mathPathFunctions.js.json  | 1 +
- 4 files changed, 7 insertions(+)
+ docs/plans/switch-ledger/functions/mathPathFunctions.js.json  | 3 ++-
+ 4 files changed, 8 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/classroom.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
@@ -262,17 +262,285 @@ index 000000000..860aa0fa0
 +{"key":"ccd6df602650cadf","at":"+724","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index fe9166b17..4fba9b351 100644
+index adcf653aa..dbe66cb8e 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -3,6 +3,7 @@
+@@ -13,5 +13,6 @@
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
++{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
++{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."}
+ ]
+-- 
+2.43.0
+
+
+From ebc2c91b1f5c9fd740fa24de595fd1e979cad41a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:37:00 +0000
+Subject: [PATCH 3/6] Ask the Classroom library about a revoked authorization
+ only for Google's invalid_grant
+
+Every other refusal no longer reaches it, so suites that stand in for the
+library need no new function.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ functions/classroomFunctions.js      | 3 ++-
+ functions/classroomSectionEntry.js   | 3 ++-
+ functions/lib/classroom.js           | 5 ++---
+ functions/lib/classroomPushErrors.js | 9 +++++++++
+ functions/mathPathFunctions.js       | 2 +-
+ 5 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index afe81fb67..144c16788 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -32,6 +32,7 @@ const {
+   clearedClassroomErrorFields,
+   clearedReturnRefusalFields,
+   standingClassroomReturnRefusal,
++  isRevokedAuthorization,
+ } = require("./lib/classroomPushErrors");
+ const classroomPushQueue = require("./lib/classroomPushQueue");
+ const classroomReconcileRuns = require("./lib/classroomReconcileRuns");
+@@ -3953,7 +3954,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
+             `Synced ${stage} grade ${grade} for student ${event.params.studentId} to course ${courseId}, courseWork ${publication.courseworkId}`
+           );
+         } catch (err) {
+-          await classroomLib().noteRevokedAuthorization(publicationTeacherUid, err);
++          if (isRevokedAuthorization(err)) await classroomLib().noteRevokedAuthorization(publicationTeacherUid, err);
+           const failure = classroomPushFailure(err, { mayRequeue });
+           if (failure.quota) {
+             teachersAtClassroomLimit.add(classroomKey);
+diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
+index 77d88573a..bd59f8b0c 100644
+--- a/functions/classroomSectionEntry.js
++++ b/functions/classroomSectionEntry.js
+@@ -63,6 +63,7 @@ const {
+   clearedClassroomErrorFields,
+   clearedReturnRefusalFields,
+   standingClassroomReturnRefusal,
++  isRevokedAuthorization,
+ } = require("./lib/classroomPushErrors");
+ const classroomPushQueue = require("./lib/classroomPushQueue");
+ const classroomReconcileRuns = require("./lib/classroomReconcileRuns");
+@@ -1318,7 +1319,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+             syncedAt: new Date().toISOString(),
+           });
+         } catch (error) {
+-          await classroomLib.noteRevokedAuthorization(teacherUid, error);
++          if (isRevokedAuthorization(error)) await classroomLib.noteRevokedAuthorization(teacherUid, error);
+           const failure = classroomPushFailure(error, { mayRequeue });
+           if (failure.quota) {
+             teachersAtClassroomLimit.add(teacherUid);
+diff --git a/functions/lib/classroom.js b/functions/lib/classroom.js
+index e9c205635..26593e9e9 100644
+--- a/functions/lib/classroom.js
++++ b/functions/lib/classroom.js
+@@ -30,7 +30,7 @@ function driveApi() {
+ 
+ const { getFirestore } = require("firebase-admin/firestore");
+ const { districtStampFor } = require("./districtStamp");
+-const { CLASSROOM_ERROR_STEPS, classroomStep } = require("./classroomPushErrors");
++const { CLASSROOM_ERROR_STEPS, classroomStep, isRevokedAuthorization } = require("./classroomPushErrors");
+ const {
+   readGoogleClientId,
+   readGoogleClientSecret,
+@@ -263,8 +263,7 @@ async function markConnectionProblem(teacherUid, error, storedIntegration) {
+  * so the caller still records the grade's own failure.
+  */
+ async function noteRevokedAuthorization(teacherUid, error) {
+-  const said = `${error?.response?.data?.error || ""} ${error?.message || ""}`;
+-  if (!teacherUid || !/\binvalid_grant\b/.test(said)) return false;
++  if (!teacherUid || !isRevokedAuthorization(error)) return false;
+   try {
+     const stored = await getFirestore().doc(integrationDoc(teacherUid)).get();
+     if (!stored.exists || stored.data()?.connectionState === "reconnect_required") return false;
+diff --git a/functions/lib/classroomPushErrors.js b/functions/lib/classroomPushErrors.js
+index 999146bd0..80d864912 100644
+--- a/functions/lib/classroomPushErrors.js
++++ b/functions/lib/classroomPushErrors.js
+@@ -202,7 +202,16 @@ async function classroomStep(step, call) {
+   }
+ }
+ 
++/**
++ * Google's answer when the teacher's authorization is gone, and no other
++ * refusal. Asked before the Classroom library is, so only that answer reaches it.
++ */
++function isRevokedAuthorization(error) {
++  return /\binvalid_grant\b/.test(`${error?.response?.data?.error || ""} ${error?.message || ""}`);
++}
++
+ module.exports = {
++  isRevokedAuthorization,
+   CLASSROOM_ERROR_STEPS,
+   CLASSROOM_GRADED_NOT_RETURNED,
+   CLASSROOM_RATE_LIMITED_MESSAGE,
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c6b84fa25..e9be4943a 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -1926,7 +1926,7 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+     patchGrade: (args) => classroomLib().patchGrade(classroom, args),
+     returnSubmission: (args) => classroomLib().returnSubmission(classroom, args),
+   }).catch(async (error) => {
+-    await classroomLib().noteRevokedAuthorization(teacherUid, error);
++    if (require("./lib/classroomPushErrors").isRevokedAuthorization(error)) await classroomLib().noteRevokedAuthorization(teacherUid, error);
+     throw error;
+   });
+   const stamp = await districtStampFor();
+-- 
+2.43.0
+
+
+From e49b37dd72e8ae33c16b03763fe51fd829c9247d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:37:18 +0000
+Subject: [PATCH 4/6] Switch ledger: only Google's invalid_grant reaches the
+ library
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../plans/switch-ledger/functions/classroomFunctions.js.json | 3 ++-
+ .../switch-ledger/functions/classroomSectionEntry.js.json    | 3 ++-
+ docs/plans/switch-ledger/functions/lib/classroom.js.json     | 5 +++--
+ .../switch-ledger/functions/lib/classroomPushErrors.js.json  | 4 ++++
+ docs/plans/switch-ledger/functions/mathPathFunctions.js.json | 3 ++-
+ 5 files changed, 13 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/classroomPushErrors.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index b28db7ada..1768a0866 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,7 +1,8 @@
+ [
+-{"key":"2766d0d914313a26","at":"+3940","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+ {"key":"30b1fc46cd261778","at":"+3241","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"4138e2333c923d70","at":"+523","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"49eaf82f3f159e0f","at":"+32","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
+ {"key":"728a037650b4c3ad","at":"+3041","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
++{"key":"83fc91ee52bcdb08","at":"+3941","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
+ {"key":"c3a2d1fbb2cb1557","at":"+746","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+index cf1fc0397..204c3ed60 100644
+--- a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -1,7 +1,8 @@
+ [
++{"key":"1dbb5fcad1a71df1","at":"+64","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
+ {"key":"34ba9366bff4b1b1","at":"+748","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"62eb627fb009258f","at":"+776","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+-{"key":"b3119105dea47991","at":"+1316","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
++{"key":"84862ffda2efb281","at":"+1317","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
+ {"key":"bdfad659aeec37ca","at":"+716","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"fad07abf4c7b32c3","at":"+360","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classroom.js.json b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+index 860aa0fa0..d61eeea74 100644
+--- a/docs/plans/switch-ledger/functions/lib/classroom.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classroom.js.json
+@@ -1,4 +1,5 @@
+ [
+-{"key":"0a1bce7f886dc248","at":"+255,20","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+-{"key":"ccd6df602650cadf","at":"+724","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."}
++{"key":"75078da6b2bc8898","at":"+32","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
++{"key":"ccd6df602650cadf","at":"+724","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
++{"key":"f52f9b16f11d403e","at":"+255,19","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classroomPushErrors.js.json b/docs/plans/switch-ledger/functions/lib/classroomPushErrors.js.json
+new file mode 100644
+index 000000000..91370e46c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/classroomPushErrors.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"de09693dd44f3ffd","at":"+214","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
++{"key":"ea2e8d6885bfce54","at":"+205,8","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index dbe66cb8e..cb033c533 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -14,5 +14,6 @@
+ {"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+-{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."}
++{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
++{"key":"6339dd71ee6e2806","at":"+1916,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."}
+ ]
+-- 
+2.43.0
+
+
+From 28444ddba9f722bfd55b9bd7f650057f3edf3669 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:46:25 +0000
+Subject: [PATCH 5/6] Switch ledger: keep merged records in key order
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../plans/switch-ledger/functions/mathPathFunctions.js.json | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index cb033c533..b8a04bde0 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -3,8 +3,10 @@
  {"key":"1bdf3ee1fa29f27b","at":"+1948","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
  {"key":"3e4f2b3fd0ab9b2e","at":"+3337","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
++{"key":"6339dd71ee6e2806","at":"+1916,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
  {"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
 +{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
  {"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
- {"key":"a3beeed24b9a2124#2","at":"+3664","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+@@ -13,7 +15,5 @@
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"bb5cba7cc6b4ea24","at":"+3613","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+-{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+-{"key":"6339dd71ee6e2806","at":"+1916,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."}
++{"key":"da74eee53de570bc","at":"+1941,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."}
+ ]
+-- 
+2.43.0
+
+
+From bfb21539b5905d0cd712fca579a27513ec9f1a0b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:48:04 +0000
+Subject: [PATCH 6/6] Switch ledger: drop the record of a line the token fix
+ replaced
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/plans/switch-ledger/functions/mathPathFunctions.js.json | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index b8a04bde0..eacb98804 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -6,7 +6,6 @@
+ {"key":"6339dd71ee6e2806","at":"+1916,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required; only that answer reaches the library. No screen reads the stored value."},
+ {"key":"68392a2868d5e638","at":"+1928","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+-{"key":"8231fa8838e6370c","at":"+1804,3","box":"d","what":"A Google invalid_grant on a grade push marks the teacher connection reconnect_required. No screen reads the stored value."},
+ {"key":"87f6c99e5c3f32bd","at":"+1951,2","box":"d","what":"The Monday Weekly Path job fails, with one keyed log line, when any class failed. No grade, record or screen changes."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"a3beeed24b9a2124","at":"+153","box":"d","what":"Logger field renamed from message to error, so the failure reason is no longer overwritten. Log text only."},
 -- 
 2.43.0
 
