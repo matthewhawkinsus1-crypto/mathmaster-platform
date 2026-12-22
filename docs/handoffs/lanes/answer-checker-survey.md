@@ -89,6 +89,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 23:26 UTC: the audit says take both, SIMILAR-PROBLEM and regression, with no change.** Trees on main `870b3d781`: SIMILAR-PROBLEM `5c418e96a` alone and `c58748117` on keys + sentence + labels; with regression `4f4ed2287`.
+  - If keys, sentence and labels merge first and regression follows as its own pull request, the ledger check fails: two rows for `src/platform/path/pathReleaseManifest.generated.js` are keyed against today's main. I tried the re-key and it gives exit 0. I cut it when the lead says so.
+  - The lead is running the five-patch stack on `870b3d781`.
+
 - **2026-12-22 23:26 UTC: Live Challenge on the new main has a clean full suite.** LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-3c11bfcef (`3a23bf34a37a6aa40b312f8c46ee70d2a933f0a04536137420cecb07ffd4d9f6`, tree `2e674dd68` on main `3c11bfcef` + keys + sentence + labels): 5,360, 5,547, 5,388 and 5,825 tests, **22,120 in all, 0 fail, 2 skipped**. Lint, build, first load and the six bank and release checks exit 0; content adds 0 bytes to every first load. The audit has confirmed this cut. Only the owner's yes is missing.
   - No suite of mine is running. The worked-example guard patch waits for the integrator's word; SIMILAR-PROBLEM and regression are with the audit.
 
