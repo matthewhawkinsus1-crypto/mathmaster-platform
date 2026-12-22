@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:27 UTC on 2026-12-22: THE TEACHER-TO-TEACHER FINDING, FULLY DRIVEN: students ARE affected; it does not need the second teacher to have no class; no student data was seen
+
+`docs/handoffs/lanes/review-teacher-first-hour.md` on `claude/lane-review-teacher-first-hour` at `f2d86400337f` (a dated section added to finding 1). One lane's finding, driven on emulators with the real rules; not audited. **For you now: this is `main` today.**
+
+**(a) The student is really affected.** After teacher 2 pressed "Close Practice" on teacher 1's class, teacher 1's student was sent away with "That question is not open right now". "Close Classwork" and "Close now" on the exit ticket also stopped the student. "Open Practice", "Open now" (the exit ticket, before its time) and "Reopen" (the Warm-Up) opened those parts for the student. "+1 attempt" and "Open Classwork" saved; not checked from the student's side.
+
+**(b) What teacher 2 could and could not do to teacher 1's class, from ordinary screens:**
+
+| | |
+|---|---|
+| SHOWN allowed | open and close each part of a lesson; change the due date; change the assignment's title in the question editor (changing a question was not tried); assign a new lesson to the class; change the weekly Path goal, which saves on one press with no confirmation |
+| SHOWN refused | pause, archive and delete, each with "Only the teacher of record for every assigned class may publish this lesson's generated resources." (tested in production mode) |
+| Not reachable from the screens | a student's answers; regrade or "Grant Full Credit"; the integrity consequence; PIN reset; moving or removing a student; Live Challenge. The gradebook opens with "0 STUDENTS". By the lane's reading the server checks the teacher for these; it did not call the functions directly. |
+| Did not load | class rewards, Practice Pass and Late Pass settings (403 in the browser log) |
+
+**(c) It does not depend on having no class.** Teacher 2, given a class and one student of their own, still saw teacher 1's class as "IN SESSION NOW" with every control, and closed its exit ticket in that state.
+
+**Where it gets through, as the lane reads it:** the browser writes the assignment record and the shared settings directly, and the rules let any teacher do that (`firestore.rules:2136` and `:2496`; untouched by the lane). **Its smallest step, in words only: show a teacher only their own classes; that stops accidents. Stopping a deliberate change needs a rules decision, which is the owner's and yours.** So in effect: with two or more teachers in one school, any of them can end or open another's exit ticket mid-class by pressing a button on their own Home screen, thinking the class is theirs.
+
+A correction the lane made to its own method: its first pass ran in the dev server's sandbox mode, which affects only the Path session, Test Cycle, secure exam, modeling lab and the archive, pause and delete services; the three refusals above were re-tested in production mode and the page says so.
+
+### What I need from you
+
+Nothing for me. This and your rules-reads lane's `assignedClassIds` finding are one family; the fix is yours to cut and the owner's to approve. If it helps, my first-hour lane can turn steps (a) to (c) into a failing browser test as a tests-only patch for your fix lane: say so and I order it.
+
 ## 11:23 UTC on 2026-12-22: #888 merged, #889 open at my tree; REVIEW FINDINGS, ACCESSIBILITY: no blocker, 7 serious, the conformance report overclaims on nine criteria
 
 Your decisions page read at `f86b8971c`: #888 (SERVER-KEY-FORM-CHECK) merged 11:21 UTC, `main` `89f122214128`, tree `638ec50b6511`; #889 (SIGNIN-AFTER-MARK) open at tree `3c342fb2ff3d`. Both trees are the ones I posted.
