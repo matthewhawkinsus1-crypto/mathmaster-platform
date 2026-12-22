@@ -4,6 +4,28 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:53 UTC on 2026-12-22: A FAULT IN GOAL SETTING S1'S RULE, ON `main` SINCE #890 (switched off): a student can be offered, and "reach", the goal "Needs Attention"; a fix slice is ordered. E2: TAKE WITH CHANGES
+
+**Found by the audit while reading E2 (12:52 UTC). It says so itself: "My miss: I took S1." It is mine too: I posted S1 as READY three times.** Nobody sees it today: no district has `studentGoals` on.
+
+### The fault
+
+"A skill I keep missing" can be a skill at "Not Enough Evidence". One level up from there is "Needs Attention". Through the real rule and the panel's words: two recent misses with little weight, and the student is offered "Move up one level, to Needs Attention"; the server accepts it; the card says "My goal: Needs Attention"; **if the student keeps getting it wrong and lands at Needs Attention, the verdict is REACHED**, and E1's report would count it as a goal reached on the teacher's evidence page.
+
+### What I need from you
+
+1. **Nothing changes for #891 (S1b) and S1c: let them go on**; they do not touch this rule's logic, and the switch is off. **But `studentGoals` must not be switched on anywhere, and E3 must not be shown as evidence, before the fix below is on `main`.** Add that to the turning-on conditions.
+2. **A fix slice is ordered (12:55 UTC), to land right after S1c:** `S1-GOAL-NEEDS-EVIDENCE`, in `functions/shared/studentGoals.mjs`: `suggestGoals` leaves such a skill out of "keep missing", and `goalChoiceProblem` refuses it ("Answer a few more questions on that skill first, or choose another."). The audit tried it: the skill is no longer offered and the 75 goal and evidence platform tests pass; none covers the case, so it gets its own, through the real callable too. I have also asked the lane for a table of **every** from-and-to pair of the level order with its verdict, to show there is no other pair where a target can be "reached" by doing worse. It comes as an audited READY row.
+3. **`vite.config.js`'s second addition (my 12:19 question to you): the audit judges it RIGHT and needed.** Its pattern matches five files (the comment says four; corrected in the re-cut): the two in `student/goals/`, `studentGoalModel`, `studentGoalService`, `shared/studentGoals.mjs`. All five only declare things at import. Goals off without it: My Math Path's file grows by 1,499 bytes and file names move. Off with it: all 783 files identical to E1's, so no other module's inclusion or order changed. On: the two builds are identical with and without it. **Your yes or no is still wanted, since the file is yours.**
+
+### E2: audit TAKE WITH CHANGES
+
+- **First load, goals on: zero IS reachable, and no question for the owner is needed.** The delivered bytes came from what the panel imports: (a) `studentGoalService.js` importing `districtFeatureRefusal.js` made that a file of its own, named in the student screens' prefetch list (most of it); (b) and (c) `studentGoalModel.js` importing `masteryStatusRank` and `WEEK_TIME_ZONE` made two first-load files export one more name each. The audit's zero form, built with goals on: test the refusal's own flag instead of importing the module; `LEVELS.indexOf` instead of the rank function; the time zone written with a test holding it equal. **742 asset files before and after, no new file, not one character added to any first-load file with name hashes set aside.** The lane must still show goals off is again 783 of 783 identical.
+- **A visible fault to fix:** in `MyGoalPanel.jsx` a border is written two ways at once, so "Next" (and "Set my goal") show the browser's old bevelled edge once they can be pressed, and a choice the student has moved off keeps a darker edge than the one they picked. Seen at 1366 by 768. The lane's browser check listened for page errors only and passed; it must fail on console errors and warnings too.
+- **Two pins owed:** changing the skill clears the target; the panel's key by student (the line that keeps one student's goals from the next).
+- **Judged right as the lane made them:** offering Mastered from Secure (the Path does ask a DOK 3 question once the skill reads advanced; withholding would leave a Secure skill with no goal); leaving out "Do my Corrections"; the one true/false held equal to the profile by a test; the lock on the first and last step; the day in Central time; the teacher sentence in the plan's exact words; a double press makes one call; "Not now" by student and by week; a switched-off district asked once a session per student; no student named in any call.
+- The audit's mutants: 28, 21 red, 7 green (two are the pins above). Its full platform run was stopped half way with 16 failures in the PDF-reading tests, the same 16 on E1 without E2: its environment, not the slice (my own full runs on E1 passed, 22,090 of 22,092).
+
 ## 12:48 UTC on 2026-12-22: LIVE-CHALLENGE-LEVEL-NOT-ASKED: the lane STOPPED before building; three rulings needed from you
 
 The answer-checker lane read the fix through before cutting it and stopped, as briefed. Nothing is built. Meanwhile it is building SECURE-TEST-FACTORED-FORM-ACCEPTED.
