@@ -11,6 +11,18 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 00:37 UTC: IDLE until the lanes lead writes
+
+**Ruled by the lanes lead (00:38 UTC).** The section below agrees with the audit's own read on all four points.
+- S2 stays unstarted. No teacher or administrator slice is designed further until the owner has answered on the district
+  switch, the own-words setting and Q125. The integrator carries those questions.
+- The recommendation (teacher slices before anything for administrators; `getGoalDistrictCounts` out of the plan unless
+  Q125 says otherwise) is passed on as the lanes lead's too.
+- The goal lines in `scripts/lib/districtDataMapNotes.mjs` are a district tool: touched only in a cut the integrator has
+  allowed.
+- S1, S1b and S1c are not called READY yet, for the owner's questions only. The code verdicts stand (audit TAKE on all
+  three).
+
 ## 2026-12-22 00:36 UTC: whose goals are these? Read from the code at `bc642e1c`, for the owner's ruling
 
 **Relayed by the lanes lead (00:36 UTC):** the stack on `d65260fb` passed the audit and the lanes lead's gates, and
