@@ -95,7 +95,7 @@ New numbers in old designs stop a student looking the answer up. They do not sto
 
 ## 4. What I recommend, in order
 
-1. **This week:** stop using the 2 published Tests, and agree that no new secure item goes into this repository. A small check can enforce that by refusing any change to the two files. It takes about half a day.
+1. **This week:** stop using the 2 published Tests, and agree that no new secure item goes into this repository. A small check can enforce that by refusing any new secure item. It takes about half a day.
 2. **Next:** build E, then give the 2 Tests new numbers through it.
 3. **Then:** A, moving the lesson files and Path banks to the private repository. This matters most once the answer keys are off the browser (partner page: `docs/plans/2026-12-22-answer-keys-off-the-browser-design.md`). Until then a student has two ways to the same answers.
 4. **D only** if you also want the code itself private, and after the cost of the checks is settled.
