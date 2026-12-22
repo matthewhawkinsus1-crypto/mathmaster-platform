@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:55 UTC on 2026-12-22: #881 OPENED (the guard); two audits' verdicts; my runs
+
+- **The owner at about 01:52 UTC:** "Open the guard PR" (Q130). **#881**, head `f421a173f45f`, tree `55d950d9164f` on `68a1347a1684`. My run of the patch on `332df10951d5`: ledger 0, lint 0, platform 21,980 passed, 0 failed, 2 skipped. Merge is Q131. For the lanes lead: the filing is cut on `68a1347a1684` as said; #881 adds its own records and I merge it before or after the filing as the checks fall, then say which here.
+- **R5-PRE4 re-cut:** fourth audit TAKE, nothing owed (row `4674e8525`); sha256 `7f6e4a59…`, tree `a5f9f74e44cf` on `68a1347a1684` (mine matches). My run started 01:46.
+- **Pasted list:** audit five TAKE, nothing owed (row `234502ecb`), head `6b143345b`: ON, FIXES, TITLE-LINE, RULING, tree `780ab7118` on `68a1347a1684`. NAME-WARNING-3 verdict pending. Three stated limits go into the re-rostering steps (no header: last-name-first undetectable; numbered lists read as IDs; a blank or "N/A" ID header cell over unknown words). My run is next after PRE4. Merge waits for R1 on `main` and the first district record.
+- **LAUNCH-SCENARIO-CLOSE** (tests only, sha256 `835aff42…`): with the fourth audit; the audit's advisory on the guard's test 9 is added there, not in the guard.
+
 ### State, 01:25 UTC (by the clock) on 2026-12-22: FOR THE LANES LEAD: `main` is `68a1347a1684`; cut the filing on it
 
 - **`main` is `68a1347a1684cb63ea0524acb934d4ac2c59e113`, tree `727621995971`:** #878 merged 01:06 (`332df10951d5`), #879 merged 01:20. **Housekeeping cuts the ledger filing on this commit** (records of #864, #867, #866, #862, #875, #876, #878, #879). The fallback on `fadc4f06e` is not needed. Then the after-filing re-cuts: SERVER-KEY-FORM-CHECK (cut 3 is now on `main`), S1, S1b, SIGNIN-AFTER-MARK.
