@@ -1,6 +1,6 @@
 # The next round onto main: preparation
 
-**Written:** 22 December 2026, by the first-release readiness lane, at the integrator's rulings of 01:55 UTC. **Nothing here is merged or pushed to a district branch.** The round waits for the integrator's word, after the switch-ledger filing (and probably #881 and R5-PRE4) are on `main`.
+**Written:** 22 December 2026, by the first-release readiness lane, at the integrator's rulings of 01:55 UTC. **Nothing in sections 1 to 5 is merged or pushed to a district branch** (section 6 is the round as made). When written, the round waited for the integrator's word, after the switch-ledger filing (and probably #881 and R5-PRE4) are on `main`.
 
 ## 1. Dry merges of `main` 68a1347a1684 into the five tips
 
@@ -118,3 +118,33 @@ So whatever the switches say, no write from those browsers carries a district, a
 5. Then, ideally, run them under the real `firestore.rules` instead of the permissive file. That is the larger half: every seeded record and every write would have to pass the real rules.
 
 Steps 1 to 4 are one harness change plus a per-driver sign-in. Step 5 is a change of what those journeys prove. Not in this round.
+
+## 6. The round, made and gated (22 December, main d9b7ad8b57e4)
+
+**The bundle:** `slice-patches/merges-d9b7ad8/district-stack-merges.bundle`, sha256 `17ac2d9be8ba025f60d361232d1a046c4b0e2cd0fea0cef9bf070c14ee2dbe50`. Refs `tmp-final-r1` to `tmp-final-claims`; eight commits over the drafts and `main`. Every head is a fast-forward of its draft. It is not pushed to any district branch: that is the integrator's step.
+
+| Branch | Draft | New head | Commits | By hand |
+|---|---|---|---|---|
+| R1 | `00f0b7a24147` | `9f64144e75fa` | merge of `main`, then the line 12 fix (section 2) | ledger records `districtStamp.js.json`, `districtTenancy.mjs.json` |
+| R2 | `aff9383f663c` | `9a4363af5d8f` | merge of the new R1 | ledger records `accountsFunctions.js.json`, `rosterMembership.mjs.json`; both sides kept in `scripts/lib/districtReadiness.mjs`, its emulator test, and `liveChallengeLaunchCertification.test.mjs` |
+| R3 | `6b6ae982e456` | `882f0d153ca1` | merge of the new R2, then section 3's journeys patch | none |
+| R4 | `d4168b07ef61` | `dff5b9b0ae8b` | merge of the new R3, then section 4's journeys patch | ledger records `App.jsx.json`, `studentShellViews.jsx.json` |
+| claims | `7d8dd99b9664` | `630dbeb6e4e1` | merge of the new R4 | none |
+
+In each ledger record, `main`'s filed rows are dropped and the stack's own are kept, as section 1 planned.
+
+**The gate, on these heads:**
+
+| Head | Ledger | Lint | Platform (tests / failed / skipped) |
+|---|---|---|---|
+| R1 | pass | pass | 24062 / 0 / 2 |
+| R2 | pass | pass | 24133 / 0 / 2 |
+| R3 | pass | pass | 24133 / 0 / 2 |
+| R4 | pass | pass | 24139 / 0 / 2 |
+| claims | pass | pass | 24140 / 0 / 2 |
+
+R1's readiness emulator suite passes. On claims, the rules suite, `build`, `build:firebase` and all 41 emulator suites pass. The browser journeys were not run again on these heads: the numbers in sections 3 and 4 are from the earlier local commits, and the dispatch is the integrator's.
+
+**R5's preconditions:** PRE3 and PRE4 are on `main`. Nothing in the stack duplicates or conflicts with them.
+
+**The demo pages' texts A and B** are not in this round: those pages are on none of the five branches and not on `main`, only on `claude/district-platform-phase2`. The patch for that branch is `slice-patches/demo-way-back-pages/`.
