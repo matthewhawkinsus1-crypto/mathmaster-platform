@@ -21,9 +21,9 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE, once its own full run is clean.
 - **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with audit ten. The owner's yes is asked at the merge.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
-- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. Two parts of the design are not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer, and the student is not told "equal, but not yet simplified" after a try.
+- **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **Next:** audit findings; the student's line for an equal answer in the wrong form; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
+- **Next:** audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
 
