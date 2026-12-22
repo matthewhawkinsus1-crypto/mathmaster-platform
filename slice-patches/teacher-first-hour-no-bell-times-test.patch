@@ -1,0 +1,39 @@
+diff --git a/tests/platform/teacherFirstHourNoBellTimes.test.mjs b/tests/platform/teacherFirstHourNoBellTimes.test.mjs
+new file mode 100644
+index 0000000..4065bfc
+--- /dev/null
++++ b/tests/platform/teacherFirstHourNoBellTimes.test.mjs
+@@ -0,0 +1,33 @@
++// A class with no bell times: its Warm-Up and exit ticket still have a row the
++// teacher can open them from (docs/handoffs/lanes/review-teacher-first-hour.md, finding 5).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { describeClassLesson } from '../../src/platform/teacher/classLessonControls.js';
++import { normalizeSchedule } from '../../src/assignmentLifecycle.js';
++
++const NOON = new Date(2026, 11, 22, 12, 0, 0).getTime();
++const question = (id, role) => ({ questionId: id, type: 'literal', prompt: 'x + 1 = 3', activityRole: role, acceptedAnswers: ['2'] });
++const assignment = {
++  id: 'a1', schemaVersion: 5, title: 'Lesson', status: 'published', activityRole: 'lesson',
++  assignedClassIds: ['c1'], assignedClassPeriods: ['Period 3'],
++  dueAt: new Date(2026, 11, 23, 23, 59).toISOString(), lateDueAt: new Date(2026, 11, 29, 23, 59).toISOString(),
++  warmup: { enabled: true, instructionDate: '2026-12-22' },
++  dol: { enabled: true, instructionDate: '2026-12-22', questionIndex: 1 },
++  sections: [
++    { id: 'w', role: 'warmup', title: 'Warm-Up', questions: [question('w1', 'warmup')] },
++    { id: 'd', role: 'dol', title: 'DOL', questions: [question('d1', 'dol')] },
++  ],
++};
++const PERIOD_3 = { enabled: true, start: '11:30', end: '12:30' };
++const withBell = normalizeSchedule({ version: 2, daySchedules: { A: { periods: { 'Period 3': PERIOD_3 } }, B: { periods: { 'Period 3': PERIOD_3 } } } });
++const kinds = (schedule) => describeClassLesson({
++  assignment, classContext: { classId: 'c1', classPeriod: 'Period 3' }, schedule, nowValue: NOON,
++}).rows.filter((row) => ['warmup', 'dol'].includes(row.kind) && row.actions.some((action) => ['open', 'reopen'].includes(action.id))).map((row) => row.kind);
++
++test('control: with bell times, the Warm-Up and exit ticket rows are there', () => {
++  assert.deepEqual(kinds(withBell), ['warmup', 'dol']);
++});
++
++test('with no bell times, the Warm-Up and exit ticket can still be opened by the teacher', () => {
++  assert.deepEqual(kinds(normalizeSchedule({})), ['warmup', 'dol']);
++});
