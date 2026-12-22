@@ -1,0 +1,5 @@
+[
+{"key":"1768bc290318f125","at":"+16","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): -  return ("},
+{"key":"e08667889babd152","at":"+3","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { publicPageIds, publicPageLabel, publicPagePath } from '../../app/public/publicPagePaths.js';"},
+{"key":"ebd3a54f5a3c81ec","at":"+28,14","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +  return globalThis.__PUBLIC_PAGES__ ? ("}
+]

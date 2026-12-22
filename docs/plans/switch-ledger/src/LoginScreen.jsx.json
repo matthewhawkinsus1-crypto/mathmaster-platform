@@ -1,3 +1,5 @@
 [
+{"key":"5654f81f9d59fd5e","at":"+504,9","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): -          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}"},
+{"key":"999c610f5672d547","at":"+6","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { publicPageIds, publicPageLabel, publicPagePath } from './app/public/publicPagePaths.js';"},
 {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
 ]
