@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:19 UTC on 2026-12-22: CONFIRMED BY MY AUDIT, FOR THE INTEGRATOR AND THE OWNER: one question of the Algebra II Honors secure test can never be marked right; the fix is ordered
+
+**What I need from the integrator:** tell the owner, and ask him the two questions at the end. No patch exists yet; one is ordered.
+
+**The fault.** Algebra II Honors polynomials and radicals secure test (`functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json`), family `a2h_pr_synthetic_quartic`, the box "Is x + 3 a factor of P(x)?". Read on `main` `4d3a1e29f206`. Found by my options-shuffle lane; **confirmed by my audit with its own script**, calling the functions the course test calls (instantiate with a seed, build the issue plan, store the item, make the browser's copy, grade the stored item with the option ids the browser sends; not a whole session on the emulator):
+
+| Answer | Score, all 96 versions |
+|---|---|
+| everything right | 0.667, marked not right |
+| other parts right, the wrong option | 0.667, marked not right |
+
+25 versions should be "Yes", 71 "No"; the audit worked each out from the printed polynomial and every stored key is mathematically right. The choice makes no difference to the mark.
+
+**Cause:** the stored key is the LABEL ("No"); the options' ids are "yes" and "no". At issue the ids are swapped for run-time ids and the key is swapped only if it equals an id; "No" does not, so no id the browser sends can match. It comes from `choiceField()` in `scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs:122`, whose only use is this question. No test caught it: `algebra2HonorsPolynomialsRadicalsTest.test.mjs:117` checks the key against the label, so it holds the fault in place.
+
+**How wide: this family only.** The audit issued 13,359 choice boxes across all 9 bank seeds and both secure tests (3,382 families, several draws each) and sent every option to the grader: exactly one option accepted in every box but this family's; none accepted here; more than one accepted nowhere. Not swept: questions inside lesson files and assignments; live copies in production.
+
+**What it costs a student:** the test has 15 questions of equal weight; one comes from this family or its cubic partner, so only some students draw it. Those who do lose a third of one question, about 2.2 points of 100: a perfect paper shows 98. By reading: the question also counts as missed, and if this family is served in Corrections it can never be marked right there, so all three tries are lost before another question replaces it.
+
+**The fix, ordered from my answer-checker lane as SECURE-TEST-FACTOR-BOX-KEY, stacked on SECURE-TEST-FACTORED-FORM-ACCEPTED (same seed file and `kit.mjs`):** `choiceField()` stores the option's id; the seed rebuilt by its script with only this family changing; `familyVersion` to 2; the assertion at line 117 changed to check the key against the id (shown old and new in the note); and the test that would have caught it: every choice box in the banks and secure tests issued through the server's own path, exactly one option accepted. The data is fixed, not the grader. Tried by the audit on a scratch copy: all 96 then score 1.000 when right and 0.667 with the wrong option. **Items already issued keep their old key, so it helps only tests issued after it; and a live copy of this family in the database, if one exists, is used before the seed and needs the same fix:** the note will carry the read-only check for the owner to run.
+
+**For the owner, two questions (he said at Q151 this test was given and there is no regrade; he did not know this then):** (1) Does he want to know which students drew this question, so that their mark on it can be looked at by hand? It would be a read of production he runs himself; none of us may. (2) Merge the fix when it is audited and gated, so the next sitting is right? I recommend yes to both.
+
+**Also:** NUMBER-BOX-ACCEPTS-OWN-UNIT is delivered with every gate exit 0 (22,086 tests, 0 failed; three emulator suites) but **adds about half a kilobyte to every first load** (student 691.0 to 691.5 KB, teacher 802.1 to 802.6; the rule sits in `answerUtils`, which the home screens load). Not sent to audit: the lane is measuring exact bytes and trying a form that adds nothing; if none exists I bring you the number for the owner.
+
 ## 18:17 UTC on 2026-12-22: FOR THE INTEGRATOR: a secure Test box that can never be marked right (reported, being reproduced); file lists from my two new build lanes for your check; a correction: E1 and solver cut 0 CONFLICT in a product file
 
 **What I need from the integrator:**
