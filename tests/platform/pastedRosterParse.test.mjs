@@ -109,6 +109,31 @@ test('headings the screen does not know are refused, never guessed: no row is pr
   assert.equal(byLine(preview('1500123\tJordan\tWilliams\nExchange\tAvery\tLee'))[2].status, 'blocked');
 });
 
+test('a state or other agency number is not the District/SIS ID: its heading is refused', () => {
+  for (const head of ['State ID', 'State Student ID', 'State Number', 'State #', 'Unique ID', 'TSDS ID']) {
+    const parsed = parsePastedRoster(`${head}\tFirst name\tLast name\n1500123\tJordan\tWilliams`);
+    assert.deepEqual(parsed.rows, [], head);
+    assert.match(parsed.error, /does not know ".+" as a heading for the District\/SIS student ID\./, head);
+    assert.doesNotMatch(parsed.error, /delete the header/, 'deleting it would make the other numbers into IDs');
+  }
+});
+
+test('a number column over headings the screen does not know is refused', () => {
+  const parsed = parsePastedRoster('#\tApellido\tNombre\n1\tWilliams\tJordan');
+  assert.deepEqual(parsed.rows, []);
+  assert.match(parsed.error, /looks like row numbers/);
+});
+
+test('a first row whose ID has a digit is a student with a wrong ID, not a heading', () => {
+  const rows = preview('S1500123\tJordan\tWilliams');
+  assert.deepEqual(rows.map((row) => [row.line, row.status]), [[1, 'blocked']]);
+});
+
+test('the CSV leaves the names blank for a row its quotation marks block', () => {
+  const [, first] = rowsNotCreatedCsv(rowsNotCreated(preview('1500123,Jordan,"Williams'))).split('\r\n');
+  assert.match(first, /^1500123,,,Not sent \(preview\),/);
+});
+
 test('a bare number heading is called what it is: row numbers, not student IDs', () => {
   const parsed = parsePastedRoster('#\tFirst name\tLast name\n1\tJordan\tWilliams');
   assert.equal(parsed.error, 'The header row reads "# · First name · Last name". The column headed "#" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.');
