@@ -40,7 +40,7 @@ Numbered for this lane only.
 
 1. **Who may have the rubric map?** The legal research says never to print a dimension number in the product or in sales material. The map has to name dimensions to be useful. *Recommended: give it to teachers on request, after the appraiser's check. Never put it in the product, on the website or in a sales packet.*
 2. **Who checks it?** You decided that an outside curriculum specialist checks standards codes (Q211). That person may not be an appraiser. *Recommended: ask a certified T-TESS appraiser as well, for about an hour, and hold the map until then.*
-3. **Which staff may open a student's earlier records?** The details went to the lanes lead by message.
+3. **Should a former teacher still be able to open some of a student's records?** *Recommended: decide which is right. If not, it is a rules change for the integrator. If so, the privacy draft's "You cannot see other teachers' students" needs correcting.*
 4. **May the leader guide say that the administrator account can open student records across classes, and ask leaders not to use it that way?** *Recommended: yes. It is true, and a coordinator will ask.*
 5. **May the family guide say "We do not sell student information"?** Code cannot prove it; it is your promise. *Recommended: yes, once you confirm it.*
 6. **Who hands out the family guide?** *Recommended: the school district, with its own contact for records requests added. We give the district the text.*
@@ -63,6 +63,10 @@ Read in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2
 - **Q126:** the goals are the students' own; the teacher uses them as evidence.
 - **Q129:** no goal counts for administrators.
 - **Q216:** the goal page's printed line is "I may use this page as my own evidence for my appraisal. It is not a rating."
+
+Lanes lead's ruling, 22 December 2026, on the two guide passages about former teachers, in full:
+
+> "leave both passages as they are. It is not a hidden weakness but the product's documented access design, already public on main (docs/commercial/data-map.md and the comment in firestore.rules), and a family guide that left it out would be untrue. Keep the wording plain and factual, as a statement of who can see records, with no "how". The owner question (should former teachers keep that access; if not, a rules change for the integrator; if so, correct the privacy draft's "You cannot see other teachers' students") goes on my board with your other six for numbering. Nothing more needed from you until he answers."
 
 No audit verdict yet.
 
