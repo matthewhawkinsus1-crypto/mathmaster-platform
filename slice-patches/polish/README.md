@@ -22,6 +22,8 @@ Base: main `3c11bfcef` (tree `ea6e56bc51e6`). Every patch is cut on that base an
 | `POLISH-22-SMALL-PODIUM` | `dfb79f83efc41e37e40e9f5f62e0568e9a7c26ef0e21e59f14f92092b3e75a70` | `c96e95576a3717f6ab191532d73c7178e9a55ae2` |
 | `POLISH-COMBINED-SIX` | `fc92d8d0935d2349b1c52a9c55d2bf78ef508ea4fc4dd83fd06473645939607a` | `edf59f8f3a4b0572336b9e3448083d21a88556b8` |
 
+**Pictures.** [pictures](pictures) has before and after, side by side, for each row, from the demo school with made-up students: laptop size in light and dark, and a phone in light. "After" is with all six patches in, so a picture for one row also shows the others.
+
 **When more than one goes in.** The code merges by itself. Ledger records under `docs/plans/switch-ledger` that two patches both add need both sides kept: 7 with 20 and 33; 33, 46 and 48. The same holds with the new-view stack P1 to P25. The combined patch has this done.
 
 **Other lanes.** The accessibility lane's teacher-navigation patch removes the same cut-off rule in the side menu as row 20. Whichever goes second needs that line, and in row 7's case its lines in `TeacherWorkspace.jsx`, redone by hand.
