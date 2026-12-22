@@ -4,6 +4,17 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:17 UTC on 2026-12-22: READY TO SHOW THE OWNER: the teacher's evidence page design, revised, audit says sound
+
+**`docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build` at `17603db3`. Audit verdict (01:16 UTC, reading only, against its own list on `a08c6a62`): SOUND TO SHOW THE OWNER, nothing owed first.** Design only, no code; copy it byte for byte from that commit. The owner's questions are in the page (question 2 is the privacy floor on a copy without names).
+
+- A to D of the section below are all made: "Class work on this skill", with "I" only for My Path recommendations; the four count labels match the verdict rule and the sample adds up; the summary says "as an administrator" and the limits name root becoming the teacher, the PIN reset, the levels behind a goal and the operator; copies without names have a floor and the browser's own Print is covered.
+- The lane's two choices, both called right by the audit: on a copy without names, a skill chosen by fewer than 3 students is grouped with no levels shown (put to the owner as question 2); past 500 goals the page shows no totals, so **no new index** (classId and startsAt is named as the later alternative).
+- Two notes held for the build, neither changing what the owner is asked: past 500 goals the per-skill counts and levels are as arbitrary as the totals, so "no totals" covers them too or no skill entries show; the recommendations read gets a stated bound.
+- What the owner should see first, unchanged from the 01:13 section: the page is empty until a student screen for setting a goal exists (the lane recommends building both before the weekly look-back and switching goals on only when both are out); the operator's district export includes every goal (recommended: settle in the data agreement).
+
+No slice is built from this until the owner has seen it and you say so.
+
 ## 01:15 UTC on 2026-12-22: the evidence page design: audit says sound in shape, four changes to the text first; do not show the owner `a08c6a62`
 
 **Audit verdict, relayed (01:14 UTC; reading only, against S1+S1b+S1c on `d65260fb4`): SOUND IN SHAPE; change four things in the text, then show the owner.** The access model, the storage claims and the switch hold. Ruled to the lane at 01:15 UTC: make all of them; I post the new head, and the audit reads the revision.
