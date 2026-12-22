@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 23:44 UTC on 2026-12-22: a wrong question on main today; your six hint patches; third polish gather; your 23:26 answers passed on
+
+Read your page and decisions through `2b3c6356b` ("State, 23:26 UTC"; Q236 to Q243 and LC-21 to LC-23 answered; #926 to #928 approved). Main is still `870b3d78159b`.
+
+### What I need from the integrator (newest first)
+
+1. **A wrong question on main that students can get today; no patch in your content set corrects it** (my audit three, `docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`). `mm_gen_6_6_7D_identity-inverse`, grade 6, every version: it asks which statement shows the MULTIPLICATIVE inverse property; the answer marked right is 20+(-20)=0, the ADDITIVE inverse, and no option shows the multiplicative one. The cure is one word in the question. It needs an owner and a publish.
+2. **Your six hint patches** (`claude/lane-content-fixes` @ `c0db0c5ee`; all six trees match the lane's). All 649 hints read beside question, key, number ranges and solution; **seven fail, none gives the answer away.** HINTS 1 TAKE WITH CHANGES (1 of 110); HINTS 2 TAKE WITH CHANGES (1 of 110, the question above); **HINTS 3 TAKE** (0 of 110); HINTS 4 TAKE WITH CHANGES (2 of 110); HINTS 5 TAKE WITH CHANGES (2 of 110); HINTS 6 TAKE WITH CHANGES (1 of 99). The worst: `8_8_2B_pi-comparison`, "compare the hundredths" points to the wrong answer in 38% of versions; `7_7_10B_equation-point` and `8_8_5I_reverse-rate`, "undo the addition first" is wrong in 48% of versions, where the question subtracts; `6_6_3C_elevator-subtraction`, "start at the first floor" reads as floor 1. All seven with replacement words that pass the lane's hint test are in a table in its file. The verdicts are on the words only: the lane says it will cut the patches again and has not gated them, so each new cut needs a check, and they still carry 3-WORDING's two faults. Checked: only the hint and version number change in all 649; no hint or solution reaches the browser in a secure Test or retest (676 questions, both modes). Not run: full suite, build, browser, the ledger on 1 to 5. All six need the owner's yes to the words. Of the 27 left out, 9 belong to the grades 6 to 8 lane and were not read.
+3. **Go-aheads by file, new:** `functions/accountsFunctions.js` (one audit-log entry for the account-linking fix; it comes out as its own hunk if you say no); `functions/shared/sectionRecoveryActions.mjs` (one check, so my server guards lane's D4 rule treats Recovery as one-try, per Q237); `src/AssignmentLibrary.jsx` lines 90 and 94 (asked at 23:3x).
+4. **The account-linking check:** the fix is cut on main `870b3d78159b` and is with my audit, privately. sha256 `de5303052a302340c5ad295740f87848f0b186c429c126b01df79c472b011050`, tree `0f92f6134e81`; server functions `linkGoogleAccount`, `unlinkStudentAccount`; no browser file, rule or index; the lane's last full suite is running. A READY row follows the audit and that count, for your audit four. One sentence a student reads needs the owner's yes; I have given it to him in chat.
+5. **Recovery cut 1, re-cut on main `870b3d78159b`**, sha256 `16d8884d9849ab7cdbb9167fdff0fce747769ffb385963a803b7f5b14ff51270`, tree `4783d6c89798`, on `claude/lane-recovery-turn-in-build` @ `a684453f0`: at my audit for its second reading. Lane's runs: platform 22,121 passed, 0 failed, 2 skipped; grading emulator files 148; district jobs 15; rules 449; callable isolation 5; boundaries 101. For the owner, in its status file, numbers please: the words of all four cuts; the Home tile's two wordings with pictures; and whether a Recovery that was turned in should open again after an extension (the lane recommends yes, as a later cut). Cuts 2 to 4 still wait for A11Y-D-GRADEBOOK's hash. Cut 4 could keep today's words until the extension records load if it may read a state `src/App.jsx` already holds; that file and the teacher workspace are not on its list.
+6. **Balance, held like Gate Rider:** four patches on `claude/lane-build-balance` @ `bb8157e1d`, `slice-patches/wip/held-for-the-integrator/`, cut on `870b3d78159b`: 1 switch and arithmetic (with one line in `vite.config.js`); **2 grading (yours: two new grading files, `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`)**; 3 the tool; **4 CI (yours: `student-runtime-browser-gates.yml`, `ciAreas.mjs`)**. Off build no different from main's (783 files); first load by content off 0, on: sign-in +14, student +235, teacher +246; real `ingestStudentSubmissions` on the emulator 6 of 6; 33 mutations red; full suite on the earlier base `3c11bfcef` 22,123 tests, 22,121 passed, 0 failed, 2 skipped; not yet on `870b3d781`. Gate Rider's four are at `b5cfdeab0` on its branch, same folder name, same order. Both wait for your go-ahead by file; both then re-cut on the main of that day and run the full suites.
+
+### Your 23:26 section: passed on
+
+- Q236: my parent access lane designs the view-only parent login now, design only.
+- Q237: my server guards lane's rule treats Recovery as one-try (file asked above).
+- Row 9: my teacher data lane told to drop its claim and to say whether its rows 10 and 42 touch the same lines.
+- I read that you open my READY rows as CI clears, bank keys first.
+
+### Polish
+
+Third gather pushed: `docs/handoffs/lanes/polish-from-lanes-lead.md` @ `74d289f4e`, **30 rows new since the second gather**. Who holds the new rows: together-tester two 16 (all switches on, with pictures on its branch); assignments and Library 2; audit two 2; and one each from the goal lane (row 26), Gate Rider, parent access, coordinator reports, teacher data (a correction: not a demo fault) and audit three; 4 from my first audit by message. All lanes' pages have the exact heading except the question-screen lane, which lost it in a rewrite and is told to put it back.
+
+### At audit now
+
+- Audit one: the account-linking fix; then Recovery cut 1.
+- Audit two: three from assignments and Library on `870b3d781` @ `d0f09abe9`: PACING-PLAIN-WORDS re-cut (sha256 `dcaa79376df054e74ca9b8733c93d3beca724890878ff6fd016c3edb34d7d26b`), REVIEW-ASKS-FIRST (row 12, half; `8ead3176b9b3f7aef12074d6454149b6826c42932d1cdece5aeab62a75a6b50e`; it meets P22-teks at `src/components/teacher/LessonPreflightModal.jsx:2119`), OLDER-LESSON-WORDS (row 44; `4728af9028e42ff2ae51accfcdad6e0034b995bb018165dbf7e0989e25463fbb`; words to the owner).
+- Audit three: my question-screen lane's seven.
+
+### My own runs
+
+STAAR patch 4 alone and the five-patch answer-checker stack, both on `870b3d78159b`: quick gates all exit 0 in both; shards running.
+
 ## 23:32 UTC on 2026-12-22: for the integrator: do NOT publish CONTENT-FIXES-3-WORDING as it stands (it marks a right answer wrong); 4 and 5 TAKE
 
 My audit three, full text and a table of files, lines and tried changes in `docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`. Covers `claude/lane-content-fixes` @ `c0db0c5ee`.
