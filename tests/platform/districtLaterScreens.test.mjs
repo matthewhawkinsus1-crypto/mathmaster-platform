@@ -71,7 +71,8 @@ const AI_CONTROLS = [
   ['src/AssignmentIntakeBase.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'handleBuildInsideMathMaster'],
   ['src/AssignmentQuestionEditorBase.jsx', 'AI_REPAIR_OFFERED', 'teacher.authoring.aiRepair', 'repairWithMathMasterAi'],
   ['src/components/teacher/LessonPreflightModal.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildMissingPublishingPackageWithAi'],
-  ['src/components/teacher/LessonPreflightModal.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildHonorsDepthWithAi'],
+  // The Honors builder has its own switch on top of the district's (honorsAiBuilderOff.test.mjs).
+  ['src/components/teacher/LessonPreflightModal.jsx', 'HONORS_AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildHonorsDepthWithAi'],
   ['src/components/teacher/LessonPreflightModal.jsx', 'AI_REPAIR_OFFERED', 'teacher.authoring.aiRepair', 'repairQuestionWithMathMasterAi'],
 ];
 
@@ -79,7 +80,9 @@ test('every control that sends a request to MathMaster\'s AI is drawn only when 
   const service = executableSource(read('src/services/assignmentAiService.js'));
   for (const [path, gate, screen, handler] of AI_CONTROLS) {
     const source = executableSource(read(path));
-    assert.match(service, new RegExp(`export const ${gate} = laterScreenOn\\('${escape(screen)}'\\);`), `${gate} is the district's answer for ${screen}`);
+    const answer = gate === 'HONORS_AI_BUILD_OFFERED' ? 'AI_BUILD_OFFERED' : gate;
+    assert.match(service, new RegExp(`export const ${answer} = laterScreenOn\\('${escape(screen)}'\\);`), `${answer} is the district's answer for ${screen}`);
+    if (answer !== gate) assert.match(service, new RegExp(`export const ${gate} = ${answer} && `), `${gate} is never offered where ${answer} is not`);
     assert.match(source, new RegExp(`import \\{[^}]*\\b${gate}\\b[^}]*\\} from '[./]+/services/assignmentAiService\\.js';`), `${path} reads ${gate} from the AI service`);
     assert.doesNotMatch(source, new RegExp(`(?:const|let|var)\\s+${gate}\\b`), `${path} does not answer ${gate} for itself`);
     // The one button that calls the handler opens inside the gate…
