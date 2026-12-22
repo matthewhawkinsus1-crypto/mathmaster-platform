@@ -4,8 +4,8 @@ Eight patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merg
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
-| WRITING-STANDARD | `main` | nothing | No. Tests and a list. |
-| MOVING-EQUATIONS | the patch above | `MOVING_EXPLANATIONS`, off | No. |
+| WRITING-STANDARD | `main` | nothing | **Merged** on 22 December (#897). |
+| MOVING-EQUATIONS | `main` | `MOVING_EXPLANATIONS`, off | No. |
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
 | MOVING-BACK | the patch above | the same switch, off | No. Back stops Play; CI runs the moving checks. |
 | NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
