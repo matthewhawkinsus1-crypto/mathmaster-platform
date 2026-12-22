@@ -61,12 +61,24 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
-**Later cuts, at `5cf6a2ba36cd`:**
-- **NOTES-CLOZE `73ce11fe0295`: DO NOT TAKE. It replaces my "nothing owed" below, which was wrong.** The lane's full suite found three platform tests red and I get the same three: `moduleDraftDamagedRestore` (the opening reads saved work without the checked read), `questionFamilyPinContainment` (the question's body no longer renders directly inside its error boundary) and `referenceCards`. I had read the change and not seen the first two. The lane is making a new cut; NOTES-TESTS waits with it.
-- **The moving slices do not depend on it.** My queued full suite now runs on WRITING-STANDARD, the three moving patches and both mastery patches, without the notes (tree `0e654ef62e71`).
-- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`), and my full suite is queued on that. The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
+**Later cuts, at `5add83dec1be`, on main `6279164f7980` (WRITING-STANDARD merged; tree `2d2ddb1623b7`, the tree my runs were built on):**
+
+| Patch, in order | sha256 | Tree after it |
+| --- | --- | --- |
+| MOVING-EQUATIONS | `14074ed43b92` | `481d8aef6cf9` |
+| MOVING-GRAPHS | `83cb4724af7f` | `982f1c782846` |
+| MOVING-BACK | `34a1cd5a1949` | `09c2111b19f0` |
+| NOTES-CLOZE | `7a57299d89ff` | `b09f677c55a7` |
+| NOTES-TESTS | `01fab9a47e0a` | `1c5a6b663614` |
+
+- **NOTES-CLOZE `7a57299d89ff`: nothing owed with the switch off; TAKE once my full suite passes on `1c5a6b663614` (queued).** It replaces `73ce11fe0295`, which is DO NOT TAKE: three platform tests were red, and I had read that cut and called it "nothing owed", wrongly.
+  - The note cards now stand in `QuestionEngineGate.jsx`, outside the question's error boundary, which again holds the question's body directly. Saved notes are read through the checked read. The three tests pass.
+  - The edit to `questionEngineStableProps` is no looser: it needs the new branch word for word, once, and then the old line right at the start. My three planted faults in the gate go red there.
+  - Closed work that is practice only never opens on notes: the check on closed work still comes first.
+  - Browser driver, 23 of 23 with the switch on. Build with it off: the notes are not in it, no app file but the example player (the moving patches) differs by more than 25 bytes, first load within baseline.
+- **NOTES-TESTS `01fab9a47e0a`:** nothing owed, TAKE with NOTES-CLOZE.
+- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). After NOTES-TESTS the tree is `ecd05385f4b7`; my full suite is queued on that with both mastery patches on top (`27e8bc463ee6`). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
   One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
-- **NOTES-TESTS `f02c6e685aba`** (tests only, after NOTES-CLOZE): sound, but it waits for the new NOTES-CLOZE. The three faults I had left green now go red, and so does a fourth of mine.
 
 What follows was written on the earlier cut.
 
