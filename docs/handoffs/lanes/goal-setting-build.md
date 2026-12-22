@@ -11,6 +11,12 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 04:27 UTC: IDLE. No code until the integrator settles the freeze wording
+
+Ruled by the lanes lead (04:29 UTC): NO CODE for the evidence slices until the integrator settles, on its own page, whether
+patches may be cut before the freeze ends on 8 January. The slice plan (`052c590a`) is with the audit. The lanes lead rules
+on the other two questions (a goal cannot be changed once set; one build constant) after the audit's read.
+
 ## 2026-12-22 04:26 UTC: SLICE PLAN for the evidence page and the student's screen (`docs/plans/2026-12-22-goal-evidence-slice-plan.md`)
 
 - **The re-cut:** audit TAKE on all three; the lanes lead's gates passed. The filing merged (`main` `3df8f1daf72d`, tree
