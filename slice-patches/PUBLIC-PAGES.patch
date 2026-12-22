@@ -1,6 +1,6 @@
-From b00c0ae5ad3949e5f21bd64243b3265351b55499 Mon Sep 17 00:00:00 2001
+From 2bc133e94de8acfe31619372b20e02df7fb065bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:32:11 +0000
+Date: Tue, 22 Dec 2026 22:33:03 +0000
 Subject: [PATCH] Public pages: Privacy, Terms and Contact behind one switch,
  off
 
@@ -395,12 +395,12 @@ index ee23adfba..255725801 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json b/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
 new file mode 100644
-index 000000000..37be444e3
+index 000000000..26f9cf1bb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6f8b5a5a99e2d466","at":"+1,70 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import './publicPages.css';"}
++{"key":"eba976b3d13b2576","at":"+1,71 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import './publicPages.css';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json b/docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json
 new file mode 100644
@@ -422,12 +422,12 @@ index 000000000..aa68b4cc6
 +]
 diff --git a/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json b/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json
 new file mode 100644
-index 000000000..d5735300b
+index 000000000..0eb70d5a1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8b90a51a280a9fdd","at":"+1,234 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +export const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';"}
++{"key":"b5ad48abd2d8bb89","at":"+1,240 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +export const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/public/publicPages.css.json b/docs/plans/switch-ledger/src/app/public/publicPages.css.json
 new file mode 100644
