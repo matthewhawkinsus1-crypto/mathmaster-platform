@@ -58,15 +58,21 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
 
 1. **The new Home.** What to do next, the week's work in one table, the grade, and My Math Path.
 2. **The new Assignments list** (left side, or the bottom bar on a phone). Four tabs:
-   - **To do**: "Solving for a Variable" is late but still open. "Two-Step Equations on the Balance" and "Every Kind of Question" are waiting.
+   - **To do**: "Solving for a Variable" is late but still open. "Two-Step Equations on the Balance" and "Everything in One Lesson" are waiting.
    - **Upcoming**: "Solving Inequalities" opens in two days.
    - **Can reopen**: "Variables on Both Sides" is closed and part done.
    - **Done**: "One-Step Equations", and "Quiz: Slope", whose grade the teacher has not released.
 3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone).
-6. **Every Kind of Question.** Nine questions, one of each way to answer: typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, solve step by step, and a longer one in steps. Then one Practice question on the STAAR screen.
+6. **Everything in One Lesson.** One lesson with every part a lesson can have:
+   - **Fill-in notes** first. Choose a word for each blank, or press **Go to Classwork**.
+   - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
+   - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
+   - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
 7. **See it as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
+
+The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
 ## What is not built yet
 
@@ -79,6 +85,7 @@ These are being built now. This page changes as each one arrives.
 
 - On a phone, the pop-up "Warm-Up is active" slides partly under the blue name bar.
 - On a laptop, a question can open scrolled down a little, so its top row is partly hidden. Scroll up to see it.
+- On a laptop, a teacher's request to present (Spotlight) can appear above the part of the page you can see.
 - On a laptop, the calculator opens on top of the tools and the right edge of the work. Close it with its ✕, or drag it by its top.
 
 ## Pictures
@@ -117,6 +124,8 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | --- | --- | --- |
 | Assignments list and assignment page | screens lane, SV-3 (second version, 22 December) | no |
 | Home | screens lane, SV-4 (second version, 22 December) | no |
+| Moving examples, fill-in notes, and "Tips" | moving explanations lane: MOVING-EQUATIONS, MOVING-GRAPHS, NOTES-CLOZE, TIPS-RENAME | no, except TIPS-RENAME |
+| Live Challenge sound (nothing to hear here: no game runs) | Live Challenge sound lane | see that lane |
 | Question page and tools | question frame lane, 05-A (second version, 22 December) and 05-C | no |
 
-(For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures.)
+(For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md.)

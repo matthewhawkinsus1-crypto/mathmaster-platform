@@ -575,9 +575,9 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
   // Once per example.
   assert.match(region(player, 'const settleWhy = (answer) => {', '};', 'settling the question'), /whyAnswers\.set\(exampleKey\(example\), answer\)/);
   assert.match(player, /const whyPending = whyHere && !whyAnswer && !whyAnswers\.has\(exampleKey\(example\)\);/);
-  // The player still imports React and its own slides only.
+  // The player still imports React and modules of its own chunk only (MovingBoard.jsx's own imports: workedExamplePlayer.test.mjs).
   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(imports, ['react', './exampleSlides.js']);
+  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
 });
 
 test('the words Read aloud and Translate are given', () => {

@@ -282,7 +282,7 @@ test('host audio treats a new room as a new game', async () => {
     pause() {}
   }
   const { LiveChallengeAudioDirector } = await loadFresh('src/platform/liveChallenge/liveChallengeAudio.js');
-  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
+  const director = new LiveChallengeAudioDirector({ hostEffects: true, AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
   await director.prime();
   const roundStarts = () => created.filter((audio) => audio.src.endsWith('/round_start.wav')).length;
 

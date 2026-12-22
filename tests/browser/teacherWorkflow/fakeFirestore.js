@@ -251,7 +251,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
       // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
       : requestedLesson === 'staar' ? await import('./staarLesson.js')
         // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
-        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js') : null;
+        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js')
+        // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
+        : requestedLesson === 'moving' ? await import('./movingNotesLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
@@ -269,6 +271,9 @@ const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') =
 const demoSchoolStates = demoSchoolPage && new URLSearchParams(window.location.search).get('states') === '1'
   ? await import('./demoSchoolStates.js')
   : null;
+const movingLesson = demoSchoolStates
+  ? { lesson: (await import('./movingNotesLesson.json')).default, classworkNotes: (await import('./movingNotesLesson.js')).classworkNotes }
+  : null;
 
 const loadOrSeed = () => {
   const params = new URLSearchParams(window.location.search);
@@ -282,8 +287,9 @@ const loadOrSeed = () => {
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+  if (lessonFixtures?.classworkNotes) fixture['assignments/a-today'].classworkNotes = lessonFixtures.classworkNotes;
   if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
-  if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now() });
+  if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now(), moving: movingLesson });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };

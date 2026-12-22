@@ -31,8 +31,10 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const SIZES = [['laptop', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]];
 const failures = [];
 const outside = new Set();
-const newSession = async (options) => {
+const newSession = async (options, { keepExample = false } = {}) => {
   const context = await browser.newContext({ timezoneId: 'America/Chicago', deviceScaleFactor: 2, ...options });
+  // A worked example that opens by itself is closed, except where its own picture is taken.
+  await context.addInitScript((keep) => { globalThis.__mmKeepExample = keep; }, Boolean(keepExample));
   context.on('request', (request) => { if (!request.url().startsWith(ORIGIN) && !/^(data|blob):/.test(request.url())) outside.add(request.url()); });
   return context;
 };
@@ -96,10 +98,10 @@ const others = [
     await look(page, 'laptop-devon-8b-home-with-open-pass');
     await context.close();
   }),
-  ...SIZES.map(([size, options]) => run(`Every Kind of Question, ${size}`, async () => {
+  ...SIZES.map(([size, options]) => run(`Everything in One Lesson, ${size}`, async () => {
     const context = await newSession(options);
     const page = await open(context, studentQuery('910029', 'new'), `${FRAME}:visible`);
-    await page.goto(direct(STATES_ASSIGNMENTS.toDo, 'classwork/7', '910029'));
+    await page.goto(direct(STATES_ASSIGNMENTS.toDo, 'classwork/9', '910029'));
     await page.locator('[data-question-layout] .math-tool-workspace').first().waitFor({ timeout: 30000 });
     await page.getByText('Loading this question').waitFor({ state: 'hidden', timeout: 30000 });
     await settle(page, 1500);

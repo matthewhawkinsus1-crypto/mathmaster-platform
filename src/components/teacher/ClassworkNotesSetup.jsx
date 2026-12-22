@@ -1,0 +1,65 @@
+import { useId, useState } from 'react';
+import MathText from '../common/MathText.jsx';
+import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings } from '../../platform/notes/classworkNotes.js';
+
+/*
+ * PRE-FLIGHT: NOTES AT THE START OF CLASSWORK
+ * (docs/plans/2026-12-22-guided-notes-design.md, section 7; CLASSWORK_NOTES).
+ *
+ * Off until the teacher ticks it. One line is one card, and [[ ]] around a
+ * word makes the blank: typed by hand, or filled in from the tips the lesson
+ * already has. A warning never stops the assignment.
+ */
+export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle }) {
+  const id = useId();
+  const on = value?.on === true;
+  const cards = Array.isArray(value?.cards) ? value.cards : [];
+  const [text, setText] = useState(cards.join('\n'));
+  const write = (next) => { setText(next); onChange({ on, cards: noteLines(next) }); };
+  const lines = noteLines(text);
+  const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
+  const warnings = [
+    ...noteWarnings(lines),
+    ...(String(text).split('\n').filter((line) => line.trim()).length > MAX_NOTE_CARDS ? [`Only the first ${MAX_NOTE_CARDS} cards are used.`] : []),
+  ];
+  const small = { margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 };
+  return (
+    <fieldset data-classwork-notes-setup="" style={{ ...fieldsetStyle, textAlign: 'left' }}>
+      <legend style={legendStyle}>Notes at the start of Classwork</legend>
+      <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontWeight: 800, color: 'var(--mm-text-strong)' }}>
+        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines })} />
+        Open Classwork with fill-in-the-word notes
+      </label>
+      <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
+      {on ? (
+        <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+          <label htmlFor={`${id}-cards`} style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>One card on each line. Put [[ ]] around a word to make it a blank.</label>
+          <textarea
+            id={`${id}-cards`}
+            data-notes-lines=""
+            aria-describedby={`${id}-example`}
+            rows={6}
+            value={text}
+            disabled={disabled}
+            onChange={(event) => write(event.target.value)}
+            style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', lineHeight: 1.5, resize: 'vertical' }}
+          />
+          <p id={`${id}-example`} style={{ ...small, margin: 0 }}>For example: An [[equation]] uses an equals sign to show that two expressions are equal.</p>
+          {fromTips.length ? (
+            <div><button type="button" data-notes-from-tips="" disabled={disabled} onClick={() => write([...lines, ...fromTips].join('\n'))} style={buttonStyle}>Add {fromTips.length} {fromTips.length === 1 ? 'card' : 'cards'} from this lesson’s tips</button></div>
+          ) : null}
+          {lines.length ? (
+            <ol data-notes-preview="" aria-label="What students see" style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 6, lineHeight: 1.6 }}>
+              {lines.map(noteCard).map((card, index) => (
+                <li key={`${card.id}-${index}`}>{card.parts.map((part, at) => (typeof part === 'string'
+                  ? <MathText key={at}>{part}</MathText>
+                  : <span key={at} style={{ borderBottom: '2px solid var(--mm-primary)', padding: '0 10px', color: 'var(--mm-text-muted)' }}>{card.answers[part.blank]}</span>))}</li>
+              ))}
+            </ol>
+          ) : <p style={{ ...small, margin: 0 }}>With no cards, Classwork opens as usual.</p>}
+          {warnings.length ? <ul data-notes-warnings="" role="status" style={{ margin: 0, paddingLeft: 22, color: 'var(--mm-warning-text)', lineHeight: 1.6 }}>{warnings.map((line) => <li key={line}>{line}</li>)}</ul> : null}
+        </div>
+      ) : null}
+    </fieldset>
+  );
+}

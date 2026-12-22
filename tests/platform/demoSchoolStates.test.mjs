@@ -3,6 +3,7 @@
 // say of each assignment for Devon Hale, and nothing in it reads as a test.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 globalThis.window = { location: { search: '?demo=1&states=1' } };
 const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
@@ -15,6 +16,10 @@ const { assignmentHasHeldTeacherFeedback } = await import('../../src/app/student
 
 const now = Date.parse('2026-12-22T15:00:00.000Z');
 const fixture = addDemoSchoolStates({
+  moving: {
+    lesson: JSON.parse(readFileSync('tests/browser/teacherWorkflow/movingNotesLesson.json', 'utf8')),
+    classworkNotes: { on: true, cards: ['A [[solution]] makes the equation true.'] },
+  },
   fixture: buildTeacherWorkflowFixture({ now, Timestamp: { fromMillis: (ms) => ({ toMillis: () => ms }) }, params: new URLSearchParams('?demo=1&fullClass=1') }),
   now,
 });
@@ -41,6 +46,14 @@ test('a Late Pass can be offered on the closed one, and each student holds two',
     const held = Object.values(fixture).filter((entry) => entry?.rewardCode === 'latePass' && entry.studentId === id && entry.status === 'available');
     assert.equal(held.length, 2, id);
   }
+});
+
+test('the one to do carries notes, moving examples, every answer format and STAAR mode', () => {
+  const { classworkNotes, sections } = of('toDo');
+  assert.equal(classworkNotes.on, true);
+  const [classwork, practice] = ['classwork', 'practice'].map((role) => sections.find((section) => section.role === role));
+  assert.equal(classwork.questions.length, 11);
+  assert.equal(practice.presentation, 'staar');
 });
 
 test('nothing a student reads in them says test, sample or the like', () => {

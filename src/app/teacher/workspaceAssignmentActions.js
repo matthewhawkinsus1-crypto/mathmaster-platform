@@ -34,6 +34,7 @@ import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platfor
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
 import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';
 import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
@@ -399,6 +400,7 @@ export function createAssignmentActions(scope) {
           classwork: teacherReview.guidedNotesBySection?.classwork || 'automatic',
           practice: teacherReview.guidedNotesBySection?.practice || 'off',
         },
+        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classworkNotes) } : {}),
         releaseAt,
         prerequisiteAssignmentId: null,
         completionRule,
@@ -853,6 +855,7 @@ export function createAssignmentActions(scope) {
         classwork: draft.guidedNotesBySection?.classwork || 'automatic',
         practice: draft.guidedNotesBySection?.practice || 'off',
       },
+      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),
       ...(nextRewardPolicy !== undefined ? { rewardPolicy: nextRewardPolicy } : {}),
       warmup: {
         ...(existing.warmup || {}),

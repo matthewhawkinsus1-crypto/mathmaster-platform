@@ -95,14 +95,23 @@ const announce = () => {
 };
 
 const { build, createServer } = await import('vite');
+// The switches the preview turns on, in this build only: the new student view, moving examples, fill-in notes.
+const previewSwitches = newStudentView
+  ? (await import('../tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs')).default.define : null;
+// The harness closes a worked example that opens by itself, for its own checks. A person trying the preview
+// should see it open, as a student does. A check that wants it closed sets this to false first.
+const keepExample = {
+  name: 'preview-keeps-the-opened-example',
+  transformIndexHtml: () => [{ tag: 'script', children: 'window.__mmKeepExample ??= true;', injectTo: 'head-prepend' }],
+};
 
 if (!production) {
   const server = await createServer({
     configFile: path.join(root, newStudentView
-      ? 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs'
+      ? 'tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs'
       : 'tests/browser/teacherWorkflow/vite.config.mjs'),
     server: { host, port, strictPort: true, allowedHosts: ['.cloudshell.dev', 'localhost', '127.0.0.1'] },
-    plugins: [{
+    plugins: [...(newStudentView ? [keepExample] : []), {
       name: 'demo-school-front-door',
       configureServer(devServer) {
         devServer.middlewares.use((request, response, next) => (isRoot(request.url) ? sendToDemo(response) : next()));
@@ -120,8 +129,7 @@ if (!production) {
   await build({
     configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
     logLevel: 'warn',
-    // As newStudentView.vite.config.mjs defines it for the dev server.
-    ...(newStudentView ? { define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' } } : {}),
+    ...(newStudentView ? { define: previewSwitches, plugins: [keepExample] } : {}),
   });
   const TYPES = {
     '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',

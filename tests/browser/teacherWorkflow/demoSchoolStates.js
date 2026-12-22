@@ -6,8 +6,8 @@
  *
  * Six assignments, given to Algebra I Period 1 and Algebra II Period 3, with
  * two students' work on them (Devon Hale and Oakley Garza): one to do (the
- * question-frame lane's lesson with every answer format), one that has not
- * opened, one late but still open, one closed that a Late Pass can reopen, one
+ * lesson that carries every part a lesson can: fill-in notes, two examples
+ * that move, every answer format, STAAR mode), one that has not opened, one late but still open, one closed that a Late Pass can reopen, one
  * done, and one quiz whose grade the teacher holds. Each student has two Late
  * Passes. Everything is invented; the lessons are compiled as a teacher's
  * import is (demoSchoolLessons.js).
@@ -81,17 +81,21 @@ const HELD = lesson('Quiz: Slope', [
   ]),
 ]);
 // The timed Warm-Up and exit ticket are left out: this lesson is for trying at any hour.
-const TO_DO = {
+// The moving-explanations lane's questions come first, then one of each answer format.
+const questionsOf = (blueprint, role) => blueprint.sections.find((entry) => entry.role === role).questions;
+const toDoLesson = (moving) => ({
   ...QUESTION_FORMATS_LESSON,
-  assignment: { ...QUESTION_FORMATS_LESSON.assignment, title: 'Every Kind of Question' },
-  sections: QUESTION_FORMATS_LESSON.sections.filter((entry) => ['classwork', 'practice'].includes(entry.role)),
-};
+  assignment: { ...QUESTION_FORMATS_LESSON.assignment, title: 'Everything in One Lesson' },
+  sections: QUESTION_FORMATS_LESSON.sections.filter((entry) => ['classwork', 'practice'].includes(entry.role))
+    .map((entry) => ({ ...entry, questions: [...questionsOf(moving.lesson, entry.role), ...entry.questions] })),
+});
 
 const correct = { status: 'correct', totalAttempts: 1, timeSpent: 40 };
 const missed = { status: 'expired', partialCredit: 0, totalAttempts: 1, timeSpent: 60 };
 
-/** Add the six assignments, the two students' work and their Late Passes to a built demo fixture. */
-export const addDemoSchoolStates = ({ fixture, now }) => {
+/** Add the six assignments, the two students' work and their Late Passes to a built demo fixture.
+ * `moving`: the moving-explanations lane's { lesson, classworkNotes } (a page and a node test load its JSON differently). */
+export const addDemoSchoolStates = ({ fixture, now, moving }) => {
   // Every other field of an assignment is what the harness's own builder gives one.
   const base = fixture['assignments/a-lastweek'];
   const at = (days, end) => {
@@ -113,7 +117,9 @@ export const addDemoSchoolStates = ({ fixture, now }) => {
       createdAt: new Date(now + Math.min(opens, 0) * DAY - DAY).toISOString(),
     };
   };
-  add(STATES_ASSIGNMENTS.toDo, TO_DO, { opens: 0, due: 2, late: 5 });
+  add(STATES_ASSIGNMENTS.toDo, toDoLesson(moving), { opens: 0, due: 2, late: 5 });
+  // The teacher's tick in Pre-Flight: three note cards before Classwork.
+  fixture[`assignments/${STATES_ASSIGNMENTS.toDo}`].classworkNotes = JSON.parse(JSON.stringify(moving.classworkNotes));
   add(STATES_ASSIGNMENTS.upcoming, UPCOMING, { opens: 2, due: 4, late: 7 });
   add(STATES_ASSIGNMENTS.late, LATE, { opens: -4, due: -1, late: 3 });
   add(STATES_ASSIGNMENTS.reopenable, REOPENABLE, { opens: -7, due: -4, late: -1 });

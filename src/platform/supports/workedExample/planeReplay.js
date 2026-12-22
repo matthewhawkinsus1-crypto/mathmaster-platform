@@ -57,6 +57,8 @@ import {
   studentBoundaryLineFromEntry,
   studentBuildInequalityEnabled,
 } from '../../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
+import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';
+import { withPlaneStages } from './movingStage.js';
 import graphing2Grader from '../../../../functions/shared/serverGrading/tools/graphing2.mjs';
 import systemsWorkspaceGrader from '../../../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
 
@@ -787,9 +789,9 @@ export const planeReplayToolOf = (question) => toolOf(question);
 export const replayPlaneExample = (question) => {
   const tool = toolOf(question);
   try {
-    if (tool === PLANE_REPLAY_TOOL.LINE) return lineReplay(question);
-    if (tool === PLANE_REPLAY_TOOL.SYSTEM) return systemReplay(question);
-    if (tool === PLANE_REPLAY_TOOL.INEQUALITY) return inequalityReplay(question);
+    if (tool === PLANE_REPLAY_TOOL.LINE) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(lineReplay(question)) : lineReplay(question);
+    if (tool === PLANE_REPLAY_TOOL.SYSTEM) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(systemReplay(question)) : systemReplay(question);
+    if (tool === PLANE_REPLAY_TOOL.INEQUALITY) return (globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? withPlaneStages(inequalityReplay(question)) : inequalityReplay(question);
   } catch (error) {
     return refused(`${String(error?.message || 'the tool cannot play it')}.`);
   }

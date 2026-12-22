@@ -1,0 +1,5 @@
+[
+{"key":"247befb564596b2b","at":"+50,2","box":"b","what":"MOVING_EXPLANATIONS: +import { MOVING_EXPLANATIONS } from '../../../../functions/shared/learningDesignSwitches.mjs';"},
+{"key":"3b292649e04fa052","at":"+151,2","box":"b","what":"MOVING_EXPLANATIONS: +      ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? algebraMoveStage({ equation, operation, operand: move.operandExpres"},
+{"key":"7530bacc9dd15c12","at":"+189","box":"b","what":"MOVING_EXPLANATIONS: +    ...((globalThis.__MOVING_EXPLANATIONS__ ?? MOVING_EXPLANATIONS) ? { stage: { kind: 'lines' } } : {}),"}
+]

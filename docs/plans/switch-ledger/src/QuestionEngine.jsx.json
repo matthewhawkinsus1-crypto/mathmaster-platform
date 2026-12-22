@@ -1,0 +1,7 @@
+[
+{"key":"690f01650ae269d7","at":"+4343,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): +          {classworkNotesOffered ? ("},
+{"key":"78f7014cab7a61db","at":"+208,6","box":"b","what":"CLASSWORK_NOTES (off as shipped): +const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')"},
+{"key":"9b1a1884d15acc1b","at":"+4436,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): -      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staa"},
+{"key":"ad1feaa4a47c7126","at":"+3068,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+]

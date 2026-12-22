@@ -1,11 +1,25 @@
 // Live Challenge V6 host-side audio.
 // One director owns teacher/projector audio. Student components never import it.
+// The host plays the game MUSIC and the announcer at the end of a round and of
+// the game. Every sound effect belongs to students' own devices
+// (liveChallengePlayerSound.js).
 
 export const LIVE_CHALLENGE_AUDIO_MANIFEST_URL = '/audio/live-challenge/v6/live-challenge-audio-manifest-v6.json';
 export const LIVE_CHALLENGE_AUDIO_ROOT = '/audio/live-challenge/v6/';
 export const NEW_LEADER_HOLD_MS = 2000;
 export const AUDIO_CROSSFADE_MS = 650;
 export const AUDIO_MIX_STORAGE_KEY = 'mathmaster.liveChallenge.audio.v6';
+// Off by the owner's word (22 December 2026): "The game music is supposed to
+// play from the teacher computer and the announcer at the end of the round sound
+// effects from student computers." On, the host would also play the effects and
+// every announcer line.
+export const LIVE_CHALLENGE_HOST_EFFECTS = false;
+// The only announcer lines the host says with effects off: "new leader" at the
+// end of a round, and "challenge complete". Remove a name to silence its line.
+export const HOST_ANNOUNCER_LINES = Object.freeze(['newLeader', 'complete']);
+// ONE HOST PLAYS. Two tabs open on one computer would double the music: the tab
+// whose audio was last turned on holds this lock, and the others fall quiet.
+export const HOST_AUDIO_LOCK = 'mathmaster.liveChallenge.hostAudio';
 
 const DEFAULT_MIX = Object.freeze({ music: 0.24, announcer: 0.82, effects: 0.62, muted: false });
 const FALLBACK_MANIFEST = Object.freeze({
@@ -103,7 +117,12 @@ export const MAX_LIVE_SOUNDS = 8;
 const audioUrl = (relative) => `${LIVE_CHALLENGE_AUDIO_ROOT}${String(relative || '').replace(/^\/+/, '')}`;
 
 export class LiveChallengeAudioDirector {
-  constructor({ storage = null, AudioClass = null, fetchImpl = null, now = () => Date.now() } = {}) {
+  constructor({ storage = null, AudioClass = null, fetchImpl = null, now = () => Date.now(), hostEffects = LIVE_CHALLENGE_HOST_EFFECTS, locks = globalThis?.navigator?.locks || null } = {}) {
+    this.hostEffects = hostEffects === true;
+    this.locks = locks;
+    this.releaseLock = null;
+    this.claim = 0;
+    this.yielded = false;
     try { this.storage = storage || globalThis?.localStorage || null; } catch { this.storage = null; }
     this.AudioClass = AudioClass || globalThis?.Audio || null;
     this.fetchImpl = fetchImpl || globalThis?.fetch?.bind(globalThis) || null;
@@ -120,6 +139,7 @@ export class LiveChallengeAudioDirector {
     this.cooldowns = new Map();
     this.lastCountdownSecond = null;
     this.endedRoundKey = null;
+    this.announcedRoundKey = null;
     this.duckTimer = null;
     this.roomKey = null;
   }
@@ -137,6 +157,37 @@ export class LiveChallengeAudioDirector {
     this.leaderHold = {};
     this.lastCountdownSecond = null;
     this.endedRoundKey = null;
+    this.announcedRoundKey = null;
+  }
+
+  // Takes the one-host lock, from whichever tab holds it. A browser without
+  // Web Locks simply plays.
+  #claimHost() {
+    if (!this.locks?.request || this.releaseLock) return;
+    const claim = ++this.claim;
+    const request = this.locks.request(HOST_AUDIO_LOCK, { steal: true }, () => {
+      if (claim !== this.claim) return undefined;
+      this.#setYielded(false);
+      return new Promise((release) => { this.releaseLock = release; });
+    });
+    this.releaseLock = () => {};
+    request?.catch?.(() => {
+      // Another tab took it over.
+      if (claim !== this.claim) return;
+      this.releaseLock = null;
+      this.#setYielded(true);
+    });
+  }
+
+  #setYielded(yielded) {
+    if (yielded === this.yielded) return;
+    this.yielded = yielded;
+    if (yielded) this.#releaseAll();
+    else if (this.primed && this.musicKey) {
+      const key = this.musicKey;
+      this.musicKey = null;
+      this.switchMusic(key);
+    }
   }
 
   #readMix() {
@@ -176,6 +227,7 @@ export class LiveChallengeAudioDirector {
 
   async prime() {
     this.primed = true;
+    this.#claimHost();
     if (this.fetchImpl) {
       try {
         const response = await this.fetchImpl(LIVE_CHALLENGE_AUDIO_MANIFEST_URL, { cache: 'force-cache' });
@@ -192,7 +244,7 @@ export class LiveChallengeAudioDirector {
    * never be released: every snapshot of a game used to add a few.
    */
   #makeAudio(relative, volume, loop = false) {
-    if (!this.AudioClass || !relative || !this.primed || this.mix.muted) return null;
+    if (this.yielded || !this.AudioClass || !relative || !this.primed || this.mix.muted) return null;
     try {
       const audio = new this.AudioClass(audioUrl(relative));
       audio.preload = 'auto'; audio.loop = loop; audio.volume = clamp01(volume, 1);
@@ -280,6 +332,7 @@ export class LiveChallengeAudioDirector {
   }
 
   playSfx(name) {
+    if (!this.hostEffects) return;
     const file = this.manifest?.sfx?.events?.[name] || FALLBACK_MANIFEST.sfx.events[name];
     if (!file) return;
     const cd = this.manifest?.sfx?.cooldownsMs || FALLBACK_MANIFEST.sfx.cooldownsMs;
@@ -292,7 +345,8 @@ export class LiveChallengeAudioDirector {
 
   announce(name) {
     const file = ANNOUNCER_FILES[name];
-    if (!file || !this.#cooldown(`voice:${name}`, Number(this.manifest?.announcer?.announcementCooldownMs) || 1500)) return;
+    if (!file || (!this.hostEffects && !HOST_ANNOUNCER_LINES.includes(name))) return;
+    if (!this.#cooldown(`voice:${name}`, Number(this.manifest?.announcer?.announcementCooldownMs) || 1500)) return;
     const folder = String(this.manifest?.announcer?.folder || 'announcer_dark_arena').replace(/\/+$/, '');
     const audio = this.#makeAudio(`${folder}/${file}`, this.mix.announcer);
     if (!audio) return;
@@ -311,7 +365,9 @@ export class LiveChallengeAudioDirector {
     const roomKey = room.roomId || room.id || null;
     if (roomKey !== this.roomKey) this.#enterRoom(roomKey);
     const roundKey = `${room.currentRound ?? ''}:${room.roundEndsAt?.seconds ?? room.roundEndsAt?._seconds ?? room.roundEndsAt ?? ''}`;
-    const roundEnded = room.status === 'running' && Number.isFinite(Number(remainingMs)) && Number(remainingMs) <= 0;
+    // No reading is not "no time left": an open Pace Race has no deadline, and
+    // counted as ended it announced a leader while students were still solving.
+    const roundEnded = room.status === 'running' && remainingMs != null && Number.isFinite(Number(remainingMs)) && Number(remainingMs) <= 0;
     this.switchMusic(challengeMusicState(room, remainingMs));
     if (roundEnded && this.endedRoundKey !== roundKey) {
       this.endedRoundKey = roundKey;
@@ -336,9 +392,11 @@ export class LiveChallengeAudioDirector {
     this.leaderHold = roundEnded
       ? nextLeaderHoldState(this.leaderHold, leaderKey, nowMs, 0)
       : { ...this.leaderHold, candidateLeaderKey: leaderKey, candidateSinceMs: nowMs, announce: false };
-    if (roundEnded && this.leaderHold.announce && previousBoard.length) {
+    // Once a round: a standing that changes again on the results says nothing.
+    if (roundEnded && this.leaderHold.announce && previousBoard.length && this.announcedRoundKey !== roundKey) {
+      this.announcedRoundKey = roundKey;
       const stinger = this.manifest?.music?.tracks?.newLeader || FALLBACK_MANIFEST.music.tracks.newLeader;
-      this.#play(this.#makeAudio(stinger?.file, this.mix.effects));
+      if (this.hostEffects) this.#play(this.#makeAudio(stinger?.file, this.mix.effects));
       this.playSfx('newLeaderBurst'); this.announce('newLeader');
     }
 
@@ -381,6 +439,9 @@ export class LiveChallengeAudioDirector {
     globalThis?.clearTimeout?.(this.duckTimer);
     this.music?.pause?.();
     this.#releaseAll();
+    this.claim += 1;
+    this.releaseLock?.();
+    this.releaseLock = null;
     this.previous = null; this.primed = false;
   }
 }

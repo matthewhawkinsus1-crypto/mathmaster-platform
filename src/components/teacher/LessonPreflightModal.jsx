@@ -97,6 +97,7 @@ import {
   replaceQuestionAtFlatIndex,
 } from '../../platform/preflight/preflightQuestionRepair.js';
 import { scrollMotion } from '../../motionPreference.js';
+import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
 // The full student preview of a Test Cycle mounts the secure question player
 // and every Rich Tool, so it loads only when a teacher opens it.
@@ -1792,19 +1793,31 @@ export const LessonPreflightModal = ({
         </div>
       </fieldset>
 
+      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? (
+        <ClassworkNotesSetup
+          value={draft.classworkNotes}
+          onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+          questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+          legendStyle={legendStyle}
+          fieldsetStyle={fieldsetStyle}
+          inputStyle={inputStyle}
+          buttonStyle={{ minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}
+        />
+      ) : null}
+
       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
         <fieldset style={fieldsetStyle}>
-          <legend style={legendStyle}>Guided Notes by section</legend>
+          <legend style={legendStyle}>Tips by section</legend>
           <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise builds tool/workflow-aware guidance. Authored only hides the panel unless the assignment includes meaningful notes. Off removes the panel entirely.
+            Tips should teach the mathematics, not narrate the interface. Automatic uses authored tips when present and otherwise builds tool/workflow-aware tips. Authored only hides the panel unless the assignment includes meaningful tips. Off removes the panel entirely.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 12 }}>
             {activityRoles.filter((role) => ['classwork', 'practice'].includes(role)).map((role) => (
               <label key={role} style={labelStyle}>
-                {humanRole(role)} Guided Notes
+                {humanRole(role)} Tips
                 <select value={guidedNotesMode(role)} onChange={(event) => setGuidedNotesMode(role, event.target.value)} style={inputStyle}>
                   <option value="automatic">Automatic — authored or MathMaster-derived</option>
-                  <option value="authoredOnly">Only when meaningful notes are authored</option>
+                  <option value="authoredOnly">Only when meaningful tips are authored</option>
                   <option value="off">Off</option>
                 </select>
               </label>

@@ -4,7 +4,10 @@ import { resolveGuidedNotes } from './guidedNotes';
 import { SupportedTextActions } from './platform/supports/SupportedText.jsx';
 
 /*
- * GUIDED NOTES, IN THE NOTES POP-UP (owner decision 2026-12-02).
+ * TIPS, IN THE NOTES POP-UP (owner decision 2026-12-02).
+ *
+ * On the screens these are "Tips"; the code, the saved settings and the lesson
+ * files keep the name guidedNotes, so nothing stored changes.
  *
  * This used to be a bar in the page above the work ("Need help? Guided
  * Notes"), folded until pressed. It is now drawn only where the student has
@@ -40,8 +43,8 @@ export default function GuidedClassworkCoach({
 
   const synchronized = synchronizedIndex >= 0;
   const headerLabel = workflowComplete
-    ? '✓ Guided Notes complete'
-    : `Guided Notes · Step ${safeIndex + 1} of ${steps.length}`;
+    ? '✓ Tips complete'
+    : `Tips · Step ${safeIndex + 1} of ${steps.length}`;
 
   return (
     <aside
@@ -60,7 +63,7 @@ export default function GuidedClassworkCoach({
 
       <div style={{ padding: '12px 14px 13px' }}>
           <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>{currentStep.instruction}</p>
-          <SupportedTextActions text={[currentStep.title && `${currentStep.title}${/[.?!:]$/.test(currentStep.title) ? '' : '.'}`, currentStep.instruction].filter(Boolean).join(' ')} readAloud={readAloud} translation={translation} label="the note" onEvidence={onSupportEvidence} />
+          <SupportedTextActions text={[currentStep.title && `${currentStep.title}${/[.?!:]$/.test(currentStep.title) ? '' : '.'}`, currentStep.instruction].filter(Boolean).join(' ')} readAloud={readAloud} translation={translation} label="the tip" onEvidence={onSupportEvidence} />
           {synchronized ? (
             <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span style={{ padding: '4px 8px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>Follows your current math step</span>
@@ -68,8 +71,8 @@ export default function GuidedClassworkCoach({
             </div>
           ) : steps.length > 1 ? (
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '11px' }}>
-              <button type="button" disabled={disabled || safeIndex === 0} onClick={() => setManualStepIndex(Math.max(0, safeIndex - 1))} style={{ padding: '7px 11px', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Previous note</button>
-              <button type="button" disabled={disabled || safeIndex >= steps.length - 1} onClick={() => setManualStepIndex(Math.min(steps.length - 1, safeIndex + 1))} style={{ padding: '7px 11px', border: 'none', borderRadius: '8px', background: safeIndex >= steps.length - 1 ? '#dadce0' : '#1a73e8', color: '#fff', fontWeight: 'bold' }}>{safeIndex >= steps.length - 1 ? 'All guidance viewed' : 'Next note'}</button>
+              <button type="button" disabled={disabled || safeIndex === 0} onClick={() => setManualStepIndex(Math.max(0, safeIndex - 1))} style={{ padding: '7px 11px', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Previous tip</button>
+              <button type="button" disabled={disabled || safeIndex >= steps.length - 1} onClick={() => setManualStepIndex(Math.min(steps.length - 1, safeIndex + 1))} style={{ padding: '7px 11px', border: 'none', borderRadius: '8px', background: safeIndex >= steps.length - 1 ? '#dadce0' : '#1a73e8', color: '#fff', fontWeight: 'bold' }}>{safeIndex >= steps.length - 1 ? 'All tips viewed' : 'Next tip'}</button>
             </div>
           ) : null}
       </div>
