@@ -9,15 +9,17 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 | | |
 | --- | --- |
 | Patch | `slice-patches/DEMO-EVERY-SCREEN.draft.patch`, one new file: `tests/browser/teacherWorkflow/demoEveryScreen.mjs` |
-| sha256 | `6df114f274580193c7e911ee754e1146e9be92fefc0c010bbab707495044c343` |
-| Base | branch `claude/preview-new-student-view`, commit `11e828a6e3157bde736a50d74a64a9c0b0d91ffd`, tree `1f3eaee6d736ab770251da4c64d729172208d741` |
-| Tree after | `8a2381d493e769700abfedfd27e8433aeb84c108` |
+| sha256 | `340bcddb0f07dd0c3cad2d323ee1cc50dc8e67ba6c8f2fcb80dcd6547a35a256` |
+| Base | branch `claude/preview-new-student-view`, commit `adf44521d7390b09b664e1530e9fb0ab2689c80a`, tree `036f7f6fc50c4cc5aa0903b902b43fdfd427c149` |
+| Tree after | `20bf6c8c9a27885b22958d8e16229794d2b0c986` |
 | Server functions, first load | None changed; nothing under `src/` or `functions/` |
 | Switch record | Not made yet; it comes with the finished slice |
 
 **What it does.** Opens 62 screens in both teacher views at 1366 by 768, on a school Wednesday, in about a minute. The list of screens is the app's own, so a new screen with no entry fails. *Untrue* always fails. *Empty* fails unless the screen is on a list that says what it waits for, and a listed screen that fills up fails until its line is removed. It refuses to start if any of its facts would pass on a blank page.
 
-**Run on today's preview: red**, on Tests (both views), Failure notices, Goals and the "(synthetic)" support plan. 18 more are empty and listed as waiting: 6 for decision 69 (B), 12 for slices 2 to 5. No other screen failed. Lint: clean.
+**Run on today's preview: red**, on Tests (both views), Failure notices, Goals and the "(synthetic)" support plan. 18 more are empty and listed as waiting: 6 for decision 69 (B), 12 for slices 2 to 5. No other screen failed. `npm run lint` on the new file: exit 0, no warnings.
+
+*Correction:* this page's first version (`cc74154e0`) said "Lint: clean" before lint had run. It has run now, two style warnings were fixed, and the patch was cut again on the newer preview commit above, built and checked there.
 
 **Not done.** Attendance during the break is not checked (the owner's question 2). Beyond the blank page, no single fact has been broken on purpose yet.
 

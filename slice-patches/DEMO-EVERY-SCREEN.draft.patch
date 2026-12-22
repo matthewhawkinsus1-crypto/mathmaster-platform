@@ -1,6 +1,6 @@
 diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 new file mode 100644
-index 000000000..751d3f4c3
+index 000000000..b8315b2e7
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 @@ -0,0 +1,228 @@
@@ -111,7 +111,7 @@ index 000000000..751d3f4c3
 +    if (named.length) found.push(`names ${named.length} who are not in the school (${named.join('; ')})`);
 +    if (/Below 70 in TEAMS · [1-9]/.test(text)) found.push('reads averages from TEAMS, and no class is linked to TEAMS');
 +  }
-+  if (/Goals$/.test(key)) {
++  if (key.endsWith('Goals')) {
 +    const size = Number(text.match(/(\d+) students in the class/)?.[1]);
 +    if (size !== CLASS_SIZE) found.push(`says ${size} students in ${CLASS}, which has ${CLASS_SIZE}`);
 +    const named = [...text.matchAll(/^([A-Z][\w-]+ [A-Z][\w-]+)\s+A2?\.\d+[A-Z]\b/gm)].map((match) => match[1]).filter((name) => !ROSTER.has(name));
@@ -202,7 +202,7 @@ index 000000000..751d3f4c3
 +  const session = await openSchool('classic');
 +  const { page } = session;
 +  const rail = page.getByRole('navigation', { name: 'Teacher dashboard navigation' }).or(page.locator('[aria-label="Teacher dashboard navigation"]')).first();
-+  const labels = (await rail.locator('button[title]').evaluateAll((buttons) => buttons.map((button) => button.title))).filter((title) => title && !/ sidebar$/.test(title));
++  const labels = (await rail.locator('button[title]').evaluateAll((buttons) => buttons.map((button) => button.title))).filter((title) => title && !title.endsWith(' sidebar'));
 +  if (labels.length < 20) empty.push(`classic: the sidebar has ${labels.length} screens; at least 20 expected`);
 +  for (const label of labels.filter((_, index) => index % parts === part)) {
 +    await attempt(`classic ${label}`, async () => {
