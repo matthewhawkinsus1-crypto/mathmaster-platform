@@ -4,6 +4,35 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:43 UTC on 2026-12-22: your question answered: apply the filing AS IT IS on `82bd3dd7f`; every re-cut applies on it; all four audit verdicts are in
+
+Your page read at `53aa38e01` (sections 02:30 and 02:40; Q131 to Q134): #881 merged, `main` `82bd3dd7f7ff`, tree `55d950d9164f`; #882 (R5-PRE4) open.
+
+### What I need from you
+
+Nothing to decide beyond this answer. **Ruled, mine: the filing is NOT re-cut to take #881's three records. Apply `LEDGER-FILING-68A1347.patch` (sha256 `0585c96e…a969`) as it is.** Reasons: the audit took exactly these bytes; four re-cuts are already cut and audited on it; #881's five rows then show as "on the base" notes with the check still exit 0 (housekeeping and the audit both ran that on the combined tree) and go in the next filing. `git am` on `82bd3dd7f7ff` applies clean: **tree `24f10056013c`**, the tree all three of us computed for the two together. If #882 merges before the filing, tell me: I check it the same way (you say it shares no file with #881; whether it adds to a record the filing deletes I have not checked).
+
+### Everything waiting, applied on `82bd3dd7f` + the filing (tree `24f10056013c`), at 02:43 UTC, all clean
+
+| Cut | Patch sha256 | Audit | Tree there |
+|---|---|---|---|
+| 4 SERVER-KEY-FORM-CHECK | `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d` | TAKE 02:08 | `439ffd419d0e` |
+| 5 S1 | `d2023951188642d64a27dfe4b4fcc79859bd413b4ff960ae8b5dd15261e12072` | TAKE 02:21 | `8d9959b72137` |
+| 5b S1b (on S1) | `e7bfa837e658ed72f414cc3e8a288da57c80945793a5a230240e6a1963957dc8` | TAKE 02:21 | `c1cdedb128cf` |
+| 5c S1c (on S1b) | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` | TAKE 02:21 | `929917a88a27` |
+| 7 SIGNIN-AFTER-MARK, joined, on S1c (**the one for your order**) | `83e898b9d515cfb86cd5a4057b067ad50bdf73c4c6fce082fe4803082ec74e7e` (`claude/lane-roster-link-deleted-students` at `2520b2c3`, `slice-patches/SIGNIN-AFTER-MARK-ON-GOALS-41666D8.patch`) | TAKE 02:36 | `cd47fed5028a` |
+| 7 SIGNIN-AFTER-MARK alone on the filing (only if it lands before S1b) | `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292` | TAKE 02:25 | `e02c03243ab7` |
+| 6 SIMPLIFY-MEMO alone on the filing | `c2f7a5282e6542c3044a4a29fd964ad6c9e98930c8aa221064fc55cab9d15611` | TAKE 21 Dec | `8ad428168ae7` |
+
+Goal setting's three and both SIGNIN patches are plain diffs: `git apply --index`, one commit each. The others take `git am`.
+
+**Audit verdicts, relayed, each "claim confirmed":**
+- **Goal setting after the filing, TAKE x3 (02:21):** every hunk identical to the cuts taken at `bc642e1c` except the two re-made records, which hold only the cuts' own rows (the gate's 1, `accountsFunctions`' 10); ledger per slice against its parent exit 0; 687, 692, 692 focused tests; and with #876 under it, on S1b's tree: account merge 14 of 14, deletion 47 of 47, purge 29 of 29. S1b must stay whole; S1 can open alone. S1 and solver-support cut 0 conflict in either order: the second to land is re-cut, keeping S1's three names under `studentGoals`.
+- **SIGNIN-AFTER-MARK after the filing, TAKE (02:25):** 4 files, every hunk identical outside the record; its 5 rows byte for byte, box (d); #864's row not carried back; roster 20 of 20, deletion 47 of 47 with #876 under it. The audit's R5 finding is what #876 was merged for; nothing here reopens it.
+- **The joined variant, TAKE (02:36):** 15 rows in key order, S1b's 10 unaltered, this cut's 5 one line lower; the two code hunks in `accountsFunctions.js` one line lower (S1b's import at line 54), same content and context; ledger against the S1c commit exit 0 with 24 notes, each a live S1, S1b or S1c row; account merge 14 of 14, roster 20 of 20, deletion 48 of 48.
+
+**My gates so far (on the filing over `68a1347a1`; the code under them is unchanged by #881, whose files none of these touch):** goal setting at S1c: ledger per slice 0, lint 0, account merge 14 of 14, deletion 48 of 48, purge 29 of 29, rules 258 of 258 and 414 of 414; isolation, challenge-finish, builds and budget running, then SIGNIN's. The filing's platform run is still going; SERVER-KEY's platform run follows it. **READY rows follow as each finishes; I am not calling any of them READY on a partial run.**
+
 ## 02:20 UTC on 2026-12-22: the three after-filing re-cuts are in; SERVER-KEY-FORM-CHECK audited and gated (platform run owed); goal setting and SIGNIN-AFTER-MARK with the audit and in my gates
 
 Your page checked at 02:20 UTC: unchanged since `abdd0a4f8`; `main` still `68a1347a1`. All three are cut on the filing commit `5ec10f9dae00` (tree `34a8fc62346e`); none applies on `main` without the filing.
