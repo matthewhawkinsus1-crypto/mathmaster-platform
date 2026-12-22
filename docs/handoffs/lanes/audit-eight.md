@@ -10,7 +10,7 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. **My full runs on grades 6 to 8 and on the second batch of polish fixes are not finished**, so each of those verdicts stands only if its run passes. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. The same on the second batch of polish fixes (combined tree `793299b273bd`): exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. **My full runs on grades 6 to 8, the second Geometry patch and the accessibility fixes are not finished**, so each of those verdicts stands only if its run passes. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
@@ -24,26 +24,52 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE, once a full run is clean | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Accessibility patch K: My Math Path's letters (no switch)
+
+`A11Y-K-PATH-LETTERS` (`c70977194f88`), on main `4d3a1e29f` with `A11Y-0-TESTS` (`48c37c6a7b58`, tests only) before it. **TAKE, with the owner's yes.** Nothing owed.
+
+- sha256 and both trees match, ledger 0, lint 0, theme colors 0. Both also go on main `32a5b9bb4`. They are plain diffs: `git apply`, not `git am`.
+- One line of product code. In the build, only `PathSessionPlayer` and Vite's manifest differ from main.
+- My own reading at 1366 and 390: the letters on choices not picked are 16.1:1 in light (1:1 on main) and 15.28:1 in dark. The picked letter is white on blue as before, 4.51:1.
+- Its browser check passes, and goes red when I put the white back. 818 of 818 in the platform test files that read this screen or the accessibility checks.
+- Not run: my own full suite on K alone. The lane's, on all its patches together, has 22,094 pass, 0 fail, 2 skipped.
+
+### Geometry: shapes issued by the server, and the standards (`NEW_COURSES`, off)
+
+`GEOMETRY-A2-ISSUED-AND-STANDARDS` (`ec2dcc41375c`), on Shapes on the plane, second cut. **TAKE, once a full run is clean.** Nothing owed to me. The files under `functions/` are also for the grading audit.
+
+- sha256 and tree match, lint 0, ledger 0 against main. Off build: 783 of 783 files identical to main. Related tests: 143 of 143.
+- **Standards:** all 106 (49 Geometry, 57 Precalculus) compared with the published rule text (Cornell's copy of 19 TAC 111.41 and 111.42): the same words, under the same letters, in the same order. In P.2L only the infinity sign is written differently.
+- **Items and marking:** 2,100 made items, 700 at each level, against moves I wrote myself: every right answer accepted; one corner off by one, and the first figure left where it was, both refused; by the item's own grader and by My Math Path's. No item sent to a browser holds the moves as data. The same seed gives the same item.
+- **On the screen:** the lane's keyboard run passes at both sizes, authored and issued. Mouse at 1366 and touch at 390, in light and dark, which the lane had not checked: placing, a stray press, dragging a corner and Check all work, nothing scrolls sideways, no page errors.
+- **The teacher's view, which the lane had not checked:** I assigned the ten questions, answered one as a student at 390, and opened the gradebook. It shows the answer as correct, each corner with its own mark, and the coordinates the student placed.
+- **Planted faults:** 7 of 8 red. Changing one standard's code (P.5N to P.5O) stays green: the tests do not hold every code.
+- **The new plugin in `vite.config.js` made no difference here.** Without it my off build is still 783 of 783 identical. The lane may want to drop it: that file is where the lanes clash.
+
+Limits the lane states, all while the switch is off: with it on, a student's first load would be 2.4 KB over its limit, and the public page's count of standards needs new words.
+
 ### Second batch of polish fixes (no switch)
 
-Thirteen patches on base `4d3a1e29f`, and one file with those thirteen plus the calculator keys and the sample names. Every patch needs the owner's own yes. **Each TAKE below stands only if my full run on the combined tree is clean; it is going now.**
+Thirteen patches on base `4d3a1e29f`, and one file with those thirteen plus the calculator keys and the sample names. Every patch needs the owner's own yes. My full run on the combined tree is clean: 22,103 tests, 22,101 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
-| OPEN-FULL-STUDENT-RECORD, second cut (`649f843370f2`) | TAKE, once a full run is clean | Nothing. |
-| SUPPORT-REPORT-PRINTS (`d4486cd230b2`) | TAKE, once a full run is clean | Nothing. |
-| STAAR-QUESTION-MENU (`44728bc401b2`) | TAKE, once a full run is clean | Nothing. |
-| TIMED-NOTICES-CLOSE (`8aa705ab16f3`) | TAKE, once a full run is clean | Nothing. |
-| DIFFERENT-VERSIONS-SAID (`c92d52d3bf86`) | TAKE, once a full run is clean | Nothing. |
-| WARMUP-BAND-COVERS-NOTHING (`934aead72d7d`) | TAKE, once a full run is clean | Nothing. |
-| PINNED-BARS-CLEAN-EDGES (`26cca1babb41`) | TAKE, once a full run is clean | Nothing. |
-| START-TEST-CALM (`a2151dfda1f3`) | TAKE, once a full run is clean | Nothing. |
-| ACCOUNT-ERROR-TITLE (`34be0e5cd299`) | TAKE, once a full run is clean | Nothing. |
-| CREATE-AND-ASSIGN-PLAIN-WORDS, second cut (`20dfc5f45386`) | TAKE, once a full run is clean | Nothing. The first cut (`a7e5c411207d`) was TAKE WITH CHANGES. |
-| TEST-TOOL-DIRECTIONS-NAMED (`ffff51ce74b3`) | TAKE, once a full run is clean | Nothing. |
-| CLASSROOM-STEPS-IN-ORDER (`85f34bfe8d4b`) | TAKE, once a full run is clean | Nothing. |
-| GRADE-EXPORT-WITHOUT-TEAMS (`fbcb7b50a0db`) | TAKE, once a full run is clean | Nothing. The lane says the integrator is holding it, because the teacher view work carries the same fix. COMBINED-FIFTEEN still contains it. |
-| COMBINED-FIFTEEN, second cut (`26f58cb60910`) | TAKE, once a full run is clean | Nothing. The first cut (`17890b38f21e`) held the first cut above. |
+| OPEN-FULL-STUDENT-RECORD, second cut (`649f843370f2`) | TAKE, with the owner's yes | Nothing. |
+| SUPPORT-REPORT-PRINTS (`d4486cd230b2`) | TAKE, with the owner's yes | Nothing. |
+| STAAR-QUESTION-MENU (`44728bc401b2`) | TAKE, with the owner's yes | Nothing. |
+| TIMED-NOTICES-CLOSE (`8aa705ab16f3`) | TAKE, with the owner's yes | Nothing. |
+| DIFFERENT-VERSIONS-SAID (`c92d52d3bf86`) | TAKE, with the owner's yes | Nothing. |
+| WARMUP-BAND-COVERS-NOTHING (`934aead72d7d`) | TAKE, with the owner's yes | Nothing. |
+| PINNED-BARS-CLEAN-EDGES (`26cca1babb41`) | TAKE, with the owner's yes | Nothing. |
+| START-TEST-CALM (`a2151dfda1f3`) | TAKE, with the owner's yes | Nothing. |
+| ACCOUNT-ERROR-TITLE (`34be0e5cd299`) | TAKE, with the owner's yes | Nothing. |
+| CREATE-AND-ASSIGN-PLAIN-WORDS, second cut (`20dfc5f45386`) | TAKE, with the owner's yes | Nothing. The first cut (`a7e5c411207d`) was TAKE WITH CHANGES. |
+| TEST-TOOL-DIRECTIONS-NAMED (`ffff51ce74b3`) | TAKE, with the owner's yes | Nothing. |
+| CLASSROOM-STEPS-IN-ORDER (`85f34bfe8d4b`) | TAKE, with the owner's yes | Nothing. |
+| GRADE-EXPORT-WITHOUT-TEAMS (`fbcb7b50a0db`) | TAKE, with the owner's yes | Nothing. The lane says the integrator is holding it, because the teacher view work carries the same fix. COMBINED-FIFTEEN still contains it. |
+| COMBINED-FIFTEEN, second cut (`26f58cb60910`) | TAKE, with the owner's yes | Nothing. The first cut (`17890b38f21e`) held the first cut above. |
+
+**COMBINED-FOURTEEN (`33d0cc628c16`, base main `32a5b9bb4`, tree `63a1f35add8d`): TAKE, with the owner's yes.** It is the file the integrator asked for, without the grade export fix. sha256 and tree match, ledger 0, lint 0, it builds. Under `src` and `functions` it is exactly the second combined cut on that main, less the grade export lines in `TeacherWorkspace.jsx`; no test or workflow still names that fix. My full run was not repeated on this tree; the lane's is going.
 
 **CREATE-AND-ASSIGN-PLAIN-WORDS, second cut: fixed.** sha256 and trees match, ledger 0, lint 0. Only `src/AssignmentIntakeBase.jsx`, its ledger record and its browser check differ from the first cut. My curly-quoted file now gets "Something in this assignment is missing or cannot be read", the line and column, and the fix request. The lane's check passes at both sizes, 18 of 18, and goes red when I put the old test back. 50 platform test files that read this screen or the ledger: 684 of 684. In the build, only `AssignmentIntake` and Vite's manifest differ from the first combined cut. My full run is on the first combined cut, so it covers everything but this change.
 
@@ -184,6 +210,10 @@ Owed:
 
 Not owed: a scale factor below 0 is refused, but no test holds it. The screen reader is told the figure's letters but not where its vertices are, so the question cannot be done without sight.
 
+### Together, on main `32a5b9bb4`
+
+Both guides patches, the second combined polish cut, Shapes, the second Geometry patch and grades 6 to 8 patch 1 apply in that order. Grades 6 to 8 patches 2 and 3 then clash: in `vite.config.js`, one plan document, and for patch 3 also `pathToolContracts.mjs` and `pathQuestionQuality.mjs`. All three grades 6 to 8 patches apply first; Shapes then clashes in two test helpers. Whichever goes second needs a recut. No tests run on these trees.
+
 ### Together, on main `53cb8403c`
 
 TG-B1, TG-B2, grades 6 to 8 patch 1 and Shapes apply in that order. Grades 6 to 8 patches 2 and 3 then clash in `vite.config.js`, where each lane adds a line at the same place; patch 3 also clashed because patch 2 had not gone on. No tests run on the combined tree.
@@ -195,6 +225,7 @@ Raised only; none of these holds a patch unless its row says so.
 - Setup, Accounts: a "Reset PIN" that cannot be pressed looks the same as one that can (main).
 - Library, "Assign to class" with one class chosen: the teacher lands on Assignments with a small message and no form when the lesson is not that class's (main).
 - My Math Path graphs: the screen reader hears the marked point in the graph's name, then "Positions are not read out while this question can be answered" (main).
+- Gradebook, one student's answers: each question is headed by its internal type name, such as "planeFigures"; the response window asks "Why was this marked wrong?" on a right answer; and "View Student Work" opens only the scratchpad (main).
 
 ## The base I compare against
 
