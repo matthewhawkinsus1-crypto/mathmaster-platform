@@ -34,7 +34,20 @@ At each of the four steps there: ledger with `--base` its parent, lint, `audit:t
 each**; and the ledger for the whole set against main, exit 0. Patch 4 now carries its own ledger row inside the record patches 1 to 3
 make, so it goes on after them and no longer on main alone. Main has no such record, so no row of main's is touched.
 
-Full `npm run test:platform`, all four together on `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`: **still running, not a pass until reported here.**
+Full `npm run test:platform`, all four together on `0bf98dfbd146714b244d99870e03b50a7e7a0ad4`: **exit 0 on all
+four shards** (reported 22 December 2026, 14:11 UTC).
+
+| Shard | Tests | Pass | Fail | Skipped | Exit |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 5,479 | 5,479 | 0 | 0 | 0 |
+| 2 | 5,590 | 5,590 | 0 | 0 | 0 |
+| 3 | 5,439 | 5,437 | 0 | 2 | 0 |
+| 4 | 5,556 | 5,556 | 0 | 0 | 0 |
+
+The two skipped are the repository's own (two "real callable" grade tests), and were skipped in every run here. F30's patch by
+itself on the same commit, before its ledger row was moved: exit 0 on all four. The first two colour patches by themselves on `89f122214`:
+shard 4 exit 1, an environment failure (third part). It is not counted as a pass.
+
 Under `src/`, that run's tree and the one above differ only by main's own `CombineAccountsDialog.jsx`.
 
 ## The answer first
@@ -351,7 +364,7 @@ and on the phone sheet, nothing changes.
 | Lint; build; first-load budget | exit 0 each |
 | Existing STAAR journeys (`staarModeJourneys.mjs`) | exit 0 |
 | Built files, fingerprints masked | 781 of 783 the same; the STAAR stylesheet and the manifest (same entries, other order) differ. No first-load file's content |
-| Full `npm run test:platform` | running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | exit 0 on all four shards |
 
 **Keyboard.** Tab reaches the text and End reaches its end in Chromium with this rule alone, because Chromium lets Tab
 stop on a scrolling box. Safari may not; that would take `tabIndex={0}` and a name on the box in `StaarShell.jsx`. Not
@@ -443,7 +456,7 @@ The two earlier colour patches, this one, and F30's, on `0bf98dfbd`. F30's ledge
 | Ledger; lint; `audit:theme-colors`; build; first-load budget | exit 0 each |
 | The four hand-run browser tests; the existing STAAR journeys | exit 0 each; the complete test measured 22,362 pairs, 0 failing, 25 left |
 | Built files, fingerprints masked | 779 of 783 the same. The STAAR stylesheet, the graphing calculator's script and stylesheet, and the manifest differ. The three first-load totals are unchanged |
-| Full `npm run test:platform` | running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | exit 0 on all four shards (Delivery) |
 
 **Not an accessibility finding, for another lane.** On main, close the graphing calculator and open it again: the equation is
 still in its row but its line is not drawn until the row is edited. Seen on the STAAR screen; not tried elsewhere.
