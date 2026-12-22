@@ -1,7 +1,8 @@
 # Lane review: a student's day on a Chromebook
 
 Branch `claude/lane-review-student-chromebook-day`, base `main` at `dc3ce328`. First page written 2026-12-22, 11:30 UTC;
-findings 16 to 18 added at about 11:36 UTC and 19 at 11:39 UTC. Numbers do not change once given, so a later serious finding sits lower down.
+findings 16 to 18 added at about 11:36 UTC and 19 at 11:39 UTC. **Finding 1 was
+re-measured at 12:25 UTC and is worse than first written: it also hits first answers, and needs only a short stall.** Numbers do not change once given, so a later serious finding sits lower down.
 
 **The short answer.** Work that reaches the device's outbox is safe: across lost connections, closed tabs, refreshes,
 lost server replies, server errors, two tabs and an offline log-out, every submitted answer was recorded exactly once.
@@ -20,7 +21,8 @@ as shipped; `VITE_MATHMASTER_EXECUTION_MODE=firebaseProduction`), the **real Fir
 the emulator's `grades` and `studentSubmissionReceipts`, not from the screen.
 
 Screen 1366 by 768 (and 1366 by 633, about what is left under Chrome's and ChromeOS's bars), no touch, Chicago time.
-Rig and re-run steps: `rig/README.md`. Journeys named below are in `rig/journeys/`.
+**To start the rig, follow `rig/README.md` from step 1**; it gives every command and the one file to
+write by hand. Journeys named below are in `rig/journeys/`.
 
 New student view: **off** (as shipped). Every finding is on the current student view.
 
@@ -28,8 +30,8 @@ New student view: **off** (as shipped). Every finding is on the current student 
 
 | # | Severity | Shown / Read | What happens, in the product's words | Why it matters in class | Smallest fix proposed |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **BLOCKER** | SHOWN | **Submit grades the answer before the one on screen.** The box holds an earlier complete answer; the student changes it and submits while the page is stalled. Exit ticket (`o1.mjs <student> 900`): box shows 5, which is right; the screen says "Incorrect", "This question is closed after 1 try."; the server recorded 4. Shot `shots/o1-dol-stale-910001.png`. Classwork (`rig/stallAnswer.mjs`): shown 3/5, graded 1/9, one try used. See "Finding 1 in detail". | The student did the right thing and is marked wrong. On an exit ticket there is no second try, and neither the student nor the teacher can see why. Slow Chromebooks are where it happens. | In `src/QuestionEngine.jsx`, make both routes to submit (the Submit button, and Enter when the question already looks complete) wait until the last keystroke has been reported and drawn, then act through `enterFreshRef`. The "incomplete" Enter route already does this (`decideWhenCurrent`, about line 3939). Tried in a throwaway build: 6 of 6 right. |
-| 2 | **SERIOUS** | SHOWN | **An exit ticket answer finished before the bell gets no grade if the Wi-Fi was down at the bell.** Before the close the screen promises "When time ends, your latest completed answers are turned in." Student offline 30 s before the close, answer typed, reconnected after it (`d3.mjs`). Screen: "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." The deadline job closed it as `recovered-after-close`, reason `acknowledged-after-close`: no grade. Shot `shots/d3-dol-back.png`. The same student who had pressed Submit while offline got full credit (`d1.mjs`), and an online student who typed and did not submit was graded (`d4.mjs`). | One dropout at the end of class hits the whole room at once. The student was promised it would be turned in, and is not told it was not. The server's rule is deliberate (`functions/shared/responseCheckpointFinalizer.mjs`, about line 284) and the work goes to the teacher's review list, so this is a promise and wording problem first (the teacher's list is READ: `functions/gradingFunctions.js`, about line 3340). | Words only: when the close passes and the answer had not reached the server, say so: "Time is up. Your answer had not reached MathMaster, so it was not turned in. Your teacher can still see it." Whether to accept the device's own capture time, as Submit does, is the owner's decision. |
+| 1 | **BLOCKER** | SHOWN | **Submit grades the answer before the one on screen.** The student types and submits while the page is held up: the answer before the last keys is graded, whether an earlier answer or a half-typed one. Exit ticket (`o1.mjs <student> 900`): box shows 5, which is right; the screen says "Incorrect", "This question is closed after 1 try."; the server recorded 4. Shot `shots/o1-dol-stale-910001.png`. Classwork (`rig/stallAnswer.mjs`): shown 3/5, graded 1/9, one try used. See "Finding 1 in detail". | The student did the right thing and is marked wrong. On an exit ticket there is no second try, and neither the student nor the teacher can see why. Slow Chromebooks are where it happens. | `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`: a submit waits until the box's last keys have arrived. See below. |
+| 2 | **SERIOUS** | SHOWN | **An exit ticket answer finished before the bell gets no grade if the Wi-Fi was down at the bell.** Before the close the screen promises "When time ends, your latest completed answers are turned in." Student offline 30 s before the close, answer typed, reconnected after it (`d3.mjs`). Screen: "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." The deadline job closed it as `recovered-after-close`, reason `acknowledged-after-close`: no grade. Shot `shots/d3-dol-back.png`. The same student who had pressed Submit while offline got full credit (`d1.mjs`), and an online student who typed and did not submit was graded (`d4.mjs`). | One dropout at the end of class hits the whole room at once. The student was promised it would be turned in, and is not told it was not. The server's rule is deliberate (`functions/shared/responseCheckpointFinalizer.mjs:283-289`: "Work MathMaster only heard about after the close cannot change a grade. It stays recoverable history instead."; the test is `!acknowledgedAt \|\| acknowledgedAt > close.closesAtMs`) and the work goes to the teacher's review list, so this is a promise and wording problem first (the teacher's list is READ: `functions/gradingFunctions.js`, about line 3340). | Words only (`src/platform/assessment/dolCloseCopy.js`, the promise at line 47 and the close at lines 80 and 81): when the close passes and the answer had not reached the server, say so: "Time is up. Your answer had not reached MathMaster, so it was not turned in. Your teacher can still see it." Whether to accept the device's own capture time, as Submit does, is the owner's decision. |
 | 3 | **SERIOUS** | SHOWN | **My Math Path does not keep a typed answer.** Under "Your work so far is saved. You can pick this session up again.", type an answer, then refresh (even 6 s later), or press "← Back to My Math Path" and come back: the box is empty (`j3.mjs`, `j4.mjs`). Classwork, exit tickets and Tests all keep it, even when the page closes 20 to 100 ms after the last key. | The sentence is false for the question in hand. A closed lid or a refresh loses the working-out on every multi-part item. | Give the session's question the same local draft key the classwork boxes use; until then: "Your checked answers are saved." (`src/components/student/PathSessionPlayer.jsx:177`). |
 | 4 | **SERIOUS** | SHOWN | **A Test stops at the current question when the connection drops.** Next does nothing but show "You're offline, so this answer isn't saved yet. It is kept on this device — reconnect, then try again." (`j1.mjs`, `shots/j1-offline-next.png`). The answer is safe. | On patchy Wi-Fi a student cannot go on to the next question, though they were told "You can skip a question and come back to it." | Not small: it needs the test's questions on the device. Short of that, say it before the Test starts and tell the student to raise a hand. |
 | 5 | MINOR | SHOWN | **The Test's red offline notice stays after the answer is saved.** Six seconds after reconnecting the screen says both "You're offline, so this answer isn't saved yet." and "Answer saved" (`j1.mjs`). | The student cannot tell which is true during a Test. | Clear that notice when the save succeeds. |
@@ -50,30 +52,67 @@ New student view: **off** (as shipped). Every finding is on the current student 
 
 ### Finding 1 in detail
 
-The Enter handler already knows a render can lag a keystroke, and waits, but only when the question still looks
-**incomplete**. If the box held an earlier complete answer (a saved draft, or any second try), the question looks complete,
-so Enter submits at once with that earlier answer. The Submit button never waits.
+A key reaches the answer the engine will send in three steps: MathLive reports it from a timer, React draws, and the box
+reports in an effect. Submit and Enter act at once on whatever has arrived. If the page is held up between the last key and
+the submit, what is sent is what was in the box **before the last keys**: an earlier complete answer, or the half-typed one
+("3/" with an empty denominator, or "3", for a typed 3/4).
 
-| Condition (shipped build) | Result |
+**What the stall has to be.** Only longer than the student's pause between the last key and the submit. This corrects the
+first version of this page, which said about 600 ms: that stall covered all the typing.
+
+Measured with `rig/staleSubmitOdds.mjs` on production builds of the harness on `main` (`89f12221`), 3/4 typed at 110 ms a key:
+
+| Made-up stall, starting at the last key | Submit | Result on `main` |
+| --- | --- | --- |
+| 100 ms | Enter, 150 ms after the last key | right, 8 of 8 |
+| 200 ms | Enter, 150 ms after | **wrong, 8 of 8** over a draft; **20 of 20 on a first answer** |
+| 300 ms | Enter, 150 ms after | **wrong, 8 of 8** over a draft, and 8 of 8 on a second try |
+| 300 ms | Submit clicked, 500 ms after | right, 8 of 8 |
+| 600 ms | Submit clicked, 500 ms after | **wrong, 8 of 8** over a draft, and 8 of 8 on a second try; on a first answer nothing is sent (Submit is still off) |
+
+**With no made-up stall, only a slower processor** (20 tries each; wrong answers graded):
+
+| Slowdown | Enter, first answer | Enter, over a draft | Submit clicked 400 ms after, over a draft |
+| --- | --- | --- | --- |
+| 4x | 0 | 0 | 0 |
+| 6x | **6** (run alone: 6) | **8** (run alone: 4) | 0 |
+| 8x | **8** | **11** | 0 |
+| 12x | **3** | **19** | 0 |
+
+Also run alone: 4x with a quick hand (Enter 80 ms after) **7 of 20**; 6x with a slower hand (Enter 300 ms after) 0 of 20.
+So it does **not** need an earlier complete answer; Enter soon after the last key is the risky habit, and the mouse is
+nearly safe. The rows not marked "alone" ran three at a time on four processors, which adds some slowness of its own. These
+are slowdowns of this server's processor (2.1 GHz Xeon), not of a known Chromebook: which row a district Chromebook sits in
+has to be read on one.
+
+**An exit ticket or one-try question** brings Submit into focus on the first Enter and sends on the second, so there is
+more time for the last key to arrive; it was shown wrong there with a 900 ms stall and a click (one run).
+
+**The test:** `slice-patches/chromebook-day-0001-submit-what-is-shown.patch` (tests only, adds
+`tests/browser/teacherWorkflow/submitWhatIsShown.mjs`). The stall it makes: a 1200 ms busy loop on the page's own main
+thread, begun before the first key (before the last key for the first-answer case). Red on `main`, 3 of 3 cases, exit 1.
+
+**The fix, for audit:** `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`, on `main` `89f12221`, applied nowhere. 30 lines
+in `src/QuestionEngine.jsx`: a submit waits for the reports on their way, then until the answer state has held still for two
+renders, then acts by the same checks as before. It touches no grading code, no server code and nothing the server accepts.
+
+| Check | Result |
 | --- | --- |
-| Page stalled 600 or 1200 ms, 120 to 150 ms a key, Enter | wrong answer graded, 6 of 6 |
-| Page stalled 1200 ms, Submit clicked 400 ms after the last key | wrong answer graded, 2 of 2 |
-| Exit ticket, stalled 900 ms, Submit clicked | wrong answer graded, 1 of 1; the only try gone |
-| **No made-up stall**, processor slowed 12 times, 90 ms a key | wrong answer graded, 1 of 3 |
-| Processor slowed 6 times, 90 ms a key | right, 3 of 3 |
-| Stalled 300 ms, or not stalled | right, 6 of 6 |
-| Throwaway build with the proposed fix, stalled 1200 ms, Enter and click | right, 6 of 6 |
+| The test above | green 3 of 3, exit 0; without the fix, red 3 of 3 |
+| The odds runs, with the fix (stalls, and 8x and 12x) | right, 160 of 160 |
+| Ledger, `node scripts/switch-ledger.mjs` | exit 0; 3 hunks, all box (d) |
+| Lint | exit 0 |
+| The 161 platform test files that name `QuestionEngine.jsx` | 1792 of 1793. The one red (`testsAffected`, "over past pull requests") is red without the fix too: this clone has a shallow history |
+| Browser drivers that submit: `submitNotQueued`, `closedQuestionEnter`, `workflowStepEnter`, `typedEntryRefusal`, `unansweredChoiceGates`, `afterLastMiss`, `composedReopenSubmit`, `unchangedConfirmWorkView`, `toolAttemptOutcome`, `fractionTemplateGrading` | exit 0, all ten |
+| First load | the same three totals (133.6, 690.9 and 801.9 KB). Of 679 built files, only `QuestionEngine.js` changes in code (+315 bytes, loaded when a question opens). Other files, some of them in the first load, change only the hashed names they refer to |
 
-Test that shows it: `slice-patches/chromebook-day-0001-submit-what-is-shown.patch` (tests only; adds
-`tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, for the harness on `main`, no emulator, under a minute). On `main` it
-fails for both Enter and the Submit button ("the box shows 3/4, the server graded 1/9", exit 1); with the proposed fix it
-passes both (exit 0). With the fix in, the Enter and submit platform tests passed (44 of 44); the full suite was not run
-on it. The driver is not in a CI workflow yet; whoever applies the fix should place it in one.
+**For the auditor, two honest gaps.** Of the fix's two waits, only the first (the timer) is shown to be needed: without it
+8 of 40 slowed tries went wrong. Without the second ("held still for two renders") 40 of 40 were right; it is kept by
+reading, for composed questions. And the full platform suite, the rules suite and a composed question under a stall were
+not run with the fix.
 
-How often a real Chromebook stalls for half a second at that moment is not known from here; see "Not covered".
-
-A first idea, that the existing `flushSync` in `src/MathInput.jsx` was being skipped, was tested and is **wrong**: that
-change alone made no difference.
+Two earlier ideas were wrong and are recorded so nobody repeats them: that the `flushSync` in `src/MathInput.jsx` was being
+skipped (changing it alone did nothing), and that waiting a fixed number of frames was the right shape.
 
 ## What holds up well
 

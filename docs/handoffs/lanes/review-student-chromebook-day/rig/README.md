@@ -4,8 +4,14 @@ The real app build, Firebase SDK, rules and functions, on emulators only (projec
 
 1. `npm ci && npm --prefix functions ci`. Put any values in `functions/.secret.local` for the five secrets named in
    `functions/lib/config.js` (never commit it).
-2. At the repository root, an uncommitted `firebase.lane.json`: `firestore` rules and indexes as in `firebase.json`;
-   `functions` source `functions`; `emulators` auth 9099, firestore 8080, functions 5001, ui off, host 127.0.0.1.
+2. At the repository root, write `firebase.lane.json` (do not commit it):
+   ```json
+   { "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
+     "functions": [{ "source": "functions", "codebase": "default" }],
+     "emulators": { "auth": { "port": 9099, "host": "127.0.0.1" }, "firestore": { "port": 8080, "host": "127.0.0.1" },
+       "functions": { "port": 5001, "host": "127.0.0.1" }, "ui": { "enabled": false }, "singleProjectMode": true } }
+   ```
+   Then, and wait for "All emulators ready":
    `TZ=America/Chicago npx firebase emulators:start --only auth,firestore,functions --project demo-chromebook-day --config firebase.lane.json`
 3. `VITE_MATHMASTER_EXECUTION_MODE=firebaseProduction RIG_DIST=/tmp/chromebook-day-dist npx vite build --config <here>/vite.config.mjs`,
    then `node <here>/serve.mjs /tmp/chromebook-day-dist 5300`.
@@ -16,3 +22,7 @@ The real app build, Firebase SDK, rules and functions, on emulators only (projec
 
 Students are the fixture's `910001` to `910012`, PIN 2580; `910008` has never signed in (class code K7M4QP).
 The journeys print what the screen says and what the server holds. They are review drivers, not tests: read the output.
+
+`staleSubmitOdds.mjs` (finding 1, many tries) needs no emulator: build the teacher-workflow harness with
+`SOURCEMAP=off OUT_DIR=dist-harness npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs`,
+serve it with `serve.mjs dist-harness 5311`, and read the arguments at the top of the file. Run one at a time.
