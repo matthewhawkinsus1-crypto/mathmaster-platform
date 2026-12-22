@@ -22,10 +22,11 @@ import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePres
 import { getPeriodWindow } from '../../../assignmentLifecycle.js';
 import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
 import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
-import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
-import { openFollowUps, waitingWord } from './waitingModel.js';
+// The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
+import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
+import { integrityReviewRows } from '../studentSupportSignals.js';
+import { WAITING, openFollowUps, waitingWord } from './waitingModel.js';
 import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
-import { WAITING } from '../../supports/waitingQuestions.js';
 import { DISTRICT_WORDS } from './districtWords.js';
 
 export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
@@ -176,7 +177,7 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
   const rows = [];
 
-  openIntegrityReviewList(events).forEach((review) => {
+  integrityReviewRows(events, openIntegrityReviews(events)).forEach((review) => {
     const classId = classIdOf(review.studentId);
     rows.push({
       key: `integrity:${review.key}`,

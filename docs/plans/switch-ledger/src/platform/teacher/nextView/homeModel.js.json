@@ -1,11 +1,14 @@
 [
 {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+{"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
 {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+{"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
 {"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
 {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
 {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
 {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
 {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
 {"key":"f5bb64c3141ca4f8","at":"+206,18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
 {"key":"fdf5cee9b50cd939","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"}
 ]

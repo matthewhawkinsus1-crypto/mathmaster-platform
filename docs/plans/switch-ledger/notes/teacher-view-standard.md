@@ -134,3 +134,14 @@ grade in TEAMS. Every linked section must now have it. Which student sits in
 which section is not in the sync's answer, so a lesson one section can never
 need (no student of it has a grade) stays offered as a file. Also the two tests
 patch 2 owed: a past day's correction, and "Shorten it".
+
+## Patch 14: Home fetches the classic Home only when it draws a part of it
+
+The new Home imported the classic Home's file for its Live room and the
+questions panel, so every visit downloaded it. It is now fetched when the Live
+room, the alert list or the first waiting question is drawn. Home counts the
+questions live with the panel's own query. Offline, the Live room says it opens
+once the device is back online. For every teacher on the classic view the same
+screens are drawn from the same code: the integrity review rows moved into
+`studentSupportSignals.js` and the attendance panel is handed its button style,
+which keeps the first loads no larger.

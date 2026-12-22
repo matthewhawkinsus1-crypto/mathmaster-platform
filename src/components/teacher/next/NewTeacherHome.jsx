@@ -18,12 +18,9 @@
  * It reads what the workspace already holds on Home and asks for nothing new.
  */
 import { useEffect, useMemo, useState } from 'react';
-// The classic Home, and the questions panel through it: imported from
-// anywhere else, the store that panel shares with a student's page moved
-// into a chunk of its own on every student's first load.
-import TeacherHome, { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import ClassLessonControls from '../ClassLessonControls.jsx';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
+import { drawnPanel } from '../../../app/teacher/onDemandCode.js';
 import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
@@ -34,8 +31,9 @@ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeMo
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
+import { db } from '../../../firebase.js';
+import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
 import useWaitingRead from './useWaitingRead.js';
-import NeedsAttentionQueue from '../NeedsAttentionQueue.jsx';
 import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -48,6 +46,15 @@ const greeting = (now) => {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 };
 const NEEDS_YOU_SHOWN = 5;
+
+// The classic Home's file (the Live room; the questions panel and the alert list, taken through it): fetched
+// when one of the three is first drawn, not with this Home. The panel is taken from there because, imported
+// from anywhere else, the store it shares with a student's page moved into a chunk of its own on every
+// student's first load.
+const classicHome = () => import('../../../TeacherHome.jsx');
+const TeacherHome = drawnPanel(classicHome, 'This device is offline. The live room opens here once it is back online.');
+const NeedsAttentionQueue = drawnPanel(() => classicHome().then((module) => ({ default: module.NeedsAttentionQueue })), 'This device is offline. The students are listed here once it is back online.');
+const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({ default: module.StudentQuestionsPanel })));
 
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
@@ -86,9 +93,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
     [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
   );
-  // The questions panel below holds the live list; it tells the Grading card how many wait, once the
-  // server has confirmed the count (a first answer from the device's cache is not one).
+  // How many questions students left, live, for the Grading card, once the server has confirmed the count
+  // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
+  // is drawn from the first one that waits, or when they could not be read, and stays for the visit.
   const [reported, setQuestions] = useState(null);
+  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail]);
+  const asking = reported?.count > 0 || reported?.status === 'failed';
+  const [panel, setPanel] = useState(false);
+  useEffect(() => { if (asking) setPanel(true); }, [asking]);
   const [attentionOpen, setAttentionOpen] = useState(false);
   const questions = waiting.questions(reported);
   // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
@@ -326,14 +338,13 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           </button>
         )}
         {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
-        <StudentQuestionsPanel
+        {panel && <StudentQuestionsPanel
           withheld={Boolean(current)}
           teacherEmail={teacherEmail}
           students={allStudents}
           assignments={assignments}
           onOpenStudent={onOpenStudent}
-          onWaiting={setQuestions}
-        />
+        />}
       </section>
 
       {awardStudent && current?.classId && (

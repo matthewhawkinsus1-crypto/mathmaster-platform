@@ -13,7 +13,8 @@
  * functions/shared/integrityReviewHolds.mjs): the TEAMS sync holds a raise
  * for exactly these. Pure: reads the support events the workspace holds.
  */
-import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
+import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
+import { closeIntegrityReviewEvent, integrityReviewRows } from '../studentSupportSignals.js';
 import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
 import { recoveryHoldFor } from '../../grading/canonicalGradeProjection.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
@@ -45,7 +46,7 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
   const studentById = new Map(list(students).filter((student) => student?.id).map((student) => [student.id, student]));
   const classOf = classByStudentId({ students, classes });
   const classById = new Map(list(classes).filter((entry) => entry?.classId).map((entry) => [entry.classId, entry]));
-  return openIntegrityReviewList(supportEvents)
+  return integrityReviewRows(supportEvents, openIntegrityReviews(supportEvents))
     .map((review) => {
       const student = studentById.get(review.studentId) || null;
       const classRecord = classOf.get(review.studentId) || (text(student?.classId) ? classById.get(text(student.classId)) || null : null);

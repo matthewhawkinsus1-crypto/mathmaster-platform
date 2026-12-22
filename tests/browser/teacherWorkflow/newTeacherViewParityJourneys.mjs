@@ -82,6 +82,30 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['homeFetch', 'Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection', async (page, done) => {
+    const asked = [];
+    page.on('request', (request) => { if (/\/src\/TeacherHome\.jsx/.test(request.url())) asked.push(request.url()); });
+    await page.reload({ waitUntil: 'load' });
+    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
+    await page.getByText(/Checking (what is waiting|reviews|questions)/).first().waitFor({ state: 'detached', timeout: WAIT });
+    await page.waitForTimeout(3000);
+    if (asked.length) throw new Error('the classic Home was fetched and not drawn');
+    await page.context().setOffline(true);
+    await page.getByRole('button', { name: 'Live room' }).first().click();
+    await page.getByText('The live room opens here once it is back online.').waitFor({ timeout: WAIT });
+    await page.context().setOffline(false);
+    await page.locator('[data-live-monitor], .tn-home').getByText(/Live Class Monitor|Attention|Walkthrough/).first().waitFor({ timeout: WAIT });
+    if (!asked.length) throw new Error('the live room drew without its file');
+    await page.locator('.tn-home').getByRole('button', { name: 'Home', exact: true }).click();
+    await page.evaluate(() => {
+      const now = Date.now();
+      window.__mmHarnessStore.set('askTeacherQuestions/910020__a-p5__1', { studentId: '910020', classId: 'c-alg1-p5', teacherEmail: 'teacher@harness.example', assignmentId: 'a-p5', questionIndex: 1, questionLabel: 'Question 2', text: 'Which side do I divide by?', status: 'open', createdAt: now, updatedAt: now });
+    });
+    await page.locator('[data-student-questions]').getByText('1', { exact: true }).waitFor({ timeout: WAIT });
+    await page.locator('[data-job="grading"]', { hasText: /question/i }).waitFor({ timeout: WAIT });
+    await done('home-question');
+    // Period 3 in session: the Live room is offered.
+  }, BASE.replace('&p3Over=1', '')],
   ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
     await place(page, 'class');
     await tab(page, 'Attendance');
