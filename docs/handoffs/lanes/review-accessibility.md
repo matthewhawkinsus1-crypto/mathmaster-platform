@@ -23,6 +23,8 @@ Ninth part added 22 December 2026, 16:49 UTC: the new student view, Live Challen
 Tenth part added 22 December 2026, 17:11 UTC: supports and more question types in the new student view, and a whole Live Challenge on the real server code.
 It adds F49 to F52 and **corrects F38**: the invisible letters are there for every student, not only with High contrast.
 
+Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is likeliest to use, in the new student view. It adds F53 and explains F52.
+
 ## Delivery: four patches (22 December 2026, 15:50 UTC)
 
 **The lanes lead's audit:** patch 4 **TAKE**. Patches 1, 2 and 3 **TAKE once the owner says yes** to how they look. It rebuilt every tree and ran
@@ -137,6 +139,8 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 | P39 | A lesson while the Warm-Up is open | A yellow bar says "Warm-Up active, 9:36 remaining" and a pop-up says the same again, over the question, for about ten seconds on each page load | Said twice, and in the way (F52) | Every student in the first minutes of class |
 | P40 | New student view with "Larger text" | "Assignments" is wider than its place on the rail and touches both edges | Cramped | Students with that support |
 | P41 | My Math Path, two bank questions as the generator fills them | "f(x) = (x − (1))² + 5", "√(x − (5))"; another begins with a small letter, "cold drink sales and…" | Looks machine-made | Every student, and a visitor on a first Path question |
+| P42 | "Directions broken into short steps", question "Words to symbols. Write each statement…" | Step 1 is "Words to symbols.", the question's title | A step with nothing to do | Students with that support |
+| P43 | "Support tools" on a lesson | A list of sentences ("Use Calculator when a question allows it"), nothing in it can be pressed | Looks like a menu, is a note | Students with supports |
 
 ## The answer first
 
@@ -148,7 +152,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Fifteen SERIOUS findings, 34 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Sixteen SERIOUS findings, 34 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -661,7 +665,7 @@ screens, the real server code, the local emulator. A scratch copy wrote down eve
 | F49 | SERIOUS, both views | 1.4.3 | **SHOWN.** My Math Path, multiple choice, **light theme, no support on**: the letters A, B, C, D stand in empty-looking circles, `#ffffff` on `#ffffff`, **1:1**. The circle turns blue, and its letter shows, only on the choice already picked. The dark theme is fine. The letter has been white since the file's first version (20 August); I first blamed High contrast (F38). The choices can still be read and picked, and a screen reader is not told the letters. Picture: `review-accessibility/f49-path-choice-letters-invisible.png` | Every student on a Path choice question, whenever anyone says "look at B" | `PathResponseFields.jsx:154`: white only when picked, otherwise `var(--mm-text-strong)`. Not tried |
 | F50 | SERIOUS, both views | none by itself (the words stay readable) | **SHOWN.** "High contrast" in the **dark theme** makes the edges of buttons weaker, not stronger. Previous, Next, Overview, Show progress, Vocabulary, Read aloud, Calculator, Hint, Hide grade and See results go from 1.46 to 1.6:1 down to **1.26:1**; the two math keys go from a visible blue edge to 1.29:1. In the light theme the support does what it says. Picture: `review-accessibility/f50-high-contrast-dark-black-edges.png` | Students whose plan has high contrast, and every student marked inclusion, in the dark theme | `App.css`, `.mathmaster-support-high-contrast button`: the edge is fixed as `#000`. Use `var(--mm-text-strong)`, as the new rail does. Not tried |
 | F51 | MINOR | 4.1.3, 2.4.3 | **SHOWN.** The teacher's side of a game says almost nothing aloud: on the projector "Get ready… 3, 2, 1", and at the end "The report is ready, under After the game". Nothing says that the lobby opened, a round closed, or results are up. Focus falls to `body` after Create Lobby, Start Challenge and Next Round, and after End Game is confirmed. **I pressed Tab each time: it goes to a nearby control** (Mute, Projector View, Enable Audio), not to the top of the page | Blind teachers | Use the announcer that is already there (`LiveChallengeTeacher.jsx:766`) for "Round 1 is closed. Results are up." |
-| F52 | MINOR, both views | 2.4.11 (2.2) | **SHOWN.** At 1366 by 768 the pop-up "Warm-Up is active" wholly covers the control that has keyboard focus: Open Work View on matrices, dividing and radicals; Factor and Zero-product property too, and Start over in the new view. It goes after about ten seconds, or with its ×. At 200% text the pop-up, the yellow bar and the toolbar leave only scraps of the question | Keyboard students; students who enlarge text | Do not show the pop-up on a page that already has the yellow bar |
+| F52 | MINOR, both views | 2.4.11 (2.2) | **SHOWN.** At 1366 by 768 the pop-up "Warm-Up is active" wholly covers the control that has keyboard focus: Open Work View on matrices, dividing and radicals; Factor and Zero-product property too, and Start over in the new view. It goes after about ten seconds, or with its ×. At 200% text the pop-up, the yellow bar and the toolbar leave only scraps of the question | Keyboard students; students who enlarge text | **Explained in the eleventh part:** the product means not to show it inside the lesson; it slips through when the lesson is opened by its own address or reloaded. Take it down when the lesson opens |
 
 **F49, confirmed on main `4d3a1e29f206e00da8dab731974c29b3e0c84c76`** (22 December 2026, 17:14 UTC). Two real questions from the product's own Path question banks, filled in by its own generator: Algebra I
 (`mm_A_4B_v2_confounder-season`, a Period 1 student) and Algebra II (`mm_A2_2C_v2_left-quadratic-branch`, a Period 3 student). The harness signs the student in and hands the question to the page; the screen is the product's.
@@ -691,6 +695,33 @@ student must find it while the clock runs.
 
 **Not covered:** the other ticks on the support editor (about 45); supports in the STAAR view, a secure Test and Live Challenge in the new view; how fast a blind student reaches the question in a round; phones, except that the
 game itself had one phone and one tablet.
+
+# Eleventh part: the likeliest support ticks, in the new student view (22 December 2026, 17:25 UTC)
+
+Main `4d3a1e29f206`, light theme, 1366 by 768, one made-up student. Each support was ticked **by itself** on the teacher's support profile editor and saved; then four questions were opened as that student (a question in four
+parts, a choice, an equation to solve step by step, a system on a graph) and compared, word for word, with the same pages without it. Tab was walked on each. Vocabulary, Directions broken into short steps, Decluttered interface, Chunked
+presentation, See every part at once, Calculator, Sentence frames, Highlighted materials and Reduced answer choices were done this way. Graph read-out, Graph paper, Study sheet, Graphic organizer, Keyboard access and First step prefilled
+were ticked together and looked at on one question only. Countdown clocks hidden, and Inclusion by itself, were looked at on an exit ticket in its last three minutes.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F53 | SERIOUS | none by itself | **SHOWN.** "Countdown clocks hidden" takes the clock off the exit ticket's bar and the Warm-Up's yellow bar, but **a pop-up still tells the student "The timer is running and 2m remains"** ("the Warm-Up is open now and 9m remains"). The same with Inclusion alone, which includes this support. The code repeats the pop-up every two minutes while the student is elsewhere in the product, and never looks at the support. Both student views share it. Picture: `review-accessibility/f53-countdown-hidden-but-said.png` | Students whose plan removes countdowns, and every student marked inclusion | `useTimedSectionReminders.js`: with the support on, leave the time out of both messages ("The Warm-Up is open now."), and "timer is running" out of the Warm-Up reminder's title. Not tried |
+
+**F52, why it happens.** The product already means to keep these pop-ups away once the student is in that lesson (`useTimedSectionReminders.js`, `dolReminder.js`). They get through when the page is opened at the lesson's own address, or
+reloaded: the pop-up starts before the lesson is on screen, and stays about ten seconds. On an exit ticket it covers the right half of the answer box, and says "open the exit ticket now" to a student who has it open. I opened every
+lesson by its address, so I saw it each time; a student who goes in from Home was not tested.
+
+**What works.** No support tried makes any text fail, and every Tab stop stays named and in view. "See every part at once" shows all four parts side by side. "Directions broken into short steps" adds the steps, open, with a button to hide
+them. Read aloud adds "Read" to the toolbar. "Support tools" opens by keyboard, keeps focus, and says it is open.
+
+**To know, not findings.**
+
+- "Directions broken into short steps" changed one of the four questions: the other three have one-sentence directions. "Support tools" still tells the student "Directions are shown as short steps under **each** question."
+- Decluttered, Chunked, Highlighted and Reduced answer choices changed no words on these four questions. For the last two that is as designed: the catalogue lists them as things staff do and record. The first two act only on
+  screens these questions did not reach (a tries strip, guided mode).
+- With Inclusion alone, Larger text and High contrast come together: "Assignments" touches both edges of its box on the rail (P40), and the bigger toolbar covers "Language tools" as the question opens (F37).
+
+**Not covered:** the supports in the dark theme beyond F50; in a secure Test, the STAAR view, My Math Path or Live Challenge; extra time and extra attempts; what the support evidence report says about each; whether Graph read-out reads well.
 
 # Comparison, all parts
 
