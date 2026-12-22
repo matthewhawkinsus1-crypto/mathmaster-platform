@@ -25,10 +25,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools (after P18) | Two titles, "Math Tools Lab" and "Math Tools Preview Bench", a tall blue banner, then the list | The tools start halfway down the page | A visitor who asks to see the tools |
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
 
-## P12 to P24 and the new default flip (`97cb90f60`): the whole stack can go in; the flip stays held
+## P12 to P25 and the new default flip (`683f08743`): the whole stack can go in; the flip stays held
 
 **The full platform suite passed on P24:** 22,131 tests, 22,129 pass, 0 fail, 2 skipped, exit 0. "TAKE" means nothing is owed and nothing I ran found a fault in the patch as it stands at P24.
-Take P1 to P24 together, in order, then X1. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21, and **P16 to P22 fail a platform test without P23**.
+Take P1 to P24 together, in order, then X1. P25 can follow or wait: nothing before it needs it. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21, and **P16 to P22 fail a platform test without P23**.
 
 | Patch | sha256 | Tree on main `4d3a1e29f` | Verdict |
 | --- | --- | --- | --- |
@@ -46,9 +46,10 @@ Take P1 to P24 together, in order, then X1. Stopping part way leaves known fault
 | P22 TEKS in the lesson review | `5ea6c3d5f575` | not alone, see below | **TAKE** |
 | P23 less motion | `96758682e8f0` | `106005001ccb` | **TAKE** |
 | P24 no-class words | `8cb4e06a3333` | `8f90336eda7a` | **TAKE** |
+| P25 no vendor names | `9b26066bc07f` | `cfd0ad52b4d9` | **TAKE, once the owner's yes to changing Classic is confirmed** and a full suite passes on it |
 | T1 upright iPad | `a47601c9bcbe` | `689f47591a89`, alone | **TAKE.** After P1, leave out its `teacherNext.css.json` and cut that ledger file again |
 | X1 extension words | `4cc822a9ca43` | `cfd86ce8367c`, alone | **TAKE** |
-| Default flip | `f3fb17152564` | `edc0c0d87e3d`, after P24 | **HELD** for the owner's yes |
+| Default flip | `e9d8ad4cb8ae` | `c732cc680b91`, after P25 | **HELD** for the owner's yes |
 
 Every sha256 matches the lane's list. On the lane's own base the trees from P21 on match its notes.
 P16 to P20 change what a teacher in the new view sees; the lane marks those for the owner's yes.
@@ -57,11 +58,14 @@ P16 to P20 change what a teacher in the new view sees; the lane marks those for 
 - **P22 and main touch the same ledger file**, `LessonPreflightModal.jsx.json`. The code applies by itself. I kept both sides' records, four and four, and the ledger check passes; the P23 tree above is with that.
 - **P22** lists the TEKS stored on each question in the lesson review, in the new view only. The journey passed at 1366, 834 and 390, light and dark, and checks that Classic shows neither. At 768 the journey itself fails: the review goes to one step at a time at 820 px, the journey expects 600. With that number changed it passes. Not owed: CI does not run that size.
 - **Main has moved to `32a5b9bb4`.** It touches none of the same files. P1 to P24 merge cleanly with the ledger file combined as below; ledger, lint, build, first load and 468 related tests pass there, and T1 and X1 apply. A full suite on main with all of them together is running.
+- **P25 changes the usual view, on purpose.** Five sentences stop naming TEAMS or Google Classroom, for every teacher in both views: two in Student Access, one each in Math Tools, Path Simulator and the Practice Pass limit. The lane says the owner asked for this; I have that only from the lane.
+  Against P24, 21 of 24 classic screens at 1366 light are identical and the other three differ in those sentences only; the Practice Pass sentence was checked by reading. The walk through a district without TEAMS no longer has its list of allowed sentences, so it is stricter: 72 screens, 0 findings. District ID journeys pass; 1,321 related tests pass; ledger, lint, build and first load exit 0. Not run on P25: the parity journeys.
 - **P24** stops the one-class and TEAMS screens saying that no class exists when the list could not be read. New view only. It also adds four of the tests suggested here; I planted those four faults and each is red.
 - **Found and fixed in P21.** After switching views with a screen open, Classic kept the new titles, and its Math Tools opened no tool. On P21 I switched on the same screens again: Conduct and Tests are right both ways, and Classic's Math Tools opens a tool.
 - **A teacher who has not opted in.** P21 against main at 834 light, P20 at 1366 light and 390 dark, 24 classic screens each. Same words and layout on all. Grade Export and Mastery differ by a few faint pixels at the edge of letters (111 and 11 at 1366). Two invisible labels from P10 differ in the page's code. Read counts differed once on one screen; main against itself does that too.
 - **First load:** sign-in 133.7 KB and student home 691.0 KB, unchanged; teacher home 802.0 KB, 802.1 before.
 - **Upright iPad, raised, not owed:** gradebook rows are 81 px high at 768 and 834. In class, Home is 2.26 and 2.06 screens tall; with T1, 2.08 at 768 and within two at 834.
+- **The plain-district walk allows 12 seconds for a page.** On a server just started, on a busy machine, its first page took longer and it stopped with nothing walked; warm, it passed. In CI it runs second, on a warm server. Raised only.
 - **Tests suggested, not owed.** The code is right; nothing I ran notices if it breaks: Classic given the new routes list (P6); "replaced by a newer one" lost (P4); the questions list staying shut when questions cannot be read (P14).
 
 ### If the new view becomes the default (as re-cut)
