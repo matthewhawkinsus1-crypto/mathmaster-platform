@@ -41,4 +41,7 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 
 ## Polish notes
 
-None yet: the walk has not run.
+The walk has not run yet. Every row names the switches that were on.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
