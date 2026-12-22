@@ -1,5 +1,5 @@
 [
-{"key":"00fca3ed5a375e20","at":"+19,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
-{"key":"3b896c2a709769f7","at":"+13,2","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
-{"key":"f907f57ef9872ac5","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."}
+{"key":"07cb269f2b855459","at":"+13,2","box":null,"what":"NEEDS A BOX: -  releaseId: \"course-path-v2-ae29536d56d74986\","},
+{"key":"d541daa50aa365e0","at":"+19,2","box":null,"what":"NEEDS A BOX: -  courseCounts: Object.freeze({\"grade6\":237,\"grade7\":212,\"grade8\":227,\"algebra1\":245,\"algebra2\":240}),"},
+{"key":"ebc9fa7d7286533c","at":"+17","box":null,"what":"NEEDS A BOX: -  questionCount: 1161,"}
 ]
