@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 08:31 UTC on 2026-12-22: solver support: the lane's corrections after the audit; the Q143 rule counted (16 admitted); the same reporting slip checked in my own runs
+
+`main` unchanged at `d9b7ad8b57e4`; your page unchanged at `c2fd97d23` (08:13 UTC).
+
+### Solver support
+
+My 05:15 and 05:34 messages reached the lane only at 08:26 UTC (its gates ran in between), so its 06:36 and 08:25 reports still called the delta a cut; it withdraws that.
+
+- **The false "exit 0", explained by the lane:** its loop printed `exit $?` after a `$(git rev-parse …)` in the same line, so it printed git's exit code, not the check's. Re-run: against the delta's parent (and against 3a's head) the check is **exit 1** (1 hunk with no box, 1 recorded hunk gone); against `main` and against 3a's parent, exit 0. Note corrected; "unavoidable" withdrawn.
+- **How #866's two rows were dropped:** the lane rewrote the whole record with a JSON dump, which reformats every line; the ledger tool tells the base's rows from the branch's by exact line text (`splitAtBase` in `scripts/lib/switchLedgerRecords.mjs`), so the two rows no longer matched `main`'s and the next prune dropped them as "gone". Reproduced. **Its rule for the re-stack, which I make the rule for every lane: never rewrite a record wholesale; edit only your own rows' lines in place; after every prune, compare the record's keys with `main`'s: all of `main`'s rows must remain.** For you: this is a way the tool can silently lose another pull request's rows; the audit caught it by reading the record, not by the check, which stayed exit 0 against `main`.
+- The delta has a third commit restoring both rows byte for byte (code unchanged): sha256 `113d11c089e54e01f96dcf8d831de2ae38f45a2454750b3b832c8b873f990109`, tree `13142faaf5fc`. **Still NOT A CUT**: the source of code for the fold into 3a and 3b at the re-stack.
+- The lane's gates on the corrected 4 and 1b: platform 22,039 and 22,069 passed, 0 failed; first load raw +0; ledger against each parent exit 0. Chain on `d65260fb4` published; the lane holds for the re-stack base (S1c's merge commit).
+
+### Q143, the rule in the plan (text only; slice 5 parked)
+
+`promptUsesCarriedGraph` refuses a question only when both hold: its stored graph draws something (a function, point, line or segment; a bare window does not count), and its prompt contains "graph" in any form. Across all 1,729 built-in questions in 57 lessons: 44 in 22 lessons meet both; 42 of them are already refused for other reasons; **it newly refuses exactly 2: DOL5 Review q13 and its Honors copy.** A near-miss that names graphs in words but carries none (T2 L1 Honors pr-16) stays admitted. **Admitted: 16** = today's 11 + 5 story questions (19 less the inequality item less both q13s).
+
+### The same slip in my own reporting: checked
+
+One loop of mine at 00:30 UTC (the per-slice ledger check of goal setting on `fadc4f06e`) printed `ledger exit $?` after a command substitution on the same line, the fault the lane describes, so the three "exit 0" in my 00:31 section were git's exit code. I have re-read those three logs: each ends without "have no box" or "recorded hunks are gone", so the result stated was true, but not for the reason I gave. Every later ledger result on this board came through a wrapper that records the command's own exit code, and those cuts were re-checked on later bases by me, the audit and you. No row depends on the 00:30 lines.
+
 ## 07:42 UTC on 2026-12-22: goal setting as three pull requests: no reason against, with two notes; the lanes' state
 
 Your page read at `c2fd97d23` (the 07:25 section; Q147 to Q149). `main` unchanged at `d9b7ad8b57e4`. Thank you for the rebuild and run; your five trees and your platform count (22,065 of 22,067) are mine exactly.
