@@ -1,0 +1,41 @@
+# Lane: live-challenge-game-design (design only, no product change)
+
+Branch `claude/lane-live-challenge-game-design`, cut from main 53cb8403. Reports to the integrator (`@parent`).
+Deliverable: [docs/plans/2026-12-22-live-challenge-game-design.md](../../plans/2026-12-22-live-challenge-game-design.md), parts A to F, proposals LC-1 to LC-20.
+
+## Done
+- A: every mode measured. Real generated items, the server's own attempt and ranking code, and one short real-browser run of Graph the Line Rush at three settings.
+- B: one scoring and timing model, run on the same rounds beside today's numbers.
+- C: fourteen click-to-compute games, ranked. D: finding, naming, presets, one declaration per mode. E: built-in AI within the approved limits. F: build order.
+- Owner decisions Q176, Q177 and Q180 are written into LC-6.
+- Told the new-courses and grades 6 to 8 lanes which of their screens this reuses.
+
+## Not done, and why
+- No child was timed. "Careful seconds" are estimates (method on the page). LC-17 asks for a counts-only reading of real times.
+- Only Graph the Line Rush was timed in a browser. The other modes' fixed waits were read from the code.
+- No answer yet from the new-courses lane on whether each tool's marking can be called once per item inside a 90-second round.
+- The simulation scripts were not committed; they lived in the session's scratch folder. The method and numbers are on the page. LC-13's test would replace them.
+
+## Where the findings are in the code
+| Finding | Where |
+|---|---|
+| Clock from step count; none recorded gives 25 of 45 seconds | `functions/shared/liveChallenge.mjs`, `complexityAdjustedRoundSeconds` |
+| Level 3 questions cannot be drawn into a timed game | `functions/liveChallengeFunctions.js:217-222`; `functions/shared/liveChallengeDifficulty.mjs`, `fitsTimedRound` |
+| A wrong press costs 1/20 of a question | `functions/shared/liveChallengeModes.mjs`, `QUESTION_SET_MISS_PENALTY` |
+| Correct Count ignores misses | `functions/shared/liveChallengeScoring.mjs`, `correctCountStrategy` |
+| Only Algebra I and II classes are listed | `src/components/liveChallenge/LiveChallengeTeacher.jsx:348` |
+| Any other course becomes Algebra I on the server | `functions/liveChallengeFunctions.js:150`, `challengeCourseId` |
+
+## Polish notes (raise only; nothing changed)
+Polish walk two owns the walk of all eight modes; its rows 5 to 21, 73, 74, 77 and 82 are taken, not repeated. New from this lane:
+1. **The setup screen promises a time the game does not keep.** It says "45 seconds"; bank questions run 25. The most visible of these.
+2. **Three words for one round style:** "Classic", "Standard" and "Race" (LC-11).
+3. **Setup is one form of up to about 15 boxes** before a first game (LC-10).
+4. **"Name it" is multiple choice, four choices and one try,** and it is part of the "Graph it and name it" preset (LC-4).
+5. **For the privacy lane to check:** the data map's row for `liveChallengePrivate/players` lists name, ID and grades. The same record also holds a student's answers: the points they placed, the choice they made, what they typed in the boxes (`functions/shared/lineGraphAttempts.mjs:227`). It probably should say "work" too.
+
+## Next
+- Waits on the owner's answers, LC-1 to LC-20. Steps 1 and 2 (clock repair, guessing repair) are ready to hand to a build lane on a yes.
+
+## How to resume
+`git fetch origin claude/lane-live-challenge-game-design && git checkout claude/lane-live-challenge-game-design`. Read the page, then this one.
