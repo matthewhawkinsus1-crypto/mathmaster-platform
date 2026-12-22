@@ -1,6 +1,6 @@
 # Grab the Graph (lane: build grab the graph)
 
-Five hunks in `src/tools/transformations/`, all box **b (behind the build switch `GRAB_THE_GRAPH`, off)**.
+Six hunks in `src/tools/transformations/`, all box **b (behind the build switch `GRAB_THE_GRAPH`, off)**.
 
 With the switch on, matching an absolute value graph in the Transformations Lab gives the student two handles on the grid: the vertex slides the graph, the arm makes it steeper or flips it. The a, h and k boxes stay beside the equation. With the switch off the student sees today's panel.
 

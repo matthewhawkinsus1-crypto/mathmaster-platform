@@ -1,3 +1,0 @@
-[
-{"key":"0ed9e89b6255bc50","at":"+1,287 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation and the a, h and k boxes. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
-]
