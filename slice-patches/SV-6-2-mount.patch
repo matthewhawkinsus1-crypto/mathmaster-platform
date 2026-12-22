@@ -1,0 +1,357 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index f9edbd114..a20ba7cea 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 2aef3ffbd..61205212d 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,5 +1,8 @@
+ [
+-{"key":"0e029f7f97e191d7","at":"+156,10","box":"b","what":"mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"14febe74b11382e2","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"3eba974e84e30fbc","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"4689dcd9fb76e7ef","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"597fbfc8180b4a2c","at":"+165,12","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4, and My Rewards in slice 6) in one folded statement: with NEW_STUDENT_VIEW off it is dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
++{"key":"cb8315c3dcfb7d3b","at":"+13,2","box":"b","what":"the imports slices 3 and 6 use only inside folds: with NEW_STUDENT_VIEW off they are dropped (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+new file mode 100644
+index 000000000..5e93a13e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d87c05cc78525ddd","at":"+1,64 (added)","box":"b","what":"Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
+new file mode 100644
+index 000000000..dde71741b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/studentPlaceSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bc80d284a77e5ff0","at":"+1,60 (added)","box":"b","what":"Slice 6, a new file: the box round today's screen. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
+new file mode 100644
+index 000000000..038f6ddb2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"35a0278f72a17ad6","at":"+269","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"a5d1e4bd68938252","at":"+303","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..4b6a73f3c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"06c544475d62be87","at":"+551,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"5ff008473e890be2","at":"+167","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+new file mode 100644
+index 000000000..5d4fd39ba
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"771942ef6a43e58c","at":"+498","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"b9e284c3032d892b","at":"+188","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"f886b856ee80e887","at":"+820,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+new file mode 100644
+index 000000000..4207d7f92
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3bd2eb22b395d3b7","at":"+366","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"3fe2f79e89fb182f","at":"+611","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCorrections.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCorrections.jsx.json
+new file mode 100644
+index 000000000..b6ac70eed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/TestCycleCorrections.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9d8244095ffec547","at":"+135","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"afb7eb52dc1020f3","at":"+287","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+new file mode 100644
+index 000000000..e7fc5c00e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a236c00c2119c3a9","at":"+1,79 (added)","box":"b","what":"Slice 6, a new later file: the places' look, only inside their box and only while the frame is drawn. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json
+new file mode 100644
+index 000000000..76abdf322
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentPlaceState.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++]
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index 702d50906..f8be0e2b3 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -11,6 +11,7 @@ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.
+ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
+ import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
+ import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
++import { placeScreen } from './student/next/studentPlaceSlot.js';
+ 
+ export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
+ // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
+@@ -43,8 +44,12 @@ export const TeacherHome = lazy(() => import('../TeacherHome.jsx'));
+ export const TexasStandardsDashboard = lazy(() => import('../TexasStandardsDashboard.jsx'));
+ export const MathToolsLab = lazy(() => import('../dev/MathToolsLab.jsx'));
+ export const LessonPreflightModal = lazy(() => import('../components/teacher/LessonPreflightModal.jsx'));
+-export const MyMathPathApp = lazy(() => import('../components/student/MyMathPathApp.jsx'));
+-export const StudentSecureExamDashboard = lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
++export const MyMathPathApp = globalThis.__NEW_STUDENT_VIEW__
++  ? placeScreen(lazy(() => import('../components/student/MyMathPathApp.jsx')), 'path')
++  : lazy(() => import('../components/student/MyMathPathApp.jsx'));
++export const StudentSecureExamDashboard = globalThis.__NEW_STUDENT_VIEW__
++  ? placeScreen(lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx')), 'tests')
++  : lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
+ export const TeacherSecureExamDashboard = lazy(() => import('../components/assessment/TeacherSecureExamDashboard.jsx'));
+ export const TeacherAnalyticsDashboard = lazy(() => import('../components/analytics/TeacherAnalyticsDashboard.jsx'));
+ // Student Case Review / Academic Evidence Deep Dive: its code loads only when a
+@@ -63,11 +68,15 @@ export const LiveChallengeStudent = lazy(() => import('../components/liveChallen
+ // Only a student opening a Test Cycle needs this, and it brings the secure
+ // exam player, the calculator and all of MathLive with it — about 1 MB that a
+ // static import put in front of every sign-in.
+-export const TestCycleCard = lazy(() => import('../components/student/TestCycleCard.jsx'));
++export const TestCycleCard = globalThis.__NEW_STUDENT_VIEW__
++  ? placeScreen(lazy(() => import('../components/student/TestCycleCard.jsx')), 'testCycle')
++  : lazy(() => import('../components/student/TestCycleCard.jsx'));
+ export const TestCyclePreview = lazy(() => import('../components/teacher/TestCyclePreview.jsx'));
+ // The Recovery runner mounts QuestionEngine, and with it MathLive (~780 KB):
+ // a student who opens a Recovery fetches it then, not every student at sign-in.
+-export const SectionRecoveryRunner = lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
++export const SectionRecoveryRunner = globalThis.__NEW_STUDENT_VIEW__
++  ? placeScreen(lazy(() => import('../components/student/SectionRecoveryRunner.jsx')), 'recovery')
++  : lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
+ 
+ /*
+  * THE STUDENT'S GRADES, ASSIGNMENTS, REWARDS AND RESULT SCREENS (PF01).
+@@ -159,6 +168,8 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
+   withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
+   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
+   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
++  // Rewards stays today's screen, in the new look's box (slice 6), like My Path, Tests, the Test Cycle and Recovery above.
++  withNextScreen(StudentRewardsCenter, placeScreen(studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…'), 'rewards'));
+   // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
+   const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
+   StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
+diff --git a/src/components/assessment/SecureExamReview.jsx b/src/components/assessment/SecureExamReview.jsx
+index 855c81ddd..7eb71b782 100644
+--- a/src/components/assessment/SecureExamReview.jsx
++++ b/src/components/assessment/SecureExamReview.jsx
+@@ -266,7 +266,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
+       <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 16, boxSizing: 'border-box' }}>
+         <section style={{ width: 'min(620px, 100%)', boxSizing: 'border-box', ...sectionCard }}>
+           <p role={error ? 'alert' : 'status'} style={{ color: error ? 'var(--mm-error-text)' : 'var(--mm-text)', marginTop: 0 }}>{error || 'Your results aren\'t ready yet.'}</p>
+-          <button type="button" onClick={onBack} style={quietButton}>← {backLabel}</button>
++          <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Your answers', backLabel) : null)} onClick={onBack} style={quietButton}>← {backLabel}</button>
+         </section>
+       </div>
+     );
+@@ -300,7 +300,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
+               <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{score.detail}</p>
+             </div>
+           </div>
+-          <button type="button" onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
++          <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Your answers', backLabel) : null)} onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
+         </header>
+ 
+         {estimate && <PracticeEstimate report={estimate} />}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a..b55c70709 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -164,6 +164,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
+         <div style={{ marginBottom: 8 }}>
+           <button
+             type="button"
++            {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(isRetention ? 'Retention check' : skillNameFor(questionInstance, session)) : null)}
+             onClick={onExit}
+             style={{
+               appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
+@@ -547,7 +548,16 @@ export const PathSessionPlayer = ({
+   const canonical = secureQuestion || questionInstance.canonicalQuestion || null;
+   if (canonical) {
+     return (
+-      <Landmark ref={workspaceRef} style={TOOL_WRAPPER}>
++      <Landmark
++        ref={workspaceRef}
++        {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion({
++          title: 'My Path',
++          sectionLabel: skillNameFor(questionInstance, session),
++          number: sessionHeaderQuestionNumber({ total: Number(session?.requiredQuestions) || 5, done: Number(session?.summary?.completedQuestions) || 0, reviewing }),
++          count: Number(session?.requiredQuestions) || 5,
++        }, workspaceRef) : null)}
++        style={TOOL_WRAPPER}
++      >
+         <SessionHeader
+           session={session}
+           questionInstance={questionInstance}
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 4d4002b12..908fb5c93 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -185,7 +185,7 @@ function RecoveryHeader({ label, subtitle, onExit }) {
+         <h1 style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{label}</h1>
+         {subtitle && <p style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{subtitle}</p>}
+       </div>
+-      <button type="button" onClick={onExit} style={actionButton(false)}>Back</button>
++      <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(label) : null)} onClick={onExit} style={actionButton(false)}>Back</button>
+     </header>
+   );
+ }
+@@ -495,7 +495,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
+     ? { ...stepRecord, status: outcome.isCorrect ? 'correct' : 'expired', attemptCount: maximumAttempts }
+     : stepRecord;
+   return (
+-    <div style={shellStyle} data-recovery-runner="practice" data-recovery-section={entry.section}>
++    <div style={shellStyle} {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion(!dealing && item && question ? { title: assignment.title || entry.label, sectionLabel: `${entry.label} practice`, number: 1, count: 1 } : null) : null)} data-recovery-runner="practice" data-recovery-section={entry.section}>
+       <RecoveryHeader label={`${entry.label} practice`} subtitle={`Show what you know. ${RECOVERY_PRACTICE_ONE_ANSWER} Each fresh question counts once.`} onExit={onExit} />
+       <div style={{ ...panelStyle, display: 'grid', gap: 8 }}>
+         <RecoveryMasteryMeter percent={entry.masteryPercent} />
+@@ -817,7 +817,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+   const currentSubmitted = submittedIds.has(current.itemId);
+   const currentUnavailable = Boolean(unavailable[current.itemId]) && !responses[current.itemId];
+   return (
+-    <div style={shellStyle} data-recovery-runner="assessment" data-recovery-section={entry.section}>
++    <div
++      style={shellStyle}
++      {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion(currentSubmitted ? null : {
++        title: assignment.title || entry.label, sectionLabel: entry.label, number: position + 1, count: items.length,
++        previous: position > 0 ? () => setPosition((value) => Math.max(0, value - 1)) : null,
++        next: position < items.length - 1 ? () => setPosition((value) => Math.min(items.length - 1, value + 1)) : null,
++      }) : null)}
++      data-recovery-runner="assessment"
++      data-recovery-section={entry.section}
++    >
+       <RecoveryHeader
+         label={entry.label}
+         subtitle="Fresh questions on the same skills. Save each answer, then submit when you are done."
+diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
+index d63d10eaa..a854076e7 100644
+--- a/src/components/student/TestCycleCard.jsx
++++ b/src/components/student/TestCycleCard.jsx
+@@ -363,7 +363,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+             <button type="button" onClick={load} style={{ ...quietButtonStyle, minHeight: 44 }}>Try again</button>
+           )}
+           {onExit && (
+-            <button type="button" data-test-cycle-exit onClick={onExit} style={{ ...quietButtonStyle, minHeight: 44 }}>{exitLabel}</button>
++            <button type="button" data-test-cycle-exit {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Test', exitLabel) : null)} onClick={onExit} style={{ ...quietButtonStyle, minHeight: 44 }}>{exitLabel}</button>
+           )}
+         </div>
+       </section>
+@@ -608,7 +608,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+           </button>
+         )}
+         {onExit && (
+-          <button type="button" data-test-cycle-exit onClick={onExit} style={quietButtonStyle}>
++          <button type="button" data-test-cycle-exit {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(card.title, exitLabel) : null)} onClick={onExit} style={quietButtonStyle}>
+             {exitLabel}
+           </button>
+         )}
+diff --git a/src/components/student/TestCycleCorrections.jsx b/src/components/student/TestCycleCorrections.jsx
+index 4576ddedc..c9407ea06 100644
+--- a/src/components/student/TestCycleCorrections.jsx
++++ b/src/components/student/TestCycleCorrections.jsx
+@@ -132,7 +132,7 @@ export const TestCycleCorrections = ({ assignmentId, corrections, onProgress, on
+           Your recorded grade has not changed yet — the retest is what can raise it.
+         </p>
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+-          <button type="button" onClick={onExit} style={{ minHeight: 44, padding: '9px 16px', border: 0, borderRadius: 8, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: 'pointer' }}>
++          <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Corrections', 'Back to my assignment') : null)} onClick={onExit} style={{ minHeight: 44, padding: '9px 16px', border: 0, borderRadius: 8, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: 'pointer' }}>
+             Back to my assignment
+           </button>
+           {reviewTest}
+@@ -284,7 +284,7 @@ export const TestCycleCorrections = ({ assignmentId, corrections, onProgress, on
+       </section>}
+ 
+       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+-        <button type="button" onClick={onExit} style={{ minHeight: 44, padding: '9px 15px', borderRadius: 8, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', color: 'var(--mm-text)', cursor: 'pointer' }}>
++        <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Corrections', 'Back to my assignment') : null)} onClick={onExit} style={{ minHeight: 44, padding: '9px 15px', borderRadius: 8, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', color: 'var(--mm-text)', cursor: 'pointer' }}>
+           Back to my assignment
+         </button>
+         {reviewTest}
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index d72eedc6c..d3d96f976 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { posix } from 'node:path';
++import { asShipped } from './helpers/newStudentScreens.mjs';
+ import { appFactoryPaths, appFactorySource, appHookPaths, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
+ 
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+@@ -87,7 +88,8 @@ test('every moved helper, scope table and lazy screen is imported by App and dec
+ });
+ 
+ test('every screen in lazyScreens.js is a lazy import, so none joins the first load', () => {
+-  const screens = read('src/app/lazyScreens.js');
++  // As the build ships it: a place the new student view draws in its box is chosen in a fold, whose off side is held to this rule.
++  const screens = asShipped(read('src/app/lazyScreens.js'));
+   const declarations = [...screens.matchAll(/^export const ([A-Za-z0-9]+) = (.*)$/gm)];
+   assert.ok(declarations.length >= 30);
+   for (const [, name, value] of declarations) {
+@@ -111,6 +113,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
+     './shell/screenChange.js',
+     // The new student view's place for a screen (slice 3): draws one lazy screen or today's, and is dropped with NEW_STUDENT_VIEW off.
+     './student/next/studentNextScreen.js',
++    // Its box round a place that stays today's screen (slice 6), dropped the same way.
++    './student/next/studentPlaceSlot.js',
+   ], 'lazyScreens.js imports a screen eagerly');
+ });
+ 
+diff --git a/tests/platform/sectionRecovery.test.mjs b/tests/platform/sectionRecovery.test.mjs
+index 8b020744b..be2f0123f 100644
+--- a/tests/platform/sectionRecovery.test.mjs
++++ b/tests/platform/sectionRecovery.test.mjs
+@@ -58,6 +58,7 @@ import { componentSource, region } from './helpers/sourceContract.mjs';
+ import { importsComponent } from './helpers/componentImport.mjs';
+ import { appFactorySource, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
+ import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++import { asShipped } from './helpers/newStudentScreens.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { projectRecoveredGradeInputs, recoveryChangedAssignmentIds, warmupChallengeCreditSignature } = require('../../functions/lib/sectionRecoveryGrades.js');
+@@ -850,7 +851,7 @@ test('the assignment result screen shows the Recovery panel and runner, each imp
+   // the first load (tests/platform/initialBundleBoundary.test.mjs). Either form
+   // binds the name to the same module.
+   // Since the App split the lazy declaration lives in app/lazyScreens.js.
+-  assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /^export const SectionRecoveryRunner = lazy\(\(\) => import\('\.\.\/components\/student\/SectionRecoveryRunner\.jsx'\)\);$/m);
++  assert.match(asShipped(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8')), /^export const SectionRecoveryRunner = lazy\(\(\) => import\('\.\.\/components\/student\/SectionRecoveryRunner\.jsx'\)\);$/m);
+   assert.match(app, /\bSectionRecoveryRunner,\n[\s\S]*?\} from '\.\/app\/lazyScreens\.js';/);
+   // The summary is decided by the student's Recovery kit, which loads after
+   // Home (app/student/studentRecoveryKit.js): the same buildStudentRecoverySummary.
