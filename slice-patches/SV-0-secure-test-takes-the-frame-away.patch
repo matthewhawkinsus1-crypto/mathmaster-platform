@@ -1,0 +1,473 @@
+From 89ccac03d1ff607602e6de815e15d1c1a5bc597d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:41:49 +0000
+Subject: [PATCH] New student view: a running secure Test takes the frame away
+ (switch off)
+
+The frame stopped for `secureExam === true`, and the shell hands it the
+Test's id (useSecureExamActive), so with the switch on the rail, the bar and
+"All work saved" stayed over a secure Test: a press on Grades or My Path
+left it with nothing asked and no integrity event. Any value stops it now.
+
+The frame's own test passed `true`, which the shell never sends; it sends an
+id. A browser driver starts a course Test and a practice test by the
+student's own press in today's view and the new one, at 1366 and 390, and
+compares what can be pressed and reached, the saved words and the integrity
+events while it runs and while it is paused.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
+---
+ .../student-runtime-browser-gates.yml         |   5 +
+ .../switch-ledger/notes/student-view-build.md |   6 +
+ .../student/next/StudentFrameChrome.js.json   |   3 +
+ scripts/lib/ciAreas.mjs                       |   5 +
+ src/app/student/next/StudentFrameChrome.js    |   3 +-
+ tests/browser/newStudentViewSecureTest.mjs    | 224 ++++++++++++++++++
+ .../browser/support/newStudentViewHarness.mjs |  59 +++++
+ .../teacherWorkflow/fakeTestCycleService.js   |   6 +-
+ .../teacherWorkflow/innerScreensFixture.js    |  15 +-
+ .../newStudentViewFrameRoutes.test.mjs        |   2 +-
+ 10 files changed, 318 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+ create mode 100644 tests/browser/newStudentViewSecureTest.mjs
+ create mode 100644 tests/browser/support/newStudentViewHarness.mjs
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..4ec78c60b32a6bf4c41f2a754d255affabe79498 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -664,6 +664,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewBarText.mjs
++      - name: A secure Test in the new student view, with today's ways out and no other (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewSecureTest.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..035cab211a83699e68bac348d6f57731fac6714d 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -104,3 +104,9 @@ imports).
+   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
+   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
+   browser by `tests/browser/newStudentViewBarText.mjs`.
++- **A running secure Test takes the frame away (SV-1b-secure-test, the
++  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
++  which is not emitted while the switch is off: box (b). The off build is
++  `main` `53cb8403c`'s by `diff -r`. The rest of the slice is tests: a browser
++  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
++  and an open Test for the harness's Test Cycle card.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2480dbdedd7897f6b1710e314f1de5e2a2f3b31
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..342c8073a0613d157099542fc68bf923745e7188 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -309,6 +309,11 @@ export const CI_AREAS = {
+     'src/**',
+     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
+     'tests/browser/newStudentViewBarText.mjs',
++    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
++    'tests/browser/newStudentViewSecureTest.mjs',
++    'tests/browser/support/newStudentViewHarness.mjs',
++    'tests/browser/teacherWorkflow/fakeTestCycleService.js',
++    'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 4bc96289d732ba9e53d5f51dcd95407e24b8f7b7..bfc21b3c8ba8d8306b8166cd59c0aaad3c2ea885 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -46,7 +46,8 @@ export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
+ 
+ /** What the frame draws for what the shell handed it, or null when it draws nothing. */
+ export const studentFrameView = (frame, layout) => {
+-  if (!frame || frame.secureExam === true || !frame.routes) return null;
++  // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
++  if (!frame || frame.secureExam || !frame.routes) return null;
+   const { routes } = frame;
+   const where = studentFrameLevelFor({
+     activeView: frame.activeView,
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c936b6b7c38fc7b1fe66949f52e7f88a0f5f3ef
+--- /dev/null
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -0,0 +1,224 @@
++/*
++ * A SECURE TEST IN THE NEW STUDENT VIEW HAS TODAY'S WAYS OUT, AND NO OTHER.
++ *
++ * With the build switch forced on for this test only, a course Test (from its Test Cycle card) and a practice test
++ * (from Tests) are started by the student's own press against the secure-exam sandbox, once in today's view and once in
++ * the new one, at 1366 and at 390 wide. While it is in progress, while a teacher has paused it, and while integrity
++ * events have paused it:
++ *   - everything that can be pressed, and everything Tab reaches, is exactly what it is in today's view: no part of the
++ *     frame (the places, More, Up, the save status) is there, nor under the pointer where the places were;
++ *   - the saved words on the page are today's;
++ *   - the browser's Back and Forward, a typed address (the browser asks, and No stays), the new view's own link written
++ *     into the address, and the keys that might open something all leave the student in the Test;
++ *   - there are as many integrity events as in today's view.
++ * When it is turned in the frame is back.
++ *
++ *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course]
++ *
++ * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
++ */
++import { isDeepStrictEqual } from 'node:util';
++import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
++import { INNER_SCREENS_TEST_CYCLE_TITLE } from './teacherWorkflow/innerScreensFixture.js';
++
++const ONLY = arg('only')?.split(',') || null;
++const { browser, origin, openStudent } = await startNewStudentView();
++// Theo: his class has the Test Cycle of the inner-screens scenario.
++const STUDENT = '910975';
++const SIZES = {
++  1366: { viewport: { width: 1366, height: 768 } },
++  390: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++};
++const FRAME = '[data-student-frame-top], [data-student-frame-places], [data-student-more], [data-place], [data-student-up], [data-student-live], [data-student-account], .sv-account, .sv-points, .sv-saved';
++
++const failures = [];
++let checks = 0;
++const check = (ok, words, detail = '') => {
++  checks += 1;
++  console.log(`${ok ? '✓' : '✗'} ${words}${ok || detail === '' ? '' : ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`}`);
++  if (!ok) failures.push(words);
++};
++
++// The service as the app has it: the harness's stand-in, which hands on the real module's sandbox.
++const exam = (page, name, args = {}) => page.evaluate(async ([fn, input]) => (await import('/tests/browser/teacherWorkflow/fakeSecureExamService.js'))[fn](input), [name, args]);
++const inTest = (page) => page.evaluate(async () => (await import('/src/platform/assessment/secureExamPresence.js')).isSecureExamActive()
++  && Boolean(document.querySelector('[data-secure-exam-header]')));
++const waitFor = async (page, ask, ms = 45000) => {
++  const end = Date.now() + ms;
++  while (Date.now() < end) { if (await ask()) return true; await page.waitForTimeout(250); }
++  return false;
++};
++// A control as a student meets it, with what changes by itself (a clock) taken out.
++const NAME = `(node) => ((node.getAttribute('aria-label') || node.innerText || node.value || node.localName).trim().replace(/\\s+/g, ' ').replace(/\\d+:\\d\\d(:\\d\\d)?/g, 'clock'))`;
++// All but today's navigation, whose links are counted apart (`nav`), and a passing notice's own close button.
++const pressable = (page) => page.evaluate((name) => {
++  const nameOf = eval(name);
++  return [...document.querySelectorAll('a[href], button, input, select, textarea, summary, math-field, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]')]
++    .filter((node) => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[inert], .mm-student-nav, .mm-toast-viewport') && !node.disabled)
++    .map(nameOf);
++}, NAME);
++const byTab = async (page) => {
++  const seen = new Set();
++  for (let step = 0; step < 45; step += 1) {
++    await page.keyboard.press('Tab');
++    seen.add(await page.evaluate((name) => {
++      if (document.activeElement?.closest('.mm-student-nav')) return 'a place';
++      return document.activeElement === document.body ? 'page' : eval(name)(document.activeElement);
++    }, NAME));
++  }
++  return [...seen].sort();
++};
++const savedWords = (page) => page.evaluate(() => [...new Set((document.body.innerText.match(/[^\n]*\b(saved|offline)\b[^\n]*/gi) || []).map((line) => line.trim()))].sort());
++const frameParts = (page) => page.evaluate((parts) => [...document.querySelectorAll(parts)].map((node) => node.outerHTML.slice(0, 90)), FRAME);
++
++/** One student, one Test, start to finish: what was seen at each step. */
++const play = async ({ view, width, kind }) => {
++  const today = view === 'today';
++  const { context, page, errors } = await openStudent({ studentId: STUDENT, today, params: { innerScreens: '1', recovery: 'p0' }, ...SIZES[width] });
++  const seen = {};
++  // One id for both views: the sandbox picks its questions by it.
++  const id = 'sv-secure-test';
++  await exam(page, 'createSecureExamSession', { examSessionId: id, examType: kind === 'course' ? 'courseTest' : 'act', title: 'A secure Test' });
++  // Asking to start a test that is under way changes nothing and answers with it.
++  const events = async () => (await exam(page, 'startSecureExamSession', { examSessionId: id })).session.violationCount;
++
++  // The frame's own way there (a place, or one inside More) where it has one; today's navigation where it does not.
++  const go = async (place, words) => {
++    const ours = page.locator(`a[data-place="${place}"], button[data-place="${place}"]`);
++    const more = page.locator('.sv-bar [data-place="more"]');
++    if (!today && !await ours.count() && await more.count()) await more.click();
++    if (await ours.count()) { await ours.last().click(); return; }
++    const link = page.locator('.mm-student-nav').getByRole('link', { name: words }).first();
++    if (!await link.isVisible()) await page.locator('.mm-student-nav button').first().click();
++    await link.click();
++  };
++  const places = today ? [] : await page.evaluate(() => [...document.querySelectorAll('.sv-place')].map((node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
++  if (kind === 'course') {
++    await page.evaluate((examSessionId) => window.__mmHarnessStore.set('harness/openTest', { examSessionId }), id);
++    await go('assignments', /^Assignments/);
++    await page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().waitFor({ timeout: 30000 });
++    await page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().locator('xpath=ancestor::*[.//button][1]').getByRole('button').first().click();
++    // The new view's phone opens the assignment's page first, whose button opens the card.
++    const start = page.getByRole('button', { name: 'Start Test' }).first();
++    const onPage = page.locator('[data-student-next] .svn-dock button');
++    await start.or(onPage).first().waitFor({ timeout: 30000 });
++    if (!await start.count()) await onPage.first().click();
++    // The card's own button, then the start screen's.
++    await page.getByRole('button', { name: 'Start Test' }).first().click();
++    await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++    
++    await page.getByRole('button', { name: 'Start Test' }).first().click();
++  } else {
++    // The sandbox keeps its sessions in the page, and the scenario's own list has other tests: this one is opened here.
++    await page.evaluate(() => window.__mmHarnessStore.remove('assignments/a-unit4-test-cycle'));
++    await go('secureExams', /^Tests/);
++    await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
++    await page.getByRole('button', { name: /^Start/ }).last().click();
++  }
++  seen.started = await waitFor(page, () => inTest(page));
++  await page.waitForTimeout(500);
++
++  const look = async (state) => {
++    // The keypad and the boards arrive after the question: two looks alike, a second apart.
++    let before = null;
++    await waitFor(page, async () => { const now = JSON.stringify(await pressable(page)); const settled = now === before; before = now; if (!settled) await page.waitForTimeout(1000); return settled; }, 20000);
++    seen[state] = {
++      frame: await frameParts(page),
++      bar: await page.locator('.mm-identity-bar').count(),
++      under: await page.evaluate(([points, parts]) => points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest(parts)).length, [places, FRAME]),
++      nav: await page.evaluate(() => [...document.querySelectorAll('.mm-student-nav a, .mm-student-nav button')].filter((node) => node.getClientRects().length).length),
++      pressable: await pressable(page),
++      tab: await byTab(page),
++      saved: await savedWords(page),
++      events: await events(),
++    };
++  };
++  const path = await page.evaluate(() => window.location.pathname);
++  const still = async () => await inTest(page) && await page.evaluate(() => window.location.pathname) === path;
++  await look('in progress');
++
++  seen.back = [];
++  for (const way of ['back', 'back', 'forward', 'back']) {
++    await page.evaluate((name) => window.history[name](), way);
++    await page.waitForTimeout(700);
++    seen.back.push(await still());
++  }
++  seen.held = /Your test is still open/.test(await page.evaluate(() => document.body.innerText));
++  await page.evaluate(() => document.activeElement?.blur?.());
++  for (const key of ['Escape', '/', '?', 'g', 'h', 'Control+k', 'Control+/', 'Alt+1', 'Alt+ArrowUp']) await page.keyboard.press(key);
++  await page.waitForTimeout(500);
++  seen.keys = await still();
++  // The new view's own link, written into the address with no reload (which view a page draws is decided once a load).
++  await page.evaluate((query) => { window.history.replaceState(window.history.state, '', query); window.dispatchEvent(new HashChangeEvent('hashchange')); }, today ? '?studentView=new' : '?classic=1');
++  await page.waitForTimeout(500);
++  seen.link = await still() && (await frameParts(page)).length === 0;
++  // A typed address: the browser asks first, and the student stays.
++  let asked = 0;
++  const stay = (dialog) => { asked += dialog.type() === 'beforeunload' ? 1 : 0; dialog.dismiss().catch(() => {}); };
++  page.on('dialog', stay);
++  for (const address of ['/grades', '/assignments', '/?studentView=new']) {
++    await page.keyboard.press('a');
++    await page.goto(`${origin}${address}`, { timeout: 8000 }).catch(() => {});
++  }
++  page.off('dialog', stay);
++  seen.typed = { asked, still: await still() };
++  seen.eventsAfterTries = await events();
++
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
++  seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));
++  await look('paused by the teacher');
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });
++  await waitFor(page, async () => !(await page.locator('[data-secure-exam-surface][inert]').count()));
++  const lockAt = await events();
++  for (let count = lockAt; count < 3; count += 1) { await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(300); }
++  seen.integrityPaused = await waitFor(page, async () => await page.locator('[data-secure-exam-surface][inert]').count() > 0);
++  await look('paused by integrity events');
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });
++  await waitFor(page, async () => !(await page.locator('[data-secure-exam-surface][inert]').count()));
++
++  // Turned in (the sandbox's own finish, seen by the screen's next question to the server).
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'forceSubmit' });
++  seen.finished = await waitFor(page, async () => await page.locator('[data-secure-finished]').count() > 0);
++  await page.waitForTimeout(500);
++  seen.after = (await frameParts(page)).length > 0;
++  seen.errors = errors;
++  await context.close();
++  return seen;
++};
++
++const without = (list, other) => (Array.isArray(list) ? list.filter((entry) => !other.includes(entry)) : list);
++const same = (words, a, b) => check(isDeepStrictEqual(a, b), words, { todayOnly: without(a, b), newOnly: without(b, a) });
++// Both kinds of Test at once: most of the time is the screen's own 30-second look for a teacher's pause.
++const compare = async (width, kind) => {
++  if (ONLY && !ONLY.includes(width) && !ONLY.includes(kind)) return;
++  const at = `${kind === 'course' ? 'a course Test' : 'a practice test'} at ${width}`;
++  try {
++    const [now, next] = await Promise.all([play({ view: 'today', width, kind }), play({ view: 'new', width, kind })]);
++    for (const [view, seen] of [['today', now], ['new', next]]) {
++      check(seen.started && seen.teacherPaused && seen.integrityPaused && seen.finished, `${at}, ${view}: started, paused twice and turned in`, [seen.started, seen.teacherPaused, seen.integrityPaused, seen.finished]);
++      check(seen.back.every(Boolean) && seen.held, `${at}, ${view}: the browser's Back and Forward stay in the Test and say so`, [seen.back, seen.held]);
++      check(seen.link, `${at}, ${view}: the other view's link in the address changes nothing`);
++      check(seen.keys, `${at}, ${view}: no key opens anything`);
++      check(seen.typed.asked === 3 && seen.typed.still, `${at}, ${view}: a typed address is asked about, and No stays`, seen.typed);
++      check(seen.errors.length === 0, `${at}, ${view}: no page error`, seen.errors);
++    }
++    for (const state of ['in progress', 'paused by the teacher', 'paused by integrity events']) {
++      check(next[state].frame.length === 0 && next[state].under === 0, `${at}, ${state}: no part of the frame, on the page or under the pointer`, [next[state].frame, next[state].under]);
++      same(`${at}, ${state}: as many of today's places as today`, now[state].nav, next[state].nav);
++      check(next[state].bar === 1, `${at}, ${state}: today's identity bar`);
++      check(now[state].pressable.length > 0 && now[state].tab.length > 0, `${at}, ${state}: there is something to press`);
++      same(`${at}, ${state}: what can be pressed is today's`, now[state].pressable, next[state].pressable);
++      same(`${at}, ${state}: what Tab reaches is today's`, now[state].tab, next[state].tab);
++      same(`${at}, ${state}: the saved words are today's`, now[state].saved, next[state].saved);
++      same(`${at}, ${state}: as many integrity events as today`, now[state].events, next[state].events);
++    }
++    check(next['in progress'].events === 0, `${at}: starting it is no integrity event`, next['in progress'].events);
++    same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries);
++    check(next.after, `${at}: the frame is back when it is turned in`);
++  } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
++};
++for (const width of Object.keys(SIZES)) await Promise.all(['course', 'practice'].map((kind) => compare(width, kind)));
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} of ${checks} failed.`); process.exit(1); }
++console.log(`\n${checks} checks passed.`);
++process.exit(0);
+diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a241a5d40f7f03bdf96ba51f4cce4c1063d6991
+--- /dev/null
++++ b/tests/browser/support/newStudentViewHarness.mjs
+@@ -0,0 +1,59 @@
++// The harness of the new student view's browser checks: the teacher-workflow app with the build switch forced on, for
++// these tests only (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs). Started here on port 5289 unless
++// NEW_STUDENT_VIEW_HARNESS_ORIGIN names a server, and stopped at the end, on a failure and on a signal.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PORT = 5289;
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++export const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++
++export const startNewStudentView = async () => {
++  const origin = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++  if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
++    const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
++      cwd: repo, stdio: 'ignore', detached: true,
++    });
++    // The server is its own process group.
++    process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++    for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++    let up = false;
++    for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++      try { up = (await fetch(`${origin}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++      if (!up) await wait(500);
++    }
++    if (!up) { console.error(`the harness did not start on ${origin}`); process.exit(1); }
++  }
++  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++  const launchOptions = {};
++  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++  const browser = await chromium.launch(launchOptions);
++
++  /** A student's page on the new view, or on today's (`today`): `params` are the fixture's own (p3StartMin, p3EndMin). Nothing leaves the machine. */
++  const openStudent = async ({ studentId, params = {}, today = false, ...options }) => {
++    const context = await newSchoolContext(browser, { colorScheme: 'light', reducedMotion: 'reduce', ...options });
++    await context.route('**/*', (route) => {
++      const url = route.request().url();
++      if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++      return route.abort();
++    });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    const url = (extra = {}) => `${origin}/tests/browser/teacherWorkflow/index.html?${new URLSearchParams({ as: 'student', studentId, ...(today ? { classic: '1' } : { studentView: 'new' }), ...params, ...extra })}`;
++    const load = async (extra) => {
++      // The first page waits for the harness to bundle the app.
++      await page.goto(url(extra), { waitUntil: 'load', timeout: 180000 });
++      await page.waitForSelector(today ? '.mm-student-nav' : '[data-student-frame-places] .sv-place', { timeout: 90000 });
++      await page.evaluate(() => document.fonts.ready);
++      await page.waitForTimeout(600);
++    };
++    await load({ reset: '1' });
++    return { context, page, errors, reload: () => load({}) };
++  };
++  return { browser, origin, openStudent };
++};
+diff --git a/tests/browser/teacherWorkflow/fakeTestCycleService.js b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+index 30e88abc66e491a8d01c6f84e390a688ca34ccdb..3f02dba166a3f7e5ae42b7baac2166a2f9f6165e 100644
+--- a/tests/browser/teacherWorkflow/fakeTestCycleService.js
++++ b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+@@ -3,7 +3,9 @@
+  * swaps it in): the REAL module, except for the one Test Cycle of the
+  * `&innerScreens=1` scenario (innerScreensFixture.js), which the MOCK_LOCAL
+  * sandbox could not show in Corrections. Every other assignment, and every
+- * other harness page, gets the real service's own answer.
++ * other harness page, gets the real service's own answer. A page that writes
++ * `harness/openTest` ({ examSessionId }, a sandbox session) has that Test open
++ * on the card instead (newStudentViewSecureTest.mjs).
+  */
+ import {
+   getStudentTestCycle as realGetStudentTestCycle,
+@@ -28,7 +30,7 @@ const signedInStudent = () => (typeof window !== 'undefined' ? window.__mmHarnes
+ const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
+ 
+ export const getStudentTestCycle = (args = {}) => (scenarioCycle(args.assignmentId)
+-  ? answer(innerScreensCard({ studentId: signedInStudent() }))
++  ? answer(innerScreensCard({ studentId: signedInStudent(), testSessionId: harnessStore.get('harness/openTest')?.examSessionId || null }))
+   : realGetStudentTestCycle(args));
+ 
+ export const issueTestCycleCorrectionQuestion = (args = {}) => (scenarioCycle(args.assignmentId)
+diff --git a/tests/browser/teacherWorkflow/innerScreensFixture.js b/tests/browser/teacherWorkflow/innerScreensFixture.js
+index 02c91f6175d00aa353804c6dac232df0d1e4f11e..788f9356d5c09ba228d3d070a85e2fdb249355a8 100644
+--- a/tests/browser/teacherWorkflow/innerScreensFixture.js
++++ b/tests/browser/teacherWorkflow/innerScreensFixture.js
+@@ -82,8 +82,11 @@ const CORRECTIONS = {
+ };
+ 
+ /** The student's card for the scenario's Test Cycle, as getStudentTestCycle sends it. */
+-export const innerScreensCard = ({ studentId = null } = {}) => {
+-  const record = { ...RECORD, studentId };
++export const innerScreensCard = ({ studentId = null, testSessionId = null } = {}) => {
++  // `testSessionId`: the cycle before all that, with its Test open and this sandbox session its attempt.
++  const record = testSessionId
++    ? { assignmentId: INNER_SCREENS_TEST_CYCLE_ID, studentId, review: { complete: true }, test: { examSessionId: testSessionId, state: 'assigned' } }
++    : { ...RECORD, studentId };
+   const state = resolveTestCycleStage({ policy: POLICY, record, reviewProgress: { attempted: 1, total: 1, complete: true } });
+   return {
+     success: true,
+@@ -97,12 +100,12 @@ export const innerScreensCard = ({ studentId = null } = {}) => {
+     statusLabel: state.statusLabel,
+     detail: state.detail,
+     phases: buildTestCyclePhaseStatus({ state, record }),
+-    examSessionId: null,
+-    reviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
+-    testReviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
++    examSessionId: testSessionId,
++    reviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
++    testReviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
+     testAnswersHeld: false,
+     grade: testCycleGradeBreakdown(record, POLICY),
+-    corrections: CORRECTIONS,
++    corrections: testSessionId ? null : CORRECTIONS,
+     availability: { open: true, reason: 'open', opensAt: null },
+     schedule: null,
+     dueAt: null,
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index 423296402015bfc68c00260d957cb64d87cde702..c736ba48d0ebb21f8de428b195e161b705a9120b 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -247,7 +247,7 @@ test('with the switch on and no routes yet, the chrome draws no navigation and d
+ 
+ test('during a secure exam the chrome draws nothing, routes or not: a rail is a way out of a locked test', async () => {
+   await withChrome(async ({ draw, container, caught }) => {
+-    await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
++    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
+     assert.equal(elements(container).length, 0);
+     assert.deepEqual(caught, []);
+   });
+-- 
+2.43.0
+

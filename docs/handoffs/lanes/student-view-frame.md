@@ -7,6 +7,30 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 off, two exact builds are identical by `diff -r`: `main` and 1c; 2a and 2b; 2b and 2c; 2c and 2d. 2a is a move, so its file names
 change (its row below); today's teachers and students see no change from it.
 
+## First, on `main` 53cb8403c, before every other slice
+
+| Patch | sha256 | Resulting tree |
+| --- | --- | --- |
+| `SV-0-secure-test-takes-the-frame-away.patch` | `04fb8f8a8d207c9eb3507d0c935ab7f010810d684b061313b27025b258878af0` | `9046c0811e9d501a110ffa5f35a3a4ac9a0776d9` |
+| `TV-1-no-places-over-a-practice-test.patch` | `7c9e678a8448e7e67f169e019954223d86e021042c367f5894f89c01cbeebc79` | `801a7f5289a21c25c4d475e99d81f5668c7a7000` |
+
+- **SV-0 blocks a release** (finding 24 of the Chromebook review). With the new view's link, `main` keeps the rail, the bar and "All
+  work saved" over a secure Test, and a press leaves it. The fault is slice 1b's (`b07615478`), which is not in the live release. The
+  fix is one condition, in a file the switch-off build does not have: that build is `main`'s by `diff -r` (783 files).
+- **TV-1 changes today's view and waits for the owner's yes (Q189).** A SAT, ACT, TSIA2 or ASVAB practice test has today's
+  navigation above it, and a press on Grades leaves the test with nothing asked and no integrity event. It has been so since
+  `5b3c74387` (7 October) and is in the live release. TV-1 does not draw the navigation while the test runs or is paused. A
+  course Test opened from its card never had it. Before and after: `slice-patches/pictures/TV-1/`.
+- **Can a student turn the new view on in the middle of a Test?** Not without leaving it. Which view a page draws is decided once a
+  load, and typing the address makes the browser ask first; No stays. Yes reloads the page, which leaves the Test as a reload
+  does today; opened again from its card, the Test has no frame. The driver tries the link in the address, and a typed address answered No.
+- **Checked by** `tests/browser/newStudentViewSecureTest.mjs`: 156 checks on SV-0, 192 on TV-1. It is real presses in the real app
+  against the secure-exam sandbox, not the real server. The first fault put back turns 20 checks red (1366 only); the second, 8.
+- **Not changed: Log Out** stays in the bar during a test, as today.
+
+**The patches below are out of date** (since 17:00): 1c takes SV-0 as its base, hides the live chip on phone Home, and gets a new
+05-A under it; 2a is being cut again so that the switch-off build is `main`'s.
+
 ## State, 22 December
 
 **Every patch here is WORKING, NOT GATED.** Passed: lint (at 2d), the switch ledger (exit 0 with each slice checked out), the exact

@@ -1,0 +1,146 @@
+From cdc9383618e8f49baa4dd8de9f983ae1d5af7275 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:48:43 +0000
+Subject: [PATCH] Tests & Exams: no student navigation over a practice test in
+ progress
+
+The navigation above Tests & Exams stayed pressable while a SAT, ACT, TSIA2
+or ASVAB practice test ran: a press on Grades left it, with nothing asked and
+no integrity event, and the test stayed in progress. It is not drawn while a
+secure exam is active, paused ones included, and is back when it is turned
+in. A course Test opened from its card never had it.
+
+Students see this change. It waits for the owner's yes (Q189).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
+---
+ .../switch-ledger/notes/student-view-build.md |  6 +++
+ docs/plans/switch-ledger/src/App.jsx.json     |  3 ++
+ src/App.jsx                                   | 11 +++--
+ tests/browser/newStudentViewSecureTest.mjs    | 49 +++++++++++++++++--
+ 4 files changed, 62 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index 035cab211a83699e68bac348d6f57731fac6714d..e64fd2c26089d0a4781bc52c64ace2faa3bd1752 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -110,3 +110,9 @@ imports).
+   `main` `53cb8403c`'s by `diff -r`. The rest of the slice is tests: a browser
+   driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
+   and an open Test for the harness's Test Cycle card.
++- **No navigation over a practice test in progress (today's view, Q189).**
++  Box (a), waiting for the owner's yes: one condition around
++  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
++  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
++  Rewards, My Math Path and Tests & Exams above it, until it is turned in. It
++  has been so since `5b3c74387` (7 October). No stored work is touched.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2b75530bdc0b49051c1c17bb2adfba703d32008
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, waiting for the owner's yes (Q189): the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..ef6128ea5debe59fa3360fe12ceb56b51a703982 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4560,10 +4560,13 @@ function App() {
+         <>
+           {renderStudentWarmupBanner()}
+           {/* Tests & Exams teaches the same navigation as every other
+-              student destination (it had none of its own). */}
+-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+-          </div>
++              student destination (it had none of its own), but not over a
++              practice test in progress or paused: a press left it, unasked. */}
++          {!secureExamActive && (
++            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
++              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
++            </div>
++          )}
+           <StudentSecureExamDashboard
+           studentProfile={user.profile}
+           // The test this list's entry says was open goes first, focused (NV14).
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 0c936b6b7c38fc7b1fe66949f52e7f88a0f5f3ef..59d357840326d4a5b1d53bb835d0d44f6f3b4de4 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -11,9 +11,13 @@
+  *   - the browser's Back and Forward, a typed address (the browser asks, and No stays), the new view's own link written
+  *     into the address, and the keys that might open something all leave the student in the Test;
+  *   - there are as many integrity events as in today's view.
+- * When it is turned in the frame is back.
++ * No place is there in either view: today's navigation is not drawn over a test (App.jsx, Tests & Exams). When it is
++ * turned in the frame is back.
+  *
+- *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course]
++ * And each practice test there is (SAT, ACT, TSIA2, ASVAB) in today's view: its places are gone from the start to the
++ * student's own Submit, and back after it and on the list.
++ *
++ *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course,own]
+  *
+  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+  */
+@@ -204,7 +208,7 @@ const compare = async (width, kind) => {
+     }
+     for (const state of ['in progress', 'paused by the teacher', 'paused by integrity events']) {
+       check(next[state].frame.length === 0 && next[state].under === 0, `${at}, ${state}: no part of the frame, on the page or under the pointer`, [next[state].frame, next[state].under]);
+-      same(`${at}, ${state}: as many of today's places as today`, now[state].nav, next[state].nav);
++      for (const [view, seen] of [['today', now], ['new', next]]) check(seen[state].nav === 0 && !seen[state].tab.includes('a place'), `${at}, ${view}, ${state}: no place, by pointer or by Tab`, [seen[state].nav, seen[state].tab]);
+       check(next[state].bar === 1, `${at}, ${state}: today's identity bar`);
+       check(now[state].pressable.length > 0 && now[state].tab.length > 0, `${at}, ${state}: there is something to press`);
+       same(`${at}, ${state}: what can be pressed is today's`, now[state].pressable, next[state].pressable);
+@@ -218,6 +222,45 @@ const compare = async (width, kind) => {
+   } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
+ };
+ for (const width of Object.keys(SIZES)) await Promise.all(['course', 'practice'].map((kind) => compare(width, kind)));
++
++/** Today's view, a practice test from the student's Start to the student's Submit. */
++const takeOne = async (examType) => {
++  const { context, page, errors } = await openStudent({ studentId: '910001', today: true, ...SIZES[1366] });
++  await exam(page, 'createSecureExamSession', { examSessionId: `own-${examType}`, examType, title: 'A practice test', requiredQuestions: 2 });
++  const places = () => page.locator('.mm-student-nav a:visible').count();
++  const at = `${examType}, today`;
++  await page.locator('.mm-student-nav').getByRole('link', { name: /^Tests/ }).first().click();
++  await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
++  await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++  check(await places() === 6, `${at}: before it starts the places are there, so a student may still go back`);
++  await page.getByRole('button', { name: /^Start/ }).last().click();
++  check(await waitFor(page, () => inTest(page)) && await places() === 0, `${at}: once it starts, none`);
++  check(!(await byTab(page)).includes('a place'), `${at}: Tab reaches none`);
++  await page.evaluate(() => window.history.back());
++  for (const key of ['Escape', '/', '?', 'Control+k', 'Alt+1']) await page.keyboard.press(key);
++  await page.waitForTimeout(700);
++  check(await inTest(page) && await places() === 0, `${at}: Back and the keys leave the student in it`);
++  // The student's own way out: every module's review, then Submit.
++  const submit = page.getByRole('button', { name: 'Submit practice test' });
++  for (let step = 0; step < 90 && !await submit.count(); step += 1) {
++    const on = page.getByRole('button', { name: /^(Review and submit|Start module 2|Next)/ });
++    await on.first().click({ timeout: 10000 });
++    await page.waitForTimeout(150);
++  }
++  await submit.click();
++  await page.locator('[data-secure-finished]').waitFor({ timeout: 30000 });
++  await page.waitForTimeout(400);
++  check(await places() === 6, `${at}: turned in, the places are back`);
++  await page.getByRole('button', { name: 'Back to Tests & Exams' }).click();
++  await page.locator('[data-secure-session-status="submitted"]').waitFor({ timeout: 30000 });
++  check(await places() === 6 && errors.length === 0, `${at}: the exam's own way back still goes to the list`, errors);
++  await context.close();
++};
++if (!ONLY || ONLY.includes('own')) {
++  await Promise.all(['digitalSAT', 'act', 'tsia2', 'asvab'].map(async (examType) => {
++    try { await takeOne(examType); } catch (error) { check(false, `${examType}, today: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
++  }));
++}
+ await browser.close();
+ if (failures.length) { console.error(`\n${failures.length} of ${checks} failed.`); process.exit(1); }
+ console.log(`\n${checks} checks passed.`);
+-- 
+2.43.0
+

@@ -1,4 +1,4 @@
-From b497aac0d1b274e9923382d4c0fd9bb03bb52a05 Mon Sep 17 00:00:00 2001
+From 694e2edbf790828a8c59c52703d5971d00fb757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:54:44 +0000
 Subject: [PATCH] New student view 1c: one top bar, More, full screen, the live
@@ -32,13 +32,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../student/nextView/studentLiveSection.js    |  66 ++++
  tests/browser/newStudentViewBarText.mjs       |   2 +-
  tests/browser/newStudentViewFrame.mjs         | 299 ++++++++++++++++++
+ tests/browser/newStudentViewQuestion.mjs      |   2 +-
  .../browser/support/newStudentViewHarness.mjs |  59 ++++
  tests/platform/newStudentViewFold.test.mjs    |   6 +
  .../newStudentViewFrameParts.test.mjs         |  77 +++++
  .../newStudentViewFrameRoutes.test.mjs        | 129 +++++++-
  .../newStudentViewFrameStyles.test.mjs        |  31 +-
  .../newStudentViewLiveAndFullScreen.test.mjs  | 175 ++++++++++
- 24 files changed, 1534 insertions(+), 89 deletions(-)
+ 25 files changed, 1535 insertions(+), 90 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
@@ -1540,6 +1541,19 @@ index 0000000000000000000000000000000000000000..4da873761327c2a975490f7ed0749858
 +if (failures.length) { console.error(`\n${failures.length} of ${checks} failed.`); process.exit(1); }
 +console.log(`\n${checks} checks passed.`);
 +process.exit(0);
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 850b510f308122fd605478fadfe710ca6de9d663..bd228b67628eb12f0843dabde995859d0a01185d 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -425,7 +425,7 @@ const frame = () => [
+     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
+     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
+     ways = await visibleWaysOut(page);
+-    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
++    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which stays on screen (slice 1c)', ways.join());
+     // Round the whole page with Tab and back: what has focus is never under the strip.
+     const hidden = [];
+     for (const key of ['Tab', 'Shift+Tab']) {
 diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..d9c8b5eb1aa19bc71167bdb147b6958b446142d4
