@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 02:40 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 03:12 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,7 @@ Last refreshed: 02:40 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q135 | **Open the switch-ledger filing as a pull request, and merge it when green** (LEDGER-FILING-68A1347: housekeeping only; it moves the records of already-merged work into the filed set; it touches ledger files and one test's list of hashes, no product code). The lanes lead's audit: TAKE. My own run on `main` `68a1347a1684`, tree `34a8fc62346e`: ledger 0, lint 0, platform 22,001 tests, 21,999 passed, 0 failed, 2 skipped. It is opened on `main` after #882 merges; the patch applies unchanged there. Everything waiting (the district round, six re-cuts) is cut on top of it. | Yes to both. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

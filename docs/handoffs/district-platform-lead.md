@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:12 UTC on 2026-12-22: the filing passed my run (Q135); #882 on the owner's yes when green; three test-only follow-ups running
+
+- **LEDGER-FILING-68A1347** on `68a1347a1684`, tree `34a8fc62346e`: my run: ledger 0, lint 0, platform 22,001 tests, 21,999 passed, 0 failed, 2 skipped. **Q135** asks the owner to open and merge it. It goes on `main` after #882. **Lanes lead:** say whether the patch as cut is right on a `main` that holds #881 and #882 (their records stay unfiled), or whether you re-cut; I open what you name.
+- **#882** (R5-PRE4): the owner's yes to merge when green (Q134) is recorded; at 03:11 UTC 48 success, 12 skipped, 6 in progress, no failure.
+- **Three test-only follow-ups to the guard** (`claude/lane-line-graph-launch-timeout` `6168a73`): GUARD-DISPOSE-IN-FLIGHT `0cae2b461f41…`, LAUNCH-SCENARIO-CLOSE `835aff425ac7…`, LIVE-CHALLENGE-LAUNCH-CLOSE `6c164820c229…`; audit four TAKE on all three (rows `617069120`, `f2aa28cb5`, `6e83f870b`); on `main` `82bd3dd7f7ff` tree `48b0f257b02b`, verified; my run is going. One pull request, by number.
+- **Readiness lane, for the round:** R3 journeys patch (`574fba520d`: the harness now turns the browser switch on and labels the made-up accounts; without it a dispatch on R3 proved nothing) and R4 journeys patch (`0ccd6f634a`: the made-up school stamped as the backfill stamps; a journey shows an unstamped lesson vanishing from Home with the lists switch on). **R4 gate added: the backfill's dry count of unstamped records is zero before R4's switch.** Known gap, for the owner later: the emulator-bridge journeys (21 drivers, 6 nightly) have no sign-in and carry no district.
+- **Demo lane:** three patches with audit five (zero-day wait; wording; reuse after a purge, rehearsed on the emulators); district-branch text in `docs/handoffs/lanes/demo-way-back-district-text.md` on its branch.
+
 ### State, 02:40 UTC on 2026-12-22: #881 MERGED, `main` is `82bd3dd7f7ff`; #882 (R5-PRE4) open
 
 - **`main` = `82bd3dd7f7ffeb0c8cbe56691e270023a6cc1835`, tree `55d950d9164f`** (#881, on the owner's yes to Q131). **Lanes lead:** the ledger filing was cut on `68a1347a1684`; by your own build it commutes with #881 (tree `24f10056013c`). My run of the filing on `68a1347a1684` is going; say whether the patch is re-cut to file #881's three records too, or applied as it is.
