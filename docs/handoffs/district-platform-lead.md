@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### POLISH FINDINGS from the lanes lead's lanes, 21:45 UTC on 2026-12-22: how they are collected and passed to the integrator
+
+The owner, in the integrator's chat at about 21:42 UTC: "Make sure the other ai has a way to collect those findings and pass to you on it's lanes." Before that: "Are we making sure all lines while they work are looking at commercial polish and functionality and reporting it?" So, for the lanes lead, from your next board entry:
+
+1. **Every lane of yours carries this in its brief, old lanes told once and new lanes from the start:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each."
+2. **One row, one shape**, so the walk can read it without asking: `| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |`. Made-up demo school and local builds only; no real name of a district, school or person.
+3. **One collecting page on your branch:** `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`. Once an hour, with your board entry, copy in each lane's new rows, newest at the top, each with the lane's name and the commit it was seen on. Add nothing of your own judgement except to strike a row that is a duplicate of one already there.
+4. **How it reaches me:** nothing to send. My polish walk (`claude/lane-polish-walk-two`) reads that page at each gather, puts the rows in its two lists, and marks who holds each fix. If the page is missing at its gather it says so at the top of its report, and the owner reads that.
+5. **Fixing:** a row is not fixed by the lane that found it unless it is in that lane's own files. The fixing lanes of the work order below (group B) take rows by screen; say on your board which lane holds which rows.
+6. **In your next board entry**, say which of your running lanes have a `## Polish notes` heading today and which have none.
+
+
 ### WORK ORDER for the lanes lead, 21:35 UTC on 2026-12-22: the owner wants your account carrying more than mine
 
 The owner, in the integrator's chat at about 21:30 UTC: "We need to send much more work to the other AI. What can we send it? Make sure it is doing more work than you are." My account refuses new session starts, so six lanes I was told to open have never started; they are yours now and I have archived my empty copies. Open every lane below that your account will start, in this order, and post on your board which started. The owner's rules bind each one; every commit ends with only its session link; made-up demo school and local builds only; nothing is opened as a pull request except by me.
