@@ -1,6 +1,6 @@
 # Content quality of the built-in lessons and questions
 
-**First written:** 2026-12-22 11:12 UTC. **Extended:** 2026-12-22 11:29 UTC (graph snapping, secure tests, My Math Path banks, who is hit). **Branch:** `claude/lane-review-content-quality`, from `main` at `dc3ce3280`. **Status:** lessons, secure tests and Path banks done. Nothing in the product or in any lesson was changed. Every correction below is a proposal.
+**First written:** 2026-12-22 11:12 UTC. **Extended:** 2026-12-22 11:29 UTC (graph snapping, secure tests, My Math Path banks, who is hit). **What a visitor meets first:** added 2026-12-22 16:19 UTC. **Branch:** `claude/lane-review-content-quality`, from `main` at `dc3ce3280`. **Status:** lessons, secure tests and Path banks done. Nothing in the product or in any lesson was changed. Every correction below is a proposal.
 
 ## The short answer
 
@@ -30,6 +30,7 @@
 3. **My Math Path banks:** all 3,337 question families read. The keys are nearly all right, but some are wrong in every version, and the checker has the same faults as in the lessons.
 4. **"Who is hit today"** is a new column in the table.
 5. **A question graded as the tool's built-in sample** (rows D1 to D11): true on main and open for any new lesson. No question reviewed here has it. The section is just above "Findings".
+6. **What a visitor meets first** (rows V1 to V34): the demo school's Library and lessons, the first Live Challenge, and the first Path questions. The section comes next on this page.
 
 ### What I would fix first
 
@@ -39,6 +40,83 @@
 4. **Row 8** (radical or exponent): add "as a radical" or "with a rational exponent" to 14 questions.
 5. **Row 65**: a hint on the unit review teaches a false rule, a − b for a² − b.
 6. **Row 54** and **row 55**: feedback that tells a student something false about their own answer.
+
+## What a visitor meets first (added 2026-12-22 16:19 UTC)
+
+**Asked by the lanes lead:** a coordinator or teacher from another district will open the demo school's lessons and the Library, start one Live Challenge, and look at My Math Path. This is what each of them shows first. Product code and Path banks are main `53cb8403c`. The demo school is not on main; it was run from `claude/district-platform-phase2` at `8866e33c3` (its demo files are the same at `92dd970a0`).
+
+### In short
+
+1. **23 of the 27 lessons in the demo Library hold the same six questions**, all graphing systems, whatever the title says (V1). "Quadratics — Lesson 1" opens with "Graph the system x ≥ 1 and y < 3."
+2. **The four real demo lessons are mathematically right.** I opened all 31 of their questions, and the 8 of the practice lesson the training guide names. No key is wrong.
+3. **A Live Challenge set to 45 seconds runs 25-second rounds** (V2), and in Algebra II 91 of the 97 questions ask for more than one answer.
+4. **With every setting left alone, 76% of 5-round Algebra I games and 81% of Algebra II games include a question that has a BLOCKER row** (V3).
+5. **The first Path week is sound in Algebra I and grade 6.** Algebra II, grade 7 and grade 8 meet 8 questions with a BLOCKER row (V4 to V9).
+6. **Grades 7 and 8 end a solution with a code** instead of the answer: the very first grade 7 question ends in "frac" (V10).
+
+**What I would fix first:** V1, V10, V2, then V4 to V9.
+
+**Who holds it.** "Nobody" means no lane's page claims it. `claude/lane-content-fixes` says it will build the bank rows nobody else holds; I have not seen one built. V1, V12 and V13 are demo data on the phase 2 branch, not lessons in this repository's import folders.
+
+### BLOCKER rows
+
+V1 to V3 do not mark an answer wrong themselves. I put them here because of what a visitor sees.
+
+| # | Where | Kind | Seen or source | What it shows, or exact text | Proposed correction | Held by |
+|---|---|---|---|---|---|---|
+| V1 | Demo Library: 23 of 27 lessons (all but "3×3 Systems", the two "Two-Step" lessons and the STAAR Review) | OTHER | **Titles on a screen; questions read from the running demo's own data** | "Quadratics — Lesson 1", "Functions — Lesson 4: Piecewise", "Slope Foundations" and 20 more all hold: "Graph the system x ≥ 1 and y < 3." / "Rewrite each inequality, then graph the system." / "Graph the system y ≥ x + 1 and y < −0.5x + 6…" / two more systems / and the third one **again as the exit ticket**. "Quadratics — Lesson 1" is also one of only two with an "Assign to class" button. | Take out the lessons that have no content of their own, or fill them with the built-in lessons of the same name. A Library of 5 true lessons is better than 27. | Nobody |
+| V2 | Live Challenge, every bank question, all five courses | OTHER | **45 seconds seen on a screen; 25 read in source and run** | "Time per round: 45 seconds" and "Correct at 45s → 1,000". `complexityAdjustedRoundSeconds` starts from the question's number of steps; no bank question stores one, so each counts as one step: 25 seconds. All 173 Algebra I and 97 Algebra II questions in the pool, and all 616 in grades 6 to 8. | Treat a question with no step count as "use the teacher's time", or store step counts. Until then, tell the presenter to pick a Pace Race or a longer time. This is code, so it needs a go-ahead by file. | Nobody |
+| V3 | Live Challenge, Mixed review, Any question | KEY TOO NARROW and others | Source, run through the product's own filters | Algebra I: 42 of 173 questions have a BLOCKER row; a game meets one in 76% of 5-round and 94% of 10-round games. Algebra II: 27 of 97; 81% and 97%. The chances are an estimate: they treat each question as equally likely. A game shows the wrong mark to the whole room. This counts questions, not wrong marks: a student must also type the refused form. | Fix the bank rows. Until then a presenter can choose one skill and look at its questions in the Question Library panel. | As each bank row |
+| V4 | Algebra II, A2.3A, questions 3 and 4 of the session (row M61) | KEY TOO NARROW | SHOWN with the grader; question 4 seen on a screen | "The graph shows one line and one parabola…" takes `y=(x-2)^2-1` and refuses `y=x^2-4x+3`, the same parabola (another draw of question 4). | Accept any equal equation | Nobody |
+| V5 | Algebra II, A2.2A, question 4 (row M66) | KEY TOO NARROW | SHOWN with the grader | Center of rotational symmetry of x³: "the origin" is refused, (0, 0) accepted. | Say "Write the center as a point (x, y)" | Nobody |
+| V6 | Grade 7, first session, question 4 (row M17). **One try** | AMBIGUOUS | Seen on a screen | For 15, both "is rational" and "must be a whole number" are true; only one is accepted. | Use a negative integer | Nobody |
+| V7 | Grade 7, second session, question 2 (row M18). **One try** | AMBIGUOUS | Seen on a screen | −7 − (−7): two options are true in this draw. | Never subtract a number from itself | Nobody |
+| V8 | Grade 8, 8.4A, question 3 (row M26) | KEY TOO NARROW | SHOWN with the grader | "A ramp rises 4 inches over a horizontal run of 22 inches. What is its slope?" refuses 0.18. Nothing asks for a fraction or for a rounding. | Add "Write the slope as a fraction." | Nobody |
+| V9 | Grade 7, 7.5A, question 5 (row M10); grade 8, 8.5A, question 3 (row M23, UNSURE) | KEY TOO WIDE; KEY TOO NARROW | SHOWN with the grader; both seen on a screen | "What is the scale factor from A to B?" accepts 50/10, the division not done. "Write y in terms of hours x" refuses `9x`, though the box does say "Write a full equation", so this one is weaker than I first wrote. | Ask for the simplest form; prompt "Write an equation for y in terms of x." | Nobody |
+
+### SERIOUS rows
+
+| # | Where | Kind | Seen or source | Exact text | Proposed correction | Held by |
+|---|---|---|---|---|---|---|
+| V10 | Path, grades 7 and 8: 9 of these 40 questions, among them the first question of each (rows M112, M119) | EXPLANATION UNCLEAR | **Seen on a screen** | The green answer line under "How this one works" reads **frac**, **rat** (twice), **int**, **prop**, **root**, **sameFactor**, **sameSlope**, **proportionalEq**. | Print the option's own words. One change where the review is built would mend all 116 questions; or correct `answerSummary` in the banks. | Nobody |
+| V11 | Path, first question of grades 7 and 8, and two more (rows N73 and its kind) | OTHER | **Seen on a screen** | "Which **generated** number disproves the claim?" / "Which **generated** value is a counterexample?" / "Which **generated** representation with rate 6 is proportional?" / "always true for the generated integer" | Delete the word "generated". | Nobody |
+| V12 | Demo lesson "Two-Step Equations — Practice", `two-step-practice-4` | AMBIGUOUS | **Seen on a screen** | "Write and solve an equation", with one box, for g. The equation is never asked. The lesson's own hint ("The bill is 15 + 5g…") never appears; the student gets "Underline what the question asks you to find…". | Add a box for the equation, or say "Find g." Show the lesson's own hint (as row 70). | Nobody |
+| V13 | Demo lesson "3×3 Systems", the **first listed in the Library**: `3x3-d1-cw-1`, `cw-3`, `pr-4`, `dol-2` | OTHER | **Seen on a screen** | The right option is the first of four in all four questions. A visitor who presses the top option each time is always right. `cw-1`, `cw-3` and the exit ticket ask the same idea. | Move the right option; ask something new on the exit ticket. | Nobody |
+| V14 | Algebra II, A2.3A, question 4; also A.6B `graph-to-vertex-equation`, A.6C `graph-to-factored-equation`, A2.4C `graph-horizontal-stretch`. **New** | FIGURE | **First one seen on a screen; the others have the same data** | "The graph shows one line and one parabola." The parabola is drawn as four straight pieces, a bent line with corners. It is stored as 3 to 5 points and joined with straight segments. | Store 40 or more points, or give the graph the rule. | Nobody |
+| V15 | Live Challenge, Algebra II pool | OTHER | Source, by the product's own check | The product's own rule says "A timed round works best with one" answer. 91 of 97 questions ask for more; 83 ask for three or more; the median is four. The largest, `mm_A2_7D_v2_quartic-four-integer-roots`, has 11 boxes in 25 seconds. 27 of 97 (and 24 of 173 in Algebra I) are over its limit for words. The check gives warnings only. | For Mixed review, draw from questions with one box, or run Algebra II as a Pace Race. | Nobody |
+| V16 | Algebra II, first session, question 2 (row M139) | KEY TOO WIDE | **Seen on a screen** | Four boxes ask for a, b, h and k. The label below them says "Which combined effects match a=-2 and b=0.5?" | "Which combined effects match your a and b?" | Nobody |
+| V17 | Algebra I, second session (A.9B), 4 of 5 questions (row M124) | EXPLANATION WRONG | READ | "growth percent is b-1", also on questions about decay and about the starting value. For b = 1.2 it is 0.2, or 20%. | "The growth **rate** is b − 1; multiply by 100 for the percent", only on growth questions. | Nobody |
+| V18 | Path, grades 6, 7 and 8, nearly all 60 questions | EXPLANATION UNCLEAR | Seen on a screen after the last try; the hint and message are READ | One hint for 37 of 40 grade 7 and 8 questions: "Use the quantities and relationships shown; then check your result." One message after a miss: "Recheck the relationship and your operation before trying again." Grade 6 has one message on all 20 and one hint on 19. | Write one hint per skill. Start with these 60: they are the first a new student sees. | Nobody |
+| V19 | The four demo lessons | OTHER | **Seen on a screen** | No lesson opens with a worked example, and none carries a worked example of its own. The 3×3 lesson has no hints of its own. This is a support a coordinator will look for. | Put a built-in lesson that has a worked example and its own hints first in the demo. | Nobody |
+| V20 | Algebra II, A2.8A, question 3 (row M135, UNSURE) | WRONG KEY | READ | The error to choose does not match the mistake the prompt describes. | See row M135. | Nobody |
+
+### MINOR rows
+
+| # | Where | Seen or source | Exact text, and the correction |
+|---|---|---|---|
+| V21 | Demo Library | **Screen** | A row shows only a title, "Content V1", a course and "closed" or "onTime". No description, standard or number of questions. "onTime" is a code; write "Open". Nearly all rows say "closed". Pressing a title goes to the Assignments page, at the top of the list of current lessons, and not to the lesson pressed. The "Library Repair Center" stands above the Library. |
+| V22 | Path, grade 6 session titles | **Screen** | "Two rules verbally, numerically, graphically, and symbolically in the…", "Recognize that dividing by a rational number and multiplying…", "Integer operations with concrete models and connect the actions…", "Classify whole numbers, integers, and rational numbers using a…". All four are cut-off pieces of the standard. The other courses have short names. Write: "Additive and multiplicative rules", "Dividing by a fraction", "Integer operations with models", "Sets of rational numbers". |
+| V23 | Algebra II, first question of all | **Screen** | g(x) = −2[2(x − (4))]³ − 5, and in question 5 [0.5(x − (0))]³. Write (x − 4) and 0.5x (row N123). |
+| V24 | Algebra I, first session, question 2 | **Screen** | y = −1(2)ˣ − 2 is drawn on a grid from −30 to 12, one line for every 5, but the points to plot are (0, −3) and (1, −4). Use −12 to 4. The cards read "Plot x = 1: x = 1"; write "Plot the point at x = 1". |
+| V25 | Grade 7, 7.4A, question 3 | **Screen** | y = 2x on a grid up to 100, one line for every 20, when the point asked for is (6, 12). Use 0 to 20. Any two points on the line get full credit, not only the one asked for (row N28). |
+| V26 | Algebra I, 2A, question 1 | **Screen** | "charges $12 dollars plus $3 dollars per hour". The signs print correctly. Delete "dollars". |
+| V27 | Grade 7, second session, question 1 | **Screen** | How many 9/2-liter servings does a 3/4-liter container make? 6/36 of a serving. Swap the numbers, and print 1/6. |
+| V28 | Grade 7, second session, question 4 (row M108) | READ | "signed segments". Use a temperature or a debt. |
+| V29 | Demo Two-Step lessons, balance questions | **Screen** | The hint panel says it helps "without giving the answer", but hint 1 is the whole move: "Look for a move that cancels a term: Subtract 7 on both sides." Hint 2 says it again. All six prompts of the lesson are one sentence with other numbers. A hyphen stands for the minus sign. |
+| V30 | Demo STAAR Review | **Screen** | The first question is "Solve 2y = 10 for y", with the tag A.5A: too easy for a review. `staar-graph-line` writes −(3/5)x + 1 and its hint writes −0.6x + 1. |
+| V31 | Notes panel, STAAR Review and practice lesson | **Screen** | `staar-inequalities` and lmr `cw-1`, `cw-2`, `cw-3`, `pr-1`, `pr-2`: the panel shows only "How to work this question, step by step. About this tool", with no steps. The platform's words are held by the design lane (PLATFORM-WORDS); empty Notes are held by nobody. |
+| V32 | 3×3 lesson | **Screen** | Notes to the author are in the prompts: "College-readiness transfer:", "This system requires thoughtful scaling", "Choose an efficient elimination path instead of following a prescribed pair order". Concept questions get the hint "Drag anywhere on the model to rotate it". The labels P1 and P3 overlap, and the planes run out of the frame. |
+| V33 | 3×3 lesson, `cw-1`, review after the last try | **Screen** | The review is right and complete. It writes the question and its answer twice in a row, and shows the full elimination for a question about an idea. |
+| V34 | Practice lesson, `lmr-wu-1` | **Screen** | The card "y − 1 = −1(x − 2)" is cut off at the right edge at 1280 pixels wide. |
+
+### Coverage
+
+- **Demo lessons:** 39 questions opened on main's own question screen: Two-Step 6, Practice 4, STAAR Review 8, 3×3 Systems 13, and 8 in the practice lesson. The hints and the Notes were read on all of them. The words after a wrong and a right answer were seen on the first 3×3 question only.
+- **Live Challenge:** the setup screen was seen. The question pools were built by the product's own filters. **No round was seen on a screen**: hosting is not set up in the demo school.
+- **Path:** a new student's first four sessions in the week of 19 January, five questions each, five courses: 100 questions, all read, and all opened in the real Path player before and after the last try. The planner chooses by date: on 25 January Algebra I starts elsewhere (A.11B, A.9C, A.2A, A.3A).
+- **The real demo district starts with an empty Library** (its training guide). Nobody has yet chosen the first Algebra II lesson for it.
+
+**Not checked:** a student's phone screen; the Spanish view; sound; the demo school's Path page (not set up there); the other Library lessons' settings; whether a 25-second round feels short to a real class.
 
 ## A question graded as the tool's built-in sample (added 2026-12-22 15:45 UTC)
 
@@ -1103,5 +1181,11 @@ node scratch/review-content-quality/misnamed_probe.mjs                        # 
 node scratch/review-content-quality/rename_sweep.mjs                          # one wrong name at a time
 node scratch/review-content-quality/rename_grading.mjs                        # which of those change grading
 node scratch/review-content-quality/snap_browser.mjs                          # graph snapping, needs the Vite dev server (see the file)
+node scratch/review-content-quality/first_path.mjs 2027-01-19 $OUT/first.jsonl   # a new student's first Path questions, five courses
+node scratch/review-content-quality/first_path_served.mjs $OUT/first.jsonl    # as issued, for the screens (writes first_path.json)
+node scratch/review-content-quality/path_screens.mjs $OUT                     # pictures of them, needs Vite on port 5199
+node scratch/review-content-quality/first_live.mjs $OUT                       # the default Live Challenge pool
+node scratch/review-content-quality/live_rounds.mjs                           # seconds each round runs, and the product's warnings
+node scratch/review-content-quality/walk_feedback.mjs <lesson> <question> 2,3,4   # what a lesson says after each try, needs Vite
 ```
 
