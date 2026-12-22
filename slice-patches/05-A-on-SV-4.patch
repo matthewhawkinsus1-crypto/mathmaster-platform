@@ -4310,16 +4310,15 @@ index 000000000..b5f8ffa68
 +{"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-index 80dc78178..cbd2284c8 100644
+index 80dc78178..2fcf1de6a 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 @@ -1,3 +1,6 @@
  [
--{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
-+{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"},
 +{"key":"98c115a4bd466b0d","at":"+1208","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
 +{"key":"f12e3c3e63712a38","at":"+993,6","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 new file mode 100644

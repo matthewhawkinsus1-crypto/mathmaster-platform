@@ -7,15 +7,21 @@ SV-4-1, 4-2, 4-2b: tree `1494b09497d0a8cc29ecf396fdf16956e0fb32e2`. SV-1c is `d1
 
 | Patch | sha256 | Base | Resulting tree |
 | --- | --- | --- | --- |
-| `05-A-question-frame-and-tools-sheet.patch` | `bdbfc62352d1fff79ca1a917ec1b0bcf6895b5033a6df5ea30b8e2a6d96c18d7` | main `32a5b9bb4` | `0d5b69ccffa4cb0350572dc15b2130d8aa341d9e` |
-| `05-C-frame-chrome-up-place.patch` | `7ad6706bbf647e8f0515d74932f88419f05f9a6c2d0f14846600ad6da2518d8f` | that A | `0d060eb127da7bc90e75d0b92fefd370aa346275` |
-| `05-A-on-SV-4.patch`: the same A, in the landing order | `c0525b2d3c2697a210c9215e85c908b9c00176a9a979de266a9ac6b137dfcef9` | the landing base | `125a2d957ccab1dde1c6038a5f333f1b30e4b12c` |
-| `05-C-on-SV-4.patch`: the same C, in the landing order | `bcf4b1defd47cf149eac619fa2a17f006d46b624e1537211a30a9191c9a562bc` | A-on-SV-4 | `171b6c30241a512dc84315934594e822f2894572` |
-| then SV-1c `d1007a09`, unchanged | | C-on-SV-4 | `67efa528a2f000e4b77fde63955744af6a0db3c6` |
+| `05-A-question-frame-and-tools-sheet.patch` | `bca72b7b2e98f84f587e8866511f53689d2c87211892334aa149f57dfdaaad0f` | main `32a5b9bb4` | `42f9589e562c8fffc1078abd2f4350ff9a885a57` |
+| `05-C-frame-chrome-up-place.patch` | `7ad6706bbf647e8f0515d74932f88419f05f9a6c2d0f14846600ad6da2518d8f` | that A | `5ebb5aebdc51a343bccb9bd7533f0a6812a74aaf` |
+| `05-A-on-SV-4.patch`: the same A, in the landing order | `44420841e744a8694d8fd838db2a35756126f36ca0ddcdd94e8d4ffa63b311c5` | the landing base | `f4ac63df48fd2ebbec0f1731c33ef5991e83701d` |
+| `05-C-on-SV-4.patch`: the same C, in the landing order | `45e53d65a418c96e4ea05bf095b0af9014f2c757623201368fe80b07f0e8abeb` | A-on-SV-4 | `f33b635b483970b84a1ea223df9328f65badf6c2` |
+| `SV-1c-on-05-C.patch`: the frame lane's SV-1c `d1007a09`, without the lines that sort two ledger records | `0213e3480fe8704a72841f863413ea2051ed9f0462b371cb47e0278d6d85b618` | C-on-SV-4 | `67efa528a2f000e4b77fde63955744af6a0db3c6` |
 | `05-D-one-full-screen.patch` | `66bbe350fa56b6ae2313efdf147973bf0f75fa7f191c2ef1212ef5f88603774f` | SV-1c | `5860ba17b64d4e323e8ef4bbc188e1217e25d066` |
 | `05-E-short-window.patch` | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | D | `a7670bf209a76026666e3aa3f219fa1cbdb39b56` |
 | `05-F-follow-ups.patch` | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | E | `11412b4f3f4676ce6c066c9a514a4013bc3c2aa7` |
 | `05-G-larger-text-once.patch` | `8cf91b5470fc3d78d7c0afd78393da2dbadab815e98ca3c287d264b49720d186` | F, and the accessibility lane's A11Y-M | `5ac47fdc1ff5275a59f1dff608cbd98ba4657a69` |
+
+**D and E land together.** On D alone one browser check fails: at 683 by 384 Log Out has to be scrolled to until E (audit seven).
+
+The first cut of these A's (381fd2508) kept two ledger records out of key order, and `switchLedger.test.mjs` failed on it. They are
+in order now; nothing else in A or C changed, and D to G are the same files. The landing base has one such record of its
+own, `docs/plans/switch-ledger/src/App.jsx.json`, from putting SV-0 and SV-3-2 together: that test is red on it until SV-1c, or until it is sorted.
 
 What changed since the A and C the audits read (`6148989e`, `45c92eba`): in A, one style rule ("Hide task" stays on the
 task beside an open calculator; it lay under Submit), its browser check, a test that "Daily classwork" is not given on a lesson
