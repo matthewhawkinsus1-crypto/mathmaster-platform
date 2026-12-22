@@ -221,6 +221,21 @@ Added 2026-12-22 16:38 UTC. Main `53cb8403c`, emulators, browsers on Central tim
 
 **Not done:** one real student at a time, laptop size only. "Build Assignment in MathMaster" (outside AI) was not pressed.
 
+## Seventh pass: Find, the Demo, and starting a lesson from nothing (new teacher view)
+
+Added 2026-12-22 18:12 UTC. Main `4d3a1e29f`, the repository's teacher harness, 1366×768.
+
+| # | Severity | Evidence | What appeared | Why it matters to a visitor | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 49 | MINOR | SHOWN | Plan, "Create and Assign", then "Build Assignment in MathMaster" with nothing filled in: a corner message, "Could not build the assignment. Describe the lesson/topic before copying the AI build request." They pressed Build, not Copy. The box it means ("What are students learning or practicing?") is far above, is not marked, and the page does not go to it. | It blames the wrong button and does not show where to write. | Go to the box, mark it, and say "Write what students are learning first." |
+| 50 | MINOR | SHOWN | The Demo's guided presentation, all four steps: "Start with a real synthetic teacher identity, four classes, live assignments, student records, and Math Path state.", "Live assignment engine", "The entire session stays client-only and never touches production path services." The screen behind the text does not change from step to step; steps 2 to 4 offer a button to open something. Once a demo student is open, the guide is not on the screen. | This is the page to show a visiting coordinator, and it speaks to engineers. | Four plain sentences: what a teacher sees, what a student does, how practice adapts, how classes differ. Keep the guide on screen. |
+
+**Finding 39, more:** Find (Ctrl K) answers "Nothing matches that. Try a surname, a class name, or a TEKS code such as A.5C." for "help" and for "privacy".
+
+**What worked:** Find goes straight to "bell", "assign", "grade" or a student's name. The Demo has classes, students and working questions, and says on every screen that nothing real is touched. A lesson's Details window keeps today's controls, who is working and who is stuck in one place.
+
+**Not done:** "Try it yourself first" for a Live Challenge (its server function is not in the harness), and building a lesson with the outside AI.
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
