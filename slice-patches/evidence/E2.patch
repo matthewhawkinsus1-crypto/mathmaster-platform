@@ -1,0 +1,1519 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index c7ff83e0d3540912f25f5f0f1f08e8e7c45fee84..9582463d84ba9d0647407d51133502fe1e04af94 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -176,7 +176,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+-| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
++| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. It guards `suggestMyGoals`, `setMyGoal`, `getMyGoal` (S1) and the teacher's `getGoalEvidenceReport` (E1), and draws the student's My goal panel on My Math Path's My Progress (E2): the build reads it as `globalThis.__STUDENT_GOALS__` (`vite.config.js`), so off, the panel is in no built file and every built file is byte for byte what it was. The setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list), `studentGoalPanelFold.test.mjs` (the build constant equal to the profile; the screen built both ways), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ 
+ ## Outside functions/ and src/
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index d663ac0f556e95d6ba8aae35dbb50db5e95eb805..eb51f7d5cd068895df596a98e88611ec23c55fa0 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -231,3 +231,83 @@ assignment's class work, as in the server's other question counts. A skill left
+ - Each student row carries `studentId`, which can be a district number. **It must never reach the printed copy.**
+ - The page says: "Assignments you have unpublished are not listed."
+ - The refusal past 100 accounts says turned-off ones are included; the page shows the server's words.
++
++## E2: the student's "My goal" panel, on My Math Path's My Progress
++
++No server function is new or changed. The panel calls S1's three: `getMyGoal` when My Progress opens, `suggestMyGoals` when
++"Set a goal" is pressed, `setMyGoal` when "Set my goal" is.
++
++- **`vite.config.js`**: the constant `globalThis.__STUDENT_GOALS__`, read from the district profile, and one line telling the
++  build that the four student goals modules run nothing when imported. (Not under `src/` or `functions/`, so no ledger row.)
++- **`MyMathPathProgress.jsx`, `MyMathPathApp.jsx`** (b): the panel's place and its one prop, both inside a test of the constant.
++- **`goals/goalPanelSlot.js`, `goals/MyGoalPanel.jsx`, `studentGoalModel.js`, `studentGoalService.js`** (b): new, reached only from there.
++
++**Off, the whole browser build is byte for byte S1c's**, every file and every name. **On**, the first loads grow by 7 bytes
++(sign-in), 58 (student's Home) and 79 (teacher's Home): file names in lists and one small shared helper's own file, none of
++the panel. They move by tens with any edit, as names follow content (an earlier build of this slice gave -2, 37 and 22).
++Within the budget, which is not raised. The panel is in My Math Path's own file, fetched when a student opens it (14 KB more there, before
++compression). A file of its own was tried and cost each Home about 1.1 KB, because the bundler split what it shares.
++
++What it does that the plan left open:
++
++- **"Do my Corrections" is not offered.** This screen is not told whether the student's Test has any.
++- **"Not now" is for the rest of the school week**, on this device, for this student, and leaves a "Set a goal" button.
++- **The suggestions are asked for when "Set a goal" is pressed**, not on opening. With none, it says so plainly.
++- **A set that fails asks once whether a goal was set after all** (the answer may have been lost), and never sets again by itself.
++- **From Secure, one level up is Mastered**, so it is offered once. Where the student has met no harder question on the skill,
++  it says Mastered also needs one. The server accepts that goal today.
++- **A class whose district is not known** sees the server's sentence, "Goals are not available for your class yet.", and no button.
++  A district without goals sees nothing at all, and is asked once a session.
++- **`student.goals` in `districtLaterScreens.js`** says the device asks there. It asks the constant now, which a test holds
++  equal. That file is the integrator's: not changed.
++
++In a real browser (`tests/browser/studentGoalPanel.mjs`, run by hand, at 375 and 1366 pixels, light and dark): a goal set by keyboard
++alone; the teacher's read-only view and the Path Simulator draw no panel and make no call; no sideways scroll, no control under
++44 pixels, text at 4.5 to 1.
++
++Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `studentGoalPanelFold.test.mjs`):
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Teacher sentence removed | before any goal; "Not now" puts the offer away and leaves a way back, which says the te |
++| Lock removed on step 1 | three steps, choices only |
++| Lock removed on the last step | three steps, choices only |
++| Day removed on the last step | three steps, choices only |
++| Date a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
++| Last day a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
++| The device's own zone | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only; and 1 more |
++| End counted 21 days flat | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
++| Teacher preview handed the panel | the host hands the panel its student only as the signed-in student |
++| Simulator handed the panel | the host hands the panel its student only as the signed-in student |
++| Host outside the fold | the host hands the panel its student only as the signed-in student |
++| Drawn outside the fold | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
++| Side-effect line removed | built with goals off, My Progress is exactly what it is without the pa |
++| Panel used outside the fold in a constant | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
++| A goal prop named beside the others | built with goals off, My Progress is exactly what it is without the pa |
++| Constant typed on | one true/false |
++| Constant typed off | one true/false |
++| Typed box with the setting off | three steps, choices only |
++| Typed words sent with the setting off | typed words |
++| Mastered offered where it cannot be reached | Mastered is offered only where it can be reached, and once |
++| Mastered offered twice | Mastered is offered only where it can be reached, and once |
++| Set not guarded against a second press | Set pressed twice before the screen answers makes one goal |
++| A lost answer not checked | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
++| A failed load retried by itself | a district without goals |
++| A failed set set again | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
++| A refusal offers Try again | a district without goals |
++| No-goals district says something | a district without goals |
++| No-goals answer not remembered | the service calls the three student functions, naming no student |
++| No-goals answer remembered for everyone | the service calls the three student functions, naming no student |
++| A failure remembered as no goals | the service calls the three student functions, naming no student |
++| Not now kept for the device | "Not now" is kept for the week and for one student |
++| Not now shared by all students | "Not now" is kept for the week and for one student |
++| Not now kept for ever | "Not now" is kept for the week and for one student; before any goal; and 7 more |
++| Corrections offered | every choice offered is one the server accepts, and "do my Corrections |
++| Not now leaves no way back | "Not now" puts the offer away and leaves a way back, which says the te |
++| Suggestions asked for on opening | before any goal; three steps, choices only; and 5 more |
++| Past goals hidden | a running goal shows its level now, the week and practice |
++| Switched has no words | this week's tries are said as facts |
++| Practice starts another skill | a running goal shows its level now, the week and practice |
++| A goal offered beside a running one | three steps, choices only |
++| No skill: silence | no skill to suggest, or suggestions that did not come |
++| Week invented for a new goal | this week's tries are said as facts |
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc62b4051077e26446876fc0b1386147233a9736
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"85cce4fce85b5f22","at":"+909","box":"b","what":"E2: the one prop handed to My Progress, inside a test of the build constant __STUDENT_GOALS__ (off); never in a teacher's read-only view or the Path Simulator"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ed52a79d255e74df3d19193b6615eec05e865ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"30d38bda70e13193","at":"+6","box":"b","what":"E2: the import of the panel's place; unused with the switch off, and the build drops it (every built file identical)"},
++{"key":"cbc4e3f451bb232e","at":"+241,3","box":"b","what":"E2: the fold: with the constant off it is today's growth card alone, and every built file is identical; on, the panel is drawn first for the signed-in student"},
++{"key":"ce2c7e513e0d7900","at":"+21,8","box":"b","what":"E2: a comment on the fold"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0db3aae983b4413b148a8f4c2a03569702d9d7e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5028ef3314956a88","at":"+1,267 (added)","box":"b","what":"E2's panel: reached only through goalPanelSlot.js, itself drawn only inside the fold; in no built file with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c84b6b8d1224662994347926ffa2e275db4d0d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"09ffc48794290bfc","at":"+1,43 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c44e67a45f25c90428bb2e5c950e0f08335471ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e762a04ecaf2a74f","at":"+1,158 (added)","box":"b","what":"E2's words and choices: imported only by the panel; in no built file with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/studentGoalService.js.json b/docs/plans/switch-ledger/src/services/studentGoalService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..316e724f0341515651bf0758142b3c249fcad1fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/studentGoalService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c79cada5f853a557","at":"+1,29 (added)","box":"b","what":"E2's calls of suggestMyGoals, setMyGoal and getMyGoal: imported only by the panel; in no built file with the switch off"}
++]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d0dee3bc18577396ee92ac44f549beaa..3bf4483bc7aedca4350e781c0c47504f4216679a 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -906,6 +906,7 @@ export const MyMathPathExperience = ({
+             ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
+             : undefined}
+           onOpenPath={readOnly ? null : () => setActiveTab('path')}
++          {...(globalThis.__STUDENT_GOALS__ && !readOnly && !sessionProvider ? { myGoal: { studentId, onPractice: startSession } } : null)}
+         />
+       )}
+       {/* "See the solution" asks the student's own review callable, so it is
+diff --git a/src/components/student/MyMathPathProgress.jsx b/src/components/student/MyMathPathProgress.jsx
+index 55cbaaf0b2b7627b262d5a48fb790ba301e14786..2623b5bc1853a6edf1e3ec50049a58e5a0e329ae 100644
+--- a/src/components/student/MyMathPathProgress.jsx
++++ b/src/components/student/MyMathPathProgress.jsx
+@@ -3,6 +3,7 @@ import {
+   describeGrowthForStudent,
+   describeWeeklyHistoryForStudent,
+ } from '../../platform/mastery/progressPresentation.js';
++import { GoalPanelSlot } from './goals/goalPanelSlot.js';
+ 
+ // MY PROGRESS: how far a student has come, and the weeks they have hit.
+ //
+@@ -17,6 +18,14 @@ import {
+ // a loader that is null means "not available on this surface", which this
+ // screen says plainly rather than showing an empty chart. Loaders must be
+ // stable (memoized) — a new function is a new read.
++//
++// MY GOAL (goals/goalPanelSlot.js) is the first card, only in a build with
++// student goals on and only for the signed-in student: the host hands over
++// `myGoal` ({ studentId, onPractice }) for them alone. With goals off the build
++// must be byte for byte today's, which asks two things of the fold below: the
++// prop is read inside it (`arguments[0]`), as a name beside the other props
++// would stay in the build; and the growth card is written in both its halves,
++// as a shared constant for it would too.
+ 
+ const CARD = { minWidth: 0, padding: 18, border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', textAlign: 'left' };
+ const MUTED = { margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 };
+@@ -229,7 +238,9 @@ export default function MyMathPathProgress({
+         <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>How your skills have grown, and the weeks you&apos;ve hit.</p>
+       </header>
+       <div style={{ display: 'grid', gap: 16 }}>
+-        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />
++        {globalThis.__STUDENT_GOALS__ && arguments[0].myGoal
++          ? <><GoalPanelSlot {...arguments[0].myGoal} /><GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} /></>
++          : <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />}
+         <WeeklyCard state={weeklyState} onRetry={retryWeekly} unavailable={weeklyUnavailableMessage} onOpenPath={onOpenPath} />
+       </div>
+     </section>
+diff --git a/src/components/student/goals/MyGoalPanel.jsx b/src/components/student/goals/MyGoalPanel.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..0dfda7434c9d644d860f579e3be3a2f5afadee50
+--- /dev/null
++++ b/src/components/student/goals/MyGoalPanel.jsx
+@@ -0,0 +1,267 @@
++import React, { useEffect, useRef, useState } from 'react';
++import {
++  GOAL_IS_KEPT, NO_SKILLS_YET, OWN_WORDS_MAX_LENGTH, TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
++  describeGoal, describePastGoal, endOfGoalSetAt, goalRequest, newGoalDayLine, planSentence, saidNotNow, sayNotNow, skillChoices, targetChoices,
++} from '../../../platform/student/studentGoalModel.js';
++import { describeStudentErrorWords } from '../../../platform/student/studentErrorWords.js';
++import * as liveGoals from '../../../services/studentGoalService.js';
++
++// MY GOAL: pick a skill, how far, and a plan; see how it is going; see how it ended.
++//
++// On My Math Path's My Progress, for the signed-in student only: a teacher's view of a student's Path and the Path
++// Simulator never draw it, so they never call a student's function. Off (every district, as shipped) it is not in the
++// build at all (globalThis.__STUDENT_GOALS__, vite.config.js).
++//
++// EVERY CALL IS ASKED FOR ONCE. Opening the tab reads the goals; pressing "Set a goal" reads the suggestions; pressing
++// "Set my goal" sets it. A call that fails says so and waits for the student: nothing here retries by itself. The one
++// extra read is after a set that got no clear answer, to learn whether the goal was set after all.
++
++const CARD = { boxSizing: 'border-box', minWidth: 0, padding: 18, border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', textAlign: 'left' };
++const TEXT = { margin: '0 0 10px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6, overflowWrap: 'anywhere' };
++const MUTED = { ...TEXT, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' };
++const H2 = { margin: '0 0 12px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const H3 = { margin: '0 0 8px', fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const NOTE = { ...TEXT, padding: '10px 12px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface-tint)' };
++const BUTTON = { minHeight: 44, minWidth: 44, padding: '10px 16px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' };
++/** A button that cannot be pressed yet looks it: in words' colour and a dashed edge, not by opacity (it stays readable). */
++const button = (disabled) => (disabled ? { ...BUTTON, color: 'var(--mm-text-muted)', borderStyle: 'dashed', cursor: 'default' } : BUTTON);
++const ROW = { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 };
++const FIELDSET = { margin: '0 0 14px', padding: 0, border: 0, minWidth: 0 };
++const LEGEND = { padding: 0, marginBottom: 8, fontWeight: 850, color: 'var(--mm-text-strong)' };
++const CHOICE = { display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', marginBottom: 8, border: '1px solid var(--mm-border-soft)', borderRadius: 10, cursor: 'pointer', color: 'var(--mm-text)', overflowWrap: 'anywhere' };
++const CHOSEN = { borderColor: 'var(--mm-tint-border)', background: 'var(--mm-surface-tint)' };
++const PROBLEM = { ...TEXT, padding: '10px 12px', borderRadius: 10, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' };
++
++const NO_CHOICE = Object.freeze({ skill: null, target: null, when: null, will: null, ownWords: '' });
++const STEP_TITLE = { 1: 'Step 1 of 3: which skill?', 2: 'Step 2 of 3: how far?', 3: 'Step 3 of 3: my plan' };
++
++function Choice({ name, checked, onChoose, children }) {
++  return (
++    <label style={checked ? { ...CHOICE, ...CHOSEN } : CHOICE}>
++      <input type="radio" name={name} checked={checked} onChange={onChoose} style={{ width: 20, height: 20, margin: '1px 0 0', flex: '0 0 auto' }} />
++      <span style={{ minWidth: 0 }}>{children}</span>
++    </label>
++  );
++}
++
++function RunningGoal({ goal, onPractice }) {
++  const card = describeGoal(goal);
++  return (
++    <div data-goal-running>
++      <h3 style={H3}>{card.name}</h3>
++      <p style={TEXT}>Started at <strong>{card.started}</strong>. Now: <strong>{card.now}</strong>. My goal: <strong>{card.aim}</strong>.</p>
++      {card.week && <p style={TEXT}>{card.week}</p>}
++      <p style={TEXT}>My plan: {card.plan}</p>
++      {card.ownWords && <p style={TEXT}>Why this matters to me: {card.ownWords}</p>}
++      <p style={MUTED}>{card.lastDay} {card.newGoalDay}</p>
++      {onPractice && <button type="button" onClick={() => onPractice(card.standard)} style={BUTTON}>Practice this skill</button>}
++    </div>
++  );
++}
++
++function PastGoals({ goals }) {
++  return (
++    <div data-goal-past style={{ marginTop: 18 }}>
++      <h3 style={H3}>Past goals</h3>
++      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
++        {goals.map(describePastGoal).map((goal) => (
++          <li key={goal.id} style={{ ...TEXT, margin: 0, padding: '10px 12px', border: '1px solid var(--mm-border-soft)', borderRadius: 10 }}>
++            <strong>{goal.name}</strong>: {goal.result}. <span style={{ color: 'var(--mm-text-muted)' }}>Goal: {goal.aim}. {goal.dates}.</span>
++          </li>
++        ))}
++      </ul>
++    </div>
++  );
++}
++
++export default function MyGoalPanel({ studentId, onPractice = null, goals = liveGoals, clock = Date.now }) {
++  const [attempt, setAttempt] = useState(0);
++  const [mine, setMine] = useState({ status: 'loading' });
++  // null: not choosing. 'finding': the suggestions are on their way. 1, 2, 3: the steps.
++  const [step, setStep] = useState(null);
++  const [offered, setOffered] = useState([]);
++  const [choice, setChoice] = useState(NO_CHOICE);
++  const [problem, setProblem] = useState(null);
++  const [setting, setSetting] = useState(false);
++  const [putAway, setPutAway] = useState(() => saidNotNow(studentId, clock()));
++  // Read by the handlers: a second press arrives before the disabled button is drawn.
++  const busy = useRef(false);
++  const gone = useRef(false);
++  // What was pressed goes away with the change it makes, so the keyboard and the screen reader are taken to what
++  // replaced it: the step's heading, or the panel's.
++  const heading = useRef(null);
++  const title = useRef(null);
++  const moved = useRef(false);
++
++  useEffect(() => {
++    gone.current = false;
++    return () => { gone.current = true; };
++  }, []);
++
++  useEffect(() => {
++    let left = false;
++    setMine({ status: 'loading' });
++    goals.fetchMyGoals(studentId).then(
++      (answer) => { if (!left) setMine(answer ? { status: 'ready', ...answer } : { status: 'none' }); },
++      (error) => {
++        console.warn('My goal could not load:', error);
++        if (!left) setMine({ status: 'failed', ...describeStudentErrorWords(error, { fallback: 'Your goal could not be loaded.' }) });
++      },
++    );
++    return () => { left = true; };
++  }, [goals, studentId, attempt]);
++
++  useEffect(() => {
++    if (!moved.current) return;
++    moved.current = false;
++    (heading.current || title.current)?.focus?.();
++  });
++
++  const goTo = (next) => { moved.current = true; setStep(next); };
++  const choose = (part) => setChoice((current) => ({ ...current, ...part }));
++  const stop = () => { goTo(null); setProblem(null); setChoice(NO_CHOICE); };
++
++  const begin = async () => {
++    if (busy.current) return;
++    busy.current = true;
++    setProblem(null);
++    setStep('finding');
++    try {
++      const answer = await goals.fetchGoalSuggestions();
++      if (gone.current) return;
++      const skills = skillChoices(answer);
++      setOffered(skills);
++      setChoice(NO_CHOICE);
++      if (skills.length) goTo(1);
++      else { setStep(null); setProblem(NO_SKILLS_YET); }
++    } catch (error) {
++      console.warn('Goal suggestions could not load:', error);
++      if (!gone.current) { setStep(null); setProblem(describeStudentErrorWords(error, { fallback: 'Skills for a goal could not be loaded.' }).text); }
++    } finally {
++      busy.current = false;
++    }
++  };
++
++  const set = async () => {
++    if (busy.current) return;
++    busy.current = true;
++    setSetting(true);
++    setProblem(null);
++    const show = (active) => { moved.current = true; setMine((current) => ({ ...current, active })); setStep(null); setChoice(NO_CHOICE); };
++    try {
++      const goal = await goals.setMyGoal(goalRequest(choice, { ownWordsAllowed: mine.ownWordsAllowed === true }));
++      if (!gone.current) show(goal);
++    } catch (error) {
++      console.warn('The goal could not be set:', error);
++      // The answer may have been lost after the goal was set, or a goal may be running from another device: ask, once.
++      const now = await goals.fetchMyGoals(studentId).catch(() => null);
++      if (gone.current) return;
++      if (now?.active) show(now.active);
++      else setProblem(describeStudentErrorWords(error, { fallback: 'Your goal could not be set.' }).text);
++    } finally {
++      busy.current = false;
++      if (!gone.current) setSetting(false);
++    }
++  };
++
++  // A district without goals: the screen is as if the panel did not exist.
++  if (mine.status === 'none') return null;
++
++  const running = mine.active || null;
++  const past = mine.past || [];
++  const choosing = typeof step === 'number';
++  const notNow = () => { sayNotNow(studentId, clock()); moved.current = true; setPutAway(true); setProblem(null); };
++
++  return (
++    <section aria-labelledby="mm-my-goal" data-goal-panel style={CARD}>
++      <h2 id="mm-my-goal" ref={title} tabIndex={-1} style={H2}>My goal</h2>
++      {mine.status === 'loading' && <p style={MUTED}>Loading your goal…</p>}
++      {mine.status === 'failed' && (
++        <div role="alert" style={PROBLEM}>
++          <span>{mine.text}</span>
++          {mine.retry && <div style={ROW}><button type="button" onClick={() => setAttempt((value) => value + 1)} style={BUTTON}>Try again</button></div>}
++        </div>
++      )}
++      {problem && <div role="alert" style={PROBLEM}>{problem}</div>}
++      {running && <RunningGoal goal={running} onPractice={onPractice} />}
++
++      {mine.status === 'ready' && !running && !choosing && putAway && (
++        <button type="button" onClick={() => { moved.current = true; setPutAway(false); }} style={BUTTON}>Set a goal</button>
++      )}
++      {mine.status === 'ready' && !running && !choosing && !putAway && (
++        <div data-goal-offer>
++          <p style={TEXT}>Pick one skill to work on, how far to take it, and a plan.</p>
++          <p style={NOTE}>{TEACHER_SEES_GOALS}</p>
++          <div style={ROW}>
++            <button type="button" onClick={begin} disabled={step === 'finding'} style={button(step === 'finding')}>{step === 'finding' ? 'Finding skills…' : 'Set a goal'}</button>
++            <button type="button" onClick={notNow} disabled={step === 'finding'} style={button(step === 'finding')}>Not now</button>
++          </div>
++        </div>
++      )}
++
++      {choosing && !running && (
++        <div data-goal-step={step}>
++          <h3 ref={heading} tabIndex={-1} style={H3}>{STEP_TITLE[step]}</h3>
++          {step === 1 && (
++            <>
++              <p style={NOTE}>{GOAL_IS_KEPT}</p>
++              <fieldset style={FIELDSET}>
++                <legend style={LEGEND}>I want to work on</legend>
++                {offered.map((skill) => (
++                  <Choice key={skill.standard} name="goal-skill" checked={choice.skill?.standard === skill.standard} onChoose={() => choose({ skill, target: null })}>
++                    <strong>{skill.name}</strong>{skill.tag && ` (${skill.tag})`}<br />{skill.fact}
++                  </Choice>
++                ))}
++              </fieldset>
++              <div style={ROW}>
++                <button type="button" onClick={() => goTo(2)} disabled={!choice.skill} style={button(!choice.skill)}>Next</button>
++                <button type="button" onClick={stop} style={BUTTON}>Cancel</button>
++              </div>
++            </>
++          )}
++          {step === 2 && (
++            <>
++              <fieldset style={FIELDSET}>
++                <legend style={LEGEND}>{choice.skill.name}</legend>
++                {targetChoices(choice.skill).map(({ target, label, note }) => (
++                  <Choice key={target} name="goal-target" checked={choice.target === target} onChoose={() => choose({ target })}>
++                    <strong>{label}</strong>{note && <><br />{note}</>}
++                  </Choice>
++                ))}
++              </fieldset>
++              <div style={ROW}>
++                <button type="button" onClick={() => goTo(3)} disabled={!choice.target} style={button(!choice.target)}>Next</button>
++                <button type="button" onClick={() => goTo(1)} style={BUTTON}>Back</button>
++              </div>
++            </>
++          )}
++          {step === 3 && (
++            <>
++              <fieldset style={FIELDSET} disabled={setting}>
++                <legend style={LEGEND}>When I…</legend>
++                {WHEN_CHOICES.map((when) => <Choice key={when} name="goal-when" checked={choice.when === when} onChoose={() => choose({ when })}>{WHEN_WORDS[when]}</Choice>)}
++              </fieldset>
++              <fieldset style={FIELDSET} disabled={setting}>
++                <legend style={LEGEND}>I will…</legend>
++                {WILL_CHOICES.map((will) => <Choice key={will} name="goal-will" checked={choice.will === will} onChoose={() => choose({ will })}>{WILL_WORDS[will]}</Choice>)}
++              </fieldset>
++              {mine.ownWordsAllowed === true && (
++                <label style={{ ...TEXT, display: 'block' }}>
++                  Why this matters to me (you can leave this empty)
++                  <textarea value={choice.ownWords} maxLength={OWN_WORDS_MAX_LENGTH} disabled={setting} onChange={(event) => choose({ ownWords: event.target.value })} rows={2} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 60, marginTop: 6, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' }} />
++                </label>
++              )}
++              {choice.when && choice.will && <p style={TEXT}>My plan: {planSentence(choice)}</p>}
++              <p style={NOTE}>{GOAL_IS_KEPT} {newGoalDayLine(endOfGoalSetAt(clock()))}</p>
++              <div style={ROW}>
++                <button type="button" onClick={set} disabled={setting || !choice.when || !choice.will} style={button(setting || !choice.when || !choice.will)}>{setting ? 'Setting your goal…' : 'Set my goal'}</button>
++                <button type="button" onClick={() => goTo(2)} disabled={setting} style={button(setting)}>Back</button>
++              </div>
++            </>
++          )}
++        </div>
++      )}
++      {past.length > 0 && !choosing && <PastGoals goals={past} />}
++    </section>
++  );
++}
+diff --git a/src/components/student/goals/goalPanelSlot.js b/src/components/student/goals/goalPanelSlot.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..10bd9aa6614a3bc9492c93da8f48ee6466700dfd
+--- /dev/null
++++ b/src/components/student/goals/goalPanelSlot.js
+@@ -0,0 +1,43 @@
++/*
++ * WHERE "MY GOAL" MEETS MY PROGRESS: the one file MyMathPathProgress.jsx imports for it.
++ *
++ * My Progress draws it only inside a test of globalThis.__STUDENT_GOALS__ (vite.config.js, from the district profile's
++ * studentGoals switch). With the switch off nothing uses this file or what it imports, and the build drops them whole
++ * (vite.config.js says these modules run nothing when imported), so every built file is byte for byte what it was
++ * (tests/platform/studentGoalPanelFold.test.mjs builds the screen both ways; the slice's report carries the comparison
++ * of the two whole builds).
++ *
++ * With the switch on the panel is part of My Math Path's own file, which is fetched when a student opens it. A file of
++ * its own was tried: the bundler then split what it shares with the first load, adding about a kilobyte to it.
++ *
++ * If the panel cannot be drawn, nothing is drawn in its place and the rest of My Progress stays.
++ *
++ * Plain JS (createElement, no JSX), so a node test can draw it.
++ */
++import { Component, createElement } from 'react';
++import MyGoalPanel from './MyGoalPanel.jsx';
++
++class GoalPanelBoundary extends Component {
++  constructor(props) {
++    super(props);
++    this.state = { failed: false };
++  }
++
++  static getDerivedStateFromError() {
++    return { failed: true };
++  }
++
++  componentDidCatch(error) {
++    console.warn('My goal could not be drawn:', error);
++  }
++
++  render() {
++    return this.state.failed ? null : this.props.children;
++  }
++}
++
++/** One student's panel: by key, so nothing of one student's is ever kept for the next. */
++export function GoalPanelSlot({ studentId, onPractice }) {
++  return createElement(GoalPanelBoundary, { key: studentId },
++    createElement(MyGoalPanel, { studentId, onPractice }));
++}
+diff --git a/src/platform/student/studentGoalModel.js b/src/platform/student/studentGoalModel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d49f892602ca5bfa2456680fdc07a86bd44184d6
+--- /dev/null
++++ b/src/platform/student/studentGoalModel.js
+@@ -0,0 +1,158 @@
++/*
++ * "MY GOAL": THE WORDS AND THE CHOICES (docs/plans/2026-12-20-student-goal-setting-design.md on
++ * claude/lane-goal-setting-design, 3.1; docs/plans/2026-12-22-goal-evidence-slice-plan.md on
++ * claude/lane-goal-setting-build, E2; the owner's Q140).
++ *
++ * What the panel on My Math Path's My Progress says and offers. The rule itself (what a goal is, when it ends, how it
++ * ends) is the server's own module, functions/shared/studentGoals.mjs, read here so the two cannot disagree. Fetched
++ * only with the panel. Pure: no React, no network, no storage.
++ */
++
++import {
++  GOAL_KIND, GOAL_RULES, GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, currentWeekKey, goalEndsAt,
++} from '../../../functions/shared/studentGoals.mjs';
++import { MASTERY_STATUS, masteryStatusRank } from '../../../functions/shared/masteryRule.mjs';
++import { WEEK_TIME_ZONE } from '../../../functions/shared/weeklyPathGrade.mjs';
++import { studentLabelForTeks } from '../path/skillLabels.js';
++
++export const OWN_WORDS_MAX_LENGTH = GOAL_RULES.ownWordsMaxLength;
++
++/** Said before a student sets any goal (the owner's Q140, item 6). */
++export const TEACHER_SEES_GOALS = 'Your teacher can see your goals and may use them to show how our class is learning.';
++/** Said on the first step; the last step says the day (newGoalDayLine). */
++export const GOAL_IS_KEPT = "You keep this goal for 3 to 4 weeks. You can't change it once you set it.";
++export const NO_SKILLS_YET = 'There is no skill to suggest yet. Answer a few more questions in your classwork or on your Path, then come back.';
++
++const LEVELS = [
++  MASTERY_STATUS.NOT_ENOUGH_EVIDENCE, MASTERY_STATUS.NEEDS_ATTENTION, MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE, MASTERY_STATUS.MASTERED,
++];
++
++/** "Monday, February 8": a day in Central time (the weeks' own zone), whatever the device's clock is set to. */
++export const goalDay = (instant, { weekday = true } = {}) => new Intl.DateTimeFormat('en-US', {
++  timeZone: WEEK_TIME_ZONE, month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}),
++}).format(new Date(Number(instant)));
++
++/** The day a goal set now would make way for a new one, and a goal's last day (the day before). */
++export const newGoalDayLine = (endsAt) => `You can set a new goal on ${goalDay(endsAt)}.`;
++export const lastDayLine = (endsAt) => `Last day: ${goalDay(Number(endsAt) - 1)}.`;
++export const endOfGoalSetAt = (now) => goalEndsAt(now);
++
++export const WHEN_WORDS = Object.freeze({
++  getOneWrong: 'get one wrong',
++  feelStuck: 'feel stuck',
++  startPathSession: 'start a My Math Path session',
++});
++export const WILL_WORDS = Object.freeze({
++  workedExampleBeforeNext: 'look at a worked example before my next question (on assignments)',
++  doCorrections: 'do my Corrections',
++  askMyTeacher: 'use Ask my teacher',
++  extraPathSession: 'do one extra Path session on this skill',
++});
++export const WHEN_CHOICES = PLAN_WHEN;
++/*
++ * "Do my Corrections" is right only for a student whose Test has Corrections to do. This screen is not told that, and
++ * the server does not check it, so it is not offered here (the plan: "if the browser cannot tell, the choice is left
++ * out"). Its words stay above, for a goal that carries it.
++ */
++export const WILL_CHOICES = Object.freeze(PLAN_WILL.filter((will) => will !== 'doCorrections'));
++
++export const planSentence = (plan = {}) => `When I ${WHEN_WORDS[plan.when] || 'work on it'}, I will ${WILL_WORDS[plan.will] || 'keep trying'}.`;
++
++const counted = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
++
++/** The skills offered, as the first step lists them: the close ones, then "a skill I keep missing". */
++export const skillChoices = ({ skills = [], keepMissing = null } = {}) => [
++  ...skills.map((entry) => ({ ...entry, kind: GOAL_KIND.SKILL })),
++  ...(keepMissing ? [{ ...keepMissing, kind: GOAL_KIND.KEEP_MISSING }] : []),
++].map((entry) => ({
++  standard: entry.standard,
++  kind: entry.kind,
++  status: entry.status,
++  masteredReachable: entry.masteredReachable === true,
++  name: studentLabelForTeks(entry.standard),
++  tag: entry.kind === GOAL_KIND.KEEP_MISSING ? 'A skill I keep missing' : null,
++  // Facts from the student's own work (the server reads the last six weeks), never a prediction.
++  fact: `You are at ${entry.status}. Lately: ${counted(entry.tries, 'try', 'tries')}, ${entry.right} right.`,
++}));
++
++/** One level above a level, or null at the top. */
++const levelAbove = (status) => LEVELS[Math.max(0, masteryStatusRank(status)) + 1] || null;
++/** The level a goal aims for, in the platform's own words. */
++export const aimedLevel = ({ start = {}, target } = {}) => (
++  target === GOAL_TARGET.MASTERED ? MASTERY_STATUS.MASTERED : levelAbove(start.status) || MASTERY_STATUS.MASTERED
++);
++
++/**
++ * How far: one level up always; Mastered only where the student's record says it can be reached, and not twice (from
++ * Secure, one level up IS Mastered). From Secure with no harder question met yet, the note says what Mastered needs.
++ */
++export const targetChoices = (skill) => {
++  const next = levelAbove(skill.status);
++  return [
++    {
++      target: GOAL_TARGET.ONE_LEVEL,
++      label: `Move up one level, to ${next}`,
++      note: next === MASTERY_STATUS.MASTERED && !skill.masteredReachable
++        ? 'Mastered also needs a right answer on a harder question. You have not met one on this skill yet.'
++        : null,
++    },
++    ...(skill.masteredReachable && next !== MASTERY_STATUS.MASTERED ? [{ target: GOAL_TARGET.MASTERED, label: 'Reach Mastered', note: null }] : []),
++  ];
++};
++
++/** What is sent to setMyGoal. Typed words only where the district has turned them on. */
++export const goalRequest = ({ skill, target, when, will, ownWords = '' }, { ownWordsAllowed = false } = {}) => {
++  const words = ownWordsAllowed ? String(ownWords).trim() : '';
++  return { standard: skill.standard, kind: skill.kind, target, plan: { when, will }, ...(words ? { ownWords: words } : {}) };
++};
++
++/** This week's tries on a goal's skill, or null when the goal came without them (one set a moment ago). */
++export const weekLine = (week) => {
++  if (!week) return null;
++  if (!week.tries) return 'This week: no tries on this skill yet.';
++  const right = week.right ? `${week.right} right: ${week.onOwn} on your own, ${week.withHelp} with help` : 'none right yet';
++  return `This week: ${counted(week.tries, 'try', 'tries')}, ${right}.`;
++};
++
++/** How an ended goal ended. Moving up without reaching the aim is progress and says so; "not yet" is not a failure. */
++export const RESULT_WORDS = Object.freeze({
++  [GOAL_STATUS.REACHED]: 'Reached',
++  [GOAL_STATUS.MOVED_UP]: 'Moved up, but not all the way to your goal',
++  [GOAL_STATUS.NOT_YET]: 'Not yet',
++  [GOAL_STATUS.SWITCHED]: 'Ended when two accounts were combined',
++});
++
++/** A running goal as the card says it. */
++export const describeGoal = (goal) => ({
++  id: goal.id,
++  standard: goal.standard,
++  name: studentLabelForTeks(goal.standard),
++  started: goal.start?.status || MASTERY_STATUS.NOT_ENOUGH_EVIDENCE,
++  now: goal.now?.status || goal.start?.status || MASTERY_STATUS.NOT_ENOUGH_EVIDENCE,
++  aim: aimedLevel(goal),
++  plan: planSentence(goal.plan),
++  week: weekLine(goal.week),
++  lastDay: lastDayLine(goal.endsAt),
++  newGoalDay: newGoalDayLine(goal.endsAt),
++  ownWords: goal.ownWords || null,
++});
++export const describePastGoal = (goal) => ({
++  id: goal.id,
++  name: studentLabelForTeks(goal.standard),
++  result: RESULT_WORDS[goal.status] || 'Ended',
++  aim: aimedLevel(goal),
++  dates: `${goalDay(goal.startsAt, { weekday: false })} to ${goalDay(Number(goal.endsAt) - 1, { weekday: false })}`,
++});
++
++/* "NOT NOW": for the rest of the school week, for this student only (Chromebooks are shared). */
++const NOT_NOW_PREFIX = 'mathmaster:goalNotNow:';
++const deviceStorage = () => {
++  // Private browsing and blocked storage throw on access; neither is a reason to break the screen.
++  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
++};
++export const saidNotNow = (studentId, now, storage = deviceStorage()) => {
++  try { return storage?.getItem(`${NOT_NOW_PREFIX}${studentId}`) === currentWeekKey(now); } catch { return false; }
++};
++export const sayNotNow = (studentId, now, storage = deviceStorage()) => {
++  try { storage?.setItem(`${NOT_NOW_PREFIX}${studentId}`, currentWeekKey(now)); } catch { /* the panel is still put away until this screen closes */ }
++};
+diff --git a/src/services/studentGoalService.js b/src/services/studentGoalService.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe8719c1649cae63b6f3230c02cfeefac3ab56c5
+--- /dev/null
++++ b/src/services/studentGoalService.js
+@@ -0,0 +1,29 @@
++// THE STUDENT'S OWN GOALS: the three callables of functions/mathPathFunctions.js (suggestMyGoals, setMyGoal, getMyGoal).
++// Fetched only with the My goal panel, and called only for the signed-in student: the server takes the student from the
++// sign-in, so there is nothing here to name another one.
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../firebase.js';
++import { districtFeatureOffIn } from './districtFeatureRefusal.js';
++
++// A district without goals answers once a session, not once a visit. By student: devices are shared.
++const withoutGoals = new Set();
++
++const ask = async (name, data) => (await httpsCallable(functions, name)(data)).data;
++
++/** { active, past, ownWordsAllowed }, or null where the student's district does not have goals. */
++export const fetchMyGoals = async (studentId) => {
++  if (withoutGoals.has(studentId)) return null;
++  try {
++    return await ask('getMyGoal', {});
++  } catch (error) {
++    if (!districtFeatureOffIn(error)) throw error;
++    withoutGoals.add(studentId);
++    return null;
++  }
++};
++
++/** { skills, keepMissing, hasActiveGoal, ownWordsAllowed } */
++export const fetchGoalSuggestions = () => ask('suggestMyGoals', {});
++
++/** The goal the server set. */
++export const setMyGoal = async (request) => (await ask('setMyGoal', request)).goal;
+diff --git a/tests/browser/studentGoalPanel.html b/tests/browser/studentGoalPanel.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..365174812ab684c37084c66651e0c397e73f162e
+--- /dev/null
++++ b/tests/browser/studentGoalPanel.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>My goal panel check</title></head>
++  <body style="margin:0">
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/studentGoalPanelMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/studentGoalPanel.mjs b/tests/browser/studentGoalPanel.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5636f7d5905e010ef941a9cfeb435bd74dc7b09c
+--- /dev/null
++++ b/tests/browser/studentGoalPanel.mjs
+@@ -0,0 +1,127 @@
++// The student's "My goal" panel in a real browser: phone (375), desk, light and dark, the keyboard, and who sees it.
++//
++// HOW TO RUN:
++//
++//   npx vite --config tests/browser/studentGoalPanel.vite.config.mjs --host 127.0.0.1 --port 5231 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5231 node tests/browser/studentGoalPanel.mjs [folder for pictures]
++//
++// WHAT IT CHECKS:
++//   1. A teacher's read-only view and the Path Simulator draw no panel and make no goal call.
++//   2. A goal is set with the keyboard alone, focus going to each step's heading; Set pressed twice sets one.
++//   3. "Not now" for one student does not put the panel away for the next on the same device, and lasts a reload.
++//   4. A dropped connection shows one message, and nothing is asked for again until Try again.
++//   5. No sideways scroll and no control under 44 px, at each size and theme; text on every surface at 4.5 to 1.
++//   6. No page error.
++// NO PRODUCTION CONTACT: the service is a stand-in and every request that is not local is aborted.
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
++const pictures = process.argv[2] || null;
++const problems = [];
++const check = (ok, words) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}`); if (!ok) problems.push(words); };
++
++const measure = (page) => page.evaluate(() => {
++  const panel = document.querySelector('[data-goal-panel]');
++  const rgb = (value) => (value.match(/[\d.]+/g) || []).map(Number);
++  const light = ([r, g, b]) => [r, g, b].map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)).reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++  const behind = (node) => { for (let at = node; at; at = at.parentElement) { const color = rgb(getComputedStyle(at).backgroundColor); if (color.length === 3 || color[3] === 1) return color; } return [255, 255, 255]; };
++  const dim = [];
++  for (const node of panel.querySelectorAll('*')) {
++    if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())) continue;
++    const [a, b] = [light(rgb(getComputedStyle(node).color)), light(behind(node))].sort((x, y) => y - x);
++    const ratio = (a + 0.05) / (b + 0.05);
++    if (ratio < 4.5) dim.push(`${ratio.toFixed(2)} ${node.textContent.trim().slice(0, 40)}`);
++  }
++  const small = [...panel.querySelectorAll('button, input, textarea')].map((node) => (node.type === 'radio' ? node.closest('label') : node))
++    .map((node) => [node.getBoundingClientRect(), node.textContent.slice(0, 30)]).filter(([box]) => box.height < 43.5 || box.width < 43.5).map(([, words]) => words);
++  return { sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, small, dim };
++});
++
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++try {
++  for (const [name, viewport, colorScheme] of [['phone light', { width: 375, height: 812 }, 'light'], ['phone dark', { width: 375, height: 812 }, 'dark'], ['desk light', { width: 1366, height: 768 }, 'light'], ['desk dark', { width: 1366, height: 768 }, 'dark']]) {
++    const context = await browser.newContext({ viewport, colorScheme, deviceScaleFactor: 2 });
++    await context.route('**/*', (route) => (route.request().url().startsWith(ORIGIN) || route.request().url().startsWith('data:') ? route.continue() : route.abort()));
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    const load = async () => { await page.goto(`${ORIGIN}/tests/browser/studentGoalPanel.html`); await page.waitForFunction(() => window.__mmGoalReady && true); await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, colorScheme); };
++    const view = (who, student) => page.evaluate(([w, s]) => window.__mmGoalView(w, s), [who, student]);
++    const calls = () => page.evaluate(() => window.__mmGoals?.calls || []);
++    const panel = page.locator('[data-goal-panel]');
++    const looks = async (state) => {
++      const seen = await measure(page);
++      check(seen.sideways <= 0 && !seen.small.length && !seen.dim.length, `${name}, ${state}: fits, 44 px, readable ${JSON.stringify(seen)}`);
++      if (pictures) await panel.screenshot({ path: path.join(pictures, `${name} ${state}.png`.replace(/ /g, '-')) });
++    };
++    await load();
++
++    for (const teacher of ['readOnly', 'simulator']) {
++      await view(teacher);
++      await page.getByRole('heading', { name: 'This week vs 4 weeks ago' }).waitFor();
++      await page.waitForTimeout(400);
++      check(await panel.count() === 0 && (await calls()).length === 0, `${name}: ${teacher} draws no goal panel and makes no goal call`);
++    }
++
++    await view('student', 's1');
++    await page.getByRole('button', { name: 'Set a goal' }).waitFor();
++    await looks('before a goal');
++    // By keyboard alone.
++    await page.getByRole('button', { name: 'Set a goal' }).focus();
++    await page.keyboard.press('Enter');
++    await page.getByRole('heading', { name: 'Step 1 of 3' }).waitFor();
++    const focused = () => page.evaluate(() => document.activeElement.textContent);
++    check(/Step 1 of 3/.test(await focused()), `${name}: focus is on step 1's heading`);
++    await looks('step 1');
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Space');
++    await page.keyboard.press('ArrowDown');
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Enter');
++    check(/Step 2 of 3/.test(await focused()), `${name}: focus is on step 2's heading`);
++    await looks('step 2');
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Space');
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Enter');
++    check(/Step 3 of 3/.test(await focused()), `${name}: focus is on step 3's heading`);
++    for (let list = 0; list < 2; list += 1) { await page.keyboard.press('Tab'); await page.keyboard.press('Space'); }
++    await looks('step 3');
++    await page.evaluate(() => { const button = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Set my goal'); button.click(); button.click(); });
++    await page.locator('[data-goal-running]').waitFor();
++    check((await calls()).filter((call) => call === 'setMyGoal').length === 1, `${name}: Set pressed twice sets one goal`);
++    check(await focused() === 'My goal', `${name}: focus is on the panel's heading once the goal is set`);
++    await page.evaluate(() => { window.__mmGoals.runGoal(); window.__mmGoals.pastGoals(); });
++    await view('student', 's1');
++    await page.locator('[data-goal-past]').waitFor();
++    await looks('running and past goals');
++
++    // Not now: this student, this week, across a reload; the next student is asked.
++    await view('student', 's2');
++    await page.getByRole('button', { name: 'Not now' }).click();
++    check(await page.locator('[data-goal-offer]').count() === 0, `${name}: Not now puts the offer away`);
++    await view('student', 's3');
++    await page.locator('[data-goal-offer]').waitFor();
++    check(true, `${name}: the next student on the device is still asked`);
++    await load();
++    await view('student', 's2');
++    await page.getByRole('button', { name: 'Set a goal' }).waitFor();
++    check(await page.locator('[data-goal-offer]').count() === 0, `${name}: Not now lasts a reload`);
++
++    await page.evaluate(() => { window.__mmGoals.calls.length = 0; window.__mmGoals.failNext = { code: 'internal', message: 'internal' }; });
++    await view('student', 's4');
++    await panel.getByRole('alert').waitFor();
++    await page.waitForTimeout(1500);
++    check((await calls()).length === 1, `${name}: a dropped connection is not tried again by itself`);
++    await looks('could not load');
++    await panel.getByRole('button', { name: 'Try again' }).click();
++    await page.locator('[data-goal-offer]').waitFor();
++    check(errors.length === 0, `${name}: no page error ${errors.join(' | ')}`);
++    await context.close();
++  }
++} finally {
++  await browser.close();
++}
++console.log(problems.length ? `\n${problems.length} problem(s)` : '\nAll checks passed.');
++process.exit(problems.length ? 1 : 0);
+diff --git a/tests/browser/studentGoalPanel.vite.config.mjs b/tests/browser/studentGoalPanel.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c35e02a4816a9465a04c5b684f027136b27af92c
+--- /dev/null
++++ b/tests/browser/studentGoalPanel.vite.config.mjs
+@@ -0,0 +1,27 @@
++/*
++ * The app's own Vite config with student goals ON (globalThis.__STUDENT_GOALS__ = true, as a build would be after the
++ * owner turns the district profile's switch on) and the panel's service replaced by a stand-in held in the page
++ * (studentGoalPanelService.js). Used only by tests/browser/studentGoalPanel.mjs; the shipped switch is not touched.
++ *
++ *   npx vite --config tests/browser/studentGoalPanel.vite.config.mjs --host 127.0.0.1 --port 5231 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    cacheDir: path.join(root, 'node_modules/.vite-student-goals-on'),
++    define: { ...base.define, 'globalThis.__STUDENT_GOALS__': 'true' },
++    resolve: { ...base.resolve, alias: [
++      { find: /^.*\/services\/studentGoalService\.js$/, replacement: path.join(root, 'tests/browser/studentGoalPanelService.js') },
++      ...base.resolve.alias,
++    ] },
++  };
++});
+diff --git a/tests/browser/studentGoalPanelMain.jsx b/tests/browser/studentGoalPanelMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..1cac368e643f1d6dac8d0166860c43b6b2369d61
+--- /dev/null
++++ b/tests/browser/studentGoalPanelMain.jsx
+@@ -0,0 +1,29 @@
++// My Math Path's real screen (MyMathPathExperience) on its My Progress tab, with student goals on, as three people open
++// it: the signed-in student, a teacher reading a student's Path, and a teacher in the Path Simulator. The student's
++// name decides whose goals the stand-in service answers with. HOW TO RUN: tests/browser/studentGoalPanel.mjs.
++import React, { useEffect, useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../src/index.css';
++import '../../src/App.css';
++import { MyMathPathExperience } from '../../src/components/student/MyMathPathApp.jsx';
++
++const VIEWS = {
++  student: {},
++  readOnly: { readOnly: true },
++  simulator: { sessionProvider: { listPathSessions: () => [], listWeeklyCompletions: () => [] } },
++};
++let notify = null;
++window.__mmGoalStudent = 's1';
++window.__mmGoalView = (view, studentId = 's1') => { window.__mmGoalStudent = studentId; notify({ view, studentId, at: Date.now() }); };
++
++function Harness() {
++  const [shown, setShown] = useState(null);
++  useEffect(() => { notify = setShown; window.__mmGoalReady = true; }, []);
++  if (!shown) return null;
++  return (
++    <div data-mm-view={shown.view}>
++      <MyMathPathExperience key={shown.at} studentId={shown.studentId} studentName="Ava" initialTab="progress" coverageOverride={{}} {...VIEWS[shown.view]} />
++    </div>
++  );
++}
++createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/browser/studentGoalPanelService.js b/tests/browser/studentGoalPanelService.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b05b5b1293e4198fdfdb0b1106f9176ce1506f8
+--- /dev/null
++++ b/tests/browser/studentGoalPanelService.js
+@@ -0,0 +1,40 @@
++// Stands in for src/services/studentGoalService.js in the My goal panel's browser check: the three calls, answered from
++// the server's own rule (functions/shared/studentGoals.mjs) over a synthetic record. Every call is counted, so the check
++// can say that a teacher's view made none.
++import { buildGoalRecord, publicGoal, suggestGoals, validateGoalInput } from '../../functions/shared/studentGoals.mjs';
++
++const profile = (estimate, events, dok) => ({
++  mastery: { estimate }, accumulator: { effectiveWeight: events }, dimensions: { eligibleGradeLevelEvents: events, independentSuccesses: 1, dokRepresented: dok },
++});
++const PROFILES = { 'A.3C': profile(62, 5, [1, 2]), 'A.5A': profile(65, 5, [2, 3]), 'A.2B': profile(30, 6, [1, 2]) };
++const now = Date.now();
++const tries = (code, count, right) => Array.from({ length: count }, (_, index) => ({ codes: [code], correct: index < right, onOwn: true, source: 'assignment', occurredAt: now - index }));
++const FACTS = [...tries('A.3C', 8, 5), ...tries('A.5A', 4, 2), ...tries('A.2B', 6, 1)];
++const DAY = 86400000;
++
++const state = { calls: [], goals: {}, past: {}, failNext: null, slow: 60 };
++window.__mmGoals = state;
++const answered = async (name, studentId, run) => {
++  state.calls.push(name);
++  await new Promise((resolve) => { setTimeout(resolve, state.slow); });
++  const failing = state.failNext;
++  state.failNext = null;
++  if (failing) throw Object.assign(new Error(failing.message), { code: `functions/${failing.code}` });
++  return run();
++};
++// Kept as the panel would be told: the student is the page's, not an argument of the call.
++const student = () => window.__mmGoalStudent;
++const make = (request, startsAt) => publicGoal({
++  id: `g-${startsAt}`, goal: buildGoalRecord({ studentId: student(), classId: 'c1', choice: validateGoalInput(request).choice, profiles: PROFILES, now: startsAt }),
++  current: { status: 'Developing' }, week: { tries: 7, right: 5, onOwn: 4, withHelp: 1 },
++});
++state.runGoal = () => { state.goals[student()] = make({ standard: 'A.5A', kind: 'skill', target: 'mastered', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' } }, now - 3 * DAY); };
++state.pastGoals = () => {
++  state.past[student()] = ['reached', 'movedUp', 'notYet', 'switched'].map((status, index) => ({
++    ...make({ standard: 'A.3C', kind: 'skill', target: 'oneLevel', plan: { when: 'feelStuck', will: 'askMyTeacher' } }, now - (40 + 30 * index) * DAY), id: `p${index}`, status,
++  }));
++};
++
++export const fetchMyGoals = (studentId) => answered('getMyGoal', studentId, () => ({ active: state.goals[student()] || null, past: state.past[student()] || [], ownWordsAllowed: false }));
++export const fetchGoalSuggestions = () => answered('suggestMyGoals', null, () => ({ ...suggestGoals({ profiles: PROFILES, facts: FACTS }), hasActiveGoal: false }));
++export const setMyGoal = (request) => answered('setMyGoal', null, () => { state.goals[student()] = make(request, Date.now()); return state.goals[student()]; });
+diff --git a/tests/platform/studentGoalPanel.test.mjs b/tests/platform/studentGoalPanel.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae515289f2d8c04798ed8716e7b0067dac3396e2
+--- /dev/null
++++ b/tests/platform/studentGoalPanel.test.mjs
+@@ -0,0 +1,329 @@
++// THE STUDENT'S "MY GOAL" PANEL (My Math Path, My Progress; the goal-setting plan's slice E2, the owner's Q140).
++//
++// The real panel (src/components/student/goals/MyGoalPanel.jsx), its hooks kept from render to render
++// (helpers/rerenderingComponent.mjs), driven by its own buttons against a stand-in for the three callables. The dates
++// and the results come from the server's own rule (functions/shared/studentGoals.mjs), never from copies here. How the
++// panel looks, the keyboard and phone width: tests/browser/studentGoalPanel.mjs. That it is not in a build with goals
++// off, and never drawn for a teacher: studentGoalPanelFold.test.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, buildGoalRecord, publicGoal, suggestGoals, validateGoalInput } from '../../functions/shared/studentGoals.mjs';
++import {
++  GOAL_IS_KEPT, NO_SKILLS_YET, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
++  endOfGoalSetAt, goalRequest, lastDayLine, newGoalDayLine, saidNotNow, sayNotNow, skillChoices, targetChoices, weekLine,
++} from '../../src/platform/student/studentGoalModel.js';
++
++const at = (iso) => Date.parse(iso);
++const NOW = at('2027-01-13T18:00:00Z');
++
++let loader = null;
++let Panel = null;
++let mount = null;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Panel = (await loader.ssrLoadModule('/src/components/student/goals/MyGoalPanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++/* ---------------------------------------------------------- the tree */
++// The shim leaves components undrawn: the panel's own small ones hold no state, so they are drawn by calling them.
++const drawn = (node) => {
++  if (Array.isArray(node)) return node.map(drawn);
++  if (!node || typeof node !== 'object') return node;
++  if (typeof node.type === 'function') return drawn(node.type(node.props));
++  return { ...node, props: { ...node.props, children: drawn(node.props?.children) } };
++};
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object') {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (typeof node === 'string' || typeof node === 'number') return String(node);
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return node.type === 'br' ? ' ' : textOf(node.props?.children);
++};
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
++
++/* ------------------------------------------- a stand-in for the callables */
++const profile = (estimate, { events = 5, independent = 1, dok = [1, 2] } = {}) => ({
++  mastery: { estimate }, accumulator: { effectiveWeight: events }, dimensions: { eligibleGradeLevelEvents: events, independentSuccesses: independent, dokRepresented: dok },
++});
++const PROFILES = { 'A.3C': profile(62), 'A.5A': profile(65, { dok: [2, 3] }), 'A.2B': profile(30) };
++const tries = (code, count, right) => Array.from({ length: count }, (_, index) => ({ codes: [code], correct: index < right, onOwn: true, source: 'assignment', occurredAt: NOW - index }));
++const SUGGESTED = suggestGoals({ profiles: PROFILES, facts: [...tries('A.3C', 8, 5), ...tries('A.5A', 4, 2), ...tries('A.2B', 6, 1)] });
++const goalFrom = (request, { studentId = 's1', now = NOW } = {}) => {
++  const { ok, choice, message } = validateGoalInput(request);
++  assert.ok(ok, message);
++  return publicGoal({ id: 'g1', goal: buildGoalRecord({ studentId, classId: 'c1', choice, profiles: PROFILES, now }) });
++};
++const refusal = (code, message, details) => Object.assign(new Error(message), { code: `functions/${code}`, details });
++
++const service = (over = {}) => {
++  const calls = [];
++  const answer = { active: null, past: [], ownWordsAllowed: false };
++  const api = {
++    calls, answer,
++    fetchMyGoals: async () => { calls.push('get'); return { ...answer }; },
++    fetchGoalSuggestions: async () => { calls.push('suggest'); return { ...SUGGESTED, hasActiveGoal: false }; },
++    setMyGoal: async (request) => { calls.push(['set', request]); return goalFrom(request); },
++  };
++  for (const [name, run] of Object.entries(over)) api[name] = async (...args) => { calls.push(name === 'fetchMyGoals' ? 'get' : name === 'fetchGoalSuggestions' ? 'suggest' : ['set', ...args]); return run(...args); };
++  return api;
++};
++const open = async (goals, props = {}) => {
++  const warn = console.warn;
++  console.warn = () => {};
++  const view = mount(Panel, { studentId: 's1', goals, clock: () => NOW, onPractice: () => {}, ...props });
++  await settle();
++  console.warn = warn;
++  const screen = {
++    view,
++    get tree() { return drawn(view.output); },
++    get text() { return textOf(drawn(view.output)).replace(/\s+/g, ' ').trim(); },
++    button: (name) => all(drawn(view.output), (node) => node.type === 'button' && textOf(node) === name)[0] || null,
++    radios: () => all(drawn(view.output), (node) => node.type === 'label').filter((label) => all(label, (node) => node.props?.type === 'radio').length),
++    pick: (words) => {
++      const label = screen.radios().find((entry) => textOf(entry).includes(words));
++      assert.ok(label, `the choice "${words}" is offered in: ${screen.text}`);
++      all(label, (node) => node.props?.type === 'radio')[0].props.onChange();
++    },
++    press: async (name) => {
++      const button = screen.button(name);
++      assert.ok(button, `the button "${name}" is there in: ${screen.text}`);
++      assert.notEqual(button.props.disabled, true, `"${name}" can be pressed`);
++      const quiet = console.warn;
++      console.warn = () => {};
++      button.props.onClick();
++      await settle();
++      console.warn = quiet;
++    },
++  };
++  return screen;
++};
++const toLastStep = async (screen, { skill = 'Move', target = 'Move up one level' } = {}) => {
++  await screen.press('Set a goal');
++  if (skill === 'Move') all(screen.radios()[0], (node) => node.props?.type === 'radio')[0].props.onChange();
++  else screen.pick(skill);
++  await screen.press('Next');
++  screen.pick(target);
++  await screen.press('Next');
++};
++const choosePlan = (screen) => { screen.pick(WHEN_WORDS.getOneWrong); screen.pick(WILL_WORDS.askMyTeacher); };
++
++/* ------------------------------------------------------------- the words */
++test('the day a new goal can be set is said in Central time, whatever the device\'s clock is set to, and is the server\'s own end', () => {
++  const zone = process.env.TZ;
++  try {
++    for (const tz of ['America/Chicago', 'Asia/Tokyo', 'Pacific/Honolulu', 'UTC']) {
++      process.env.TZ = tz;
++      for (const set of ['2027-01-12T15:00:00Z', '2027-01-18T05:59:00Z']) {
++        const { endsAt } = goalFrom({ standard: 'A.3C', kind: 'skill', target: 'oneLevel', plan: { when: PLAN_WHEN[0], will: PLAN_WILL[0] } }, { now: at(set) });
++        assert.equal(endOfGoalSetAt(at(set)), endsAt, 'the server\'s own rule');
++        assert.equal(newGoalDayLine(endsAt), 'You can set a new goal on Monday, February 8.', `${set} in ${tz}`);
++        assert.equal(lastDayLine(endsAt), 'Last day: Sunday, February 7.', `${set} in ${tz}`);
++      }
++      // Monday January 18 at midnight in Central is the next one.
++      assert.equal(newGoalDayLine(endOfGoalSetAt(at('2027-01-18T06:01:00Z'))), 'You can set a new goal on Monday, February 15.');
++    }
++  } finally {
++    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
++  }
++});
++
++test('every choice offered is one the server accepts, and "do my Corrections" is not offered, though its words are kept', () => {
++  assert.deepEqual(Object.keys(WHEN_WORDS), [...PLAN_WHEN]);
++  assert.deepEqual(Object.keys(WILL_WORDS), [...PLAN_WILL]);
++  assert.deepEqual(PLAN_WILL.filter((will) => !WILL_CHOICES.includes(will)), ['doCorrections'], 'this screen cannot tell whether there are any');
++  assert.match(WILL_WORDS.workedExampleBeforeNext, /on assignments/, 'the worked example is counted on assignments only');
++});
++
++test('Mastered is offered only where it can be reached, and once', () => {
++  const [plain, hard] = ['A.3C', 'A.5A'].map((code) => skillChoices(SUGGESTED).find((entry) => entry.standard === code));
++  assert.deepEqual(targetChoices(plain).map(({ target }) => target), [GOAL_TARGET.ONE_LEVEL]);
++  assert.deepEqual(targetChoices(hard).map(({ target, label }) => [target, label]), [[GOAL_TARGET.ONE_LEVEL, 'Move up one level, to Secure'], [GOAL_TARGET.MASTERED, 'Reach Mastered']]);
++  const secure = { ...plain, status: 'Secure' };
++  assert.deepEqual(targetChoices({ ...secure, masteredReachable: true }).map(({ target, note }) => [target, note]), [[GOAL_TARGET.ONE_LEVEL, null]], 'one level up is Mastered: not offered twice');
++  assert.match(targetChoices(secure)[0].note, /harder question/, 'and says what Mastered needs when none has been met');
++});
++
++test('this week\'s tries are said as facts; every way a goal can end has words, and none is called a failure', () => {
++  assert.equal(weekLine({ tries: 7, right: 5, onOwn: 4, withHelp: 1 }), 'This week: 7 tries, 5 right: 4 on your own, 1 with help.');
++  assert.equal(weekLine({ tries: 1, right: 0, onOwn: 0, withHelp: 0 }), 'This week: 1 try, none right yet.');
++  assert.equal(weekLine({ tries: 0, right: 0, onOwn: 0, withHelp: 0 }), 'This week: no tries on this skill yet.');
++  assert.equal(weekLine(null), null);
++  assert.deepEqual(Object.keys(RESULT_WORDS).sort(), Object.values(GOAL_STATUS).filter((status) => status !== GOAL_STATUS.ACTIVE).sort());
++  assert.doesNotMatch(Object.values(RESULT_WORDS).join(' '), /fail/i);
++});
++
++test('"Not now" is kept for the week and for one student: the next student on the same device is still asked', () => {
++  const kept = new Map();
++  const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
++  sayNotNow('s1', NOW, storage);
++  assert.equal(saidNotNow('s1', NOW, storage), true);
++  assert.equal(saidNotNow('s2', NOW, storage), false, 'another student');
++  assert.equal(saidNotNow('s1', at('2027-01-18T05:59:00Z'), storage), true, 'to the end of Sunday');
++  assert.equal(saidNotNow('s1', at('2027-01-18T06:01:00Z'), storage), false, 'and no longer');
++  const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
++  sayNotNow('s1', NOW, blocked);
++  assert.equal(saidNotNow('s1', NOW, blocked), false, 'blocked storage breaks nothing');
++});
++
++/* ------------------------------------------------------------- the panel */
++test('before any goal: the student is told their teacher sees it; one read, and nothing else is asked for', async () => {
++  const goals = service();
++  const screen = await open(goals);
++  assert.ok(screen.text.includes(TEACHER_SEES_GOALS));
++  assert.equal(TEACHER_SEES_GOALS, 'Your teacher can see your goals and may use them to show how our class is learning.');
++  assert.deepEqual(goals.calls, ['get']);
++});
++
++test('three steps, choices only: the lock is said on the first step and the last, the day on the last, and one goal is set', async () => {
++  const goals = service();
++  const screen = await open(goals);
++  await screen.press('Set a goal');
++  assert.deepEqual(goals.calls, ['get', 'suggest']);
++  assert.ok(screen.text.includes(GOAL_IS_KEPT), 'on the first step');
++  assert.equal(GOAL_IS_KEPT, "You keep this goal for 3 to 4 weeks. You can't change it once you set it.");
++  assert.equal(screen.radios().length, SUGGESTED.skills.length + 1, 'only the skills the server offered');
++  assert.equal(screen.button('Next').props.disabled, true, 'nothing chosen yet');
++  screen.pick('8 tries, 5 right');
++  await screen.press('Next');
++  assert.equal(screen.button('Next').props.disabled, true);
++  screen.pick('Move up one level, to Secure');
++  await screen.press('Next');
++  assert.ok(screen.text.includes(GOAL_IS_KEPT) && screen.text.includes('You can set a new goal on Monday, February 8.'), 'on the last step, with the day');
++  assert.equal(screen.button('Set my goal').props.disabled, true, 'no plan yet');
++  assert.equal(all(screen.tree, (node) => node.type === 'textarea' || node.props?.type === 'text').length, 0, 'nothing to type');
++  choosePlan(screen);
++  await screen.press('Set my goal');
++  assert.deepEqual(goals.calls.slice(2), [['set', { standard: 'A.3C', kind: 'skill', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'askMyTeacher' } }]]);
++  assert.match(screen.text, /Started at Developing\. Now: Developing\. My goal: Secure\./);
++  assert.match(screen.text, /My plan: When I get one wrong, I will use Ask my teacher\./);
++  assert.match(screen.text, /Last day: Sunday, February 7\. You can set a new goal on Monday, February 8\./);
++  assert.equal(screen.button('Set a goal'), null, 'one goal at a time');
++});
++
++test('Set pressed twice before the screen answers makes one goal', async () => {
++  let release;
++  const goals = service({ setMyGoal: (request) => new Promise((resolve) => { release = () => resolve(goalFrom(request)); }) });
++  const screen = await open(goals);
++  await toLastStep(screen);
++  choosePlan(screen);
++  const { onClick } = screen.button('Set my goal').props;
++  onClick();
++  onClick();
++  assert.equal(screen.button('Setting your goal…').props.disabled, true);
++  onClick();
++  release();
++  await settle();
++  assert.equal(goals.calls.filter((call) => call[0] === 'set').length, 1);
++  assert.match(screen.text, /Last day:/);
++});
++
++test('a set that is refused says the server\'s words, keeps the choices, and asks once whether a goal was set, never again', async () => {
++  const words = 'Choose a skill you have worked on recently.';
++  const goals = service({ setMyGoal: async () => { throw refusal('invalid-argument', words); } });
++  const screen = await open(goals);
++  await toLastStep(screen);
++  choosePlan(screen);
++  await screen.press('Set my goal');
++  await settle();
++  assert.ok(screen.text.includes(words));
++  assert.deepEqual(goals.calls.map((call) => (Array.isArray(call) ? call[0] : call)), ['get', 'suggest', 'set', 'get']);
++  assert.notEqual(screen.button('Set my goal').props.disabled, true, 'the choices are still there');
++});
++
++test('a set whose answer was lost shows the goal that was set, and does not set it again', async () => {
++  let stored = null;
++  const goals = service({
++    fetchMyGoals: async () => ({ active: stored, past: [], ownWordsAllowed: false }),
++    setMyGoal: async (request) => { stored = goalFrom(request); throw refusal('unavailable', 'unavailable'); },
++  });
++  const screen = await open(goals);
++  await toLastStep(screen);
++  choosePlan(screen);
++  await screen.press('Set my goal');
++  assert.match(screen.text, /My plan: When I get one wrong/);
++  assert.equal(all(screen.tree, (node) => node.props?.role === 'alert').length, 0);
++  assert.equal(goals.calls.filter((call) => call[0] === 'set').length, 1);
++});
++
++test('a district without goals: nothing is drawn; a class without them is told so, with nothing to press; a dropped connection offers Try again and waits', async () => {
++  const none = await open(service({ fetchMyGoals: async () => null }));
++  assert.equal(none.view.output, null);
++
++  const words = 'Goals are not available for your class yet.';
++  const refused = await open(service({ fetchMyGoals: async () => { throw refusal('failed-precondition', words); } }));
++  assert.ok(refused.text.includes(words));
++  assert.equal(all(refused.tree, (node) => node.type === 'button').length, 0);
++
++  let up = false;
++  const dropped = service({ fetchMyGoals: async () => { if (!up) throw refusal('internal', 'internal'); return { active: null, past: [] }; } });
++  const screen = await open(dropped);
++  await settle();
++  await settle();
++  assert.match(screen.text, /Can't reach MathMaster/);
++  assert.deepEqual(dropped.calls, ['get'], 'it does not try again by itself');
++  up = true;
++  await screen.press('Try again');
++  assert.deepEqual(dropped.calls, ['get', 'get']);
++  assert.ok(screen.button('Set a goal'));
++});
++
++test('no skill to suggest, or suggestions that did not come: a plain message, and the offer stays', async () => {
++  const empty = await open(service({ fetchGoalSuggestions: async () => ({ skills: [], keepMissing: null }) }));
++  await empty.press('Set a goal');
++  assert.ok(empty.text.includes(NO_SKILLS_YET) && empty.button('Set a goal'));
++  const failed = service({ fetchGoalSuggestions: async () => { throw refusal('internal', 'internal'); } });
++  const screen = await open(failed);
++  await screen.press('Set a goal');
++  await settle();
++  assert.match(screen.text, /Can't reach MathMaster/);
++  assert.deepEqual(failed.calls, ['get', 'suggest'], 'asked once');
++  assert.ok(screen.button('Set a goal'));
++});
++
++test('typed words: a box only where the district turned them on, and never sent where it did not', async () => {
++  const goals = service();
++  goals.answer.ownWordsAllowed = true;
++  const screen = await open(goals);
++  await toLastStep(screen);
++  const [box] = all(screen.tree, (node) => node.type === 'textarea');
++  assert.equal(box.props.maxLength, 140);
++  const chosen = { skill: { standard: 'A.3C', kind: 'skill' }, target: 'oneLevel', when: 'feelStuck', will: 'askMyTeacher', ownWords: ' mine ' };
++  assert.equal(goalRequest(chosen, { ownWordsAllowed: true }).ownWords, 'mine');
++  assert.equal('ownWords' in goalRequest(chosen), false);
++});
++
++test('"Not now" puts the offer away and leaves a way back, which says the teacher sentence again', async () => {
++  const goals = service();
++  const screen = await open(goals);
++  await screen.press('Not now');
++  assert.equal(screen.text, 'My goalSet a goal');
++  await screen.press('Set a goal');
++  assert.ok(screen.text.includes(TEACHER_SEES_GOALS));
++  assert.deepEqual(goals.calls, ['get'], 'nothing asked of the server');
++});
++
++test('a running goal shows its level now, the week and practice; ended goals are listed with how they ended', async () => {
++  const running = { ...goalFrom({ standard: 'A.3C', kind: 'skill', target: 'oneLevel', plan: { when: 'feelStuck', will: 'extraPathSession' } }), now: { status: 'Secure' }, week: { tries: 3, right: 2, onOwn: 2, withHelp: 0 } };
++  const ended = (id, status) => ({ ...running, id, status, startsAt: at('2026-10-05T15:00:00Z'), endsAt: at('2026-10-26T05:00:00Z') });
++  const practised = [];
++  const goals = service({ fetchMyGoals: async () => ({ active: running, past: [ended('p1', 'reached'), ended('p2', 'movedUp'), ended('p3', 'notYet'), ended('p4', 'switched')] }) });
++  const screen = await open(goals, { onPractice: (code) => practised.push(code) });
++  assert.match(screen.text, /Started at Developing\. Now: Secure\. My goal: Secure\./);
++  assert.match(screen.text, /This week: 3 tries, 2 right: 2 on your own, 0 with help\./);
++  for (const words of Object.values(RESULT_WORDS)) assert.ok(screen.text.includes(`: ${words}.`), words);
++  assert.match(screen.text, /October 5 to October 25\./);
++  assert.doesNotMatch(screen.text, /%|estimate|61|62/, 'no number behind a level');
++  await screen.press('Practice this skill');
++  assert.deepEqual(practised, ['A.3C']);
++  assert.deepEqual(goals.calls, ['get']);
++});
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd5fde6ac8212b4a816dbf18129e58fe4792ef96
+--- /dev/null
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -0,0 +1,152 @@
++// "MY GOAL" IS IN NO BUILD WITH GOALS OFF, AND IS NEVER A TEACHER'S TO DRAW (the goal-setting plan's slice E2).
++//
++// 1. ONE TRUE/FALSE. The build's constant (globalThis.__STUDENT_GOALS__), the later screens' copy of the switch
++//    (LATER_DISTRICT_SWITCHES.studentGoals) and the district profile are equal: the constant is read from the profile.
++// 2. THE FOLD. Off, every built file is byte for byte what it was before the panel (the slice's report carries the
++//    comparison of the two whole builds). Held here: My Progress built both ways with the app's own settings, with none
++//    of the panel in it off; and that everything reaching the panel sits in the consequent of a test of the constant.
++// 3. WHO DRAWS IT. The host hands the panel its student only when it is neither a teacher's read-only view nor the
++//    Path Simulator, so neither can call a student's function (in a browser: tests/browser/studentGoalPanel.mjs).
++// 4. ITS CALLS. The service names three callables and no student.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { build, createServer } from 'vite';
++import { fileURLToPath } from 'node:url';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = new URL('../../', import.meta.url);
++const read = (file) => readFileSync(new URL(file, root), 'utf8');
++const SLOT = 'src/components/student/goals/goalPanelSlot.js';
++const PROGRESS = 'src/components/student/MyMathPathProgress.jsx';
++const HOST = 'src/components/student/MyMathPathApp.jsx';
++
++const walk = (node, visit, parents = []) => {
++  if (!node || typeof node.type !== 'string') return;
++  visit(node, parents);
++  for (const value of Object.values(node)) {
++    for (const child of Array.isArray(value) ? value : [value]) if (child && typeof child.type === 'string') walk(child, visit, [...parents, node]);
++  }
++};
++const parse = (file) => parseAst(read(file), { lang: 'jsx', sourceType: 'module' });
++const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__STUDENT_GOALS__';
++/** The conditions a consequent stands behind, first first: `a && b && c ? node : …` is [a, b, c]. */
++const conditions = (node) => (node?.type === 'LogicalExpression' && node.operator === '&&' ? [...conditions(node.left), ...conditions(node.right)] : [node]);
++const guardsOf = (parents, node) => parents.flatMap((parent, index) => (
++  parent.type === 'ConditionalExpression' && (parents[index + 1] ?? node) === parent.consequent ? [conditions(parent.test)] : []));
++const folded = (parents, node) => guardsOf(parents, node).some(([first]) => isSwitch(first));
++
++test('one true/false: the build constant, the later screens\' copy and the district profile are equal, and off as shipped', async () => {
++  const { default: config } = await import('../../vite.config.js');
++  const { define } = await config({ command: 'build', mode: 'production' });
++  const inProfile = resolveDistrictProfile().features.studentGoals === true;
++  assert.equal(define['globalThis.__STUDENT_GOALS__'], JSON.stringify(inProfile));
++  assert.equal(LATER_DISTRICT_SWITCHES.studentGoals, inProfile);
++  assert.match(read('vite.config.js'), /'globalThis\.__STUDENT_GOALS__': JSON\.stringify\(currentDistrictFeatures\(\)\.studentGoals === true\),/, 'read from the profile, never typed');
++  assert.equal(inProfile, false, 'turning student goals on is the owner\'s decision, by number');
++});
++
++test('built with goals off, My Progress is exactly what it is without the panel; with goals on, the panel is in it', async () => {
++  const { default: config } = await import('../../vite.config.js');
++  const app = await config({ command: 'build', mode: 'production' });
++  const built = async ({ goals, plugins = [] }) => {
++    const { output } = await build({
++      configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
++      define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
++      build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(PROGRESS, root)), formats: ['es'], fileName: 'progress' },
++        rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
++    }).then((result) => (Array.isArray(result) ? result[0] : result));
++    return output.map((file) => file.code || '').join('\n');
++  };
++  // Without the panel: the same screen with the slot's import and the fold's first half taken out of its source.
++  const without = { name: 'no-goal-panel', enforce: 'pre', transform: (code, id) => {
++    if (!id.endsWith(PROGRESS)) return null;
++    const plain = code.replace(/^import \{ GoalPanelSlot \}.*\n/m, '').replace(/\{globalThis\.__STUDENT_GOALS__[\s\S]*?<\/>\s*: (<GrowthCard [^\n]*\/>)\}/, '$1');
++    assert.doesNotMatch(plain.replace(/^\/\/.*$/gm, ''), /GoalPanel|STUDENT_GOALS|myGoal/, 'the panel is out of the source');
++    return plain;
++  } };
++  const off = await built({ goals: false });
++  assert.equal(off, await built({ goals: false, plugins: [without] }));
++  const on = await built({ goals: true });
++  assert.ok(on.includes('Set my goal') && on.includes('getMyGoal'), 'the panel and its calls');
++  assert.doesNotMatch(off, /Set my goal|getMyGoal|feelStuck/);
++});
++
++test('everything that reaches the panel is inside the fold', () => {
++  let uses = 0;
++  walk(parse(PROGRESS), (node, parents) => {
++    if (!['JSXIdentifier', 'Identifier'].includes(node.type)) return;
++    if (node.name === 'GoalPanelSlot' && !parents.some((parent) => parent.type === 'ImportDeclaration')) {
++      uses += 1;
++      assert.ok(folded(parents, node), 'My Progress draws it only inside the fold');
++    }
++    // Read in the test itself (`switch && arguments[0].myGoal ? …`) or in its consequent.
++    if (node.name === 'arguments') assert.ok(parents.some((parent) => parent.type === 'ConditionalExpression' && isSwitch(conditions(parent.test)[0])), 'the prop is read only inside the fold');
++  });
++  assert.equal(uses, 1);
++
++  const files = (dir) => readdirSync(new URL(`${dir}/`, root), { withFileTypes: true }).flatMap((entry) => (
++    entry.isDirectory() ? files(`${dir}/${entry.name}`) : /\.(js|jsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : []));
++  const importers = (name) => files('src').filter((file) => new RegExp(`(?:from|import\\()\\s*'[^']*${name}'`).test(read(file))).sort();
++  assert.deepEqual(importers('goalPanelSlot\\.js'), [PROGRESS]);
++  assert.deepEqual(importers('MyGoalPanel\\.jsx'), [SLOT]);
++  assert.deepEqual(importers('studentGoalService\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
++  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
++});
++
++test('the host hands the panel its student only as the signed-in student: never read-only, never the simulator', () => {
++  const handed = [];
++  walk(parse(HOST), (node, parents) => {
++    if (node.type === 'Property' && node.key?.name === 'myGoal') handed.push({ node, parents });
++  });
++  assert.equal(handed.length, 1);
++  const [{ node, parents }] = handed;
++  const source = read(HOST);
++  const [guard] = guardsOf(parents, node).filter(([first]) => isSwitch(first));
++  assert.ok(guard, 'inside the fold');
++  assert.deepEqual(guard.slice(1).map((part) => source.slice(part.start, part.end)), ['!readOnly', '!sessionProvider']);
++});
++
++test('the service calls the three student functions, naming no student; a district without goals is asked once a session, for each student', async () => {
++  const calls = [];
++  let answer = null;
++  globalThis.__goalServiceTest = { call: (name, data) => { calls.push([name, data]); return answer(name); } };
++  const stub = 'virtual:goal-service-firebase';
++  const server = await createServer({
++    configFile: false, root: fileURLToPath(root), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] }, ssr: { noExternal: ['firebase'] },
++    plugins: [{
++      name: 'firebase-stand-in', enforce: 'pre',
++      resolveId: (id) => (id === 'firebase/functions' || id === '../firebase.js' ? stub : null),
++      load: (id) => (id === stub ? 'export const functions = null;\nexport const httpsCallable = (_functions, name) => (data) => globalThis.__goalServiceTest.call(name, data);' : null),
++    }],
++  });
++  try {
++    const service = await server.ssrLoadModule('/src/services/studentGoalService.js');
++    answer = async (name) => ({ data: name === 'setMyGoal' ? { success: true, goal: { id: 'g' } } : { success: true, active: null, past: [] } });
++    assert.deepEqual((await service.fetchMyGoals('s1')).past, []);
++    await service.fetchGoalSuggestions();
++    assert.deepEqual(await service.setMyGoal({ standard: 'A.3C' }), { id: 'g' });
++    assert.deepEqual(calls, [['getMyGoal', {}], ['suggestMyGoals', {}], ['setMyGoal', { standard: 'A.3C' }]]);
++
++    calls.length = 0;
++    const off = Object.assign(new Error('off'), { code: 'functions/failed-precondition', details: { districtFeatureOff: 'studentGoals' } });
++    answer = async () => { throw off; };
++    assert.equal(await service.fetchMyGoals('s1'), null);
++    assert.equal(await service.fetchMyGoals('s1'), null);
++    assert.equal(calls.length, 1, 'remembered');
++    assert.equal(await service.fetchMyGoals('s2'), null);
++    assert.equal(calls.length, 2, 'the next student on the device is asked for themselves');
++    const dropped = Object.assign(new Error('internal'), { code: 'functions/internal' });
++    answer = async () => { throw dropped; };
++    await assert.rejects(service.fetchMyGoals('s3'), dropped, 'a failure is not taken for "no goals"');
++    answer = async () => ({ data: { active: null, past: [] } });
++    assert.ok(await service.fetchMyGoals('s3'), 'and is not remembered');
++  } finally {
++    await server.close();
++    delete globalThis.__goalServiceTest;
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..43679deaf10a6b18d997b6b2ba025de1c0d09358 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -56,6 +57,11 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
++      // Student goals, read from the checked-in district profile so there is one
++      // true/false to change (studentGoals, OFF for every district as shipped):
++      // off, the student's My goal panel is in no built file
++      // (tests/platform/studentGoalPanelFold.test.mjs).
++      'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+@@ -63,6 +69,12 @@ export default defineConfig(() => {
+       // dot-directories, so it is never deployed.
+       manifest: true,
+       modulePreload: { resolveDependencies: preload.resolveDependencies },
++      // The student goals modules only declare things: importing one runs nothing.
++      // Said here, a build with the switch off drops them whole; without it their
++      // top-level constants stay in the Path screen's file and every file name
++      // that follows from it moves. Read by the build only; with the switch on it
++      // changes nothing, as all four are used.
++      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does

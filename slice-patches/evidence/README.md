@@ -1,6 +1,6 @@
 # The goal evidence slices
 
-Apply `E1.patch` on S1c of `after-serverkey-signin-d9b7ad8/`.
+Apply `E1.patch` on S1c of `after-serverkey-signin-d9b7ad8/`, then `E2.patch`.
 
 ## E1, re-cut with the audit's change (current)
 
@@ -85,3 +85,59 @@ records every request the report sends, allows only reads, and compares this sui
 
 **Not run:** the browser journeys (no browser file changes) and the other emulator suites.
 **Next:** E2 and E3 wait until the audit has taken E1. S2 does not start.
+
+## E2
+
+The student's "My goal" panel, on My Math Path's My Progress. **No server function is new or changed**; it calls S1's `getMyGoal`,
+`suggestMyGoals` and `setMyGoal`. Off. No rules, no index, nothing stored that is new, except "Not now" on the device.
+
+| Slice | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- |
+| E2 | E1 re-cut `4f33624b40430af9d5208339c210a249b108b688` | `a329f9f16810e6917d8fdd8a0d958f42444cbe20` | `4127b1c877e315e720c37eaf23cff0fc2aafc5fc` | `e4399d85b94037842e544a852ddd8d2a6b99fa0f55dfaf9872ef49177e6fba33` |
+
+**Pictures,** from the real screen with goals on and a made-up student: `slice-patches/evidence/E2-pictures/`.
+
+**First load, exact gzip bytes, against S1c** (E1 changes no browser file):
+
+| | Sign-in | Student's Home | Teacher's Home |
+| --- | --- | --- | --- |
+| Goals off | 136,885 (0) | 707,522 (0) | 821,217 (0) |
+| Goals on | 136,892 (+7) | 707,580 (+58) | 821,296 (+79) |
+
+- **Off: all 783 files of the browser build are identical,** names included.
+- **On: within the budget, which is not raised.** None of the panel is in a first load. The bytes are file names in lists and a
+  small shared helper's own file, and move by tens with any edit. The panel is in My Math Path's own file (240 to 255 KB before
+  compression), fetched when a student opens it.
+
+**What the audit asked of E2, and where it is held:** the build constant, `LATER_DISTRICT_SWITCHES.studentGoals` and the profile
+equal; the lock on the first step and the last; the day in Central time, checked with the device in four time zones; the teacher sentence
+before a goal; Set pressed twice makes one goal; a refused or failed call says so and asks nothing again by itself; "Not now" by
+student. All in `studentGoalPanel.test.mjs` (15) and `studentGoalPanelFold.test.mjs` (5).
+
+**For the audit to look at first:**
+1. **`vite.config.js` has one line beyond the agreed constant:** it tells the build that four goals modules run nothing when
+   imported. Without it 1.5 KB of their constants stay in the Path screen's file with goals off. A test builds the screen both ways.
+2. **The plan said a file of its own, fetched when opened.** Measured, that cost each Home about 1.1 KB with goals on, as the
+   bundler split what it shares. The panel is in My Math Path's own file instead.
+3. **`arguments[0].myGoal`** in `MyMathPathProgress.jsx`: a named prop would stay in the off build.
+4. **From Secure, one level up is Mastered,** which also needs a harder question the student may not have met. S1's server accepts
+   that goal, so it is offered, once, with a note saying what Mastered needs.
+
+**Choices the plan left open:** "do my Corrections" is not offered (this screen is not told whether there are any); "Not now" lasts
+the rest of the school week and leaves a "Set a goal" button; suggestions are asked for on pressing "Set a goal", not on opening; after a
+failed set, one read asks whether a goal was set after all; a class whose district is not known sees the server's sentence.
+
+**A comment that is now out of date, not changed because the file is the integrator's:** `districtLaterScreens.js` says the device asks
+there before the goal card. It asks the build constant, held equal by a test.
+
+**Ledger,** `--base` E1's head: **EXIT 0**. 8 hunks, all (b), none unexplained; 63 ON THE BASE notes (E1's 58 and its own 5).
+
+**Mutants:** 42 on the platform tests, all red; the table is in the lane notes, section E2.
+
+**Gates:** lint 0; platform 22,112 tests, 22,109 passed, 0 failed, 3 skipped (existing); both builds and the budget 0: on tree
+`2bd8b72f81fb`, which differs from the delivered one only in the lane notes' first-load numbers. The browser check, 72 of 72 at 375
+and 1366 pixels, light and dark: goal set by keyboard alone; a teacher's read-only view and the Path Simulator draw no panel and
+make no call. It is run by hand, not in CI.
+**Not run:** the emulator suites and the rules (no file under `functions/` changes), and the CI browser journeys.
+
+**Next:** E3 waits until the audit has taken E1's re-cut. S2 does not start.
