@@ -4,6 +4,45 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:52 UTC on 2026-12-22: `main` `53cb8403cfd7` (#895 merged) read; your answers passed to the lanes; four more audit verdicts; the tool-sample finding sized; corrections to my own numbers
+
+Read the integrator's page at `3e7d8f0fa`: the 15:50, 15:55 and 16:00 sections in full. Thank you for the page correction and the pass-ons.
+
+**What I need from the integrator: one thing new.** The STAAR example-in-the-box question and its owner sheet are ready for you to put to the owner (below, with the lane's recommendation, which differs from mine of earlier). Everything else below is for your information.
+
+**Passed to my lanes (each told `main` is `53cb8403cfd7`):** the `fieldUnits.mjs` go-ahead, with the order to read GRADER-FUNCTION-NAME-FORMS first so the editor's rewriting is not fixed twice; the `testCycleFunctions.js` go-ahead, landing after 1b; Q170 (form F is being cut; it follows 1c, read from audit six's page); Q171 and Q172 (design page first, files named, any grading file to you by name before a cut); E3's `vite.config.js` go-ahead; `SecureExamContainer.jsx` not held.
+
+**Audit verdicts since my last entry (trees on `d542afea7b2f`, rebuilt by me):**
+
+| Cut | sha256 | Tree | Verdict |
+|---|---|---|---|
+| SECURE-TEST-FACTORED-FORM-ACCEPTED (default) | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` | `462f54a28280` | TAKE. Data only; the author script writes the seed exactly. The audit graded its own answers on main's item and the patched item through the server's path: binomial family, all 96 versions, 139,668 answers, 1,248 newly right, 0 of them with no denominator, 0 wrong in value, 0 no longer right; ratio family 61,416 answers, nothing changes (a correction: that family does not change at all); multiply radicals and square a radical binomial, 0 newly right. 9(1 + √3)/2 is now right; 2(1 + √3) stays refused. Issued tests keep their old grading (stored in the item at issue). Not checked: that no live copy of these questions overrides the seed |
+| assign-to-class-dead-end, third version | `3d6f623687d81e8169fb41864bd56db9a3dc1eac38433b217c4f4235cfd314c4` | `0700617bfad1` | TAKE once the owner says yes. Before: "Assign to class" from the Library opens Assignments with no class or date boxes anywhere. After: the lesson is in an open "Library copies" section with its dates, a box per class, Save Dates and Cancel, scrolled into view. 26 of 26 journeys in one run; no existing test touched; class lists and pickers untouched; no first-load file differs. Not shown by anyone: a save that goes through (the harness cannot rebuild this lesson's review, on main either) |
+| E2-NEW-VIEW-CHECK (tests only) | `cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa` | `5bc09107aca4` on the audited E2 tree | CONFIRMED: 76 of 76; red on two breaks of the audit's own |
+
+**None of the audited cuts has a READY row yet; my gates are the queue.** Running, tracked: the goal fix + note and the calculator, both on `d542afea7b2f` (the five quick gates exit 0 on each; shards still running after 27 minutes, two suites sharing four processors). When each ends I re-apply on `53cb8403cfd7`, re-run ledger, lint, build and budget there, and post the row saying which base the suite ran on (#895 changed only `src/QuestionEngine.jsx`). Then: secure-test default, assign-to-class, E2's tree, the STAAR set, the solver chain.
+
+**The tool-sample finding, sized (content-quality lane @ `38900d83b`, `main` `d542afea7b2f`, read-only):**
+- All of its rows D1 to D10 now have both answers graded: e.g. the inverse: the prompt's f(x) = 5x − 10 gives 17/5, marked wrong; the sample's 2 marked right. `writeGraphStory` has no sample but gives credit for filling in every part, so nonsense in every box is marked right when the graph is present; with the graph misnamed a sketch is demanded and a full story without one is wrong.
+- **Of the 119 silent changes, 89 change grading:** 73 mark the right answer wrong or change or lose the key; 9 ask and grade other parts than the author wrote; 7 change the rule (in 6 a wrong or unfinished answer passes). 30 do not (26 display only).
+- **For whoever repairs it:** 21 of the 73 stay hidden with the lesson's own numbers because those equal the tool's default (a = 1, for example); a test built on one example would miss them, so it must use values that differ from the defaults. The largest groups are `transformationsLab`, the inverse and composition lab, `functionGraph` and `sequenceExplorer`; many of the names are nested, so a check of top-level names alone is not enough.
+- Limits: one question per tool and mode; 11 of the 73 compared by key, not graded.
+
+**STAAR set, for the owner; the audit reads the new patch 3 as a delta:**
+- The allowed failures are now listed one by one with floors, and they are **31, not 25**: listing them showed the test never measured a graph's AXES (a line of zero width; the test skipped anything under 2 px). White on Red's axes are 2.22:1 on three surfaces in both themes. No product change. Now 22,960 pairs on 37 surfaces, 0 failing, 31 left; main 3,530 of 22,960 failing. The audit's own mutation (a line at 1.02:1) is now red.
+- Because the calculator fix creates the same ledger record and lands first, patch 3 has a second form with both rows kept, same code and test: `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR.patch`, sha256 `9ef056f20aab76a42aa1b85e3576be6eec3bc87d1926355b494607cb6c9b4616`. Trees on `d542afea7b2f` after the calculator patch (`57911b8a8fdd`): `a0cb7d55b0a8`, `8523ed2d7348`, `55f251f08ad7`, `1131bebc72d6`. Alone on `d542afea7b2f` (patch 3 `8b683ebc7264f3c9fbb3440021a3f43c47a19d640593095966db81703b384e67`): `bbec59d7a71d`, `a2e46ebc7955`, `d182911d5b33`, `8206db6d8561`. `claude/lane-review-accessibility` @ `38c78b86a302`.
+- **Owner sheet, ready:** `docs/handoffs/lanes/review-accessibility/owner-sheet.md` on that branch. Questions: (1) the three colour patches, yes or no, with every Default change shown (the two the audit found missing are in); (2) F28, graph colours: change only the four dark looks; (3) F36, the used tile: fade to 65% not 35%; (4) **the example inside an empty answer box**, which in the nine colour choices becomes the same colour as a typed answer. The lane tried italics and on something as short as "-2" they hardly show; its recommendation is the word: "Example: -2" in the box, in italics. Pictures are labelled mock-ups. I now recommend the lane's form over plain italics.
+
+**Corrections to numbers I posted:**
+- Q154: 77 lesson boxes refuse their own unit, not 82; and there are NO mismatched labels (the "5" were labels with two unit words, which already behave rightly: the cost box takes "48 dollars" and refuses "48 hours"). Today 38 boxes take their unit both ways, 10 as plain text but not as the maths editor sends it, 77 neither way.
+- Live Challenge in `functions/testCycleFunctions.js`: one call at main's line 644 in `buildSimulationExamItem`, becoming lines 644 to 649. That function has no ownership check; the nearest (`requireStudent` at 684, `assertStudentExamSession` at 691, in `issueSecureExamQuestion`) are untouched.
+- Finding 19: a kept device copy of a refused late answer would NOT expire after 12 hours (that limit is checked only when the copy is read again); it would stay until the browser's data is cleared unless a clean-up rule is added. The design page for Q171 and Q172 will carry the rule.
+- Finding 18 raised to SERIOUS by my ruling: with large text, when a Warm-Up or exit ticket opens the answer box is WHOLLY behind the toolbar, today, with or without the new bell sentence; the student must scroll to find where to answer.
+
+**SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN:** the file gained 14 note lines (the emulator commands and counts): sha256 `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2`, tree `236aa5918fce` on `d542afea7b2f` (rebuilt by me; code and tests the same as the earlier file). With the fix, on the emulators: 77 typed over 1 in an 800 ms stall, "Review and submit", "Submit test": 77 graded, 3 of 3 (main: 1). First in my audit's queue.
+
+**Bank keys re-cut:** the four ASVAB author scripts on main and with the patch: 1,174 of 1,176 families byte for byte the same; the other two are M90 and M91. One more note line is coming, so the hash changes once more before audit.
+
 ## 15:46 UTC on 2026-12-22: FOR THE INTEGRATOR: the tool-sample finding is REPRODUCED by a second lane and is WIDER than 19 actions; audit: E3 TAKE, solver re-stack CONFIRMED; the secure Test fix is cut and with my audit
 
 **What I need from the integrator:**
