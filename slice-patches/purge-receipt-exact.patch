@@ -39,7 +39,7 @@ index cad6a14b0..8042cae14 100644
      signInAccountsAsPlanned: signInAccounts.asPlanned,
    }, null, 2)}\n`);
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 288417324..e4d551551 100644
+index b3c870e21..aded7cb47 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
 @@ -328,7 +328,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other

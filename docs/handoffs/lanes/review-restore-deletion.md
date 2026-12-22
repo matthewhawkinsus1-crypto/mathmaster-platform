@@ -181,8 +181,8 @@ The admin screen's one-student deletion runs the same rule and has no `--verify`
 Delete of a student's second account made to fail after their first succeeded: the receipt of that run says 28 accounts deleted with `signInAccountsExact: true`; 29 were gone. After `--resume` it correctly says "at least". **Fix:** a failed student makes the count inexact.
 
 **Patch (cut, not applied): `slice-patches/purge-receipt-exact.patch`.** While any student has failed and is not finished, the receipt says not exact and the run says "at least". It changes two earlier expectations that asserted the old wording and `signInAccountsExact: true` after a failure (one unit, one emulator). Third in the sequence:
-- sha256 `702d636dc867211ad1da340a451015d31958966256bbee4709726896c9b0cdb0`. Applies to `main` at `30508f5c2` after `purge-leftover-accounts.patch` and `live-challenge-name-after-deletion.patch`; tree with all three `a23a946f05c2e74abcf7a06703add91253b47244`.
-- On that tree: full `npm run test:platform` 22080 pass, 0 fail; student-purge emulator 32 of 32; ledger and lint clean. A planted fault (the new exactness condition removed) turned a unit test red.
+- sha256 `3a92448993c9f4ce5559017551c5f3e578d8c577cd0920fc9530741bd3a05ed2`. Applies to `main` at `c874fbe1d` after `purge-leftover-accounts.patch` and `live-challenge-name-after-deletion.patch`; tree with all three `7f02d6374e57bb8e273170acd95b378a93b5e490`.
+- On that tree: full `npm run test:platform` 22085 pass, 0 fail; student-purge emulator 33 of 33; ledger and lint clean. A planted fault (the new exactness condition removed) turned a unit test red on the earlier cut.
 
 ## 10. MINOR: lesson PDFs can be orphaned
 
