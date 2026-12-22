@@ -1,6 +1,6 @@
 # The solver as a support: a five-minute page for the owner
 
-*22 December 2026. Seven parts are built and audited. All are switched off, and none is on the live site. An eighth part, the student's button, is built but parked for your word. Three decisions are at the end.*
+*22 December 2026. Seven parts are built and audited. All are switched off, and none is on the live site. An eighth part, the student's button, is built but parked for your word. Two decisions are at the end.*
 
 ## What it is, and who it is for
 
@@ -60,6 +60,10 @@ The button sits under the answer box. Before the first move the student is told 
 - **The button is parked,** and needs the work above to go from 11 questions to 16. Its look also needs finishing: the button and the equation box are still plain.
 - **One line belongs to another lane.** The student's assignment screen must hand the teacher's setting to the question. Without it the button never appears.
 - **Find-the-mistake questions.** None is among the 16. But on a question a teacher writes, such as "Which step is wrong?", the rules cannot yet tell, and would offer the solver. You said the district switch stays off until such questions can be marked. That marking is designed, not built.
+- **The first page students load.** The solver must add nothing to it.
+  - **The seven parts as they stand add nothing today:** in every file of the first load, for students and teachers, the content is the same as without them.
+  - **With the button in, that takes a rework** of the rules (part 1) and the equation check (part 2). In a trial, the home pages came out 22 bytes smaller and each question screen about 2.5 KB larger.
+  - The rework reopens two audited parts. It will be done, and audited again, before the button is offered.
 - **The teacher's label,** as above.
 - **What the test page cannot show.** It showed the solver working on a phone and a laptop, but it does not record the attempt as done with help. A separate automatic test covers that.
 - **To see it, you must sign in as a student.** A teacher's preview shows neither the new view nor the button.
@@ -68,7 +72,6 @@ The button sits under the answer box. Before the first move the student is told 
 
 1. **May the button be un-parked for your preview only, with every switch still off on the live site?** *Recommended: yes.* You would see it as a student, in the preview copy.
 2. **Is 16 the right set of questions?** *Recommended: yes.* It follows your answers on story questions and graphs. The one new thing is refusing the delivery-driver question. The preview can show the 11, because the button looks and works the same; it should not go live until it has the 16.
-3. **May we rework two finished parts so the solver adds nothing to the first page students load?** *Recommended: yes.* In a trial the first page did not grow, and each question screen grew by about 2.5 KB, a very small amount. The cost is a second audit of the rules and the equation check. The ways tried before it added either about 0.5 KB to every first page or about 20 KB to every question.
 
 ---
 
@@ -86,4 +89,4 @@ Audited on main `53cb8403cfd7`; full gates passed there. The same seven patches 
 | 4 | `800e674d24864c8fcc9e2c45966458e8bb461610` | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
 | 1b | `8e7147471b5203c2268ff244213df7b2f5d1d352` | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
 
-The button's parked source (part 5, not a cut): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. Decision 3 is variant g in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`.
+The button's parked source (part 5, not a cut): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. The first-load trial is variant g in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`.
