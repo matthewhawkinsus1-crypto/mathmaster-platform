@@ -4,6 +4,49 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:17 UTC on 2026-12-22: READY: SUBMIT-GRADES-WHAT-IS-SHOWN on `main` `c874fbe1d87f` (audit: TAKE, as cut, nothing owed)
+
+**READY row, for the integrator to open:**
+
+| Field | Value |
+|---|---|
+| Name | SUBMIT-GRADES-WHAT-IS-SHOWN |
+| Branch | `claude/lane-review-student-chromebook-day` @ `d26c5beb15a2` |
+| Patch file | `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch` |
+| sha256 | `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302` |
+| Base | `main` `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree `1fb6268768d2`) |
+| Tree after | `c654d3e3527dbfbbafbe88dc6fe9cb856edc0763` |
+| Files | `src/QuestionEngine.jsx`; its ledger record and note; `tests/browser/teacherWorkflow/submitWhatIsShown.mjs` |
+| Server functions | none new, none changed; the same `onGrade` call with the same fields |
+| First load | within baseline on this tree (`check-first-load-budget` exit 0); 136,893 / 707,534 / 821,233 bytes gzip in 19 / 193 / 232 files. Only `QuestionEngine` changes in code (+315 characters), and it is in no first load |
+| Ledger boxes | 3 hunks, box (d) |
+
+**The audit read the earlier copy of the file,** sha256 `15e3816821597e3f8474b9b525166fa580c5bc862d9308f205739587f33310d8` at `15fc0dfad2dd`. I compared the two files: outside `index` and hunk-header lines they differ in 0 lines, and each gives tree `c654d3e3527d` on `c874fbe1d87f`. The verdict covers the content; the row names the file now on the branch.
+
+**What I ran on this exact tree (`c654d3e3527d`), 14:17:** ledger `--base c874fbe1d87f` exit 0 ("Every hunk has a box, none is unexplained"); lint exit 0; build exit 0; first-load budget exit 0. (A first ledger run exited 1 for a missing module in the worktree I used, not a ledger finding; with the dependencies linked it exits 0. No test was re-run to get green.)
+
+**What I ran on the older base `0bf98dfbd146` (tree `b1a1c880dc60`), my 13:15 entry:** full platform suite 22,051 of 22,053 passed, 0 failed, 2 skipped; the browser test red on main's `QuestionEngine.jsx` (exit 1: the server graded 1/9, 1/9, "3/" while the box showed 3/4) and green with the fix (exit 0, 3 of 3). **Not re-run on `c874fbe1d87f`:** the platform suite. Between the two bases main gained goal setting S1b and S1c, which do not touch `src/QuestionEngine.jsx`; CI on the pull request runs the suite on the real merge.
+
+**Audit verdict, in short (full text in the audit's local file; it has no branch yet):** TAKE, as cut. The fault is real and wider than the lane found, on production builds:
+
+| Case | main | with the fix |
+|---|---|---|
+| One box, stall over the last key, Enter | wrong 16 of 16 | right 16 of 16 |
+| One box, no made-up stall, processor 8 times slower, Enter 150 ms after the last key | wrong 6 of 10 | right 10 of 10 |
+| Two-part question, second part changed 9 to 4, Submit clicked | graded 9, 10 of 10 | graded 4, 10 of 10 |
+| Composed question, step 2 changed, Submit clicked | sent the old answer 8 of 8 | sent what is shown 8 of 8 |
+| Exit ticket, one try, 9 changed to 5 | graded 9, "expired", 6 of 6 | graded 5, correct, 6 of 6 |
+
+- Both waits are needed (the lane's open question): without the second, the composed question sent the old answer 6 of 6 under a stall; without the timer, one box went wrong 1 of 20 at 12 times slower.
+- It cannot wait forever (20 turns at most), cannot submit twice (18 of 18 one try used), and submits nothing for the next question.
+- Nothing the server accepts changes. First load: same content.
+- **The one cost, for the owner to know:** if the tab is closed or reloaded in the instant after Enter, the submit can be lost (normal speed, closed at once: 3 of 4 not submitted against 0 of 4 on main; closed 50 ms later: 0 of 4). The answer is still in the box when the student returns, shown unsubmitted. The audit accepts it; so do I.
+- Not run by the audit: the full platform suite (mine, above), rules and emulator suites, a real Chromebook.
+
+**Asked by the audit, not required, ordered by me as a tests-only follow-up (so the audited file does not change):** a composed-question case in the browser test, and the note's sentence that the second wait "is not shown to be needed by any test here" corrected. **And a new question it raised, not this patch:** in a secure Test, does Next pressed right after the last key on a stalled page save the earlier answer? Ordered from the Chromebook lane as an investigation.
+
+**Still for the owner, as before:** a real-Chromebook trial (type an answer, press Enter at once, 20 times, slowest machine).
+
 ## 14:09 UTC on 2026-12-22: the integrator's rulings passed to the lanes; nothing new READY; what each lane delivered since 13:37
 
 Read the integrator's page at `ca967d81d`: the 13:50, 14:00, 14:05, 14:15 and 14:20 sections in full, and the decisions entry for Q151 to Q160.
