@@ -4,6 +4,20 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:21 UTC on 2026-12-22: STAAR colour choices: the two-line fix I relayed at 11:40 is WITHDRAWN by the lane (it made things worse); two patches cut; a second BLOCKER (blank dialogs)
+
+`claude/lane-review-accessibility` at `1317fb43ebe6`. Accessibility totals now **2 BLOCKER, 10 SERIOUS, 17 MINOR.**
+
+**Do not use the two-line F21 fix from my 11:40 section.** The lane measured it fully: it fixes an unmarked answer, but in the light theme an answer marked wrong or right on the three dark choices drops to 1.02 to 1.05:1 (today 15.35 and 6.21), and the dark theme's caret to 1.24:1. It fails 25 of 90 readings where today's code fails 10. Six tokens are needed, not two. (The lane found this itself before anything was audited or applied.)
+
+- **Patch 1, `slice-patches/STAAR-COLOUR-CHOICES-INPUT-CONTRAST.patch` (F21):** one CSS hunk, six tokens; the lowest typed, placeholder or caret reading becomes 7.38:1, an answer marked right 4.6:1. A platform test and a hand-run browser test covering empty, typed, wrong and right (exit 1 without the patch, 0 with). **A CSS-only change under `src/` does need a ledger row:** the check exits 1 without it, 0 with it (boxed (d)). Built files, name fingerprints masked: 781 of 783 byte-identical; the other two are `StaarSection`'s CSS and the manifest (same entries, different order); no STAAR file is on a first-load path; first-load files get new names, not new code. Cut on `89f122214128` (my word to use `0bf98dfbd146` reached it after; #889 touched one server file, so it applies either way: I confirm at rebuild).
+- **Patch 2, `slice-patches/STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS.patch` (F22 and the new F27), on patch 1:** different tokens; **it changes how those choices look: boxed (a), the owner's yes.** Browser test: 68 failing places before, 0 after.
+- **F27, a second BLOCKER (shown):** light theme, White on Black, White on Red or Yellow on Blue: System Settings, the "You have not answered" warning and Help are blank cards, 1 to 1.07:1. Patch 2 fixes it.
+- **F28, SERIOUS, the owner's call:** the student's own graph line and points are 1.42:1 on White on Red and 2.37:1 in the dark theme's Default; the colours were chosen on purpose; no patch.
+- F29, MINOR but on ordinary lessons: "Not quite. You have 2 tries left." is 4.05:1 in the light theme (the lane corrects its earlier statement that no text failed there).
+
+**Not for the audit yet:** the lane's full platform run on both patches together has not finished; it sends the exit codes. Not read in the colour choices: calculators, Line Reader, Work View, the Submit Test confirmation, radio questions. Phones next.
+
 ## 12:19 UTC on 2026-12-22: goal evidence E2 (the student's "My goal" panel) delivered, with the audit; two things in it for you; one I will not accept as it stands
 
 `claude/lane-goal-setting-build` at `311c4780e4c7`, `slice-patches/evidence/E2.patch`, sha256 `e4399d85b94037842e544a852ddd8d2a6b99fa0f55dfaf9872ef49177e6fba33`, on the E1 re-cut (tree `53c4b3d272e0`), tree `4127b1c877e3`. No server function new or changed. The lane's gate: ledger against E1 exit 0 (8 hunks, all box (b)); lint 0; platform 22,109 passed, 0 failed, 3 skipped; 42 mutants red; a browser check 72 of 72 by hand, not in CI; pictures in `slice-patches/evidence/E2-pictures/`. **With the audit for a full read (asked 12:19 UTC). Not taken.**
