@@ -22,3 +22,14 @@ With the switch off, the built app is the same as main's: two exact builds, the 
 | Tree after | `67c0fa12d035d2df4d79a93cf78ef80141c6c296` |
 
 One path in `scripts/lib/ciAreas.mjs` and one step in `.github/workflows/student-runtime-browser-gates.yml`, after the new student view's phone bar. The 32 test files that read the CI map or a workflow pass (321 tests), and the check passes started as the step starts it (58 of 58). It has not run on GitHub.
+
+## The third patch: the message after Submit, and the hints
+
+| | |
+| --- | --- |
+| File | `slice-patches/03-grab-the-graph-message-and-hints.patch` |
+| sha256 | `2350efb2d4fcd8e182b35696edcabd5c679458828e0ac5ad9848769e304542f7` |
+| Base | the second patch, tree `67c0fa12d035d2df4d79a93cf78ef80141c6c296` |
+| Tree after | `be671976e976723acd9f687b6b19af78461572ff` |
+
+Needed before the switch goes on. Audit ten found that the first patch left out the lab's message after Submit. The lab's hint panel was left out too. Both are back under the handles. With the switch off, the built app is still the same as the base commit's under `diff -r`.

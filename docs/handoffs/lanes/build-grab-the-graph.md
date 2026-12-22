@@ -27,7 +27,23 @@ Changed: `vite.config.js` (one import, one define), `src/tools/transformations/T
 
 New: `grabTheGraphSwitch.js`, `grabTheGraphModel.js` and `grab/GrabTheGraph.jsx` in `src/tools/transformations/`; two tests in `tests/platform/`; the browser check `tests/browser/grabTheGraph.mjs` with its page and two configs; the switch ledger's four records and notes.
 
-## Checks
+## The third patch, after audit ten
+
+Audit ten accepted the grading half of the first patch with the switch off, and found that the lab's message after Submit was missing with it on. The third patch, `slice-patches/03-grab-the-graph-message-and-hints.patch`, puts back that message and the lab's hint panel. The hint panel shows only where a question has no platform hint ladder; a source test holds it, and it was not opened in a browser.
+
+It also adds tests for two faults the audit planted that had stayed green: a vertex height off the half-unit grid, and a drag the browser cancels. The browser check's page told the question that every answer was wrong; it now passes on the lab's own result.
+
+Run on commit `4c26b48af`, which holds all three patches:
+
+| Check | Result |
+| --- | --- |
+| Full platform suite | 22,117 tests: 22,115 pass, 0 fail, 2 skipped (they need the emulator) |
+| Tools suite | 2,029 tests: 2,029 pass, 0 fail |
+| Off build against main's | no difference under `diff -r` |
+| Browser check, 1366x768 | 64 of 64 |
+| Lint, writing standard, first-load budget, switch ledger | pass |
+
+## Checks on the first patch
 
 Run on commit `ef04a7ccd`, whose tree is the patch's tree.
 
