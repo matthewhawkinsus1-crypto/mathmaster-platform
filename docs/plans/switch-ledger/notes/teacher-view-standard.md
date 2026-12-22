@@ -157,3 +157,12 @@ whole title (five lines at most). A screen still on its way says "Opening…"
 after half a second instead of staying blank. Printing leaves out the menu, the
 top bar and the skip link. A teacher with no class is told to ask the
 administrator, not "No classes meet today".
+
+## Patch 17: before there is a class
+
+From the first-hour review (rows 37, 38, 41 in part, and 44). A teacher with no
+class was told "1 student to check on" and saw five TEAMS tabs with a title and
+nothing under it. Home now says there are no classes yet, in the words approved
+for the classic alert, and gives a root administrator the button. Class grid,
+Attendance, Points & passes and the TEAMS tabs say it too. A class with no bell
+times is named on Home, with its page and the bell times one press away.

@@ -12,9 +12,11 @@
 {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+{"key":"b03d3e723d60766d","at":"+917","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
 {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
 {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
 {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+{"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
 {"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
 ]

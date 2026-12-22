@@ -896,6 +896,8 @@ export default function GradeTransferCenter({
   const listLoading = showsFiles && !listBuilt;
   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
   if (view && view !== 'files') lastTeamsFocus.current = view;
+  // Its link is for "this class": with no class there is none.
+  if (!authorizedClasses.length) onOpenFailureNotices = null;
   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
   const syncPanelElement = (
     <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
@@ -912,6 +914,7 @@ export default function GradeTransferCenter({
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
     </div>}
+    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes yet. This screen starts once you have one. Only an administrator can create a class.</p>}
     {view === 'files' && (
       <details className="tn-help">
         <summary>How this works</summary>

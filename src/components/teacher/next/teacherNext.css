@@ -446,3 +446,10 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
 @media print {
   .tn-rail, .tn-top, html[data-teacher-view='new'] .mm-skip-link { display: none !important; }
 }
+
+/* Home before a class, or its bell times, exist. */
+.tn-first {
+  display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; padding: 16px; text-align: left;
+  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
+}
+.tn-first > * { margin: 0; }

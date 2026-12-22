@@ -74,6 +74,13 @@ export const buildHomeDay = ({ classes = [], students = [], classSchedule = null
   };
 };
 
+/** The classes whose period has no bell time on any day: Home can never show one in session. */
+export const classesWithoutBells = ({ classes = [], classSchedule = null } = {}) => {
+  const days = [classSchedule, ...Object.values(classSchedule?.daySchedules || {}), ...Object.values(classSchedule?.modifiedSchedules || {})];
+  const timed = (period) => days.some((day) => { const bell = day?.periods?.[period]; return bell?.start && bell.end && bell.enabled !== false; });
+  return list(classes).filter((entry) => entry?.status !== 'archived' && !isTestClass(entry) && !timed(entry?.period));
+};
+
 /** The class Home shows as in session: the one the teacher chose if it is on, else the first one on. */
 export const classInSession = (day, activeClassId = null) => (
   day.inSession.find((entry) => entry.classId && entry.classId === activeClassId) || day.inSession[0] || null
@@ -161,8 +168,9 @@ export const NEEDS_YOU_KIND = Object.freeze({
   INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
 });
 
-/** The alerts Home counts and lists: the students on no roster have a line of their own there. */
-export const attentionRows = (queue) => list(queue).filter((alert) => alert.rule !== 'unplaceableStudents');
+/** The alerts Home counts and lists: the students on no roster have a line of their own there, and so has a teacher with no class. */
+const SAID_ON_HOME = ['unplaceableStudents', 'noClasses'];
+export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_HOME.includes(alert.rule));
 
 /*
  * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
@@ -361,7 +369,7 @@ export const buildHomeJobs = ({
     {
       id: 'class',
       label: 'Run class',
-      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : 'No more classes today',
+      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : day?.classes?.length ? 'No more classes today' : 'No class on the bell schedule today',
       hint: 'Attendance, live lesson, Warm-Ups, who is stuck',
       count: 0,
       target: current ? { live: true, classId: current.classId, classPeriod: current.classPeriod } : { tab: 'classesWorkspace', classId: next?.classId || null, classPeriod: next?.classPeriod || null },

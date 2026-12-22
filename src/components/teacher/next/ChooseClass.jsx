@@ -13,7 +13,7 @@ export default function ChooseClass({ classes = [], onSelectClass, children }) {
   const all = [...ordered.classes, ...ordered.testClasses];
   return (
     <>
-      <p className="tn-empty">{all.length ? children : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
+      <p className="tn-empty">{all.length ? children : 'No classes yet. Only an administrator can create one.'}</p>
       {all.length > 0 && (
         <div className="tw-row" role="group" aria-label="Choose a class">
           {all.map((entry) => (

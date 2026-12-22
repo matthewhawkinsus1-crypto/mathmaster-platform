@@ -31,18 +31,33 @@ test('a one-class screen offers the teacher\'s own classes in the top bar\'s ord
 
   for (const none of [[], [classes[1]]]) {
     const empty = mount(ChooseClass, { classes: none, onSelectClass: () => {}, children: 'Choose a class.' });
-    assert.match(text(empty.output), /ask your administrator to give you a class/);
+    assert.match(text(empty.output), /No classes yet\. Only an administrator can create one\./);
     assert.equal(findElement(empty.output, (node) => node.type === 'button'), null);
   }
 });
 
-test('Home says a day has no classes only to a teacher who has a class', async (t) => {
+test('a teacher with no class is told so, once, and only a root administrator is given the button', async (t) => {
   const loader = await startAppModuleLoader({ components: true });
   t.after(() => loader.close());
   const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
   const NewTeacherHome = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
-  const says = (classes) => text(mount(NewTeacherHome, { homeProps: { classes, nowValue: new Date(2026, 11, 12, 12).getTime() }, onOpenTab: () => {} }).output);
-  assert.match(says([]), /ask your administrator to give you a class/);
-  assert.doesNotMatch(says([]), /No classes meet today/);
-  assert.match(says([{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }]), /No classes meet today/);
+  const alert = { id: 'noClasses', rule: 'noClasses', kind: 'system', headline: 'No classes have been created yet', studentId: null };
+  const opened = [];
+  const home = (props) => mount(NewTeacherHome, { homeProps: { classes: [], needsAttention: [alert], nowValue: new Date(2026, 11, 9, 12).getTime(), onOpenAdministration: () => opened.push('admin'), ...props }, onOpenTab: (...args) => opened.push(args) }).output;
+  const plain = home({});
+  assert.match(text(plain), /No classes yet.*Only an administrator can create one\./);
+  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you/);
+  assert.equal(all(plain, (node) => node.type === 'button' && /Administration/.test(text(node))).length, 0);
+  all(home({ isRootAdmin: true }), (node) => node.type === 'button' && /Open Administration/.test(text(node)))[0].props.onClick();
+  assert.deepEqual(opened, ['admin']);
+
+  // A class with no bell times: named, with its page and the bell times one press away.
+  const classes = [{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }];
+  const unbelled = home({ classes, needsAttention: [], classSchedule: { version: 2, periods: {} } });
+  assert.match(text(unbelled), /no bell times yet/);
+  for (const name of ['Algebra II', 'Set bell times']) all(unbelled, (node) => node.type === 'button' && text(node).trim() === name)[0].props.onClick();
+  assert.deepEqual(opened.slice(1), [['classesWorkspace', { classId: 'c3', classPeriod: 'Period 3' }], ['classes']]);
+  const belled = home({ classes, needsAttention: [], classSchedule: { version: 2, daySchedules: { B: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' } } } } } });
+  assert.doesNotMatch(text(belled), /no bell times/, 'a class that does not meet today has bell times');
+  assert.match(text(belled), /No classes meet today/);
 });

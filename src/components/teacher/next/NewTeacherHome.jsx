@@ -25,7 +25,7 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
@@ -159,6 +159,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   }
 
   const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
+  // Not while a class is running: the class is what Home is for then.
+  const unbelled = current ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
   const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
   const lessons = current
@@ -183,6 +185,16 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
       </div>
 
+      {!hasClass && (
+        <section aria-labelledby="tn-no-class" className="tn-first">
+          <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
+          <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
+          {isRootAdmin && onOpenAdministration
+            ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
+            : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
+        </section>
+      )}
+
       {day.classes.length > 0 ? (
         <nav aria-label="Today's classes" className="tn-day">
           {day.classes.map((entry) => (
@@ -200,8 +212,20 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             </button>
           ))}
         </nav>
-      ) : (
-        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>{hasClass ? 'No classes meet today.' : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
+      ) : hasClass && unbelled.length < classes.length && (
+        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
+      )}
+
+      {unbelled.length > 0 && (
+        <section aria-label="Classes with no bell times" className="tn-first">
+          <p>{unbelled.length === 1 ? 'This class has' : 'These classes have'} no bell times yet, so Home cannot show {unbelled.length === 1 ? 'it' : 'them'} while {unbelled.length === 1 ? 'it meets' : 'they meet'}. Open a class for its students and its lessons.</p>
+          <div className="tw-row">
+            {unbelled.map((entry) => (
+              <button key={entry.classId} type="button" className="tw-chip" onClick={() => onOpenTab('classesWorkspace', { classId: entry.classId, classPeriod: entry.period || null })}>{entry.name || entry.period}</button>
+            ))}
+            <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('classes')}>Set bell times</button>
+          </div>
+        </section>
       )}
 
       {/* Home follows the bell, so it can run another class than the one chosen at the top: said, with the way to that one. */}
@@ -295,7 +319,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </section>
       )}
 
-      <section aria-label="Daily jobs" className="tn-jobs">
+      {hasClass && <section aria-label="Daily jobs" className="tn-jobs">
         {jobs.map((job) => (
           <button key={job.id} type="button" className="tn-job" data-job={job.id} onClick={() => follow(job.target)}>
             <span className="tn-job__label">
@@ -306,9 +330,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             <span className="tn-job__hint">{job.hint}</span>
           </button>
         ))}
-      </section>
+      </section>}
 
-      <section aria-labelledby="tn-needs" className="tn-needs">
+      {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
         <h3 id="tn-needs" className="tn-needs__title">
           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
@@ -355,7 +379,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           assignments={assignments}
           onOpenStudent={onOpenStudent}
         />}
-      </section>
+      </section>}
 
       {awardStudent && current?.classId && (
         <ClassPointsAwardDialog

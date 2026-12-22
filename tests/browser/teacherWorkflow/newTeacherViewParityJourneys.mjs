@@ -82,6 +82,30 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
+    await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
+    const home = await page.locator('main').innerText();
+    if (/to check on|No more classes|meet today/.test(home)) throw new Error(home);
+    await done('newcomer-home');
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.getByText('No classes yet. Only an administrator can create one.').waitFor({ timeout: WAIT });
+    await place(page, 'teams');
+    for (const name of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
+      await tab(page, name);
+      await page.getByRole('heading', { name, exact: true }).waitFor({ timeout: WAIT });
+      await page.getByText('No classes yet. This screen starts once you have one.').waitFor({ timeout: WAIT });
+    }
+    if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
+    await done('newcomer-teams');
+  }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
+  ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
+    const card = page.getByRole('region', { name: 'Classes with no bell times' });
+    await card.getByRole('button', { name: 'Algebra I — Period 5' }).waitFor({ timeout: WAIT });
+    await done('newcomer-bells');
+    await card.getByRole('button', { name: 'Set bell times' }).click();
+    await page.getByRole('heading', { name: /Bell Schedule/ }).first().waitFor({ timeout: WAIT });
+  }, BASE.replace(/\?.*/, '?reset=1&newcomer=bells')],
   ['firstHour', 'First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus', async (page, done) => {
     await place(page, 'grading');
     await tab(page, 'Class grid');
