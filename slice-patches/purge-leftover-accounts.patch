@@ -12,10 +12,10 @@ index 74bbf6f8f..33310da2c 100644
  
  ### D. The purge, on production (one day, on the owner's explicit yes)
 diff --git a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
-index a62175902..198a71ae4 100644
+index a62175902..22ce9d865 100644
 --- a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
 +++ b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
-@@ -103,11 +103,12 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
+@@ -103,14 +103,17 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
    --out <new-dir-scratch> --verify --plan <sha256 from 4a>
  ```
  
@@ -30,6 +30,95 @@ index a62175902..198a71ae4 100644
  
  A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
  
++**Beside a purge run by a tool that has no line 5,** count the accounts it leaves with `node scripts/count-leftover-accounts.mjs --project <id> --confirm-project <id> --district <district> --plan-out <the purge's --out> --plan <sha> [--out <new-dir>]`, from a checkout that has it. It reads only. Run it before the purge (accounts can still be tied to students) and again after.
++
+ **With several plans (one per class), check each plan right after its own run, before the next plan's run.** Line 4 compares collection sizes with the plan's own counts, so the other plans' deletions read as losses (KG23). If an earlier plan is checked later all the same, keep every plan's `--out` in one folder: `--verify` then counts the receipts beside it of the plans run since it was made (by their own planned deletions, and only if their dry-run files are the ones their runs recorded), names them under line 4, and still fails on a loss none of them explains. A receipt counts at its plan's deletions only if its run finished ("done"); any other counts only what it actually deleted; each plan counts once; and its plan file must be there, exactly as written.
+ 
+ **Line 4 is an honest-operator check, not proof against someone who can write the output folder.** Its counts come from files in that folder; whoever can write them can make it pass. What it catches is an accident (a plan run out of order, a folder moved, another district's record deleted by mistake). The proof that no record names a student is line 3, which reads the database.
+diff --git a/scripts/count-leftover-accounts.mjs b/scripts/count-leftover-accounts.mjs
+new file mode 100644
+index 000000000..a88c0d1f4
+--- /dev/null
++++ b/scripts/count-leftover-accounts.mjs
+@@ -0,0 +1,78 @@
++#!/usr/bin/env node
++/*
++ * COUNT the sign-in accounts a student purge leaves behind. READS ONLY: it deletes, disables and changes nothing.
++ *
++ * For a purge planned by scripts/purge-students.mjs, by either the tool that counts these itself or an older one:
++ * the plan file says which students, and this says which accounts of theirs the deletion rule does not reach
++ * (scripts/lib/studentPurgeLeftovers.mjs says which those are, and which it can never count).
++ *
++ *   node scripts/count-leftover-accounts.mjs --project <project-id> --confirm-project <project-id> \
++ *        --district <id> --plan-out <the purge's --out directory> --plan <the plan's sha256> [--out <new-directory>]
++ *
++ * --out writes the accounts' ids to a private file there (0600). Without it, counts only, and nothing is written.
++ *
++ * RUN IT BEFORE THE PURGE TOO, on the same plan: while the roster rows are there, an account can be tied to its
++ * student by the row's Google address or a combined record. A purge made without the count removes the rows, and such
++ * an account then shows only as "no owner on record".
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { decideBackend, keepOutputPrivate, openAccountsAndDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { reviewedPlan } from './lib/studentPurge.mjs';
++import { LEFTOVER_ACCOUNTS_FILE, findLeftoverAccounts } from './lib/studentPurgeLeftovers.mjs';
++
++const args = readArguments(process.argv.slice(2), { flags: [], values: ['--project', '--confirm-project', '--district', '--plan-out', '--plan', '--out'] });
++const project = args.values['--project'] ?? '';
++const district = args.values['--district'] ?? '';
++const out = args.values['--out'];
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!district) problems.push('--district <id> is needed, typed out.');
++if (!args.values['--plan-out']) problems.push('--plan-out <directory> is needed: the --out the purge was planned into.');
++if (!/^[0-9a-f]{64}$/.test(args.values['--plan'] ?? '')) problems.push('--plan <sha256> is needed, the plan\'s, typed back.');
++if (out && outputPlaceProblem(out)) problems.push(outputPlaceProblem(out));
++if (out && fs.existsSync(out) && fs.readdirSync(out).length) problems.push('--out is not empty: give a new directory.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/count-leftover-accounts.mjs.');
++  process.exit(2);
++}
++
++const decision = decideBackend({ project, services: ['firestore', 'auth'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++
++try {
++  const plan = reviewedPlan(args.values['--plan-out'], args.values['--plan']);
++  if (plan.project !== project || plan.district !== district) throw new Error(`the plan is for project ${plan.project}, district ${plan.district}`);
++  console.log(decision.notice);
++  const { db, auth } = openAccountsAndDatabase(project);
++  const plannedIds = plan.students.map((row) => row.studentId);
++  const found = await findLeftoverAccounts({ db, auth, district, plannedIds });
++  let rows = 0;
++  for (const id of plannedIds) {
++    // eslint-disable-next-line no-await-in-loop
++    if ((await db.collection('grades').doc(id).get()).exists) rows += 1;
++  }
++  console.log('COUNT (read only: no account or record was changed).');
++  console.log(`${plannedIds.length} planned student(s); ${rows} still have a roster record.`);
++  const kinds = (kind) => found.tied.filter((entry) => entry.kind === kind).length;
++  console.log(`Accounts the deletion does not reach: ${found.tied.length} tied to a planned student (${kinds('combinedRecord')} of a combined record, ${kinds('label')} labelled with their id, ${kinds('rosterAddress')} with their Google address); ${found.unowned.length} with no owner on record.`);
++  if (rows) console.log('Some rows are still there, so their own accounts, which the purge deletes, are not in these counts.');
++  if (rows < plannedIds.length) console.log('Where a row is gone, an account only its Google address tied to the student counts as "no owner".');
++  if (plan.scope.classId !== null || plan.scope.studentIdsFromFile) console.log('This plan is not the whole district: "no owner" includes accounts that are nothing to do with it.');
++  if (out) {
++    fs.mkdirSync(out, { recursive: true, mode: 0o700 });
++    fs.writeFileSync(path.join(out, LEFTOVER_ACCOUNTS_FILE), `${JSON.stringify({ planSha256: args.values['--plan'], ...found }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++    console.log(`Their ids are in ${path.join(out, LEFTOVER_ACCOUNTS_FILE)} (private).`);
++  }
++} catch (error) {
++  console.error(`Stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  process.exit(1);
++}
 diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
 index a6bd1699d..e813b6fa9 100644
 --- a/scripts/lib/studentPurge.mjs
@@ -351,7 +440,7 @@ index f0b1601f4..daf55788c 100644
      console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
      console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 3f9faa718..08868a348 100644
+index 3f9faa718..5e199d45e 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
 @@ -493,7 +493,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
@@ -390,7 +479,7 @@ index 3f9faa718..08868a348 100644
    assert.equal(lines[1].why, '1 of 2 planned student(s) still have a roster record and are not finished in the journal');
    assert.match(lines[2].why, /^the plan's scope now holds 1 student\(s\); the rule's dry run would delete \d+ in grades/);
    assert.match(lines[3].why, /^\d+ document\(s\) still name a planned student: /);
-@@ -945,6 +945,64 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
+@@ -945,6 +945,94 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
    assert.doesNotMatch(gone.stdout, /sha256 null/);
  });
  
@@ -452,9 +541,51 @@ index 3f9faa718..08868a348 100644
 +  assert.ok((await auth.getUser(studentAccount('zz-retired-1111'))).uid, 'it is not deleted');
 +});
 +
++test('33. the standalone count, beside a purge made without it: before the purge it ties accounts to students, after it they show as unowned; it writes only the list it was asked for', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'classroom.address@student.example.test' });
++  await auth.createUser({ uid: 'g-never-linked', email: 'classroom.address@student.example.test' });
++  await auth.createUser({ uid: 'g-the-teacher', email: TEACHER });
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  // As an older tool's plan folder: no leftover file.
++  fs.rmSync(path.join(out, 'student-purge-leftover-accounts.json'));
++  const count = (extra = []) => spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--plan-out', out, '--plan', sha, ...extra], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  const before = await everything();
++  const early = count();
++  assert.equal(early.status, 0, early.stdout + early.stderr);
++  assert.match(early.stdout, /2 planned student\(s\); 2 still have a roster record\./);
++  assert.match(early.stdout, /: 1 tied to a planned student \(.*1 with their Google address\); 0 with no owner on record\./);
++  assert.deepEqual(tracesIn(early.stdout + early.stderr), []);
++  assert.deepEqual(await everything(), before, 'read only');
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  const listed = path.join(scratch(), 'ids');
++  const late = count(['--out', listed]);
++  assert.equal(late.status, 0, late.stdout + late.stderr);
++  assert.match(late.stdout, /: 0 tied to a planned student .*; 1 with no owner on record\./);
++  assert.doesNotMatch(late.stdout, /g-never-linked|classroom\.address/);
++  const file = path.join(listed, 'student-purge-leftover-accounts.json');
++  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).unowned, [{ uid: 'g-never-linked' }]);
++  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
++  const wrong = spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--plan-out', out, '--plan', '0'.repeat(64)], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
++});
++
  test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
    await seedWorldWithoutTheKnownLeftover();
    // A clean plan first (no other district yet), to try the run and --verify against once one appears.
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8c3cb08ff..201729e7e 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -50,6 +50,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/profile-live-challenge-standings.mjs': 'emulator',
+   'scripts/purge-district-accounts.mjs': 'refuses',
+   'scripts/purge-district-data.mjs': 'refuses',
++  'scripts/count-leftover-accounts.mjs': 'refuses',
+   'scripts/purge-students.mjs': 'refuses',
+   // An offline dry run from the lesson file, which writes its report under
+   // recovery-reports/ (git-ignored) in this repository: not run here, so the
 diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
 index 1a4754ceb..c8683e6ed 100644
 --- a/tests/platform/studentPurge.test.mjs

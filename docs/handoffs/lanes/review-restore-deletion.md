@@ -1,5 +1,9 @@
 # Review: restore and deletion
 
+> **The live purge, two facts** (`purge-leftover-accounts.patch`): a plan made by the old tool **fails `--verify` line 5** under the new one, so re-plan; and a **whole-district** plan blocks on accounts with no owner on record until their exact number is acknowledged. If the purge runs on the old tool, do not mix them: count beside it with `scripts/count-leftover-accounts.mjs` (below).
+>
+> **Nobody runs `scripts/purge-district-accounts.mjs` for real** until the re-cut patch for finding 1 has passed audit four and is on `main`: the tool there now does not read an account's district label.
+
 **Lane:** `claude/lane-review-restore-deletion`, from `main` at `d9b7ad8b5`. 22 December 2026.
 **Question:** can the company (a) get a district's data back after a disaster, and (b) delete what it promises to delete, sign-in accounts included?
 
@@ -18,7 +22,7 @@
 | 5 | SERIOUS | A finished Live Challenge room keeps a deleted student's name; `--verify` does not see it | SHOWN |
 | 6 | SERIOUS | A combined (retired) second account survives a one-student deletion and a class purge | SHOWN |
 | 7 | SERIOUS | Sign-in accounts have no routine backup; teacher accounts have none at all | READ |
-| 8 | MINOR | A `linkedEmail` a teacher can write leads a deletion to an account with no directory entry (the worse case is fixed on `main`) | SHOWN (rules) / READ |
+| 8 | MINOR | A teacher can write an address that makes a later deletion remove an unlinked account's sign-in record | SHOWN (rules) / READ |
 | 9 | MINOR | After a partial failure the receipt calls a short account count exact | SHOWN |
 | 10 | MINOR | A district purge can orphan uploaded lesson PDFs in Storage | READ |
 | 11 | MINOR | The data map and the deletion's coverage test disagree with the code in places | SHOWN / READ |
@@ -101,8 +105,9 @@ Nothing else counts them either. The pre-purge account file keeps only `student:
 **Smallest fix.** A read-only report that lists sign-in accounts by what they are tied to (teacher directory, administrator, rostered student, nothing) and names the "nothing" ones in a private file, run before and after a purge and at contract end.
 
 **Patch (cut, not applied): `slice-patches/purge-leftover-accounts.patch`** (findings 4 and 6). The plan counts, and `--verify` fails on, sign-in accounts the deletion does not reach, unless `--acknowledge-leftover-accounts <n>` names the exact count. It deletes nothing. 
-- sha256 `712afccf57a08d0d3ee4197d34f7a2983ecb74ca0b5667612c98417882e4e6e1`. Applies to `main` at `dc3ce3280`; tree with it applied `3507501e01bcc1f0d20a11e18eb7ceddf4d32186`. `main` has since moved to `30508f5c2`; the patch still applies there, and was not re-run there.
-- On that tree: full `npm run test:platform` 22046 pass, 0 fail (full history); student-purge emulator suite 31 of 31; switch ledger and lint clean.
+- sha256 `c608e51ec87d0e33b78fd4b2dfacf9653466bb2efb3715820d5962d0b6e767be`. Applies to `main` at `c874fbe1d`; tree with it applied `6006bc9c5d48114ab99d84f7f10a76e675f4684f`.
+- On that tree: full `npm run test:platform` 22084 pass, 0 fail (full history); student-purge emulator suite 32 of 32; switch ledger and lint clean.
+- **Beside a purge run by the old tool:** the same patch adds `scripts/count-leftover-accounts.mjs`, a read-only count against the old plan and its sha256 (the new `--verify` would fail line 5 on an old plan, which is why this is separate). It works today only from a checkout with this patch. Run it **before** the purge and again after: once the roster rows are gone, an account that only its Google address tied to a student shows as "no owner on record". `--out` writes the ids to a private file. Emulator test 33; a planted fault (the planned ids not passed) turned it red.
 - Planted faults, each red: the staff guard, the teacher-address guard, the other-district label, the other-student guard, the retired-record district guard, the plan's record, and accepting any acknowledged number.
 - A whole-district plan already includes retired records, so there the rule deletes their accounts; the retired-half gap is in class and list purges.
 - `tests/platform/studentPurge.test.mjs` changed: the stand-in sign-in service gained `listUsers`, and expectations gained line 5.
@@ -129,9 +134,12 @@ room document afterwards: [{"id":"steadiest",...,"aliases":["Quillon Vantress"],
 
 **Also on the match result.** `liveChallengeMatchResults/{room}` keeps the same list with the name; the deletion filtered its standings and left it.
 
-**Patch (cut, not applied): `slice-patches/live-challenge-name-after-deletion.patch`** (server code, box (d) in the switch ledger). The deletion rewrites both documents, and `--verify` line 3 fails on a finished match that still names a player who is no longer in its standings. Names already left by earlier deletions are not rewritten: line 3 will find them, and nothing here repairs them. Second in the sequence:
-- sha256 `a89e8253549bbdf9ed637a97f462d75907f2e9c8c0f842d3b4fae13f96c06aa8`. Applies to `main` at `30508f5c2` **after** `purge-leftover-accounts.patch`; tree with both `2cf40da8eda2e4ae89a8640885c5dd5c7bbf23fc`.
-- On that tree: full `npm run test:platform` 22079 pass, 0 fail; student-deletion emulator 47 of 47; student-purge emulator 32 of 32; ledger and lint clean. A planted fault (the two documents left unchanged) turned both emulator suites red.
+**Patch (cut, not applied): `slice-patches/live-challenge-name-after-deletion.patch`** (server code, box (d) in the switch ledger). The deletion rewrites both documents, and `--verify` line 3 fails on a finished match that still names a player who is no longer in its standings. **Merge it after the live purge is verified, not before:** the purge runs on the commit it was rehearsed on.
+
+**Old names, and what a repair would be.** A whole-district purge does **not** remove finished rooms or match results: they are class-level documents, so the names of the purged pre-launch students stay in them, and the new line 3 will fail on them. A repair (not built) is a dry-run-first script that reads every `liveChallengeRooms` and `liveChallengeMatchResults` document and applies the same rewrite to each `recognitions` entry whose player key is no longer in that document's standings. Deleting those rooms and results instead is the owner's choice if the pre-launch matches are not worth keeping.
+
+Second in the sequence:
+Re-cut on `c874fbe1d` over the updated first patch; its full run is in progress. Numbers follow.
 
 ## 6. SERIOUS: a combined account's retired half survives
 
@@ -155,13 +163,17 @@ The admin screen's one-student deletion runs the same rule and has no `--verify`
 
 **Smallest fix.** Export accounts on the same schedule as the database backups, to a locked bucket with the same lifetime. (The file holds names, addresses and teachers' password hashes: it is a deletion-promise item too, and must expire.)
 
-## 8. MINOR: a stale address can delete an account that is not the student's (mostly fixed on `main`)
+## 8. MINOR: a teacher can write the address a later deletion acts on (for the rules lane)
 
-**Run, on `d9b7ad8b5`.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's Google account deleted.
-
-**Since then.** `main` at `30508f5c2` (commit `aa7812203`) skips an address whose directory entry names another student, and tests it (`tests/integration/rosterLinkDeletedStudent`). No patch from this lane.
-
-**What is left (READ, plus a rules run).** An address with **no** directory entry is still looked up and its account deleted. The rules let a teacher of record write `linkedEmail` from the browser (rules emulator, 22 December: on their own student's row and on a new row, both ALLOWED; the student refused). So a teacher can cause a later deletion to remove the account of somebody who never linked, was unlinked, or is not a student at all. A teacher record or the root administrator's address still protects. **Fix:** add `linkedEmail` to the fields no browser may write (a rules change, not patched).
+1. `firestore.rules` line 606, `serverOwnedIdentityFields()`, does not list `linkedEmail`; the `grades` update and create rules (from line 985) therefore let a teacher write it.
+2. Shown in the rules emulator: a teacher of record sets `grades/{own student}.linkedEmail` to any address, and creates a row holding one (both ALLOWED); a student is refused.
+3. Deleting that student (one-student button or purge tool: **same code**, `permanentlyDeleteStudent` through `studentDeletionBatch.js`) looks the address up and deletes the sign-in account it finds.
+4. `main` (`aa7812203`) already skips an address whose `studentDirectory` entry names another student; a teacher record, bootstrap teacher or root address is also skipped.
+5. What is deleted takes **all** of: the address is an existing Authentication account in this project; it has no `studentDirectory` entry and no teacher record; a teacher writes it; that row is then deleted.
+6. Who has such an account: anyone who ever pressed "Sign in with Google" here and was never linked (a student waiting, a parent, a staff member not yet added); a student a teacher unlinked (unlinking keeps the account); READ, not checked: a teacher whose directory record was removed.
+7. What is lost: the project's sign-in record, **not their Google account**. Signing in again makes a new one with a new uid.
+8. So MINOR: it needs a teacher's deliberate or mistaken write, and signing in repairs it. It would rank higher if anything that matters were kept under the old uid (not checked).
+9. **Fix (a rules change, left to the rules lane):** add `linkedEmail` to the fields no browser may write, keeping the server's writes. `src/` was not searched for a browser write that would break.
 
 ## 9. MINOR: "exact" count that is short
 
