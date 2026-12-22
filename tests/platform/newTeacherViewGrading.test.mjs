@@ -16,7 +16,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { actionQueue, classByStudentId, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
+import { actionQueue, classByStudentId, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
 import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
 import { WAITING_EVENT_KINDS, readWaiting } from '../../src/platform/teacher/nextView/waitingReads.js';
 import { waitingSources } from '../../src/platform/teacher/nextView/waitingModel.js';
@@ -502,4 +502,19 @@ test('parity: Home says who is on no class roster, and offers Administration onl
   assert.deepEqual(rowFor({ isRootAdmin: true }).target, { administration: true });
   assert.equal(rowFor({ students: students.slice(0, 2) }).title, '1 student is not on any class roster');
   assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
+});
+
+test('held Recoveries: the ones waiting for the teacher, by class, and none the teacher already decided', () => {
+  const hold = (more = {}) => ({ status: 'held', hold: { reason: 'needs-review', ...more } });
+  const classes = [{ classId: 'c1', name: 'Algebra I', period: '1st Period' }, { classId: 'c2', name: 'Algebra II', period: '2nd Period' }];
+  const assignments = [{ id: 'a1', title: 'Lines' }, { id: 'a2', title: 'Roots' }];
+  const students = [
+    { id: 's1', classId: 'c1', sectionRecoveryByAssignment: { a1: { warmup: hold(), dol: hold() }, a2: { dol: { status: 'completed', rawScore: 90 } } } },
+    { id: 's2', classId: 'c2', sectionRecoveryByAssignment: { a2: { dol: hold() }, gone: { dol: hold() } } },
+    { id: 's3', classId: 'c1', sectionRecoveryByAssignment: { a1: { dol: hold({ resolution: { action: 'issueReplacement' } }) } } },
+  ];
+  const rows = heldRecoveries({ students, assignments, classes });
+  assert.deepEqual(rows.map((row) => [row.studentId, row.assignmentTitle, row.work, row.className]), [['s1', 'Lines', 'Warm-Up and DOL', 'Algebra I'], ['s2', 'Roots', 'DOL', 'Algebra II']]);
+  assert.deepEqual(heldRecoveries({ students, assignments, classes, classId: 'c2' }).map((row) => [row.studentId, row.classId]), [['s2', 'c2']]);
+  assert.deepEqual(heldRecoveries({ students: [{ id: 's9', classId: 'c1' }], assignments, classes }), [], 'a roster summary has no records to read');
 });

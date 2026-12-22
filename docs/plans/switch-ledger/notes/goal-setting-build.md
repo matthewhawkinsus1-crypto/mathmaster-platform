@@ -387,3 +387,88 @@ Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `st
 | Target kept when the skill changes | changing the skill clears how far |
 | One panel for every student | the panel is one student's |
 | Aim worded from no level | Mastered is offered only where it can be reached, and once |
+
+
+## E3: the teacher's goal evidence page, from the Standards dashboard
+
+No server function is new or changed: the page asks E1's `getGoalEvidenceReport` and nothing else. It stores nothing.
+
+- **`TexasStandardsDashboard.jsx`** (b): a "Goals" button and the page, both inside a test of `globalThis.__STUDENT_GOALS__`. The
+  classes are the ones the dashboard already has, narrowed to those whose teacher of record is the signed-in teacher. No class
+  list of any other screen is touched.
+- **`goals/GoalEvidencePage.jsx`, `goalEvidenceModel.js`, `goalEvidenceService.js`** (b): new, reached only from there.
+- **`vite.config.js`**: the three added to E2's line about modules that run nothing when imported. (No ledger row: not `src/`.)
+
+**First load: nothing, on or off.** Off, every file of the whole browser build is identical to S1c's. On, every first-load file is identical but
+for the content hashes in file names (`studentGoalPanelFirstLoad.test.mjs`, both screens together).
+
+**The copy is built, not hidden.** It is an element of its own beside the app, drawn from `printedCopy()`, which holds only what the
+teacher chose; while the page shows a report, any print, the browser's own included, prints that and nothing else. So a print
+style cannot let a name through: with "No" chosen there is no name in it to let through. The rows carry no `studentId` at all.
+
+What it does that the plan left open:
+
+- **The page takes the dashboard's place** while it is open, with a Back button, so the dashboard's own percentages are not beside it.
+- **The students choice goes back to No after each print**, and with the class or the dates.
+- **With initials or names on a copy, every skill has its entry.** The floor of 3 is for copies without students.
+- **One small skill or ten, the copy says the same words**, with no count, code or level.
+- **A copy says "Unpublished assignments are not listed."**, the screen "Assignments you have unpublished are not listed.": a copy's reader
+  may be someone else.
+- **The dates on a copy carry the year.**
+
+**Turning goals on needs four things, not one:** `studentGoals` on for the district; `stampNewWrites` on; the caller's sign-in carrying its
+district, which only `issueDistrictClaim` gives; and the class record carrying the same district. Miss one and every goal function refuses.
+
+**An old browser prints too much.** What prints is held to the copy by the CSS `:has()` rule: a browser too old for it (Chrome before 105, August 2022)
+would print the whole page, students included.
+
+In a real browser, run by hand: `tests/browser/goalEvidencePage.mjs` prints real PDFs and reads them back; `tests/browser/goalJourney.mjs` takes
+one goal through both screens and the real functions on the Firestore emulator, with the real mastery trigger.
+
+Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`, `studentGoalPanelFold.test.mjs`,
+`studentGoalPanelFirstLoad.test.mjs`):
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| The button shown to root for another teacher's class | a teacher is offered their own classes only, root included |
+| A class with no teacher offered to someone with no address | a teacher is offered their own classes only, root included |
+| The page handed every class on the screen | the dashboard reaches the page only inside a test of the constant, for |
+| The button outside the fold | built with goals off, the Standards dashboard is exactly what it is wi; the dashboard reaches the page only inside a test of the constant, for |
+| The page outside the fold | built with goals off, the Standards dashboard is exactly what it is wi; the dashboard reaches the page only inside a test of the constant, for |
+| A name in the title | a copy with no choice made has no student on it; with initials or names chosen, the copy has those and still never a st; and 2 more |
+| The page title not put back | the students choice starts at No, is on the copy before any print, and |
+| The title not set for a print | the students choice starts at No, is on the copy before any print, and |
+| Students printed by default | the students choice starts at No, is on the copy before any print, and |
+| Students put on every copy | a copy with no choice made has no student on it; with initials or names chosen, the copy has those and still never a st; and 2 more |
+| Any other choice taken as names | with initials or names chosen, the copy has those and still never a st |
+| The choice kept after a print | the students choice starts at No, is on the copy before any print, and |
+| The choice kept when the dates change | changing the dates puts the students choice back to No, so names chos |
+| Names given for initials | with initials or names chosen, the copy has those and still never a st |
+| A nameless student named by id | with initials or names chosen, the copy has those and still never a st; the page shows the report as the server gave it, says it is not a rati |
+| The student id left in a row | with initials or names chosen, the copy has those and still never a st |
+| The floor at 2 | on a copy without students, a skill fewer than 3 chose has no entry, l |
+| The floor removed | on a copy without students, a skill fewer than 3 chose has no entry, l |
+| The small skills named | on a copy without students, a skill fewer than 3 chose has no entry, l |
+| The small skills not said | on a copy without students, a skill fewer than 3 chose has no entry, l |
+| "not a rating" off the screen | the page shows the report as the server gave it, says it is not a rati |
+| "not a rating" off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
+| The T-TESS line off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit; the page shows the report as the server gave it, says it is not a rati |
+| The T-TESS line on the screen | the page shows the report as the server gave it, says it is not a rati |
+| The T-TESS line worded differently | both "not a rating" lines and the one T-TESS line are on the copy, wit |
+| Totals shown past the limit | a level the history no longer keeps, and each limit, is said plainly |
+| A limit not said | a level the history no longer keeps, and each limit, is said plainly |
+| "I" said about an assignment | no assignment is described with "I" |
+| Created said as opened | no assignment is described with "I" |
+| One class shown for another | each class has a report component of its own |
+| A late answer shown | changing the dates takes the old report away, screen and copy, until t |
+| The old report left up while another loads | changing the dates takes the old report away, screen and copy, until t |
+| A failure asked for again by itself | dates are asked for as chosen |
+| A refusal offers Try again | dates are asked for as chosen |
+| The dates not sent | dates are asked for as chosen |
+| The notes left off the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
+| Unpublished not said | the page shows the report as the server gave it, says it is not a rati |
+| "you" on the copy | both "not a rating" lines and the one T-TESS line are on the copy, wit |
+| A percentage shown | both "not a rating" lines and the one T-TESS line are on the copy, wit; the page shows the report as the server gave it, says it is not a rati |
+| A level no longer on record hidden | a level the history no longer keeps, and each limit, is said plainly |
+| A combined goal has no words | with initials or names chosen, the copy has those and still never a st |
+| The page modules not marked | built with goals off, the Standards dashboard is exactly what it is wi |

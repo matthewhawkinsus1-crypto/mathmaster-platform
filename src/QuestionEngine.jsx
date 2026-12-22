@@ -1688,8 +1688,25 @@ function QuestionEngineBody({
     }
   };
 
+  /*
+   * SUBMIT SENDS THE ANSWER ON SCREEN.
+   *
+   * MathLive reports a key from a timer, and the report reaches `answerState`
+   * a render and an effect later. On a stalled page a submit overtook both:
+   * over an earlier complete answer it sent that one, the box showing the new
+   * (chromebook-day review, finding 1). So a submit first waits for the
+   * reports already on their way (the timer), then until `answerState` has
+   * held still for two renders (a composed question's stages report through
+   * two effects), and only then acts, on what is there.
+   */
+  const [submitSettling, setSubmitSettling] = useState(null);
+  const submitSettledRef = useRef(false);
   const handleSubmit = async () => {
     if (!answerState.isComplete || submitting || locked || pausedByAnotherTab) return;
+    if (!submitSettledRef.current) {
+      window.setTimeout(() => setSubmitSettling((current) => current || { seen: null, still: 0, turns: 0 }), 0);
+      return;
+    }
     // Resubmitting what the device could not queue is not "the same answer
     // again": no try was used on it.
     if (sameIncorrectResponse && isMultipart && !isSubmissionNotQueued(feedback)) {
@@ -1698,6 +1715,19 @@ function QuestionEngineBody({
     }
     await performSubmit();
   };
+
+  useEffect(() => {
+    if (!submitSettling) return;
+    const still = submitSettling.seen === answerState ? submitSettling.still + 1 : 0;
+    if (still < 2 && submitSettling.turns < 20) {
+      setSubmitSettling({ seen: answerState, still, turns: submitSettling.turns + 1 });
+      return;
+    }
+    setSubmitSettling(null);
+    submitSettledRef.current = true;
+    void handleSubmit();
+    submitSettledRef.current = false;
+  }, [submitSettling]);
 
   // Submit by itself when asked (autoSubmitWhenSolved): a step algebra round only,
   // on a positive verdict, once per finished piece of work, after a short visible

@@ -65,3 +65,53 @@ Rules in `teacherNext.css` only, each under `html[data-teacher-view='new']`,
 which the classic view never sets. No component changes. On a phone every
 button, chooser and fold is at least 32 px high; the lesson strip draws the
 same rows and buttons with lines in place of boxes.
+
+## Patch 6: TEAMS → Routes & make-ups, one line a lesson
+
+`TeamsRoutingScreen.jsx` takes `byLine`, which its card sets only on the new
+view's Routes & make-ups tab (`focus === 'routes'`; Grade Export's is null).
+The lines, the controls and every save are the ones it had; the new
+`RoutesList.jsx` finds and folds them. Tests: `newTeacherViewRoutes.test.mjs`
+and the journey `routes`.
+
+## Patch 7: TEAMS → Files (CSV)
+
+Only on the new view's Files tab (`view === 'files'`) the screen reads each
+class's sync state (the answer Home's card keeps for a minute), and a lesson never
+exported that the sync has in TEAMS is its own group and says so. The other
+sync tabs no longer say "Loading your classes' grades…": they list no lesson.
+The list is still built in the background there, because the sync's tools are
+drawn from it. In Grade Export (no view) nothing is read and nothing changes.
+Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
+
+## Patch 8: Grading → To review lists held Recoveries
+
+From the students' own records, once they are here, by the rule the grade
+export holds a grade with (`recoveryHoldFor`). Nothing new is read and nothing
+is saved. "Open work" is the queue's own hand-off to the gradebook, where the
+decision is made. Tests: `newTeacherViewGrading.test.mjs` and the journey
+`held`.
+
+## Patch 9: Home says who needs a check, and why
+
+"See who" opens the classic Home's own list (`NeedsAttentionQueue.jsx`) under
+its line. It used to open the Students screen, which gives no reasons. Names stay behind a
+press: Home is often on the projector. The count is of students, not alerts,
+and the students on no roster, who have their own line, are not counted twice.
+The classic list loses an unused option and two needless steps, to pay for its
+export; it draws the same. Tests: `newTeacherView.test.mjs` and the journey
+`attention`.
+
+## Patch 10: Gradebook rows, Tests and Mastery, tidied
+
+Styles only, in `teacherNext.css`, for the new view. The usual gradebook row at
+1366 wide is about half its height (a student part-way through still has the
+grade explained in words, and that row is taller). Tests and Mastery read from
+the left, and their bare controls look like the view's own. `data-screen` on
+those two screens is what the styles find; nothing else reads it, and the
+classic view draws the same. Journey: `tidy`.
+
+## Patch 11: the harness at the plan's full load
+
+Test data only. `&gradeExport=scale&load=full` is 8 classes, 170 students and
+110 lessons, and `teacherViewMeasure.mjs --full-load` measures both views on it.

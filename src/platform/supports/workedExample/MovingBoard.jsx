@@ -61,6 +61,8 @@ export function useMovingExample({ slides, position, forward, asking }) {
     const plays = forward && !asking && !noMotion && last > 0;
     now = { position, asking, beat: plays ? 0 : last, moving: plays };
     setDrawn(now);
+    // Back is the student taking over: Play stops, or it would go forward again.
+    if (!forward && playing) setPlaying(false);
   }
   return {
     offered: slides.some((slide) => slide.board?.stage),
@@ -203,7 +205,6 @@ export function MovingBoard({ MathText, slide, moving, Figure }) {
 
 const option = { display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 };
 
-/** Play, Pause, watch again, and what a student may turn off. It also keeps the time: one timer, and only while something plays. */
 /** Play or Pause, in the bar with Back and Next so it is always in view; it keeps the one timer. */
 export function MovingPlay({ moving, slides, onNext, onRestart, buttonStyle }) {
   const { at, beat, last, playing, asking, slow, noMotion, moving: stepMoving } = moving;

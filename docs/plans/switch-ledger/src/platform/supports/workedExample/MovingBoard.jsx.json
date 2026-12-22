@@ -1,3 +1,3 @@
 [
-{"key":"6efc6cfa0201a53f","at":"+1,263 (added)","box":"b","what":"Moving explanations, a graph (switch off): +import { useEffect, useRef, useState } from 'react';"}
+{"key":"6bf16b7544c199b0","at":"+1,264 (added)","box":"b","what":"Moving explanations, Back stops Play (switch off): +import { useEffect, useRef, useState } from 'react';"}
 ]

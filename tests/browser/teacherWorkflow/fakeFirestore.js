@@ -106,6 +106,7 @@ const fingerprints = new Map();
 const versions = new Map();
 const put = (path, data) => {
   store.set(path, data);
+  unsaved.add(path);
   const fingerprint = JSON.stringify(serialize(data));
   if (fingerprints.get(path) === fingerprint) return;
   fingerprints.set(path, fingerprint);
@@ -114,6 +115,7 @@ const put = (path, data) => {
 const remove = (path) => {
   if (!store.has(path)) return;
   store.delete(path);
+  unsaved.add(path);
   fingerprints.delete(path);
   versions.set(path, (versions.get(path) || 0) + 1);
 };
@@ -231,8 +233,35 @@ export const recordHarnessCallable = (name, responseBytes = null) => {
 // teacher's load to localStorage on every change is the harness's cost, not the
 // app's, and gradeExportPerfProbe.mjs times the app.
 const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale';
+// The preview's school (`&states=1`) is one school in every tab: what another tab saved is taken in before this one
+// saves, and as soon as it is saved, so a Live Challenge can be watched and played side by side. Every other page
+// keeps the copy it opened.
+const sharedByTabs = new URLSearchParams(window.location.search).get('states') === '1';
+const unsaved = new Set();
+let lastSaved = null;
+const takeOtherTabs = () => {
+  if (!sharedByTabs) return false;
+  let saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { return false; }
+  if (!saved || saved === lastSaved) return false;
+  lastSaved = saved;
+  const theirs = new Map(JSON.parse(saved));
+  const mine = [...unsaved];
+  [...store.keys()].forEach((path) => { if (!theirs.has(path) && !unsaved.has(path)) remove(path); });
+  theirs.forEach((data, path) => { if (!unsaved.has(path)) put(path, revive(data)); });
+  unsaved.clear();
+  mine.forEach((path) => unsaved.add(path));
+  return true;
+};
 const persist = () => {
   if (volatile) return;
+  if (sharedByTabs) {
+    takeOtherTabs();
+    unsaved.clear();
+    lastSaved = JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]));
+    try { localStorage.setItem(STORAGE_KEY, lastSaved); } catch (error) { console.warn('The demo school is too big to share between tabs.', error); }
+    return;
+  }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]))); } catch { /* quota: harness only */ }
 };
 // `?questions=matrices`, `?questions=dividing` (PH10, PH06) and
@@ -252,8 +281,8 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
       : requestedLesson === 'staar' ? await import('./staarLesson.js')
         // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
         : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js')
-        // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
-        : requestedLesson === 'moving' ? await import('./movingNotesLesson.js') : null;
+          // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
+          : requestedLesson === 'moving' ? await import('./movingNotesLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
@@ -283,6 +312,8 @@ const loadOrSeed = () => {
   versions.clear();
   if (saved) {
     JSON.parse(saved).forEach(([path, data]) => put(path, revive(data)));
+    unsaved.clear();
+    lastSaved = saved;
     return;
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
@@ -291,6 +322,8 @@ const loadOrSeed = () => {
   if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
   if (demoSchoolStates) demoSchoolStates.addDemoSchoolStates({ fixture, now: Date.now(), moving: movingLesson });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
+  // Started fresh: nothing of the school saved before is taken in.
+  try { lastSaved = localStorage.getItem(STORAGE_KEY); } catch { /* the page keeps its own copy */ }
   persist();
 };
 loadOrSeed();
@@ -710,6 +743,9 @@ export const harnessStore = {
   // "device" (browser context) saved to the server into another device's
   // already-open page, Timestamps intact.
   exportDoc: (path) => (store.has(path) ? serialize(store.get(path)) : null),
+  // The preview's Live Challenge (previewFunctions.js): several documents as stored, in one save, and what other tabs saved.
+  importDocs: (docs) => { Object.entries(docs).forEach(([path, data]) => { if (data) put(path, revive(data)); else remove(path); }); notify(); },
+  takeOtherTabs: () => { if (takeOtherTabs()) listeners.forEach((listener) => listener.emit()); },
   importDoc: (path, data) => { if (data) put(path, revive(data)); else remove(path); notify(); },
   // The device's connection, as the draft journeys switch it (see draftNetwork).
   // `announce: false` is the server becoming reachable (or not) without the
@@ -729,6 +765,7 @@ export const harnessStore = {
   },
 };
 if (typeof window !== 'undefined') window.__mmHarnessStore = harnessStore;
+if (sharedByTabs) window.addEventListener('storage', (event) => { if (event.key === STORAGE_KEY) harnessStore.takeOtherTabs(); });
 
 // Live presence needs heartbeats to stay "online". The fixture marks which
 // students are simulated as working; keep their heartbeat fresh.

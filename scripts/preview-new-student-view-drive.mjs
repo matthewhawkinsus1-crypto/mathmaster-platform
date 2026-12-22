@@ -13,9 +13,10 @@
  */
 import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PREVIEW_STUDENTS, studentQuery, teacherQuery } from './lib/demoSchoolPreviewPage.mjs';
+import { PREVIEW_CLASSMATE, PREVIEW_STUDENTS, studentQuery, teacherQuery } from './lib/demoSchoolPreviewPage.mjs';
 import { DEMO_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchool.js';
 import { STATES_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchoolStates.js';
 import { balancedMove, cancelFactor, cancelTerm, settle, simplifySide } from '../tests/browser/stepAlgebraDriver.mjs';
@@ -25,7 +26,7 @@ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:8080';
 const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 const shots = path.resolve(root, process.argv.find((entry) => entry.startsWith('--shots='))?.slice(8) || 'docs/preview');
 fs.mkdirSync(shots, { recursive: true });
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
 const SIZES = [['laptop', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]];
@@ -192,10 +193,75 @@ others.push(run('The first hour', async () => {
   await look(teacher, 'laptop-first-hour-4-gradebook');
   await go('Grading', 'Mastery');
   await look(teacher, 'laptop-first-hour-5-mastery');
-  await go('Class', 'Live Challenge');
-  await look(teacher, 'laptop-first-hour-6-live-challenge');
+  await teacher.getByRole('button', { name: 'Goals' }).or(teacher.getByRole('tab', { name: 'Goals' })).filter({ visible: true }).first().click();
+  await teacher.getByText('goals students chose for themselves', { exact: false }).first().waitFor();
+  await look(teacher, 'laptop-first-hour-6-goals');
   await context.close();
 }));
+
+// The start page's step 4: one game, in three tabs of one browser, to the podium and the report. After the others:
+// its rounds are timed, and a machine busy with ten schools at once would miss them.
+const playAGame = () => run('A Live Challenge', async () => {
+  const context = await newSession(SIZES[0][1]);
+  const front = await context.newPage();
+  await front.goto(`${ORIGIN}/`);
+  const [teacher] = await Promise.all([context.waitForEvent('page'), front.getByRole('link', { name: 'Start fresh' }).click()]);
+  teacher.problems = [];
+  teacher.setDefaultTimeout(20000);
+  teacher.on('pageerror', (error) => teacher.problems.push(String(error).slice(0, 200)));
+  await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
+  await teacher.locator('nav').getByText('Class', { exact: true }).filter({ visible: true }).first().click();
+  await teacher.getByRole('tab', { name: 'Live Challenge' }).or(teacher.getByRole('link', { name: 'Live Challenge', exact: true }))
+    .or(teacher.getByRole('button', { name: 'Live Challenge', exact: true })).first().click();
+  const choose = (label) => teacher.locator('main select').filter({ has: teacher.locator('option', { hasText: label }) }).first().selectOption({ label });
+  await choose('Algebra I — Period 1 · Period 1');
+  await choose('Typed and chosen answers only');
+  await choose('Full standings');
+  await look(teacher, 'laptop-live-challenge-1-set-up');
+  await teacher.getByRole('button', { name: 'Create Lobby' }).click();
+  await teacher.getByRole('button', { name: 'Projector View' }).click();
+  const players = [];
+  for (const { id } of [PREVIEW_STUDENTS[0], PREVIEW_CLASSMATE]) {
+    const player = await open(context, studentQuery(id, 'new'), `${FRAME}:visible`);
+    await player.getByRole('button', { name: 'Enter the lobby' }).click();
+    await player.getByText('Waiting for your teacher to start.').waitFor();
+    players.push(player);
+  }
+  await teacher.getByText('students ready').waitFor();
+  await settle(teacher, 800);
+  await look(teacher, 'laptop-live-challenge-2-projector-lobby');
+  await teacher.getByRole('button', { name: 'Start Challenge' }).click();
+  const lock = (player) => player.getByRole('button', { name: 'Lock In Answer' });
+  await lock(players[0]).waitFor();
+  if (await players[1].getByText('open in another tab').count()) throw new Error('Two players in one browser are taken for one student.');
+  await look(players[0], 'laptop-live-challenge-3-devon-plays');
+  await look(teacher, 'laptop-live-challenge-4-projector-round');
+  for (const player of players) {
+    const choices = player.locator('main input[type=radio]:visible, main [role=radio]:visible');
+    if (await choices.count()) await choices.first().click();
+    const boxes = player.locator('main math-field:visible, main input[type=text]:visible, main select:visible');
+    for (let index = 0; index < await boxes.count(); index += 1) {
+      const box = boxes.nth(index);
+      if (await box.evaluate((element) => element.tagName === 'SELECT')) await box.selectOption({ index: 1 });
+      else { await box.click(); await player.keyboard.type('3'); }
+    }
+    await lock(player).click();
+  }
+  await teacher.getByRole('button', { name: 'Next Round' }).waitFor();
+  await settle(teacher, 800);
+  await look(teacher, 'laptop-live-challenge-5-projector-answer');
+  await teacher.getByRole('button', { name: 'End Game' }).click();
+  await teacher.getByRole('dialog').getByRole('button').last().click();
+  await teacher.getByText('Final Podium').waitFor();
+  await players[0].getByText('CHALLENGE COMPLETE', { exact: false }).first().waitFor();
+  await settle(teacher, 3500);
+  await look(teacher, 'laptop-live-challenge-6-podium');
+  await teacher.getByRole('button', { name: 'Exit Projector View' }).click();
+  await teacher.getByText('The report is ready', { exact: false }).first().waitFor();
+  await teacher.getByText('After the game').last().scrollIntoViewIfNeeded();
+  await look(teacher, 'laptop-live-challenge-7-report');
+  await context.close();
+});
 
 await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
   const context = await newSession(options);
@@ -247,6 +313,7 @@ await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDE
   await context.close();
 })))));
 
+await playAGame();
 await browser.close();
 if (outside.size) failures.push(`asked something of another machine: ${[...outside].join(', ')}`);
 if (failures.length) {

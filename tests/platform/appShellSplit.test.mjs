@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { posix } from 'node:path';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 import { appFactoryPaths, appFactorySource, appHookPaths, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -87,7 +88,8 @@ test('every moved helper, scope table and lazy screen is imported by App and dec
 });
 
 test('every screen in lazyScreens.js is a lazy import, so none joins the first load', () => {
-  const screens = read('src/app/lazyScreens.js');
+  // As the build ships it: a place the new student view draws in its box is chosen in a fold, whose off side is held to this rule.
+  const screens = asShipped(read('src/app/lazyScreens.js'));
   const declarations = [...screens.matchAll(/^export const ([A-Za-z0-9]+) = (.*)$/gm)];
   assert.ok(declarations.length >= 30);
   for (const [, name, value] of declarations) {
@@ -111,6 +113,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
     './shell/screenChange.js',
     // The new student view's place for a screen (slice 3): draws one lazy screen or today's, and is dropped with NEW_STUDENT_VIEW off.
     './student/next/studentNextScreen.js',
+    // How a place that stays today's screen gets its box (slice 6), dropped the same way.
+    './student/next/studentPlaceLoad.js',
   ], 'lazyScreens.js imports a screen eagerly');
 });
 

@@ -1,0 +1,79 @@
+/*
+ * THE NEW LOOK OF MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS (the
+ * build's slice 6). Loaded only with src/app/student/next/StudentPlace.jsx, a
+ * later file fetched on a device opted in while the build's switch is on.
+ *
+ * The screens are today's, so their looks are mostly written on their elements
+ * (hence !important), and every rule sits inside `.svp`, the box drawn around
+ * them only in the new view, and only while the frame is drawn. A secure Test
+ * in progress has no frame, so none of this reaches it.
+ * Colours are the theme's tokens only.
+ *
+ * While the frame draws no Up button (it failed, or this level is not one it
+ * takes over) today's own Back button stays in view.
+ */
+
+/* ------------------------------------------------------------ Every place */
+html[data-student-frame='drawn'] .svp { box-sizing: border-box; min-width: 0; color: var(--mm-text); text-align: left; }
+html[data-student-frame='drawn'] .svp :is(h1, h2, h3) { letter-spacing: normal !important; }
+/* The place's name is in the top bar. The page's own heading stays for a screen reader, and takes the focus as it does today. */
+[data-student-frame-slot]:has(> .sv-top) :is(.svp--rewards .rw-header, .svp--tests > div > main > header h1, .svp--path > div > header:has(> div > nav) > div:first-child) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+html[data-student-frame='drawn'] .svp :is(h1, h2):focus:not(:focus-visible) { outline: none; }
+
+/* One way out: the top bar's, while it draws one and is in view. */
+html:not([data-question-layout='phone'], [data-question-full]) [data-student-frame-slot]:has(> .sv-top button[data-student-up]) .svp [data-place-exit] { display: none !important; }
+
+/* ------------------------------------------------------------ My Path */
+html[data-student-frame='drawn'] .svp--path > div { min-height: 0 !important; background: transparent !important; }
+html[data-student-frame='drawn'] .svp--path > div > header:has(> div > nav) { position: relative; justify-content: flex-start !important; min-height: 0 !important; padding: 0 20px !important; }
+html[data-student-frame='drawn'] .svp--path > div > header:has(> div > nav) > div:last-child { align-items: flex-start !important; }
+html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] { flex-wrap: wrap; gap: 4px !important; }
+html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] > button { padding: 10px 12px 7px !important; font-size: calc(14 * var(--mm-px)); font-weight: 800 !important; }
+html[data-student-frame='drawn'] .svp--path nav[aria-label='My Math Path navigation'] > button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
+html[data-student-frame='drawn'] .svp--path > div > main > div { max-width: 1240px !important; padding-inline: 20px !important; }
+
+/* The week's sessions two across on a laptop, so the whole week is on one screen. */
+html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) > li > div { box-sizing: border-box; height: 100%; align-content: start; }
+
+/* ------------------------------------------------------------ Recovery */
+html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] { max-width: 1240px !important; padding: 12px 20px 28px !important; gap: 12px !important; }
+html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] > header { justify-content: flex-start !important; align-items: center !important; }
+html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] h1 { font-size: calc(20 * var(--mm-px)) !important; font-weight: 800; line-height: 1.25; }
+html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner]:is([data-recovery-runner='complete'], [data-recovery-runner='held'], [data-recovery-runner='closed']) { max-width: 760px !important; }
+html[data-student-frame='drawn'] .svp--recovery nav[aria-label='Recovery questions'] > button { min-width: 44px !important; min-height: 40px; }
+html[data-student-frame='drawn'] .svp--recovery :is(button):focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+
+/* ------------------------------------------------------------ An open question (the question frame, studentQuestion.css) */
+/* That sheet lays out the question itself. Its sticky columns stop below the top bar: there is no pinned strip here. */
+html[data-student-frame='drawn'][data-question-layout]:has(.svp) { --mm-sticky-task-top: calc(var(--sv-stack-height, 56px) + 12px); }
+html[data-student-frame='drawn'][data-question-full]:has(.svp) { --mm-sticky-task-top: 12px; }
+html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-place-question] { max-width: none !important; padding: 12px 16px 20px !important; }
+
+/* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */
+html[data-student-frame='drawn'] .svp [data-place-question='one'] .sv-q-dock[aria-label] { display: none; }
+/* A Recovery's title and its question numbers share one line, so the question starts higher. */
+html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] { display: flex !important; flex-wrap: wrap; align-items: center; }
+html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > * { order: 1; flex: 1 0 100%; box-sizing: border-box; min-width: 0; }
+html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > :is(header, nav, nav + p) { order: 0; flex: 0 1 auto; }
+html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > header { flex: 1 1 0; }
+/* The phone's dock has Previous and Next: not twice. */
+html[data-student-frame='drawn'][data-question-layout='phone'] .svp--recovery [data-recovery-runner='assessment']:has(.sv-q-dock[aria-label]) > div:last-child > div:first-child { display: none !important; }
+
+/* ------------------------------------------------------------ Test Cycle */
+html[data-student-frame='drawn'] .svp--testCycle [data-test-cycle-stage] { text-align: left; }
+
+/* ------------------------------------------------------------ Tests */
+html[data-student-frame='drawn'] .svp--tests > div:has(> main > header) { min-height: 0 !important; padding: 16px 20px 32px !important; background: transparent !important; }
+html[data-student-frame='drawn'] .svp--tests > div > main { max-width: 1240px !important; }
+html[data-student-frame='drawn'] .svp--tests > div > main > header p { font-size: calc(14 * var(--mm-px)); margin-bottom: 14px !important; }
+html[data-student-frame='drawn'] .svp--tests section[aria-labelledby] > div:not(:first-child) { border: 1px solid var(--mm-border-soft); }
+html[data-student-frame='drawn'] .svp--tests h2 { font-weight: 800; }
+
+/* ------------------------------------------------------------ Rewards */
+html[data-student-frame='drawn'] .svp--rewards .rw-page { min-height: 0; padding: 16px 20px 32px; background: transparent; font-family: inherit; }
+html[data-student-frame='drawn'] .svp--rewards .rw-page__inner { max-width: 1240px; gap: 14px; position: relative; }
+html[data-student-frame='drawn'] .svp--rewards .rw-card { border-width: 1px; border-radius: 12px; padding: 14px 16px; }
+html[data-student-frame='drawn'] .svp--rewards .rw-card h2 { font-size: calc(16 * var(--mm-px)); font-weight: 800; }

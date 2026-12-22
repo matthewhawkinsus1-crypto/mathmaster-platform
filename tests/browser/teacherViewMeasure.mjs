@@ -9,7 +9,9 @@
  * saves a screenshot of each, light and dark, at 1366x768 and 390x844.
  *
  *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
- *   node tests/browser/teacherViewMeasure.mjs [--shots <dir>]
+ *   node tests/browser/teacherViewMeasure.mjs [--shots <dir>] [--full-load]
+ *
+ * --full-load is the plan's own size: 8 classes, 170 students, 110 lessons.
  *
  * It measures and reports; it asserts nothing, so it is not a CI gate.
  */
@@ -20,7 +22,7 @@ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const ORIGIN = `http://127.0.0.1:${process.env.TEACHER_HARNESS_PORT || 5188}`;
-const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1`;
+const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1${process.argv.includes('--full-load') ? '&load=full' : ''}`;
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 const shotsAt = process.argv.indexOf('--shots');
 const shotsDir = shotsAt > 0 ? path.resolve(process.argv[shotsAt + 1]) : null;

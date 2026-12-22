@@ -55,6 +55,11 @@ const mounted = async (run, { phone = false } = {}) => {
 };
 const load = async (name) => (await server.ssrLoadModule(`/src/components/student/next/${name}.jsx`)).default;
 const week = buildScreens();
+// The one choice every new screen reads (studentGradeHidden.js), as pressing "Hide grade" anywhere makes it.
+const hideGrades = async (hidden, studentId = STUDENT_ID) => {
+  const { setGradesHidden } = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
+  await React.act(async () => { setGradesHidden(studentId, hidden); });
+};
 const nextFor = (held = 1) => {
   const asked = [];
   return {
@@ -132,10 +137,29 @@ test('the assignment page: Continue lands on the "Today" rule\'s question, and h
       assert.deepEqual(calls, [['actionable', 1]]);
       const { displayGrade } = props.entry;
       assert.ok(container.textContent.includes(`${displayGrade}%`));
-      await draw(React.createElement(Page, { ...props, next: { ...nextFor(), gradesHidden: true } }));
+      await hideGrades(true);
       for (const cell of find(container, has('data-next-grade', 'number'))) assert.doesNotMatch(cell.textContent, /\d/);
       assert.ok(!container.textContent.includes(`${displayGrade}%`));
       assert.match(container.textContent, /grade hidden/);
+      await hideGrades(false);
+    }, { phone });
+  }
+});
+
+test('the list: a grade hidden anywhere is hidden on every tab, and only for the student who hid it', async () => {
+  const List = await load('StudentNextAssignments');
+  for (const phone of [false, true]) {
+    await mounted(async ({ container, draw }) => {
+      await draw(React.createElement(List, { dashboard: { ...week.dashboard, nowValue: NOW }, gradeCenter: week.gradeCenter, studentId: 'hide', next: nextFor() }));
+      const numbers = () => find(container, has('data-next-grade', 'number')).map((cell) => cell.textContent);
+      const shown = numbers();
+      assert.ok(shown.length > 0 && shown.every((text) => /\d%/.test(text)));
+      await hideGrades(true, 'another-student');
+      assert.deepEqual(numbers(), shown);
+      await hideGrades(true);
+      assert.ok(numbers().every((text) => !/\d/.test(text)));
+      await hideGrades(false);
+      assert.deepEqual(numbers(), shown);
     }, { phone });
   }
 });
@@ -150,13 +174,15 @@ test('while the teacher holds the grade no score is on the page, hidden or shown
   for (const phone of [false, true]) {
     for (const gradesHidden of [false, true]) {
       await mounted(async ({ container, draw }) => {
-        await draw(React.createElement(Page, page('actionable', { entry, next: { ...nextFor(), gradesHidden } })));
+        await hideGrades(gradesHidden);
+        await draw(React.createElement(Page, page('actionable', { entry })));
         const grades = find(container, has('data-next-grade'));
         assert.ok(grades.some((grade) => grade.textContent === 'Held by your teacher'));
         for (const grade of grades) assert.doesNotMatch(grade.textContent, /\d/);
         // The only percents left are what each section counts, which is no score.
         const shares = Object.values(entry.sectionShares).filter(Boolean).map((share) => `${share.sharePercent}%`);
         assert.deepEqual(container.textContent.match(/\d+%/g), shares);
+        await hideGrades(false);
       }, { phone });
     }
   }

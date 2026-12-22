@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/questionAddress.js';
 import { describeClassroomReceipt } from '../../../platform/classroom/classroomReceiptPresentation.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 import {
   gradeIsHeld, nextContinueLabel, nextGradeCell, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf,
 } from '../../../platform/student/nextView/studentNextWork.js';
@@ -69,7 +70,7 @@ export default function StudentNextAssignment({
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const [mountedAt] = useState(() => Date.now());
   const at = nowValue ?? mountedAt;
-  const hidden = next?.gradesHidden === true;
+  const [hidden] = useGradesHidden(next?.student?.id);
   const frozen = entry?.frozen === true;
   // Only closed work can use a Late Pass, so only closed work asks about one.
   const latePass = useStudentNextLatePass(frozen ? next : null, at);

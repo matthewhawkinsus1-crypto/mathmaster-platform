@@ -10,7 +10,7 @@ import { STUDENT_NAME_UNAVAILABLE, studentIdLabel } from '../../platform/student
 // name on file is shown with the id beside it — labelled as an id.
 const studentAlertLabel = (studentName, studentId) => (
   studentName === STUDENT_NAME_UNAVAILABLE && studentId
-    ? `${studentName} · ${studentIdLabel(String(studentId))}`
+    ? `${studentName} · ${studentIdLabel(studentId)}`
     : studentName
 );
 
@@ -69,6 +69,9 @@ const filterButton = (active) => ({
   cursor: 'pointer',
 });
 
+// Rows drawn before "Show all".
+const MAX_VISIBLE = 6;
+
 export default function NeedsAttentionQueue({
   queue = [],
   onOpenStudent = null,
@@ -77,7 +80,6 @@ export default function NeedsAttentionQueue({
   // the place where they decide.
   onOpenWeeklyPath = null,
   onOpenAdministration = null,
-  maxVisible = 6,
   // False while weekly completion has not been read for the selected class.
   // Silence about completion is honest; implying there is nothing to report is
   // not, so the panel says which half of the queue it is missing.
@@ -99,7 +101,7 @@ export default function NeedsAttentionQueue({
     () => filterQueue(queue, { kind, urgency, search }),
     [queue, kind, urgency, search],
   );
-  const visible = expanded ? filtered : filtered.slice(0, maxVisible);
+  const visible = expanded ? filtered : filtered.slice(0, MAX_VISIBLE);
 
   if (!queue.length) {
     return (
@@ -137,8 +139,7 @@ export default function NeedsAttentionQueue({
   };
 
   const primaryFor = (alert) => {
-    const proposals = actionsForAlert({ alert, classId: alert.classId });
-    for (const proposal of proposals) {
+    for (const proposal of actionsForAlert({ alert, classId: alert.classId })) {
       const run = runnerFor(alert, proposal);
       if (run) return { label: proposal.label, run };
     }
@@ -262,7 +263,7 @@ export default function NeedsAttentionQueue({
         })}
       </ul>
 
-      {filtered.length > maxVisible && (
+      {filtered.length > MAX_VISIBLE && (
         <button
           type="button"
           onClick={() => setExpanded((current) => !current)}

@@ -207,7 +207,7 @@ test('Needs you lists what a person must act on, each with where one click goes'
     { id: 'e3', kind: SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP, stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN, studentId: '3', classId: 'c3', createdAt: '2026-12-08T11:00:00Z' },
     { id: 'e4', kind: SUPPORT_EVENT_KIND.RESOLVED, stage: SUPPORT_EVENT_STAGE.RESOLVED, studentId: '3', resolvesEventId: 'e3', createdAt: '2026-12-08T12:00:00Z' },
   ];
-  const rows = buildNeedsYou({ supportEvents: events, needsAttention: [{}, {}], students: [student('1', 'c3'), student('2', 'c3')], classes: CLASSES });
+  const rows = buildNeedsYou({ supportEvents: events, needsAttention: [{ studentId: '1' }, { studentId: '2' }], students: [student('1', 'c3'), student('2', 'c3')], classes: CLASSES });
   const integrity = rows.find((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY);
   assert.deepEqual(integrity.target, { assignmentId: 'a1', classId: 'c3', studentId: '1' }, 'straight to that student\'s work on that assignment');
   assert.match(integrity.detail, /Lesson 3/);
@@ -215,6 +215,11 @@ test('Needs you lists what a person must act on, each with where one click goes'
   assert.deepEqual(family.map((row) => row.studentId), ['2'], 'a follow-up already resolved is not listed');
   assert.equal(family[0].target.tab, 'parentContacts');
   assert.equal(rows.find((row) => row.kind === NEEDS_YOU_KIND.ATTENTION).title, '2 students to check on');
+  // Alerts are not students: a class alert names several, two alerts can be about one, a platform alert about none.
+  const attentionRow = (needsAttention) => buildNeedsYou({ needsAttention }).find((row) => row.kind === NEEDS_YOU_KIND.ATTENTION);
+  assert.equal(attentionRow([{ studentId: null, students: [{ studentId: '1' }, { studentId: '2' }, { studentId: '3' }] }, { studentId: '3' }, { studentId: '3' }, { studentId: null }]).title, '3 students to check on');
+  assert.deepEqual([attentionRow([{ studentId: null }]).title, attentionRow([{ studentId: null }]).action], ['Something to check', 'See what']);
+  assert.equal(attentionRow([{ rule: 'unplaceableStudents', studentId: null }]), undefined, 'the students on no roster have their own line');
   assert.deepEqual(buildNeedsYou(), []);
 
   const day = { inSession: [], next: { classId: 'c5', classPeriod: 'Period 5', name: 'Algebra I — Period 5' } };

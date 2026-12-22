@@ -24,6 +24,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { observeThenPublish } from '../../src/platform/layout/publishAfterResize.js';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { LEVEL } from '../../src/platform/student/navigationModel.js';
 
@@ -83,7 +84,7 @@ const appStatement = () => {
   const source = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
   const line = source.split('\n').map((text) => text.trim()).find((text) => text.startsWith('if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes'));
   assert.ok(line, 'App.jsx has its one folded statement');
-  const names = ['navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'assignmentResultRoute', 'activeTestCycleOrigin'];
+  const names = ['navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'assignmentResultRoute', 'activeTestCycleOrigin', 'studentWaysToRaiseNow'];
   const run = new Function('renderStudentIdentityShell', ...names, line);
   return (shell, routes) => run(shell, ...names.map((name) => routes[name]));
 };
@@ -161,17 +162,20 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
     assert.equal(frameB.routes.navigateStudent, second.navigateStudent);
     assert.equal(frameA.support.largeText, true);
     assert.equal(frameB.support.largeText, false, 'each render\'s frame is its own student\'s');
-    assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode']);
+    assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'studentWaysToRaiseNow']);
   }, { optedIn: ['910004', '910005'] });
 });
 
-const withChrome = async (run) => {
+const withChrome = async (run, { wide = false } = {}) => {
   await withVite(async ({ server }) => {
     const React = (await import('react')).default;
     const { createRoot } = await import('react-dom/client');
     const { default: StudentFrameChrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
     const container = document.createElement('div');
     document.body.appendChild(container);
+    // helpers/minimalDom.mjs matches tag names only; the chrome asks for its own top bar by its attribute.
+    document.querySelector = (selector) => { const name = /^\[([a-z-]+)\]$/.exec(selector)?.[1]; return (name && find(document.documentElement, (element) => element.hasAttribute(name))[0]) || null; };
+    if (wide) window.matchMedia = (query) => ({ matches: !/pointer: coarse/.test(query), addEventListener() {}, removeEventListener() {} });
     const caught = [];
     const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error), onUncaughtError: (error) => caught.push(error) });
     const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
@@ -195,6 +199,7 @@ const frameWith = (routes, extra = {}) => ({
   support: {},
   saveStatus: { tone: 'saved', text: 'All work saved' },
   lateOrMissing: 0,
+  observeThenPublish,
   ...extra,
 });
 const placeLinks = (container) => find(container, (element) => element.localName === 'a' && element.hasAttribute('data-place'));
@@ -207,8 +212,8 @@ test('after App\'s state moves, the chrome draws and goes by the new render\'s r
     assert.deepEqual(current(container), [LEVEL.GRADES]);
 
     // studentDashboardMode moves: the current place follows, and a press is the new render's.
-    // (My Path, not Rewards: the phone's bar has no Rewards until 1c's More, and
-    // this page's layout is whichever studentFrameLayout.js finds.)
+    // (My Path, not Rewards: on a phone Rewards is in More, and this page's
+    // layout is whichever studentFrameLayout.js finds.)
     const second = routesFor('second', { studentDashboardMode: 'mathPath' });
     await draw(frameWith(second));
     assert.deepEqual(current(container), [LEVEL.MATH_PATH]);
@@ -253,15 +258,207 @@ test('during a secure exam the chrome draws nothing, routes or not: a rail is a 
   });
 });
 
-test('the top bar draws only what today\'s identity bar lacks: Up, the breadcrumb, the save status; no points chip and no account', async () => {
-  await withChrome(async ({ draw, container }) => {
+for (const wide of [true, false]) {
+  test(`${wide ? 'laptop' : 'phone'}: a secure exam (a session's id, not \`true\`: useSecureExamActive) takes every part of the frame away, and it is back after`, async () => {
+    await withChrome(async ({ draw, press, container }) => {
+      const exam = await import('../../src/platform/assessment/secureExamPresence.js');
+      const page = document.documentElement;
+      const PARTS = ['data-student-frame-top', 'data-student-up', 'data-student-frame-places', 'data-place', 'data-student-live', 'data-save-tone', '.sv-points', 'data-student-full-screen', '.sv-account', 'data-student-more'];
+      const drawn = () => PARTS.filter((name) => find(page, (element) => (name[0] === '.' ? String(element.getAttribute('class') || '').split(' ').includes(name.slice(1)) : element.hasAttribute(name))).length > 0);
+      page.requestFullscreen = async () => {};
+      document.fullscreenEnabled = true;
+      const live = { warmup: { assignment: { id: 'w1' }, state: { endsAt: new Date(Date.now() + 60_000) }, questionIndices: [0] }, assignments: [], tracker: {}, now: Date.now(), open() {} };
+      const frame = (secureExam) => frameWith(routesFor('exam', {}), { secureExam, live, account: account(), support: { declutter: false } });
+      await draw(frame(false));
+      if (!wide) await press(find(container, (element) => element.getAttribute('data-place') === 'more')[0]);
+      const before = drawn();
+      // The laptop's bar has points and full screen; on a phone they are in More and in the question's Tools. The phone's save status is in More, open here.
+      assert.deepEqual(PARTS.filter((name) => !before.includes(name)), wide ? ['data-student-more'] : ['.sv-points', 'data-student-full-screen']);
+      exam.setSecureExamActive('exam-session-1');
+      try {
+        assert.equal(exam.isSecureExamActive(), true);
+        await draw(frame('exam-session-1'));
+        assert.deepEqual(drawn(), []);
+        assert.equal(elements(container).length, 0);
+        // What the stylesheet reads to hide today's bar, navigation and notices.
+        assert.deepEqual([page.dataset.studentFrame, page.dataset.studentNotices], [undefined, undefined]);
+      } finally { exam.clearSecureExamActive(); }
+      await draw(frame(false));
+      assert.deepEqual(drawn(), before.filter((name) => name !== 'data-student-more' && (wide || name !== 'data-save-tone')), 'the frame is back, and More is not left open');
+    }, { wide });
+  });
+}
+
+test('on a question Up is the question\'s own way out; it leaves full screen too, and keeps the choice', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { createRoot } = await import('react-dom/client');
+    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    const { setQuestionFrame } = await server.ssrLoadModule('/src/app/student/next/questionFrameStore.js');
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    document.querySelector = () => null;
+    const did = [];
+    document.fullscreenElement = document.documentElement;
+    document.exitFullscreen = async () => { did.push('full screen off'); };
+    const reactRoot = createRoot(container);
+    const routes = routesFor('question', {});
+    await React.act(async () => { reactRoot.render(React.createElement(Chrome, { frame: frameWith(routes, { activeView: 'assignment' }) })); });
+    await React.act(async () => { setQuestionFrame({ up: { kind: 'up', level: 'question', label: 'Assignments', name: 'Up to Assignments' }, leave: () => did.push('left the question') }); });
+    const [up] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
+    await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    assert.deepEqual([did, routes.calls], [['full screen off', 'left the question'], []]);
+    await React.act(async () => { setQuestionFrame(null); reactRoot.unmount(); });
+  });
+});
+
+const pressable = (container) => find(container, (element) => ['a', 'button'].includes(element.localName)).map((element) => element.getAttribute('aria-label') || element.textContent.trim());
+const account = (extra = {}) => ({
+  studentId: '910004', student: { firstName: 'Riley', lastName: 'Moreno' }, period: 'Period 2', course: 'algebra1',
+  classPoints: { unavailable: false, account: { balance: 240 }, grants: [] }, onLogout: () => {}, logoutRisk: null, ...extra,
+});
+
+test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the live chip, the save status, the points, the account, in that order', async () => {
+  await withChrome(async ({ draw, press, container, caught }) => {
     const routes = routesFor('top', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.GRADES } });
-    await draw(frameWith(routes, { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' } }));
+    const opened = [];
+    const live = {
+      warmup: { assignment: { id: 'w1' }, state: { status: 'active', endsAt: new Date(Date.now() + 300000), questionIndices: [2, 3] }, questionIndices: [3] },
+      assignments: [], schedule: null, tracker: {}, now: Date.now(), classContext: { classId: 'c1' }, open: (...args) => opened.push(args),
+    };
+    const frame = { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' }, account: account(), live };
+    await draw(frameWith(routes, frame));
     const [top] = container.querySelectorAll('header');
-    assert.ok(top);
-    assert.equal(find(top, (element) => element.hasAttribute('data-student-up')).length, 1, 'the one Up place');
+    const parts = find(top, (element) => /^(sv-crumbs|sv-live|sv-saved|sv-points|sv-account)$/.test(element.getAttribute('class') || '') || element.hasAttribute('data-student-up')).map((element) => element.getAttribute('class'));
+    assert.deepEqual(parts, ['sv-up', 'sv-crumbs', 'sv-live', 'sv-saved', 'sv-points', 'sv-account']);
     assert.equal(find(top, (element) => element.getAttribute('role') === 'status')[0]?.textContent, 'Not saved yet');
-    assert.equal(find(top, (element) => /sv-points|sv-account/.test(element.getAttribute('class') || '')).length, 0, 'no second points chip or account');
-    assert.equal(find(top, (element) => element.localName === 'button').length, 1, 'Up is the top bar\'s one button');
+    assert.equal(find(top, (element) => element.getAttribute('class') === 'sv-points')[0].getAttribute('aria-label'), '240 Class Points');
+    assert.ok(pressable(top).includes('Riley Moreno, Algebra I · Period 2. Account and Log out'));
+    // The top bar is before the rail in the page, so the keyboard meets it first.
+    assert.ok(elements(container).indexOf(top) < elements(container).indexOf(find(container, (element) => element.hasAttribute('data-student-frame-places'))[0]));
+    const [chip] = find(top, (element) => element.hasAttribute('data-student-live'));
+    await press(chip);
+    assert.deepEqual(opened, [['w1', 3]]);
+    // A student who declutters has no breadcrumb and no points chip; the save status and the account stay.
+    await draw(frameWith(routes, { ...frame, support: { declutter: true, hideCountdowns: true } }));
+    const [quiet] = container.querySelectorAll('header');
+    assert.equal(find(quiet, (element) => /sv-points|sv-crumbs/.test(element.getAttribute('class') || '')).length, 0);
+    assert.equal(find(quiet, (element) => /^(sv-saved|sv-account)$/.test(element.getAttribute('class') || '')).length, 2);
+    assert.doesNotMatch(find(quiet, (element) => element.hasAttribute('data-student-live'))[0].textContent, /\d/, 'no countdown');
+    assert.deepEqual(caught, []);
+  }, { wide: true });
+});
+
+test('a grade open inside Grades is one level down in the frame (slice 2b): Up and its crumb close it, and Grades stays the place', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { studentFrameView } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    assert.ok(React);
+    const frame = frameWith(routesFor('grades', { studentDashboardMode: 'grades' }));
+    const inside = { level: LEVEL.GRADES, title: 'Unit 3 Review', onUp: () => {} };
+    const open = studentFrameView(frame, 'wide', { inside });
+    assert.deepEqual([open.up.kind, open.up.label, open.place.id], ['up', 'Grades', LEVEL.GRADES]);
+    assert.deepEqual(open.crumbs.map((crumb) => crumb.label), ['Home', 'Grades', 'Unit 3 Review']);
+    assert.equal(studentFrameView(frame, 'wide', {}).up.kind, 'place');
+    // Another screen on the page never shows what Grades had open.
+    assert.equal(studentFrameView(frameWith(routesFor('rewards', { studentDashboardMode: 'rewards' })), 'wide', { inside }).up.kind, 'place');
+  });
+});
+
+test('Up from an open grade closes it and goes nowhere else', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { createRoot } = await import('react-dom/client');
+    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    const { useTellFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');
+    const routes = routesFor('grades', { studentDashboardMode: 'grades' });
+    let closed = 0;
+    const Screen = ({ title }) => { useTellFrameInside({ level: LEVEL.GRADES, title, onUp: () => { closed += 1; } }); return null; };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    document.querySelector = () => null;
+    const reactRoot = createRoot(container);
+    const draw = (title) => React.act(async () => { reactRoot.render(React.createElement('div', null, React.createElement(Chrome, { frame: frameWith(routes) }), React.createElement(Screen, { title }))); });
+    const ups = () => find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
+    await draw('Unit 3 Review');
+    const [up] = ups();
+    await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    assert.deepEqual([closed, routes.calls], [1, []]);
+    await draw(null);
+    assert.equal(ups().length, 0, 'the screen closed it: Grades is the place again');
+    await React.act(async () => { reactRoot.unmount(); });
+  });
+});
+
+test('a Test Cycle card, which has its own way out, gets a real Up place only when it hands that over (slice 2d)', async () => {
+  await withVite(async ({ server }) => {
+    const React = (await import('react')).default;
+    const { createRoot } = await import('react-dom/client');
+    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    const { useTellFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');
+    const routes = routesFor('cycle', { studentDashboardMode: 'testCycle', activeTestCycleOrigin: 'assignments' });
+    let left = 0;
+    const Screen = (inside) => { useTellFrameInside({ level: LEVEL.TEST_CYCLE, onUp: () => { left += 1; }, ...inside }); return null; };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    document.querySelector = () => null;
+    const reactRoot = createRoot(container);
+    const draw = (inside) => React.act(async () => { reactRoot.render(React.createElement('div', null, React.createElement(Chrome, { frame: frameWith(routes) }), React.createElement(Screen, inside))); });
+    const up = () => find(container, (element) => element.hasAttribute('data-student-up')).map((element) => [element.localName, element.textContent, element.getAttribute('aria-label')]);
+    await draw({ title: null });
+    assert.deepEqual(up(), [['span', 'Assignments', null]], 'nothing handed over: the place\'s name, as before');
+    await draw({ title: 'Corrections' });
+    assert.deepEqual(up(), [['button', 'Assignments', 'Up to Assignments']]);
+    const [button] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
+    await React.act(async () => { button[Object.keys(button).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    assert.deepEqual([left, routes.calls], [1, []], 'the screen\'s own way out, and nothing else');
+    await draw({ title: 'Recovery', upLabel: 'Unit 3 Review' });
+    assert.deepEqual(up(), [['button', 'Unit 3 Review', 'Up to Unit 3 Review']]);
+    await draw({ title: 'Recovery', upLabel: 'Unit 4 Review' });
+    assert.deepEqual(up(), [['button', 'Unit 4 Review', 'Up to Unit 4 Review']], 'the next one\'s, under the same title');
+    await React.act(async () => { reactRoot.unmount(); });
+  });
+});
+
+test('Grades\' badge counts the ways to raise the grade that can be taken now, and says so (slice 2b)', async () => {
+  await withChrome(async ({ draw, container }) => {
+    let asked = 0;
+    const ways = [{ action: 'start' }, { action: 'openResult' }, { action: 'none' }];
+    const routes = routesFor('ways', { studentDashboardMode: 'mathPath', studentWaysToRaiseNow: () => { asked += 1; return ways; } });
+    const live = { assignments: [], tracker: {}, now: 1 };
+    await draw(frameWith(routes, { live }));
+    const badge = () => find(container, (element) => element.hasAttribute('data-place-count'))[0];
+    assert.equal(badge().getAttribute('data-place-count'), '2');
+    assert.match(badge().textContent, /2 ways to raise your grade/);
+    await draw(frameWith(routes, { live }));
+    assert.equal(asked, 1, 'not built again while nothing it reads has changed');
+    await draw(frameWith(routes, { live, support: { declutter: true } }));
+    assert.ok(!badge());
+  });
+});
+
+test('while the frame is drawn the page says so, and one notice at a time for a student who declutters; both go when it does', async () => {
+  await withChrome(async ({ draw }) => {
+    const page = document.documentElement.dataset;
+    await draw(frameWith(routesFor('one', {}), { support: { declutter: true } }));
+    assert.deepEqual([page.studentFrame, page.studentNotices], ['drawn', 'one']);
+    await draw(frameWith(routesFor('two', {})));
+    assert.deepEqual([page.studentFrame, page.studentNotices], ['drawn', undefined]);
+    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-1', support: { declutter: true } }));
+    assert.deepEqual([page.studentFrame, page.studentNotices], [undefined, undefined]);
+  });
+});
+
+test('the account and the Rewards note say only what is known', async () => {
+  await withVite(async ({ server }) => {
+    const { studentFrameAccountFor, studentRewardsNote } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+    assert.equal(studentFrameAccountFor(null), null);
+    assert.deepEqual(studentFrameAccountFor(account()), { name: 'Riley Moreno', context: 'Algebra I · Period 2', points: 240 });
+    const unknown = studentFrameAccountFor(account({ course: null, classPoints: { unavailable: true, account: { balance: 0 } } }));
+    assert.deepEqual([unknown.context, unknown.points], ['Period 2', null], 'no course guessed, and points that did not load are not 0');
+    const now = Date.now();
+    assert.equal(studentRewardsNote({ grants: null }, 240, now), '240 Class Points');
+    assert.equal(studentRewardsNote({ grants: [] }, 1, now), '1 Class Point');
+    assert.equal(studentRewardsNote({ inventoryUnavailable: true, grants: [] }, null, now), '');
   });
 });

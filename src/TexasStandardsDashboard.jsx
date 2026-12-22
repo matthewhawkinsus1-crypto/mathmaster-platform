@@ -25,6 +25,11 @@ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMaste
 import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
 import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
 import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+// The goals of a class, for its own teacher: only in a build with student goals on (globalThis.__STUDENT_GOALS__,
+// vite.config.js). Off, nothing below uses these three and the build drops them, so this file builds as it did.
+import GoalEvidencePage from './components/teacher/goals/GoalEvidencePage.jsx';
+import { classesOfTeacher } from './platform/teacher/goalEvidenceModel.js';
+import { signedInEmail } from './services/goalEvidenceService.js';
 
 const pct = (value) => `${Math.round(Number(value) || 0)}%`;
 const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
@@ -333,8 +338,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
     ['pathway', 'TEKS Pathway'],
   ];
 
+  // Its own classes among the ones this screen was given, whoever is signed in: root is offered its own classes' goals
+  // and nobody else's (the server refuses the rest).
+  if (globalThis.__STUDENT_GOALS__ && view === 'goals') {
+    return <GoalEvidencePage classes={classesOfTeacher(classOptions, signedInEmail())} startAt={classId} onClose={() => setView('matrix')} />;
+  }
+
   return (
-    <div style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+    <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
@@ -360,7 +371,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
       </div>
 
       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
-        {viewButtons.map(([key, label]) => (
+        {(globalThis.__STUDENT_GOALS__ && classesOfTeacher(classOptions, signedInEmail()).length ? [...viewButtons, ['goals', 'Goals']] : viewButtons).map(([key, label]) => (
           <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
         ))}
         <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>

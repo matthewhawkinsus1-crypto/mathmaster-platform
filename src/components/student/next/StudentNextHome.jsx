@@ -4,6 +4,7 @@ import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectio
 import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
 import { whatChangedUpdatesLabel } from '../../../platform/student/whatChangedModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 import { NEXT_TAB, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
 import { HOME_ROWS, HOME_WAY, nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../../platform/student/nextView/studentNextHome.js';
 import BuildStamp from '../BuildStamp.jsx';
@@ -43,7 +44,7 @@ export default function StudentNextHome({
 }) {
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const hideCountdowns = supportPresentation.hideCountdowns === true;
-  const hidden = next?.gradesHidden === true;
+  const [hidden, toggleHidden] = useGradesHidden(next?.student?.id);
   const nowValue = dashboard?.nowValue;
   const latePass = useStudentNextLatePass(next, nowValue, { home: true });
   const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
@@ -113,9 +114,6 @@ export default function StudentNextHome({
       <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} />
     </Suspense>
   );
-  const hideButton = next?.onToggleGradesHidden && (
-    <button type="button" className="svn-button" aria-pressed={hidden} onClick={() => next.onToggleGradesHidden()}>Hide grade</button>
-  );
   const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
   const projected = grade?.projected && (
     <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected · TEAMS</span></span>
@@ -140,10 +138,10 @@ export default function StudentNextHome({
         {grade && (
           <section className="svn-card svn-card--flush svn-glance" aria-label="My grade">
             <button type="button" className="svn-prow" onClick={go(STUDENT_DESTINATION.GRADES)}>
-              <span className="svn-prow__main"><span className="svn-muted">My grade{grade.about ? ` · ${grade.about}` : ''}</span>{numbers}{grade.missing && <span className="svn-warn">{grade.missing}</span>}</span>
+              <span className="svn-prow__main"><span className="svn-muted svn-glance__about">My grade{grade.about ? ` · ${grade.about}` : ''}</span>{numbers}{grade.missing && <span className="svn-warn">{grade.missing}</span>}</span>
               <Chevron />
             </button>
-            {hideButton}
+            <button type="button" className="svn-button" data-next-hide="" aria-label={hidden ? 'Show grade' : 'Hide grade'} onClick={toggleHidden}>{hidden ? 'Show' : 'Hide'}</button>
           </section>
         )}
         {glance}
@@ -259,7 +257,7 @@ export default function StudentNextHome({
               {numbers}
               {grade.missing && <p className="svn-warn">{grade.missing}</p>}
               {grade.projected?.disclaimer && !hidden && <p className="svn-muted">{grade.projected.disclaimer}</p>}
-              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>See all grades <Arrow /></button>{hideButton}</div>
+              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>See all grades <Arrow /></button></div>
             </section>
           )}
           {ways.rows.length > 0 && (

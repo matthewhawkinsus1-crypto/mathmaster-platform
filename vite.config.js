@@ -80,7 +80,7 @@ export default defineConfig(() => {
       // top-level constants stay in the Path screen's file and every file name
       // that follows from it moves. Read by the build only; with the switch on it
       // changes nothing, as all of them are used.
-      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
     },
     resolve: {
       // The shared graders under functions/shared import mathjs, and so does

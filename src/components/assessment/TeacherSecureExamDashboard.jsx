@@ -76,7 +76,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
     finally { setCreating(false); }
   };
   return (
-    <div>
+    <div data-screen="tests">
       {/* minmax(0, 1fr): a plain `1fr` track is as wide as its widest card's
           table, which pushed every card past the page's edge where the
           last column was cut off with no way to scroll to it. */}

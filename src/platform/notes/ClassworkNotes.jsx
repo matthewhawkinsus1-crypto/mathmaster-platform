@@ -45,7 +45,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
     setStored(next, { edit: true });
     setChosen(null);
     setMisses(0);
-    setSaid(blanksLeft([card], next) ? `${card.answers[blank]}. Now the next blank.` : `${card.answers[blank]}. This card is done.`);
+    setSaid(`${shown ? 'The word is' : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
     // The word pressed may be gone now: the finished sentence is what comes next.
     if (!blanksLeft([card], next)) cardRef.current?.focus();
   };

@@ -22,6 +22,10 @@
  * says which classes are linked to which sections.
  *
  * Nothing else in the school changes, and without the parameter nothing does.
+ *
+ * `&load=full` with it is the load the teacher view was planned for
+ * (docs/plans/2026-12-07-teacher-view-redesign.md, section 8): 8 classes,
+ * 170 students and 110 lessons, 55 a course.
  */
 const DAY = 24 * 60 * 60 * 1000;
 const pad = (value) => String(value).padStart(2, '0');
@@ -50,10 +54,16 @@ export const GRADE_EXPORT_SCALE = Object.freeze({
   lessonId: (course, index) => `a-ge-${course}-${pad(index + 1)}`,
 });
 
-export const gradeExportScaleClasses = () => [
+/** The planned load on top of the scale school: an eighth class, and 55 lessons a course. */
+export const FULL_LOAD = Object.freeze({
+  classId: 'c-alg2-p8', name: 'Algebra II — Period 8', period: 'Period 8', course: 'algebra2', students: 5, lessonsPerClass: 55,
+});
+
+export const gradeExportScaleClasses = ({ full = false } = {}) => [
   { classId: 'c-alg1-p2', name: 'Algebra I — Period 2', period: 'Period 2', course: 'algebra1' },
   { classId: 'c-alg2-p4', name: 'Algebra II — Period 4', period: 'Period 4', course: 'algebra2' },
   { classId: 'c-alg1-p6', name: 'Algebra I — Period 6', period: 'Period 6', course: 'algebra1' },
+  ...(full ? [{ classId: FULL_LOAD.classId, name: FULL_LOAD.name, period: FULL_LOAD.period, course: FULL_LOAD.course }] : []),
 ];
 
 const UNITS = {
@@ -62,13 +72,15 @@ const UNITS = {
 };
 /** "Slope (M2 T1 L3)": nine units of four lessons, the newest first. */
 export const gradeExportScaleTitle = (course, index) => {
+  // Past the 36 of the scale school (`&load=full`): review lessons.
+  if (index >= GRADE_EXPORT_SCALE.lessonsPerClass) return `${UNITS[course][index % UNITS[course].length]} Review ${index - GRADE_EXPORT_SCALE.lessonsPerClass + 1}`;
   const unit = Math.floor(index / 4);
   return `${UNITS[course][unit]} (M${3 - Math.floor(unit / 3)} T${3 - (unit % 3)} L${4 - (index % 4)})`;
 };
 
 /** The lessons, newest first: index 0 and 1 are still open. */
-export const gradeExportScaleLessons = ({ lesson, now, mp1 }) => [['alg1', ALGEBRA_1, 'Algebra I'], ['alg2', ALGEBRA_2, 'Algebra II']]
-  .flatMap(([course, classIds, folder]) => Array.from({ length: GRADE_EXPORT_SCALE.lessonsPerClass }, (_, index) => {
+export const gradeExportScaleLessons = ({ lesson, now, mp1, full = false }) => [['alg1', ALGEBRA_1, 'Algebra I'], ['alg2', full ? [...ALGEBRA_2, FULL_LOAD.classId] : ALGEBRA_2, 'Algebra II']]
+  .flatMap(([course, classIds, folder]) => Array.from({ length: full ? FULL_LOAD.lessonsPerClass : GRADE_EXPORT_SCALE.lessonsPerClass }, (_, index) => {
     const releaseMs = now - (2 * index) * DAY;
     return lesson({
       id: GRADE_EXPORT_SCALE.lessonId(course, index),
@@ -88,10 +100,10 @@ const FIRST = ['Arden', 'Bellamy', 'Corin', 'Darcy', 'Ellis', 'Farrow', 'Greer',
 const LAST = ['Ashdown', 'Birchfield', 'Coldwater', 'Dovecote', 'Eastmere', 'Fernhill', 'Glenrock', 'Hartwell', 'Ivybridge', 'Kestrel', 'Larkspur', 'Marrow', 'Northam', 'Oakhurst', 'Pellham', 'Quillfeather', 'Redfern'];
 
 /** Tops every class up to its size, and gives every student work on each lesson. */
-export const addGradeExportScaleStudents = ({ students, classes, trackers, teacherEmail }) => {
+export const addGradeExportScaleStudents = ({ students, classes, trackers, teacherEmail, full = false }) => {
   const lessonsFor = (classId, offset) => {
     const course = ALGEBRA_1.includes(classId) ? 'alg1' : 'alg2';
-    return Object.fromEntries(Array.from({ length: GRADE_EXPORT_SCALE.lessonsPerClass }, (_, index) => [
+    return Object.fromEntries(Array.from({ length: full ? FULL_LOAD.lessonsPerClass : GRADE_EXPORT_SCALE.lessonsPerClass }, (_, index) => [
       GRADE_EXPORT_SCALE.lessonId(course, index),
       // The two open lessons are part-done; the rest are finished.
       trackers[index < 2 ? ['partial', 'warmupOnly', 'solid'][(offset + index) % 3] : KINDS[(offset + index) % KINDS.length]],
@@ -101,7 +113,7 @@ export const addGradeExportScaleStudents = ({ students, classes, trackers, teach
   classes.forEach((classRecord) => {
     const own = students.filter((student) => student.classId === classRecord.classId);
     own.forEach((student, index) => { student.gradesByAssignment = { ...lessonsFor(classRecord.classId, index), ...student.gradesByAssignment }; });
-    for (let index = own.length; index < (GRADE_EXPORT_SCALE.classSizes[classRecord.classId] || 0); index += 1) {
+    for (let index = own.length; index < (GRADE_EXPORT_SCALE.classSizes[classRecord.classId] || (classRecord.classId === FULL_LOAD.classId ? FULL_LOAD.students : 0)); index += 1) {
       const first = FIRST[(serial * 7 + 3) % FIRST.length];
       const last = LAST[(serial * 5 + 1) % LAST.length];
       students.push({

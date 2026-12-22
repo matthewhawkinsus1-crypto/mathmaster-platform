@@ -59,9 +59,10 @@ test('today\'s files reach the frame in two folded places only', () => {
     if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterQuestionWorkBar') bar.push({ node, parents });
   });
   assert.equal(bar.length, 2, 'asked for, then drawn');
-  const barFold = bar[1].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
-  assert.ok(guards(barFold.test) && folded(bar[1].parents, bar[1].node));
-  assert.equal(raw(BAR).slice(barFold.alternate.start, barFold.alternate.end), 'workBar', 'off, the bar holds its tools as before');
+  const barFold = bar[1].parents.filter((parent) => parent.type === 'IfStatement').at(-1);
+  assert.equal(squash(raw(BAR).slice(barFold.test.start, barFold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)',
+    'the switch first, so off the build drops it; and only for the bar of an upright phone');
+  assert.equal(barFold.alternate, null, 'off, the bar holds its tools as before');
 });
 
 test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
@@ -71,7 +72,7 @@ test('no file of today\'s imports the frame but the workspace: a second importer
 });
 
 test('the slot and its store leave nothing behind with the switch off', () => {
-  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'] };
+  const imports = { 'studentQuestionSlot.js': ['./questionCalculatorPlace.js', './questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
   for (const [file, expected] of Object.entries(imports)) {
     const source = raw(NEXT + file);
     const ast = astOf(NEXT + file);
@@ -81,7 +82,9 @@ test('the slot and its store leave nothing behind with the switch off', () => {
       if ((node.type === 'ImportExpression' || (node.type === 'CallExpression' && node.callee?.name === 'lazy')) && !folded(parents, node)) unfolded.push(source.slice(node.start, node.end));
     });
     assert.deepEqual(unfolded, [], `${file}: every lazy() and import() is folded`);
-    const quiet = (init) => !init || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
+    // An object of functions runs nothing either.
+    const functionsOnly = (init) => init.type === 'ObjectExpression' && init.properties.every((property) => /FunctionExpression$/.test(property.value?.type));
+    const quiet = (init) => !init || functionsOnly(init) || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
       || (init.type === 'ConditionalExpression' && isSwitch(init.test) && init.alternate.type === 'Literal');
     const running = ast.body.filter((node) => {
       const inner = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
@@ -188,14 +191,58 @@ test('the phone\'s tools are the question\'s own buttons: the frame draws no cal
   } finally { await server.close(); }
 });
 
+test('a calculator opens beside the work, and what the student moved is theirs', async () => {
+  const { calculatorBox, calculatorPlace, setCalculatorRoom } = await import('../../src/app/student/next/questionCalculatorPlace.js');
+  // The question's box on a 1366px laptop (1228 wide from 122), in a 768px window and in the 650 a browser's own bars leave.
+  const laptop = calculatorBox({ left: 122, top: 237, width: 1218, windowHeight: 768 });
+  assert.deepEqual(laptop, { x: 122, y: 237, width: 360, height: 523 });
+  assert.ok(1218 - laptop.width - 218 >= 640, 'the work keeps 640px');
+  const short = calculatorBox({ left: 122, top: 237, width: 1218, windowHeight: 650 });
+  assert.deepEqual([short.height, short.y + short.height], [420, 642], 'its least height, and inside the window');
+  assert.equal(calculatorBox({ left: 122, top: 237, width: 1772, windowHeight: 1080 }).width, 604, 'no wider than today\'s');
+
+  assert.equal(calculatorPlace.position, null);
+  calculatorPlace.position = { x: 1, y: 2 };
+  assert.equal(calculatorPlace.position, null, 'no columns: nothing is kept, and the calculator is today\'s');
+  const { document } = globalThis;
+  let workView = null;
+  globalThis.document = { querySelector: () => workView };
+  try {
+    assert.equal(calculatorPlace.dock(), null);
+    setCalculatorRoom({ left: 122, top: 237, width: 1218, windowHeight: 768 });
+    assert.deepEqual(calculatorPlace.dock(), laptop);
+    calculatorPlace.position = { x: 300, y: 200 };
+    assert.deepEqual(calculatorPlace.position, { x: 300, y: 200 });
+    workView = {};
+    assert.equal(calculatorPlace.dock(), null, 'in Work View, today\'s place');
+    setCalculatorRoom(null);
+    assert.equal(calculatorPlace.position, null, 'on a phone, today\'s place');
+  } finally { setCalculatorRoom(null); globalThis.document = document; }
+
+  // Both calculators ask only inside a fold, so off they are today's.
+  for (const file of ['src/components/CalculatorPanel.jsx', 'src/components/assessment/GraphingCalculatorPanel.jsx']) {
+    const asked = [];
+    walk(astOf(file), (node, parents) => { if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterCalculatorPlace') asked.push({ node, parents }); });
+    assert.ok(asked.length > 0, file);
+    for (const { node, parents } of asked) {
+      const inIf = parents.some((parent) => parent.type === 'IfStatement' && guards(parent.test));
+      assert.ok(inIf || folded(parents, node), `${file} asks at ${node.start} outside the switch`);
+    }
+  }
+});
+
 test('no file of the frame decides about a calculator, an answer or a grade', () => {
+  // Where a calculator that is offered opens is the frame's; whether one is offered is not. The file that places it knows
+  // of no question: it imports nothing and is given a box.
+  const PLACE = './questionCalculatorPlace.js';
+  assert.equal(astOf(NEXT + PLACE.slice(2)).body.some((node) => node.type === 'ImportDeclaration'), false);
   const files = ['StudentQuestionFrame.jsx', 'studentQuestionSlot.js', 'questionFrameStore.js', 'questionFrameModel.js'];
   for (const file of files) {
     const imported = astOf(NEXT + file).body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
-    for (const source of imported) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
+    for (const source of imported.filter((name) => name !== PLACE)) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
     const strings = [];
-    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value)); });
-    assert.deepEqual(strings.filter((text) => /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
+    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value).replace(/^--sv-q-calculator-\w+$/, '')); });
+    assert.deepEqual(strings.filter((text) => text !== PLACE && /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
   }
 });
 

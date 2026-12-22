@@ -18,6 +18,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
@@ -48,32 +50,31 @@ const Icon = ({ name }) => (
  * browser that has no full screen for a page (an iPhone), or that refuses it,
  * still gives the question the whole window, and the same button leaves it: a
  * button that went away when pressed would drop the student's focus. Escape
- * leaves the browser's own, as the browser says on screen.
+ * leaves the browser's own, as the browser says on screen. The browser's own
+ * full screen and the saved choice are the whole view's, shared with the top
+ * bar (studentFullScreen.js); only the window filled without it is ours.
  */
-function useFullScreen() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const follow = () => setOn(Boolean(document.fullscreenElement));
-    follow();
-    document.addEventListener('fullscreenchange', follow);
-    return () => {
-      document.removeEventListener('fullscreenchange', follow);
-      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
-    };
-  }, []);
-  const toggle = useCallback(() => {
-    const root = document.documentElement;
-    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
-    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
-    root.requestFullscreen().catch(() => setOn(true));
-  }, [on]);
-  return { on, toggle };
+function useFullScreen(studentId) {
+  const { offered, on, toggle: ask, leave } = useStudentFullScreen({ studentId });
+  const [filled, setFilled] = useState(false);
+  // Closing the question is not the student ending full screen: their choice stays for the next one.
+  useEffect(() => () => leave({ keep: true }), [leave]);
+  const toggle = useCallback(async () => {
+    if (on || filled) {
+      setFilled(false);
+      if (on) await ask();
+      return;
+    }
+    if (offered) await ask();
+    if (!document.fullscreenElement) setFilled(true);
+  }, [offered, on, filled, ask]);
+  return { on: on || filled, toggle };
 }
 
 function FullScreenButton({ full, className = '', onPressed = null }) {
   if (!full) return null;
   return (
-    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+    <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
       <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
     </button>
   );
@@ -89,6 +90,7 @@ export function QuestionDock({ children }) {
   const frame = useQuestionFrame();
   const [open, setOpen] = useState(false);
   const sheetRef = useRef(null);
+  const toolsRef = useRef(null);
   const titleId = useId();
   const close = useCallback(() => setOpen(false), []);
   // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
@@ -99,11 +101,25 @@ export function QuestionDock({ children }) {
     document.documentElement.dataset.questionTools = 'open';
     return () => { delete document.documentElement.dataset.questionTools; };
   }, [open]);
+  // The worked example gives focus to Hint when the work takes no cursor (yourTurnFocus.js). Hint is in the closed sheet
+  // here and cannot take it, so a dialog that has gone and left focus nowhere gives it to Tools.
+  useEffect(() => {
+    let timer;
+    const afterDialog = () => {
+      const dialog = document.activeElement?.closest?.('[aria-modal="true"]');
+      if (!dialog) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (!dialog.isConnected && document.activeElement === document.body) toolsRef.current?.focus({ preventScroll: true }); }, 150);
+    };
+    const events = ['keydown', 'click'];
+    events.forEach((type) => document.addEventListener(type, afterDialog, true));
+    return () => { clearTimeout(timer); events.forEach((type) => document.removeEventListener(type, afterDialog, true)); };
+  }, []);
   const hasTools = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
   return (
     <>
       {hasTools && (
-        <button type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <button ref={toolsRef} type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
           <Icon name="tools" /> Tools
           <span className="sv-q-note" data-note="hand">, your hand is raised</span>
           <span className="sv-q-note" data-note="notes">, your notes can help</span>
@@ -155,7 +171,8 @@ export default function StudentQuestionFrame({ host }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const layout = questionLayout({ columns, phone });
-  const full = useFullScreen();
+  const full = useFullScreen(host.studentId);
+  const { on, toggle } = full;
   const latest = useRef(host);
   useLayoutEffect(() => { latest.current = host; });
 
@@ -172,10 +189,46 @@ export default function StudentQuestionFrame({ host }) {
     return () => { delete dataset.questionFull; };
   }, [full.on]);
 
+  // WHERE A CALCULATOR OPENS: beside the work, told to both calculators and to the stylesheet. Before the calculator is
+  // drawn, and again when the window or the strip above the question changes.
+  useLayoutEffect(() => {
+    if (layout !== QUESTION_LAYOUT.COLUMNS) return undefined;
+    const { style } = document.documentElement;
+    const names = ['x', 'width', 'top'];
+    // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
+    // A screen that hosts the frame with no such strip has the question's own top.
+    const questionNow = () => document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
+    const follow = () => {
+      const strip = document.querySelector('.mathmaster-assignment-unified-nav');
+      const top = strip ? strip.getBoundingClientRect().bottom + 8 : questionNow()?.getBoundingClientRect().top ?? 0;
+      style.setProperty('--sv-q-calculator-top', `${Math.max(8, Math.round(top))}px`);
+    };
+    const tell = () => {
+      const question = questionNow();
+      if (!question) return;
+      const { left, top, width } = question.getBoundingClientRect();
+      const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
+      style.setProperty('--sv-q-calculator-x', `${box.x}px`);
+      style.setProperty('--sv-q-calculator-width', `${box.width}px`);
+      follow();
+    };
+    tell();
+    const observer = new ResizeObserver(tell);
+    document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
+    window.addEventListener('resize', tell);
+    window.addEventListener('scroll', follow, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', tell);
+      window.removeEventListener('scroll', follow);
+      setCalculatorRoom(null);
+      names.forEach((name) => style.removeProperty(`--sv-q-calculator-${name}`));
+    };
+  }, [layout, on]);
+
   // The handlers stay the same functions while the question is open, so telling the parts elsewhere is one draw of
   // theirs per change of what they show, not one per draw of the workspace.
   const { backLabel, hasPrevious, hasNext, collapsed } = host;
-  const { on, toggle } = full;
   useLayoutEffect(() => {
     setQuestionFrame({
       Dock: layout === QUESTION_LAYOUT.PHONE ? QuestionDock : null,
@@ -201,20 +254,6 @@ export default function StudentQuestionFrame({ host }) {
   // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
-
-  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
-  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
-  useEffect(() => {
-    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
-    if (!top || typeof IntersectionObserver !== 'function') return undefined;
-    const { dataset } = document.documentElement;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
-      else delete dataset.questionWayOut;
-    }, { threshold: [0, 0.95, 1] });
-    observer.observe(top);
-    return () => { observer.disconnect(); delete dataset.questionWayOut; };
-  }, [layout]);
 
   return (
     <>

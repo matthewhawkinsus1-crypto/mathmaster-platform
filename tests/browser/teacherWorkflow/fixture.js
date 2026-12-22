@@ -326,7 +326,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     { classId: 'c-alg1-p1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' },
     { classId: 'c-alg1-p5', name: 'Algebra I — Period 5', period: 'Period 5', course: 'algebra1' },
     // `&gradeExport=scale` (gradeExportScaleFixture.js): one teacher's real load.
-    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses() : []),
+    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses({ full: params?.get?.('load') === 'full' }) : []),
   ].map((entry) => ({ ...entry, teacherOfRecord: TEACHER_EMAIL, status: 'active', courseLevel: 'standard' }));
   // `?honors=1`: Period 5 is an Honors class, so a review for Periods 1 and 5
   // has a Standard and an Honors destination (honorsCcmrJourneys.mjs).
@@ -372,7 +372,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   const fullClass = params?.get?.('fullClass') === '1';
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
   const gradeExportScale = params?.get?.('gradeExport') === 'scale';
-  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1 }));
+  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1, full: params?.get?.('load') === 'full' }));
   // The demo school's own assignments (demoSchool.js). Their questions and the
   // class's work are filled in by demoSchoolSeed.js, which fakeFirestore.js
   // loads only for `&demo=1`.
@@ -478,7 +478,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       assignmentActivity: {},
     });
   });
-  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL });
+  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL, full: params?.get?.('load') === 'full' });
   // `?d7=1` (dolExtraTimeJourneys.mjs): the first Algebra II Period 3
   // student has the teacher's "extra time" box (decision D7: 1.5× on the DOL).
   if (params?.get?.('d7') === '1') {

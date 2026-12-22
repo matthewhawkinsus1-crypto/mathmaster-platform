@@ -17,6 +17,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
+import { RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -26,6 +28,7 @@ const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/t
 const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
 const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
 // Twenty minutes into class, with a class of 30.
+const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
 const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 mkdirSync(ARTIFACTS, { recursive: true });
@@ -168,6 +171,135 @@ const JOURNEYS = [
       }
     }
   }],
+  ['routes', 'Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved', async (page, done) => {
+    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+    await place(page, 'teams');
+    await chooseClass(page, classId);
+    const link = page.locator(`[data-teams-sync-class="${classId}"]`);
+    await link.locator('input').first().fill(GRADE_EXPORT_SCALE.teamsSections[classId].join(', '));
+    await link.getByRole('button', { name: /save|link/i }).first().click();
+    await link.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
+    await tab(page, 'Routes & make-ups');
+    const lines = page.locator('.tn-routes > li');
+    await lines.nth(5).waitFor({ timeout: WAIT });
+    const total = Number(/\((\d+)\)/.exec(await page.locator('.tn-filters select option').first().innerText())[1]);
+    if (total <= 30 || await lines.count() !== 30) throw new Error(`${await lines.count()} lines drawn of ${total}`);
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+    if (screens > (page.viewportSize().width < 500 ? 4.5 : 3)) throw new Error(`${screens.toFixed(1)} screens`);
+    await done('routes');
+    const name = (await lines.nth(3).locator('.tn-routes__name').innerText()).trim();
+    await page.getByLabel('Find a lesson').fill(name);
+    const line = lines.first();
+    await page.waitForFunction((count) => document.querySelectorAll('.tn-routes > li').length < count, 30);
+    await line.locator('.tn-routes__line').click();
+    await line.getByLabel(`How ${name} goes to TEAMS`).selectOption('none');
+    await page.getByText(`${name}`, { exact: false }).first().waitFor();
+    await page.locator('[data-routing-notice]', { hasText: /^Saved/ }).waitFor({ timeout: WAIT });
+    if (!/Not sent/.test(await line.locator('.tn-routes__facts').innerText())) throw new Error('the line does not say Not sent');
+    await done('routes-open');
+    await page.getByLabel('Find a lesson').fill('');
+    await page.locator('.tn-filters select').selectOption('notSent');
+    if (await lines.count() !== 1 || !(await lines.first().innerText()).includes(name)) throw new Error('"Not sent" does not list it alone');
+    const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
+    if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
+  }, AT_SCALE],
+  // The made-up school's one alert here is about the platform; the rows that name students are the classic list's own.
+  ['attention', 'Home: what needs a check opens under its line, with the reason, and closes again', async (page, done) => {
+    await chooseClass(page, 'c-alg1-p1');
+    const row = page.locator('.tn-needs__row', { hasText: 'to check' });
+    await row.waitFor({ timeout: WAIT });
+    const list = row.locator('.tn-needs__more');
+    if (await list.count()) throw new Error('the reasons are drawn before they are asked for');
+    const button = row.getByRole('button', { name: 'See what' });
+    await button.click();
+    await list.getByRole('heading', { name: 'Needs your attention' }).waitFor({ timeout: WAIT });
+    if (await list.locator('li').count() !== 1 || !(await list.locator('li p').innerText()).trim()) throw new Error('no reason is given');
+    const [line, below] = [await row.locator('.tn-needs__what').boundingBox(), await list.boundingBox()];
+    if (below.y < line.y + line.height || below.width < line.width) throw new Error('the list is beside its line, not under it');
+    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw new Error('scrolls sideways');
+    await done('attention');
+    const hide = row.getByRole('button', { name: 'Hide' });
+    if (await hide.getAttribute('aria-expanded') !== 'true') throw new Error('not said to be open');
+    await hide.click();
+    await list.waitFor({ state: 'detached', timeout: WAIT });
+  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=cut&p3Over=1')],
+  ['tidy', 'Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn', async (page, done) => {
+    await chooseClass(page, 'c-alg1-p1');
+    await page.locator('.tn-rail__item[data-place="grading"]:visible').click();
+    const open = (label) => page.locator('.tn-tab', { hasText: label }).first().click();
+    const wide = page.viewportSize().width > 760;
+    await open('Gradebook');
+    const rows = page.getByRole('region', { name: 'Gradebook scores by student' }).locator('tbody tr');
+    await rows.first().waitFor({ timeout: WAIT });
+    // The ordinary row: a student part-way through also has the grade explained in words, and that row is taller.
+    const heights = (await rows.evaluateAll((list) => list.map((row) => row.getBoundingClientRect().height))).sort((x, y) => x - y);
+    const usual = heights[Math.floor(heights.length / 2)];
+    if (wide && usual > 60) throw new Error(`the usual gradebook row is ${Math.round(usual)} px high`);
+    await done('tidy-gradebook');
+    for (const [label, screen] of [['Tests', 'tests'], ['Mastery', 'mastery']]) {
+      await open(label);
+      const root = page.locator(`[data-screen="${screen}"]`);
+      await root.waitFor({ timeout: WAIT });
+      const bad = await root.evaluate((node) => [
+        getComputedStyle(node).textAlign !== 'left' && 'centred',
+        ...[...node.querySelectorAll('button, select')].filter((item) => /inset|outset/.test(getComputedStyle(item).borderTopStyle)).map((item) => `bare: ${item.textContent.slice(0, 20)}`),
+        document.documentElement.scrollWidth > window.innerWidth && 'scrolls sideways',
+      ].filter(Boolean));
+      if (bad.length) throw new Error(`${label}: ${bad.join('; ')}`);
+      await done(`tidy-${screen}`);
+    }
+  }, AT_SCALE],
+  ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const section = page.locator('section[aria-labelledby="tn-review-held"]');
+    const row = section.locator('li', { hasText: RECOVERY_ASSIGNMENT_TITLE });
+    await row.first().waitFor({ timeout: 60_000 });
+    if (await row.count() !== 1 || !/\(1\)/.test(await section.locator('h3').innerText()) || !/DOL/.test(await row.innerText())) throw new Error(await section.innerText());
+    await done('held');
+    await row.getByRole('button', { name: 'Open work' }).click();
+    await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
+    await done('held-open');
+  }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
+    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+    const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
+    await place(page, 'teams');
+    await chooseClass(page, classId);
+    await tab(page, 'Files (CSV)');
+    const chip = (name) => page.getByRole('group', { name: 'Show' }).getByRole('button', { name });
+    const count = async (name) => Number(/(\d+)\s*$/.exec(await chip(name).innerText())[1]);
+    await page.locator('.tw-export-row').first().waitFor({ timeout: 60_000 });
+    // The counts are the whole list's only once nothing says it is still loading.
+    const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
+    await settled();
+    if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
+    const before = await count(/^To export/);
+    const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();
+    // The sync has every part of that one lesson in TEAMS (what a real step records in columnMap).
+    await page.evaluate(([id, ref, name]) => {
+      const store = window.__mmHarnessStore;
+      const lesson = store.paths('assignments/').filter((entry) => entry.split('/').length === 2).find((entry) => store.get(entry).title === name).split('/')[1];
+      const map = Object.fromEntries(['warmup', 'classwork', 'practice', 'dol', 'exitTicket'].map((part) => [`${id}__${lesson}__${part}@${ref}`, `X-${part}`]));
+      store.set(`teamsSyncClasses/${id}`, { ...store.get(`teamsSyncClasses/${id}`), classId: id, columnMap: map });
+    }, [classId, section, title]);
+    // Linking the class is a write, so its sync state is asked for again.
+    await tab(page, 'Sync');
+    const card = page.locator(`[data-teams-sync-class="${classId}"]`);
+    await card.locator('input').first().fill(section);
+    await card.getByRole('button', { name: 'Save sections' }).click();
+    await card.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
+    await tab(page, 'Files (CSV)');
+    await chip(/^In TEAMS/).waitFor({ timeout: 60_000 });
+    await settled();
+    if (await count(/^In TEAMS/) !== 1 || await count(/^To export/) !== before - 1) throw new Error(`${await count(/^In TEAMS/)} in TEAMS, ${await count(/^To export/)} of ${before} to export`);
+    await chip(/^In TEAMS/).click();
+    const row = page.locator('.tw-export-row');
+    await page.waitForFunction(() => document.querySelectorAll('.tw-export-row').length === 1, null, { timeout: WAIT });
+    if (await row.count() !== 1 || !(await row.innerText()).includes(title) || /Not exported/.test(await row.innerText())) throw new Error(await row.first().innerText());
+    if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
+    await done('files');
+  }, AT_SCALE],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

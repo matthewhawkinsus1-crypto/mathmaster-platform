@@ -13,6 +13,7 @@
  */
 import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SAME_SCHOOL } from './lib/demoSchoolPreviewPage.mjs';
@@ -25,7 +26,7 @@ const shots = path.join(root, 'docs/preview/elements');
 const only = process.argv.find((entry) => entry.startsWith('--only='))?.slice(7).split(',');
 const phone = process.argv.includes('--phone');
 fs.mkdirSync(shots, { recursive: true });
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
 const DEVON = '910029';
@@ -40,6 +41,13 @@ const press = async (page, name) => {
   await button.click();
 };
 const place = (label) => (page) => page.locator('[data-student-frame-places]:visible .sv-place').filter({ hasText: label }).first().click();
+const logOut = async (page) => {
+  if (phone) { // Not in reach of an open question: a student leaves it first, and Log Out is under More.
+    await page.locator('[data-student-up]:visible, .mathmaster-unified-nav-back:visible').first().click();
+    await press(page, /^More/);
+  } else await press(page, /Account and Log out/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Log Out' }).click();
+};
 const answerWrong = async (page) => {
   const type = async (text) => { await page.locator('[data-question-layout] input:visible, [data-question-layout] math-field:visible').first().click(); await page.keyboard.type(text); };
   await type('9');
@@ -144,13 +152,12 @@ const ELEMENTS = [
   ['recovery', /Recovery/, { at: 'a-section-doors/practice/1', who: '910982', extra: 'recovery=doors' }],
   ['my-answers', /My answers|answers and solutions/i, { at: `${WORK.done}/results`, act: (page) => page.getByRole('tab', { name: /My answers/ }).or(page.getByRole('button', { name: /My answers/ })).first().click() }],
   ['held-grade', /not released|teacher/i, { at: `${WORK.held}/results` }],
-  ['grades', /How this grade is figured/, { act: place('Grades') }],
+  ['grades', /How these are figured/, { act: place('Grades') }],
   ['rewards', /Late Pass/, { act: async (page) => {
-    // The phone's own bar has no Rewards yet: a student gets there by today's menu, still inside Grades.
+    // On a phone Rewards is under More, in the bottom bar.
     if (!phone) { await place('Rewards')(page); return; }
-    await place('Grades')(page);
     await press(page, /^More/);
-    await page.getByText('My Rewards').filter({ visible: true }).first().click();
+    await page.getByRole('dialog').getByText('Rewards').first().click();
   } }],
   ['my-math-path', /Start session 1/, { act: place('My Path') }],
   ['my-goal', /Pick one skill to work on/, { act: myProgress }],
@@ -158,7 +165,7 @@ const ELEMENTS = [
   ['live-challenge', /Waiting for your teacher to start/, { at: 'a-today/classwork/1', who: OAKLEY, act: lobby }],
   ['test-cycle', /Corrections/, { extra: 'recovery=p0&innerScreens=1', who: '910975', url: '/test-cycle/a-unit4-test-cycle' }],
   ['not-saved', /Not saved/, { at: `${WORK.late}/classwork/1`, act: typeOnAFullDevice }],
-  ['log-out-with-unsent-work', /Log out anyway/, { at: `${WORK.late}/classwork/1`, act: async (page) => { await typeOnAFullDevice(page); await press(page, 'Log Out'); } }],
+  ['log-out-with-unsent-work', /Log out anyway/, { at: `${WORK.late}/classwork/1`, act: async (page) => { await typeOnAFullDevice(page); await logOut(page); } }],
   ['closed-work-answers', /Why that works/, { at: `${WORK.closed}/results`, act: seeSolutions }],
   ['ask-my-teacher', /Leave a question for my teacher|Ask my teacher/, { at: `${every}3`, act: (page) => press(page, /^\W*Hint/) }],
   ['spotlight', /would like to show your current MathMaster work/, { at: 'a-today/classwork/1', who: '910003', act: spotlight }],

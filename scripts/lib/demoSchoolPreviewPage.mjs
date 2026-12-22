@@ -20,6 +20,8 @@ export const PREVIEW_STUDENTS = Object.freeze([
 ]);
 
 export const SAME_SCHOOL = 'fullClass=1&demo=1&questions=systems&states=1';
+/** The second player for a Live Challenge, in Devon's class. */
+export const PREVIEW_CLASSMATE = Object.freeze({ id: '910014', name: 'Yael Castillo' });
 export const studentQuery = (id, view) => `?${SAME_SCHOOL}&as=student&studentId=${id}&${view === 'new' ? 'studentView=new' : 'classic=1'}`;
 export const teacherQuery = ({ fresh = false } = {}) => `?${fresh ? 'reset=1&' : ''}${SAME_SCHOOL}`;
 
@@ -38,7 +40,7 @@ body{font:17px/1.5 system-ui,sans-serif;margin:0;background:#f5f6fa;color:#1c233
 main{max-width:760px;margin:0 auto;padding:32px 16px}
 h1{font-size:26px;margin:0 0 8px}h2{font-size:19px;margin:0}
 section{background:#fff;border:1px solid #d5d9e4;border-radius:12px;padding:18px;margin:16px 0}
-p{margin:6px 0 14px}ol{margin:0 0 14px;padding-left:24px}li{margin:4px 0}
+p{margin:6px 0 14px}ul,ol{margin:0 0 14px;padding-left:24px}li{margin:4px 0}
 a{display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:8px;border:1px solid #2a4fa8;color:#2a4fa8;text-decoration:none;font-weight:600}
 a.main{background:#2a4fa8;color:#fff}
 </style></head><body><main>
@@ -60,10 +62,22 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
 <ol><li><b>Home</b> → <b>Live room</b>: the class as it works.</li>
 <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
 <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
-<li><b>Class</b> → <b>Live Challenge</b>: the set-up screen. A game cannot be played here yet.</li></ol>
+<li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals a class set. That class is made up and the same whichever class you choose. It does not include Devon, Yael or Oakley, or a goal you set as one of them.</li>
+</ol>
 ${teacherButtons}</section>
+<section><h2>4. The class plays a Live Challenge</h2><p>You are the teacher and both players, each in a tab. Put the tabs side by side to watch.</p>
+<ol><li>Teacher: <b>Class</b> → <b>Live Challenge</b>. Choose Algebra I, Period 1. For <b>Projector shows</b>, choose <b>Full standings</b> (the usual top 5 names nobody when only two play). Then <b>Create Lobby</b> and <b>Projector View</b>.</li>
+<li>Devon and Yael: <b>Enter the lobby</b>, on Home.</li>
+<li>Teacher: <b>Start Challenge</b>. Each player answers and presses <b>Lock In Answer</b>.</li>
+<li>Teacher: <b>Next Round</b>, or <b>End Game</b> for the podium and the report.</li></ol>
+${link(teacherQuery(), 'Teacher: new view', 'main', 'data-teacher-view="on" ')}
+${link(studentQuery(PREVIEW_STUDENTS[0].id, 'new'), PREVIEW_STUDENTS[0].name)}
+${link(studentQuery(PREVIEW_CLASSMATE.id, 'new'), PREVIEW_CLASSMATE.name)}</section>
 <section><h2>Another student</h2><p>${PREVIEW_STUDENTS[1].name}, ${PREVIEW_STUDENTS[1].about}.</p>
 ${studentButtons(PREVIEW_STUDENTS[1])}</section>
+<section><h2>Two things that are not right yet</h2>
+<ul><li>In the new student view, the menu down the left side still works during a secure Test. It should not. It is being fixed.</li>
+<li>23 of the 27 lessons in the Library hold the same six graphing questions, whatever their title. Use the ones named in the steps above.</li></ul></section>
 </main>
 <script>
 document.querySelectorAll('[data-teacher-view]').forEach(function (link) {

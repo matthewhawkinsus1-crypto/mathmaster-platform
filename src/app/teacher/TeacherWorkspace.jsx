@@ -734,7 +734,7 @@ export default function TeacherWorkspace({
       liveFocus={liveFocus}
       // Live View opens the same Response Inspector, through the same
       // callable and its authorization, as the gradebook below.
-      onInspectResponse={setResponseInspectorTarget}
+      onInspectResponse={(target) => setResponseInspectorTarget(target)}
     />
   ) : null;
   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
@@ -1600,7 +1600,7 @@ export default function TeacherWorkspace({
               gradingPeriodSettings={gradingPeriodSettings}
               initialScope={gradeExportScope}
               onOpenGrades={handOff.openGradebookFor}
-              onOpenAssignment={openAssignmentHub}
+              onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
             />
           )}
 

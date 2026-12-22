@@ -11,7 +11,7 @@
 //   it opens on the problem and nothing moves until the student presses Next;
 //   a step plays once and stops on its finished line; Pause holds it; Back
 //     shows the step finished; "Watch this step again" plays it again;
-//   "Play" goes through the steps and stops at the end, with no loop;
+//   "Play" goes through the steps and stops at the end, with no loop; Back stops it;
 //   "reduce motion" and "No movement": the finished step at once;
 //   on the DOL there is none of it;
 //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
@@ -143,6 +143,14 @@ for (const device of [LAPTOP, PHONE]) {
     await player.locator('[data-moving-play]').click();
     if (await player.locator('[data-moving-play="play"]').count()) await player.locator('[data-moving-play="play"]').click();
   }
+  // Back takes over from Play: the step gone back to stays, however long the student looks at it.
+  await until(page, () => Number(document.querySelector('[data-worked-example-player]').dataset.exampleSlideNumber) >= 3, 20000);
+  const from = (await seen(player)).slide;
+  await player.locator('[data-example-back]').click();
+  await page.waitForTimeout(6000);
+  const held = await seen(player);
+  check(held.slide === from - 1 && held.play === 'Play', 'Back while it plays: it stops, and the step gone back to stays', JSON.stringify([from, held]));
+  await player.locator('[data-moving-play="play"]').click();
   const began = Date.now();
   check(await until(page, () => Boolean(document.querySelector('[data-example-your-turn]')), 45000), 'Play goes through every step to the end', `${Math.round((Date.now() - began) / 100) / 10} s`);
   await page.waitForTimeout(4500);

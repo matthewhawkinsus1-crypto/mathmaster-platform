@@ -28,13 +28,14 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
 import useWaitingRead from './useWaitingRead.js';
+import NeedsAttentionQueue from '../NeedsAttentionQueue.jsx';
 import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -52,7 +53,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
-    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration,
+    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
   } = homeProps;
@@ -88,6 +89,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // The questions panel below holds the live list; it tells the Grading card how many wait, once the
   // server has confirmed the count (a first answer from the device's cache is not one).
   const [reported, setQuestions] = useState(null);
+  const [attentionOpen, setAttentionOpen] = useState(false);
   const questions = waiting.questions(reported);
   // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
   const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
@@ -115,6 +117,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
   const follow = (target) => {
     if (!target) return;
+    if (target.attention) { setAttentionOpen((open) => !open); return; }
     if (target.administration) { if (onOpenAdministration) onOpenAdministration(); return; }
     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
@@ -300,7 +303,20 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
                 {row.studentIds && <span>: {row.studentIds.slice(0, NEEDS_YOU_SHOWN).map(nameOf).join('; ')}{row.studentIds.length > NEEDS_YOU_SHOWN ? ` and ${row.studentIds.length - NEEDS_YOU_SHOWN} more` : ''}</span>}
                 {row.detail && <span className="tw-muted"> · {row.detail}</span>}
               </span>
-              <button type="button" className="tw-btn tw-btn--sm" onClick={() => follow(row.target)}>{row.action}</button>
+              <button type="button" className="tw-btn tw-btn--sm" aria-expanded={row.target.attention ? attentionOpen : undefined} onClick={() => follow(row.target)}>{row.target.attention && attentionOpen ? 'Hide' : row.action}</button>
+              {/* The classic Home's own list: each student by name, why, and what to do. */}
+              {row.target.attention && attentionOpen && (
+                <div className="tn-needs__more">
+                  <NeedsAttentionQueue
+                    queue={attentionRows(needsAttention)}
+                    completionCoverage={needsAttentionCompletionCoverage}
+                    academicCoverage={needsAttentionAcademicCoverage}
+                    onOpenStudent={onOpenStudent}
+                    onOpenWeeklyPath={onOpenWeeklyPath}
+                    onOpenAdministration={onOpenAdministration}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>

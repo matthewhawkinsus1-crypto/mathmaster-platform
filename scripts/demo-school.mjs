@@ -104,14 +104,25 @@ const previewSwitches = newStudentView ? {
 // should see it open, as a student does. A check that wants it closed sets this to false first.
 const keepExample = {
   name: 'preview-keeps-the-opened-example',
-  transformIndexHtml: () => [{ tag: 'script', children: 'window.__mmKeepExample ??= true;', injectTo: 'head-prepend' }],
+  // The app lets one question be worked in one tab (activeWorkTab.js), for one student to a browser. A visitor plays two
+  // students side by side, so each student's tabs talk among themselves here.
+  transformIndexHtml: () => [{
+    tag: 'script',
+    injectTo: 'head-prepend',
+    children: `window.__mmKeepExample ??= true;
+{ const student = new URLSearchParams(location.search).get('studentId');
+  const Channel = window.BroadcastChannel;
+  if (student && Channel) window.BroadcastChannel = class extends Channel { constructor(name) { super(name + ':' + student); } }; }`,
+  }],
 };
 
 // The preview answers five more server functions in the page: My goal's three, and the two that show a
 // student their answers and solutions after an assignment closes (previewFunctions.js).
 const previewFunctions = { find: /^firebase\/functions$/, replacement: path.join(root, 'tests/browser/teacherWorkflow/previewFunctions.js') };
+// And Live Challenge, which is the server's own file too (previewLiveChallenge.mjs).
 const previewPlugins = newStudentView
-  ? [keepExample, await (await import('./lib/previewReviewMyWork.mjs')).previewReviewMyWork(root)] : [];
+  ? [keepExample, await (await import('./lib/previewReviewMyWork.mjs')).previewReviewMyWork(root),
+    await (await import('./lib/previewLiveChallenge.mjs')).previewLiveChallenge(root)] : [];
 
 if (!production) {
   const server = await createServer({

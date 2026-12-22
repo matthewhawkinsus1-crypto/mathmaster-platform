@@ -266,7 +266,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
       <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 16, boxSizing: 'border-box' }}>
         <section style={{ width: 'min(620px, 100%)', boxSizing: 'border-box', ...sectionCard }}>
           <p role={error ? 'alert' : 'status'} style={{ color: error ? 'var(--mm-error-text)' : 'var(--mm-text)', marginTop: 0 }}>{error || 'Your results aren\'t ready yet.'}</p>
-          <button type="button" onClick={onBack} style={quietButton}>← {backLabel}</button>
+          <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Your answers', backLabel) : null)} onClick={onBack} style={quietButton}>← {backLabel}</button>
         </section>
       </div>
     );
@@ -300,7 +300,7 @@ export default function SecureExamReview({ examSessionId, onBack, onPracticeSkil
               <p style={{ margin: '4px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{score.detail}</p>
             </div>
           </div>
-          <button type="button" onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
+          <button type="button" {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Your answers', backLabel) : null)} onClick={onBack} style={{ ...quietButton, marginTop: 16 }}>← {backLabel}</button>
         </header>
 
         {estimate && <PracticeEstimate report={estimate} />}

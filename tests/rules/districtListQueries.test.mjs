@@ -82,6 +82,7 @@ const records = (ctx) => [
   [`askTeacherQuestions/${S_A}__${ASSIGNMENT_A}__0`, { studentId: S_A, classId: CLASS_A, teacherEmail: T_A, assignmentId: ASSIGNMENT_A, questionIndex: 0, text: 'Why is it 2?', status: 'open' }],
   [`studentWorkspaceDrafts/${S_A}__${ASSIGNMENT_A}`, { studentId: S_A, assignmentId: ASSIGNMENT_A, updatedAt: ctx.at(-MINUTE) }],
   ['assignmentAuthoringDrafts/draft-a', { title: 'Draft', authoringReview: { ownerUid: TEACHER_UID } }],
+  [`assignmentQuestionReviews/${TEACHER_UID}__${ASSIGNMENT_A}`, { ownerUid: TEACHER_UID, assignmentId: ASSIGNMENT_A, note: 'A note.' }],
   [`classPointAccounts/${S_A.length}:${S_A}:${CLASS_A}`, { ...owned, balance: 5 }],
   ['classPointTransactions/transaction-a', { ...owned, points: 1, createdAt: ctx.at(-MINUTE) }],
   ['classPointRewardRedemptions/redemption-a', { studentId: S_A, classId: CLASS_A, rewardId: 'practice-pass' }],

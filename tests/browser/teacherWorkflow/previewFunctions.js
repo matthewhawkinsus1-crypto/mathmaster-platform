@@ -6,9 +6,13 @@
  * The answers are the server's own code (functions/lib/reviewMyWork.js, bundled for the page by
  * scripts/lib/previewReviewMyWork.mjs) over the made-up school kept in this browser, so when they show, and what the
  * student reads when they do not, is the server's rule and not this file's.
+ *
+ * Live Challenge's callables are the server's own file too (previewServer/liveChallenge.js). One tab calls at a time, so
+ * a teacher and two students in three tabs play one game.
  */
 import { loadMyReviewWorkHandler, recordClosedPracticeHandler } from 'mathmaster-preview:review-my-work';
 import { harnessStore } from './fakeFirestore.js';
+import { TEACHER_EMAIL } from './fixture.js';
 import { httpsCallable as goalCallable } from './goalFunctions.js';
 
 export * from './goalFunctions.js';
@@ -57,6 +61,23 @@ const REVIEW_CALLABLES = {
   recordClosedPractice: (data) => recordClosedPracticeHandler({ db, auth: { studentId: studentId() }, data }),
 };
 
-export const httpsCallable = (functions, name) => (Object.hasOwn(REVIEW_CALLABLES, name)
-  ? async (data) => ({ data: await REVIEW_CALLABLES[name](data || {}) })
-  : goalCallable(functions, name));
+const LIVE_CHALLENGE_CALLABLES = /LiveChallenge|ChallengeDryRun|GraphFeatureRush|InequalityRush|SystemsRush|LineGraph/;
+const school = { get: (path) => harnessStore.exportDoc(path), paths: (prefix) => harnessStore.paths(prefix), save: (docs) => harnessStore.importDocs(docs) };
+const callAsMe = async (name, data) => {
+  // Loaded at the first call: it holds the question bank, which no other page needs.
+  const { callLiveChallenge } = await import('mathmaster-preview:live-challenge');
+  const student = studentId();
+  const auth = student
+    ? { uid: `student-${student}`, token: { role: 'student', studentId: student } }
+    : { uid: 'harness-teacher-uid', token: { role: 'teacher', email: TEACHER_EMAIL, email_verified: true } };
+  harnessStore.takeOtherTabs();
+  return callLiveChallenge(name, { auth, data, school });
+};
+
+export const httpsCallable = (functions, name) => {
+  if (Object.hasOwn(REVIEW_CALLABLES, name)) return async (data) => ({ data: await REVIEW_CALLABLES[name](data || {}) });
+  if (LIVE_CHALLENGE_CALLABLES.test(name)) {
+    return async (data) => ({ data: await navigator.locks.request('demo-school-live-challenge', () => callAsMe(name, data || {})) });
+  }
+  return goalCallable(functions, name);
+};

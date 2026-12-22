@@ -1,0 +1,8 @@
+[
+{"key":"0331496f0eee4175","at":"+13","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"d3ab3a183dd0e843","at":"+266","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
+]

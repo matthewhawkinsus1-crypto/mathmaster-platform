@@ -164,6 +164,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
         <div style={{ marginBottom: 8 }}>
           <button
             type="button"
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(isRetention ? 'Retention check' : skillNameFor(questionInstance, session)) : null)}
             onClick={onExit}
             style={{
               appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
@@ -547,7 +548,15 @@ export const PathSessionPlayer = ({
   const canonical = secureQuestion || questionInstance.canonicalQuestion || null;
   if (canonical) {
     return (
-      <Landmark ref={workspaceRef} style={TOOL_WRAPPER}>
+      <Landmark ref={workspaceRef}
+        {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion({
+          title: 'My Path',
+          sectionLabel: skillNameFor(questionInstance, session),
+          number: sessionHeaderQuestionNumber({ total: Number(session?.requiredQuestions) || 5, done: Number(session?.summary?.completedQuestions) || 0, reviewing }),
+          count: Number(session?.requiredQuestions) || 5,
+        }, workspaceRef) : null)}
+        style={TOOL_WRAPPER}
+      >
         <SessionHeader
           session={session}
           questionInstance={questionInstance}

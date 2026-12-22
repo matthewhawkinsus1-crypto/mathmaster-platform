@@ -237,13 +237,17 @@ test('hidden grades are hidden on Home, held ones are words, and the goal has a 
   const entries = week.gradeCenter.entries.map((entry) => (entry.assignmentId === 'actionable' ? { ...entry, feedbackHeld: true } : entry));
   const held = { ...week.gradeCenter, entries, entriesByAssignmentId: Object.fromEntries(entries.map((entry) => [entry.assignmentId, entry])) };
   const score = `${week.gradeCenter.currentSummary.score}%`;
+  const choice = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
   for (const phone of [false, true]) {
     await drawn({}, async ({ container }) => {
       assert.ok(container.textContent.includes(score));
       assert.equal(find(container, 'data-next-goal').length, 0);
     }, { phone });
-    await drawn({ next: { gradesHidden: true, goalCard: React.createElement('p', null, 'My goal') } }, async ({ container }) => {
+    await drawn({ next: { goalCard: React.createElement('p', null, 'My goal') } }, async ({ container }) => {
+      await React.act(async () => { choice.setGradesHidden(null, true); });
       assert.doesNotMatch(container.textContent, /\d%/);
+      await React.act(async () => { choice.setGradesHidden(null, false); });
+      assert.ok(container.textContent.includes(score));
       assert.equal(find(container, 'data-next-goal').length, 1);
     }, { phone });
     await drawn({ next: { gradeCenter: held } }, async ({ container }) => {
@@ -253,6 +257,24 @@ test('hidden grades are hidden on Home, held ones are words, and the goal has a 
       assert.doesNotMatch(row.textContent, /\d%/);
     }, { phone });
   }
+});
+
+test('"Hide" is beside the grade on a phone, as the design draws it: one press hides every number for that student, and the next shows them', async () => {
+  const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
+  const choice = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
+  const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
+  await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => answer }) });
+  const next = { student: { id: STUDENT_ID, classId: CLASS_ID } };
+  await drawn({ next }, async ({ container, press }) => {
+    assert.match(container.textContent, /76/);
+    await press(buttonNamed(container, 'Hide grade'));
+    assert.doesNotMatch(container.textContent, /\d%|76/);
+    assert.deepEqual([choice.gradesHiddenFor(STUDENT_ID), choice.gradesHiddenFor('the-next-student')], [true, false]);
+    await press(buttonNamed(container, 'Show grade'));
+    assert.match(container.textContent, /\d%/);
+  }, { phone: true });
+  await drawn({ next }, async ({ container }) => assert.equal(find(container, 'data-next-hide').length, 0, 'a laptop\'s is on Grades, where the design puts it'));
+  store.resetMyTeamsGrades();
 });
 
 test('the updates open where they are pressed, and stay while they are read', async () => {

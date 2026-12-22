@@ -30,7 +30,7 @@ npm run demo:school -- --new-student-view
 
 It first builds the school, which can take a few minutes. When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
 
-A start page opens. It walks a visitor's first hour in order: the teacher plans the day, a student does the work, and the teacher watches and grades. Press **Start fresh** first (once each day, and after every update), then follow its steps. Each person has a button for the **new view** and one for **today's view**, to compare.
+A start page opens. It walks a visitor's first hour in order: the teacher plans the day, a student does the work, the teacher watches and grades, and the class plays a Live Challenge. Press **Start fresh** first (once each day, and after every update), then follow its steps. Each person has a button for the **new view** and one for **today's view**, to compare.
 
 To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
 
@@ -60,9 +60,18 @@ The start page's steps, each tried by a script as they are written there:
 | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
 | The Gradebook | ![](laptop-first-hour-4-gradebook.jpg) |
 | Mastery | ![](laptop-first-hour-5-mastery.jpg) |
-| Live Challenge, the set-up screen | ![](laptop-first-hour-6-live-challenge.jpg) |
+| The goals a class set (Mastery → Goals) | ![](laptop-first-hour-6-goals.jpg) |
+| Live Challenge: setting it up | ![](laptop-live-challenge-1-set-up.jpg) |
+| The projector, with two players in | ![](laptop-live-challenge-2-projector-lobby.jpg) |
+| Devon plays | ![](laptop-live-challenge-3-devon-plays.jpg) |
+| The projector during a round, and after it | ![](laptop-live-challenge-4-projector-round.jpg) ![](laptop-live-challenge-5-projector-answer.jpg) |
+| The podium, and the teacher's report | ![](laptop-live-challenge-6-podium.jpg) ![](laptop-live-challenge-7-report.jpg) |
 
-**Not in it yet:** playing a Live Challenge. The set-up screen opens, but the made-up school cannot run a game. Pressing the button that builds a new lesson was not tried either.
+**Live Challenge** plays here by the real game's own rules, with the real question bank, all inside your browser. You are the teacher and both players, so keep three tabs open in the same browser window or side by side. Each round is timed: End Game stops it whenever you like. The script played one standard game to its podium; the other five kinds of game were each started, with one player, and not played to the end.
+
+**Not tried yet:** pressing the button that builds a new lesson.
+
+**Two things that are not right yet.** In the new student view, the menu down the left side still works during a secure Test; it should not, and it is being fixed. And 23 of the 27 lessons in the Library hold the same six graphing questions, whatever their title.
 
 ## What you can try now
 
@@ -83,27 +92,23 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
    - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
    - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
-7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills are the same made-up ones for every student, so they do not match Devon's work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh does not clear a goal; a new tab does.
+7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills are the same made-up ones for every student, so they do not match Devon's work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh does not clear a goal; a new tab does. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows a different made-up class, the same whichever class you choose.
 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
 9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
+11. **The new Grades page**, with **Hide grade**, what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. On a phone, Rewards and Tests are under **More**.
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
 ## What is not built yet
 
-- The new Grades and Late Pass screens (Grades, Rewards, My Path and Tests still show today's screens).
-- The phone's More menu, the notice row and the live class marker.
-
-These are being built now. This page changes as each one arrives.
+- Drawing as an answer. The Scratchpad can be drawn on, but it is not graded.
+- A Live Challenge keeps today's game screens inside the new frame, on purpose.
 
 ## Seen while trying it
 
-- On a phone, the bottom bar has no Rewards or Tests yet. Go to **Grades**, then **More**.
-- On a phone, the pop-up "Warm-Up is active" slides partly under the blue name bar.
-- On a laptop, a question can open scrolled down a little, so its top row is partly hidden. Scroll up to see it.
-- On a laptop, a teacher's request to present (Spotlight) can appear above the part of the page you can see.
-- On a laptop, the calculator opens on top of the tools and the right edge of the work. Close it with its ✕, or drag it by its top.
+- On a laptop, opening References squeezes the work, and Open Work View covers the question's title.
+- On a phone, pop-ups can cover the question.
 
 ## Pictures
 
@@ -145,12 +150,12 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Assignments list and assignment page | screens lane, SV-3 (second version, 22 December) | no |
-| Home | screens lane, SV-4 (second version, 22 December) | no |
-| Moving examples, fill-in notes, and "Tips" | moving explanations lane: MOVING-EQUATIONS, MOVING-GRAPHS, NOTES-CLOZE, TIPS-RENAME | no, except TIPS-RENAME |
-| Live Challenge sound (nothing to hear here: no game runs) | Live Challenge sound lane | see that lane |
-| Question page and tools | question frame lane, 05-A (third version, 22 December) and 05-C | no |
-| My goal | goal setting lane, S1 corrections, E1 and E2 | the lane says E1 and E2 were; not checked here |
-| The new teacher view | teacher view lane, P1 to P5 | no |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `bb88739e6`), as it would merge | no |
+| Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
+| My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3 | the lane says E1 and E2 were; not checked here |
+| The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P11 | no |
+| Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
+
+All of it sits on `main` at `53cb8403c`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

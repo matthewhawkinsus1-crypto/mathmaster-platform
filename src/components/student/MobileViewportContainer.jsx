@@ -507,6 +507,10 @@ export const MobileViewportContainer = ({
    * React can replace the responsive chrome around that keyed child without
    * replacing the child itself.
    */
+  // THE NEW STUDENT VIEW: the upright phone's tools go in the question frame's dock (next/studentQuestionSlot.js).
+  if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)) {
+    workBar = React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar);
+  }
   return (
     <div
       ref={rootRef}
@@ -661,7 +665,7 @@ export const MobileViewportContainer = ({
           bar is 61px instead of a 111px two-row block over the work — see
           MathToolMobileLayout.css. */}
       {!workspaceActive && isMobile && !isLandscape && (actionButtons || workBar) && (
-        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar ? React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar) : workBar}{actionButtons}</div>
+        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{workBar}{actionButtons}</div>
       )}
 
       {numericKeypad}

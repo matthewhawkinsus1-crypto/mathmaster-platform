@@ -47,9 +47,15 @@ const APP = 'src/App.jsx';
 const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
   + 'routes: renderStudentIdentityShell.routes, pathFor: studentPathFor, activeView, secureExam: secureExamActive, '
   + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
+  // Slice 1c: the skip link (the frame's comes first in the page), the account, what the live chip reads, and three functions the first load already has.
+  + 'skipLink: <SkipToContent />, observeThenPublish, account: { studentId: user?.id, student: { ...studentRecord, ...user }, period: user?.classPeriod, course: user?.profile?.course, '
+  + 'classPoints: studentClassPoints, onLogout: handleLogout, logoutRisk: studentShellLogoutRisk, }, '
+  + 'live: { warmup: studentActiveWarmup(), assignments, schedule: classSchedule, tracker, now, requiredFor: studentRequiredFor, recordView: questionRecordView, isExcused: assignmentIsExcusedForStudent, '
+  + 'classContext: { classId: user?.classId || null, classPeriod: user?.classPeriod }, activeAssignmentId, currentQuestionIndex, '
+  + "open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); }, }, "
   + '}} > {today} </StudentFrameSlot>) : today;';
 const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
-  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
+  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };';
 
 // Slice 3: what the new screens need that today's do not, one folded line in each one's place.
 const APP_SCREEN_LINES = [
@@ -58,6 +64,9 @@ const APP_SCREEN_LINES = [
 ];
 // Slice 4: Home's, between the list's and the page's.
 const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
+
+// Slices 2b and 2c: Grades', between the list's and the page's.
+const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -141,7 +150,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 
@@ -196,7 +205,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
     if (imports) newScreens.push(node.source.value);
     if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
   });
-  assert.deepEqual(newScreens, ['../components/student/next/StudentNextAssignments.jsx', '../components/student/next/StudentNextAssignment.jsx', '../components/student/next/StudentNextHome.jsx']);
+  assert.deepEqual(newScreens, ['../components/student/next/StudentGradesNext.jsx', '../components/student/next/StudentNextAssignments.jsx', '../components/student/next/StudentNextAssignment.jsx', '../components/student/next/StudentNextHome.jsx']);
   assert.deepEqual(outside, [], 'reached with the switch off');
   // The one file imported statically for it runs nothing at the top level, and brings only what the slot already brings.
   const mount = parseAst(raw('src/app/student/next/studentNextScreen.js'), { lang: 'js', sourceType: 'module' });

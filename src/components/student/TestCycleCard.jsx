@@ -363,7 +363,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
             <button type="button" onClick={load} style={{ ...quietButtonStyle, minHeight: 44 }}>Try again</button>
           )}
           {onExit && (
-            <button type="button" data-test-cycle-exit onClick={onExit} style={{ ...quietButtonStyle, minHeight: 44 }}>{exitLabel}</button>
+            <button type="button" data-test-cycle-exit {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit('Test', exitLabel) : null)} onClick={onExit} style={{ ...quietButtonStyle, minHeight: 44 }}>{exitLabel}</button>
           )}
         </div>
       </section>
@@ -608,7 +608,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
           </button>
         )}
         {onExit && (
-          <button type="button" data-test-cycle-exit onClick={onExit} style={quietButtonStyle}>
+          <button type="button" data-test-cycle-exit {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(card.title, exitLabel) : null)} onClick={onExit} style={quietButtonStyle}>
             {exitLabel}
           </button>
         )}

@@ -19,7 +19,7 @@
  *   elements  what else a lesson carries is in the frame, on a laptop and a
  *             phone: the Warm-Up's and exit ticket's time and their close, the
  *             doors to a second try, the worked example, Tips in Notes, read aloud and
- *             translation, tries and feedback, the dates and grades of the
+ *             translation, tries and feedback, what a teacher's Pre-Flight changes, the dates and grades of the
  *             lesson's header, and work that is not saved;
  *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
  *             and dark, on a laptop and a phone.
@@ -78,7 +78,7 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, lesson = 'questions=formats&server=1' } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
   await prepare?.(page);
@@ -88,6 +88,9 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
   const query = `as=student&studentId=${student}&${lesson}&${clock}&${view}`;
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
   await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
+  // The school's records are changed below with the app gone from the page: while it is open it saves its own copy of
+  // them, and could put them back.
+  if (grade6 || settings) await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/fixture.js`);
   if (grade6) {
     // The app builds with this rule on (courseCalculatorSwitch.js); the harness leaves it undefined, so it is set here.
     await page.addInitScript(() => { globalThis.__COURSE_CALCULATOR_RULE__ = true; });
@@ -99,6 +102,19 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       plan.accommodations = [...(plan.accommodations || []), 'calculator-graphing'];
       localStorage.setItem(store, JSON.stringify(records));
     });
+  }
+  // What a teacher's Pre-Flight saved: `lesson` on the assignment, `question` on each question.
+  if (settings) {
+    await page.evaluate(({ id, set }) => {
+      const store = 'mm-teacher-workflow-harness-db-v1';
+      const records = JSON.parse(localStorage.getItem(store));
+      const lesson = records.find(([key]) => key === `assignments/${id}`)[1];
+      Object.assign(lesson, set.lesson);
+      lesson.sections.forEach((section) => {
+        section.questions.forEach((question) => Object.assign(question, set.question));
+      });
+      localStorage.setItem(store, JSON.stringify(records));
+    }, { id: assignment, set: settings });
   }
   await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
@@ -342,6 +358,90 @@ const visibleWaysOut = (page) => page.evaluate(() => [...document.querySelectorA
   .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const frame = () => [
+  ...[['the graphing calculator', 1, '[data-graphing-calculator]', '[data-graphing-move]'], ['the keypad calculator', 8, '.mathmaster-calculator-panel', '[data-calculator-move]']].flatMap(([name, number, panel, mover]) => [768, 650].map((height) => [`frame: ${name} at 1366 by ${height}`, async () => {
+    const label = `frame: ${name} at 1366 by ${height}`;
+    const { page, errors, close } = await openQuestion(`classwork/${number}`, { device: { viewport: { width: 1366, height } } });
+    const boxes = () => page.evaluate((query) => [query, '.mathmaster-assignment-unified-nav', '.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar', '.sv-rail']
+      .map((part) => { const { left, top, right, bottom } = document.querySelector(part).getBoundingClientRect(); return { part, left, top, right, bottom }; }), panel);
+    const apart = ([one, ...others]) => others.filter((other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom).map((other) => other.part);
+    await press(page, /alculator$/);
+    await page.waitForTimeout(2500);
+    for (const where of ['as it opens', 'at the top of the page', 'further down']) {
+      if (where !== 'as it opens') { await page.evaluate((y) => window.scrollTo(0, y), where === 'further down' ? 400 : 0); await page.waitForTimeout(400); }
+      const all = await boxes();
+      check(apart(all).length === 0 && all[0].bottom <= height && all[0].left >= 0, `${label}, ${where}, covers nothing and is all in the window`, JSON.stringify([apart(all), all[0]]));
+    }
+    check(await sideways(page) <= 0, `${label}, the page does not scroll sideways`);
+    if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 67)); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOTS, `calculator-${number}-${height}.png`) }); }
+    // Moved with the mouse by its Move button's row, it follows the pointer and the task goes back beside the work.
+    const before = (await boxes())[0];
+    const grip = await page.locator(`${panel} ${name.includes('keypad') ? '[title="Drag calculator"]' : '[data-graphing-drag-handle]'}`).boundingBox();
+    const at = { x: grip.x + grip.width / 2, y: grip.y + 4 };
+    await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 150, at.y - 30, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(500);
+    const after = await boxes();
+    check(Math.abs(after[0].left - before.left - 150) <= 2 && Math.abs(after[0].top - before.top + 30) <= 40 && after[2].right <= after[3].left, `${label}, dragged, follows the pointer`, JSON.stringify([before, after[0]]));
+    // Closed, and opened again on another question: where the student left it.
+    await page.locator(`${panel} ${mover}`).focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    await page.locator('.mathmaster-question-number').nth(2).click(); await page.waitForTimeout(3000);
+    if (number === 1) { await page.locator('.mathmaster-question-number').nth(0).click(); await page.waitForTimeout(3000); }
+    await press(page, /alculator$/); await page.waitForTimeout(2500);
+    const next = await page.locator('.mathmaster-calculator-panel, [data-graphing-calculator]').first().boundingBox();
+    check(Math.abs(next.x - after[0].left) <= 2 && Math.abs(next.y - after[0].top) <= 2, `${label}, reopened after another question, is where it was left`, JSON.stringify([after[0], next]));
+    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+    await close();
+  }])),
+  ['frame: a screen with no strip of its own', async () => {
+    // Recovery and My Path show questions with no assignment navigator: the frame must hold there too.
+    const { page, errors, close } = await openQuestion('classwork/8', { prepare: (target) => target.addInitScript(() => {
+      new MutationObserver(() => document.querySelectorAll('.mathmaster-assignment-unified-nav').forEach((nav) => nav.classList.remove('mathmaster-assignment-unified-nav'))).observe(document, { subtree: true, childList: true });
+    }) });
+    await press(page, /alculator$/);
+    await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => {
+      const box = (query) => document.querySelector(query)?.getBoundingClientRect();
+      const [calculator, work] = [box('.mathmaster-calculator-panel'), box('.math-tool-workspace')];
+      return { layout: document.documentElement.dataset.questionLayout, strip: Boolean(document.querySelector('.mathmaster-assignment-unified-nav')), beside: calculator?.right <= work?.left };
+    });
+    check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
+    await close();
+  }],
+  ['frame: full screen is remembered', async () => {
+    // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
+    const { page, errors, close } = await openQuestion('classwork/1');
+    const state = () => page.evaluate(() => ({ full: Boolean(document.fullscreenElement), saved: Object.entries(localStorage).filter(([key]) => key.startsWith('mathmaster:studentView:fullScreen:')).map(([, value]) => value).join() }));
+    const back = () => page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first();
+    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const chosen = await state();
+    await back().click();
+    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
+    await page.waitForTimeout(800);
+    const closed = await state();
+    check(chosen.full && chosen.saved === 'on' && !closed.full && closed.saved === 'on', 'frame: closing a question ends full screen and keeps the choice', JSON.stringify([chosen, closed]));
+    await page.goBack();
+    await page.waitForSelector('html[data-question-layout]');
+    await page.waitForTimeout(1500);
+    const before = await state();
+    await page.locator('.math-tool-workspace').first().click({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(800);
+    const again = await state();
+    check(!before.full && again.full, 'frame: the next question is full screen again from the first press', JSON.stringify([before, again]));
+    await page.locator('[data-question-full-screen="on"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const ended = await state();
+    check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
+    await close();
+  }],
+  ['frame: the question opens in view', async () => {
+    await Promise.all([3, 7, 8].map(async (number) => {
+      const { page, close } = await openQuestion(`classwork/${number}`);
+      await page.waitForTimeout(1500);
+      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
+      check(work >= strip - 1, `frame: Classwork ${number} opens with its first row below the strip`, `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
+      await close();
+    }));
+  }],
   ['frame: the laptop', async () => {
     const { page, errors, close } = await openQuestion('classwork/9');
     const columns = await page.evaluate(() => ['.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => { const box = document.querySelector(part).getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top }; }));
@@ -352,7 +452,7 @@ const frame = () => [
     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
     ways = await visibleWaysOut(page);
-    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
+    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
     // Round the whole page with Tab and back: what has focus is never under the strip.
     const hidden = [];
     for (const key of ['Tab', 'Shift+Tab']) {
@@ -487,6 +587,44 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       const first = await tips();
       await press(page, /Next note/);
       check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
+    }),
+    row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /^Notes/);
+      const text = await shown(page, '[data-notes-sheet]');
+      check(/How to do this/.test(text) && !/m is the slope/.test(text), label, text);
+    }),
+    row('Pre-Flight, a basic calculator', { where: 'classwork/1', settings: { question: { calculatorPolicy: 'basic' } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /Calculator/);
+      await page.waitForTimeout(1500);
+      check(/Basic calculator/i.test(await page.evaluate(() => document.body.innerText)) && !await opened(page, '[data-graphing-calculator]'), label);
+    }),
+    ...[['squareRoot', 'square root', /Square root calculator/i, '√', 'sin'], ['scientific', 'scientific', /Scientific calculator/i, 'sin', null]].map(([mode, name, title, key, never]) => row(`Pre-Flight, a ${name} calculator`, { where: 'classwork/1', settings: { question: { calculatorPolicy: mode } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /alculator$/);
+      await page.waitForTimeout(1500);
+      const text = await shown(page, '.mathmaster-calculator-panel');
+      check(title.test(text) && text.includes(key) && !(never && text.includes(never)) && !await opened(page, '[data-graphing-calculator]'), label, text.slice(0, 300));
+    })),
+    // Asked for by its address, a closed section gives the next open one, as in today's view; from there its tab is shut.
+    row('a section the teacher closed for this class', { where: 'warmup/1', clock: 'p3StartMin=2', settings: { lesson: { sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: { 'c-alg2-p3': { state: 'closed' } } } } } } }, async (page, label) => {
+      if (device === 'phone') await press(page, /Show progress/);
+      const tab = page.locator('.mathmaster-section-tab', { hasText: 'Classwork' }).first();
+      const text = await tab.innerText();
+      await tab.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+      const stage = await shown(page, '.mathmaster-question-stage');
+      const submits = await page.getByRole('button', { name: /^Submit/ }).filter({ visible: true }).evaluateAll((buttons) => buttons.filter((button) => !button.disabled).length);
+      const typed = await page.locator('.math-tool-workspace math-field').first().evaluate((field) => field.readOnly || Boolean(field.closest('fieldset:disabled, [inert]')));
+      check(/Closed by your teacher/.test(text) && /classwork\/1/.test(page.url()) && submits === 0 && typed, `${label}, can be read and not answered`, `${text}; ${page.url()}; ${submits} Submit; closed ${typed}; ${stage.slice(0, 300)}`);
+    }),
+    ...[[1, /1 of 3/, 'three on a typed answer'], [2, /only try/, 'one on a choice']].map(([number, words, name]) => row(`tries, ${name}`, { where: `classwork/${number}` }, async (page, label) => {
+      const text = await shown(page, '.mathmaster-bar-submit');
+      check(words.test(text), label, text);
+    })),
+    row('an example closed on work that takes no cursor', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
     }),
     row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
       await tabTo(page, '.math-tool-workspace [role="radio"]');

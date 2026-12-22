@@ -233,8 +233,29 @@ const homeAfterPaint = async () => {
   await context.close();
 };
 
+// Hidden once, hidden everywhere: pressed on a phone's Home, a grade is gone from the list, the page and Grades too.
+const hideEverywhere = async () => {
+  const view = await open({ width: 390, height: 844, query: '&teamsGrades=latePass' });
+  const { page, context } = view;
+  const numbers = async () => (await page.locator('[data-next-grade="number"], [data-next-home-grade]').allInnerTexts()).filter((text) => /\d/.test(text));
+  await page.waitForSelector('[data-next-home-grade]');
+  const before = (await numbers()).length;
+  await page.getByRole('button', { name: 'Hide grade' }).press('Enter');
+  check('Hide grade on a phone\'s Home hides every number there', before > 0 && (await numbers()).length === 0 && await page.getByRole('button', { name: 'Show grade' }).count() === 1, `${before} before`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-phone-hidden.png` });
+  await openList(page);
+  check('and on Assignments', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
+  await page.locator('[data-next-row="a-today"]').first().click();
+  await page.waitForSelector('[data-student-next="assignment"]', { timeout: 20000 });
+  check('and on the assignment\'s page', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
+  await page.locator('[data-place="grades"]').click();
+  await page.waitForSelector('[data-hide-grade]', { timeout: 20000 });
+  check('and Grades knows it is hidden', /Show grade/.test(await page.locator('[data-hide-grade]').first().innerText()));
+  await context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

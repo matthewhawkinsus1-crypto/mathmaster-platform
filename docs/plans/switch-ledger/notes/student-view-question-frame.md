@@ -9,12 +9,15 @@ Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
   `diff -r`: no difference in any of the 783 files, the manifest included.
 - **`assignmentWorkspaceView.jsx`**: two imports and one folded branch of
   `placeQuestionStage`. Off, it is `stage`, as before.
-- **`MobileViewportContainer.jsx`**: one folded expression. Off, it is
-  `workBar`, as before. It imports nothing for it. When it imported the slot,
+- **`MobileViewportContainer.jsx`**: one folded statement before the
+  return, for an upright phone. Off, the build drops it. It imports nothing for it. When it imported the slot,
   the build put that (empty) module in a file it shares with App and named the
   file after it, so the off build was not `main`'s; the slot leaves the
   component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
   that only the workspace imports the frame.
+- **`CalculatorPanel.jsx`, `GraphingCalculatorPanel.jsx`**: each asks the
+  frame where to open, on `globalThis`, inside the fold. Off, both are
+  `main`'s: the same place, the same memory, the same bytes.
 - **`StudentFrameChrome.js`, `studentFrameSlot.js`** (the frame lane's): the
   Up place reads the open question's way out; the boundary is exported.
 - **The new files** (`studentQuestionSlot.js`, `questionFrameStore.js`,

@@ -28,12 +28,16 @@ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assi
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
-/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
-html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+/* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
+   not a script, so it does not matter which of the two arrives first. */
+html[data-question-layout='columns']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
 
 /* ------------------------------------------------------------ Columns (mock-up 04) */
 html[data-question-layout='columns'] {
+  /* The app brings the question under the strip while its file loads; the browser then must not move it to keep the
+     loading line in place, or the question opens with its first row under the strip. */
+  overflow-anchor: none;
   /* Nothing is pinned above or below the work: the task and the tools are beside it. Measured by today's bars and
      written on this element, so only !important can say so (stickyHeightRef.js, toastClearance.js). */
   --mm-sticky-task-height: 0px !important; --mm-action-bar-height: 0px !important; --mm-action-bar-clearance: 0px !important;
@@ -103,6 +107,20 @@ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > butt
 /* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
 html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
 html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
+
+/* A calculator opens beside the work, over nothing (questionCalculatorPlace.js): it has the left column, and the task is
+   above the work while it is there. The keypad one is told from a moved one by its unmoved place, Work View's own names
+   (CalculatorPanel.jsx). */
+html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] {
+  left: var(--sv-q-calculator-x) !important; right: auto !important; top: var(--sv-q-calculator-top) !important; bottom: auto !important;
+  max-height: calc(100dvh - var(--sv-q-calculator-top) - 8px) !important;
+}
+html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
+html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: var(--sv-q-calculator-width) minmax(0, 1fr) 190px; }
+html[data-question-layout='columns']:has(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right']) { --sv-q-calculator-width: 320px !important; }
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
 
 /* ------------------------------------------------------------ Full screen (mock-ups 05 and p05): the strip, the task, the work and the tools */
 html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }

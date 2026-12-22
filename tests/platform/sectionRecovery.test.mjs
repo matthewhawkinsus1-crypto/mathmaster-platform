@@ -58,6 +58,7 @@ import { componentSource, region } from './helpers/sourceContract.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
 import { appFactorySource, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 
 const require = createRequire(import.meta.url);
 const { projectRecoveredGradeInputs, recoveryChangedAssignmentIds, warmupChallengeCreditSignature } = require('../../functions/lib/sectionRecoveryGrades.js');
@@ -850,7 +851,7 @@ test('the assignment result screen shows the Recovery panel and runner, each imp
   // the first load (tests/platform/initialBundleBoundary.test.mjs). Either form
   // binds the name to the same module.
   // Since the App split the lazy declaration lives in app/lazyScreens.js.
-  assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /^export const SectionRecoveryRunner = lazy\(\(\) => import\('\.\.\/components\/student\/SectionRecoveryRunner\.jsx'\)\);$/m);
+  assert.match(asShipped(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8')), /^export const SectionRecoveryRunner = lazy\(\(\) => import\('\.\.\/components\/student\/SectionRecoveryRunner\.jsx'\)\);$/m);
   assert.match(app, /\bSectionRecoveryRunner,\n[\s\S]*?\} from '\.\/app\/lazyScreens\.js';/);
   // The summary is decided by the student's Recovery kit, which loads after
   // Home (app/student/studentRecoveryKit.js): the same buildStudentRecoverySummary.

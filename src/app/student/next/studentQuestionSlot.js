@@ -14,6 +14,9 @@
  *   later files and the slot in App's, so an import either way moves a file
  *   of the build, and with the switch off the build is not main's (`diff -r`).
  *
+ * - both calculators ask calculatorPlace (questionCalculatorPlace.js), left on
+ *   globalThis the same way, where to open.
+ *
  * What it guarantees:
  * - The question itself is not touched. The stage is handed over as it is
  *   and drawn in one place, outside the boundary and the Suspense: when the
@@ -28,6 +31,7 @@
  */
 import { Fragment, Suspense, createElement, lazy } from 'react';
 import { StudentFrameBoundary } from './studentFrameSlot.js';
+import { calculatorPlace } from './questionCalculatorPlace.js';
 import { useQuestionFrame } from './questionFrameStore.js';
 
 const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
@@ -36,6 +40,7 @@ const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import
 export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
   // Before the stage below draws its bar; the same component every time.
   globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
+  globalThis.mathmasterCalculatorPlace = calculatorPlace;
   return createElement(
     Fragment,
     null,
