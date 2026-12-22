@@ -196,7 +196,9 @@ Then I wrote sensible questions whose numbers sat in a field name the contract n
 
 Inverse of a function, a complex number, a term of a sequence, and row reduction also pass with the numbers dropped; I did not grade those. "Solve 2x + 3 = 11" with no `equation` field passes too.
 
-The tools fall back to a sample problem when data is missing (`functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs:226`, `functions/shared/serverGrading/tools/exponentialLogBridge.mjs:76`, `functions/shared/serverGrading/tools/complexPlaneLab.mjs:38`). The platform already blocks exactly this for graphing a system (`src/tools/toolSchemas.js:224`: "without them it shows and grades a demo system instead"). The others were not given the same check. **This is not only an AI fault:** pasted lessons reach it the same way. Whether any lesson already assigned has it was not checked, because no production project was read.
+**What is proven and what is not.** All 19 pass with no data. "A right answer marked wrong" was graded for three actions only: `factorPolynomial`, `exponentialLogBridge` and `analyzeParabolaGeometry`. Some of the others (`solveEquation`, `fractionAnswer`, `stateOrderedPair`, `writeGraphStory`) may show an empty question, or one nobody can get right, rather than a sample problem.
+
+These tools fall back to a sample problem when data is missing (`functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs:226`, `functions/shared/serverGrading/tools/exponentialLogBridge.mjs:76`, `functions/shared/serverGrading/tools/complexPlaneLab.mjs:38`). The platform already blocks exactly this for graphing a system (`src/tools/toolSchemas.js:224`: "without them it shows and grades a demo system instead"). The others were not given the same check. **This is not only an AI fault:** pasted lessons reach it the same way. Whether any lesson already assigned has it was not checked, because no production project was read.
 
 ## 3. What it does not know about features in flight
 
@@ -268,6 +270,8 @@ node scripts/ai-writing-harness.mjs --run --price-in X --price-out Y
 Results go to `mathmaster-ai-writing` in the home folder; it refuses a folder inside this public repository. The key is never printed or saved. At most 20 requests; a request that has an answer is not sent again. It goes straight to the provider, so the platform's own daily limit, budget and ledger do not see it.
 
 **What a real run needs:** the company key; the provider's price page open, for X and Y; a teacher for an hour or two to mark the sheet; and a decision about which provider. A plan to move both to one other provider is on record as not built (`docs/commercial/cost-per-district-measurement.md:37`, same branch as the legal pages). If the company account is with a provider the product does not use yet, `--requests` saves the 20 texts so any AI's answers can be scored with `--score`.
+
+**Checks on the patch:** it applies cleanly to main; its 10 tests pass; lint passes; the 60 test files that read the scripts folder pass once the functions' packages are installed. The full suite was still running when this was written. It has never been run against a provider.
 
 **Not covered:** question repair, Honors depth and notes; one answer per request, so luck is not separated from skill; and lessons of 8 questions, where the button's default is 19.
 
