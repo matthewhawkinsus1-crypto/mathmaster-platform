@@ -89,4 +89,6 @@ Audited on main `53cb8403cfd7`; full gates passed there. The same seven patches 
 | 4 | `800e674d24864c8fcc9e2c45966458e8bb461610` | `7ab09a53346089de9e1c13ba8d9aae8f532a80815e0816d25fe536cb7eb4ab26` |
 | 1b | `8e7147471b5203c2268ff244213df7b2f5d1d352` | `913fbaf16a385b171e5db139d3e26068c07a735ec9c793677e205248bff87e60` |
 
+Part 0 and the goal-setting work's evidence slice (E1) meet in one file, `functions/shared/districtFeatureGate.mjs`: whichever reaches main second is re-cut.
+
 The button's parked source (part 5, not a cut): `slice-patches/wip/new-student-view-check/SLICE-5-SOURCE.PARKED.diff`, sha256 `9ff21e7e3855c235083a0e8deaf6b841c17781232928af16e9528569145c3016`. The first-load trial is variant g in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`.

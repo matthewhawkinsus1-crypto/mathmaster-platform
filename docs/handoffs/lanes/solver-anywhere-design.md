@@ -80,8 +80,12 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 
 **Audit:** the lead's audit CONFIRMED all seven cuts on `c874fbe1` (message of 15:42 UTC): product code line for line but for the folded delta in 3a; the `useAnswerFormRules.js` entry in 1b's closing test judged a genuine need. Cut 4's re-cut is read as its own delta.
 
-**The goal-list pin and goal evidence E1.** Slice 0's pin in `districtLaterScreens.test.mjs` lists three names: `suggestMyGoals`, `setMyGoal`, `getMyGoal`. E1 adds a fourth, `getGoalEvidenceReport`. **Whichever of slice 0 and E1 merges second must add the fourth name to the pin, or the test goes red.** E1 is not for main before 8 January; if slice 0 lands first, E1's lane adds it.
-- OWED: the same words in slice 0's note (`notes/solver-support-slice0.md`). That file is inside patch 0, so writing it now would change patch 0 and every tree after it. It goes in at the next re-cut of slice 0.
+**Cut 0 and goal evidence E1 CONFLICT** (the lead's correction, 22 Dec 18:14 UTC; it replaces the earlier note here, which named only the pin). The lead's tester lane applied every audited cut together on main `4d3a1e29f206`: cut 0 does not apply after E1. They meet in:
+- `functions/shared/districtFeatureGate.mjs`: the `studentGoals` / `solverSupport` lines;
+- its record, `districtFeatureGate.mjs.json`;
+- the goal-list pin in `districtLaterScreens.test.mjs`, which goes red: E1 adds a fourth name, `getGoalEvidenceReport`, to the three.
+
+**The resolution the tester used:** E1's four-name `studentGoals` list, then our empty `solverSupport` list; both record rows; the pin naming all four. **Whichever merges second is re-cut for the code, the record and the pin.** E1 is not for main before 8 January and this chain waits on the owner, so nothing is cut now. Slice 0's own note gets the same words at its next re-cut. The conflict is the tester's finding; this lane has not re-run it.
 
 ## MAIN `d542afea` AND THE NEW STUDENT VIEW (the lead's questions of 22 Dec, 15:07 UTC; answered, nothing re-stacked)
 
@@ -1093,6 +1097,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 18:19 UTC: the lead's correction on cut 0 and E1 recorded (a real conflict, not only the pin), and one line added to the owner page's appendix. HOLDING.
 - 2026-12-22 18:18 UTC: the owner's page is corrected (commit `3057895f`: two decisions; the first-load rule stated as a rule). The first-load rework of cuts 1 and 2 is prepared IN SCRATCH ONLY, by the lead's word; nothing of it is published until the owner has answered decisions 1 and 2. It exists only in this session's machine. Measured by content on `4d3a1e29`:
   - the seven, reworked: 0 first-load files differ, raw +0;
   - with the button on the reworked cuts: raw +0 / −22 / −22, no new file, only App differs; question screen +2,373 raw;
