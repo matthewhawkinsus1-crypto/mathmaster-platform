@@ -59,6 +59,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 19:05 UTC: the bank keys patch adds no content to the first load.** The lead's exact measure showed 5 to 38 bytes more. The file the patch changes is not in the first load; the bytes are new file names compressing by chance. Raw size is the same to the byte, and my own build of the same patch gives +6, +3 and -9. Numbers and method: `docs/handoffs/lanes/first-load-measure/bank-keys.md`.
+
 - **2026-12-22 18:55 UTC: two audit verdicts, and the change one of them asked for.**
   - **Labels (`43b5fd74…`): take, once its full suite ends clean.** Caution from the audit: its release-identity rows are written against main, so with the keys patch already merged it fails the ledger alone. The lead's ruling: keys, sentence and labels are offered together as one stack. No re-key.
   - **Live Challenge (`53d3fc3f…`): take with one change.** A Second Chance round could come back as another version, often a harder one. The change is made: it keeps the version of the round it replays, with new numbers. New file `e17ba838…`, ready for the audit to read. All 209 Live Challenge emulator tests pass; the full suite has to run again.
