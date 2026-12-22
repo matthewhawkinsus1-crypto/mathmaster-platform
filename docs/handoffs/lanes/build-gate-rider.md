@@ -4,20 +4,23 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built and tested in scratch. The full platform suite is running. No patch has been delivered: the integrator's go-ahead by file is still to come.** Scratch commit `6f6d1b6e2`, tree `df9e239bfd0bed58d700c262fd5c0a9a36383a67`, on main `3c11bfcef`.
+**Built, and every check below passes in scratch. Waiting for the integrator's go-ahead by file; no patch is ready to take.** Scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`, on main `3c11bfcef`. The new non-grading files are kept as a draft in `slice-patches/` (see its README). The rest is only in this session's scratch folder.
 
 | Check | Result |
 | --- | --- |
 | New tests (`tests/tools`, `tests/platform`) | 51 pass, 0 fail |
 | The real `ingestStudentSubmissions` on the emulator | 6 pass, 0 fail: two different right tracks, a wrong try then a right one, a forged verdict and forged gates ignored, held while off |
-| Browser check, 1366 by 768, mouse and keyboard, no touch | 9 sections, 852 checks, all pass |
-| Mutations | each new test file shown red with its behaviour broken: 30 in the code, 9 in the screen |
+| Browser check, 1366 by 768, mouse and keyboard, no touch | 9 sections, 828 checks, all pass |
+| Mutations | each new test file shown red with its behaviour broken: 32 in the code, 9 in the screen |
 | Off build against main's | byte for byte the same, 783 files |
 | First load, by content, names held still | off: 0 bytes. On: sign-in +11, student +193, teacher +202 |
 | First-load budget, lint, writing, theme colours, switch ledger | pass |
 | Functions | 280 on main and here, every definition identical. No new server function; `ingestStudentSubmissions` marks it |
-| `tests/tools`, whole folder | 2,052 pass, 0 fail, on the commit before the last change; the tool's own files re-run since |
-| Full platform suite | running |
+| `tests/tools`, whole folder | 2,052 tests: 2,052 pass, 0 fail |
+| Full platform suite | 22,134 tests: 22,132 pass, 0 fail, 2 skipped |
+| `build:firebase` | pass, on the commit before the last fixes |
+
+**What the first full run found.** Four failures. Three were this tool's, and are fixed in the tool: it drew its own Undo button (the work bar's is now the only one), three font sizes were in px, and the draft sweep had no scene for it. The fourth, `testsAffected.test.mjs`, failed the same way on main without this change, because this clone had too little history; it passes with more fetched.
 
 **The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool in every section with one try.
 
@@ -25,7 +28,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **Two choices to know about.** "A factor exactly twice" does not accept three times, because three times crosses the ground instead of turning back; the prototype accepted it. The screen's result appears at once and the cart then plays, so nobody waits for the ride.
 
-**Not checked.** A real screen reader or a real Chromebook. The real signed-in app: the browser check mounts the question through the app's question engine with a copy of the lesson's bars. The teacher's screens in a browser, apart from the tool's own preview note; Pre-Flight and View Student Work were tested as data. Rules tests (no rules file changed). Printing, Spanish wording, `build:firebase`.
+**Not checked.** A real screen reader or a real Chromebook. The real signed-in app: the browser check mounts the question through the app's question engine with a copy of the lesson's bars. The teacher's screens in a browser, apart from the tool's own preview note; Pre-Flight and View Student Work were tested as data. Rules tests (no rules file changed). Printing and Spanish wording. The emulator tests were run before the last three fixes, which touch no server file.
 
 ## Step 1: the plan (22 December 2026, before any product file)
 
@@ -67,7 +70,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 11. `src/platform/contract/authoringIntentV5Core.js`
 12. `src/platform/preflight/assignmentV5PreflightModel.js`
 13. `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: its rows
-14. Possibly `tests/platform/forcedColorsStylesheet.test.mjs`: one line in its list of drawings
+14. `tests/platform/forcedColorsStylesheet.test.mjs`, `tests/platform/helpers/toolDraftRender.mjs` and `tests/platform/fixtures/toolDraftScenes.mjs`: one entry each, so the drawing and the saved track are covered
 
 Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may need a re-cut; I will try both orders and report it.
 
@@ -99,6 +102,8 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 **22 December 2026, 21:46 UTC, the lanes lead:** the owner's standing instruction to every lane: note anything that lacks commercial polish under "Polish notes", in the table's shape, and do not stop to fix it.
 
+**22:48 UTC, the lanes lead:** every new tool must satisfy `oneUniversalUndo.test.mjs`, `toolDraftRestoreSweep.test.mjs` and `forcedColorsStylesheet.test.mjs`, with no font size in px; add the two draft-sweep files to the integrator's list. Done. The integrator has not yet answered the grading files for either tool.
+
 **Still waiting for:** the integrator's go-ahead by file.
 
 ## Questions for the owner
@@ -112,4 +117,4 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 | --- | --- | --- | --- | --- | --- |
 | Any tool question, scrolled to work on it, 1366 by 768 (local test page with a copy of the lesson's bars) | The pinned task box covers part of the tool's title row and of the "Open Work View" button | no | student, visitor | not traced | made-up question |
 | Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
-| Any tool question answered wrong (same page) | The message says "Not quite. You have 3 tries left." and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
+| Any tool question answered wrong (same page) | The message says "Not quite." and how many tries are left, and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
