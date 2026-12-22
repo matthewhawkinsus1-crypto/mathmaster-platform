@@ -180,16 +180,13 @@ export const rightByDokAfter = (prior, { removed = [], added = [] }) => {
 };
 
 /**
- * One record's status under "a harder question right" and the mark it carries
- * (masteryRule.mjs HARDER_RIGHT): a skill already Mastered when the rule first
- * scores it is kept until it slips under the other conditions.
+ * The mark a record is scored under (masteryRule.mjs HARDER_RIGHT): a skill
+ * already Mastered when the rule first scores it is kept until it slips under
+ * the other conditions; harderRightAfter is what is then stored.
  */
-export const statusWithHarderRight = (prior, ruleFacts) => {
-  const mark = prior.accumulator?.harderRight
-    || (classifyMasteryStatus(masteryFactsFromProfile(prior)) === MASTERY_STATUS.MASTERED ? HARDER_RIGHT.KEPT : HARDER_RIGHT.REQUIRED);
-  const status = classifyMasteryStatus({ ...ruleFacts, harderRight: mark });
-  return { status, harderRight: status === MASTERY_STATUS.MASTERED ? mark : HARDER_RIGHT.REQUIRED };
-};
+export const harderRightMarkOf = (prior) => prior.accumulator?.harderRight
+  || (classifyMasteryStatus(masteryFactsFromProfile(prior)) === MASTERY_STATUS.MASTERED ? HARDER_RIGHT.KEPT : HARDER_RIGHT.REQUIRED);
+export const harderRightAfter = (status, mark) => (status === MASTERY_STATUS.MASTERED ? mark : HARDER_RIGHT.REQUIRED);
 
 const confidenceFor = ({ eligibleEvents, effectiveWeight, dokRepresented }) => (
   eligibleEvents >= 8 && effectiveWeight >= 5 && dokRepresented.length >= 2 ? 'High'
@@ -238,15 +235,10 @@ export const applyMasteryEvent = (previous = {}, facts, code, { now = Date.now()
     independentSuccesses: sums.independentSuccesses,
     dokRepresented,
   };
-  let status = classifyMasteryStatus(ruleFacts);
-  if (recordRightByDokOn()) {
-    sums.rightByDok = rightByDokAfter(prior, { removed: before ? [before] : [], added: [next] });
-    if (masteredNeedsHarderRightOn()) {
-      const marked = statusWithHarderRight(prior, { ...ruleFacts, rightByDok: sums.rightByDok });
-      status = marked.status;
-      sums.harderRight = marked.harderRight;
-    }
-  }
+  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: before ? [before] : [], added: [next] });
+  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
+  const status = classifyMasteryStatus(ruleFacts);
+  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
   // The evidence at the moment the skill first reached Mastered, kept: a later
   // attempt replaces an earlier one and rescoring rebuilds the sums, so the
   // live counts can fall below the thresholds a Mastered skill once met

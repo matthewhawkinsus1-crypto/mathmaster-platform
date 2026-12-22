@@ -45,7 +45,7 @@
  */
 import { classifyMasteryStatus } from '../../functions/shared/masteryRule.mjs';
 import { masteredNeedsHarderRightOn, recordRightByDokOn } from '../../functions/shared/learningDesignSwitches.mjs';
-import { masteredEvidenceSnapshot, masteryEventFacts, rightByDokAfter, statusWithHarderRight } from '../../functions/shared/masteryScoring.mjs';
+import { harderRightAfter, harderRightMarkOf, masteredEvidenceSnapshot, masteryEventFacts, rightByDokAfter } from '../../functions/shared/masteryScoring.mjs';
 
 export const PATH_CHOICE_VOID_REASON = 'path-choice-id-before-hotfix-456';
 export const VOIDED_EVIDENCE_FIELD = 'voidedEvidence';
@@ -105,16 +105,11 @@ const entryWithout = (prior, { questionIds, dokRepresented, familiesRepresented,
     independentSuccesses: sums.independentSuccesses,
     dokRepresented,
   };
-  let status = classifyMasteryStatus(ruleFacts);
-  // As the trigger's scorer does, behind the same two switches.
-  if (recordRightByDokOn()) {
-    sums.rightByDok = rightByDokAfter(prior, { removed: questionIds.map((id) => prior.questions?.[id]) });
-    if (masteredNeedsHarderRightOn()) {
-      const marked = statusWithHarderRight(prior, { ...ruleFacts, rightByDok: sums.rightByDok });
-      status = marked.status;
-      sums.harderRight = marked.harderRight;
-    }
-  }
+  // The trigger's scorer does the same, behind the same two switches.
+  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: questionIds.map((id) => prior.questions?.[id]) });
+  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
+  const status = classifyMasteryStatus(ruleFacts);
+  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
   const entry = {
     ...prior,
     teksCode: code,
