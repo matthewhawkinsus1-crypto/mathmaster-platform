@@ -54,7 +54,7 @@ An export also states whether it is **complete**. It says "not complete" if it m
 
 The deletion tool removes, from the live database, **exactly the records listed in the district's export**. Before it deletes anything it checks all of the following and refuses, listing every reason, if any is false:
 
-1. The district's account record says its status is **ended**, and says the date its contract ended.
+1. The district's account record says its status is **ended**, and says the date it was recorded as ended (on or after the day its contract ended).
 2. The district's **waiting period has passed**. The period is a number of days in the district's own account record (default **30**, decided 2026-12-10), counted from the end date. One district's agreement can set a different number without any change to the software.
 3. A **complete export** of that same district, from that same database, is supplied, and reads back clean.
 4. **The database still holds exactly what the export holds**: the same records, each unchanged. If anything was written after the export, the tool stops and asks for a fresh export.
@@ -132,7 +132,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 
 ### B. A district's contract ends
 
-1. **Switch the district off and record the end date.** Its account record is set to status `ended` with the date the contract ended. (This is done by the lead's district tools, not by these scripts. Teachers and students of the district must no longer be able to sign in, so that nothing is written after the export.)
+1. **Switch the district off and record the end date.** Its account record is set to status `ended` with the date of that day: the tool accepts today's date (UTC) only, so the waiting period is never shortened by an earlier date being typed. (This is done by the lead's district tools, not by these scripts. Teachers and students of the district must no longer be able to sign in, so that nothing is written after the export.)
 2. **Export and verify**, as in part A, steps 1 to 3.
 3. **Hand the export to the district** and get their confirmation that they have it and can read it.
 4. **Wait** until the waiting period in the district's record has passed.

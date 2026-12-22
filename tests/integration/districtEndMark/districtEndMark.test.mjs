@@ -44,7 +44,9 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }, 'end-mark-emulator
 
 const LEAVING = 'end-mark-leaving';
 const STAYING = 'end-mark-staying';
-const ENDED_ON = '2026-10-30';
+// A real district is marked ended with today's UTC date only (Q138).
+const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+const ENDED_ON = daysAgo(0);
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-end-mark-'));
 test.after(() => fs.rmSync(work, { recursive: true, force: true }));
@@ -101,7 +103,7 @@ test('the dry run reads, writes nothing, and prints the change and a fingerprint
   assert.match(dry.stdout, new RegExp(`endedAt  \\(none\\) -> ${ENDED_ON}`));
   assert.deepEqual(await everything(), start, 'nothing was written');
   assert.equal(fingerprintOf(script(markArgs())), fingerprintOf(dry));
-  assert.notEqual(fingerprintOf(script(['--project', PROJECT, '--district', LEAVING, '--ended-at', '2026-10-29'])), fingerprintOf(dry), 'another day, another plan');
+  assert.notEqual(fingerprintOf(script(['--project', PROJECT, '--district', STAYING, '--ended-at', ENDED_ON])), fingerprintOf(dry), 'another district, another plan');
 });
 
 test('refusals: a missing confirmation, a wrong fingerprint, a day in the future or not a day, a district with no record; none writes', async () => {
@@ -126,6 +128,14 @@ test('refusals: a missing confirmation, a wrong fingerprint, a day in the future
   assert.equal(future.status, 1);
   assert.match(future.stderr, /is after today/);
   assert.equal(script(['--project', PROJECT, '--district', LEAVING, '--ended-at', '2026-02-30']).status, 1, 'not a day');
+  // An earlier day for a real district, in the dry run and with every confirmation typed (Q138).
+  for (const day of [daysAgo(1), daysAgo(31)]) {
+    for (const extra of [[], writes(fingerprint, out)]) {
+      const earlier = script(['--project', PROJECT, '--district', LEAVING, '--ended-at', day, ...extra]);
+      assert.equal(earlier.status, 1, `${day}\n${earlier.stdout}`);
+      assert.match(earlier.stderr, /is earlier than today[\s\S]*Only the made-up demo district/);
+    }
+  }
   const nobody = script(['--project', PROJECT, '--district', 'end-mark-nobody', '--ended-at', ENDED_ON]);
   assert.equal(nobody.status, 1);
   assert.match(nobody.stderr, /There is no record for the district "end-mark-nobody"/);

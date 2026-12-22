@@ -116,16 +116,14 @@ There is no undo of its own. That keeps the tool from having a delete path, whic
 
 | What it wrote | Removed by | What that needs |
 |---|---|---|
-| Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | `scripts/purge-students.mjs --district <demo>`: plan, `--execute --plan <sha> --i-understand-this-deletes`, then `--verify` | `--managed-export` names an export of the project, as for any purge. For a demo reset that is a full managed export each time: **heavy**. See the question below |
-| Staff records and classes (and everything the training teachers made: assignments, answer keys) | `scripts/mark-district-ended.mjs`, then `scripts/export-district-data.mjs`, then `scripts/purge-district-data.mjs` (`--i-understand-this-deletes`), then the end mark's undo back to active | The demo record carries `retention.purgeAfterEndDays: 0` (the demo design, section 2). **Never rehearsed as a sequence** |
+| Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | **Corrected 2026-12-22:** the district's data purge, with the staff records and classes (the next row). `scripts/purge-students.mjs` refuses `mathmaster-demo`, which is not in the program's own list | No managed export: the district's own export is the copy |
+| Staff records and classes (and everything the training teachers made: assignments, answer keys) | `scripts/mark-district-ended.mjs`, then `scripts/export-district-data.mjs`, `scripts/verify-district-export.mjs`, `scripts/purge-district-data.mjs` (`--i-understand-this-deletes`) | The demo record carries `retention.purgeAfterEndDays: 0` (Q121), so no wait. Rehearsed (`demoPeopleWayBack.test.mjs`) |
 | Audit entries | **Corrected (W5).** Each student's entry has `target: <id>` and `details` with the first and last name. `purge-students` counts them as kept records and keeps them unless `--delete-kept-records` is typed. `purge-district-data` deletes them with everything else of the district. So before the data purge they name the made-up students, and after it they are gone. Harmless for made-up names | Nothing more |
 | **Stopping one training teacher** (W5) | **The first district's administrator cannot.** `setTeacherAccess` stamps with `{ stored: existing }` and refuses a record of another district, and this tool is create-only. The only ways: suspend that teacher's Google account on the demo domain (whoever holds the demo domain, the owner by section 5), or purge the whole demo district. Until the district has its own administrator (the roles plan), that is the way | The demo domain's console |
 | Writes between the end mark and the purge (W5) | With `refuseInactiveDistrict` off, "ended" does not stop the demo's teachers writing between the export and the purge, so the purge may take records the export does not hold. For made-up people that is acceptable; with `refuseInactiveDistrict` on (the page's R7, D3), it does not arise | Nothing |
-| The training teachers' sign-in accounts | Kept (the demo design, section 2) | `purge-district-accounts.mjs` exists, but whether it is ever run is the owner's open decision |
+| The training teachers' sign-in accounts, and the trainees' | **Corrected 2026-12-22:** `scripts/purge-district-accounts.mjs`, after the data purge, allowed for the demo district only (Q123) | The operator steps: [the people writer and its way back](2026-12-19-people-writer-and-its-way-back.md) |
 
-**Question for the owner (through the lead).** `purge-students.mjs` asks for a managed export before every run. For a district of made-up people, a full export of the whole database before each demo reset is cost without purpose. A demo-only exemption would be a change to an audited tool.
-
-**Recommended:** no change now. Until the reset is designed, purge the demo's students rarely (between training rounds, not between demos).
+**Closed 2026-12-22.** The question asked here, about the managed export `purge-students.mjs` requires, does not arise: that tool refuses the demo district.
 
 ---
 
@@ -161,7 +159,7 @@ There is no undo of its own. That keeps the tool from having a delete path, whic
    - they issue a class code;
    - a spare student signs in with the id and the code, chooses a PIN, and carries the demo district;
    - a first-district teacher's `listClasses` does not show the demo class.
-8. **The undo:** `purge-students.mjs --district <demo>` removes the students, and `--verify` passes. The end mark, export and data purge remove the classes and staff records. The first district is unchanged.
+8. **The undo** (corrected 2026-12-22): the end mark, export, verify and `purge-district-data.mjs` remove the students, classes and staff records, and `purge-district-accounts.mjs` removes the sign-in accounts. The first district is unchanged.
 9. **The receipt** contains none of the plan's emails, ids or names.
 
 **Mutations, each seen red, then restored:**
