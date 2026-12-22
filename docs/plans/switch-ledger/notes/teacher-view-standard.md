@@ -184,3 +184,11 @@ is chosen. The classic view is as it was.
 - Class grid: work not due yet shows the score so far in grey italics, never red.
 - Tests for Attendance: Not excused, the typed reason, a check-in that is not a
   dismissal. The `files` journey waits for the counts before it reads them.
+
+## Patch 20: a page is titled as its tab
+
+In the new view Conduct, Tests, Readiness and Accounts are titled so, not by
+the classic names of the screens they share. Mastery says "Course" and a count
+of TEKS, not the words of the program that holds them. The classic view keeps
+every title. Schedule still reads "Class & Bell Schedule Settings": its title
+is in TeacherWorkspace.jsx, which another lane is changing.

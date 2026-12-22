@@ -285,7 +285,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
 
   return (
     <div>
-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
+      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
           ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'

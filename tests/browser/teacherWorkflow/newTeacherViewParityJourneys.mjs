@@ -82,6 +82,20 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['titles', 'A page is titled as the tab that opens it', async (page, done) => {
+    for (const [id, names] of [['class', ['Conduct']], ['grading', ['Tests', 'Readiness']], ['setup', ['Accounts']]]) {
+      await place(page, id);
+      for (const name of names) {
+        await tab(page, name);
+        await page.locator('main').getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
+      }
+    }
+    await place(page, 'grading');
+    await tab(page, 'Mastery');
+    await page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT });
+    if (/course registry|expectations loaded|without inventing/i.test(await page.locator('main').innerText())) throw new Error('Mastery keeps a builder\'s words');
+    await done('titles-mastery');
+  }],
   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
     await place(page, 'setup');
     await tab(page, 'Math Tools');

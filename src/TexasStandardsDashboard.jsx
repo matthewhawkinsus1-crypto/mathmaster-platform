@@ -351,11 +351,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
       </div>
 
       <div style={{ marginTop: '15px', padding: '12px', borderRadius: '10px', background: 'var(--mm-surface-sunken)', border: '1px solid var(--mm-border-soft)' }}>
-        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>Active Texas course registry</div>
+        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Course' : 'Active Texas course registry'}</div>
         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
-          {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
-          {selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
+          {selectedCourse?.label}: {selectedRegistry.length} TEKS{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : ' expectations loaded'}
+          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
         </div>
       </div>
 
