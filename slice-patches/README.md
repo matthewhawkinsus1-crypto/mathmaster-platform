@@ -42,7 +42,7 @@ Not touched: `firebase.json` (the lane page says why, under "For the integrator"
 
 | Check | Result |
 | --- | --- |
-| Platform tests (`npm run test:platform`) | Running on this tree as this line is written; the counts replace this line in the next commit. On the second cut: 22,117 run, 22,115 pass, 0 fail, 2 skipped |
+| Platform tests (`npm run test:platform`) | 22,121 run, 22,119 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above |
 | The two skipped | `real callable transaction: approved grade…` and `real callable uses canonical Challenge credit…`. They skip themselves without an emulator; this patch does not touch them |
 | New tests in that count | 20: `publicPagesFold` 6, `publicPagesWords` 7, `publicPagesLinks` 3, `publicPagesReady` 4 |
 | Off means off | `main` and this tree built in the same directory with the stamp fixed: `diff -r` exit 0, 783 files each, the same sha256 over all of them (in the lane page) |
