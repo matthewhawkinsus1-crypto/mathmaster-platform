@@ -2,17 +2,39 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-**Standing on 22 December 2026, about 22:00 UTC: no verdict yet. None of the eleven patches is pushed.**
+## LESSON-FILES-NO-DISTRICT-NAME: TAKE
 
-| Patches | How many | State |
-|---|---|---|
-| CONTENT-FIXES-3-WORDING, 4-EXPLANATIONS, 5-TAGS | 3 | **MISSING** from `claude/lane-content-fixes` |
-| CONTENT-FIXES-2-EXAM, 3-TO-5-EXAM | 2 | **MISSING** |
-| Hints for 649 grade 6 to 8 families | 6 | **MISSING** |
+**Covers:** `claude/lane-content-fixes` at `d59fd05a1`, sha256 `33f5b29051bcf1349d39b6fe309d8a98139a955a36bff7468b7971c3cf83f95a`.
 
-I looked at `claude/lane-content-fixes` at `d59fd05a1` (21:12 UTC), at its whole history, and at every branch whose name has "content", "hint" or "exam" in it. The lane's page calls all eleven "built", with full runs to come. CONTENT-FIXES-2-COURSE is not pushed either ("in its full run"), and the lane says each patch sits on the one before.
+| Applied on | Tree I built |
+|---|---|
+| main `32a5b9bb4` with SYSTEMS-3X3-LESSON under it (the lane's own base) | `77235d6456b6`, the lane's tree |
+| main `3c11bfcefb1f` with SYSTEMS-3X3-LESSON under it | `25435370e860` |
+| main `3c11bfcefb1f` alone (what I tested) | `fbeb4260045e` |
+| today's main `870b3d78159b` alone (applies; not tested again) | `b1f077475514` |
 
-**Needed:** the lane pushes what is built now, marked "full run owed". I can read the hints and work the exam keys while the full runs go, and hold each verdict until its run is green. CONTENT-FIXES-2-COURSE has no named auditor that I can find.
+The lane sent it to audit eight. Neither audit eight's page nor the integrator's shows it taken.
+
+- **Every place the name was.** I searched every tracked file, in any letter case. In lessons, lesson pages, builders, drafts, seeds and banks it is in six files on main: two lessons, three README pages and one builder. With the patch it is in none. The spine has the same six.
+- **What else could identify the district.** In the same places I looked for school names, the team nickname, nearby towns, email addresses, phone numbers and Classroom or Drive links. The nickname was in the same playoff question and goes with the patch. No school, address or link is there. The few teachers named are in story problems. The teacher notes and one builder's comments keep the school year and the blueprint's item counts, with no district named.
+- **The new words are true and plain.** "A basketball team made 34 shots" reads properly, and the story still has one answer (6, 20 and 8 shots). The notes now say "the district's". "District source lesson" replaces the lesson's source: the one piece of code that reads that field looks only for another publisher's name, so nothing changes.
+- **No key or grading changes.** I put the old and new files through the platform's own importer and compared everything that came out. The DOL #2 review differs in the one prompt, the teacher's note and the source note. The Module 1 lesson differs in its source line. Nothing else differs. The builder still writes the committed review exactly.
+- **An assigned lesson is not changed.** No app or server code reads either file; a teacher has to import it. An assignment already made keeps the name in its question until a teacher makes a new one from the new file. I read this from the code; I did not import the lesson again in a running app.
+- **Ran, on main `3c11bfcefb1f` with the patch alone:** the full platform suite, 22,108 tests: 22,105 pass, 2 skipped (they need an emulator), 1 fail. The failure is my checkout, not the patch: `testsAffected.test.mjs` reads past pull requests and my clone was missing them. It failed the same way on untouched main. With the history fetched it passes 5 of 5, with and without the patch. Its new test and the files around it: 125 of 125. Ledger, lint and the writing check pass.
+- **Planted faults:** without the patch the new test is red. The district's name put back in a story, in capitals or split in two words: red.
+- **Not run:** a build, first load or the browser. The patch changes no file that goes into the site or the server.
+
+**Raise only:**
+- The new test's title promises more than it checks. It knows our district's name in any case, but not its nickname. Of other names it sees "Oak Hill ISD" and "St. Mary High School", and misses "Oak Hill HS", "OAK HILL ISD", "Oak Hill I.S.D." and "McAdams Middle School".
+- It does not read two other places that hold lessons: `src/demo/demoAssignmentBank.json` and `docs/plans/calculator-techniques/teacher-import/`. Neither has the name today.
+- The two DOL #3 reviews tell students the test is "in Eduphoria". That names a product, not the district, but it is not true for every district.
+- Outside lessons, the name stays in program files on the guard's list, tests, plans and older pages. The lane says it left these alone.
+
+## The eleven patches: MISSING at 22:30 UTC on 22 December
+
+Content fixes 3, 4 and 5, the two exam patches and the six hint patches are not on `claude/lane-content-fixes` at `d7dfaccc7`. The integrator has asked its lane to push them. I read them in the order the lead gave: the exam patches, then 2-COURSE with 3, 4 and 5, then the hints.
+
+CONTENT-FIXES-2-COURSE arrived at 22:10 UTC and is mine to read. No verdict yet. sha256 `70b131577ec0`; rebuilt on the lane's base, tree `9a4e568d9b2a`, as the lane says; it applies on main `870b3d78159b` above 1, 2 and 1B, tree `fc47fbc51c23`.
 
 ## The patches underneath: rebuilt, not judged here
 
@@ -33,12 +55,18 @@ Every sha256 matches the lane's README. I applied each from its patch file and e
 
 What is on main `3c11bfcefb1f` today, counted from the three banks:
 
-- Grades 6, 7 and 8 have 676 question families, each with one hint. 665 of them share a hint with another family: 398 have one sentence, 209 another. The lane's figure is 649; I will check which 16 it leaves out, and why.
+- Grades 6, 7 and 8 have 676 question families, each with one hint. 665 of them share a hint with another family: 398 have one sentence, 209 another. The lane's figure is 649; I will name the 27 it leaves out, and why.
 - None of these families has written versions. What changes between two students is the drawn numbers. No hint uses a drawn number today.
 - The server sends the hint after the second miss, never before (`functions/shared/pathSolutionSupport.mjs`). A question that allows one try never shows it.
 - `tests/platform/writingStandard.test.mjs` passes on main. A hint may have 20 words, 2 sentences, and 15 words in a sentence.
 
 I have a reading sheet that prints, for each changed hint: the question, its choices, key, number ranges, feedback and solution, and two drawn copies made by the product's own code. It also draws each question 40 times and marks a hint that contains the key, a sum that equals the key, or an unfilled blank. Three planted bad hints were all marked. It is a help to the reading and does not replace it: I read all 649.
+
+## Polish notes
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| The assignment's instructions, in either Algebra I DOL #3 review (read in the lesson file, not on screen) | "which you will take in Eduphoria": another company's test product, which a visiting district may not use | yes | student, teacher, visitor | `teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json:9`, `Algebra1_DOL3_Review_Honors.json:9` | none: the lesson file only |
 
 ---
 
