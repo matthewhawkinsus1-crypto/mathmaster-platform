@@ -1,4 +1,4 @@
-From 8a839266c4c469c8ed4772a392ee58bb9ee9f7e1 Mon Sep 17 00:00:00 2001
+From e84c001d278af920f0eb252b10d6b9e0b992cfdf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 1/2] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -187,7 +187,7 @@ index 1996c4fa9..ab63ff936 100644
 2.43.0
 
 
-From 9adb287307e4b3a6106316336e00dadca932b0f4 Mon Sep 17 00:00:00 2001
+From 65a12cb5252cb13b36b688c90535631e2c83d6de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 2/2] Ledger: Complex Plane writes i and 3 + i, with axes Re

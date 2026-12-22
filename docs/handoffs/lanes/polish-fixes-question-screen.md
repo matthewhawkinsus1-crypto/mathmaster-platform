@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22):** step 1 is done: the walk, and the claim below. No product file is changed and no patch is cut. Waiting for the lanes lead's answer.
+- **State (2026-12-22, 23:00 UTC):** claims 1 to 6 are built as seven patches in `slice-patches/`, on main `870b3d781`, and not ready for audit until the full platform suite ends. Claims 7 and 9 are held. Claim 8 is withdrawn. Rows 13 and 33 (student half) are being looked into.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result
@@ -22,10 +22,10 @@ What still goes wrong is narrower than row 5 says: some graphs do not fit in a C
 | 5 | added by the walk | Compare the Sequences: Submit is at the top right. At the foot of the plotting work it is behind the pinned bars, with an empty card where a student would look for it. | 768 | `src/tools/sequenceExplorer/SequenceExplorer.jsx` | free | [picture](polish-fixes-question-screen/shots/05-sequence-submit-gone.jpg) |
 | 6 | added by the walk | Modeling Lab: Submit is about 500 pixels below the window, and Work View has no Submit in its side list, as most tools do. The student is also told "No TEKS alignment". | both | `src/components/labs/InteractiveModelingLabPlayer.jsx` | free | [picture](polish-fixes-question-screen/shots/06-modeling-lab.jpg) |
 | 7 | 5, what is left of it | A staged question opens with none of the work showing: the lesson card, question bar, task and "Current question" fill the window down to the tool bar. Scrolled, about 190 to 280 pixels are left. | 633 | `src/App.css` | accessibility fixes (J, M, O, T); polish fixes (WARMUP-BAND, PINNED-BARS) | [picture](polish-fixes-question-screen/shots/07-no-room-for-work-633.jpg) |
-| 8 | 23 | A large CORRECT and tick drawn across the student's own answer, with "Correct" and "Correct! This question is complete." as well. | 768 | `src/QuestionEngine.jsx`, near line 4211 | solver, blank-submit, accessibility fixes, moving explanations, polish fixes and others | [picture](polish-fixes-question-screen/shots/08-correct-stamp.jpg) |
+| 8 | 23 | **Withdrawn: the integrator's polish fixes lane holds row 23** (its patch NO-STAMP-OVER-ANSWER). No patch was ever cut or started here. | | | | [picture](polish-fixes-question-screen/shots/08-correct-stamp.jpg) |
 | 9 | 149 | A Test question with a tool: Previous, Next and "Review and submit" start at 946 pixels, below the window. | both | `src/components/assessment/SecureExamContainer.jsx` | Chromebook day (late answers, Next saves), accessibility fixes | [picture](polish-fixes-question-screen/shots/09-secure-test-no-next.jpg) |
 
-**Recommendation:** give this lane 1 to 6 now. Hold 7, 8 and 9 until you say whose patch goes first.
+**Answered by the lead:** 1 to 6 are this lane's; 7 and 9 are held for the integrator's order.
 
 **Number 1 has a known cause.** The app already limits a graph's height to the window. `GraphDisplay.jsx` switches that off with one inline style. With it removed in a scratch copy, three of the four graphs went to 97% or 98%; Interpret a Point went from 71% to 82%, because its task card is taller.
 
@@ -68,17 +68,25 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 ## Verdicts and rulings
 
-None yet.
+Newest first.
 
-## Polish notes
+- **22:59 UTC, the lanes lead, from the integrator's page.** "polish walk row 23 (the CORRECT stamp over the answer) was being fixed twice. The integrator's polish fixes lane keeps it (built, with a browser check, name NO-STAMP-OVER-ANSWER). DROP your claim on row 23: do not cut or deliver a patch for it; if you already have one, leave it in your branch, mark it 'withdrawn, integrator's lane holds row 23' in your status file, and tell me its files so I can warn of overlap. Everything else of yours carries on."
+- **22:16 UTC, the lanes lead, from the integrator.** Three more rows: "the STUDENT half of row 33 (blank side strips on student pages; the width decides how questions and the exam calculator are laid out), and rows 13 and 24 of the walk's list (24 you already have). Its teacher view lane holds rows 7, 20, 22, 46, 48 and the teacher and sign-in half of 33. Add 13 and 33-student to your claim table with pictures, files and who else is in them before cutting; row 33 changes page width, so it is the riskiest thing on your list: say exactly which pages change, measure the first load by content, and check the secure Test and the STAAR view at 1366 by 768 and 633 high with it. main is now 870b3d78159bfaa05668ed6b359b1c62bd8dcd85 (tree 64b45191617c): cut on it."
+- **21:54 UTC, the lanes lead.** Claims 1 to 6 given, each its own small patch with a browser check at 768 and 633 that is red without it, before and after pictures, first load by content, ledger and note. Two cautions: find why the `GraphDisplay.jsx` inline style was there and check every place it is drawn; "No TEKS alignment" is words, so its own patch, waiting for the owner's yes. The Complex Plane notation is marked for the owner. Held: 7, 8, 9. Row 230 goes to the owner. Then walk, in this order: other tools inside a Test, My Math Path, STAAR mode, Live Challenge, the 3x3 Planes lesson.
+- **21:46 UTC, the lanes lead, a standing instruction from the owner.** Note anything that lacks commercial polish on any screen you pass, as rows under `## Polish notes
 
-Raised only. Not fixed here.
+Raised only. Not fixed here. Newest first.
 
-| Where | What |
-| --- | --- |
-| Work View, 14 of the 51 scenes | Submit appears twice: in the side list and in the work |
-| Transformations Lab, laptop | The right half of the page is empty beside the graph (the Grab the Graph lane's file) |
-| Graphing (plot a line) | Submit is beside the top of the graph, so it is behind the pinned bars at the foot of the work (the grades 6 to 8 tools lane has a patch in this file) |
-| Graph and story matching | The two banks scroll inside a page that also scrolls, and the second graph is cut |
-| Staged questions | The row of steps is cut off by "Open Work View" |
-| Every question | The lesson card and question bar take the first 250 pixels, so work starts about 370 pixels down |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Complex Plane question, read by a screen reader | The points are still called x and y, not real and imaginary | no | student | `src/tools/shared/CoordinatePlane.jsx` | demo school, one-question lesson |
+| Radical Workshop on a phone (the tool-opening audit finds it on main too) | The task is written as code: `3\sqrt{72x^5y^2}` | yes | student | not known | the tool's sample question |
+| Matrix Lab, laptop (same audit, same on main) | The task scrolls away while the student is at the answer boxes | no | student | not known | the tool's sample question |
+| A lesson question on a phone held sideways, 844 by 390 | "Question 1 of 1" runs under Previous, and "More" is cut to "Mo…" | yes | student | not known | demo school, one-question lesson |
+| Work View, 14 of the 51 scenes walked | Submit appears twice: in the side list and in the work | no | student | `src/components/common/EnlargeableFigure.jsx` | demo school, one-question lesson |
+| Compare the Sequences, Work View | The side list says "Check comparison" and the work says "Submit — uses 1 of 3 tries": two names for one button | no | student | `src/tools/sequenceExplorer/SequenceExplorer.jsx:716` | demo school, one-question lesson |
+| Transformations Lab, laptop | The right half of the page is empty beside the graph | yes | student | the Grab the Graph lane's file | demo school, one-question lesson |
+| Graphing (plot a line), at the foot of the work | Submit is behind the pinned bars, because it sits beside the top of the graph | no | student | `src/tools/graphing2/Graphing2.jsx` | demo school, one-question lesson |
+| Graph and story matching, laptop | The two banks scroll inside a page that also scrolls, and the second graph is cut | yes | student | `src/GraphScenarioMatch.jsx` | demo school, one-question lesson |
+| Staged questions, laptop | The row of steps is cut off by "Open Work View" | no | student | `src/platform/workflow/WorkflowFocusMode.css` | demo school, one-question lesson |
+| Every question, laptop | The lesson card and question bar take the first 250 pixels, so work starts about 370 pixels down | no | student | `src/app/student/assignmentWorkspaceView.jsx` | demo school, one-question lesson |

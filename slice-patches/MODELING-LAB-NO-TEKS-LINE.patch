@@ -1,4 +1,4 @@
-From 3cfc797b74f622a5d84fa9ef6eb4f92e368b22f0 Mon Sep 17 00:00:00 2001
+From 8b065b9909f2bec065c16d4712ddfd0fee5d2e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:09 +0000
 Subject: [PATCH 1/2] Modeling Lab: a student is not told "No TEKS alignment"
@@ -108,7 +108,7 @@ index 1996c4fa9..84beac344 100644
 2.43.0
 
 
-From caae4d7bb4370fd1f35563f093dd8e954a14fed3 Mon Sep 17 00:00:00 2001
+From 8eda7d6374e754625446a85456094fde53f8c921 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:09 +0000
 Subject: [PATCH 2/2] Ledger: Modeling Lab: a student is not told "No TEKS

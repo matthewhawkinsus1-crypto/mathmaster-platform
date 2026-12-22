@@ -1,4 +1,4 @@
-From 5e7037bb3d22aea9a4bc5f56986b9eaf878dd2b1 Mon Sep 17 00:00:00 2001
+From 84a89ccec8e034da29d4c0a791962ce04638cde9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 1/2] Modeling Lab: Submit is in Work View's side list
@@ -130,7 +130,7 @@ index 1996c4fa9..d78b1068b 100644
 2.43.0
 
 
-From 2721352552208a6a557d5536f6a58eae863bfe61 Mon Sep 17 00:00:00 2001
+From 8cf02893b6da10c5b1c7137f7dd5b7921eef67b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 2/2] Ledger: Modeling Lab: Submit is in Work View's side list,

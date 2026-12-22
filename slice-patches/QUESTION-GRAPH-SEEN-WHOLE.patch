@@ -1,4 +1,4 @@
-From 0d3b2d33f8e11d58d4bbc35fe5f545e109bd47ad Mon Sep 17 00:00:00 2001
+From 653a9543004de9bc7026459669456906bdff7edd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 1/2] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From afe3ac9290c02fc4e254152b4c90507d4485d15a Mon Sep 17 00:00:00 2001
+From 2f2f21b1b608b54d064a532076f909d11f6dd7a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 2/2] Ledger: A question's graph can be seen whole on a

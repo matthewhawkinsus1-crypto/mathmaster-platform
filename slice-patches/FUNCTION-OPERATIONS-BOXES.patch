@@ -1,4 +1,4 @@
-From b1e9b9d1b2a8cd3e1f6bfd93852eed117704eec1 Mon Sep 17 00:00:00 2001
+From 2dc0302871f1b18de7aa191b0968f836f28ecf09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 1/2] Function Operations: whole sample words, four cards two
@@ -122,7 +122,7 @@ index 1996c4fa9..ddee6135d 100644
 2.43.0
 
 
-From b88fd0b8e65af67c3e15722f7a9541be3fcc3967 Mon Sep 17 00:00:00 2001
+From 1fd463bf25eb3277f7da60026e0c73252c5778bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 2/2] Ledger: Function Operations: whole sample words, four

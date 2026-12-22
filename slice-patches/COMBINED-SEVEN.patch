@@ -1,4 +1,4 @@
-From 5e09160d9f75f839df4f60f2a9ea899ae49d84b7 Mon Sep 17 00:00:00 2001
+From 599bc97b5c7cf1ab234208cf28d7ee68ef7dbbf7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/14] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From d3ccf3574b5d78c6ca54209794e5d8401413e34d Mon Sep 17 00:00:00 2001
+From 9a3cfabdc90da32bc8c161824da739dd3249f49e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/14] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From 61122fd97231b75d4d98e1ac2d0c2d543a068e48 Mon Sep 17 00:00:00 2001
+From 5ea97594a1d201f7eb1ee1043c67e3cce2cf9030 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/14] No empty box when a question to solve has no formula
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From 15351cba3ff7076ae2832a82e95a3a2bb52eeda8 Mon Sep 17 00:00:00 2001
+From b418e67a13053193fcea55b4f12aa55ad0f3bef7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/14] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From bba076aa0722868c40d5820d8d9988cb4a4e9c77 Mon Sep 17 00:00:00 2001
+From ed4ffbe3c4780012e581e3bab12e4413873d44bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/14] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -461,7 +461,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 43260a2d969b6096a3b4a93c0dfecce83db20a45 Mon Sep 17 00:00:00 2001
+From f6c158399701b9168a9860f68f5b6b86b8fd2552 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/14] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -496,7 +496,7 @@ index 000000000..8e671d617
 2.43.0
 
 
-From 6b964e816e686fe1a277a8dbfeb7a219440256fd Mon Sep 17 00:00:00 2001
+From 9b5fb0c705e3b52aa12d632c4e93c9ceec3150ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/14] Function Operations: whole sample words, four cards two
@@ -593,7 +593,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From b58ffc6ed60754136579976cff1f1cc7aa5a09b6 Mon Sep 17 00:00:00 2001
+From a2138a97bbd5be3870c733b653a7c16c4c6be3ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/14] Ledger: Function Operations: whole sample words, four
@@ -619,7 +619,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From 4917eadee221a6c8a6e81af447f7554f83cf525d Mon Sep 17 00:00:00 2001
+From 6751a6105c308a889c58f684cfc9e244b6c51222 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/14] Compare the Sequences: Submit stays beside the plotting
@@ -745,7 +745,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From dd32d96380590e7d7d801501ab5fb192382099ce Mon Sep 17 00:00:00 2001
+From 0eecbe72efb6994db6abb50d6f761df327094cbd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/14] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +783,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From 94ab6f6515129cd76d6cc794abd53468ef2bb3c6 Mon Sep 17 00:00:00 2001
+From ea92519830011627e6f2496414d5ee1480978c2e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/14] Modeling Lab: Submit is in Work View's side list
@@ -888,7 +888,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From ce0426417c5fddaec03b2f6ba828a9218510fd08 Mon Sep 17 00:00:00 2001
+From 6e52030d5b71f1aa0bb1dfae1b7fd741f4a05218 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/14] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +915,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From 82825d63ab88608df9acccdc322e245bc1c164ac Mon Sep 17 00:00:00 2001
+From b96a71a2f1d119cf38498222de8338cdbfc01d91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:09 +0000
 Subject: [PATCH 13/14] Modeling Lab: a student is not told "No TEKS alignment"
@@ -998,7 +998,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From a4e83cb86f5750052f2c302c71fdf3cc5a64ba3d Mon Sep 17 00:00:00 2001
+From 38f94238b30e7d1515f766bd0c9829351dd80340 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:09 +0000
 Subject: [PATCH 14/14] Ledger: Modeling Lab: a student is not told "No TEKS
