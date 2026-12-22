@@ -7,6 +7,13 @@
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 12:45 UTC: both Path bank patches are ready for audit.** In `slice-patches/`, not applied; details in its README.
+  - `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch` corrects M1, M12, M90 and M91. `PATH-BANK-REGRESSION-TOLERANCE.patch` makes the four regression families refuse the line through two points (M47). Each stands alone on main. If the keys patch lands first, take `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`.
+  - Both tests are red on main and green with the fix, and all 20 mutations were caught. Switch ledger: exit 0 on all three heads; bank content does need rows. First load does not change.
+  - Full platform suite: exit 0 on the keys patch (22,057 tests, 0 fail). **Still running** on the two regression heads; result to follow here.
+  - To decide: whether the ASVAB release name should move (it is a constant in code, not touched), and whether to raise `familyVersion` (not required by the rule).
+  - Publish when no Live Challenge is running: it draws the question again from the live bank when it grades.
+
 ### 2026-12-22T11:43Z: ROW 43 AND THE MY MATH PATH BANKS checked
 
 - **Row 43: DIFFERENT.** True, and in two more questions, but points can be typed, and typed points are marked right.

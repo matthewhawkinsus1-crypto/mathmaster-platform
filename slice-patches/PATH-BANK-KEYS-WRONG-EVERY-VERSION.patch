@@ -1,0 +1,572 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..43c38cf87
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
++{"key":"b4e5673daf789f99","at":"+149693,2","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
++{"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..c2f50b8c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -0,0 +1,3 @@
++[
++{"key":"68a6d6f0016985c2","at":"+9496","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 6 seed kept by hand with drafts/grade6.json. 6.7D identity-inverse asks for the additive inverse property, which is what its key and its solution show (it asked for the multiplicative one, which no option shows)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..171fc6fb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1e2c81b9b9df068c","at":"+9264","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"321e6b9524e30910","at":"+9256","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"f592821b4fd2bcd2","at":"+9281","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"f706ca463f2d34b4","at":"+9260","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."}
++]
+diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+new file mode 100644
+index 000000000..8841deccc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+@@ -0,0 +1,12 @@
++# Path banks: the boxes of PATH-BANK-KEYS-WRONG-EVERY-VERSION
++
++Content only: no grader, generator or other product code changes. Every hunk under `functions/seeds/` is box **(d), a fix**. The one hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
++
++Found by the content-quality review (rows M1, M12, M90, M91) and confirmed by the answer-checker lane's own check: the key was wrong in every version a student could get. The proof for every version is in `tests/platform/pathBankKeysSolveTheirQuestion.test.mjs`, which draws each family through the server's own issue and grading functions and solves it again from the printed text.
++
++## The working, one version of each
++
++- **M91, solve across a bracket (ASVAB 8.8C).** 6x + 54 = 9(x - 4). Expand the bracket: 6x + 54 = 9x - 36. Add 36 and take away 6x: 90 = 3x, so **x = 30**. Check: 6(30) + 54 = 234 and 9(30 - 4) = 234. The old key was 18, which gives 162 on the left and 126 on the right.
++- **M90, least of four negatives (ASVAB 6.2D).** The fraction must be the least of the four. The old one, -689/10, is -68.9, which is above -69. The new one, -691/10, is -69.1, which is **below -69**, as the solution already said.
++- **M1, identity and inverse (Grade 6 6.7D).** The keyed option is 5 + (-5) = 0. A number and its opposite add to 0: that is the **additive** inverse property. The multiplicative one would be 5 · 1/5 = 1, and no option shows it. The question now asks for the additive property.
++- **M12, decomposition choice (Grade 7 7.9C).** A 3 by 8 rectangle with a triangle of base 6 and height 5: 3 · 8 + (6 · 5)/2 = 24 + 15 = **39**. The options had lost their multiplication signs, so the key read 38 + (65)/2 = 70.5. The solution's answer line now prints the expression, not the option's internal name.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+new file mode 100644
+index 000000000..928fd73ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5d66cfd74578bbf0","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
++{"key":"e6c5f58a6c1cbd96","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the grade 6 and grade 7 bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
++]
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 11a6d4462..4ec39e060 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30215,8 +30215,8 @@
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+      "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30224,7 +30224,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index e41bfc3dd..f7ad5e73b 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 4033a70c6..2091e11c9 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/drafts/grade6.json b/drafts/grade6.json
+index 85b1879dd..6a1f214bf 100644
+--- a/drafts/grade6.json
++++ b/drafts/grade6.json
+@@ -9489,7 +9489,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
++      "prompt": "For the nonzero number {{a}}, which statement shows the additive inverse property?",
+       "choices": [
+         {
+           "id": "inverse",
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index a9dac7c42..de9fe978b 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index f1be0a477..64b69d644 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-ae29536d56d74986",
+-  "contentHash": "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
++  "releaseId": "course-path-v2-799231b982ee1fe0",
++  "contentHash": "799231b982ee1fe0c672c15988c45558260f9eff61f5b9c9f605b60a6c67feef",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -24,14 +24,14 @@
+     {
+       "courseId": "grade6",
+       "file": "grade6_pathQuestionBank_seed.json",
+-      "sha256": "4f2826389fd4f362e0c6633e03a1931dd261dea01fd067546b8634311c1a17ec",
+-      "bytes": 470653
++      "sha256": "11664ac5287a3463532fddda4697f86e219df3b84553b635beabcda14806f7a3",
++      "bytes": 470647
+     },
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
+-      "bytes": 429682
++      "sha256": "bd393c0f37e2a213e5a3543adcdef6bea56f68e9b955a276a24d0a4cf91f5d75",
++      "bytes": 429752
+     },
+     {
+       "courseId": "grade8",
+@@ -4845,7 +4845,7 @@
+       "id": "mm_gen_6_6_7D_identity-inverse",
+       "familyId": "mathmaster:6.7D:gen-identity-inverse",
+       "courseId": "grade6",
+-      "contentHash": "59d732183e865392e746f29473d2f854dc1d4e68865f2e3f719fa5c6f550a2c5",
++      "contentHash": "248deacbef0e46646f9e92ee94dd63980c0b3c2c3e6f570835c4222332869edc",
+       "samples": 12
+     },
+     {
+@@ -6525,7 +6525,7 @@
+       "id": "mm_gen_7_7_9C_decomposition-choice",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+       "courseId": "grade7",
+-      "contentHash": "93309e6ad0c6326b8415d2aa7dc32149d5a602a9ad2f5f26490ec0adfaf12982",
++      "contentHash": "5165a9710363c68dbd477a5e24c318af1f0cd2754f0a6e8938d6f2bb97d88fed",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-21T10:22:26.669Z",
++    "builtAt": "2026-12-22T11:47:07.176Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "f3156b0b3927023562dc2a7988ade0728235befc",
++    "gitCommit": "89f122214128a06d3b49b8eff931e8a13355f97d",
+     "nodeVersion": "v22.23.5",
+-    "certificationMs": 1598
++    "certificationMs": 1491
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..2091e11c9 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index 2b2cfff14..652db44e6 100644
+--- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9493,7 +9493,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
++      "prompt": "For the nonzero number {{a}}, which statement shows the additive inverse property?",
+       "choices": [
+         {
+           "id": "inverse",
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a987e2d95..5a1f7cb52 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index e2326af52..63ce1a98c 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6648,15 +6648,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+       b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
+-      // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      // m1x + b1 = m2x - m2c, so gap*x = b1 + m2c = (gap*u - gap*w) + gap*w = gap*u.
++      answer: 'u',
++      // Stopped at the numerator, b1 + m2c.
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it: (b1 - m2c)/gap.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index b02a860f1..4e2b270f8 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -486,7 +486,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..2091e11c9 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index 2b2cfff14..652db44e6 100644
+--- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9493,7 +9493,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
++      "prompt": "For the nonzero number {{a}}, which statement shows the additive inverse property?",
+       "choices": [
+         {
+           "id": "inverse",
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a987e2d95..5a1f7cb52 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index f15aee269..5e5e9303b 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-ae29536d56d74986",
+-  contentHash: "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
++  releaseId: "course-path-v2-799231b982ee1fe0",
++  contentHash: "799231b982ee1fe0c672c15988c45558260f9eff61f5b9c9f605b60a6c67feef",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-21T10:22:26.669Z",
++  builtAt: "2026-12-22T11:47:07.176Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+new file mode 100644
+index 000000000..e1846867a
+--- /dev/null
++++ b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+@@ -0,0 +1,108 @@
++// Four Path families whose key was wrong in every version a student could get
++// (the content-quality check, 2026-12-22: M1, M12, M90 and M91). Each is drawn
++// through the server's own issue and grading functions and solved again here
++// from the words and numbers the student reads, never from the template.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const documentsOf = (bank) => {
++  const parsed = require(`../../functions/seeds/pathQuestionBank/${bank}_pathQuestionBank_seed.json`);
++  return Array.isArray(parsed) ? parsed : parsed.documents || parsed.items || parsed.questions;
++};
++
++const SEEDS = 120;
++/** Every different item in SEEDS draws: { prompt, options: [{ label, right }], review }. */
++const issued = async (bank, id) => {
++  const template = documentsOf(bank).find((document) => document.id === id);
++  assert.ok(template, `${id} is in the ${bank} bank`);
++  const seen = new Map();
++  for (let seat = 0; seat < SEEDS; seat += 1) {
++    const { question } = await mathPath.instantiateQuestion(template, `seat-${seat}`);
++    assert.ok(question, `${id} draws at seat ${seat}`);
++    const plan = await mathPath.buildIssuePlan(question);
++    assert.ok(plan.issuable, `${id}: ${plan.reason}`);
++    const shown = mathPath.buildSanitizedQuestion(question, { questionInstanceId: `item-${seat}` });
++    const field = shown.responseFields[0];
++    const choices = field.choices?.length ? field.choices : shown.choices;
++    const options = [];
++    for (const choice of choices) {
++      const result = await mathPath.gradeResponse(plan.privateGrading, { responses: { [field.id]: choice.id } });
++      options.push({ label: choice.label, right: result.isCorrect === true });
++    }
++    seen.set(JSON.stringify([shown.prompt, options]), { prompt: shown.prompt, options, review: question.solutionReview });
++  }
++  const items = [...seen.values()];
++  assert.ok(items.length >= 25, `${id}: only ${items.length} different items in ${SEEDS} draws`);
++  return items;
++};
++
++/** The server accepts exactly the options `isTrue` holds for, and there is one. */
++const acceptsOnlyTheTruth = (item, isTrue) => {
++  const truths = item.options.filter((option) => isTrue(option.label)).map((option) => option.label);
++  const accepted = item.options.filter((option) => option.right).map((option) => option.label);
++  assert.equal(truths.length, 1, `exactly one true option: ${item.prompt} ${JSON.stringify(item.options)}`);
++  assert.deepEqual(accepted, truths, `the server accepts the true option: ${item.prompt}`);
++};
++
++const integer = (label) => {
++  const match = /^\$(-?\d+)\$$/.exec(label);
++  assert.ok(match, `an integer option: ${label}`);
++  return Number(match[1]);
++};
++
++test('ASVAB 8.8C, solve across a bracket: the key is the number that solves the printed equation', async () => {
++  for (const item of await issued('asvab', 'mm_asvab_mk_8_8C_solve_across_a_bracket')) {
++    const [, a, b, c, d] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => a * integer(label) + b === c * (integer(label) - d));
++    assert.equal(new Set(item.options.map((option) => option.label)).size, 4, 'four different options');
++    // The answer the solution prints is the same number.
++    const x = (b + c * d) / (c - a);
++    assert.equal(item.review.answerSummary, `$x = ${x}$.`);
++  }
++});
++
++test('ASVAB 6.2D, least of four negatives: the key is the smallest of the four values', async () => {
++  const value = (label) => {
++    const fraction = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label);
++    return fraction ? -Number(fraction[1]) / Number(fraction[2]) : integer(label);
++  };
++  for (const item of await issued('asvab', 'mm_asvab_mk_6_2D_least_of_four_negatives')) {
++    const least = Math.min(...item.options.map((option) => value(option.label)));
++    acceptsOnlyTheTruth(item, (label) => value(label) === least);
++    // "-F is a little below -a": the solution's own sentence is true.
++    const [, fraction, whole] = /^(\$-\\frac\{\d+\}\{\d+\}\$) is a little below (\$-\d+\$)\.$/.exec(item.review.reasoning[0]);
++    assert.ok(value(fraction) < value(whole), item.review.reasoning[0]);
++  }
++});
++
++test('Grade 6 6.7D, inverse property: the prompt names the property the key shows', async () => {
++  const shows = (label) => {
++    const text = label.replace(/[$\s]/g, '');
++    let match = /^(\d+)\+\(-(\d+)\)=0$/.exec(text);
++    if (match && match[1] === match[2]) return 'additive inverse';
++    match = /^(\d+)(?:\\cdot|\\times|\*)\(?(?:1\/(\d+)|\\frac\{1\}\{(\d+)\})\)?=1$/.exec(text);
++    if (match && match[1] === (match[2] || match[3])) return 'multiplicative inverse';
++    return 'another property';
++  };
++  for (const item of await issued('grade6', 'mm_gen_6_6_7D_identity-inverse')) {
++    const [, asked] = /shows the (additive inverse|multiplicative inverse) property\?$/.exec(item.prompt);
++    acceptsOnlyTheTruth(item, (label) => shows(label) === asked);
++  }
++});
++
++test('Grade 7 7.9C, area of a composite figure: the key, read as printed, has the figure\'s area', async () => {
++  // Read exactly as a student does: "38" is thirty-eight; a product needs its sign.
++  const read = (label) => {
++    const text = label.replace(/^\$|\$$/g, '').replace(/\\cdot/g, '*').replace(/\s/g, '');
++    assert.match(text, /^[\d+\-*/()]+$/, `an expression of numbers: ${label}`);
++    return Function(`return (${text});`)();
++  };
++  for (const item of await issued('grade7', 'mm_gen_7_7_9C_decomposition-choice')) {
++    const [, w, h, b, t] = /a (\d+) by (\d+) rectangle and an attached triangle with base (\d+) and height (\d+)\./.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => read(label) === w * h + (b * t) / 2);
++    assert.equal(read(item.review.answerSummary), w * h + (b * t) / 2, 'the printed answer is the expression, not an option code');
++  }
++});

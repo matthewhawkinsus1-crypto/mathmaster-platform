@@ -6,6 +6,9 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
+| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91) | main `89f122214`; also applies cleanly on `0bf98dfbd` | `320df9406` | `e26555876` | `07df56ddaff1608ca9cbabc1d6008e3ccc9751b3e9b619cb117fc4eac8c5745c` |
+| `PATH-BANK-REGRESSION-TOLERANCE.patch`: four regression families refuse the line through two points (M47); alone on main | main `89f122214`; also applies cleanly on `0bf98dfbd` | `7343b660f` | `fd6ec95db` | `45ac1f8d403fbbead763ce99e3d294587cbace38ee2038c53dcb78389fa44746` |
+| `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`: the same, **to take if the keys patch lands first** | the keys patch's head `320df9406` (tree `e26555876`) | `b642885fd` | `e81f51db7` | `8380ed830c3e53ff6aacaf9649f15256d80bda266faa65a23af40a0839ade447` |
 | `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848; open as pull request #852 (head `b7edad65c`, this tree) | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
@@ -18,6 +21,50 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `SERVER-KEY-FORM-CHECK.after-filing.patch`: the server-key check if the filing lands first (byte-identical to the stacked patch) | `11ddf520b` (tree `e2697d165`) | `f670472a1` | `1385da4e1` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
 | `SERVER-KEY-FORM-CHECK.stacked.patch`: **the server-key check, ledger records re-keyed for the stacked view; the row to take** (stacked ledger exit 0) | the shape guard's head `f87bf1c19` (tree `9242f6f9c`) | `b6e7dd877` | `0970d5e0b` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
 | `SERVER-KEY-FORM-CHECK.patch` (the integrator's ruling, 18:03 UTC): the four callables refuse a new or changed key outside its form; audit TAKE 20:09 UTC. **Recut 21 Dec: the same file applies unchanged on the recut pair `f87bf1c19` (on main), head `7be81acd8`, tree `e605796c3`** | the pair's head `5deed0ef9` (tree `f03d3b0f1`) | `a298cded7` | `954eb6075` | `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99` |
+
+## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
+
+Bank content only: no grader, generation code, lesson or secure-test file is touched. Not applied anywhere; the integrator decides what opens.
+
+### What changed, with the working
+
+| Row | Family | Was | Now | Working |
+| --- | --- | --- | --- | --- |
+| M91 | ASVAB 8.8C solve-across-a-bracket | keyed `u - w` | keyed `u` | 6x + 54 = 9(x - 4). Expand: 6x + 54 = 9x - 36. So 90 = 3x and x = 30. Check: 6(30) + 54 = 234 and 9(26) = 234. The old key, 18, gives 162 and 126. In the template, m2·c = gap·w and b1 = gap·u - gap·w, so gap·x = gap·u. The option for "forgot to divide" follows the new key (gap·u, here 90), and one constraint now compares with `u`. |
+| M90 | ASVAB 6.2D least-of-four-negatives | fraction `a·d - 1` | fraction `a·d + 1` | -689/10 = -68.9 is above -69, so it was not the least. -691/10 = -69.1 is. The solution already said "a little below -69", which is now true. |
+| M1 | Grade 6 6.7D identity-inverse | "the **multiplicative** inverse property" | "the **additive** inverse property" | The keyed option is 5 + (-5) = 0, and the solution says "Additive inverses combine to zero". No option ever showed 5 · 1/5 = 1. |
+| M12 | Grade 7 7.9C decomposition-choice | `38+(65)/2` | `3·8+(6·5)/2` | 3 by 8 rectangle, triangle 6 by 5: 24 + 15 = 39. Read as printed, the old key was 38 + 32.5. The solution's answer line printed the option code "right"; it now prints the expression. |
+| M47 | Algebra I A.4C linear-regression noisy, interpolation, context-extrapolation, error-two-points | the lab's defaults: slope 0.2 or 12%, intercept 0.8, prediction 8% | slope 0.03, intercept 0.05, prediction 0.15 | Points (0,18) to (4,30): least squares gives y = 2.8x + 18.8; the ends alone give y = 3x + 18. The seven-point version of noisy already had these settings and does not change. The clean family is left alone: there the two lines are the same. |
+
+`drafts/asvab-mk.json` was edited by hand, with its author script: on main that script no longer reproduces the draft (six constraints were added only to the draft), and running it would drop them. Every other generated file was written by its own builder.
+
+The working for the keys is also in the ledger note, `docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md`, for a teacher to check.
+
+### Tests, red on main
+
+- `tests/platform/pathBankKeysSolveTheirQuestion.test.mjs`: 120 draws of each family, issued and graded by the server's own functions, and solved again from the printed text. Exactly one option must be true, and the server must accept that one only. On main's banks: 4 of 4 red. Eight mutations, two for each family: each turns its own test red and no other.
+- `tests/platform/pathRegressionUsesEveryPoint.test.mjs`: **every** version of the four families (each value of each parameter), not a sample. The two-point line is refused and the regression line is right, exact or rounded to the hundredth, and to the tenth for the five-point sets. On main's bank: 4 of 4 red. Twelve mutations, each of the three settings removed from each family: each turns its own test red and no other.
+
+### How the change reaches students
+
+| Bank | Files | What the integrator does |
+| --- | --- | --- |
+| Grade 6, Grade 7, Algebra I | `functions-path-admin/release/coursePathReleaseV2.manifest.json` and `src/platform/path/pathReleaseManifest.generated.js`, both regenerated here by `npm run release:path:build` | `npm run deploy:path-admin`, then **Publish certified course Path release** on Administration → My Math Path content coverage |
+| ASVAB | `functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json`, built from the drafts | deploy the default functions, then **Refresh ASVAB release** on the same page. The exam simulation reads the deployed file itself, so it changes with the deploy alone. |
+
+- **The course release id changes:** `ae29536d56d74986` on main; `799231b982ee1fe0` with the keys patch; `a730ed72c6fc53a4` with the regression patch alone; `984d5812d70f9bc1` with both. The two patches cut on main therefore conflict in those two generated files (and the ledger record of one). Take the stacked cut for the second, or rebuild.
+- **The ASVAB release name does not change.** It is a constant in `functions/mathPathFunctions.js:89`, which is code, so I left it. The refresh writes the new content under the same name.
+- **No `familyVersion` moves.** The repository's rule asks for one when a box asks for another *kind* of answer, not when a key is corrected, and its check passes. The integrator may still want one, to tell old marks from new ones.
+- **Items already issued keep their old key** in My Math Path and in the exam simulations: the grading is stored with the item when it is issued. Marks already given do not change.
+- **Live Challenge is different.** It draws the question again from the bank as it stands when it grades (`functions/liveChallengeFunctions.js:1443`). Publishing in the middle of a round could change a question already on screen, so publish when no Live Challenge is running.
+
+### Gates, on each of the three heads
+
+- `node scripts/switch-ledger.mjs --base 89f122214`: **exit 0** on all three. Bank content does need rows: without them it exits 1. Keys: 8 hunks box (d), 2 box (c). Regression: 4 box (d), 2 box (c).
+- Exit 0 on all three: lint, `release:path:verify`, the Algebra seed, authority, difficulty and quality checks, the ASVAB bank build check and audit, `check-family-version-bumps`, the answer-acceptance audit, `test:path-release` and the build.
+- `npm run test:platform`: **exit 0 on the keys patch, 22,057 tests, 22,055 pass, 0 fail, 2 skipped** (the patch skips nothing). That run was on `803c7fa50`; the only later change is the working added to the ledger note. The full suite on the two regression heads was still running when this was published; the status file will carry the result. The two new test files pass there.
+- **First load does not change.** The banks are server-side. Compared with main's build with the name hashes taken out, one file differs in its own text: the lazy administration page `PathCoverageAudit`, which carries the release id (same size). Four more hold only the build time and commit. `check-first-load-budget`: within baseline, exit 0.
+- Not run: the emulator suites and the browser jobs. CI runs them if the pull request opens.
 
 ## SERVER-KEY-FORM-CHECK.patch (the integrator's ruling on the four callables, 2026-12-20 18:03 UTC)
 
