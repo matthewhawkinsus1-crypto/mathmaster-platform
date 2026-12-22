@@ -2,7 +2,7 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Base: `origin/main` `4d3a1e29f`.
 
-## 2026-12-22, 19:35 UTC: files cleared; all four cuts built, checks still running; nothing delivered
+## 2026-12-22, 19:23 UTC: files cleared; all four cuts built, checks still running; nothing delivered
 
 **The integrator's written go-ahead, by file** (relayed by the lanes lead, 19:06 UTC). Cut 1: `functions/gradingFunctions.js`, `functions/shared/sectionRecoveryActions.mjs`, `functions/shared/sectionRecoveryRecord.mjs`, new `sectionRecoveryTurnIn.mjs`, new `recoveryAnswerDraft.mjs`, and the design's screen files. Cuts 2 to 4: `gradebookTabView.jsx`, new `gradebookQuestionRows.js`, `livePresence.js`, `liveCoaching.js`, `LiveClassMonitor.jsx`, `GradebookAssignmentBar.jsx`, new `gradebookClosedWords.js`, `TeacherHome.jsx` and new `lastSessionNote.js` (the last two are not needed and not touched). The new teacher view belongs to the integrator's lane.
 
