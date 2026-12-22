@@ -1,0 +1,145 @@
+# Lane: two server guards (build)
+
+Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11bfcefb1f`. Orders: the integrator's work order of 21:35 UTC on 2026-12-22, items D3 and D4.
+
+## 2026-12-22: step 1 done, two plans; no product code is written
+
+**State.** Both plans wait for the integrator's written go-ahead by file. Nothing is cut.
+
+**What ran, all on unchanged main:** `npm run release:path:verify` (the manifest matches the content), `npm run test:path-release` (114 of 114), `pathReleaseV2AdminWiring` (11 of 11), and the lesson sweep below. **Not run:** emulators, browsers, the full suite, first-load measurement. The findings about code are from reading it, except where a run is named.
+
+---
+
+## Guard 1: "Refresh course Path bank"
+
+### What is there
+
+- **Button:** `src/components/teacher/PathCoverageAudit.jsx:558-571`, Administration, My Math Path content coverage, inside the closed "Deprecated: one-shot course refresh" block. It calls `refreshBundledCoursePathBank` (`src/platform/path/pathCoverageService.js`), which calls the server function `refreshBuiltInCoursePathBank`.
+- **Server function:** `functions/mathPathFunctions.js:713-751`. Root administrator only. It loads the question files packed with the ordinary functions deploy and checks each question. It never reads the release manifest or the release state.
+- **What it writes:** every built-in Grade 6 to 8 and Algebra I and II question in `pathQuestionBank`; it deletes built-in questions no longer in the files; it rebuilds `pathCoverage` for each course; it adds one administrator audit entry. It does not move `pathReleaseState/course`, so the release screen would go on naming the old release while students get new questions.
+- **"Nobody presses it" is not safe to rely on.** Two of our own instructions tell the operator to press it: `docs/DEPLOY_FROM_CLOUD_SHELL.md:269` and `scripts/deploy-v5-preproduction.sh:104` (that script is itself retired as a release route).
+- **The real release path shares none of this code.** It is `publishCoursePathReleaseV2` in the separate `functions-path-admin` codebase.
+
+### Plan
+
+1. The server function keeps its name and its administrator check, then always refuses (`failed-precondition`) with the sentence below. The body that writes is deleted, with the clean-up helper only it uses. Keeping the name means a page left open shows the sentence, not "not deployed".
+2. No switch. There is no state in which the old behaviour is wanted, and a switch would be a way back in.
+3. **The button goes**, with its block and its browser function. The certified release panel is already directly above it. This is my recommendation over a disabled button, which needs more words and does nothing.
+4. The two instructions say to publish the certified release instead.
+
+**Proof.** A new emulator test signs in for real as the root administrator, calls the function, and asserts the refusal, its sentence, and that no document changed. It must be red on the parent, where the call writes. A teacher and a student are still refused first. The release path: `test:path-release` and `test:path-release:emulator`, plus `release:path:verify`.
+
+### Files
+
+| File | Change |
+|---|---|
+| `functions/mathPathFunctions.js` | lines 713-751 (refusal in place of the body), 481-500 (helper removed), 50 (unused import) |
+| `src/components/teacher/PathCoverageAudit.jsx` | line 3 (import), 210-234 (handler), 558-571 (block) |
+| `src/platform/path/pathCoverageService.js` | `refreshBundledCoursePathBank` removed |
+| `scripts/deploy-v5-preproduction.sh`, `docs/DEPLOY_FROM_CLOUD_SHELL.md`, `docs/PATH_RELEASE_V2.md` | words only |
+| new `tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs` | the emulator proof; the existing npm script already picks it up |
+| `tests/platform/districtWrappedMathPath.test.mjs` line 110 | the administrator's two "accepted" become "refused", reason beside it |
+| `tests/platform/pathReleaseV2AdminWiring`, `pathProductionActivationWiring`, `pathSimulatorAssignmentIndependence`, `sessionPathCoverage`, `v5PreproductionDeployHelper` (`.test.mjs`) | each asserts the old button or function by name; each will assert that it is gone, reason beside it |
+| switch-ledger records and a note | as the rules ask |
+
+`functions/shared/rolePolicy.mjs` does not change. The callable isolation list describes this function as "Refreshes the platform's course banks"; those words change in `callableIsolationCases.mjs` line 404 and its expected file. Server function whose behaviour changes: `refreshBuiltInCoursePathBank`. Which functions redeploy will be read from the release plan at the cut. No patch I scanned touches those lines; the blank-submit patch changes one line of `districtWrappedMathPath.test.mjs`.
+
+### Not closed by this
+
+- "Import a different seed package" (`seedPathQuestionBank`) also writes course questions with no release, from a file the administrator picks. It is there for custom content. It could be made to refuse built-in question ids. Not in the order; for the integrator to say.
+- "Initialize complete built-in bank" installs without a release too, but the server refuses it unless the bank is empty or an earlier first installation failed part way.
+
+---
+
+## Guard 2 (Q226): a tool answer from a one-try section
+
+### What is there
+
+- **One try** comes from the section's role: `ACTIVITY_POLICIES[role].attempts === 1` in `functions/shared/activityPolicies.mjs`. Today that is Exit Ticket, Quiz and Test.
+- **There is no general "tools allowed in this section" setting.** Two tools carry such a rule, each in its own Pre-Flight file:
+  - Plane Space: not in a one-try section (Q226). **Not on main**; it is seven patches on `claude/lane-build-plane-space`.
+  - Calculator technique items: never on an exit ticket, quiz or test (the owner's D7). On main, switch off.
+  - The Balance lane has asked the owner the same question for its tool. No answer yet.
+- **Submission path:** `ingestStudentSubmissions` calls `ingestOneSubmission` (`functions/gradingFunctions.js:592`), which calls `buildIngestedAttempt` (`functions/shared/submissionIngestion.mjs:543`). Teacher draft recovery uses the same function. **A second door:** at the bell, saved unfinished work is graded through `responseCheckpointFinalizer.mjs`, which never calls `buildIngestedAttempt`. A guard on Submit alone would leave it open.
+- **While a tool's switch is off** its answers are already held for the teacher, with no grade.
+
+### The sweep
+
+Every lesson file in the repository, compiled as a teacher's import is: 79 files, 67 compile, 1,829 questions.
+
+| | Count |
+|---|---|
+| One-try sections (all are exit tickets) | 52 |
+| of those, sections holding a registry tool question | 23 |
+| Registry tool questions in them | 35 |
+| Other questions in them | 109 |
+| **Questions using a tool that is not allowed there** | **0** |
+
+The 35: Systems Workspace 11, Polynomial Workshop 6, Transformations Lab 4, Matrix Lab 4, Sign and Solution Analyzer 4, Relation Mapping 3, Representation Bridge 2, Number Line 1. The 109: 88 answer boxes, 10 Step Algebra, 6 function characteristics, 3 graph analysis, 2 systems. **All 144 go on being accepted exactly as now.**
+
+- Of the 12 files that do not compile, 11 are old samples in retired formats. The twelfth is the calculator technique lesson, which compiles with its switch on: 4 classwork and 6 practice items, none in a one-try section.
+- A text search of main finds no other lesson naming either tool. The demo question bank has no one-try question.
+- The Plane Space lane's own page puts its two items in classwork and practice.
+- **Not swept:** assignments stored in production. I have no access and asked for none.
+
+### Plan
+
+1. **One rule, one file:** new `functions/shared/oneTryToolRule.mjs` lists the tools not given with one try (Plane Space, calculator technique) and reads the number of tries from the role. Any other tool, and a question with no role, is never refused. A tool joins the list only on the owner's word.
+2. **On Submit:** `buildIngestedAttempt` returns "not offered here" before anything is graded. The caller writes only the delivery receipt, as the blank-submit patch does. No try, grade, evidence or checkpoint change. A question already finished is untouched, because that check comes first.
+3. **At the bell:** the saved work is closed as unsupported, with no attempt.
+4. **On screen:** in such a section the question shows the sentence below in place of the tool, so a student does no work that cannot count. The branch exists only in a build with that tool's switch on.
+5. **Agreement:** a test runs the rule, both server doors and both Pre-Flight checks over every tool and every role and holds them equal.
+
+**No new switch.** The rule names two tools. One is not on main and the other's switch is off, and off-state answers are already held before the rule is reached. The sweep finds no lesson that would change.
+
+**One condition: this lands before either tool's switch is turned on.** Then every build that can show the tool also has the sentence. Otherwise an open page would fall back to the general line for a refused answer, which says the assignment "is no longer available". That is false here.
+
+**A cost to know.** A refused question still sits in the exit ticket. As I read the scoring, it counts as unanswered, so it lowers the score until the teacher leaves the question out. Pre-Flight is what stops this from arising. Leaving it out of the score automatically would change exit ticket scoring, and I do not propose it.
+
+### Files, in two patches
+
+**2A, server, cut on main after BLANK-SUBMIT-SPENDS-NO-TRY:**
+
+| File | Lines on main `3c11bfcefb1f` |
+|---|---|
+| new `functions/shared/oneTryToolRule.mjs` | |
+| `functions/shared/submissionIngestion.mjs` | one import after 88; about 6 lines after 671 |
+| `functions/gradingFunctions.js` | after blank-submit: one condition widened on its new block. Before it: about 20 lines between 892 and 894 |
+| `functions/shared/responseCheckpointFinalizer.mjs` | one import; one line after 155 |
+| new `tests/platform/oneTryToolRule.test.mjs`, new `tests/integration/oneTryToolRefused.test.mjs` | |
+| the CI step that runs the emulator test, if it does not pick it up by itself | under `.github/`, so named here |
+| switch-ledger records and a note | |
+
+**2B, screen, cut after PLANE-SPACE-5:** `src/QuestionEngine.jsx` (one switched branch just before the registry tool is drawn, about line 2765), `src/platform/preflight/planeSpacePreflight.js` (reads the shared rule), one browser check. With the switches off the build must be main's byte for byte.
+
+Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWorkspaceDraftRecovery`, and those that finalize saved work (`finalizeStudentResponseCheckpoints`, `sweepStudentResponseCheckpoints`).
+
+### Other lanes in the same files
+
+| Lane's patch | `submissionIngestion.mjs` | `gradingFunctions.js` | Against mine |
+|---|---|---|---|
+| Blank submit 2 | 45-54, 684-689 | 891-896 | **Same place** in the second; close in the first |
+| Plane Space 1 | 87-93, 669-674 | none | **Same lines** |
+| New courses A | 88-93, 669-674 | none | **Same lines**, also against Plane Space |
+| Solver support 3A, 3B | 88, 567, 844 to 966 | 175 to 466, 589, 608, 858-867 | Import line; near 862, not the same lines. 3A also edits the finalizer, at 23 and from 383 |
+| Answer history B | none | many, nearest 591 and 977 | None |
+| Recovery turn-in, cut 1 | none | cleared for it, **not yet delivered** | Not checked: the patch is not on its branch |
+
+**Order I suggest:** blank submit, then 2A, then the rest in any order. The holds at line 671 are separate lines, so whichever lands later keeps both sides.
+
+---
+
+## Questions for the owner (the integrator numbers them)
+
+1. **Remove the old "Refresh course Path bank" button?** Only the root administrator sees it. *I recommend yes.* The release button above it does the job properly.
+2. **The words if an old page still calls it:** "This refresh is turned off because it could install questions that were never released. Publish the certified course Path release instead." *I recommend these.*
+3. **What a student reads in place of the tool in a one-try section:** "This question can't be answered here. No try was used and nothing was graded. Tell your teacher." *I recommend these.* No current lesson would show it.
+4. **Should calculator technique items follow the same server refusal as Plane Space?** You already keep them off exit tickets, quizzes and tests (D7). *I recommend yes.*
+
+## Verdicts and rulings received
+
+None yet.
+
+## Polish notes
+
+- **The save line says something false when the server refuses an answer for any reason but a closed assignment.** `persistenceStatusAfterDrain` turns every permanent refusal into "This change was not accepted because the assignment is no longer available." The blank-submit patch uses that same kind of refusal, so an older open page that sends a blank answer would read it. Found by reading (`src/platform/student/saveStatusModel.js:168`, `src/app/student/assignmentWorkspaceView.jsx:1593`), not seen on screen.
