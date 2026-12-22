@@ -21,7 +21,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
 | Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 3, fourth cut (`87451e9e1c57`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 3, fourth cut (`87451e9e1c57`; place a point, off) | TAKE WITH CHANGES | `toolDraftRestoreSweep.test.mjs` fails: the tool has no scene for the placed point. Test files only. Also a rebase: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE, once a full run is clean | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Three polish fixes (no switch)
@@ -62,6 +62,8 @@ The lane's own full runs failed three standing tests, so it recut all three. Eve
 - **Patch 2, high contrast (new):** I looked at bar graph, histogram, box plot (one and two) and dot plot (one and two) with forced colors, dark and light. Every bar, box, median, dot, grid line and number shows in the theme's colors. The stem-and-leaf plot is a table with no drawing.
 - **Patch 1:** the 7.11A Step by Step question is again exactly main's. The ticket story is a new question: 60 of my own checks through the real grader, 0 unexpected; answered right by keyboard at 1366 light and 390 dark. The point-snapping words are the same.
 - The counts go to 1,177 course questions. The public site may say so only once the new Path release is published; the site claims ledger states this.
+
+- **Patch 3, corrected after audit ten's full run on an earlier cut:** that run had four failures from these patches. On the latest cut I ran all four files: `specialCaseEquationPreflight`, `workViewHelpAndMethod` and `forcedColorsStylesheet` pass; `toolDraftRestoreSweep` still fails (3 of 4). I had not run it before, so my earlier TAKE missed it. On my own copy I added one scene and the `PLACE_A_POINT` line in `toolDraftRender.mjs`: 4 of 4, so the tool brings saved points back safely and only the scene is owed.
 
 Not run: my own full suite, held until the lane sends its results. The next section is about the cuts before.
 
