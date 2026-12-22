@@ -183,8 +183,6 @@ const NOTHING_TO_ANSWER = 'its key is the author\'s own data: with none, no answ
 /** Modes whose grader marks a question with nothing in it, and that still have no example of their own. */
 const MARKS_NOTHING_OF_ITS_OWN = Object.freeze({
   regressionCalculator: ['data', 'scatterplot'],
-  representationMatch: ['linearConnections'],
-  graphing2: ['factoredLinear', 'throughPoints', 'standardForm', 'verticalHorizontal'],
   openSortBoard: ['open', 'controlled'],
   constraintFunctionBuilder: ['default'],
   linearTableWorkbench: ['constantRate', 'deriveEquation', 'repairValue'],
@@ -316,6 +314,18 @@ test('an answer the server could not mark again is held too, never credited on t
     assert.equal(ingest(SAMPLE, false, sent).blocked, false, `off, ${name} is taken as before`);
     assert.equal(ingest(SOUND, true, sent).blocked, false, `${name}, on a question with its numbers`);
   }
+});
+
+test('a new version of the question is not held: it carries no answer', () => {
+  // One variant without its numbers, one with them.
+  const question = { ...SAMPLE, variants: [{ coeffs: [1, -3, -4] }, { coefficients: [1, 7, 12] }] };
+  const sent = { kind: 'questionReplacement', response: null, variantIndex: 1, record: { status: 'unattempted', attemptCount: 0, totalAttempts: 0, bestPartialCredit: 0, variantIndex: 1 } };
+  const replaced = ingest(question, true, sent);
+  assert.equal(replaced.blocked, false, JSON.stringify(replaced.reason));
+  assert.equal(replaced.record.status, 'unattempted');
+  assert.equal(replaced.record.variantIndex, 1);
+  assert.deepEqual(replaced, ingest(question, false, sent), 'on or off');
+  assert.equal(ingest(SAMPLE, true, sent).blocked, false, 'and the way out is open from a question with none');
 });
 
 const SCHEDULE = Object.freeze({

@@ -1,6 +1,6 @@
 # Lane: a tool's own example is never a student's question (TOOL-SAMPLE-NEVER-GRADED)
 
-Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `53cb8403c`. Nothing here is deployed. No stored data was read or changed.
+Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `4d3a1e29f`. Nothing here is deployed. No stored data was read or changed.
 
 ## The fault
 
@@ -30,9 +30,30 @@ The switch is `refuseToolSamples` in the stored document `settings/serverGrading
 - **A gap is an error, on every action.** A gap is a place where the tool would use a number of its own, or draw a picture with none (a sign chart whose factors are bare numbers had no critical points).
 - **An unknown extra field is a warning, on every action.** Alone it changes nothing a student sees, and lessons carry notes and tags. When it holds the missing numbers, the gap beside it is the error, and the message names both.
 - **A convention is not a gap.** `{ type: 'quadratic' }` is y = x² by agreement: a = 1, h = 0, k = 0. A misspelt `h` there is warned about, not refused.
-- **A base, a relation and a sequence's kind have no convention.** Left out, the engines put in base 2, >= and arithmetic. Each is a gap, on the graph questions too for the base. `type: 'geometric'` in a sequence is read by nothing, so it is a gap as well.
+- **A family, a base, a relation and a sequence's kind have no convention.** Left out, the engines put in a line (or a parabola, in the Transformations Lab), base 2, >= and arithmetic. Each is a gap, on the graph questions and in drawn pictures too. `type: 'geometric'` in a sequence is read by nothing, so it is a gap as well.
+- **Half an inequality is a gap.** A missing `m`, `b`, `A`, `B` or `C` was read as 0, a region nobody wrote. So is a test point with one coordinate, a zero with no `root`, and a graph card with no graph, which was drawn as y = x.
+- **A number under a name the engine does not read is a gap**, when the agreed 1 or 0 would stand in for it: a line with `slope` where the engine takes `a`, or a parabola written as ax² + bx + c where it takes h and k.
+- **A parabola with no `orientation` is not a gap.** h, k and p alone mean x² = 4py, which opens up or down, and authors write it so. The count lists it to look at. An open interval end and a product of two matrices are treated the same way.
 - **An input the tool picks inside the author's own mathematics is not a gap**, such as the x of a composition. It is shown on screen.
 - **The switch ships off.** No committed lesson has a gap, so there is no case from them for shipping it on. The owner's count of stored lessons decides.
+
+## The table of fields
+
+[docs/architecture/TOOL_QUESTION_FIELDS.md](../../architecture/TOOL_QUESTION_FIELDS.md) has 666 rows over 29 sections: the 27 tools, the four graph questions together, and a drawn picture. Each row is a field a tool asks for and may not find, the value it uses then, and what the platform does.
+
+It was recorded, not remembered. The real tools, graders and solution reviews ran on complete questions with each field taken out in turn, and every field asked for and absent was written down. `toolQuestionFields.test.mjs` records them again and fails on a field with no row. It also tests the rows: what each "Refused" says, both ways, and that each "its own import check asks for it" is true.
+
+| Decision | Rows |
+| --- | --- |
+| Refused | 143 |
+| Refused in the case the row names | 52 |
+| Agreed meaning, or a part that is or is not asked for | 148 |
+| Another name for a field with its own row | 61 |
+| No default; its own import check, the grader or Pre-Flight stops it | 71 |
+| The tool's pick inside the author's numbers, or worked out from them | 21 |
+| Labels, windows, optional parts, ids and words | 170 |
+
+What it cannot see: a field asked for only after a student does something, unless a render scene starts there, and a default inside a list of bare numbers. An empty place in such a list is refused separately.
 
 ## The count
 
@@ -47,7 +68,7 @@ It prints four counts, each by itself:
 | LOOK AT: one number left out | The tool uses the agreed value (h = 0). Usually meant. If the author misnamed it, a right answer is marked wrong: shown for a composed function and for a radical's index and power. |
 | CANNOT TELL: a line with slope 1 or intercept 0 | Import writes those for a number left out, so an honest y = 2x is counted too. An upper bound. |
 
-It cannot count a line whose author wrote `h` (import dropped it, and stored nothing or `h: 0`), nor a function whose family was left out.
+It cannot count a line whose author wrote `h` (import dropped it, and stored nothing or `h: 0`), nor a function whose family was left out where import stored it as a line. A question under WRONG is not listed under LOOK AT as well.
 
 Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 18 "has no effect" warnings to committed lessons and refuse none. The count's own reading of 64 compiled lessons (1,795 questions) finds 0, 0 and 10 for its first three; the ten are eight matrix questions without an `operation` and two intervals without `maxClosed`.
 
@@ -74,7 +95,7 @@ The owner has ruled against rescoring without his choice. For each question the 
 
 - **A linear function's `h` is lost at import.** `{ family: 'linear', a: 2, h: 3, k: 5 }` becomes y = 2x + 5, not 2(x − 3) + 5, without a word. Seen in `constructGraph`, `findXIntercepts`, `findInverse`, `composeFunctions`, `writeGraphStory` and `investigateFunction`; `analyzeTransformations` and `operateOnFunctions` keep it. The cause is `authoringIntentV5Core.js:344`. The 11 such functions in the import lessons and `docs/` all use `analyzeTransformations`, so none is affected. It is the next patch, IMPORT-KEEPS-EVERY-NUMBER.
 - **`chooseNumberLine` draws over its author's numbers** (see The count). Its own patch, NUMBER-LINE-USES-THE-AUTHORS-TARGET. No committed lesson uses the action.
-- **With no family written, nothing warns either.** `findInverse` with `{ a: 2, h: 3, k: -8 }` loses `h` silently. Same cause and same patch as the linear `h`.
+- **With no family written, import stores a line.** `findVertex` with `{ a: 2, h: 2, k: -8 }` becomes y = 2x − 8, without a word. The stored question then has a family, so neither the refusal nor the count can see it. Same cause and same patch as the linear `h`. Until that patch, "a family has no convention" holds for what is stored, and at import only for the tools that keep the function as written.
 
 ## Polish notes
 
@@ -84,7 +105,7 @@ The owner has ruled against rescoring without his choice. For each question the 
 ## Verify
 
 ```
-node --test tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataMustHave.test.mjs tests/platform/toolDataCount.test.mjs
+node --test tests/platform/toolQuestionFields.test.mjs tests/platform/toolSampleNeverGraded.test.mjs tests/platform/toolDataMustHave.test.mjs tests/platform/toolDataCount.test.mjs
 npm run test:challenge-finish      # includes tests/integration/toolDataGapsReport.test.mjs, in the emulator
 npm run ledger:switches
 ```

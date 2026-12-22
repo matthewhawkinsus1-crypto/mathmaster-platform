@@ -29,8 +29,11 @@
  *   - a convention, where leaving a number out has one agreed meaning: a = 1,
  *     h = 0, k = 0, b = 1 and multiplicity 1 in the tools that read them so
  *     (`{ type: 'quadratic' }` IS y = x²), a leading coefficient of 1, an
- *     equation of a radical with nothing outside it. A base, a relation and a
- *     sequence's kind have no such meaning: left out, each is a gap;
+ *     equation of a radical with nothing outside it, x² = 4py for a parabola
+ *     with no `orientation`, an open end for an interval, a product for two
+ *     matrices with no `operation` (the screen says A · B). A family, a base,
+ *     a relation and a sequence's kind have no such meaning: left out, each is
+ *     a gap;
  *   - an input the tool picks to ask about inside the AUTHOR's own mathematics
  *     and shows on screen: the x of a composition, the sampled point of a
  *     parabola, the marked test point, the first of the author's own sets.
@@ -44,6 +47,10 @@
  * tests/platform/toolSampleNeverGraded.test.mjs asks every tool's own grader
  * to mark a question with nothing in it: a mode that can, and is not listed
  * here, fails, so a new tool cannot arrive with an unlisted example.
+ *
+ * docs/architecture/TOOL_QUESTION_FIELDS.md is the whole table, a row for each
+ * field a tool may not find, and tests/platform/toolQuestionFields.test.mjs
+ * asks the tools themselves whether it is complete.
  *
  * Light: no grading mathematics. Pure.
  */
@@ -67,6 +74,11 @@ const unreadable = (field) => ({ field, problem: 'unreadable' });
 // --- one field ---------------------------------------------------------------
 const needNumber = (value, field) => (number(value) ? [] : [given(value) ? unreadable(field) : missing(field)]);
 const needList = (value, field) => (Array.isArray(value) && value.length ? [] : [given(value) && !Array.isArray(value) ? unreadable(field) : missing(field)]);
+// A list of numbers: an empty place in it would be read as 0.
+const needEntries = (value, field) => {
+  const none = needList(value, field);
+  return none.length ? none : value.flatMap((entry, index) => (Array.isArray(entry) ? needEntries(entry, `${field}[${index}]`) : needGiven(entry, `${field}[${index}]`)));
+};
 const needGiven = (value, field) => (given(value) ? [] : [missing(field)]);
 const needNumbers = (source, names, prefix) => (isObject(source)
   ? names.flatMap((name) => needNumber(source[name], `${prefix}.${name}`))
@@ -94,14 +106,33 @@ const needSequence = (spec, field, fallbackKind, declaredKind) => {
 };
 
 /*
- * A function's data. a, h and k have agreed values; the base of an exponential
- * or a logarithm has none, and every engine puts in 2. `readsB`: the engines
- * that also take `b` for it, as in a·b^x.
+ * A function's data. a, h and k have agreed values. Two things have none:
+ *
+ *   its family   the engines read a missing or unknown one as a line, or, in
+ *                the Transformations Lab, as a parabola;
+ *   its base     (exponential, logarithm) every engine puts in 2.
+ *
+ * A line written with its slope and intercept, or a parabola as ax² + bx + c,
+ * is not read by the engines that take a, h and k: there the agreed 1 and 0
+ * would stand in for numbers the author did write.
  */
-const needFunction = (spec, field, { readsB = false } = {}) => {
+const FAMILIES = new Set(['linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot', 'squareRoot', 'exponential', 'logarithmic', 'rational']);
+const needFamily = (family, field) => (FAMILIES.has(family) ? [] : [given(family) ? unreadable(field) : missing(field)]);
+const hasBase = (family) => family === 'exponential' || family === 'logarithmic';
+const OTHER_NAMES = {
+  linear: [['a', ['m', 'slope']], ['k', ['b', 'intercept']]],
+  quadratic: [['h', ['b', 'c']], ['k', ['b', 'c']]],
+};
+const writtenElsewhere = (spec, family, field, read = []) => (OTHER_NAMES[family] || [])
+  .filter(([name, others]) => !given(spec[name]) && others.some((other) => !read.includes(other) && given(spec[other])))
+  .map(([name]) => missing(`${field}.${name}`));
+const needFunction = (spec, field) => {
   if (!isObject(spec)) return needObject(spec, field);
-  return ['exponential', 'logarithmic'].includes(spec.type || spec.family)
-    ? needNumber(spec.base ?? (readsB ? spec.b : undefined), `${field}.base`) : [];
+  return [
+    ...needFamily(spec.type, `${field}.type`),
+    ...(hasBase(spec.type) ? needNumber(spec.base, `${field}.base`) : []),
+    ...writtenElsewhere(spec, spec.type, field),
+  ];
 };
 
 const vertexAndP = (question) => ['h', 'k', 'p'].flatMap((name) => needNumber(question[name], name));
@@ -119,14 +150,31 @@ const exponentialBase = (question) => {
  * read, its grader refuses, asks nothing, or marks nothing that could be right.
  * Every mode of every registry tool is named, so a new one is a decision.
  */
-const dataModeling = (question) => needList(question.points, 'points');
+const pair = (value) => (Array.isArray(value) ? value : [value?.x, value?.y]);
+const needPoint = (value, field) => (pair(value).length === 2 && pair(value).every(number) ? [] : [given(value) ? unreadable(field) : missing(field)]);
+const dataModeling = (question) => {
+  const none = needList(question.points, 'points');
+  return none.length ? none : question.points.flatMap((point, index) => needPoint(point, `points[${index}]`));
+};
 const functionFamily = (question) => {
   if (!isObject(question.function)) return needObject(question.function, 'function');
   // This tool starts from its example, 2/(x − 1) − 2, and lays the author's
   // fields over it: what the author leaves out is the example's, not 0 or 1.
-  return [...needGiven(question.function.type, 'function.type'), ...needNumbers(question.function, ['a', 'h', 'k'], 'function'), ...needFunction(question.function, 'function')];
+  return [...needFunction(question.function, 'function'), ...needNumbers(question.function, ['a', 'h', 'k'], 'function')];
 };
-const transformed = (question) => (question.function ? needFunction(question.function, 'function') : needFunction(question.target, isObject(question.target) ? 'target' : 'function'));
+/*
+ * The Transformations Lab takes the family from the question, or from
+ * `function`; one written inside `target` is not read for the parent graph.
+ */
+const transformation = (name) => (question) => {
+  const field = name === 'function' && !question.function && isObject(question.target) ? 'target' : name;
+  const spec = question[field];
+  const family = question.family || question.function?.type || (FAMILIES.has(question.type) ? question.type : undefined);
+  const drawn = FAMILIES.has(spec?.type) ? spec.type : family;
+  if (!isObject(spec)) return [...needFamily(family, 'family'), ...needObject(spec, field)];
+  return [...needFamily(family, 'family'), ...(hasBase(drawn) ? needNumber(spec.base, `${field}.base`) : []), ...writtenElsewhere(spec, drawn, field, ['b'])];
+};
+const transformed = transformation('function');
 const twoSequences = (question) => [
   ...needSequence(question.left, 'left', 'arithmetic'),
   ...needSequence(question.right, 'right', 'geometric'),
@@ -136,7 +184,8 @@ const oneSequence = (question) => needSequence(question.sequence, 'sequence', 'a
 const asksForTerm = (question) => Array.isArray(question.studentActions) && question.studentActions.includes('findSequenceTerm');
 const matrixGaps = (question) => {
   const { matrix } = question;
-  if (Array.isArray(matrix) || !isObject(matrix) || question.mode === 'matrix3') return needGiven(matrix, 'matrix');
+  if (Array.isArray(matrix)) return needEntries(matrix, 'matrix');
+  if (!isObject(matrix) || question.mode === 'matrix3') return needGiven(matrix, 'matrix');
   if (Array.isArray(matrix.rows)) return [];
   const names = Object.keys(matrix).some((name) => /^(a\d3|a3\d|b3)$/.test(name))
     ? ['a11', 'a12', 'a13', 'b1', 'a21', 'a22', 'a23', 'b2', 'a31', 'a32', 'a33', 'b3']
@@ -149,14 +198,26 @@ const linearQuadraticGaps = ({ linearQuadratic: system }) => (isObject(system)
 // `expectedConstraints` is read only by the form in which the student builds
 // or reasons; the plain form reads `inequalities` alone.
 const turnedOn = (section) => section === true || (isObject(section) && Object.values(section).some(Boolean));
-// One without its `relation` is read as >=.
-const needRelations = (inequalities, field) => inequalities
-  .flatMap((entry, index) => (isObject(entry) ? needGiven(entry.relation, `${field}[${index}].relation`) : []));
+/*
+ * One inequality: x or y beside its orientation, or A, B and C, or m and b. A
+ * number left out is read as 0 (y >= 2 for a missing m), a relation as >=.
+ */
+const needInequality = (entry, field) => {
+  if (!isObject(entry)) return needObject(entry, field);
+  const names = entry.orientation === 'vertical' ? ['x'] : entry.orientation === 'horizontal' ? ['y']
+    : ['A', 'B', 'C'].some((name) => given(entry[name])) ? ['A', 'B', 'C'] : ['m', 'b'];
+  return [...needNumbers(entry, names, field), ...needGiven(entry.relation, `${field}.relation`)];
+};
+const needInequalities = (entries, field) => {
+  const none = needList(entries, field);
+  return none.length ? none : entries.flatMap((entry, index) => needInequality(entry, `${field}[${index}]`));
+};
 const inequalityGaps = (question) => {
-  if (question.modeling) return needRelations(Array.isArray(question.modeling.expectedConstraints) ? question.modeling.expectedConstraints : [], 'modeling.expectedConstraints');
-  if (Array.isArray(question.expectedConstraints) && question.expectedConstraints.length && (turnedOn(question.studentBuild) || turnedOn(question.reasoning))) return needRelations(question.expectedConstraints, 'expectedConstraints');
-  const none = needList(question.inequalities, 'inequalities');
-  return none.length ? none : needRelations(question.inequalities, 'inequalities');
+  if (question.modeling) return needInequalities(question.modeling.expectedConstraints, 'modeling.expectedConstraints');
+  if (Array.isArray(question.expectedConstraints) && question.expectedConstraints.length && (turnedOn(question.studentBuild) || turnedOn(question.reasoning))) return needInequalities(question.expectedConstraints, 'expectedConstraints');
+  // Without a test point the tool marks one of its own on the author's region;
+  // half of one is a point nowhere.
+  return [...needInequalities(question.inequalities, 'inequalities'), ...(given(question.testPoint) ? needNumbers(question.testPoint, ['x', 'y'], 'testPoint') : [])];
 };
 const algebraicGaps = ({ equations }) => (Array.isArray(equations) && [2, 3].includes(equations.length) ? [] : [given(equations) ? unreadable('equations') : missing('equations')]);
 const solveEquationGaps = (names) => (question) => {
@@ -172,7 +233,17 @@ const needRoots = (factors, field) => (Array.isArray(factors)
   ? factors.flatMap((factor, index) => needNumber(factor?.root, `${field}[${index}].root`))
   : [missing(field)]);
 const factorGaps = (question) => needRoots(question.numeratorFactors || question.factors, question.numeratorFactors ? 'numeratorFactors' : 'factors');
-const setsGaps = (question) => needList(question.sets, 'sets');
+/** √(mx + b) or its other side with neither number is √x or 0, whatever the author meant; one of the two alone is a convention. */
+const needSide = (side, field) => (isObject(side) && (number(side.m) || number(side.b)) ? [] : [given(side) && !isObject(side) ? unreadable(field) : missing(field)]);
+const radicalGaps = ({ radicalEquation: equation }) => (isObject(equation)
+  ? [...needSide(equation.radicand, 'radicalEquation.radicand'), ...needSide(equation.rhs, 'radicalEquation.rhs')]
+  : needObject(equation, 'radicalEquation'));
+// A card's graph is drawn from its `graphSpec`; its equation is only text.
+// With none, its graph is y = x: refused where the cards ARE graphs.
+const cardGaps = (drawsEveryGraph) => (question) => {
+  const none = needList(question.sets, 'sets');
+  return none.length ? none : question.sets.flatMap((set, index) => (drawsEveryGraph || given(set?.graphSpec) ? needFunction(set?.graphSpec, `sets[${index}].graphSpec`) : []));
+};
 
 const ROWS = {
   dataModelingLab: Object.fromEntries(Object.keys(TOOL_GRADING_DECLARATIONS.dataModelingLab.modes).map((mode) => [mode, dataModeling])),
@@ -198,22 +269,28 @@ const ROWS = {
     features: vertexAndP,
     equidistance: vertexAndP,
     equation: vertexAndP,
-    fromGeometry: (question) => [...needList(question.focus, 'focus'), ...needObject(question.directrix, 'directrix')],
+    fromGeometry: (question) => [
+      ...(Array.isArray(question.focus) ? needPoint(question.focus, 'focus') : needList(question.focus, 'focus')),
+      ...(isObject(question.directrix) ? [...needGiven(question.directrix.kind, 'directrix.kind'), ...needNumber(question.directrix.value, 'directrix.value')] : needObject(question.directrix, 'directrix')),
+    ],
   },
   polynomialWorkshop: {
-    factorZero: (question) => [...needList(question.coefficients, 'coefficients'), ...needNumber(question.candidateRoot, 'candidateRoot')],
+    factorZero: (question) => [...needEntries(question.coefficients, 'coefficients'), ...needNumber(question.candidateRoot, 'candidateRoot')],
     multiplyArea: (question) => (given(question.leftFactor) || given(question.rightFactor) ? []
-      : [...needList(question.leftBinomial, 'leftBinomial'), ...needList(question.rightBinomial, 'rightBinomial')]),
+      : [...needEntries(question.leftBinomial, 'leftBinomial'), ...needEntries(question.rightBinomial, 'rightBinomial')]),
     addSubtract: null,
-    factorQuadratic: (question) => needList(question.coefficients, 'coefficients'),
-    division: (question) => [...needList(question.dividend, 'dividend'), ...needList(question.divisor, 'divisor')],
+    factorQuadratic: (question) => needEntries(question.coefficients, 'coefficients'),
+    division: (question) => [...needEntries(question.dividend, 'dividend'), ...needEntries(question.divisor, 'divisor')],
     longDivision: null,
     syntheticDivision: null,
-    graphConnection: (question) => needList(question.roots, 'roots'),
+    graphConnection: (question) => {
+      const none = needList(question.roots, 'roots');
+      return none.length ? none : needRoots(question.roots, 'roots');
+    },
     // An empty list is an answer here: no zero, no hole. Only a list left out is the example's.
     rationalFeatures: (question) => ['numeratorRoots', 'denominatorRoots'].flatMap((name) => (Array.isArray(question[name]) ? [] : [missing(name)])),
     synthetic: (question) => [
-      ...needList(question.dividend, 'dividend'),
+      ...needEntries(question.dividend, 'dividend'),
       ...(given(question.candidateRoot) || Array.isArray(question.divisor) ? [] : [missing('candidateRoot')]),
     ],
   },
@@ -224,8 +301,8 @@ const ROWS = {
       ...needRoots(question.denominatorFactors, 'denominatorFactors'),
       ...needGiven(question.relation, 'relation'),
     ],
-    radicalCheck: (question) => [...needObject(question.radicalEquation, 'radicalEquation'), ...needList(question.candidates, 'candidates')],
-    radicalSolve: (question) => needObject(question.radicalEquation, 'radicalEquation'),
+    radicalCheck: (question) => [...radicalGaps(question), ...needList(question.candidates, 'candidates')],
+    radicalSolve: radicalGaps,
   },
   sequenceExplorer: {
     analyze: (question) => [...oneSequence(question), ...(asksForTerm(question) ? needNumber(question.targetN, 'targetN') : [])],
@@ -251,7 +328,7 @@ const ROWS = {
     composition: exponentialBase,
   },
   transformationsLab: {
-    match: (question) => needFunction(question.target, 'target'),
+    match: transformation('target'),
     identify: transformed,
     pointMap: transformed,
     plotTransform: transformed,
@@ -259,11 +336,11 @@ const ROWS = {
     anchor: transformed,
   },
   representationMatch: {
-    completeSet: setsGaps,
-    findMismatch: setsGaps,
-    graphMatch: setsGaps,
+    completeSet: cardGaps(false),
+    findMismatch: cardGaps(false),
+    graphMatch: cardGaps(true),
     tableAudit: (question) => [...needFunction(question.function, 'function'), ...needList(question.rows, 'rows')],
-    linearConnections: null,
+    linearConnections: cardGaps(false),
     unrouted: null,
   },
   functionInvestigation2: {
@@ -275,12 +352,16 @@ const ROWS = {
   },
   graphing2: {
     slopeIntercept: lineGaps,
-    factoredLinear: null,
-    throughPoints: null,
-    // Without its point this mode draws the line through (0, 0).
-    pointSlope: (question) => needList(question.point, 'point'),
-    standardForm: null,
-    verticalHorizontal: null,
+    // Without its point the second mode draws the line through (0, 0). The
+    // others have no line of their own; a null in one is read as 0.
+    factoredLinear: (question) => needNumbers(question.factored, ['a', 'c'], 'factored'),
+    pointSlope: (question) => [...(Array.isArray(question.point) ? needPoint(question.point, 'point') : needList(question.point, 'point')), ...needNumber(question.slope, 'slope')],
+    throughPoints: (question) => {
+      const none = needList(question.givenPoints, 'givenPoints');
+      return none.length ? none : [0, 1].flatMap((index) => (Array.isArray(question.givenPoints[index]) ? needPoint(question.givenPoints[index], `givenPoints[${index}]`) : needList(question.givenPoints[index], `givenPoints[${index}]`)));
+    },
+    standardForm: (question) => needNumbers(question.standard, ['A', 'B', 'C'], 'standard'),
+    verticalHorizontal: (question) => [...needGiven(question.orientation, 'orientation'), ...needNumber(question.value, 'value')],
   },
   stepAlgebra2: {
     default: (question) => (typeof question.equation === 'string' && question.equation.trim() ? [] : needNumbers(question.equation, ['a', 'b', 'c'], 'equation')),
@@ -302,11 +383,36 @@ const ROWS = {
 
 export const TOOL_DATA_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([tool, modes]) => [tool, Object.freeze(modes)])));
 
-// The graph questions that are not registry tools. They have no example, but the
-// engine that draws and marks them gives a missing base the same 2.
-const graphed = (question) => (isObject(question.functionSpec) ? needFunction(question.functionSpec, 'functionSpec', { readsB: true }) : []);
-const GRAPH_ROWS = { functionGraph: graphed, graphAnalysis: graphed, functionInvestigation: graphed, graphStory: graphed };
-export const isGraphQuestionWithData = (name) => Object.prototype.hasOwnProperty.call(GRAPH_ROWS, name);
+// The graph questions that are not registry tools have no example, but their
+// engine draws nothing without a family and gives a missing base the same 2.
+// It also takes `b` for the base, as in a·b^x.
+const GRAPH_QUESTIONS = new Set(['functionGraph', 'graphAnalysis', 'functionInvestigation', 'graphStory']);
+const graphQuestionGaps = ({ functionSpec: spec }) => (isObject(spec)
+  ? [
+    ...needGiven(spec.type, 'functionSpec.type'),
+    ...(hasBase(spec.type) ? needNumber(spec.base ?? spec.b, 'functionSpec.base') : []),
+    // This engine reads a line's m and b; a parabola's b and c it does not.
+    ...(['linear', 'line'].includes(spec.type) && given(spec.m) ? [] : writtenElsewhere(spec, spec.type === 'line' ? 'linear' : spec.type, 'functionSpec', ['m', ...(spec.type === 'quadratic' ? [] : ['b'])])),
+  ] : []);
+
+/*
+ * A picture drawn from a function, beside any question: a student reads their
+ * answer from it. A missing base is drawn as 2 there too, and one with no type
+ * as a line, y = x unless it has m and b (src/graphSpecUtils.js).
+ */
+const pictureGaps = (graph, field) => (Array.isArray(graph?.functions) ? graph.functions : []).flatMap((spec, index) => {
+  if (!isObject(spec)) return [];
+  const at = `${field}.functions[${index}]`;
+  const type = spec.type || spec.kind;
+  if (hasBase(type)) return needNumber(spec.base, `${at}.base`);
+  if ((type && type !== 'line') || given(spec.m)) return [];
+  if (!type && !given(spec.b)) return [missing(`${at}.type`)];
+  return ['a', 'slope', 'h', 'k'].some((name) => given(spec[name])) ? [missing(`${at}.m`)] : [];
+});
+const picturesGaps = (question) => [
+  ...pictureGaps(question.graph, 'graph'),
+  ...(Array.isArray(question.graphs) ? question.graphs.flatMap((entry, index) => pictureGaps(entry?.graph, `graphs[${index}].graph`)) : []),
+];
 
 const toolAndMode = (question) => {
   if (!isObject(question)) return null;
@@ -320,12 +426,11 @@ const toolAndMode = (question) => {
  * question the student is given (repaired, generated, a variant applied).
  */
 export const toolDataGaps = (question) => {
+  if (!isObject(question)) return [];
   const at = toolAndMode(question);
-  const graph = isObject(question) ? question.toolId || question.type : '';
-  const row = at ? TOOL_DATA_ROWS[at.tool][at.mode] : isGraphQuestionWithData(graph) && GRAPH_ROWS[graph];
-  if (!row) return [];
+  const row = at ? TOOL_DATA_ROWS[at.tool][at.mode] : GRAPH_QUESTIONS.has(question.toolId || question.type) && graphQuestionGaps;
   try {
-    return row(question);
+    return [...(row ? row(question) : []), ...picturesGaps(question)];
   } catch {
     // A shape no tool reads. Its own grader says 'invalid-question'.
     return [];

@@ -52,15 +52,14 @@ const VALUES = {
   graphAnalysis: functionsAt('functionSpec'),
   functionInvestigation: functionsAt('functionSpec'),
   graphStory: functionsAt('functionSpec'),
-  functionInvestigation2: functionsAt('function', 'left', 'right'),
+  functionInvestigation2: functionsAt('left', 'right'),
   inverseCompositionLab: functionsAt('f', 'g'),
   functionOperationsLab: functionsAt('f', 'g'),
   transformationsLab: functionsAt('function', 'target'),
-  systemsWorkspace: (question) => (question.mode !== 'inequalities' || !Array.isArray(question.inequalities) ? []
-    : question.inequalities.flatMap((entry, index) => (isObject(entry) && !anyGiven(entry, ['A', 'B', 'C']) ? leftOut(entry, ['m', 'b'], `inequalities[${index}]`) : []))),
   matrixLab: (question) => (question.mode === 'operate' ? ['operation', 'left', 'right'].filter((name) => !given(question[name])) : []),
   radicalWorkshop: (question) => (question.mode === 'toExponent'
     ? ['index', 'power'].filter((name) => !given(question[name]) && !given(question.radical?.[name])) : []),
+  parabolaGeometryLab: (question) => (question.mode !== 'fromGeometry' && !given(question.orientation) ? ['orientation'] : []),
   signSolutionAnalyzer: (question) => (question.mode === 'radicalSolve' && isObject(question.radicalEquation)
     ? ['radicand', 'rhs'].flatMap((side) => leftOut(question.radicalEquation[side], ['m', 'b'], `radicalEquation.${side}`)) : []),
   intervalNumberLine: (question) => (Array.isArray(question.intervals) ? question.intervals : []).flatMap((interval, index) => (isObject(interval)

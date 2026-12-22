@@ -75,11 +75,14 @@ export const questionToolData = (question) => {
   versions.forEach(({ question: version }) => {
     const delivered = deliveredQuestionForGrading(version);
     const tool = String(delivered?.toolId || delivered?.type || '');
-    toolDataGaps(delivered).forEach((gap) => gaps.add(`${tool}: ${withoutPlace(gap.field)} ${gap.problem}`));
+    const wrong = toolDataGaps(delivered);
+    wrong.forEach((gap) => gaps.add(`${tool}: ${withoutPlace(gap.field)} ${gap.problem}`));
+    if (unreadSpecFields(delivered).length) found.unread = true;
+    // Known to be wrong: there is nothing left to look at.
+    if (wrong.length) return;
     agreedValuesUsed(delivered).forEach((field) => agreed.add(`${tool}: ${withoutPlace(field)} left out`));
     lineStoredAsAgreed(delivered).forEach((field) => filled.add(`${tool}: ${field}`));
     if (drawnOverNumberLine(delivered)) found.drawnOver = true;
-    if (unreadSpecFields(delivered).length) found.unread = true;
   });
   return { ...found, gaps: [...gaps], agreed: [...agreed], filled: [...filled] };
 };

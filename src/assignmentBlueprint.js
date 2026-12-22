@@ -13,7 +13,7 @@ import {
   resolveFamilyPreviewInstance,
 } from '../functions/shared/questionFamilyInstance.mjs';
 import { allocateAssignmentQuestionValues } from '../functions/shared/questionValue.mjs';
-import { isGraphQuestionWithData, toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
+import { toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
 import { toolDataGapMessage } from '../functions/shared/toolQuestionDataAuthoring.mjs';
 import { explicitRelationGivenProducts } from './platform/contract/relationGivenProducts.js';
 // A linear equation whose variable cancels opens in the relation workspace (one
@@ -808,7 +808,8 @@ const typeChecks = ({ label, name, version, which, lab = version, labWhich = whi
       throw new Error(`${label} (${name}) is invalid${which}: ${toolValidation.errors.join(' | ')}`);
     }
   }
-  if (isGraphQuestionWithData(name)) {
+  // A registry tool's own check (validateToolQuestion, above) says this for it.
+  else {
     const gaps = toolDataGaps({ ...version, type: name, toolId: name });
     if (gaps.length) throw new Error(`${label} (${name}) is invalid${which}: ${toolDataGapMessage(gaps)}`);
   }
