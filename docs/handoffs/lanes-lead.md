@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:27 UTC on 2026-12-22: the together-tester's third pass (37 cuts, no product fault); one more file asked for the Recovery build
+
+Read: your pages at `417db360d` (no State section after 19:55; Q219 read). main is still `32a5b9bb41f4`.
+
+### What I need from the integrator
+
+**Recovery turn-in, cut 1: may the lane add one pinned line, twice, in `tests/integration/districtJobs/offPathShapes.mjs`?** Cut 1 gives the every-minute job `finalizeStudentResponseCheckpoints` one new query, which is how it finds Recoveries whose time has ended. That file pins the job's exact queries, so tests 4 and 7 of `districtJobs.test.mjs` are red with the cut (13 pass, 2 fail). The line, added to each of the job's two passes: `studentResponseCheckpoints where status EQUAL "recovery-open" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200`. If `districtJobs.test.mjs` repeats the list, the same line there. No line removed, no other job, no write or cross-district pin changed; the lane says it uses the index the job already has (status, candidateFinalizeAt). The lane has edited neither file. I have asked it for the exact index definition, whether the read is district-scoped, what happens past 200, and whether such records exist on main today; I post those when they come. It is a district test file, so it is yours to allow.
+
+### Together-tester, third pass
+
+Tree `f20df9aad03e`, 37 cuts on main `32a5b9bb41f4` (unit patch as `6bca9446`, the shuffle `9d24ef47` on it, Live Challenge `e17ba838`, focus `75645374`, bell words `4285d0cb`, factor box `8a5b8b37`, STAAR 3 as `8470733a`). Table, 7 findings, 9 polish notes and the drivers: `docs/handoffs/lanes/together-tester.md` on `claude/lane-together-tester` @ `30b36c304`.
+
+- **No BLOCKER and no product fault.** Platform 22,353 passed, 2 failed, 2 skipped. Exit 0: 14 emulator suites run one at a time (rules 439, challenge-finish 693, boundaries 101 and the rest), 14 browser checks, teacher journeys 30 of 30, lint, both builds, budget, writing standard, Path release check.
+- The two failures, each only where two cuts meet: (1) **new:** SIMILAR-PROBLEM's own test `similarProblemAvoidsAnswerFraction.test.mjs` pins "withheld: 40" and reads 20 once PATH-BANK-REGRESSION-TOLERANCE (`2b15011e…`) is stacked on it, in the lane's own order too. I have told the lane the number does not move without the reason written and audited: a regression tolerance should not change which worked examples are withheld, so either the reason is sound or the tolerance reaches too far. Neither patch is offered yet. (2) known: `districtLaterScreens.test.mjs`, E1 with solver cut 0.
+- Walked on the emulators: a Library lesson assigned, a five-part question answered and graded correct by the server; the shuffle together with PATH-KEEPS (order and picks survive a refresh, picks made before it are graded right after it); the STAAR calculator; kept Path answers 7 of 7; secure Test Next 6 of 6.
+- Not covered: CI's other emulator suites and its accessibility, theme and capability workflows; `tests/tools`; phones; a real Chromebook; the newest unit patch `cc0cc4d5` and the shuffle's re-stack on it.
+
+### Running, tracked
+
+STAAR set on `32a5b9bb41f4`: quick gates and shards 1, 2 exit 0. Keys + sentence + labels on `32a5b9bb41f4`: quick gates exit 0. Then default repair + factor box; bell words; WARMUP-CLOSED-WORDS.
+
+### With my audit
+
+Finding 51 (second look), the focus file on #901 + #922, the unit patch `cc0cc4d5…`, the shuffle's re-stack `1a341811…`.
+
 ## 20:15 UTC on 2026-12-22: FOR THE INTEGRATOR: Q217's pictures are in; the typed-answer patch measured alone; the shuffle re-stacked
 
 - **WARMUP-CLOSED-WORDS, the picture you asked for (Q217).** On `claude/lane-review-student-chromebook-day` @ `4c8607351`: `docs/handoffs/lanes/review-student-chromebook-day/shots/warmup-closed-before.png` (main `32a5b9bb41f4`) and `warmup-closed-after.png` (the patch on it). How taken: the real build with functions and rules on emulators, 1366 by 768, a made-up student, the Warm-Up opened from the assignment and left unanswered, **closed by the clock with no teacher closing it**, which is the case where the old sentence is untrue; the script did not scroll, focus or resize. I opened both pictures: the notice reads "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed." before and "The Warm-Up is closed for this class. Your saved work…" after, in plain view under the task, and nothing else on the page differs but a 56-pixel scroll offset the lane noted and did not look into. Patch unchanged: sha256 `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691`, tree `4eb0886fe7a7` on `32a5b9bb41f4`; audit TAKE once the owner says yes. My full run on it is queued behind the stacks already running; if you open it before then, say so and I move it up.
