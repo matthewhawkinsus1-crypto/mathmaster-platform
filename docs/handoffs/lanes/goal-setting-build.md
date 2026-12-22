@@ -11,6 +11,28 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## Polish notes
+
+Newest rows at the top. All seen on 22 December 2026 in local builds. Line numbers are on main `3c11bfcefb1f`, except this lane's own files, which are not on main. **This lane's own rows** are in patches the audit has frozen, so they are for the
+January restack to settle, with the lanes lead's word. Everything else is raised for another lane.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New teacher view (or today's), Grading, Mastery (phone and laptop) | Seven small grey browser buttons, four more for exports, centred paragraphs and two class choosers: an older-looking product inside the new frame | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:324`, `:346` | harness school |
+| The same Mastery screen | "Active Texas course registry" and "0% TEKS + DOK metadata coverage": the builders' words, not a teacher's | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:354`, `:375` | harness school |
+| New student view, My Path (phone and laptop) | Two menus for the same places: the new frame's, and today's coloured buttons. On a phone they push the page's content to the lower half | yes | student, visitor | `src/components/student/MyMathPathApp.jsx:803` | harness school |
+| The same My Path screen | One place with two names: "My Path" and "My Math Path". Also "Tests" and "Tests & Exams", "Rewards" and "My Rewards" | yes | student, visitor | `src/platform/student/nextView/studentFramePlaces.js:32` | harness school |
+| My Path, My Progress, "Practice this skill", for a skill with no published practice (both student views; a phone, and a Chromebook once scrolled). Needs goals on | The button seems to do nothing: its explanation appears above the part of the page on the screen | yes | student, visitor | `src/components/student/MyMathPathApp.jsx:828` | harness school |
+| The same My Path screen, laptop, a student with late work | The late count twice: a red dot in the frame and a yellow one on the old button | no | student | not looked up | preview's demo school |
+| My Path's tabs on a phone | Five tabs wrap onto two uneven lines | no | student | `src/components/student/MyMathPathApp.jsx:814` | harness school |
+| My Path's tabs, and the buttons on My Progress | Their words are in a different typeface from the rest of the page (the browser's own button font) | no | student | `src/components/student/MyMathPathApp.jsx:814` | harness school |
+| My Path, My Progress, the heading | "How your skills have grown, and the weeks you've hit.": "hit" is slang, and hard for a student learning English | no | student | `src/components/student/MyMathPathProgress.jsx:229` | harness school |
+| New teacher view, Find (Ctrl K), type "goals". Needs goals on | "Nothing matches that", though the page exists; "goal" offers only Weekly Path | yes | teacher, visitor | `src/platform/teacher/nextView/teacherPlaces.js:72` | harness school |
+| New teacher view, Grading, Mastery, Goals, then the browser's Back button. Needs goals on | It skips Mastery and lands on the Gradebook. Pressing the Mastery tab while Goals is open does nothing | no | teacher | `src/TexasStandardsDashboard.jsx`, its views have no address | harness school |
+| New teacher view, Goals page, with "All classes" in the top bar. Needs goals on | The bar says all classes; the page shows the first one | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx`) | harness school |
+| New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
+| My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
+
 ## 2026-12-22 20:54 UTC: the evidence page's last line is decided (Q216); a fourth thing for the January restack
 
 **The owner decided** (relayed by the lanes lead): the printed copy ends with "I may use this page as my own evidence for my appraisal. It is not a rating." Nothing is cut now.
@@ -297,25 +319,6 @@ Tried on `claude/preview-new-student-view` at `47c770b778aa5b52b843079b8696d73d8
 3. **The fake:** `tests/browser/teacherWorkflow/goalFunctions.js`, put in place of `firebase/functions` (the hook does it). It answers `suggestMyGoals`, `setMyGoal` and `getMyGoal` and passes everything else to `fakeFunctions.js`, which is not edited.
 4. **To try it:** My Path, then My Progress. Add `&goals=past` to a student's address for one running goal and three past ones. "Start fresh" does not clear a goal: it is kept by browser tab, so open a new tab.
 **Tell the owner:** the skills and numbers in the panel are the same made-up ones for every student, so they do not match that student's Mastery page or course; and "Practice this skill" shows the notice above.
-
-## Polish notes
-
-Standing instruction from the owner: raised only, nothing fixed. Seen on 22 December with made-up students.
-
-| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-| --- | --- | --- | --- |
-| New student view, My Path (phone and laptop) | Two sets of the same links: the new frame's places, and today's coloured buttons Home, Assignments, Grades, My Math Path | Two menus for the same places; on a phone they push the page's content to the lower half | Every student in the new view |
-| The same screen | Three title lines: "My Path", the blue bar, "My Math Path" | One place has two names ("My Path" and "My Math Path", "Tests" and "Tests & Exams", "Rewards" and "My Rewards") | Every student in the new view |
-| The same screen, laptop, with late work | The late count twice: a red dot in the frame, a yellow one on the old button | The same fact in two colours | A student with late work |
-| My Path, My Progress, "Practice this skill", when a skill has no published practice (both views: a phone, and a Chromebook once scrolled) | Nothing seems to happen; the explanation is above the screen | A button that looks dead | A student whose goal or skill has no practice yet |
-| My Path's tabs, and the buttons on My Progress, including this lane's My goal panel | These words are in a different typeface from the rest of the page | The browser's own button font shows through (`font-family` is not inherited) | Every student; the panel's part is this lane's, in E2, which is frozen |
-| My Path's tabs on a phone | Five tabs wrap onto two uneven lines | No planned phone layout | Every student on a phone |
-| New teacher view, Grading, Mastery | Seven small grey browser buttons (Student Matrix to Goals), four more for exports, centred paragraphs, and two class choosers | It looks like a different, older product inside the new frame | Every teacher who opens Mastery |
-| The same screen | "Active Texas course registry", "0% TEKS + DOK metadata coverage" | Words for the people who built it, not for a teacher | Every teacher who opens Mastery |
-| New teacher view, Find, typing "goals" | "Nothing matches that" | The feature exists but cannot be found by its name | A teacher looking for goals, once they are on |
-| New teacher view, Goals page | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | Two names for one place | Teachers, once goals are on; this lane's own |
-| My goal, first card | "Set a goal" and "Not now" look the same | The main action does not stand out | Every student, once goals are on; this lane's own |
-| My Progress, heading | "How your skills have grown, and the weeks you've hit." | "Hit" is slang, and hard for a student learning English | Every student |
 
 ## 2026-12-22 14:57 UTC: E3 with the audit; the owner's one-page sheet written
 
