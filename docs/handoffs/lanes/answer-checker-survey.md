@@ -59,6 +59,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 20:10 UTC: the factor box is ready, and the unit patch has the audit's change.**
+  - **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…`):** full suite 22,089 tests, 0 fail, 2 skipped. Every gate is finished.
+  - **NUMBER-BOX-ACCEPTS-OWN-UNIT, audit verdict on `6bca9446…`: take with one change.** "How many square feet …?" was read as feet. The change is made: the whole unit is read, or none. New file `cc0cc4d5…`, ready for the audit to read; its full suite is running.
+  - Typing the new units into the real answer box showed a second gap, now closed: the box rewrites "or" and "and" inside words such as "visitors" and "candles".
+  - Live Challenge's full suite has passed 2 of 4 shards.
+
 - **2026-12-22 19:32 UTC: the labels patch is ready.** PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (`43b5fd74…`), run on `f38577497`, base main `53cb8403c` + keys: the full suite in four shards is 5,493, 5,581, 5,268 and 5,745 tests, **22,087 in all, 0 fail, 2 skipped**. Lint, build, first load and all six bank and release checks exit 0. The audit had said take once this ended clean.
   - Live Challenge's full suite has started, on `5fd9a8349`.
 

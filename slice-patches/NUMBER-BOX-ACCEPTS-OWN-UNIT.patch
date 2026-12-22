@@ -9,28 +9,29 @@ index 000000000..052204c65
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json
 new file mode 100644
-index 000000000..42d3b7ca8
+index 000000000..71b0407ca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/fieldUnitReading.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"cd621392f5f37d16","at":"+1,53 (added)","box":"a","what":"The owner (Q154, 2026-12-22): what a label asks how many of, and the unit words the editor rewrites, read only where answers are marked."}
++{"key":"b1f31dfcb8ad76a3","at":"+1,104 (added)","box":"a","what":"The owner (Q154, 2026-12-22): what a label asks how many of, the whole unit or nothing, and the unit words the editor rewrites, read only where answers are marked."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
 new file mode 100644
-index 000000000..3f83e6b99
+index 000000000..efbb02188
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +[
++{"key":"085a2f637d785bdb","at":"+169,3","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and a longer unit is never read by its first word; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"1844d0b358caf81a","at":"+247","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
 +{"key":"4b4054470cd9e019","at":"+103,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"5a199ed6b57f299a","at":"+22,9","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
 +{"key":"68ae9f28b928d71a","at":"+164,4","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
-+{"key":"7007921253fead47","at":"+55,46","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"731edd779ca09c0f","at":"+171","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
 +{"key":"ade27665f70f86f1","at":"+132,5","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"bee73ed42d97f584","at":"+165,5","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"c1919c564cd9518c","at":"+55,46","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and a longer unit is never read by its first word; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"e2697791231805d9","at":"+35,13","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."},
 +{"key":"f92b023b3b16a2ba","at":"+218","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show; the longer readings load from fieldUnitReading.mjs, so the first load does not grow. The number is graded as before."}
 +]
@@ -46,10 +47,10 @@ index 000000000..6cfcd2f12
 +]
 diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
 new file mode 100644
-index 000000000..f609f4079
+index 000000000..b7b1e4787
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,87 @@
 +# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
 +
 +The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** The rule changes in `functions/shared/fieldUnits.mjs` and the new `functions/shared/fieldUnitReading.mjs`, box **(a)**. Three files only load the new one. It is grading code; the integrator gave the go-ahead in writing.
@@ -73,7 +74,33 @@ index 000000000..f609f4079
 +- Two more units: units and joules.
 +- The unit words that the maths editor rewrites as they are typed: "seconds" arrives as `\sec onds`, "minutes" as `\operatorname{\mathrm{mi}}\nu tes`.
 +
-+I read the units of all 29,671 labelled answer boxes in the lessons, the banks and their drafts, before and after. 59 labels change, each one from no unit to one unit. None loses a unit.
++## The whole unit or nothing
++
++The audit of 22 December found that "How many square feet of carpet are needed?" was read as feet: `40 feet` was right and `40 square feet` wrong. No label in the content has that form, but a teacher's own lesson can. Now the whole unit is read:
++
++| The label asks for | Takes | Refuses |
++| --- | --- | --- |
++| square feet, sq ft, sq. ft., feet squared, feet² (and cubic, and the other lengths) | `40 square feet` | `40 feet` |
++| thousand dollars, million people, dozen eggs | `5 thousand dollars` | `5 dollars` |
++| light years, nautical miles, kilowatt hours, and a short list like them | `4 light years` | `4 years` |
++| more, total, whole, different … boxes | `4 boxes` | |
++| square tiles, student tickets, vigorous minutes | `4 tiles`, `4 tickets`, `4 minutes` | |
++| miles per hour, miles an hour | `60 miles per hour` | `60 miles` |
++| gallons per minute, pounds per square inch, hours and minutes: not read for sure | the number alone | any unit |
++
++- **One narrowing of main's own rule:** "Number of miles per hour" took `60 miles` on main, "Number of units²" took `4 units` and "Number of square feet" took `4 squares`. They no longer do. No label in the content is affected.
++- "square yards" and the others not in the table of units take the full words only, not "sq yd".
++
++## Words the answer box rewrites in the middle
++
++Typing the new units into the real answer box showed one more gap. The box turns "or", "and", "int", "log" and others into symbols inside a word too: "visitors" is sent as `visit\lor s`, "candles" as `c\land les`, "points" as `po\int_{…}^{s}`. The first cuts did not read those back. I typed 217 unit words and common nouns, and 11 more after: 98 are rewritten and all 228 are read back. The word must still be exactly the box's own unit.
++
++## The sweep
++
++Every labelled answer box in the lessons, the banks and their drafts: 35,028 boxes, 2,970 different labels.
++
++- **59 labels gain a unit,** each from none to one. **None loses one.** The same 59 as in the cut before.
++- **249,480 answers** (each label with 2 keys, and 42 endings): 100 become right, **none that was right becomes wrong**, and the browser and the server agree wherever both were asked.
 +
 +## The first load gets smaller
 +
@@ -82,14 +109,12 @@ index 000000000..f609f4079
 +| First load | Main | This patch | Difference |
 +| --- | --- | --- | --- |
 +| Sign-in | 135,255 | 135,255 | 0 |
-+| Student home | 697,259 | 697,205 | 54 fewer |
-+| Teacher home | 807,413 | 807,359 | 54 fewer |
++| Student home | 697,259 | 697,245 | 14 fewer |
++| Teacher home | 807,413 | 807,399 | 14 fewer |
 +
 +- **Moved:** two readings are needed only when an answer is marked: what a label asks how many of, and the editor's spellings. They live in `fieldUnitReading.mjs`, which loads with the form comparators (`formSpecificFieldGrading.mjs`): the question screen, the server's marking and the editor's check. My Math Path and the teacher's simulation load it themselves.
 +- **Shortened:** the table of units is written one line a unit, without the regular singulars. It reads the same spellings as before, and one more: "cubic centimeter".
 +- **If a screen ever forgets to load it,** a box takes the units it took before, never more. A test starts each marking surface alone and fails if one does.
-+
-+The two cuts were compared on 9,793 different labels and 1,869 typed answers: no difference.
 +
 +## Still wrong, and pinned
 +
@@ -107,7 +132,7 @@ index 000000000..f609f4079
 +
 +**The rewriting is not repaired twice.** A key is either a plain number or holds a function, never both, so no answer reaches both repairs. No file is changed by two of them.
 +
-+**Checked together.** All three apply with no conflict on main `53cb8403c`, and their tests pass together (46 of 46, with `fairAnswerForms`). I marked 2,592 answers typed in number boxes (right units, wrong units, `\sec x`, `\log s`, `cost`): the two function patches change none. I marked 20 answers to function keys, in boxes with and without a unit: this patch changes none.
++**Checked together.** All three apply with no conflict on main `53cb8403c`, and their tests pass together. I marked 2,592 answers typed in number boxes (right units, wrong units, `\sec x`, `\log s`, `cost`): the two function patches change none. I marked 20 answers to function keys, in boxes with and without a unit: this patch changes none.
 +
 +## Release
 +
@@ -137,10 +162,10 @@ index 76443bbdf..f04d9f1fa 100644
  
 diff --git a/functions/shared/fieldUnitReading.mjs b/functions/shared/fieldUnitReading.mjs
 new file mode 100644
-index 000000000..e307d19ad
+index 000000000..8d9beec44
 --- /dev/null
 +++ b/functions/shared/fieldUnitReading.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,104 @@
 +/*
 + * THE LONGER READINGS OF A BOX'S UNIT, LOADED WHERE ANSWERS ARE MARKED.
 + *
@@ -152,50 +177,101 @@ index 000000000..e307d19ad
 + * and the teacher's simulation) reads the rule through this module
 + * (tests/platform/numberBoxOwnUnit.test.mjs pins each).
 + */
-+import { registerFieldUnitReading, unitNamed } from './fieldUnits.mjs';
++import { UNITS, registerFieldUnitReading, unitNamed } from './fieldUnits.mjs';
 +
 +export * from './fieldUnits.mjs';
 +
-+// What a label asks how many of. The words before "number of" are only the
-+// ones that lead to the thing asked ("m, the least whole number of …"), so
-+// "at that number of hours" and "for that many boxes" are not read.
-+const HOW_MANY = /\bhow many\s+([a-z]+)(?:\s+([a-z]+))?(?:\s+([a-z]+))?/i;
-+const NUMBER_OF = /(?:^|:)\s*(?:\(?[a-z][).,]\s*)?(?:about\s+)?(?:(?:the|an?)\s+)?(?:(?:least|greatest|smallest|largest|fewest|maximum|minimum|total|exact)\s+)?(?:whole\s+)?number of\s+([a-z]+)(?:\s+([a-z]+))?(?:\s+([a-z]+))?/i;
++// Where a label asks how many of something. The words before "number of" are
++// only the ones that lead to the thing asked ("m, the least whole number of
++// …"), so "at that number of hours" and "for that many boxes" are not read.
++const HOW_MANY = /\bhow many\s+/i;
++const NUMBER_OF = /(?:^|:)\s*(?:\(?[a-z][).,]\s*)?(?:about\s+)?(?:(?:the|an?)\s+)?(?:(?:least|greatest|smallest|largest|fewest|maximum|minimum|total|exact)\s+)?(?:whole\s+)?number of\s+/i;
++// The words that follow, up to the first that is not a plain word: "sq." and
++// "feet²" are words here, so an exponent is never lost.
++const WORDS = /^(?:(?:sq|cu)\.|[a-z]+(?:\^\{?\d\}?|[²³])?)(?:\s+(?:(?:sq|cu)\.|[a-z]+(?:\^\{?\d\}?|[²³])?))*/i;
++// "How many more boxes": words that change neither the thing nor its size.
++const FILLERS = new Set(['more', 'fewer', 'additional', 'extra', 'other', 'total', 'whole', 'full', 'complete', 'entire', 'different', 'distinct', 'separate']);
++// "How many thousand dollars": 5 is 5 thousand dollars, never 5 dollars.
++const MULTIPLIERS = new Set(['dozen', 'hundred', 'thousand', 'million', 'billion', 'trillion']);
 +// Plural words that count nothing with a unit: objects of the mathematics itself.
 +const NOT_COUNTED = new Set(['times', 'ways', 'solutions', 'zeros', 'roots', 'products', 'candidates', 'terms', 'factors', 'intercepts']);
 +const PLURALS = new Set(['feet', 'people', 'bacteria', 'fish']);
 +const isPlural = (word) => PLURALS.has(word) || (/[^su]s$/.test(word) && word.length > 3);
-+/**
-+ * The thing asked for: the plural word, or the one after it ("student tickets"
-+ * are tickets), or a rate ("feet per second"). Null when it names none.
-+ */
-+const thingAsked = (label) => {
-+  const [, ...after] = HOW_MANY.exec(label) || NUMBER_OF.exec(label) || [];
-+  const [first, second, third] = after.map((word) => String(word || '').toLowerCase());
-+  if (second === 'per') return unitNamed(`${first} per ${third}`);
-+  const word = isPlural(first || '') ? first : isPlural(second || '') ? second : '';
-+  return word && !NOT_COUNTED.has(word) ? unitNamed(word) || word : null;
-+};
++const LENGTHS = new Set(['feet', 'inches', 'yards', 'miles', 'meters', 'centimeters', 'millimeters', 'kilometers', 'units']);
++const TWO_WORD_UNITS = /^(?:light years|(?:nautical|passenger) miles|(?:kilowatt|watt|amp|man|person) hours|(?:foot|inch) pounds|(?:fluid|troy) ounces|(?:board|acre) feet|newton meters|cube units|(?:half|quarter) .*)$/;
++const POWERS = { square: 'square', sq: 'square', 'sq.': 'square', squared: 'square', cubic: 'cubic', cu: 'cubic', 'cu.': 'cubic', cubed: 'cubic' };
++const lengthNamed = (word) => (LENGTHS.has(unitNamed(word)) ? unitNamed(word) : null);
 +
 +/**
++ * The thing the words name, or null when they name none this reads for sure.
++ * The WHOLE unit or nothing: "square feet" is never feet, "light years" are
++ * never years, and "gallons per minute" are never gallons.
++ */
++const thingNamed = (words) => {
++  const [first, second, third, fourth] = words;
++  if (!first) return null;
++  if (FILLERS.has(first)) return thingNamed(words.slice(1));
++  if (MULTIPLIERS.has(first)) {
++    const thing = thingNamed(words.slice(1));
++    return thing && `${first} ${thing}`;
++  }
++  // "square feet", "sq. ft", "feet squared"; "square tiles" are tiles.
++  const length = POWERS[first] ? lengthNamed(second) : POWERS[second] && lengthNamed(first);
++  if (length) return third === 'per' ? null : `${POWERS[first] || POWERS[second]} ${length}`;
++  const [, base, power] = /^([a-z]+)\^?\{?([23²³])/.exec(first) || [];
++  if (base) return second === 'per' || !lengthNamed(base) ? null : `${/[2²]/.test(power) ? 'square' : 'cubic'} ${lengthNamed(base)}`;
++  // A rate is read whole, and only one that is known.
++  if (second === 'per') return fourth === 'per' || POWERS[fourth] ? null : unitNamed(`${first} per ${third}`);
++  if (/^an?$/.test(second)) return unitNamed(`${first} per ${third}`) || thingNamed([first]);
++  if (/^(?:and|or)$/.test(second)) return null;
++  // "light years" are not years; "vigorous minutes" are minutes, and "sales dollars" dollars.
++  if (isPlural(second || '') && UNITS[unitNamed(second)] && !UNITS[unitNamed(first)] && third !== 'per') {
++    return TWO_WORD_UNITS.test(`${first} ${second}`) ? `${first} ${second}` : unitNamed(second);
++  }
++  const word = isPlural(first) ? first : isPlural(second || '') && third !== 'per' ? second : '';
++  return word && !NOT_COUNTED.has(word) ? unitNamed(word) || word : null;
++};
++/** The thing a label asks how many of, or null. */
++const thingAsked = (label) => {
++  const found = HOW_MANY.exec(label) || NUMBER_OF.exec(label);
++  if (!found) return null;
++  const rest = label.slice(found.index + found[0].length);
++  const [text] = WORDS.exec(rest) || [''];
++  // "feet$^2$": a power this does not read.
++  if (/^[\s$\\]*[\^²³]/.test(rest.slice(text.length))) return null;
++  return thingNamed(text.toLowerCase().split(/\s+/).filter(Boolean));
++};
++
++// Letters the editor turns into a symbol wherever it meets them, in the middle
++// of a word too: "visitors" is sent as visit\lor s, "candles" as c\land les.
++const TYPED_AS = { lor: 'or', land: 'and', cap: 'nn', cup: 'union', subset: 'sub', supset: 'sup', neg: 'not' };
++/**
 + * What follows the number, as it was typed. The editor turns a maths name into
-+ * a command wherever it meets one, so a word that starts with one arrives in
-+ * pieces. Only the end of the answer, after its last digit, is read back.
++ * a command wherever it meets one, so a word that holds one arrives in pieces.
++ * Only the end of the answer, after its last digit, is read back, and what is
++ * read counts only if it is exactly the box's own unit.
 + */
 +const wordsAsTyped = (text) => {
 +  const [, number, end] = /^([\s\S]*\d[}%.]*)(\D*)$/.exec(text) || [];
-+  if (!end || !end.includes('\\')) return text;
++  if (!end || !/[\\<>]/.test(end)) return text;
 +  return number + end
++    .replace(/\\(lor|land|cap|cup|subset|supset|neg)(?![A-Za-z]) ?/g, (_, name) => TYPED_AS[name])
 +    .replace(/\\operatorname\{\\mathrm\{([A-Za-z]+)\}\}/g, '$1')
 +    .replace(/\\(?:operatorname|mathrm)\{([A-Za-z]+)\}/g, '$1')
 +    .replace(/\\degree\s*(?=[A-Za-z])/g, 'deg')
 +    .replace(/\\degree(?![A-Za-z])/g, '°')
-+    .replace(/\\([A-Za-z]+) ?/g, '$1');
++    // "floors", "millimeters", "points", "kilograms": a symbol with a place to fill.
++    .replace(/\\left\\l(floor|ceil)\s*([A-Za-z]*)\\right\\r\1/g, '$1$2')
++    .replace(/\\placeholder\{\}|\\to(?![A-Za-z])/g, '')
++    .replace(/\\([A-Za-z]+) ?/g, '$1')
++    .replace(/[_^{}]/g, '')
++    .replace(/</g, 'lt')
++    .replace(/>/g, 'gt');
 +};
 +
 +registerFieldUnitReading({ thingAsked, wordsAsTyped });
 diff --git a/functions/shared/fieldUnits.mjs b/functions/shared/fieldUnits.mjs
-index 999dafc1c..86f5be1c8 100644
+index 999dafc1c..012d47d2f 100644
 --- a/functions/shared/fieldUnits.mjs
 +++ b/functions/shared/fieldUnits.mjs
 @@ -19,12 +19,32 @@
@@ -280,7 +356,7 @@ index 999dafc1c..86f5be1c8 100644
 +// its own name. A spelling is compared without case, spaces or the editor's
 +// text wrappers. One line a unit, `name: spelling, spelling`; for a regular
 +// plural (`miles`) the singular is read without being listed.
-+const UNITS = Object.fromEntries(`
++export const UNITS = Object.fromEntries(`
 +feet: ft, foot, ft.
 +inches: in, inch, in.
 +yards: yd, yds
@@ -356,7 +432,7 @@ index 999dafc1c..86f5be1c8 100644
  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
  
  /**
-@@ -126,12 +153,18 @@ export const fieldUnits = (field = {}) => {
+@@ -126,15 +153,22 @@ export const fieldUnits = (field = {}) => {
    // A part marker, "(a) …", is not a unit: "(g)" is not grams.
    const label = typeof field.label === 'string' ? field.label.replace(/[’']/g, '\'').replace(/^\s*\([a-z]\)\s*/i, '') : '';
    if (label) {
@@ -377,9 +453,15 @@ index 999dafc1c..86f5be1c8 100644
 +    const asked = !found.size && reading?.thingAsked(before);
 +    if (asked) found.add(asked);
      // "Bacteria after 5 hours", "Number of students".
-     const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
-     if (counted) {
-@@ -182,8 +215,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
+-    const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
+-    if (counted) {
++    // Never the start of a longer unit: "Number of miles per hour", "Number of square feet".
++    const counted = /^\s*(?:(number of)\s+(?!square ))?([a-z]+)\b( per| squared| cubed|\^|²|³)?/i.exec(before);
++    if (counted && !(counted[1] && counted[3])) {
+       const noun = counted[2].toLowerCase();
+       const listed = COUNTED.find((forms) => forms.includes(noun));
+       if (listed) found.add(listed[0]);
+@@ -182,8 +216,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
    if (!units.length) return null;
    const keys = (candidates.length ? candidates : [field.answer, field.expected]).filter((key) => key !== undefined && key !== null);
    if (!keys.length || !keys.every(isPlainNumberKey)) return null;
@@ -422,10 +504,10 @@ index 2e6df32d3..2021a6ca8 100644
  import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
 diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
 new file mode 100644
-index 000000000..779ecccff
+index 000000000..5da543c26
 --- /dev/null
 +++ b/tests/platform/numberBoxOwnUnit.test.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,234 @@
 +/*
 + * A NUMBER BOX TAKES THE NUMBER FOLLOWED BY ITS OWN UNIT, AND NO OTHER (the
 + * owner, Q154, 2026-12-22).
@@ -568,6 +650,97 @@ index 000000000..779ecccff
 +  // The question screen is JSX (node cannot import it): its import is pinned by
 +  // formSpecificFieldGrading.test.mjs, and that module loads these readings.
 +  assert.match(readFileSync(new URL('functions/shared/formSpecificFieldGrading.mjs', ROOT), 'utf8'), /^import '\.\/fieldUnitReading\.mjs';$/m);
++});
++
++/*
++ * THE WHOLE UNIT OR NOTHING (the audit of 2026-12-22). "How many square feet"
++ * was read as feet, so `40 feet` was right and `40 square feet` wrong.
++ * [label, the unit, what must stay wrong].
++ */
++const WHOLE = [
++  ['How many square feet of carpet are needed?', 'square feet', ['feet', 'ft', 'square inches', 'cubic feet']],
++  ['How many cubic feet of water does it hold?', 'cubic feet', ['feet', 'square feet']],
++  ['How many square units are shaded?', 'square units', ['units', 'cubic units']],
++  ['How many square yards?', 'square yards', ['yards', 'square feet']],
++  ['How many square meters of paint?', 'square meters', ['meters', 'm']],
++  ['How many square miles?', 'square miles', ['miles', 'mi']],
++  ['How many square centimeters?', 'square centimeters', ['centimeters', 'cm']],
++  ['How many cubic yards of soil?', 'cubic yards', ['yards', 'square yards']],
++  ['The least whole number of square inches', 'square inches', ['inches', 'squares', 'square']],
++  ['Number of square feet', 'square feet', ['feet', 'squares', 'square']],
++  ['How many sq ft?', 'square feet', ['feet', 'ft']],
++  ['How many sq. ft. are painted?', 'square feet', ['feet', 'ft']],
++  ['How many cu ft?', 'cubic feet', ['feet', 'ft']],
++  ['How many feet squared?', 'square feet', ['feet']],
++  ['How many feet² are covered?', 'square feet', ['feet']],
++  ['How many units^3 fit inside?', 'cubic units', ['units', 'square units']],
++  ['Number of units²', 'square units', ['units']],
++  ['How many thousand dollars did it earn?', 'thousand dollars', ['dollars', 'thousand']],
++  ['Number of thousand dollars', 'thousand dollars', ['dollars']],
++  ['How many million people live there?', 'million people', ['people', 'million']],
++  ['How many hundred square feet?', 'hundred square feet', ['square feet', 'feet']],
++  ['How many dozen eggs?', 'dozen eggs', ['eggs', 'dozen']],
++  ['How many light years away is it?', 'light years', ['years']],
++  ['How many kilowatt hours were used?', 'kilowatt hours', ['hours']],
++  ['Number of miles per hour', 'miles per hour', ['miles', 'hours']],
++  ['How many miles an hour?', 'miles per hour', ['miles', 'hours']],
++  ['How many more boxes?', 'boxes', ['more']],
++  ['How many more square feet?', 'square feet', ['feet']],
++  ['How many total miles?', 'miles', ['total']],
++  ['How many whole minutes?', 'minutes', ['whole']],
++  ['How many different shirts?', 'shirts', ['different']],
++  ['How many vigorous minutes?', 'minutes', ['vigorous']],
++  ['How many sales dollars?', 'dollars', ['sales']],
++  ['How many square tiles?', 'tiles', ['square']],
++  ['How many hours a day does she sleep?', 'hours', ['days', 'day']],
++];
++const UNREAD = [
++  ['How many gallons per minute?', ['gallons', 'minutes']],
++  ['How many square feet per minute?', ['square feet', 'feet', 'minutes']],
++  ['How many feet² per minute?', ['square feet', 'feet']],
++  ['How many feet per second per second?', ['feet per second', 'feet', 'seconds']],
++  ['How many feet per second squared?', ['feet per second', 'feet']],
++  ['How many pounds per square inch?', ['pounds', 'square inches', 'inches']],
++  ['How many student tickets per class?', ['tickets']],
++  ['How many hours and minutes?', ['hours', 'minutes']],
++  ['How many feet$^2$ are shaded?', ['feet']],
++  ['How many square roots does it have?', ['roots', 'squares']],
++];
++
++test('a unit of more than one word is taken whole, never by its last word', async () => {
++  for (const [label, unit, wrong] of WHOLE) {
++    assert.deepEqual(fieldUnits({ label }), [unit], label);
++    await marks(box(label, 40), `40 ${unit}`, true);
++    await marks(box(label, 40), `41 ${unit}`, false);
++    for (const word of wrong) await marks(box(label, 40), `40 ${word}`, false);
++  }
++  for (const [label, wrong] of UNREAD) {
++    assert.deepEqual(fieldUnits({ label }), [], label);
++    await marks(box(label, 40), '40', true);
++    for (const word of wrong) await marks(box(label, 40), `40 ${word}`, false);
++  }
++});
++
++/*
++ * WORDS WITH A MATHS NAME INSIDE THEM, as the real answer box sent them, typed
++ * key by key: "visitors" holds "or", "candles" holds "and".
++ */
++const REWRITTEN = [
++  ['visitors', '40visit\\lor s'], ['candles', '40c\\land les'], ['handshakes', '40h\\land\\operatorname{\\mathrm{sh}}akes'],
++  ['millimeters', '40\\operatorname{\\mathrm{mi}}l\\lim_{eters\\to\\placeholder{}}'], ['kilograms', '40ki\\log_{rams}'],
++  ['points', '40po\\int_{\\placeholder{}}^{s}'], ['floors', '40\\left\\lfloor s\\right\\rfloor'], ['adults', '40adu<s'],
++  ['runners', '40ru\\cap ers'], ['notebooks', '40\\neg ebooks'], ['unions', '40\\cup s'],
++  ['subscribers', '40\\subset scribers'], ['supporters', '40\\supset p\\lor ters'],
++  ['thousand dollars', '40\\operatorname{\\mathrm{th}}ous\\land dollars'],
++];
++test('a unit with a maths name inside it is read back from what the editor sends', async () => {
++  for (const [unit, sent] of REWRITTEN) {
++    const field = box(`How many ${unit}?`, 40);
++    assert.deepEqual(fieldUnits(field), [unit]);
++    await marks(field, sent, true);
++    await marks(field, sent.replace('40', '41'), false);
++    await marks(box('How many boxes?', 40), sent, false);
++  }
 +});
 diff --git a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
 index 882303f28..a0eaf635f 100644

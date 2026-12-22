@@ -6,12 +6,12 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY. Cut again so the first load does not grow (it shrinks by 54 bytes); every gate to run again.** The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `6b4ce12f…` | main `53cb8403c` | `4cdffa9bd` | `d07ef4339` | `6bca9446406de12d35063cdb61ddf31b598bbee61e22dd2c0501b08078f7c8df` |
+| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE WITH ONE CHANGE. The change is made and ready to read; full suite running.** First load 14 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `6bca9446…` | main `53cb8403c` | `e91e4e053` | `ccf7d19f1` | `cc0cc4d51753d2dcae379e723fd843564ba26ff641ffc86196e80d4a7ade17ba` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **AUDIT: TAKE. READY: every gate finished, 22,087 tests, 0 fail, 2 skipped.** Keys, sentence and this one are offered as one stack | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE, CONFIRMED, this file included. Full suite running.** Needs the owner's yes; lands after teacher-boundary slice 1b | the labels patch (tree `a46f5fd35`) | `5fd9a8349` | `af6093677`; `038947b67` with the sentence patch | `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: the guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch. **NOT READY, 2 of 4 shards passed, paused** | main `d542afea7` | `2eb03b5d8` | `8c313e82f`; `b000c8d8a` on `53cb8403c` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
-| `SECURE-TEST-FACTOR-BOX-KEY.patch` (owner's yes, Q204): "Is x + 3 a factor?" is keyed by the option's id, so the right option is marked right. **AUDIT: TAKE, no change. Full suite running, 2 of 4 shards passed** | main `53cb8403c` + the factored-form patch (tree `bc1148b64`) | `52ee2217b` | `6fbeca22d` | `8a5b8b377173b5b727aa6983562c456045463990de4ae08ada1da96ac984db06` |
+| `SECURE-TEST-FACTOR-BOX-KEY.patch` (owner's yes, Q204): "Is x + 3 a factor?" is keyed by the option's id, so the right option is marked right. **AUDIT: TAKE, no change. READY: every gate finished, 22,089 tests, 0 fail, 2 skipped** | main `53cb8403c` + the factored-form patch (tree `bc1148b64`) | `52ee2217b` | `6fbeca22d` | `8a5b8b377173b5b727aa6983562c456045463990de4ae08ada1da96ac984db06` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
 | `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch`: four Path families whose key was wrong in every version (M1, M12, M90, M91), with `familyVersion` raised. **FROZEN: the audit's TAKE, confirmed on this cut, 22 December.** Every gate finished | main `d542afea7` | `de32fc9e8` | `267bfd64a`; `6db1d38cf` on `53cb8403c` | `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af` |
 | `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch`: one sentence in the keys patch's release note, as the audit asked; documents only. Goes straight after the keys patch | main `53cb8403c` + keys (tree `6db1d38cf`) | `a0e772852` | `a9e557d23` | `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27` |
@@ -116,7 +116,7 @@ Data and tests only. `docs/plans/switch-ledger/notes/secure-test-factor-box-key.
 - **Tests:** 26 of 26. On the old seed 6 are red. Four mutations, all red.
 - **Offer it together with the factored-form patch.** Both raise a `familyVersion` in the same seed file, and the ledger rows are written against main. On main the two together give ledger exit 0. With the factored-form patch already merged, this one alone gives exit 1: one row needs a new key.
 - **First load:** 0 bytes, names held still. No file under `src/` changes.
-- **Gates, on `d0e990156`** (after it only the note changed): lint, build and first load exit 0; shards 1 and 2 of 4 passed, 3 and 4 running. Emulator: secure exam navigation and test-cycle certification exit 0. Writing standard 12 of 12 on `4d3a1e29f`.
+- **Gates, on `d0e990156`** (after it only the note changed): lint, build and first load exit 0. The full platform suite in four shards: 5,441, 5,581, 5,412 and 5,655 tests, **22,089 in all, 0 fail**, 2 skipped. Emulator: secure exam navigation and test-cycle certification exit 0. Writing standard 12 of 12 on `4d3a1e29f`.
 - 0 tool questions touched.
 
 ## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
@@ -130,16 +130,19 @@ Grading code, with the integrator's written go-ahead. The rule is in `functions/
 | Main | 135,255 | 697,259 | 807,413 |
 | First cut, `6b4ce12f…`, withdrawn | 0 | 491 more | 491 more |
 | The unit table shortened, nothing moved | 0 | 310 more | 310 more |
-| **This cut: table shortened, two readings moved** | **0** | **54 fewer** | **54 fewer** |
+| Second cut, `6bca9446…`: table shortened, two readings moved | 0 | 54 fewer | 54 fewer |
+| **This cut: the same, and the whole unit or nothing** | **0** | **14 fewer** | **14 fewer** |
 
 - **Where the readings load:** with the form comparators, through `formSpecificFieldGrading.mjs`, which every marking surface already loads: the question screen, the server and the editor's check. `functions/lib/mathPath.js` and the teacher's simulation change the one path they load the rule from.
 - **If a surface forgets to load them,** a box takes the units it took before, never more. A new test starts each surface alone; taking out any of the three loads turns it red.
-- **Same rule as the first cut:** compared on 9,793 different labels and 1,869 typed answers, no difference. One spelling is added: "cubic centimeter".
-- **The 125 lesson boxes** whose label names a unit: each marked alone, with its unit as plain text, with its unit as the editor sends it, and with two wrong words, by the lesson matcher and by the server. 625 of 625 as they should be. The editor's spellings are the ones recorded in the real answer box for the first cut; I did not type them again.
-- **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 6 tests.
-- **Ledger** on `53cb8403c`: exit 0, 15 hunks, all box (a). Lint and build exit 0.
-- **Beside the two function-name patches:** all apply together with no conflict and their tests pass, 60 of 60.
-- **Still to run on this cut:** the full suite and the three emulator suites. The first cut passed them (22,086 tests, 0 fail).
+- **The audit's change (19:37 UTC).** "How many square feet …?" was read as feet, so `40 feet` was right and `40 square feet` wrong. Now the whole unit is read, or none: squares and cubes, "thousand dollars", "light years", rates, "how many more". The patch's note has the table.
+- **Found while typing the new units into the real answer box:** the box turns "or", "and", "int", "log" into symbols inside a word too ("visitors", "candles", "points"), and the earlier cuts did not read those back. This one does: 228 words typed, 98 of them rewritten, all 228 read back.
+- **One narrowing of main's own rule:** "Number of miles per hour" took `60 miles` on main and no longer does; the same for "Number of units²" and "Number of square feet". No label in the content is affected.
+- **Sweep:** 35,028 answer boxes, 2,970 different labels: 59 gain a unit, none loses one. 249,480 answers: 100 become right, none that was right becomes wrong, browser and server agree. Every label in the test typed into the real box: 221 of 221 marked as they should be.
+- **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 8 tests, 45 labels of this kind. 28 new mutations, all red.
+- **Ledger** on `53cb8403c`: exit 0, all box (a). Lint and build exit 0. Writing standard 12 of 12 on `4d3a1e29f`.
+- **Beside the two function-name patches:** they apply together with no conflict and their tests pass, 49 of 49.
+- **Emulator, on this head:** My Math Path journey 12 of 12, secure exam navigation 26 of 26, test-cycle certification 41 of 41, and four more My Math Path files 13 of 13. **The full platform suite is running.**
 - 0 tool questions touched.
 
 ## The stack after the keys patch, in order
