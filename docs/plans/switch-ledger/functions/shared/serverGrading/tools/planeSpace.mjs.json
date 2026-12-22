@@ -1,0 +1,3 @@
+[
+{"key":"592cf5c481994d9e","at":"+1,40 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+]
