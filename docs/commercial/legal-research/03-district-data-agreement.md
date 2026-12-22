@@ -80,6 +80,12 @@ That sentence does not say which form. I found nothing in chapter 32 naming v1r6
 
 **The certificate wording.** Version 2.0 wants files "completely overwritten" and "unrecoverable". We cannot overwrite Google's disks ourselves, so we cannot truthfully certify that. *This is the hardest clause for us.* The honest course is to certify what we did and what Google commits to, and to ask the district to accept that text in the special-terms part of the agreement. *Counter-argument:* other vendors sign as is. That does not make the statement true, and an untrue deletion statement is exactly what the State has sued over (S68, an accusation).
 
+**Whose records are they while we hold them?** One section of the records law deserves care. It says a
+
+> "a private organization of any other type, or an individual commits an offense if the entity knowingly or intentionally acquires or possesses a local government record" [S14, VERIFIED]
+
+and another section forbids passing a record "out of the custody of a local government" to a private organization without state approval (Loc. Gov't Code §202.004(b), read on the same page). *Read literally*, any company that keeps a district's only copy of a record would be at risk. *Counter-argument, which I think is the better one:* districts openly use outside software; chapter 32 regulates private operators that hold student information and lets districts contract with them (S04), which would make no sense if holding it were a crime; and a contractor holding records under the district's control has not taken them out of its custody. But I found no case or agency statement saying so. **Unsettled; low practical risk.** What it means for us: the agreement must say the records stay the district's and stay under its control, the district must be able to get them at any time, and after the agreement ends we must return or destroy them and not simply keep them.
+
 **Backups.** Version 2.0 also requires daily backups. A backup that lives 30 days means deleted data lives 30 more days. That is acceptable if stated.
 
 **Exhibit E.** Signing it means a district we have never met can bind us to the same terms with one signature, including full reimbursement of breach costs. We could face it before the separation between districts is live (14 January 2027 at the earliest), before insurance, and before any tool has been used on real data. *Counter-argument:* the exhibit is a real selling point because it saves each district a negotiation. True, and it can be signed later. There is no advantage in signing early that is worth an open-ended promise.
@@ -89,6 +95,10 @@ That sentence does not say which form. I found nothing in chapter 32 naming v1r6
 Prepare for version 2.0; accept v1r6 if offered; hold back Exhibit E until (a) separation is live, (b) one export and one deletion have been done for real, (c) insurance is in place, and (d) backup life is measured. **Confidence: high** on what the texts say, **medium** on what a district will accept.
 
 ## What to write
+
+**Ownership clause** (keep it if the form has one, add it if not):
+
+> District data belongs to the District. The Provider holds it on the District's behalf and under its direction, and the District may obtain a copy at any time.
 
 **Deletion clause** (replaces `data-export-and-deletion.md:170`):
 
@@ -123,5 +133,6 @@ Prepare for version 2.0; accept v1r6 if offered; hold back Exhibit E until (a) s
 
 - The copies I read were one district's blank version 2.0 and a v1r6 found inside a signed agreement. Compare any form you receive line by line.
 - I did not find which version the Texas consortium currently calls standard.
-- I did not read the state library's retention schedules for school districts.
+- I did not read the state library's retention schedules or its rules on electronic records. The statute's own list of destruction methods for restricted records ("burning, pulping, or shredding", S14) was plainly written for paper; the rules probably deal with electronic records, and someone should check them.
+- Whether the possession offence in §202.009 has ever been applied to a software company: nothing found.
 - v1r6's Exhibit G says that adding special terms in Exhibit H cancels Exhibit E (S81, VERIFIED). So asking for our special terms on that form also settles the open offer.

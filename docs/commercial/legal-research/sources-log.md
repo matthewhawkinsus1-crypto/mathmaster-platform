@@ -159,7 +159,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "are declared to be public property and are subject to the provisions of this subtitle"
   - "extra identical copies of documents created only for convenience of reference or research by officers or employees of the local government"
 
-### S14. Tex. Loc. Gov't Code ch. 202 (§§202.001, 202.002, 202.008, destruction of records)
+### S14. Tex. Loc. Gov't Code ch. 202 (§§202.001 to 202.004, 202.008, 202.009, destruction and possession of records)
 
 - Opened: 2026-12-22 10:16:18 UTC, <https://tcss.legis.texas.gov/resources/LG/htm/LG.202.htm>
 - Version: Official server of the Texas Legislature, the text behind statutes.capitol.texas.gov. As shown on the page on the day read.
@@ -167,6 +167,9 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "A local government record may be destroyed if: (1) the record is listed on a valid records control schedule and either its retention period has expired"
   - "a local government record the subject matter of which is known by the custodian to be in litigation may not be destroyed until the litigation is settled"
   - "a local government record subject to a request under Chapter 552, Government Code, may not be destroyed until the request is resolved"
+  - "a private organization of any other type, or an individual commits an offense if the entity knowingly or intentionally acquires or possesses a local government record"
+  - "Records to which public access is restricted under Chapter 552, Government Code, or other state law may be destroyed only by burning, pulping, or shredding."
+  - "An officer or employee of a local government commits an offense if the officer or employee knowingly or intentionally violates this subtitle or rules adopted under it by destroying or alienating a local government record in contravention of this subtitle"
 
 ### S15. Tex. Penal Code ch. 37 (§§37.01, 37.09, 37.10, tampering)
 
@@ -288,6 +291,9 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "A biometric identifier that can be used for the automated or semi-automated recognition of an individual, such as fingerprints; handprints; retina patterns; iris patterns; genetic data"
   - "An operator is required to obtain verifiable parental consent before any collection, use, or disclosure of personal information from children"
+  - "An operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to disclosure of his or her personal information to third parties, unless such disclosure is integral to the website or online service."
+  - "Providing a consent form to be signed by the parent and returned to the operator by postal mail, facsimile, or electronic scan"
+  - "to direct the operator to delete the child's personal information"
   - "the operator must establish, implement, and maintain a written information security program that contains safeguards that are appropriate to the sensitivity of the personal information collected from children and the operator's size, complexity, and nature and scope of activities"
   - "Personal information collected online from a child may not be retained indefinitely."
   - "a written data retention policy that sets forth the purposes for which children's personal information is collected, the business need for retaining such information, and a timeframe for deletion of such information"
@@ -299,6 +305,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
 - Words relied on:
   - "the Commission is not finalizing the proposed amendments to the Rule related to ed tech and the role of schools at this time"
   - "The Commission will continue to enforce COPPA in the ed tech context consistent with its existing guidance."
+  - "regulated entities have until April 22, 2026 to comply"
 
 ### S34. 89 Fed. Reg. 2034 (Jan. 11, 2024), COPPA proposed rule (describing the FTC's own guidance on schools)
 
@@ -576,6 +583,7 @@ A VERIFIED mark covers what the source says. How it applies to MathMaster is rea
   - "no later than 28 days from the date of the request"
   - "Operator shall make Data in the possession of the Operator available to the LEA within five (5) business days of a request by the LEA."
   - "to the extent legally permitted, redirect the Third Party to request the data directly from the LEA"
+  - "for which the LEA would otherwise use employees"
   - "be bound by the terms of this DPA to any other Subscribing LEA who signs the acceptance in said Exhibit"
   - "All Subprocessors used by the Operator to perform functions pursuant to the Service Agreement shall be identified in Exhibit F."
 
