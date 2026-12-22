@@ -1059,3 +1059,49 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
   const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => (place.split('/')[0] in KEPT ? place.split('/')[0] : collectionOf(place))))].sort();
   assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
 });
+
+/*
+ * THE BATCH RULE WITH NO DISTRICT, ONCE claimRequired IS ON (R5-PRE3; the lanes lead's audit of 2026-12-21).
+ * The rule stamps what it writes through districtStampFor(), with no caller: its district is the one its run was
+ * started for (the request wrapper's helper, as scripts/purge-students.mjs starts it). Started with none, and
+ * with claimRequired on, the first stamp is refused, and that stamp came AFTER the deletion mark: the student's
+ * row was left marked, with both sign-in accounts alive. Now the rule asks first, and refuses before anything
+ * is read or written. With claimRequired off nothing is asked, as before.
+ */
+test('the batch contract: with claimRequired on, a run started for no district is refused before the deletion mark, nothing changed; started for its district, it finishes', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { withEachDistrict } = require(path.join(repo, 'functions/lib/districtRequest.js'));
+  const accounts = async () => (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+  const NO_DISTRICT = (error) => error?.code === 'permission-denied' && error?.message === 'This account is not assigned to a district.';
+  await seedWorlds();
+  const before = await everything();
+  const accountsBefore = await accounts();
+  assert.ok(accountsBefore.includes(`student:${STUDENT.toUpperCase()}`) && accountsBefore.includes(GOOGLE_UID), 'both of the student\'s sign-in accounts are seeded');
+  const required = standInDistrictTenancyForTest({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: true });
+  try {
+    for (const dryRun of [true, false]) {
+      await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], dryRun }), NO_DISTRICT, `${dryRun ? 'a dry run' : 'a real run'} started for no district is refused`);
+      assert.deepEqual(await everything(), before, `${dryRun ? 'a dry run' : 'a real run'}: nothing was written; the row is not marked`);
+      assert.deepEqual(await accounts(), accountsBefore, `${dryRun ? 'a dry run' : 'a real run'}: every sign-in account is still there`);
+    }
+    // Started for its district, as the operator's tool starts it: it finishes.
+    const { results } = await withEachDistrict('student-deletion-suite', async () => [DEFAULT_DISTRICT], () => permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] }))();
+    assert.deepEqual(results.map((result) => [result.studentId, result.status]), [[STUDENT, 'done']]);
+    assert.equal((await db.doc(`grades/${STUDENT}`).get()).exists, false, 'the roster row is gone');
+    const accountsAfter = await accounts();
+    assert.ok(!accountsAfter.includes(`student:${STUDENT.toUpperCase()}`) && !accountsAfter.includes(GOOGLE_UID), 'both sign-in accounts are gone');
+  } finally {
+    required();
+  }
+  // claimRequired off, the other switches on as release R2 ships them: nothing is asked, and a run started for no
+  // district finishes as the current district's, as before.
+  await seedWorlds();
+  const notRequired = standInDistrictTenancyForTest({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: false });
+  try {
+    const { results } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] });
+    assert.deepEqual(results.map((result) => [result.studentId, result.status]), [[STUDENT, 'done']]);
+  } finally {
+    notRequired();
+  }
+});
