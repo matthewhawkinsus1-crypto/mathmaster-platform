@@ -58,10 +58,6 @@ account menu opened behind it, out of reach. The covered places are now hidden a
 without the layer rule, Tab's failed before the fix); lint 0; ledger 0; switch-off build identical (783 files). The check puts a plain box with the game's own position rule on the
 page, not a running game. Not run: the full suite on it.
 
-**The screens check is red on 2b to 2d with the Hide join** (found by the audit, 22 December; my exit 0 was on the 2d before the phone's Grades line changed).
-`newStudentViewScreens.mjs` looks for "Show grade" as one line of text, and the compact button on a phone puts the two words on two lines. The page is right: the numbers are
-hidden and the button is named "Show grade". The check is the screens lane's, and the audit has asked them for a new cut; it should land with the join.
-
 ### The landing list
 
 Checked 22 December: plain `git apply --index` takes all 23 in this order, on main `32a5b9bb4` (last tree `4991319e`) and on main `3c11bfcef`
@@ -71,13 +67,14 @@ Checked 22 December: plain `git apply --index` takes all 23 in this order, on ma
 2. SV-3-1 to SV-4-2b: 01 to 07 in `slice-patches/base-under-1c/`
 3. From the question lane's branch at `09ef50021`: `05-A-on-SV-4` (`44420841`), `05-C-on-SV-4` (`45e53d65`), `SV-1c-on-05-C` (`0213e348`), 05-D (`66bbe350`), 05-E (`880a2bc7`),
    05-F (`13363c8f`). Their SV-1c is SV-1c `d1007a09` without the sorting of two ledger records, which their new 05-A and 05-C now do.
-4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`7dcd9c13`), SV-2c, SV-2d, SV-2f, T-2, and T-3 (cut after the 23 were checked, and it applies)
+4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`96080992`, their branch at `d54b1b3a8`), SV-2c, SV-2d, SV-2f, T-2, and T-3 (cut after the 23 were checked, and it applies)
 
 On the whole set on main `3c11bfcef`, 22 December:
 
 - Full platform suite (without T-3, which has only tests): 22,231 tests, 22,229 passed, 0 failed, 2 skipped, exit 0. Ledger exit 0.
 - Browser checks, T-3 included (tree `e07ea9ba`): frame 110 of 110, secure test 193 of 193, Grades 89 of 89, question 263 of 263, bar text exit 0.
-  Screens exit 1, on the one check named above ("and Grades knows it is hidden").
+  Screens exit 0 with the screens lane's new join `96080992`, which changes one line of that check and nothing else. The runs above had
+  their join before it, `7dcd9c13`, on which the screens check failed on that line. With the new one and T-3 the last tree is `372df11d`.
 - Switch-off build: every shipped file is the same as main's with SV-0 and TV-1 (782 files, and Vite's own manifest but for the folder names in it). Against main
   alone the difference is TV-1, the owner's yes to Q189.
 - First load, switch off, main then the set, as written / as downloaded: sign-in 431,517 / 136,884 then 431,517 / 136,888; student home 2,173,881 / 707,594 then
