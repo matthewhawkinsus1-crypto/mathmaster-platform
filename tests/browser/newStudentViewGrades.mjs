@@ -23,13 +23,15 @@ const check = (ok, what, detail = '') => {
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const TABLET = { viewport: { width: 800, height: 1000 } };
 const PHONE = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
-const openQa = async (size, { support = false, scale = 1, ...options } = {}) => {
+const openQa = async (size, { support = false, passes = '', scale = 1, ...options } = {}) => {
   const context = await browser.newContext({ deviceScaleFactor: SHOTS ? 2 : 1, colorScheme: 'light', reducedMotion: 'reduce', ...size, ...options });
   await context.route('**/*', (route) => (route.request().url().startsWith(origin) || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
   const page = await context.newPage();
+  // The fixture's week (studentTodayScreens.mjs) is the page's now.
+  await page.clock.setFixedTime(new Date('2026-10-26T15:00:00Z'));
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html${support ? '?support=1' : ''}`, { waitUntil: 'load', timeout: 120000 });
+  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html?${support ? 'support=1&' : ''}${passes ? `passes=${passes}` : ''}`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForSelector('.sv-top', { timeout: 60000 });
   await page.waitForSelector('[data-grades-tab]');
   if (scale !== 1) await page.evaluate((times) => { document.documentElement.style.fontSize = `${16 * times}px`; }, scale);
@@ -140,6 +142,44 @@ const scenes = {
       await wholePage(page, `text, ${name} at ${scale * 100}%, a grade open`);
       await context.close();
     }
+  },
+  passes: async () => {
+    const { context, page, errors } = await openQa(LAPTOP, { passes: 'open' });
+    await page.locator('[data-grades-tab="passes"]').click();
+    await page.waitForSelector('[data-late-pass-window]', { timeout: 30000 });
+    await wholePage(page, 'laptop, Late Passes');
+    check(await page.locator('[data-late-pass-candidate] button').first().isDisabled(), 'passes: one is open, so no other can be used yet');
+    await shot(page, 'laptop-late-passes-light');
+    await context.close();
+    const free = await openQa(LAPTOP, { passes: '1', colorScheme: 'dark' });
+    await free.page.locator('[data-grades-tab="passes"]').click();
+    await free.page.locator('[data-late-pass-candidate="closed"] button').focus();
+    await free.page.keyboard.press('Enter');
+    await free.page.waitForSelector('.rw-dialog');
+    await free.page.getByRole('button', { name: 'Use my Late Pass' }).waitFor();
+    check(await free.page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rw-dialog h2')).marginBottom)) === 6, 'passes: the confirm step has its own styles, not this page\'s');
+    check((await went(free.page)).length === 0, 'passes: the button asks, and spends nothing');
+    await shot(free.page, 'laptop-late-pass-confirm-dark');
+    await free.page.keyboard.press('Escape');
+    await free.page.waitForSelector('.rw-dialog', { state: 'detached' });
+    check(await free.page.evaluate(() => Boolean(document.activeElement?.closest('[data-late-pass-candidate="closed"]'))), 'passes: Escape leaves it unused and goes back to its button');
+    await shot(free.page, 'laptop-late-passes-dark');
+    await free.context.close();
+    for (const [name, colorScheme] of [['light', 'light'], ['dark', 'dark']]) {
+      const phone = await openQa(PHONE, { passes: 'open', colorScheme });
+      await phone.page.locator('[data-grades-tab="raise"]').click();
+      await phone.page.waitForSelector('[data-late-pass-window]');
+      if (name === 'light') await wholePage(phone.page, 'phone, Late Passes');
+      await phone.page.locator('[data-late-passes]').evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 60));
+      await shot(phone.page, `phone-late-passes-${name}`);
+      await phone.context.close();
+    }
+    const large = await openQa(PHONE, { passes: 'open', support: true, scale: 2 });
+    await large.page.locator('[data-grades-tab="raise"]').click();
+    await large.page.waitForSelector('[data-late-pass-window]');
+    await wholePage(large.page, 'phone at 200%, Late Passes');
+    await large.context.close();
+    check(errors.length === 0, 'passes: no page error', errors);
   },
   app: async () => {
     const { context, page, errors } = await openStudent({ studentId: '910002', params: { teamsGrades: '1' }, ...LAPTOP });

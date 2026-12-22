@@ -51,6 +51,9 @@ const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && stu
   + 'classContext: { classId: user?.classId || null, classPeriod: user?.classPeriod }, activeAssignmentId, currentQuestionIndex, '
   + "open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); }, }, "
   + '}} > {today} </StudentFrameSlot>) : today;';
+// Slice 2c: what the new Grades' Late Passes tab reads, spread onto the one Grades element. Off, the spread is of null, and
+// the build drops it whole.
+const GRADES_PROPS = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { latePassTab: { ...studentLatePass, passes: studentRewardWallet.latePasses, student: user } } : null)}';
 const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
   + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };';
 
@@ -136,7 +139,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_STATEMENT], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_STATEMENT, GRADES_PROPS], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 

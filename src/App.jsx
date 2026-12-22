@@ -4502,6 +4502,7 @@ function App() {
               return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
             }}
             whatChangedPanel={renderWhatChangedPanel(false)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { latePassTab: { ...studentLatePass, passes: studentRewardWallet.latePasses, student: user } } : null)}
           />
         </>,
       );

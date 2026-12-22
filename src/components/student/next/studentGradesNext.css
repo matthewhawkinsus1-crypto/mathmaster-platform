@@ -25,6 +25,9 @@
 .sv-g-button:hover { background: var(--mm-surface-hover); }
 .sv-g-button--main { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
 .sv-g-button--main:hover { background: var(--mm-primary); filter: brightness(1.08); }
+.sv-g-button--pass { border-color: var(--rw-action); background: var(--rw-action); color: var(--rw-on-action); }
+.sv-g-button--pass:hover { background: var(--rw-action); filter: brightness(1.08); }
+.sv-g-button:disabled { border-color: var(--mm-border-soft); background: var(--mm-surface); color: var(--mm-text-muted); filter: none; cursor: default; }
 .sv-g-button[aria-pressed='true'] { border-color: var(--mm-primary); background: var(--mm-primary-soft); color: var(--mm-primary-text); }
 .sv-g-link, .sv-g-close {
   min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--mm-link, var(--mm-primary-text));
@@ -83,6 +86,8 @@
 .sv-g-table .sv-g-chip { white-space: nowrap; }
 .sv-g-chip[data-tone='good'] { background: var(--mm-success-bg); color: var(--mm-success-text); }
 .sv-g-chip[data-tone='doing'], .sv-g-chip[data-tone='recovery'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+/* The Late Pass's own purple, in light and dark (rewards.css). */
+.sv-g-chip[data-tone='pass'] { background: var(--rw-pass-soft); color: var(--rw-pass); }
 .sv-g-chip[data-tone='late'] { background: var(--mm-warning-soft); color: var(--mm-warning-text); }
 .sv-g-chip[data-tone='missing'] { background: var(--mm-error-bg); color: var(--mm-error-text); }
 
@@ -155,6 +160,17 @@
 .sv-g.mathmaster-support-large-text :is(.sv-g-chip, .sv-g-quiet, .sv-g-over, .sv-g-way, thead th) { font-size: calc(15.5 * var(--mm-px)); }
 .sv-g.mathmaster-support-high-contrast :is(.sv-g-card, .sv-g-chip, .sv-g-recovery) { border: 1px solid var(--mm-text-strong); }
 .sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
+/* ------------------------------------------------------------ Late Passes (09, p08) */
+.sv-g-passes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.sv-g--wide .sv-g-passes { grid-template-columns: minmax(0, 1fr) minmax(0, calc(300 * var(--mm-px))); }
+.sv-g-passes .sv-g-card { padding: 14px 16px; }
+.sv-g-passes p { margin: 6px 0 0; }
+.sv-g-passes__held > h2 > strong { font-size: calc(26 * var(--mm-px)); }
+.sv-g-pass { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 8px; }
+.sv-g-pass > :first-child { flex: 1 1 calc(220 * var(--mm-px)); min-width: 0; overflow-wrap: anywhere; }
+.sv-g-why > summary { min-height: 44px; display: flex; align-items: center; color: var(--mm-primary-text); font-weight: 700; cursor: pointer; }
+.sv-g-why ul { margin: 0; padding-left: 20px; }
+
 /* The page's high-contrast rule gives every button a dark edge: only the current tab keeps one. */
 .sv-g.mathmaster-support-high-contrast .sv-g-tabs button { border-color: transparent !important; }
 .sv-g.mathmaster-support-high-contrast .sv-g-tabs button[aria-selected='true'] { border-bottom-color: var(--mm-text-strong) !important; }

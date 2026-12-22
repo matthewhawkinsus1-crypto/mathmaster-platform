@@ -19,7 +19,7 @@ import { SECTION_GRADE_KEYS } from '../../teacher/gradeEvidence.js';
 import { GRADE_STATUS } from '../studentGradeCenterModel.js';
 import { STUDENT_SECTION_LABEL } from '../studentWords.js';
 
-export const GRADES_TAB = Object.freeze({ ALL: 'all', RAISE: 'raise', MISSING: 'missing', TEAMS: 'teams', PAST: 'past' });
+export const GRADES_TAB = Object.freeze({ ALL: 'all', RAISE: 'raise', MISSING: 'missing', TEAMS: 'teams', PASSES: 'passes', PAST: 'past' });
 export const HELD_BY_TEACHER = 'Held by your teacher';
 /** How many ways the side panel lists before "See all". */
 export const RAISE_SHOWN = 4;
@@ -70,9 +70,10 @@ const STATUS_CHIP = Object.freeze({
   [GRADE_STATUS.EXCUSED]: { icon: '✓', tone: 'quiet' },
 });
 
-/** The one chip a row carries: held first, then a Recovery it can act on, else the model's own status words. */
-export const statusChipFor = (entry, recoveries = []) => {
+/** The one chip a row carries: held first, then a Late Pass open on it, then a Recovery it can act on, else the model's own status words. */
+export const statusChipFor = (entry, recoveries = [], window = null) => {
   if (gradeIsHeld(entry)) return { icon: '…', text: entry.statusLabel, tone: 'doing' };
+  if (window) return { icon: '⏰', text: `Late Pass · ${window.hoursLeft <= 1 ? 'less than 1 h' : `${window.hoursLeft} h`} left`, tone: 'pass' };
   const recovery = recoveries.find((item) => RECOVERY_CHIP[item.phase] || RECOVERY_CHIP[item.state]);
   if (recovery) return (RECOVERY_CHIP[recovery.phase] || RECOVERY_CHIP[recovery.state])(recovery);
   return { icon: '—', tone: 'quiet', ...STATUS_CHIP[entry.status], text: entry.statusLabel };

@@ -177,3 +177,19 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
   number, not even a section that marked itself.
 - **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
   builds).
+
+## Slice 2c: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`src/App.jsx`**: a folded spread on the one Grades element hands the new
+  Grades what My Rewards already gets for its Late Pass card, with the passes
+  and the student. Off, the spread is of `null` and the build drops it: the
+  off build is byte for byte slice 2b's (`diff -r` of two exact builds).
+- **New later files:** `StudentLatePassesNext.jsx` and
+  `useStudentLatePasses.js`. What is offered is `latePassCandidates`' answer
+  with the class's own number of uses; what is open is `openLatePassWindows`';
+  the confirm step is today's `UseLatePassDialog`. Nothing in them decides who
+  may use a pass, and nothing in them spends one.
+- **Reads, with the switch on only:** the student's own `latePassUses` and the
+  class's `latePassClassPolicies` record, once when Grades opens and again
+  after a pass is used or ended. Both are reads My Rewards makes today, under
+  today's rules.

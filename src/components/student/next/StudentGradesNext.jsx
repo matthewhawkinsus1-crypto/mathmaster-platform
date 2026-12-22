@@ -35,11 +35,14 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
 import { applyTodayToGradeActions, describeGradeMath, missingGradeWarning } from '../../../platform/student/studentGradeCenterModel.js';
 import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../platform/student/studentWords.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
-import { TEAMS_LATE_PASS_KIND } from '../../../platform/student/teamsNextStepsModel.js';
+import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
 import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
+import useStudentLatePasses from '../../../platform/student/nextView/useStudentLatePasses.js';
+import '../../rewards/rewards.css';
 import './studentGradesNext.css';
 
 const UseLatePassDialog = lazy(() => import('../rewards/UseLatePassDialog.jsx'));
+const StudentLatePassesNext = lazy(() => import('./StudentLatePassesNext.jsx'));
 const StudentReportCardNext = lazy(() => import('./StudentReportCardNext.jsx'));
 const DEFAULT_LATE_PASS = Object.freeze({
   onCheck: ({ assignmentId }) => checkLatePassUse({ assignmentId }),
@@ -133,7 +136,7 @@ function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, he
 
 const closedWords = (entry) => `${studentDueText(entry.dueAt)}${entry.frozen ? ` · Closed ${formatDateTime(entry.lateDueAt)}` : ''}`;
 
-function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
+function GradePanel({ entry, hidden, headingRef, onClose, lateWindow, ...rest }) {
   const id = useId();
   const grade = gradeCellFor(entry);
   return (
@@ -144,7 +147,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
           <button type="button" className="sv-g-close" onClick={onClose}>Close<span className="mm-visually-hidden"> this grade</span></button>
         </div>
         <h2 id={id} ref={headingRef} tabIndex={-1}>{entry.title}</h2>
-        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries)} /></p>
+        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries, lateWindow)} /></p>
       </GradeDetail>
     </section>
   );
@@ -154,7 +157,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
 
 const COLUMNS = Object.freeze([['warmup', 'Warm-Up'], ['classwork', 'Classwork'], ['practice', 'Practice'], ['dol', 'Exit tkt']]);
 
-function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen }) {
+function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindows, onOpen }) {
   const narrow = Boolean(selected);
   return (
     <table className="sv-g-card sv-g-table" data-narrow={narrow || undefined}>
@@ -185,7 +188,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen }) 
                 </td>
               ))}
               <td className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></td>
-              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId))} /></td>
+              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId), lateWindows.get(entry.assignmentId))} /></td>
             </tr>
           );
         })}
@@ -194,7 +197,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen }) 
   );
 }
 
-function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
+function GradeList({ label, entries, open, hidden, recoveries, lateWindows, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
   const id = useId();
   return (
     <ul className="sv-g-card sv-g-list" aria-label={label}>
@@ -206,7 +209,7 @@ function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment
         return (
           <li key={entry.assignmentId} data-grade-status={entry.status}>
             <button type="button" className="sv-g-list__row" data-open-grade={entry.assignmentId} aria-expanded={isOpen} aria-controls={isOpen ? bodyId : undefined} onClick={() => onOpen(entry.assignmentId)}>
-              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine)} /></span>
+              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine, lateWindows.get(entry.assignmentId))} /></span>
               <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
               <span className="sv-g-turn" aria-hidden="true">›</span>
             </button>
@@ -363,6 +366,8 @@ export default function StudentGradesNext({
   gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
   waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
   studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
+  // The new view's own: what the Late Passes tab reads (useStudentLatePasses.js).
+  latePassTab = null,
 }) {
   const layout = useStudentFrameLayout();
   const phone = layout === STUDENT_LAYOUT.PHONE;
@@ -380,6 +385,11 @@ export default function StudentGradesNext({
   const [openId, setOpenId] = useState(null);
   const [latePassFor, setLatePassFor] = useState(null);
   const latePassUsed = useRef(false);
+  const [passes, reloadPasses] = useStudentLatePasses(latePassTab);
+  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, entry])), [passes]);
+  // What a pass could add is only what the TEAMS answer promises for that lesson.
+  const latePassGains = useMemo(() => Object.fromEntries((passes ? buildTeamsNextSteps(shown, { now: new Date() })?.stepsFor(TEAMS_PATH.IMPACT) || [] : [])
+    .filter((step) => step.kind === TEAMS_LATE_PASS_KIND && step.gainLabel).map((step) => [step.action.target.assignmentId, step.gainLabel])), [passes, shown]);
   const panelId = useId();
   const page = useRef(null);
   const headingRef = useRef(null);
@@ -421,6 +431,7 @@ export default function StudentGradesNext({
     { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
     ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
     { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
+    ...(phone || !passes ? [] : [{ id: GRADES_TAB.PASSES, label: 'Late Passes', count: passes.held }]),
     ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
   ];
   // A window that narrows takes a laptop-only tab to its place on the phone.
@@ -441,7 +452,7 @@ export default function StudentGradesNext({
   useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
 
-  const listProps = { hidden, recoveries: recoveryOpportunities, onOpen: open };
+  const listProps = { hidden, recoveries: recoveryOpportunities, lateWindows, onOpen: open };
   const grades = (list, caption) => (phone
     ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
     : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
@@ -474,9 +485,20 @@ export default function StudentGradesNext({
       {!selected && <><MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />{whatChangedPanel}</>}
     </>
   );
+  const gradeNow = (id) => {
+    const cell = entriesByAssignmentId[id] ? gradeCellFor(entriesByAssignmentId[id]) : null;
+    if (!cell || cell.kind === 'none') return null;
+    return cell.kind === 'held' ? cell.text : hidden ? <HiddenGradeMask /> : `${cell.text} now`;
+  };
+  const latePasses = passes && (
+    <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your Late Passes…</p>}>
+      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
+    </Suspense>
+  );
   const body = {
     [GRADES_TAB.ALL]: all,
-    [GRADES_TAB.RAISE]: <RaiseAll rows={rows} act={act} />,
+    [GRADES_TAB.RAISE]: <><RaiseAll rows={rows} act={act} />{phone && latePasses}</>,
+    [GRADES_TAB.PASSES]: latePasses,
     [GRADES_TAB.MISSING]: missing.length ? grades(missing, 'Missing assignments') : <p className="sv-g-card sv-g-empty">Nothing is missing.</p>,
     [GRADES_TAB.TEAMS]: gradebook ? (
       <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your report card…</p>}>
@@ -486,38 +508,43 @@ export default function StudentGradesNext({
     [GRADES_TAB.PAST]: pastGroups,
   }[current];
   // The numbers and the four ways stand beside the grades; the other tabs have the page's width.
-  const besideGrades = current !== GRADES_TAB.RAISE && current !== GRADES_TAB.TEAMS;
+  const besideGrades = ![GRADES_TAB.RAISE, GRADES_TAB.TEAMS, GRADES_TAB.PASSES].includes(current);
   const list = <div key="list" className="sv-g-body">{body}</div>;
   const side = besideGrades && !phone && (
     <div key="side" className="sv-g-side">
       {selected ? (
         <GradePanel
           entry={selected} hidden={hidden} headingRef={headingRef} onClose={close} act={act} recoveries={recoveriesFor(recoveryOpportunities, selected.assignmentId)}
-          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null}
+          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null} lateWindow={lateWindows.get(selected.assignmentId)}
         />
       ) : <>{numbers}{raise}</>}
     </div>
   );
 
+  const support = [supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : '', supportPresentation.largeText ? 'mathmaster-support-large-text' : ''];
   return (
-    <div
-      ref={page} data-student-grades-next={layout} onKeyDown={onKeyDown}
-      className={['sv-g', `sv-g--${layout}`, supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : '', supportPresentation.largeText ? 'mathmaster-support-large-text' : ''].filter(Boolean).join(' ')}
-    >
-      {/* Hidden while the frame draws the places; here if the frame could not be drawn, so there is always a way out. */}
-      <StudentGlobalNav current={STUDENT_DESTINATION.GRADES} onNavigate={onNavigate} onLogout={onLogout} style={{ marginBottom: 16 }} />
-      {/* The frame's top bar shows the name; the page's heading is this one. */}
-      <h1 className="mm-visually-hidden">Grades</h1>
-      {latePassFor && canUseLatePass && (
+    <>
+    {/* Today's confirm step, outside this page's own styles: it looks as it does everywhere else. */}
+    {latePassFor && canUseLatePass && (
+      <div className={support.filter(Boolean).join(' ') || undefined}>
         <Suspense fallback={null}>
           <UseLatePassDialog
             start={latePassFor}
             onCheck={latePass.onCheck}
             onUse={async (input) => { const result = await latePass.onUse(input); latePassUsed.current = true; return result; }}
-            onClose={() => { setLatePassFor(null); if (latePassUsed.current) { latePassUsed.current = false; teams?.reload?.(); } }}
+            onClose={() => { setLatePassFor(null); if (latePassUsed.current) { latePassUsed.current = false; teams?.reload?.(); reloadPasses(); } }}
           />
         </Suspense>
-      )}
+      </div>
+    )}
+    <div
+      ref={page} data-student-grades-next={layout} onKeyDown={onKeyDown}
+      className={['sv-g', `sv-g--${layout}`, ...support].filter(Boolean).join(' ')}
+    >
+      {/* Hidden while the frame draws the places; here if the frame could not be drawn, so there is always a way out. */}
+      <StudentGlobalNav current={STUDENT_DESTINATION.GRADES} onNavigate={onNavigate} onLogout={onLogout} style={{ marginBottom: 16 }} />
+      {/* The frame's top bar shows the name; the page's heading is this one. */}
+      <h1 className="mm-visually-hidden">Grades</h1>
       {phone && numbers}
       <div className="sv-g-head">
         <Tabs tabs={tabs} current={current} onChoose={choose} panelId={panelId} phone={phone} />
@@ -529,5 +556,6 @@ export default function StudentGradesNext({
         {layout === STUDENT_LAYOUT.WIDE ? <>{list}{side}</> : <>{side}{list}</>}
       </div>
     </div>
+    </>
   );
 }
